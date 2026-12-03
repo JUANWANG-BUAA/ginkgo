@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/diagnostic_log.dart';
 import 'package:ginkgo_mirror/application/startup_update_controller.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 import 'maintenance_pages.dart';
 
@@ -86,7 +87,7 @@ class _StartupUpdateHintState extends State<StartupUpdateHint>
                       key: const Key('startup-update-hint'),
                       liveRegion: true,
                       child: Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(GinkgoSpacing.md),
                         decoration: BoxDecoration(
                           color: CupertinoColors
                               .secondarySystemGroupedBackground
@@ -96,33 +97,35 @@ class _StartupUpdateHintState extends State<StartupUpdateHint>
                               context,
                             ),
                           ),
-                          borderRadius: BorderRadius.circular(14),
+                          borderRadius: BorderRadius.circular(GinkgoRadii.panel),
                         ),
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               '发现新版本',
-                              style: TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w600,
+                              style: GinkgoTypography.headline.copyWith(
+                                color: CupertinoColors.label.resolveFrom(
+                                  context,
+                                ),
                               ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: GinkgoSpacing.xs),
                             Text(
                               'Ginkgo ${controller.result!.latest}',
-                              style: const TextStyle(fontSize: 13),
+                              style: GinkgoTypography.footnote.copyWith(
+                                color: CupertinoColors.secondaryLabel
+                                    .resolveFrom(context),
+                              ),
                             ),
-                            const SizedBox(height: 4),
+                            const SizedBox(height: GinkgoSpacing.xs),
                             Wrap(
-                              spacing: 12,
+                              spacing: GinkgoSpacing.md,
                               children: [
                                 CupertinoButton(
                                   key: const Key('startup-update-view'),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
+                                  padding: GinkgoSpacing.edgeInsetsPickerAction,
                                   minimumSize: const Size(48, 48),
                                   onPressed: _view,
                                   child: Text(
@@ -136,9 +139,7 @@ class _StartupUpdateHintState extends State<StartupUpdateHint>
                                 ),
                                 CupertinoButton(
                                   key: const Key('startup-update-dismiss'),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                  ),
+                                  padding: GinkgoSpacing.edgeInsetsPickerAction,
                                   minimumSize: const Size(48, 48),
                                   onPressed: controller.dismiss,
                                   child: Text(

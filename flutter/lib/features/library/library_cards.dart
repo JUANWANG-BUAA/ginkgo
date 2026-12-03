@@ -36,13 +36,12 @@ class LibraryBookCard extends StatelessWidget {
       children: [
         if (hit.factLine.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: GinkgoSpacing.edgeInsetsStatusGlyphAlignment,
             child: Text(
               hit.factLine,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
+              style: GinkgoTypography.footnote.copyWith(
                 height: 1.35,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
@@ -50,13 +49,12 @@ class LibraryBookCard extends StatelessWidget {
           ),
         if (hit.callno.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: GinkgoSpacing.edgeInsetsStatusGlyphAlignment,
             child: Text(
               '索书号 ${hit.callno}',
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 13,
+              style: GinkgoTypography.footnote.copyWith(
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
             ),
@@ -97,7 +95,7 @@ class LibraryHoldingCard extends StatelessWidget {
           ),
           Text(
             '册条码：${holding.barCode.isEmpty ? '未标注' : holding.barCode}',
-            style: TextStyle(fontSize: 12, color: secondary),
+            style: GinkgoTypography.caption.copyWith(color: secondary),
           ),
         ],
       ),
@@ -125,7 +123,7 @@ class LibraryVenueMeter extends StatelessWidget {
     final color = tight ? AppleDesign.statusPending : AppleDesign.resourceTeal;
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final content = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: GinkgoSpacing.edgeInsetsCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -135,53 +133,56 @@ class LibraryVenueMeter extends StatelessWidget {
               Expanded(
                 child: Text(
                   venue.name,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                  style: GinkgoTypography.headline.copyWith(
+                    color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),
               ),
               if (onTap != null)
                 const Padding(
-                  padding: EdgeInsets.only(left: 8, top: 3),
+                  padding: EdgeInsets.only(
+                    left: GinkgoSpacing.sm,
+                    top: GinkgoSpacing.xs,
+                  ),
                   child: CupertinoListTileChevron(),
                 ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: GinkgoSpacing.sm),
           Wrap(
-            spacing: 6,
+            spacing: GinkgoSpacing.small,
             crossAxisAlignment: WrapCrossAlignment.end,
             children: [
               Text(
                 known ? '${venue.free}' : '—',
-                style: TextStyle(
-                  fontSize: 28,
+                style: GinkgoTypography.title.copyWith(
                   height: 1.1,
                   color: color.resolveFrom(context),
                   fontWeight: FontWeight.w700,
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 2),
+                padding: const EdgeInsets.only(
+                  bottom: GinkgoSpacing.opticalIconInset,
+                ),
                 child: Text(
                   known ? '座可用 · 共 ${venue.total} 座' : '余量待确认',
-                  style: TextStyle(fontSize: 13, color: secondary),
+                  style: GinkgoTypography.footnote.copyWith(color: secondary),
                 ),
               ),
             ],
           ),
           if (ratio != null) ...[
-            const SizedBox(height: 10),
+            const SizedBox(height: GinkgoSpacing.sm),
             Semantics(
               label: '${venue.name} 空闲比例',
               value: tight ? '余量紧张' : '余量充足',
               child: ExcludeSemantics(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(4),
+                  borderRadius: BorderRadius.circular(GinkgoRadii.pill),
                   child: SizedBox(
                     key: Key('library-venue-bar-${venue.id}'),
-                    height: 3,
+                    height: GinkgoSpacing.meterBarHeight,
                     child: ColoredBox(
                       color: CupertinoColors.tertiarySystemFill.resolveFrom(
                         context,
@@ -295,9 +296,9 @@ Widget librarySeatRow(
         ),
         if (hasSeparator)
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: GinkgoSpacing.edgeInsetsPage,
             child: Container(
-              height: 0.5,
+              height: GinkgoSpacing.hairline,
               color: CupertinoColors.separator
                   .resolveFrom(context)
                   .withValues(alpha: 0.16),

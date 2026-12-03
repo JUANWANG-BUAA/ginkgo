@@ -7,7 +7,7 @@
 
 ## 目录
 
-- [bykc](#bykc) (3)
+- [bykc](#bykc) (4)
 - [campus_card](#campuscard) (3)
 - [cgyy](#cgyy) (10)
 - [checkin](#checkin) (6)
@@ -37,11 +37,13 @@
 ## bykc
 
 - `pub fn parse_chosen(data: &serde_json::Value) -> Result<Vec<ChosenCourse>, AppError> {…}` — BykcClient.chosenCourses / EDUCATION-DATA-MAP §2.3. Reject a partial or
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bykc.rs:98</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bykc.rs:100</sub>
 - `pub fn parse_statistics(data: &serde_json::Value) -> Result<LearningStatistics, AppError> {…}` — BykcClient.statistics / EDUCATION-DATA-MAP §2.3. Counts remain exact,
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bykc.rs:135</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bykc.rs:137</sub>
 - `pub fn parse_catalog( config: &serde_json::Value, pages: &[serde_json::Value], ) -> Result<Catalog, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bykc.rs:180</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bykc.rs:182</sub>
+- `pub fn sanitize_course_desc(raw: Option<String>) -> (Option<String>, Vec<String>) {…}` — Extracts whitelisted `<img>` sources from BYKC `courseDesc` HTML and
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bykc.rs:247</sub>
 
 ## campus_card
 

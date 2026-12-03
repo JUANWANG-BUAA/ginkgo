@@ -44,6 +44,7 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     build: (context) => TodayPage(
       fileActions: context.platformActions,
       service: context.service,
+      verifiedRoute: context.capabilities.verifiedRoute,
       accountName: context.accountName,
       accountId: context.accountId,
       onOpenFeature: context.openFeature,
@@ -78,6 +79,7 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     build: (context) => SchedulePage(
       service: context.service,
       fileActions: context.platformActions,
+      accountId: context.accountId,
       onOpenCheckIn: () => context.openFeature('checkin'),
     ),
   ),
@@ -86,7 +88,13 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     title: '成绩',
     icon: CupertinoIcons.chart_bar_alt_fill,
     section: WorkspaceSection.academics,
-    build: (context) => GradesPage(service: context.service),
+    build: (context) => GradesPage(
+      service: context.service,
+      accountId: context.accountId,
+      localStore: context.service.isDemo
+          ? null
+          : context.platformActions.localFeatureStore,
+    ),
   ),
   WorkspaceDestination(
     id: 'homework',
@@ -126,8 +134,17 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     title: '博雅',
     icon: CupertinoIcons.book_solid,
     section: WorkspaceSection.academics,
-    build: (context) =>
-        BykcPage(demo: context.service.isDemo, service: context.service),
+    build: (context) => BykcPage(
+      demo: context.service.isDemo,
+      service: context.service,
+      scheduleService: context.service,
+      taskService: context.service,
+      accountId: context.accountId,
+      localStore: context.service.isDemo
+          ? null
+          : context.platformActions.localFeatureStore,
+      imageSaver: context.platformActions.galleryImageSaver,
+    ),
   ),
   WorkspaceDestination(
     id: 'undergraduate',
@@ -290,6 +307,7 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     build: (context) => SettingsPage(
       maintenance: context.platformActions.maintenance,
       service: context.service,
+      capabilities: context.capabilities,
       accountName: context.accountName,
       accountId: context.accountId,
       route: context.route,

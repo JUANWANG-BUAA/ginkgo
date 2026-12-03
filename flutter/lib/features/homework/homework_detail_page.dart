@@ -141,23 +141,21 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
             children: [
               Padding(
                 key: const Key('homework-deadline-summary'),
-                padding: const EdgeInsets.all(16),
+                padding: GinkgoSpacing.edgeInsetsCard,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Text(
                       '截止时间 · 北京时间',
-                      style: TextStyle(
-                        fontSize: 13,
+                      style: GinkgoTypography.footnote.copyWith(
                         color: AppleDesign.statusInactive.resolveFrom(context),
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: GinkgoSpacing.sm),
                     Text(
                       schoolTimestampLabel(data?.dueAt ?? widget.item.dueAt),
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                      style: GinkgoTypography.headline.copyWith(
+                        color: CupertinoColors.label.resolveFrom(context),
                       ),
                     ),
                     // A submitted assignment must not show a live countdown:
@@ -169,14 +167,13 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
                               todaySchoolNow(DateTime.now()),
                             ) !=
                             null) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: GinkgoSpacing.small),
                       Text(
                         homeworkRelativeDeadline(
                           data?.dueAt ?? widget.item.dueAt,
                           todaySchoolNow(DateTime.now()),
                         )!,
-                        style: TextStyle(
-                          fontSize: 14,
+                        style: GinkgoTypography.subheadline.copyWith(
                           fontWeight: FontWeight.w500,
                           color:
                               isHomeworkOverdue(
@@ -199,11 +196,10 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
                               instant.hour == 0 &&
                               instant.minute == 0;
                         })()) ...[
-                      const SizedBox(height: 6),
+                      const SizedBox(height: GinkgoSpacing.small),
                       Text(
                         '提示：00:00 截止即前一天夜里 23:59:59 前必须提交完成，避免误以为当天整天仍可提交。',
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: GinkgoTypography.caption.copyWith(
                           height: 1.4,
                           color: CupertinoColors.secondaryLabel.resolveFrom(
                             context,
@@ -211,7 +207,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
                         ),
                       ),
                     ],
-                    const SizedBox(height: 10),
+                    const SizedBox(height: GinkgoSpacing.sm),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -222,7 +218,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
                             context,
                           ),
                         ),
-                        const SizedBox(width: 7),
+                        const SizedBox(width: GinkgoSpacing.sm),
                         Expanded(
                           child: Text(
                             data?.status ??
@@ -274,7 +270,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
               ),
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: GinkgoSpacing.edgeInsetsCard,
                   child: Align(
                     alignment: Alignment.centerLeft,
                     child: SelectableText(
@@ -349,13 +345,13 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
               ),
             ],
           ),
-          const SizedBox(height: 96),
+          const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
         ],
       ),
     ),
   );
   Widget _field(String label, String value) => Padding(
-    padding: const EdgeInsets.all(16),
+    padding: GinkgoSpacing.edgeInsetsCard,
     child: Align(
       alignment: Alignment.centerLeft,
       child: Column(
@@ -363,12 +359,11 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
         children: [
           Text(
             label,
-            style: TextStyle(
-              fontSize: 13,
+            style: GinkgoTypography.footnote.copyWith(
               color: AppleDesign.statusInactive.resolveFrom(context),
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: GinkgoSpacing.small),
           SelectableText(
             value,
             contextMenuBuilder: _cupertinoSelectionMenu,

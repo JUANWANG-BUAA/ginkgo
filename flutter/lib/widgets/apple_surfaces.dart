@@ -72,7 +72,7 @@ class ApplePageHeader extends StatelessWidget {
           bottom: false,
           child: Padding(
             key: const Key('desktop-page-heading'),
-            padding: const EdgeInsets.fromLTRB(24, 22, 24, 6),
+            padding: GinkgoSpacing.edgeInsetsDesktopPage,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -82,7 +82,7 @@ class ApplePageHeader extends StatelessWidget {
                 ] else if (canPop) ...[
                   CupertinoButton(
                     key: const Key('desktop-page-back'),
-                    padding: const EdgeInsets.all(8),
+                    padding: const EdgeInsets.all(GinkgoSpacing.sm),
                     minimumSize: const Size(48, 48),
                     onPressed: () => Navigator.of(context).maybePop(),
                     child: Semantics(
@@ -99,7 +99,7 @@ class ApplePageHeader extends StatelessWidget {
                     iconSize: 22,
                     color: accent,
                   ),
-                  const SizedBox(width: 14),
+                  const SizedBox(width: GinkgoSpacing.md),
                 ],
                 Expanded(
                   child: Column(
@@ -107,20 +107,19 @@ class ApplePageHeader extends StatelessWidget {
                     children: [
                       Text(
                         resolvedSection,
-                        style: TextStyle(
-                          fontSize: 12,
+                        style: GinkgoTypography.caption.copyWith(
                           fontWeight: FontWeight.w500,
                           color: CupertinoColors.secondaryLabel.resolveFrom(
                             context,
                           ),
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: GinkgoSpacing.xs),
                       Semantics(
                         header: true,
                         child: DefaultTextStyle.merge(
                           style: const TextStyle(
-                            fontSize: 24,
+                            fontSize: GinkgoTypography.metricSize,
                             fontWeight: FontWeight.w600,
                             letterSpacing: -0.5,
                           ),
@@ -128,11 +127,10 @@ class ApplePageHeader extends StatelessWidget {
                         ),
                       ),
                       if (resolvedSubtitle != null) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: GinkgoSpacing.xs),
                         Text(
                           resolvedSubtitle,
-                          style: TextStyle(
-                            fontSize: 13,
+                          style: GinkgoTypography.footnote.copyWith(
                             color: CupertinoColors.secondaryLabel.resolveFrom(
                               context,
                             ),
@@ -142,7 +140,10 @@ class ApplePageHeader extends StatelessWidget {
                     ],
                   ),
                 ),
-                if (trailing != null) ...[const SizedBox(width: 16), trailing!],
+                if (trailing != null) ...[
+                  const SizedBox(width: GinkgoSpacing.base),
+                  trailing!,
+                ],
               ],
             ),
           ),
@@ -169,7 +170,10 @@ class AppleEmptyState extends StatelessWidget {
   final IconData? icon;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 16),
+    padding: const EdgeInsets.symmetric(
+      vertical: GinkgoSpacing.xl,
+      horizontal: GinkgoSpacing.base,
+    ),
     child: Column(
       children: [
         Icon(
@@ -180,13 +184,16 @@ class AppleEmptyState extends StatelessWidget {
           size: 44,
           color: CupertinoColors.secondaryLabel.resolveFrom(context),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: GinkgoSpacing.md),
         Text(
           title,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontSize: GinkgoTypography.focusTitleSize,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: GinkgoSpacing.sm),
         Text(
           description,
           textAlign: TextAlign.center,
@@ -231,7 +238,11 @@ class AppleSection extends StatelessWidget {
         children: [
           if (header != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 0, 32, 8),
+              padding: const EdgeInsets.only(
+                left: GinkgoSpacing.xxl,
+                right: GinkgoSpacing.xxl,
+                bottom: GinkgoSpacing.sm,
+              ),
               child: Semantics(
                 header: true,
                 child: DefaultTextStyle.merge(
@@ -280,10 +291,13 @@ class AppleSection extends StatelessWidget {
           ),
           if (footer != null)
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 6, 32, 0),
+              padding: const EdgeInsets.only(
+                left: GinkgoSpacing.xxl,
+                top: GinkgoSpacing.small,
+                right: GinkgoSpacing.xxl,
+              ),
               child: DefaultTextStyle.merge(
-                style: TextStyle(
-                  fontSize: 13,
+                style: GinkgoTypography.footnote.copyWith(
                   height: 1.4,
                   color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 ),
@@ -362,10 +376,12 @@ class AppleListTile extends StatelessWidget {
                   ? null
                   : Semantics(container: true, child: trailing),
               onTap: onTap,
-              padding: EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: AppPreferencesScope.of(context).compactLists ? 6 : 10,
-              ),
+              padding: AppPreferencesScope.of(context).compactLists
+                  ? const EdgeInsets.symmetric(
+                      horizontal: GinkgoSpacing.base,
+                      vertical: GinkgoSpacing.small,
+                    )
+                  : GinkgoSpacing.edgeInsetsListTile,
               leadingToTitle: 12,
               leadingSize: leadingSize,
             ),

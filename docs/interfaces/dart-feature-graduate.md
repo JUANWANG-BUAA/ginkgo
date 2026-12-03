@@ -23,9 +23,9 @@
     - `const GraduateCourseCard({super.key, required this.entry});`  <sub>:45</sub>
     - `Widget build(BuildContext context) => …`  <sub>:50</sub>
 - `class GraduateCourseDetails extends StatelessWidget` — The school record of one cultivation-plan course.
-  <sub>class · features/graduate/graduate_course_widgets.dart:113</sub>
-    - `const GraduateCourseDetails({super.key, required this.entry});`  <sub>:114</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:117</sub>
+  <sub>class · features/graduate/graduate_course_widgets.dart:115</sub>
+    - `const GraduateCourseDetails({super.key, required this.entry});`  <sub>:116</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:119</sub>
 
 ## features/graduate/graduate_credit_map_page.dart
 

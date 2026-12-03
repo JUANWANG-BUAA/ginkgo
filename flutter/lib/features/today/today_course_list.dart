@@ -216,14 +216,14 @@ class TodayCourseEmpty extends StatelessWidget {
 
     if (isLargeText) {
       return Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: GinkgoSpacing.edgeInsetsFocusRow,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 badge,
-                const SizedBox(width: 10),
+                const SizedBox(width: GinkgoSpacing.md),
                 Expanded(
                   child: Text(
                     title,
@@ -235,16 +235,15 @@ class TodayCourseEmpty extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: GinkgoSpacing.small),
             Text(
               description,
-              style: TextStyle(
-                fontSize: 13,
+              style: GinkgoTypography.footnote.copyWith(
                 color: AppleDesign.statusInactive.resolveFrom(context),
               ),
             ),
             if (onOpenSchedule != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: GinkgoSpacing.md),
               _openScheduleButton(context, accent),
             ],
           ],
@@ -253,12 +252,12 @@ class TodayCourseEmpty extends StatelessWidget {
     }
 
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      padding: GinkgoSpacing.edgeInsetsCard,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           badge,
-          const SizedBox(width: 14),
+          const SizedBox(width: GinkgoSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -271,11 +270,10 @@ class TodayCourseEmpty extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 3),
+                const SizedBox(height: GinkgoSpacing.xs),
                 Text(
                   description,
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: GinkgoTypography.footnote.copyWith(
                     color: AppleDesign.statusInactive.resolveFrom(context),
                   ),
                 ),
@@ -283,7 +281,7 @@ class TodayCourseEmpty extends StatelessWidget {
             ),
           ),
           if (onOpenSchedule != null) ...[
-            const SizedBox(width: 8),
+            const SizedBox(width: GinkgoSpacing.sm),
             _openScheduleButton(context, accent),
           ],
         ],
@@ -293,19 +291,21 @@ class TodayCourseEmpty extends StatelessWidget {
 
   Widget _openScheduleButton(BuildContext context, Color accent) =>
       CupertinoButton(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        padding: const EdgeInsets.symmetric(
+          horizontal: GinkgoSpacing.md,
+          vertical: GinkgoSpacing.sm,
+        ),
         color: accent.withValues(
           alpha: CupertinoTheme.of(context).brightness == Brightness.dark
               ? 0.18
               : 0.10,
         ),
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(GinkgoRadii.button),
         minimumSize: const Size(48, 48),
         onPressed: onOpenSchedule,
         child: Text(
           '查看完整课表',
-          style: TextStyle(
-            fontSize: 13,
+          style: GinkgoTypography.footnote.copyWith(
             fontWeight: FontWeight.w600,
             color: accent,
           ),

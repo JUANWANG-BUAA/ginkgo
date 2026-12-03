@@ -4485,6 +4485,7 @@ impl SseDecode for crate::api::live::BykcCourseDetailsDto {
         let mut var_enrolled = <Option<i64>>::sse_decode(deserializer);
         let mut var_campuses = <Vec<String>>::sse_decode(deserializer);
         let mut var_summary = <Option<String>>::sse_decode(deserializer);
+        let mut var_summaryImages = <Vec<String>>::sse_decode(deserializer);
         let mut var_selected = <Option<bool>>::sse_decode(deserializer);
         let mut var_hasSignConfig = <Option<bool>>::sse_decode(deserializer);
         return crate::api::live::BykcCourseDetailsDto {
@@ -4497,6 +4498,7 @@ impl SseDecode for crate::api::live::BykcCourseDetailsDto {
             enrolled: var_enrolled,
             campuses: var_campuses,
             summary: var_summary,
+            summary_images: var_summaryImages,
             selected: var_selected,
             has_sign_config: var_hasSignConfig,
         };
@@ -9312,6 +9314,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCourseDetailsDto {
             self.enrolled.into_into_dart().into_dart(),
             self.campuses.into_into_dart().into_dart(),
             self.summary.into_into_dart().into_dart(),
+            self.summary_images.into_into_dart().into_dart(),
             self.selected.into_into_dart().into_dart(),
             self.has_sign_config.into_into_dart().into_dart(),
         ]
@@ -13114,6 +13117,7 @@ impl SseEncode for crate::api::live::BykcCourseDetailsDto {
         <Option<i64>>::sse_encode(self.enrolled, serializer);
         <Vec<String>>::sse_encode(self.campuses, serializer);
         <Option<String>>::sse_encode(self.summary, serializer);
+        <Vec<String>>::sse_encode(self.summary_images, serializer);
         <Option<bool>>::sse_encode(self.selected, serializer);
         <Option<bool>>::sse_encode(self.has_sign_config, serializer);
     }

@@ -44,21 +44,26 @@
 ## features/auth/login_page.dart
 
 - `class LoginPage extends StatefulWidget`
-  <sub>class · features/auth/login_page.dart:23</sub>
-    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.onRetryPreferences, this.challengeGateway, this.beforeSessionAction, });`  <sub>:24</sub>
-    - `final Future<void> Function()? beforeSessionAction;`  <sub>:43</sub>
-    - `State<LoginPage> createState() => …`  <sub>:46</sub>
+  <sub>class · features/auth/login_page.dart:24</sub>
+    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.onRetryPreferences, this.challengeGateway, this.savedCredential, this.beforeSessionAction, });`  <sub>:25</sub>
+    - `final Future<void> Function()? beforeSessionAction;`  <sub>:46</sub>
+    - `State<LoginPage> createState() => …`  <sub>:49</sub>
 
 ## features/auth/login_retry_pause.dart
 
 - `class LoginRetryPause` — Local pacing after explicit password rejection; network/captcha errors do
   <sub>class · features/auth/login_retry_pause.dart:7</sub>
-    - `final void Function() onTick;`  <sub>:9</sub>
-    - `int rejected = 0;`  <sub>:10</sub>
-    - `int remaining = 0;`  <sub>:11</sub>
-    - `String get message => …`  <sub>:13</sub>
-    - `bool record(FailureCode? failure) {…}`  <sub>:16</sub>
-    - `void dispose() => …`  <sub>:34</sub>
+    - `static const int maxPauseSeconds = 300;`  <sub>:11</sub>
+    - `final void Function() onTick;`  <sub>:13</sub>
+    - `final DateTime Function() _now;`  <sub>:14</sub>
+    - `int rejected = 0;`  <sub>:15</sub>
+    - `int remaining = 0;`  <sub>:16</sub>
+    - `int? get retryUntilEpochMs => …`  <sub>:20</sub>
+    - `String get message => …`  <sub>:22</sub>
+    - `void restore({ required int rejectedCount, required int? retryUntilEpochMs, }) {…}` — Restores persisted pacing across app restarts, clamping the remaining  <sub>:28</sub>
+    - `bool record(FailureCode? failure) {…}`  <sub>:48</sub>
+    - `void reset() {…}`  <sub>:65</sub>
+    - `void dispose() => …`  <sub>:85</sub>
 
 ## features/auth/login_route_selector.dart
 

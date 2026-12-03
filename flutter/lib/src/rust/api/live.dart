@@ -1041,6 +1041,7 @@ class BykcCourseDetailsDto {
   final PlatformInt64? enrolled;
   final List<String> campuses;
   final String? summary;
+  final List<String> summaryImages;
   final bool? selected;
   final bool? hasSignConfig;
 
@@ -1054,6 +1055,7 @@ class BykcCourseDetailsDto {
     this.enrolled,
     required this.campuses,
     this.summary,
+    required this.summaryImages,
     this.selected,
     this.hasSignConfig,
   });
@@ -1069,6 +1071,7 @@ class BykcCourseDetailsDto {
       enrolled.hashCode ^
       campuses.hashCode ^
       summary.hashCode ^
+      summaryImages.hashCode ^
       selected.hashCode ^
       hasSignConfig.hashCode;
 
@@ -1086,6 +1089,7 @@ class BykcCourseDetailsDto {
           enrolled == other.enrolled &&
           campuses == other.campuses &&
           summary == other.summary &&
+          summaryImages == other.summaryImages &&
           selected == other.selected &&
           hasSignConfig == other.hasSignConfig;
 }

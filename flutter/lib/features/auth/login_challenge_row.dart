@@ -133,8 +133,8 @@ class LoginRememberRow extends StatelessWidget {
                   prefilledFromVault
                       ? '已从系统安全存储自动填充学号与密码'
                       : remember
-                      ? '加密保存至系统安全存储，下次打开自动填充'
-                      : '仅本次登录有效，退出应用后需重新输入',
+                      ? '加密保存至系统安全存储，下次打开自动填充并便于校外 WebVPN 续期'
+                      : '仅本次登录有效；退出应用后需重登，校外 WebVPN 续期也可能需要重新登录',
                   style: GinkgoTypography.footnote.copyWith(
                     color: CupertinoColors.secondaryLabel.resolveFrom(context),
                   ),

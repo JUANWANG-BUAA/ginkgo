@@ -9,7 +9,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/service_capabilities.dart';
 import 'package:ginkgo_mirror/application/contracts.dart'
-    show RouteChoice, SessionResponse, SessionState;
+    show FailureCode, RouteChoice, SessionResponse, SessionState;
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
 import 'login_challenge_row.dart';
@@ -19,6 +19,7 @@ import 'login_feedback.dart';
 import 'login_retry_pause.dart';
 
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
+import 'package:ginkgo_mirror/application/saved_credential.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({
@@ -30,6 +31,7 @@ class LoginPage extends StatefulWidget {
     this.initialCaptcha = false,
     this.onRetryPreferences,
     this.challengeGateway,
+    this.savedCredential,
     this.beforeSessionAction,
   });
 
@@ -40,6 +42,7 @@ class LoginPage extends StatefulWidget {
   final bool initialCaptcha;
   final VoidCallback? onRetryPreferences;
   final AuthChallengeGateway? challengeGateway;
+  final SavedCredentialGateway? savedCredential;
   final Future<void> Function()? beforeSessionAction;
 
   @override
@@ -145,13 +148,22 @@ class _LoginPageState extends State<LoginPage> {
       'webVpn' => RouteChoice.webVpn,
       _ => RouteChoice.automatic,
     };
+    retryPause.restore(
+      rejectedCount: preferences.loginRejectedCount,
+      retryUntilEpochMs: preferences.loginRetryUntilEpochMs,
+    );
+    if (retryPause.remaining > 0 && error == null) {
+      error = retryPause.message;
+    }
     if (!preferences.explicitSignOut) {
       unawaited(_loadSavedCredential(preferences));
     }
   }
 
   Future<void> _loadSavedCredential(AppPreferences preferences) async {
-    final vault = ServiceCapabilities.resolve(widget.service).savedCredential;
+    final vault =
+        widget.savedCredential ??
+        ServiceCapabilities.resolve(widget.service).savedCredential;
     if (vault == null) return;
     try {
       await widget.beforeSessionAction?.call();
@@ -248,6 +260,8 @@ class _LoginPageState extends State<LoginPage> {
       );
       if (!mounted) return;
       if (response.state == SessionState.signedIn) {
+        retryPause.reset();
+        unawaited(preferences.clearLoginRetryBackoff());
         unawaited(
           preferences.setRememberPassword(remember && response.remembered),
         );
@@ -295,6 +309,14 @@ class _LoginPageState extends State<LoginPage> {
         challenge = null;
         if (retryPause.record(response.failure)) error = retryPause.message;
       });
+      if (response.failure == FailureCode.invalidCredentials) {
+        unawaited(
+          preferences.setLoginRetryBackoff(
+            rejectedCount: retryPause.rejected,
+            retryUntilEpochMs: retryPause.retryUntilEpochMs,
+          ),
+        );
+      }
       if (needCaptcha) await loadChallenge(expectedId: response.captchaId);
     } catch (_) {
       if (!mounted) return;

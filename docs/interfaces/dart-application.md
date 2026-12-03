@@ -11,6 +11,7 @@
 - [application/background_reminders.dart](#applicationbackgroundremindersdart) (2)
 - [application/busy_gate.dart](#applicationbusygatedart) (1)
 - [application/bykc.dart](#applicationbykcdart) (12)
+- [application/bykc_rules.dart](#applicationbykcrulesdart) (12)
 - [application/campus_activities.dart](#applicationcampusactivitiesdart) (4)
 - [application/campus_card.dart](#applicationcampuscarddart) (1)
 - [application/career.dart](#applicationcareerdart) (3)
@@ -19,14 +20,17 @@
 - [application/checkin_progress.dart](#applicationcheckinprogressdart) (2)
 - [application/checkin_qr.dart](#applicationcheckinqrdart) (6)
 - [application/collection_window.dart](#applicationcollectionwindowdart) (1)
+- [application/custom_schedule.dart](#applicationcustomscheduledart) (3)
 - [application/diagnostic_log.dart](#applicationdiagnosticlogdart) (2)
 - [application/environment.dart](#applicationenvironmentdart) (1)
 - [application/evaluation.dart](#applicationevaluationdart) (5)
 - [application/external_links.dart](#applicationexternallinksdart) (1)
 - [application/failure_message.dart](#applicationfailuremessagedart) (2)
-- [application/file_actions.dart](#applicationfileactionsdart) (5)
+- [application/file_actions.dart](#applicationfileactionsdart) (7)
 - [application/finance.dart](#applicationfinancedart) (4)
 - [application/gateway_verification_failure.dart](#applicationgatewayverificationfailuredart) (1)
+- [application/grade_baseline.dart](#applicationgradebaselinedart) (4)
+- [application/grade_simulator.dart](#applicationgradesimulatordart) (6)
 - [application/graduate.dart](#applicationgraduatedart) (8)
 - [application/graduate_credit_map.dart](#applicationgraduatecreditmapdart) (9)
 - [application/homework_files.dart](#applicationhomeworkfilesdart) (7)
@@ -39,6 +43,7 @@
 - [application/library_holdings.dart](#applicationlibraryholdingsdart) (2)
 - [application/library_loans.dart](#applicationlibraryloansdart) (5)
 - [application/library_stats.dart](#applicationlibrarystatsdart) (6)
+- [application/local_feature_store.dart](#applicationlocalfeaturestoredart) (2)
 - [application/local_tasks.dart](#applicationlocaltasksdart) (7)
 - [application/maintenance.dart](#applicationmaintenancedart) (4)
 - [application/mirror_service.dart](#applicationmirrorservicedart) (16)
@@ -52,8 +57,9 @@
 - [application/reminder_platform.dart](#applicationreminderplatformdart) (2)
 - [application/reminder_store.dart](#applicationreminderstoredart) (1)
 - [application/saved_credential.dart](#applicationsavedcredentialdart) (2)
-- [application/schedule_ics.dart](#applicationscheduleicsdart) (3)
+- [application/schedule_ics.dart](#applicationscheduleicsdart) (6)
 - [application/school_rules.dart](#applicationschoolrulesdart) (1)
+- [application/school_schedule_clock.dart](#applicationschoolscheduleclockdart) (4)
 - [application/school_timestamp.dart](#applicationschooltimestampdart) (1)
 - [application/service_capabilities.dart](#applicationservicecapabilitiesdart) (1)
 - [application/service_health.dart](#applicationservicehealthdart) (4)
@@ -63,6 +69,7 @@
 - [application/startup_update_controller.dart](#applicationstartupupdatecontrollerdart) (1)
 - [application/student_service_links.dart](#applicationstudentservicelinksdart) (1)
 - [application/task_storage_scope.dart](#applicationtaskstoragescopedart) (2)
+- [application/widget_payload.dart](#applicationwidgetpayloaddart) (3)
 
 ## application/auth_challenge.dart
 
@@ -101,41 +108,81 @@
     - `const BykcSemester({ required this.id, required this.name, this.start, this.end, });`  <sub>:7</sub>
 - `class BykcCourseDetails` — Course enrollment details. Absent values stay null; they are never
   <sub>class · application/bykc.dart:20</sub>
-    - `const BykcCourseDetails({ this.start, this.end, this.selectStart, this.selectEnd, this.cancelEnd, this.capacity, this.enrolled, this.campuses = const [], this.summary, this.selected, this.hasSignConfig, });`  <sub>:21</sub>
+    - `const BykcCourseDetails({ this.start, this.end, this.selectStart, this.selectEnd, this.cancelEnd, this.capacity, this.enrolled, this.campuses = const [], this.summary, this.summaryImages = const [], this.selected, this.hasSignConfig, });`  <sub>:21</sub>
 - `class BykcCourse`
-  <sub>class · application/bykc.dart:54</sub>
-    - `const BykcCourse({ required this.id, required this.name, this.teacher, this.position, this.category, this.subcategory, this.details, });`  <sub>:55</sub>
-    - `String get categoryLabel {…}` — Subcategory wins when present; an empty chain stays unclassified.  <sub>:71</sub>
+  <sub>class · application/bykc.dart:57</sub>
+    - `const BykcCourse({ required this.id, required this.name, this.teacher, this.position, this.category, this.subcategory, this.details, });`  <sub>:58</sub>
+    - `String get categoryLabel {…}` — Subcategory wins when present; an empty chain stays unclassified.  <sub>:74</sub>
 - `class BykcCatalog` — Catalog view flattened by core: `terms`, `courses` and the projected
-  <sub>class · application/bykc.dart:81</sub>
-    - `const BykcCatalog({required this.courses, this.currentTerm});`  <sub>:82</sub>
+  <sub>class · application/bykc.dart:84</sub>
+    - `const BykcCatalog({required this.courses, this.currentTerm});`  <sub>:85</sub>
 - `class BykcChosenRecord`
-  <sub>class · application/bykc.dart:88</sub>
-    - `const BykcChosenRecord({ required this.id, required this.course, this.selectedAt, this.checkin, this.passed, this.score, });`  <sub>:89</sub>
-    - `String get attendanceLabel => …`  <sub>:104</sub>
-    - `String get resultLabel => …`  <sub>:110</sub>
+  <sub>class · application/bykc.dart:91</sub>
+    - `const BykcChosenRecord({ required this.id, required this.course, this.selectedAt, this.checkin, this.passed, this.score, });`  <sub>:92</sub>
+    - `String get attendanceLabel => …`  <sub>:107</sub>
+    - `String get resultLabel => …`  <sub>:113</sub>
 - `class BykcChosenCourses`
-  <sub>class · application/bykc.dart:118</sub>
-    - `const BykcChosenCourses({this.term, this.courses});`  <sub>:119</sub>
+  <sub>class · application/bykc.dart:121</sub>
+    - `const BykcChosenCourses({this.term, this.courses});`  <sub>:122</sub>
 - `class BykcStatisticsEntry`
-  <sub>class · application/bykc.dart:125</sub>
-    - `const BykcStatisticsEntry({ required this.category, required this.subcategory, required this.requiredCount, required this.completed, });`  <sub>:126</sub>
-    - `bool get complete => …`  <sub>:136</sub>
+  <sub>class · application/bykc.dart:128</sub>
+    - `const BykcStatisticsEntry({ required this.category, required this.subcategory, required this.requiredCount, required this.completed, });`  <sub>:129</sub>
+    - `bool get complete => …`  <sub>:139</sub>
 - `class BykcStatistics`
-  <sub>class · application/bykc.dart:139</sub>
-    - `const BykcStatistics({required this.entries, this.validCourseCount});`  <sub>:140</sub>
+  <sub>class · application/bykc.dart:142</sub>
+    - `const BykcStatistics({required this.entries, this.validCourseCount});`  <sub>:143</sub>
 - `sealed class BykcPartRead`
-  <sub>class · application/bykc.dart:146</sub>
-    - `const BykcPartRead();`  <sub>:147</sub>
+  <sub>class · application/bykc.dart:149</sub>
+    - `const BykcPartRead();`  <sub>:150</sub>
 - `class BykcCatalogRead extends BykcPartRead`
-  <sub>class · application/bykc.dart:151</sub>
-    - `const BykcCatalogRead({this.data, this.failure});`  <sub>:152</sub>
+  <sub>class · application/bykc.dart:154</sub>
+    - `const BykcCatalogRead({this.data, this.failure});`  <sub>:155</sub>
 - `class BykcChosenRead extends BykcPartRead`
-  <sub>class · application/bykc.dart:158</sub>
-    - `const BykcChosenRead({this.data, this.failure});`  <sub>:159</sub>
+  <sub>class · application/bykc.dart:161</sub>
+    - `const BykcChosenRead({this.data, this.failure});`  <sub>:162</sub>
 - `class BykcStatisticsRead extends BykcPartRead`
-  <sub>class · application/bykc.dart:165</sub>
-    - `const BykcStatisticsRead({this.data, this.failure});`  <sub>:166</sub>
+  <sub>class · application/bykc.dart:168</sub>
+    - `const BykcStatisticsRead({this.data, this.failure});`  <sub>:169</sub>
+
+## application/bykc_rules.dart
+
+- `enum BykcStatusFilter`
+  <sub>enum · application/bykc_rules.dart:9</sub>
+    - `const BykcStatusFilter(this.label);`  <sub>:14</sub>
+    - `static BykcStatusFilter fromName(String? raw) => …`  <sub>:17</sub>
+- `enum BykcSignFilter`
+  <sub>enum · application/bykc_rules.dart:23</sub>
+    - `const BykcSignFilter(this.label);`  <sub>:27</sub>
+    - `static BykcSignFilter fromName(String? raw) => …`  <sub>:30</sub>
+- `enum BykcCourseWindow { selectable, upcoming, full, ended, unknown }`
+  <sub>enum · application/bykc_rules.dart:36</sub>
+- `class BykcFilterState` — Multi-dimensional BYKC catalog filter persisted per account.
+  <sub>class · application/bykc_rules.dart:39</sub>
+    - `const BykcFilterState({ this.category = '全部', this.campus = '全部', this.status = BykcStatusFilter.all, this.signMode = BykcSignFilter.all, });`  <sub>:40</sub>
+    - `bool get isDefault => …`  <sub>:52</sub>
+    - `int get activeFilterCount {…}`  <sub>:58</sub>
+    - `String get summaryLabel {…}`  <sub>:67</sub>
+    - `BykcFilterState copyWith({ String? category, String? campus, BykcStatusFilter? status, BykcSignFilter? signMode, }) => …`  <sub>:78</sub>
+    - `Map<String, Object> toJson() => …`  <sub>:90</sub>
+    - `String encode() => …`  <sub>:98</sub>
+    - `static BykcFilterState decode(String? raw) {…}`  <sub>:100</sub>
+- `BykcCourseWindow classifyBykcCourseWindow( BykcCourse course, DateTime nowBeijing, ) {…}` — Classifies a BYKC course relative to [nowBeijing] without fabricating
+  <sub>function · application/bykc_rules.dart:121</sub>
+- `List<String> extractBykcCampuses(List<BykcCourse> courses) {…}`
+  <sub>function · application/bykc_rules.dart:155</sub>
+- `List<BykcCourse> filterBykcCourses( List<BykcCourse> courses, { required BykcFilterState filter, required String query, required DateTime nowBeijing, }) {…}`
+  <sub>function · application/bykc_rules.dart:167</sub>
+- `class BykcConflictItem` — One time-overlap conflict between a BYKC course and a schedule class or
+  <sub>class · application/bykc_rules.dart:212</sub>
+    - `const BykcConflictItem({ required this.source, required this.title, required this.timeLabel, });`  <sub>:213</sub>
+- `List<BykcConflictItem> detectBykcConflicts( BykcCourse target, { ScheduleResponse? schedule, List<BykcChosenRecord>? chosen, }) {…}` — Detects strict half-open `[start, end)` time overlaps between [target] and
+  <sub>function · application/bykc_rules.dart:227</sub>
+- `DateTime? bykcSelectReminderTime( BykcCourse course, { required DateTime nowBeijing, }) {…}` — Computes the 5-minute-prior registration reminder time for an upcoming BYKC
+  <sub>function · application/bykc_rules.dart:305</sub>
+- `DateTime? parseBeijingDateTime(String? raw) => …`
+  <sub>function · application/bykc_rules.dart:316</sub>
+- `DateTime? parseBeijingDate(String? raw) => …`
+  <sub>function · application/bykc_rules.dart:318</sub>
 
 ## application/campus_activities.dart
 
@@ -304,6 +351,22 @@
     - `void reconcile(Iterable<String> keys, {bool reset = false}) {…}`  <sub>:13</sub>
     - `void select(int value) => …`  <sub>:24</sub>
 
+## application/custom_schedule.dart
+
+- `bool isCustomScheduleCourse(ScheduleCourse course) => …`
+  <sub>function · application/custom_schedule.dart:8</sub>
+- `class CustomScheduleCourse` — A local, user-authored custom course stored separately from official school
+  <sub>class · application/custom_schedule.dart:13</sub>
+    - `const CustomScheduleCourse({ required this.id, required this.name, required this.day, required this.startSection, required this.endSection, required this.startWeek, required this.endWeek, this.place, this.teacher, });`  <sub>:14</sub>
+    - `bool appliesToWeek(int week) => …`  <sub>:36</sub>
+    - `ScheduleCourse toScheduleCourse() => …`  <sub>:38</sub>
+    - `Map<String, Object?> toJson() => …`  <sub>:48</sub>
+    - `static CustomScheduleCourse? fromJson(Object? raw) {…}`  <sub>:60</sub>
+    - `static String encodeList(List<CustomScheduleCourse> items) => …`  <sub>:103</sub>
+    - `static List<CustomScheduleCourse> decodeList(String? raw) {…}`  <sub>:108</sub>
+- `List<ScheduleCourse> mergeWithCustomCourses( List<ScheduleCourse> official, List<CustomScheduleCourse> custom, int weekNumber, ) {…}` — Merges official school courses with active local custom courses for
+  <sub>function · application/custom_schedule.dart:133</sub>
+
 ## application/diagnostic_log.dart
 
 - `class DiagnosticEntry` — Allowlisted diagnostics only: no exception text, URLs, account or payloads.
@@ -353,23 +416,27 @@
 - `String failureMessage(FailureCode? code, {String? detail}) {…}` — Maps typed Rust domain failure codes to human-readable Chinese error messages.
   <sub>function · application/failure_message.dart:5</sub>
 - `String failureAdvice({required bool hasStaleValue, FailureCode? failure}) {…}` — The advice line shown under a failed read.
-  <sub>function · application/failure_message.dart:38</sub>
+  <sub>function · application/failure_message.dart:39</sub>
 
 ## application/file_actions.dart
 
 - `typedef HomeworkFilePicker = Future<XFile?> Function();` — Local file actions the presentation layer needs. The composition root binds
-  <sub>typedef · application/file_actions.dart:9</sub>
+  <sub>typedef · application/file_actions.dart:11</sub>
 - `typedef HomeworkFileSave = Future<FileSaveResult> Function(` — Saves the file the user chose. The commit is the authorization point: a
-  <sub>typedef · application/file_actions.dart:13</sub>
+  <sub>typedef · application/file_actions.dart:15</sub>
 - `enum FileSaveStatus { saved, cancelled, stale }`
-  <sub>enum · application/file_actions.dart:19</sub>
-- `enum FileOpenStatus { opened, unsupported, unavailable, stale }`
   <sub>enum · application/file_actions.dart:21</sub>
+- `enum FileOpenStatus { opened, unsupported, unavailable, stale }`
+  <sub>enum · application/file_actions.dart:23</sub>
 - `class FileSaveResult` — Contains a local capability only, never a school URL, credential or raw URI.
-  <sub>class · application/file_actions.dart:24</sub>
-    - `final Future<FileOpenStatus> Function()? _opener;`  <sub>:36</sub>
-    - `bool get canOpen => …`  <sub>:37</sub>
-    - `Future<FileOpenStatus> open() async => …`  <sub>:38</sub>
+  <sub>class · application/file_actions.dart:26</sub>
+    - `final Future<FileOpenStatus> Function()? _opener;`  <sub>:38</sub>
+    - `bool get canOpen => …`  <sub>:39</sub>
+    - `Future<FileOpenStatus> open() async => …`  <sub>:40</sub>
+- `enum GalleryImageSaveStatus { savedToGallery, savedToFile, cancelled, stale }`
+  <sub>enum · application/file_actions.dart:44</sub>
+- `typedef GalleryImageSaver = Future<GalleryImageSaveStatus> Function(` — Domain-neutral saver for user-initiated PNG exports (e.g. BYKC course
+  <sub>typedef · application/file_actions.dart:49</sub>
 
 ## application/finance.dart
 
@@ -391,6 +458,50 @@
 - `class GatewayVerificationException implements Exception` — Typed failure preserves school rejection, expiry and transport distinctions.
   <sub>class · application/gateway_verification_failure.dart:4</sub>
     - `const GatewayVerificationException(this.failure);`  <sub>:5</sub>
+
+## application/grade_baseline.dart
+
+- `class GradeBaseline` — Account-isolated digest-only baseline map across up to [_maxTrackedTerms]
+  <sub>class · application/grade_baseline.dart:14</sub>
+    - `const GradeBaseline({ required this.terms, required this.updatedAt, });`  <sub>:15</sub>
+    - `Map<String, String>? entriesFor(String termId) => …`  <sub>:23</sub>
+    - `String encode() => …`  <sub>:25</sub>
+    - `static GradeBaseline? decode(String? raw) {…}`  <sub>:31</sub>
+- `class GradeNewNotice` — Privacy-safe count-only banner payload for newly detected grades.
+  <sub>class · application/grade_baseline.dart:82</sub>
+    - `const GradeNewNotice({ required this.termId, required this.newCount, required this.updatedCount, required this.detectedAt, });`  <sub>:83</sub>
+    - `int get totalChanges => …`  <sub>:95</sub>
+    - `String encode() => …`  <sub>:97</sub>
+    - `static GradeNewNotice? decode(String? raw) {…}`  <sub>:105</sub>
+- `class GradeDiffOutcome`
+  <sub>class · application/grade_baseline.dart:132</sub>
+    - `const GradeDiffOutcome({ required this.baseline, required this.isFirstBaseline, required this.newlyPublished, required this.scoreUpdated, });`  <sub>:133</sub>
+    - `bool get hasChanges => …`  <sub>:145</sub>
+- `GradeDiffOutcome? diffGradeResponse( GradeBaseline? previous, GradeResponse current, { required String timestamp, }) {…}` — Compares a freshly loaded [GradeResponse] against [previous] for the same
+  <sub>function · application/grade_baseline.dart:151</sub>
+
+## application/grade_simulator.dart
+
+- `class GradeRulePreset` — Declarative, code-free local filter rule for selective weighted average and
+  <sub>class · application/grade_simulator.dart:10</sub>
+    - `const GradeRulePreset({ required this.name, this.includeCourseTypes = const [], this.excludeCourseTypes = const [], this.excludeNameKeywords = const [], this.minCredit, });`  <sub>:11</sub>
+    - `static const List<GradeRulePreset> builtIn = [ GradeRulePreset(name: '全部有效成绩'), GradeRulePreset( name: '仅必修与核心课', includeCourseTypes: ['必修', '核心'], ), GradeRulePreset( name: '排除选修与体育', excludeCourseTypes: ['选修', '公选'], excludeNameKeywords: ['体育'], ), ];`  <sub>:25</sub>
+    - `Map<String, Object?> toJson() => …`  <sub>:38</sub>
+    - `String encodeJson() => …`  <sub>:47</sub>
+    - `static GradeRulePreset? parseJson(String raw) {…}`  <sub>:49</sub>
+    - `static List<GradeRulePreset> decodeList(String? raw) {…}`  <sub>:87</sub>
+    - `static String encodeList(List<GradeRulePreset> presets) => …`  <sub>:105</sub>
+- `String? gradeNumericIneligibilityReason(GradeCourse course) {…}` — Checks whether a course has both a valid numeric score and positive credit.
+  <sub>function · application/grade_simulator.dart:110</sub>
+- `class GradeSimulationResult` — Local-only calculation result for a user-chosen subset of courses.
+  <sub>class · application/grade_simulator.dart:171</sub>
+    - `const GradeSimulationResult({ required this.includedCount, required this.excludedCount, required this.nonNumericCount, required this.totalCredits, required this.weightedAverage, required this.buaaGpa, });`  <sub>:172</sub>
+- `double buaaCourseGpa(double score) {…}` — Standard BUAA 4.0 GPA curve for numeric percentage scores.
+  <sub>function · application/grade_simulator.dart:190</sub>
+- `GradeSimulationResult simulateSelectedGrades( List<GradeCourse> courses, Set<String> selectedIds, ) {…}`
+  <sub>function · application/grade_simulator.dart:197</sub>
+- `String formatGradeSimulationSummary( GradeSimulationResult result, { required String termName, required String presetName, }) {…}`
+  <sub>function · application/grade_simulator.dart:235</sub>
 
 ## application/graduate.dart
 
@@ -558,8 +669,8 @@
 ## application/learning_ports.dart
 
 - `class LearningPorts` — The learning ports a service offers, resolved once.
-  <sub>class · application/learning_ports.dart:9</sub>
-    - `const LearningPorts({ this.context, this.announcements, this.resources, this.assessments, this.courses, });`  <sub>:10</sub>
+  <sub>class · application/learning_ports.dart:11</sub>
+    - `const LearningPorts({ this.context, this.announcements, this.resources, this.assessments, this.courses, });`  <sub>:12</sub>
 
 ## application/library_books.dart
 
@@ -623,6 +734,19 @@
 - `abstract interface class LibraryStatsGateway implements MirrorEnvironment` — Minimal anonymous statistics port used by maintenance connectivity checks.
   <sub>class · application/library_stats.dart:56</sub>
     - `Future<LibraryStatsRead> libraryStats({bool forceRefresh = false});`  <sub>:57</sub>
+
+## application/local_feature_store.dart
+
+- `abstract interface class LocalFeatureStore` — Account-isolated local JSON storage port for client-only preferences,
+  <sub>class · application/local_feature_store.dart:4</sub>
+    - `Future<String?> read(String account, String namespace);`  <sub>:5</sub>
+    - `Future<void> write(String account, String namespace, String content);`  <sub>:7</sub>
+    - `Future<void> delete(String account, String namespace);`  <sub>:9</sub>
+- `class MemoryLocalFeatureStore implements LocalFeatureStore` — Pure in-memory [LocalFeatureStore] for tests and offline demo sessions.
+  <sub>class · application/local_feature_store.dart:13</sub>
+    - `Future<String?> read(String account, String namespace) async => …`  <sub>:19</sub>
+    - `Future<void> write(String account, String namespace, String content) async {…}`  <sub>:23</sub>
+    - `Future<void> delete(String account, String namespace) async {…}`  <sub>:28</sub>
 
 ## application/local_tasks.dart
 
@@ -771,10 +895,10 @@
 ## application/platform_actions.dart
 
 - `class PlatformActions` — The platform actions the presentation layer needs.
-  <sub>class · application/platform_actions.dart:12</sub>
-    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.homeworkFileSave, this.checkinQrSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, });`  <sub>:13</sub>
-    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:43</sub>
-    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:46</sub>
+  <sub>class · application/platform_actions.dart:13</sub>
+    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.homeworkFileSave, this.checkinQrSaver, this.galleryImageSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, this.localFeatureStore, });`  <sub>:14</sub>
+    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:50</sub>
+    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:53</sub>
 
 ## application/query_snapshots.dart
 
@@ -866,12 +990,18 @@
 
 ## application/schedule_ics.dart
 
-- `Uint8List buildScheduleIcsBytes(ScheduleResponse data) => …` — Exports the currently loaded week schedule as a standard RFC 5545 `.ics`
-  <sub>function · application/schedule_ics.dart:8</sub>
+- `Uint8List buildScheduleIcsBytes( ScheduleResponse data, { Set<String>? includedCourseIds, List<ScheduleCourse>? overrideCourses, }) => …` — Exports the currently loaded week schedule (or a user-chosen subset) as a
+  <sub>function · application/schedule_ics.dart:9</sub>
 - `String scheduleIcsFileName(ScheduleResponse data) {…}`
-  <sub>function · application/schedule_ics.dart:11</sub>
-- `String buildScheduleIcs(ScheduleResponse data) {…}`
-  <sub>function · application/schedule_ics.dart:17</sub>
+  <sub>function · application/schedule_ics.dart:23</sub>
+- `String buildScheduleIcs( ScheduleResponse data, { Set<String>? includedCourseIds, List<ScheduleCourse>? overrideCourses, }) {…}`
+  <sub>function · application/schedule_ics.dart:29</sub>
+- `Uint8List buildWakeUpScheduleBytes( ScheduleResponse data, { Set<String>? includedCourseIds, List<ScheduleCourse>? overrideCourses, }) => …` — Exports the loaded week (or selected subset) in WakeUp `.wakeup_schedule`
+  <sub>function · application/schedule_ics.dart:84</sub>
+- `String scheduleWakeUpFileName(ScheduleResponse data) {…}`
+  <sub>function · application/schedule_ics.dart:98</sub>
+- `String buildWakeUpScheduleJson( ScheduleResponse data, { Set<String>? includedCourseIds, List<ScheduleCourse>? overrideCourses, }) {…}`
+  <sub>function · application/schedule_ics.dart:104</sub>
 
 ## application/school_rules.dart
 
@@ -879,6 +1009,17 @@
   <sub>class · application/school_rules.dart:8</sub>
     - `HomeworkDeadlineStatus homeworkDeadline(String? dueAt, DateTime now);` — Classify a school deadline against the Beijing wall clock.  <sub>:10</sub>
     - `bool checkinWindowOpen( String date, String beginsAt, String endsAt, DateTime now, );` — Whether a check-in session accepts a sign-in at `now`.  <sub>:13</sub>
+
+## application/school_schedule_clock.dart
+
+- `String formatClockHm((int, int) clock) => …`
+  <sub>function · application/school_schedule_clock.dart:38</sub>
+- `DateTime? parseIsoDateUtc(String? raw) {…}`
+  <sub>function · application/school_schedule_clock.dart:48</sub>
+- `String formatIsoDateUtc(DateTime date) => …`
+  <sub>function · application/school_schedule_clock.dart:59</sub>
+- `DateTime? parseBeijingDateTimeUtc(String? raw) {…}`
+  <sub>function · application/school_schedule_clock.dart:64</sub>
 
 ## application/school_timestamp.dart
 
@@ -1001,3 +1142,12 @@
     - `const TaskStorageScope({ super.key, required this.resolve, required super.child, });`  <sub>:7</sub>
     - `static TaskStorageRoot read(BuildContext context) {…}`  <sub>:15</sub>
     - `bool updateShouldNotify(TaskStorageScope oldWidget) => …`  <sub>:22</sub>
+
+## application/widget_payload.dart
+
+- `String? buildTodayWidgetPayloadJson(TodayResponse value) {…}` — Builds a v2 multi-day widget payload JSON string from a single-day
+  <sub>function · application/widget_payload.dart:9</sub>
+- `String? buildScheduleWeekWidgetPayloadJson(ScheduleResponse data) {…}` — Builds a v2 multi-day widget payload JSON string covering all 7 days of the
+  <sub>function · application/widget_payload.dart:33</sub>
+- `String formatWidgetCourseTime(ScheduleCourse course) {…}`
+  <sub>function · application/widget_payload.dart:72</sub>

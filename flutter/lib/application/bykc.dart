@@ -28,6 +28,7 @@ class BykcCourseDetails {
     this.enrolled,
     this.campuses = const [],
     this.summary,
+    this.summaryImages = const [],
     this.selected,
     this.hasSignConfig,
   });
@@ -42,12 +43,14 @@ class BykcCourseDetails {
       enrolled = null,
       campuses = const [],
       summary = null,
+      summaryImages = const [],
       selected = null,
       hasSignConfig = null;
 
   final String? start, end, selectStart, selectEnd, cancelEnd, summary;
   final int? capacity, enrolled;
   final List<String> campuses;
+  final List<String> summaryImages;
   final bool? selected, hasSignConfig;
 }
 

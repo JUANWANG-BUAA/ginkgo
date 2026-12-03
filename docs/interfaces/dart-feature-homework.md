@@ -22,29 +22,29 @@
 ## features/homework/homework_files_widgets.dart
 
 - `String homeworkSubmitMethodLabel(String method) => …` — 学校提交方式的中文名。未识别的取值原样保留，便于排查协议变化。
-  <sub>function · features/homework/homework_files_widgets.dart:6</sub>
+  <sub>function · features/homework/homework_files_widgets.dart:7</sub>
 - `String homeworkAttachmentKindLabel(String kind) => …` — 附件种类的中文名。
-  <sub>function · features/homework/homework_files_widgets.dart:17</sub>
+  <sub>function · features/homework/homework_files_widgets.dart:18</sub>
 - `String homeworkCapabilityLabel(String capability) => …` — 提交能力的中文名。
-  <sub>function · features/homework/homework_files_widgets.dart:28</sub>
+  <sub>function · features/homework/homework_files_widgets.dart:29</sub>
 - `String homeworkCapabilityStateLabel(String state) => …` — 提交能力状态的中文名。
-  <sub>function · features/homework/homework_files_widgets.dart:40</sub>
+  <sub>function · features/homework/homework_files_widgets.dart:41</sub>
 - `class HomeworkSubmitSummary extends StatelessWidget` — 作业提交方式与次数摘要。
-  <sub>class · features/homework/homework_files_widgets.dart:51</sub>
-    - `const HomeworkSubmitSummary({super.key, required this.data});`  <sub>:52</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:57</sub>
+  <sub>class · features/homework/homework_files_widgets.dart:52</sub>
+    - `const HomeworkSubmitSummary({super.key, required this.data});`  <sub>:53</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:58</sub>
 - `class HomeworkAttachmentList extends StatelessWidget` — 作业附件列表，每项提供保存入口。
-  <sub>class · features/homework/homework_files_widgets.dart:78</sub>
-    - `const HomeworkAttachmentList({ super.key, required this.attachments, required this.busy, required this.onDownload, });`  <sub>:79</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:91</sub>
+  <sub>class · features/homework/homework_files_widgets.dart:79</sub>
+    - `const HomeworkAttachmentList({ super.key, required this.attachments, required this.busy, required this.onDownload, });`  <sub>:80</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:92</sub>
 - `class HomeworkCapabilityNotes extends StatelessWidget` — 不可用的提交能力说明。能力不可用时必须说明原因，避免用户反复重试。
-  <sub>class · features/homework/homework_files_widgets.dart:107</sub>
-    - `const HomeworkCapabilityNotes({ super.key, required this.capabilities, required this.methods, });`  <sub>:108</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:118</sub>
+  <sub>class · features/homework/homework_files_widgets.dart:108</sub>
+    - `const HomeworkCapabilityNotes({ super.key, required this.capabilities, required this.methods, });`  <sub>:109</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:119</sub>
 - `class HomeworkSubmitActions extends StatelessWidget` — 个人文件作答的上传与提交操作区。
-  <sub>class · features/homework/homework_files_widgets.dart:154</sub>
-    - `const HomeworkSubmitActions({ super.key, required this.limitBytes, required this.receipt, required this.uncertain, required this.busy, required this.blocked, required this.onUpload, required this.onSubmit, });`  <sub>:155</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:175</sub>
+  <sub>class · features/homework/homework_files_widgets.dart:155</sub>
+    - `const HomeworkSubmitActions({ super.key, required this.limitBytes, required this.receipt, required this.uncertain, required this.busy, required this.blocked, required this.onUpload, required this.onSubmit, });`  <sub>:156</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:176</sub>
 - `class HomeworkPendingSubmissionNotice extends StatelessWidget` — 本机待确认提交的提示与回查入口。
   <sub>class · features/homework/homework_files_widgets.dart:213</sub>
     - `const HomeworkPendingSubmissionNotice({ super.key, required this.count, required this.busy, required this.onReconcile, });`  <sub>:214</sub>

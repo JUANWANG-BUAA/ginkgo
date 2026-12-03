@@ -23,6 +23,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'today_checkin_section.dart';
 import 'today_course_section.dart';
+import 'today_grade_notice_banner.dart';
 import 'today_homework_section.dart';
 import 'today_page_actions.dart';
 import 'today_page_header.dart';
@@ -35,6 +36,7 @@ class TodayPage extends StatefulWidget {
     super.key,
     required this.service,
     required this.fileActions,
+    this.verifiedRoute,
     this.accountName,
     this.accountId,
     this.storageRoot,
@@ -45,6 +47,7 @@ class TodayPage extends StatefulWidget {
 
   /// The platform actions bound by the composition root.
   final PlatformActions fileActions;
+  final VerifiedRouteGateway? verifiedRoute;
   final ValueChanged<String>? onOpenFeature;
   final String? accountName;
   final String? accountId;
@@ -98,6 +101,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       final generation = _generation;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && generation == _generation && _active == true) {
+          setState(() => _gradeNoticeToken++);
           unawaited(_loadTasks());
         }
       });
@@ -106,6 +110,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
 
   int _generation = 0;
   int examRefreshToken = 0;
+  int _gradeNoticeToken = 0;
   int routeRevision = 0;
   DateTime get _now => todaySchoolNow((widget.now ?? DateTime.now)());
   late RefreshSection<TodayTasksSnapshot> tasks;
@@ -476,8 +481,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                     routeRevision: routeRevision,
                     captivePortal: _captivePortal,
                     onOpenWifiSettings: widget.fileActions.openWifiSettings,
-                    verifiedRoute: ServiceCapabilities.resolve(widget.service)
-                        .verifiedRoute,
+                    verifiedRoute:
+                        widget.verifiedRoute ??
+                        ServiceCapabilities.resolve(
+                          widget.service,
+                        ).verifiedRoute,
                     onOpenDiagnostics: _openDiagnostics,
                   ),
                   if (data == null)
@@ -510,6 +518,16 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                             widget.onOpenFeature?.call('checkin'),
                       ),
                     ),
+                  TodayGradeNoticeBanner(
+                    accountId: widget.accountId,
+                    localStore: widget.service.isDemo
+                        ? null
+                        : widget.fileActions.localFeatureStore,
+                    refreshToken: _gradeNoticeToken,
+                    onOpenGrades: widget.onOpenFeature == null
+                        ? null
+                        : () => widget.onOpenFeature!('grades'),
+                  ),
                   TodayCheckInSection(
                     section: checkin,
                     now: _now,

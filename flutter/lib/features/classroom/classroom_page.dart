@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/rendering.dart';
 
 import 'package:ginkgo_mirror/application/collection_window.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
@@ -30,6 +31,8 @@ class _ClassroomPageState extends State<ClassroomPage> {
   final scrollController = ScrollController();
   final window = CollectionWindow();
   final resultsAnchor = CollectionAnchor();
+  final resultListKey = GlobalKey();
+  final pinnedHeaderKey = GlobalKey();
   final filters = ClassroomFilters();
   String? selectedBuilding;
   List<ClassroomRoomRow> rows = [];
@@ -130,11 +133,13 @@ class _ClassroomPageState extends State<ClassroomPage> {
       return;
     }
     final ticket = ++generation;
+    final startAnchor = force ? _captureRefreshAnchor() : null;
     setState(() {
       busy = true;
       error = null;
       notice = null;
     });
+    _restoreRefreshAnchor(startAnchor);
     try {
       final result = await widget.service.classrooms(
         DemoScope(campus: campus, date: date, forceRefresh: force),
@@ -147,6 +152,7 @@ class _ClassroomPageState extends State<ClassroomPage> {
         ),
       );
       if (!mounted || ticket != generation) return;
+      final endAnchor = force ? _captureRefreshAnchor() : null;
       setState(() {
         busy = false;
         if (result.failure != null && result.buildings.isEmpty) {
@@ -169,13 +175,100 @@ class _ClassroomPageState extends State<ClassroomPage> {
           filtersExpanded = true;
         }
       });
+      _restoreRefreshAnchor(endAnchor);
     } catch (_) {
       if (!mounted || ticket != generation) return;
+      final errorAnchor = force ? _captureRefreshAnchor() : null;
       setState(() {
         busy = false;
         error = failureMessage(null);
       });
+      _restoreRefreshAnchor(errorAnchor);
     }
+  }
+
+  _RefreshScrollAnchor? _captureRefreshAnchor() {
+    if (!scrollController.hasClients || response == null) return null;
+    final anchorOffset = resultsAnchor.currentOffset();
+    if (anchorOffset == null || scrollController.offset <= anchorOffset) {
+      return null;
+    }
+    final headerBox =
+        pinnedHeaderKey.currentContext?.findRenderObject() as RenderBox?;
+    final visibleTop = headerBox != null && headerBox.attached
+        ? headerBox.localToGlobal(Offset(0, headerBox.size.height)).dy
+        : 0.0;
+    final sliver = resultListKey.currentContext?.findRenderObject();
+    if (sliver is RenderSliverMultiBoxAdaptor && sliver.attached) {
+      var child = sliver.firstChild;
+      while (child != null) {
+        final data = child.parentData;
+        if (data is SliverMultiBoxAdaptorParentData && data.index != null) {
+          final dy = child.localToGlobal(Offset.zero).dy;
+          if (dy + child.size.height > visibleTop) {
+            final globalIndex = window.start + data.index!;
+            if (globalIndex >= 0 && globalIndex < rows.length) {
+              final row = rows[globalIndex];
+              return _RefreshScrollAnchor(
+                anchorOffset: anchorOffset,
+                roomKey: '${row.building}/${row.room.id}',
+                roomTop: dy,
+              );
+            }
+          }
+        }
+        child = sliver.childAfter(child);
+      }
+    }
+    return _RefreshScrollAnchor(anchorOffset: anchorOffset);
+  }
+
+  void _restoreRefreshAnchor(_RefreshScrollAnchor? anchor) {
+    if (anchor == null) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !scrollController.hasClients) return;
+      double? delta;
+      if (anchor.roomKey != null && anchor.roomTop != null) {
+        final localIndex = _visibleRowLocalIndex(anchor.roomKey!);
+        final sliver = resultListKey.currentContext?.findRenderObject();
+        if (localIndex != null &&
+            sliver is RenderSliverMultiBoxAdaptor &&
+            sliver.attached) {
+          var child = sliver.firstChild;
+          while (child != null) {
+            final data = child.parentData;
+            if (data is SliverMultiBoxAdaptorParentData &&
+                data.index == localIndex) {
+              delta = child.localToGlobal(Offset.zero).dy - anchor.roomTop!;
+              break;
+            }
+            child = sliver.childAfter(child);
+          }
+        }
+      }
+      if (delta == null) {
+        final afterAnchorOffset = resultsAnchor.currentOffset();
+        if (afterAnchorOffset != null) {
+          delta = afterAnchorOffset - anchor.anchorOffset;
+        }
+      }
+      if (delta == null || delta.abs() <= 0.5) return;
+      final position = scrollController.position;
+      scrollController.jumpTo(
+        (scrollController.offset + delta).clamp(
+          position.minScrollExtent,
+          position.maxScrollExtent,
+        ),
+      );
+    });
+  }
+
+  int? _visibleRowLocalIndex(String key) {
+    for (var i = window.start; i < window.end && i < rows.length; i++) {
+      final row = rows[i];
+      if ('${row.building}/${row.room.id}' == key) return i - window.start;
+    }
+    return null;
   }
 
   void searchChanged() {
@@ -293,20 +386,21 @@ class _ClassroomPageState extends State<ClassroomPage> {
                     ),
                   if (response == null && (busy || initializing))
                     ClassroomLoadingState(initializing: initializing)
-                  else if (busy)
-                    const ClassroomRefreshingState()
-                  else if (!queried && error == null)
+                  else if (!queried && error == null && !busy)
                     const ClassroomMessageState(
                       title: '选择范围后查询',
                       description: '查询结果来自学校当天公布的空闲安排，不会占用或预订教室。',
                     )
-                  else if (response case final result? when queried)
+                  else if (response case final result? when queried) ...[
                     ClassroomResultSummarySection(
                       result: result,
                       isDemo: widget.service.isDemo,
                       hasFilters: hasFilters,
                       onClearFilters: resetFilters,
                     ),
+                    if (busy) const ClassroomRefreshingState(),
+                  ] else if (busy)
+                    const ClassroomRefreshingState(),
                 ],
               ),
             ),
@@ -314,6 +408,7 @@ class _ClassroomPageState extends State<ClassroomPage> {
             if (response != null)
               PinnedHeaderSliver(
                 child: ClassroomResultsHeader(
+                  key: pinnedHeaderKey,
                   search: search,
                   buildings: response!.buildings,
                   window: window,
@@ -342,7 +437,11 @@ class _ClassroomPageState extends State<ClassroomPage> {
                 ),
               ),
             if (response != null && rows.isEmpty) const ClassroomEmptyResults(),
-            ClassroomResultList(rows: rows, window: window),
+            ClassroomResultList(
+              sliverKey: resultListKey,
+              rows: rows,
+              window: window,
+            ),
             SliverToBoxAdapter(
               child: ClassroomFooterNote(
                 isDemo: widget.service.isDemo,
@@ -358,4 +457,16 @@ class _ClassroomPageState extends State<ClassroomPage> {
       ),
     ),
   );
+}
+
+class _RefreshScrollAnchor {
+  const _RefreshScrollAnchor({
+    required this.anchorOffset,
+    this.roomKey,
+    this.roomTop,
+  });
+
+  final double anchorOffset;
+  final String? roomKey;
+  final double? roomTop;
 }

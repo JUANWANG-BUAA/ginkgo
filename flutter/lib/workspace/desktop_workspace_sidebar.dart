@@ -14,14 +14,14 @@ Widget workspaceBrandIdentity(
   final accent = CupertinoTheme.of(context).primaryColor;
   final accountText = accountName ?? (isDemo ? '离线演示' : '校园工作台');
   return Container(
-    padding: const EdgeInsets.fromLTRB(16, 18, 16, 14),
+    padding: GinkgoSpacing.edgeInsetsFocusRow,
     decoration: BoxDecoration(
       border: Border(
         bottom: BorderSide(
           color: CupertinoColors.separator
               .resolveFrom(context)
               .withValues(alpha: 0.16),
-          width: 0.5,
+          width: GinkgoSpacing.hairline,
         ),
       ),
     ),
@@ -31,7 +31,7 @@ Widget workspaceBrandIdentity(
           width: 38,
           height: 38,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(GinkgoRadii.compact),
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
@@ -46,7 +46,7 @@ Widget workspaceBrandIdentity(
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: GinkgoSpacing.md),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,7 +60,7 @@ Widget workspaceBrandIdentity(
                   letterSpacing: -0.2,
                 ),
               ),
-              const SizedBox(height: 2),
+              const SizedBox(height: GinkgoSpacing.opticalIconInset),
               Row(
                 children: [
                   Flexible(
@@ -68,18 +68,17 @@ Widget workspaceBrandIdentity(
                       accountText,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
+                      style: GinkgoTypography.caption2.copyWith(
                         color: CupertinoColors.secondaryLabel.resolveFrom(
                           context,
                         ),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 5),
+                  const SizedBox(width: GinkgoSpacing.compact),
                   Container(
-                    width: 5,
-                    height: 5,
+                    width: GinkgoSpacing.compact,
+                    height: GinkgoSpacing.compact,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       color: isDemo
@@ -87,11 +86,10 @@ Widget workspaceBrandIdentity(
                           : GinkgoColors.connectionOnline,
                     ),
                   ),
-                  const SizedBox(width: 4),
+                  const SizedBox(width: GinkgoSpacing.xs),
                   Text(
                     isDemo ? '演示' : '已连接',
-                    style: TextStyle(
-                      fontSize: 11,
+                    style: GinkgoTypography.caption2.copyWith(
                       color: CupertinoColors.secondaryLabel.resolveFrom(
                         context,
                       ),
@@ -113,7 +111,10 @@ Widget workspaceSidebarItem(
   required bool selected,
   required VoidCallback onPressed,
 }) => Padding(
-  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+  padding: const EdgeInsets.symmetric(
+    horizontal: GinkgoSpacing.xs,
+    vertical: GinkgoSpacing.opticalIconInset,
+  ),
   child: AppleNavigationItem(
     key: ValueKey('desktop-sidebar-${destination.id}'),
     title: destination.title,
@@ -135,11 +136,11 @@ Widget workspaceSidebarFooter(
         color: CupertinoColors.separator
             .resolveFrom(context)
             .withValues(alpha: 0.16),
-        width: 0.5,
+        width: GinkgoSpacing.hairline,
       ),
     ),
   ),
-  padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
+  padding: const EdgeInsets.all(GinkgoSpacing.sm),
   child: Column(
     mainAxisSize: MainAxisSize.min,
     children: [

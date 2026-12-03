@@ -1,6 +1,7 @@
 import 'package:ginkgo_mirror/application/checkin_qr.dart';
 import 'package:ginkgo_mirror/application/file_actions.dart';
 import 'package:ginkgo_mirror/application/learning_file_actions.dart';
+import 'package:ginkgo_mirror/application/local_feature_store.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
 
 /// The platform actions the presentation layer needs.
@@ -15,10 +16,12 @@ class PlatformActions {
     this.homeworkFilePicker,
     this.homeworkFileSave,
     this.checkinQrSaver,
+    this.galleryImageSaver,
     this.checkinQrHelper,
     this.maintenance,
     this.networkStatus,
     this.openWifiSettings,
+    this.localFeatureStore,
   });
 
   /// Saves a learning resource locally and offers to open it.
@@ -33,6 +36,10 @@ class PlatformActions {
   /// Writes a single overwritten check-in QR image to the album or chosen file.
   final CheckinQrSaver? checkinQrSaver;
 
+  /// Writes a distinct user-saved PNG (e.g. BYKC poster/QR) without touching
+  /// the overwritten check-in QR slot.
+  final GalleryImageSaver? galleryImageSaver;
+
   /// Optional Android quick-jump and notification-shade refresh helper.
   final CheckinQrQuickHelper? checkinQrHelper;
 
@@ -44,4 +51,8 @@ class PlatformActions {
 
   /// Opens system Wi-Fi settings so the user can complete campus portal login.
   final Future<bool> Function()? openWifiSettings;
+
+  /// Account-isolated local store for non-credential client features (BYKC
+  /// filters, grade simulation presets, custom courses, grade baselines).
+  final LocalFeatureStore? localFeatureStore;
 }

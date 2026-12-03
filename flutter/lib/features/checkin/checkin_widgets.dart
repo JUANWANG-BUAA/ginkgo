@@ -51,7 +51,7 @@ class CheckinCourseRow extends StatelessWidget {
     ];
     return Padding(
       key: Key('checkin-course-${course.id}'),
-      padding: const EdgeInsets.all(16),
+      padding: GinkgoSpacing.edgeInsetsCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -59,40 +59,37 @@ class CheckinCourseRow extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 3),
+                padding: GinkgoSpacing.edgeInsetsStatusGlyphAlignment,
                 child: Icon(icon, size: 25, color: color),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: GinkgoSpacing.md),
               Expanded(
                 child: Text(
                   course.courseName,
-                  style: const TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
+                  style: GinkgoTypography.headline.copyWith(
+                    color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: GinkgoSpacing.sm),
           Text(
             details.join(' · '),
-            style: TextStyle(
-              fontSize: 14,
+            style: GinkgoTypography.subheadline.copyWith(
               height: 1.4,
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: GinkgoSpacing.sm),
           Wrap(
-            spacing: 12,
-            runSpacing: 6,
+            spacing: GinkgoSpacing.md,
+            runSpacing: GinkgoSpacing.small,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 label,
-                style: TextStyle(
-                  fontSize: 14,
+                style: GinkgoTypography.subheadline.copyWith(
                   fontWeight: FontWeight.w600,
                   color: color,
                 ),
@@ -100,16 +97,14 @@ class CheckinCourseRow extends StatelessWidget {
               if (course.mergedRecordCount > 1)
                 Text(
                   '合并 ${course.mergedRecordCount} 条',
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: GinkgoTypography.footnote.copyWith(
                     color: CupertinoColors.secondaryLabel.resolveFrom(context),
                   ),
                 ),
               if (course.conflicting || course.signInAllowed == false)
-                const Text(
+                Text(
                   '记录不一致',
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: GinkgoTypography.footnote.copyWith(
                     color: AppleDesign.statusPending,
                   ),
                 ),
@@ -207,21 +202,24 @@ class CheckinStatusSummary extends StatelessWidget {
               '未签到 $notSigned',
               if (unknown > 0) '待确认 $unknown',
             ].join(' · '),
-            style: TextStyle(
-              fontSize: 14,
+            style: GinkgoTypography.subheadline.copyWith(
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
           additionalInfo: Text(
             '核对 ${schoolClockLabel(fetchedAt)}',
-            style: TextStyle(
-              fontSize: 13,
+            style: GinkgoTypography.footnote.copyWith(
               color: CupertinoColors.tertiaryLabel.resolveFrom(context),
             ),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+          padding: const EdgeInsets.fromLTRB(
+            GinkgoSpacing.base,
+            0,
+            GinkgoSpacing.base,
+            GinkgoSpacing.base,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -230,10 +228,10 @@ class CheckinStatusSummary extends StatelessWidget {
                 value: '已签到 $signed，未签到 $notSigned，待确认 $unknown',
                 child: ExcludeSemantics(
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(5),
+                    borderRadius: BorderRadius.circular(GinkgoRadii.pill),
                     child: SizedBox(
                       key: const Key('checkin-status-meter'),
-                      height: 8,
+                      height: GinkgoSpacing.sm,
                       child: Row(
                         children: [
                           if (signed > 0)
@@ -272,10 +270,10 @@ class CheckinStatusSummary extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: GinkgoSpacing.md),
               Wrap(
-                spacing: 16,
-                runSpacing: 8,
+                spacing: GinkgoSpacing.base,
+                runSpacing: GinkgoSpacing.sm,
                 children: [
                   _countLegend(
                     context,

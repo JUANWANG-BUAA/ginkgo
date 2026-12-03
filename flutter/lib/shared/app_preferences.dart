@@ -107,6 +107,12 @@ class AppPreferences extends ChangeNotifier {
   String? favoriteLibraryAreaId;
   String? favoriteLibraryAreaName;
 
+  /// Local client-side login rejection pacing persisted across app restarts.
+  /// Stores only a small counter and a UTC epoch-ms deadline — never accounts,
+  /// passwords, cookies or school responses.
+  int loginRejectedCount = 0;
+  int? loginRetryUntilEpochMs;
+
   static Future<void> _discardWrite(Map<String, Object> _) async {}
 
   static Future<Map<String, Object?>?> _emptyRead() async => null;
@@ -180,6 +186,14 @@ class AppPreferences extends ChangeNotifier {
               (value['favoriteLibraryAreaName'] as String).isNotEmpty
           ? value['favoriteLibraryAreaName'] as String
           : null;
+      final rejected = value['loginRejectedCount'];
+      loginRejectedCount = rejected is int && rejected > 0
+          ? rejected.clamp(0, 20)
+          : 0;
+      final retryUntil = value['loginRetryUntilEpochMs'];
+      loginRetryUntilEpochMs = retryUntil is int && retryUntil > 0
+          ? retryUntil
+          : null;
       _notify();
     } catch (_) {
       if (!current()) return;
@@ -202,6 +216,8 @@ class AppPreferences extends ChangeNotifier {
     'lastMobileTab': ?lastMobileTab,
     'favoriteLibraryAreaId': ?favoriteLibraryAreaId,
     'favoriteLibraryAreaName': ?favoriteLibraryAreaName,
+    if (loginRejectedCount > 0) 'loginRejectedCount': loginRejectedCount,
+    'loginRetryUntilEpochMs': ?loginRetryUntilEpochMs,
   };
 
   Future<void> _scheduleSave(String failureMessage, {bool notify = true}) {
@@ -296,6 +312,30 @@ class AppPreferences extends ChangeNotifier {
     favoriteLibraryAreaName = name;
     return _scheduleSave('常去区域保存失败');
   }
+
+  /// Persists client-side login rejection pacing so restarting the app does not
+  /// immediately resume rapid password submissions.
+  Future<void> setLoginRetryBackoff({
+    required int rejectedCount,
+    int? retryUntilEpochMs,
+  }) {
+    final normalizedCount = rejectedCount.clamp(0, 20);
+    final normalizedUntil = retryUntilEpochMs != null && retryUntilEpochMs > 0
+        ? retryUntilEpochMs
+        : null;
+    if (loginRejectedCount == normalizedCount &&
+        loginRetryUntilEpochMs == normalizedUntil) {
+      return Future.value();
+    }
+    loginRejectedCount = normalizedCount;
+    loginRetryUntilEpochMs = normalizedUntil;
+    if (!hasBackingStore) return Future.value();
+    return _scheduleSave('登录冷却记录保存失败', notify: false);
+  }
+
+  /// Clears persisted login pacing after a verified sign-in.
+  Future<void> clearLoginRetryBackoff() =>
+      setLoginRetryBackoff(rejectedCount: 0, retryUntilEpochMs: null);
 }
 
 class AppPreferencesScope extends InheritedNotifier<AppPreferences> {

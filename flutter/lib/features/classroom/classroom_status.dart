@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -85,11 +86,11 @@ class ClassroomRefreshingState extends StatelessWidget {
     children: [
       Padding(
         key: const Key('classroom-refreshing'),
-        padding: const EdgeInsets.all(16),
-        child: Row(
+        padding: GinkgoSpacing.edgeInsetsCard,
+        child: const Row(
           children: [
-            const GinkgoActivity(size: 17),
-            const SizedBox(width: 10),
+            GinkgoActivity(size: 17),
+            SizedBox(width: GinkgoSpacing.sm),
             Text('正在刷新空教室…'),
           ],
         ),

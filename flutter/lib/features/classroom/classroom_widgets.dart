@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/collection_window.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/collection_toolbar.dart';
 
@@ -41,7 +42,11 @@ class ClassroomResultsHeader extends StatelessWidget {
     child: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+          padding: const EdgeInsets.only(
+            left: GinkgoSpacing.base,
+            top: GinkgoSpacing.sm,
+            right: GinkgoSpacing.base,
+          ),
           child: CupertinoSearchTextField(
             key: const Key('classroom-search'),
             controller: search,
@@ -84,14 +89,14 @@ class ClassroomResultsHeader extends StatelessWidget {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       const Icon(CupertinoIcons.building_2_fill, size: 17),
-                      const SizedBox(width: 6),
+                      const SizedBox(width: GinkgoSpacing.small),
                       Flexible(
                         child: Text(
                           selectedBuilding ?? '全部楼栋',
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: GinkgoSpacing.xs),
                       const Icon(CupertinoIcons.chevron_down, size: 11),
                     ],
                   ),
@@ -104,7 +109,7 @@ class ClassroomResultsHeader extends StatelessWidget {
               child: const Row(
                 children: [
                   Icon(CupertinoIcons.slider_horizontal_3, size: 17),
-                  SizedBox(width: 6),
+                  SizedBox(width: GinkgoSpacing.small),
                   Text('筛选'),
                 ],
               ),
@@ -142,17 +147,21 @@ class ClassroomResultTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: GinkgoSpacing.edgeInsetsPage,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (heading)
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            padding: const EdgeInsets.fromLTRB(
+              GinkgoSpacing.base,
+              GinkgoSpacing.base,
+              GinkgoSpacing.base,
+              GinkgoSpacing.sm,
+            ),
             child: Text(
               building,
-              style: TextStyle(
-                fontSize: 14,
+              style: GinkgoTypography.subheadline.copyWith(
                 fontWeight: FontWeight.w600,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
@@ -211,7 +220,7 @@ class ClassroomSectionStates extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.all(12),
+    padding: const EdgeInsets.all(GinkgoSpacing.md),
     child: LayoutBuilder(
       builder: (context, constraints) {
         final textScale = MediaQuery.textScalerOf(context).scale(13) / 13;
@@ -221,8 +230,8 @@ class ClassroomSectionStates extends StatelessWidget {
         );
         final width = (constraints.maxWidth - (columns - 1) * 8) / columns;
         return Wrap(
-          spacing: 8,
-          runSpacing: 8,
+          spacing: GinkgoSpacing.sm,
+          runSpacing: GinkgoSpacing.sm,
           children: [
             for (final section in states)
               Semantics(
@@ -233,11 +242,11 @@ class ClassroomSectionStates extends StatelessWidget {
                   width: width,
                   constraints: const BoxConstraints(minHeight: 36),
                   padding: const EdgeInsets.symmetric(
-                    vertical: 8,
-                    horizontal: 4,
+                    vertical: GinkgoSpacing.sm,
+                    horizontal: GinkgoSpacing.xs,
                   ),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: BorderRadius.circular(GinkgoRadii.badge),
                     color:
                         (section.available
                                 ? CupertinoColors.systemGreen
@@ -259,11 +268,10 @@ class ClassroomSectionStates extends StatelessWidget {
                                 context,
                               ),
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: GinkgoSpacing.xs),
                       Text(
                         '第 ${section.number} 节',
-                        style: TextStyle(
-                          fontSize: 13,
+                        style: GinkgoTypography.footnote.copyWith(
                           color: section.available
                               ? CupertinoColors.systemGreen
                               : CupertinoColors.secondaryLabel.resolveFrom(

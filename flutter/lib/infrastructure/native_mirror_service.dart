@@ -8,6 +8,7 @@ import '../application/homework_files.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../application/contracts.dart';
+import '../application/grade_baseline.dart';
 import '../application/campus_activities.dart';
 import '../application/cgyy_commands.dart';
 import '../application/checkin_progress.dart';
@@ -35,6 +36,7 @@ import 'package:ginkgo_mirror/infrastructure/native_library.dart';
 import 'package:ginkgo_mirror/infrastructure/native_library_loans.dart';
 import 'package:ginkgo_mirror/infrastructure/native_network_account.dart';
 import 'package:ginkgo_mirror/infrastructure/learning_snapshot_store.dart';
+import 'package:ginkgo_mirror/infrastructure/local_feature_file_store.dart';
 import 'package:ginkgo_mirror/infrastructure/offline_cache_store.dart';
 import 'package:ginkgo_mirror/infrastructure/widget_sync.dart';
 import 'package:ginkgo_mirror/infrastructure/native_reminder_planning.dart';
@@ -350,6 +352,16 @@ final class NativeMirrorService
       await OfflineCacheStore.shared.clearSessionHint();
       await OfflineCacheStore.shared.clearAccount(expectedAccount);
       await clearScheduleWidget();
+      if (expectedAccount != null && expectedAccount!.isNotEmpty) {
+        await LocalFeatureFileStore.shared.delete(
+          expectedAccount!,
+          kGradeBaselineNamespace,
+        );
+        await LocalFeatureFileStore.shared.delete(
+          expectedAccount!,
+          kGradeNoticeNamespace,
+        );
+      }
     } catch (_) {
       /* Storage is fail-closed; authentication must still be revoked. */
     }
@@ -446,6 +458,7 @@ final class NativeMirrorService
             requestedWeek: week,
           ),
         );
+        unawaited(syncScheduleWeekWidget(result));
       } else if (result.failure != null && result.termId.isEmpty) {
         final cached = await OfflineCacheStore.shared.readSchedule(
           owner,

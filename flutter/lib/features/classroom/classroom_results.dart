@@ -13,14 +13,17 @@ import 'classroom_widgets.dart';
 class ClassroomResultList extends StatelessWidget {
   const ClassroomResultList({
     super.key,
+    this.sliverKey,
     required this.rows,
     required this.window,
   });
+  final Key? sliverKey;
   final List<ClassroomRoomRow> rows;
   final CollectionWindow window;
 
   @override
   Widget build(BuildContext context) => SliverList.builder(
+    key: sliverKey,
     itemCount: window.end - window.start,
     findChildIndexCallback: (key) {
       if (key is! ValueKey<String>) return null;

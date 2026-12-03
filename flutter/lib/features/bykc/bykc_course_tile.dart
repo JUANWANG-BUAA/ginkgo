@@ -5,6 +5,7 @@ import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 import 'package:ginkgo_mirror/application/bykc.dart';
+import 'package:ginkgo_mirror/application/bykc_rules.dart';
 
 import 'bykc_widgets.dart';
 
@@ -18,11 +19,13 @@ class BykcCourseTile extends StatelessWidget {
     required this.course,
     required this.onTap,
     this.record,
+    this.conflicts = const [],
   });
 
   final BykcCourse course;
   final BykcChosenRecord? record;
   final VoidCallback onTap;
+  final List<BykcConflictItem> conflicts;
 
   /// 类别标签配色：美育、劳动教育、安全健康各有固定色，其余沿用主题色。
   Color _categoryTint(BuildContext context) => switch (course.categoryLabel) {
@@ -89,6 +92,18 @@ class BykcCourseTile extends StatelessWidget {
                     text:
                         '人数 ${details.enrolled ?? '—'} / ${details.capacity ?? '未提供'}',
                     tint: _capacityTint(context, details),
+                  ),
+                if (details.hasSignConfig == true)
+                  BykcLabel(
+                    text: '含签到配置',
+                    tint: AppleDesign.resourceTeal.resolveFrom(context),
+                  ),
+                if (conflicts.isNotEmpty)
+                  BykcLabel(
+                    text: conflicts.length == 1
+                        ? '与《${conflicts.first.title}》冲突'
+                        : '时间冲突 ${conflicts.length} 项',
+                    tint: AppleDesign.statusDanger.resolveFrom(context),
                   ),
               ],
             ),

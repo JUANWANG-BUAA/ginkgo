@@ -1,32 +1,32 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/widget_payload.dart';
 
 const _widgetChannel = MethodChannel('cn.edu.buaa.ginkgo/widget');
 
 /// Pushes the active account's today courses to the Android home-screen widget.
 /// Best-effort no-op on non-Android platforms or when no widget is pinned.
 Future<void> syncTodayScheduleWidget(TodayResponse value) async {
-  if (!Platform.isAndroid || value.failure != null || value.date.isEmpty) {
-    return;
-  }
+  if (!Platform.isAndroid) return;
+  final payload = buildTodayWidgetPayloadJson(value);
+  if (payload == null) return;
   try {
-    final payload = jsonEncode({
-      'date': value.date,
-      'courses': [
-        for (final c in value.courses)
-          {
-            'name': c.name,
-            'time': c.time ?? '',
-            'place': c.place ?? '',
-          },
-      ],
-    });
     await _widgetChannel.invokeMethod<void>('syncToday', payload);
+  } catch (_) {}
+}
+
+/// Pushes the loaded week's per-day courses so the Android widget can roll over
+/// to tomorrow's schedule after today's classes finish and across midnight.
+Future<void> syncScheduleWeekWidget(ScheduleResponse data) async {
+  if (!Platform.isAndroid) return;
+  final payload = buildScheduleWeekWidgetPayloadJson(data);
+  if (payload == null) return;
+  try {
+    await _widgetChannel.invokeMethod<void>('syncWeek', payload);
   } catch (_) {}
 }
 

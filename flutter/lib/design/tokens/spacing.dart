@@ -63,6 +63,7 @@ abstract final class GinkgoSpacing {
   static const double small = 6.0;
   static const double hairline = 0.5;
   static const double opticalIconInset = 1.0;
+  static const double meterBarHeight = 3.0;
   static const double factLabelWidth = 124.0;
   static const double metricColumnWidth = 108.0;
   static const double metricGridSpacing = 18.0;

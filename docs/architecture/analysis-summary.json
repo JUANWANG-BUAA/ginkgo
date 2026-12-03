@@ -1,13 +1,13 @@
 {
-  "revision": "3d12886a9351ac1aa2b3a5e98e245143f3889aed",
-  "sourceFingerprint": "07d9f5fba2d041cb86ddae8bfbb26c45b96c2816c266469dc9fbbbfb854633a6",
+  "revision": "bd75976e996716b32c75702d661bb23002faec2e",
+  "sourceFingerprint": "157681b97113b043f51e221b332ca3e84dad7f0f076713d48b6dbff2fdd92c89",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.99.1 (58cf8f9c 2026-10-13)",
-    "kotlin": "ast-grep 0.51.2"
+    "kotlin": "ast-grep 0.51.3"
   },
   "files": {
-    "dart": 324,
+    "dart": 338,
     "rust": 249,
     "kotlin": 14
   },
@@ -101,14 +101,14 @@
   },
   "ffiPairs": 105,
   "counts": {
-    "syntax-call": 933,
-    "contains": 2535,
-    "reference": 19824,
-    "call": 21169,
-    "construct": 7353,
-    "implementation": 319,
-    "await": 579,
-    "invoke": 261,
+    "syntax-call": 1020,
+    "contains": 2722,
+    "reference": 21352,
+    "call": 22013,
+    "construct": 7529,
+    "implementation": 325,
+    "await": 631,
+    "invoke": 285,
     "ffi-pair": 105
   },
   "fileCycles": [],

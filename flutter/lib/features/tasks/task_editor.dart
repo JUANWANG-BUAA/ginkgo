@@ -95,7 +95,7 @@ class _TaskEditorState extends State<TaskEditor> {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Padding(
-                padding: EdgeInsets.all(12),
+                padding: EdgeInsets.all(GinkgoSpacing.md),
                 child: Text('截止时间 · 北京时间'),
               ),
               Wrap(
@@ -190,7 +190,7 @@ class _TaskEditorState extends State<TaskEditor> {
       ),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: const EdgeInsets.only(bottom: GinkgoSpacing.xxl),
           children: [
             const FeatureIntro(
               icon: CupertinoIcons.checkmark_circle,
@@ -201,7 +201,7 @@ class _TaskEditorState extends State<TaskEditor> {
             AppleSection(
               children: [
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: GinkgoSpacing.edgeInsetsCard,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
@@ -211,11 +211,11 @@ class _TaskEditorState extends State<TaskEditor> {
                           color: CupertinoColors.label.resolveFrom(context),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: GinkgoSpacing.sm),
                       CupertinoTextField(
                         key: const Key('task-title'),
                         controller: title,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(GinkgoSpacing.md),
                         style: GinkgoTypography.body.copyWith(
                           color: CupertinoColors.label.resolveFrom(context),
                         ),
@@ -233,7 +233,7 @@ class _TaskEditorState extends State<TaskEditor> {
                           color: CupertinoColors.label.resolveFrom(context),
                         ),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: GinkgoSpacing.sm),
                       Text(
                         localTaskDueLabel(due.text.trim()),
                         style: GinkgoTypography.footnote.copyWith(
@@ -243,20 +243,22 @@ class _TaskEditorState extends State<TaskEditor> {
                           height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: GinkgoSpacing.md),
                       Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
+                        spacing: GinkgoSpacing.sm,
+                        runSpacing: GinkgoSpacing.sm,
                         children: [
                           CupertinoButton(
                             key: const Key('task-pick-date'),
                             color: CupertinoColors.tertiarySystemFill
                                 .resolveFrom(context),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
+                              horizontal: GinkgoSpacing.md,
+                              vertical: GinkgoSpacing.sm,
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(
+                              GinkgoRadii.panel,
+                            ),
                             minimumSize: const Size(48, 48),
                             onPressed: saving
                                 ? null
@@ -276,10 +278,12 @@ class _TaskEditorState extends State<TaskEditor> {
                             color: CupertinoColors.tertiarySystemFill
                                 .resolveFrom(context),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 10,
+                              horizontal: GinkgoSpacing.md,
+                              vertical: GinkgoSpacing.sm,
                             ),
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(
+                              GinkgoRadii.panel,
+                            ),
                             minimumSize: const Size(48, 48),
                             onPressed: saving
                                 ? null
@@ -296,11 +300,11 @@ class _TaskEditorState extends State<TaskEditor> {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: GinkgoSpacing.sm),
                       CupertinoTextField(
                         key: const Key('task-due'),
                         controller: due,
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(GinkgoSpacing.md),
                         style: GinkgoTypography.subheadline.copyWith(
                           color: CupertinoColors.label.resolveFrom(context),
                           height: 1.4,
@@ -310,7 +314,7 @@ class _TaskEditorState extends State<TaskEditor> {
                         maxLines: 2,
                         onChanged: (_) => setState(() {}),
                       ),
-                      const SizedBox(height: 8),
+                      const SizedBox(height: GinkgoSpacing.sm),
                       Text(
                         '日期：2026-10-22；精确时间：2026-10-22T18:30:00+08:00（北京时间）。清空即不设截止。',
                         style: GinkgoTypography.footnote.copyWith(
@@ -349,7 +353,7 @@ class _TaskEditorState extends State<TaskEditor> {
               AppleSection(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: GinkgoSpacing.edgeInsetsCard,
                     child: Text(
                       '来源：学校作业 · ${widget.sourceAssignmentId}\n编辑标题和截止时间不会解除来源关联。',
                       style: GinkgoTypography.footnote.copyWith(
@@ -361,7 +365,12 @@ class _TaskEditorState extends State<TaskEditor> {
                 ],
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(32, 16, 32, 24),
+              padding: const EdgeInsets.fromLTRB(
+                GinkgoSpacing.xxl,
+                GinkgoSpacing.base,
+                GinkgoSpacing.xxl,
+                GinkgoSpacing.xl,
+              ),
               child: Text(
                 '这是本机个人待办，标记完成不代表已向学校提交作业。',
                 style: GinkgoTypography.footnote.copyWith(
@@ -372,7 +381,7 @@ class _TaskEditorState extends State<TaskEditor> {
             ),
             if (error != null)
               Padding(
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(GinkgoSpacing.xl),
                 child: Text(
                   error!,
                   style: TextStyle(
@@ -392,9 +401,7 @@ class _TaskEditorState extends State<TaskEditor> {
                     ? const GinkgoActivity(size: 17)
                     : Text(
                         widget.isNew ? '确认添加' : '保存',
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
+                        style: GinkgoTypography.headline.copyWith(
                           color: CupertinoColors.label.resolveFrom(context),
                         ),
                       ),

@@ -21,11 +21,13 @@ import 'package:ginkgo_mirror/application/startup_update_controller.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/application/school_rules.dart';
+import 'package:ginkgo_mirror/application/service_capabilities.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
 import 'package:ginkgo_mirror/infrastructure/native_school_rules.dart';
 import 'package:ginkgo_mirror/infrastructure/checkin_qr_saver.dart';
 import 'package:ginkgo_mirror/infrastructure/homework_file_io.dart';
 import 'package:ginkgo_mirror/infrastructure/learning_file_actions.dart';
+import 'package:ginkgo_mirror/infrastructure/local_feature_file_store.dart';
 import 'package:ginkgo_mirror/infrastructure/maintenance_service.dart';
 import 'package:ginkgo_mirror/platform/system_settings_service.dart';
 import 'package:ginkgo_mirror/platform/update_gate.dart';
@@ -92,10 +94,12 @@ final _platformActions = PlatformActions(
   homeworkFilePicker: pickHomeworkFile,
   homeworkFileSave: saveAndOpenSchoolFile,
   checkinQrSaver: saveCheckinQrPng,
+  galleryImageSaver: saveGalleryImagePng,
   checkinQrHelper: AndroidCheckinQrQuickHelper.shared,
   maintenance: const NativeMaintenanceService(),
   networkStatus: _systemSettings.networkStatus,
   openWifiSettings: _systemSettings.openWifiSettings,
+  localFeatureStore: LocalFeatureFileStore.shared,
 );
 
 class GinkgoRoot extends StatefulWidget {
@@ -493,6 +497,9 @@ class _GinkgoRootState extends State<GinkgoRoot> {
               (widget.liveService is NativeMirrorService
                   ? const NativeAuthChallengeGateway()
                   : null),
+          savedCredential: ServiceCapabilities.resolve(
+            widget.liveService,
+          ).savedCredential,
           onSignedIn: signedIn,
           onDemo: () => setState(() {
             stage = _Stage.demo;

@@ -13,14 +13,14 @@
 | [领域基础类型（ginkgo_domain）](rust-domain-foundation.md) | `rust-domain-foundation.md` | 18 |
 | [应用编排（ginkgo_core）](rust-core-application.md) | `rust-core-application.md` | 97 |
 | [上游适配器（ginkgo_upstream::adapters）](rust-upstream-adapters.md) | `rust-upstream-adapters.md` | 162 |
-| [上游解析（ginkgo_upstream::codecs）](rust-upstream-codecs.md) | `rust-upstream-codecs.md` | 95 |
+| [上游解析（ginkgo_upstream::codecs）](rust-upstream-codecs.md) | `rust-upstream-codecs.md` | 96 |
 | [认证与会话（ginkgo_upstream::auth）](rust-upstream-auth.md) | `rust-upstream-auth.md` | 93 |
 | [上游服务（ginkgo_upstream::services）](rust-upstream-services.md) | `rust-upstream-services.md` | 125 |
 | [上游基础能力（ginkgo_upstream）](rust-upstream-foundation.md) | `rust-upstream-foundation.md` | 53 |
 | [组装（ginkgo_runtime）](rust-runtime.md) | `rust-runtime.md` | 11 |
 | [桥接（ginkgo_flutter_bridge）](rust-bridge.md) | `rust-bridge.md` | 407 |
-| [Dart 应用接口（flutter/lib/application）](dart-application.md) | `dart-application.md` | 219 |
-| [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 71 |
+| [Dart 应用接口（flutter/lib/application）](dart-application.md) | `dart-application.md` | 258 |
+| [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 74 |
 | [跨域共享状态（flutter/lib/shared）](dart-shared.md) | `dart-shared.md` | 35 |
 | [平台集成（flutter/lib/platform）](dart-platform.md) | `dart-platform.md` | 13 |
 | [共享呈现组件（flutter/lib/widgets）](dart-widgets.md) | `dart-widgets.md` | 77 |
@@ -29,7 +29,7 @@
 | [工作区壳层（flutter/lib/workspace）](dart-workspace.md) | `dart-workspace.md` | 31 |
 | [Flutter 功能域：academic](dart-feature-academic.md) | `dart-feature-academic.md` | 1 |
 | [Flutter 功能域：auth](dart-feature-auth.md) | `dart-feature-auth.md` | 11 |
-| [Flutter 功能域：bykc](dart-feature-bykc.md) | `dart-feature-bykc.md` | 10 |
+| [Flutter 功能域：bykc](dart-feature-bykc.md) | `dart-feature-bykc.md` | 13 |
 | [Flutter 功能域：campus](dart-feature-campus.md) | `dart-feature-campus.md` | 1 |
 | [Flutter 功能域：campus_card](dart-feature-campus_card.md) | `dart-feature-campus_card.md` | 1 |
 | [Flutter 功能域：career](dart-feature-career.md) | `dart-feature-career.md` | 1 |
@@ -38,7 +38,7 @@
 | [Flutter 功能域：classroom](dart-feature-classroom.md) | `dart-feature-classroom.md` | 21 |
 | [Flutter 功能域：evaluation](dart-feature-evaluation.md) | `dart-feature-evaluation.md` | 1 |
 | [Flutter 功能域：finance](dart-feature-finance.md) | `dart-feature-finance.md` | 3 |
-| [Flutter 功能域：grades](dart-feature-grades.md) | `dart-feature-grades.md` | 2 |
+| [Flutter 功能域：grades](dart-feature-grades.md) | `dart-feature-grades.md` | 4 |
 | [Flutter 功能域：graduate](dart-feature-graduate.md) | `dart-feature-graduate.md` | 23 |
 | [Flutter 功能域：homework](dart-feature-homework.md) | `dart-feature-homework.md` | 26 |
 | [Flutter 功能域：learning](dart-feature-learning.md) | `dart-feature-learning.md` | 18 |
@@ -46,11 +46,11 @@
 | [Flutter 功能域：network_account](dart-feature-network_account.md) | `dart-feature-network_account.md` | 5 |
 | [Flutter 功能域：notices](dart-feature-notices.md) | `dart-feature-notices.md` | 1 |
 | [Flutter 功能域：reservations](dart-feature-reservations.md) | `dart-feature-reservations.md` | 1 |
-| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 26 |
+| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 31 |
 | [Flutter 功能域：settings](dart-feature-settings.md) | `dart-feature-settings.md` | 18 |
 | [Flutter 功能域：shuttle](dart-feature-shuttle.md) | `dart-feature-shuttle.md` | 8 |
 | [Flutter 功能域：tasks](dart-feature-tasks.md) | `dart-feature-tasks.md` | 6 |
-| [Flutter 功能域：today](dart-feature-today.md) | `dart-feature-today.md` | 21 |
+| [Flutter 功能域：today](dart-feature-today.md) | `dart-feature-today.md` | 22 |
 | [Flutter 功能域：undergraduate](dart-feature-undergraduate.md) | `dart-feature-undergraduate.md` | 1 |
 
 ## 快速导航

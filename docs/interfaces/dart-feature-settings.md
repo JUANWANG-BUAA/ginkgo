@@ -8,13 +8,13 @@
 ## features/settings/accent_theme_preview.dart
 
 - `class AccentThemePicker extends StatelessWidget` — Device-level palette selection. Preview content is synthetic, never a course
-  <sub>class · features/settings/accent_theme_preview.dart:7</sub>
-    - `const AccentThemePicker({super.key});`  <sub>:8</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:11</sub>
+  <sub>class · features/settings/accent_theme_preview.dart:8</sub>
+    - `const AccentThemePicker({super.key});`  <sub>:9</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:12</sub>
 - `class AccentCoursePreview extends StatefulWidget`
-  <sub>class · features/settings/accent_theme_preview.dart:130</sub>
-    - `const AccentCoursePreview({super.key, required this.accent});`  <sub>:131</sub>
-    - `State<AccentCoursePreview> createState() => …`  <sub>:135</sub>
+  <sub>class · features/settings/accent_theme_preview.dart:131</sub>
+    - `const AccentCoursePreview({super.key, required this.accent});`  <sub>:132</sub>
+    - `State<AccentCoursePreview> createState() => …`  <sub>:136</sub>
 
 ## features/settings/gateway_challenge_page.dart
 
@@ -86,13 +86,13 @@
 
 - `class SettingsPage extends StatefulWidget`
   <sub>class · features/settings/settings_page.dart:26</sub>
-    - `const SettingsPage({ super.key, required this.service, required this.onSignOut, this.accountName, this.accountId, this.route, required this.maintenance, });`  <sub>:27</sub>
-    - `final Future<void> Function() onSignOut;`  <sub>:42</sub>
-    - `State<SettingsPage> createState() => …`  <sub>:47</sub>
+    - `const SettingsPage({ super.key, required this.service, required this.onSignOut, this.capabilities, this.accountName, this.accountId, this.route, required this.maintenance, });`  <sub>:27</sub>
+    - `final Future<void> Function() onSignOut;`  <sub>:44</sub>
+    - `State<SettingsPage> createState() => …`  <sub>:49</sub>
 
 ## features/settings/startup_update_hint.dart
 
 - `class StartupUpdateHint extends StatefulWidget` — Same quiet hint posture as diagnostics, but a separate informational state.
-  <sub>class · features/settings/startup_update_hint.dart:10</sub>
-    - `const StartupUpdateHint({ super.key, required this.controller, required this.child, });`  <sub>:11</sub>
-    - `State<StartupUpdateHint> createState() => …`  <sub>:20</sub>
+  <sub>class · features/settings/startup_update_hint.dart:11</sub>
+    - `const StartupUpdateHint({ super.key, required this.controller, required this.child, });`  <sub>:12</sub>
+    - `State<StartupUpdateHint> createState() => …`  <sub>:21</sub>

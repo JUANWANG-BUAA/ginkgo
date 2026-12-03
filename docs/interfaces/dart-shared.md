@@ -46,20 +46,23 @@
     - `String? get writeError => …` — Last failed write, separate from a failed settings read.  <sub>:92</sub>
     - `String routeMode = 'automatic';` — Chosen network route, kept so the login page and the next start use the  <sub>:96</sub>
     - `bool revealSensitiveAmounts = true;` — Remembers whether the user prefers revealing sensitive balance amounts  <sub>:101</sub>
-    - `Future<void> restore() async {…}`  <sub>:118</sub>
-    - `Future<void> retrySave() => …` — Retries the current local snapshot without changing any setting.  <sub>:234</sub>
-    - `void dispose() {…}`  <sub>:237</sub>
-    - `Future<void> update({ AppAppearance? appearance, AppAccent? accent, bool? compactLists, bool? reduceMotion, double? textSize, }) {…}`  <sub>:242</sub>
-    - `Future<void> setRouteMode(String value) {…}` — Persists the network route chosen on the login page.  <sub>:258</sub>
-    - `Future<void> setRememberPassword(bool value) {…}` — Persists the user's remember-password switch preference (boolean only).  <sub>:264</sub>
-    - `Future<void> setExplicitSignOut(bool value) {…}` — Records or clears the explicit sign-out marker with the same serialized  <sub>:272</sub>
-    - `Future<void> setRevealSensitiveAmounts(bool value) {…}`  <sub>:279</sub>
-    - `Future<void> setLastMobileTab(String id) {…}`  <sub>:285</sub>
-    - `Future<void> setFavoriteLibraryArea(String id, String name) {…}`  <sub>:291</sub>
+    - `int loginRejectedCount = 0;` — Local client-side login rejection pacing persisted across app restarts.  <sub>:113</sub>
+    - `Future<void> restore() async {…}`  <sub>:124</sub>
+    - `Future<void> retrySave() => …` — Retries the current local snapshot without changing any setting.  <sub>:250</sub>
+    - `void dispose() {…}`  <sub>:253</sub>
+    - `Future<void> update({ AppAppearance? appearance, AppAccent? accent, bool? compactLists, bool? reduceMotion, double? textSize, }) {…}`  <sub>:258</sub>
+    - `Future<void> setRouteMode(String value) {…}` — Persists the network route chosen on the login page.  <sub>:274</sub>
+    - `Future<void> setRememberPassword(bool value) {…}` — Persists the user's remember-password switch preference (boolean only).  <sub>:280</sub>
+    - `Future<void> setExplicitSignOut(bool value) {…}` — Records or clears the explicit sign-out marker with the same serialized  <sub>:288</sub>
+    - `Future<void> setRevealSensitiveAmounts(bool value) {…}`  <sub>:295</sub>
+    - `Future<void> setLastMobileTab(String id) {…}`  <sub>:301</sub>
+    - `Future<void> setFavoriteLibraryArea(String id, String name) {…}`  <sub>:307</sub>
+    - `Future<void> setLoginRetryBackoff({ required int rejectedCount, int? retryUntilEpochMs, }) {…}` — Persists client-side login rejection pacing so restarting the app does not  <sub>:318</sub>
+    - `Future<void> clearLoginRetryBackoff() => …` — Clears persisted login pacing after a verified sign-in.  <sub>:337</sub>
 - `class AppPreferencesScope extends InheritedNotifier<AppPreferences>`
-  <sub>class · shared/app_preferences.dart:301</sub>
-    - `const AppPreferencesScope({ super.key, required AppPreferences preferences, required super.child, }) : super(notifier: preferences);`  <sub>:302</sub>
-    - `static AppPreferences of(BuildContext context) => …`  <sub>:308</sub>
+  <sub>class · shared/app_preferences.dart:341</sub>
+    - `const AppPreferencesScope({ super.key, required AppPreferences preferences, required super.child, }) : super(notifier: preferences);`  <sub>:342</sub>
+    - `static AppPreferences of(BuildContext context) => …`  <sub>:348</sub>
 
 ## shared/checkin_sessions.dart
 

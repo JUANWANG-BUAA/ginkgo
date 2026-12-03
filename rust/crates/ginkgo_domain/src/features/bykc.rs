@@ -25,6 +25,8 @@ pub struct CourseDetails {
     pub enrolled: Option<i64>,
     pub campuses: Vec<String>,
     pub summary: Option<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub summary_images: Vec<String>,
     pub selected: Option<bool>,
     pub has_sign_config: Option<bool>,
 }

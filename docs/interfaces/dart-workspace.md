@@ -36,9 +36,9 @@
 - `Widget workspaceBrandIdentity( BuildContext context, { required String? accountName, required bool isDemo, }) {…}` — 品牌区与侧栏条目：桌面壳的静态装饰部分，不持有任何状态。
   <sub>function · workspace/desktop_workspace_sidebar.dart:9</sub>
 - `Widget workspaceSidebarItem( BuildContext context, { required WorkspaceDestination destination, required bool selected, required VoidCallback onPressed, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:110</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:108</sub>
 - `Widget workspaceSidebarFooter( BuildContext context, { required bool Function(String id) isSelected, required void Function(String id) onSelect, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:127</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:128</sub>
 
 ## workspace/mobile_workspace_shell.dart
 
@@ -115,9 +115,9 @@
 ## workspace/workspace_catalog.dart
 
 - `WorkspaceDestination? destinationById(String id) {…}` — 按 id 查找；壳层与今日快捷入口只使用字符串标识。
-  <sub>function · workspace/workspace_catalog.dart:302</sub>
-- `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
   <sub>function · workspace/workspace_catalog.dart:320</sub>
+- `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
+  <sub>function · workspace/workspace_catalog.dart:338</sub>
 
 ## workspace/workspace_shell.dart
 

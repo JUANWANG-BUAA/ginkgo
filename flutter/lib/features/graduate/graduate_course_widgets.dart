@@ -48,16 +48,20 @@ class GraduateCourseCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+    padding: const EdgeInsets.only(
+      left: GinkgoSpacing.base,
+      right: GinkgoSpacing.base,
+      bottom: GinkgoSpacing.sm,
+    ),
     child: DecoratedBox(
       decoration: BoxDecoration(
         color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
           context,
         ),
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(GinkgoRadii.group),
       ),
       child: CupertinoButton(
-        padding: const EdgeInsets.all(16),
+        padding: GinkgoSpacing.edgeInsetsCard,
         onPressed: () => Navigator.of(context).push(
           CupertinoPageRoute<void>(
             builder: (_) => GraduateCourseDetails(entry: entry),
@@ -74,29 +78,27 @@ class GraduateCourseCard extends StatelessWidget {
                   Expanded(
                     child: Text(
                       entry.row.title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                      style: GinkgoTypography.headline.copyWith(
+                        color: CupertinoColors.label.resolveFrom(context),
                       ),
                     ),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: GinkgoSpacing.md),
                   const Padding(
-                    padding: EdgeInsets.only(top: 4),
+                    padding: EdgeInsets.only(top: GinkgoSpacing.xs),
                     child: CupertinoListTileChevron(),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: GinkgoSpacing.sm),
               GraduateCourseBadges(row: entry.row),
-              const SizedBox(height: 10),
+              const SizedBox(height: GinkgoSpacing.sm),
               Text(
                 [
                   entry.section,
                   if (entry.row.semester != null) entry.row.semester!,
                 ].join(' · '),
-                style: TextStyle(
-                  fontSize: 13,
+                style: GinkgoTypography.footnote.copyWith(
                   height: 1.4,
                   color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 ),
@@ -123,18 +125,22 @@ class GraduateCourseDetails extends StatelessWidget {
       child: ListView(
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+            padding: const EdgeInsets.only(
+              left: GinkgoSpacing.xl,
+              top: GinkgoSpacing.xl,
+              right: GinkgoSpacing.xl,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   entry.row.title,
                   style: const TextStyle(
-                    fontSize: 24,
+                    fontSize: GinkgoTypography.metricSize,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: GinkgoSpacing.md),
                 GraduateCourseBadges(row: entry.row),
               ],
             ),
@@ -153,7 +159,7 @@ class GraduateCourseDetails extends StatelessWidget {
             header: const Text('学校执行报告'),
             children: [AcademicFactRow(label: '原始记录', value: entry.row.detail)],
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: GinkgoSpacing.xl),
         ],
       ),
     ),

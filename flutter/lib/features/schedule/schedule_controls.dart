@@ -22,7 +22,9 @@ class ScheduleControls extends StatelessWidget {
     required this.onSelectWeek,
     required this.onToggleSearch,
     required this.onRefresh,
+    this.canExport,
     this.onExportIcs,
+    this.onAddCustomCourse,
   });
   final ScheduleResponse snapshot;
   final Map<String, ScheduleTerm> terms;
@@ -35,7 +37,9 @@ class ScheduleControls extends StatelessWidget {
   final void Function(int week) onSelectWeek;
   final VoidCallback onToggleSearch;
   final VoidCallback onRefresh;
+  final bool? canExport;
   final VoidCallback? onExportIcs;
+  final VoidCallback? onAddCustomCourse;
 
   @override
   Widget build(BuildContext context) {
@@ -257,7 +261,19 @@ class ScheduleControls extends StatelessWidget {
                       : CupertinoColors.label.resolveFrom(context),
                 ),
               ),
-              if (onExportIcs != null && snapshot.courses.isNotEmpty)
+              if (onAddCustomCourse != null)
+                circleToolButton(
+                  key: const Key('schedule-add-custom'),
+                  label: '新增自建课程',
+                  onPressed: busy ? null : onAddCustomCourse,
+                  icon: Icon(
+                    CupertinoIcons.add,
+                    size: 18,
+                    color: CupertinoColors.label.resolveFrom(context),
+                  ),
+                ),
+              if (onExportIcs != null &&
+                  (canExport ?? snapshot.courses.isNotEmpty))
                 circleToolButton(
                   key: const Key('schedule-export-ics'),
                   label: '导出日历',

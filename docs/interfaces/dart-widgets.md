@@ -103,32 +103,33 @@
     - `const ApplePageHeader({ super.key, required this.largeTitle, this.trailing, this.leading, this.previousPageTitle, this.border, this.section, this.subtitle, this.icon, });`  <sub>:11</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:35</sub>
 - `class AppleEmptyState extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:155</sub>
-    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:156</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:171</sub>
+  <sub>class · widgets/apple_surfaces.dart:156</sub>
+    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:157</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:172</sub>
 - `class AppleSection extends StatelessWidget` — Modern inset groups use a continuous corner, a quiet content surface and
-  <sub>class · widgets/apple_surfaces.dart:207</sub>
-    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, });`  <sub>:208</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:219</sub>
+  <sub>class · widgets/apple_surfaces.dart:214</sub>
+    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, });`  <sub>:215</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:226</sub>
 - `class AppleListTile extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:299</sub>
-    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:300</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:317</sub>
+  <sub>class · widgets/apple_surfaces.dart:313</sub>
+    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:314</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:331</sub>
 
 ## widgets/collection_toolbar.dart
 
 - `class CollectionToolbar extends StatelessWidget` — Reusable navigation for large result sets. Query controls stay above it in
-  <sub>class · widgets/collection_toolbar.dart:10</sub>
-    - `const CollectionToolbar({ super.key, required this.window, required this.onPageChanged, required this.unit, this.busy = false, this.error, this.onRetry, this.statusKey, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:30</sub>
+  <sub>class · widgets/collection_toolbar.dart:11</sub>
+    - `const CollectionToolbar({ super.key, required this.window, required this.onPageChanged, required this.unit, this.busy = false, this.error, this.onRetry, this.statusKey, });`  <sub>:12</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:31</sub>
 - `class CollectionQuerySurface extends StatelessWidget` — Opaque separation keeps moving rows from competing with query controls.
-  <sub>class · widgets/collection_toolbar.dart:137</sub>
-    - `const CollectionQuerySurface({super.key, required this.child});`  <sub>:138</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:141</sub>
+  <sub>class · widgets/collection_toolbar.dart:142</sub>
+    - `const CollectionQuerySurface({super.key, required this.child});`  <sub>:143</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:146</sub>
 - `class CollectionAnchor` — A non-pinned marker gives page/filter changes a stable start of results.
-  <sub>class · widgets/collection_toolbar.dart:157</sub>
-    - `Widget get sliver => …`  <sub>:159</sub>
-    - `void reveal(ScrollController controller) {…}`  <sub>:161</sub>
+  <sub>class · widgets/collection_toolbar.dart:162</sub>
+    - `Widget get sliver => …`  <sub>:164</sub>
+    - `double? currentOffset() {…}` — Current scroll offset of the anchor marker within its enclosing viewport,  <sub>:168</sub>
+    - `void reveal(ScrollController controller) {…}`  <sub>:176</sub>
 
 ## widgets/date_tile.dart
 
@@ -148,9 +149,9 @@
 ## widgets/diagnostic_hints.dart
 
 - `class DiagnosticHintOverlay extends StatelessWidget`
-  <sub>class · widgets/diagnostic_hints.dart:6</sub>
-    - `const DiagnosticHintOverlay({super.key, required this.child});`  <sub>:7</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:10</sub>
+  <sub>class · widgets/diagnostic_hints.dart:7</sub>
+    - `const DiagnosticHintOverlay({super.key, required this.child});`  <sub>:8</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:11</sub>
 
 ## widgets/feature_intro.dart
 
@@ -219,9 +220,9 @@
     - `const GinkgoLoadingView({ super.key, required this.label, this.detail, this.compact = false, });`  <sub>:108</sub>
     - `Widget build(BuildContext context) => …`  <sub>:120</sub>
 - `class SectionFeedback extends StatelessWidget` — Stable, inline status: stale content stays in place during refresh/failure.
-  <sub>class · widgets/loading_widgets.dart:161</sub>
-    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:162</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:180</sub>
+  <sub>class · widgets/loading_widgets.dart:162</sub>
+    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:163</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:181</sub>
 - `class SectionReveal extends StatelessWidget` — Fade only on first insertion; later refreshes keep layout and content steady.
   <sub>class · widgets/loading_widgets.dart:255</sub>
     - `const SectionReveal({super.key, required this.child});`  <sub>:256</sub>

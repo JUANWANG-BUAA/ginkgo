@@ -14,6 +14,7 @@
 | `application/background_reminders.dart` | BackgroundReminderBatch → dart-application.md<br>backgroundReminderBatch → dart-application.md |
 | `application/busy_gate.dart` | BusyGate → dart-application.md |
 | `application/bykc.dart` | BykcSemester → dart-application.md<br>BykcCourseDetails → dart-application.md<br>BykcCourse → dart-application.md<br>BykcCatalog → dart-application.md<br>BykcChosenRecord → dart-application.md<br>BykcChosenCourses → dart-application.md<br>BykcStatisticsEntry → dart-application.md<br>BykcStatistics → dart-application.md<br>BykcPartRead → dart-application.md<br>BykcCatalogRead → dart-application.md<br>BykcChosenRead → dart-application.md<br>BykcStatisticsRead → dart-application.md |
+| `application/bykc_rules.dart` | BykcStatusFilter → dart-application.md<br>BykcSignFilter → dart-application.md<br>BykcCourseWindow → dart-application.md<br>BykcFilterState → dart-application.md<br>classifyBykcCourseWindow → dart-application.md<br>extractBykcCampuses → dart-application.md<br>filterBykcCourses → dart-application.md<br>BykcConflictItem → dart-application.md<br>detectBykcConflicts → dart-application.md<br>bykcSelectReminderTime → dart-application.md<br>parseBeijingDateTime → dart-application.md<br>parseBeijingDate → dart-application.md |
 | `application/campus_activities.dart` | CampusActivity → dart-application.md<br>CampusActivities → dart-application.md<br>CampusActivitiesRead → dart-application.md<br>CampusActivitiesGateway → dart-application.md |
 | `application/campus_card.dart` | CampusCardGateway → dart-application.md |
 | `application/career.dart` | CareerEvent → dart-application.md<br>CareerEvents → dart-application.md<br>CareerEventsRead → dart-application.md |
@@ -22,14 +23,17 @@
 | `application/checkin_progress.dart` | CheckinProgressTelemetry → dart-application.md<br>CheckinProgressRead → dart-application.md |
 | `application/checkin_qr.dart` | CheckinQrSaveStatus → dart-application.md<br>CheckinScannerHost → dart-application.md<br>CheckinQuickNotificationStatus → dart-application.md<br>CheckinScannerHostLabel → dart-application.md<br>CheckinQrSaver → dart-application.md<br>CheckinQrQuickHelper → dart-application.md |
 | `application/collection_window.dart` | CollectionWindow → dart-application.md |
+| `application/custom_schedule.dart` | isCustomScheduleCourse → dart-application.md<br>CustomScheduleCourse → dart-application.md<br>mergeWithCustomCourses → dart-application.md |
 | `application/diagnostic_log.dart` | DiagnosticEntry → dart-application.md<br>DiagnosticLog → dart-application.md |
 | `application/environment.dart` | MirrorEnvironment → dart-application.md |
 | `application/evaluation.dart` | EvaluationCourseStatus → dart-application.md<br>EvaluationCourseItem → dart-application.md<br>TeachingEvaluationReport → dart-application.md<br>TeachingEvaluationRead → dart-application.md<br>TeachingEvaluationGateway → dart-application.md |
 | `application/external_links.dart` | ExternalLinkLauncher → dart-application.md |
 | `application/failure_message.dart` | failureMessage → dart-application.md<br>failureAdvice → dart-application.md |
-| `application/file_actions.dart` | HomeworkFilePicker → dart-application.md<br>HomeworkFileSave → dart-application.md<br>FileSaveStatus → dart-application.md<br>FileOpenStatus → dart-application.md<br>FileSaveResult → dart-application.md |
+| `application/file_actions.dart` | HomeworkFilePicker → dart-application.md<br>HomeworkFileSave → dart-application.md<br>FileSaveStatus → dart-application.md<br>FileOpenStatus → dart-application.md<br>FileSaveResult → dart-application.md<br>GalleryImageSaveStatus → dart-application.md<br>GalleryImageSaver → dart-application.md |
 | `application/finance.dart` | FinanceIncomeEntry → dart-application.md<br>FinanceIncomeReport → dart-application.md<br>FinanceIncomeRead → dart-application.md<br>FinanceIncomeGateway → dart-application.md |
 | `application/gateway_verification_failure.dart` | GatewayVerificationException → dart-application.md |
+| `application/grade_baseline.dart` | GradeBaseline → dart-application.md<br>GradeNewNotice → dart-application.md<br>GradeDiffOutcome → dart-application.md<br>diffGradeResponse → dart-application.md |
+| `application/grade_simulator.dart` | GradeRulePreset → dart-application.md<br>gradeNumericIneligibilityReason → dart-application.md<br>GradeSimulationResult → dart-application.md<br>buaaCourseGpa → dart-application.md<br>simulateSelectedGrades → dart-application.md<br>formatGradeSimulationSummary → dart-application.md |
 | `application/graduate.dart` | GraduateRow → dart-application.md<br>GraduateProgress → dart-application.md<br>GraduateSection → dart-application.md<br>GraduateCourseEntry → dart-application.md<br>GraduateCourseFilter → dart-application.md<br>GraduateView → dart-application.md<br>GraduateReport → dart-application.md<br>GraduateRead → dart-application.md |
 | `application/graduate_credit_map.dart` | GraduateCreditMapGateway → dart-application.md<br>GraduateCreditMapRead → dart-application.md<br>GraduateCreditIssueKind → dart-application.md<br>GraduateCreditReadIssue → dart-application.md<br>GraduateCreditState → dart-application.md<br>GraduateCreditMetrics → dart-application.md<br>GraduateCreditRow → dart-application.md<br>GraduateCreditNode → dart-application.md<br>GraduateCreditMap → dart-application.md |
 | `application/homework_files.dart` | HomeworkFilesGateway → dart-application.md<br>HomeworkPendingSubmission → dart-application.md<br>HomeworkCapabilityEvidence → dart-application.md<br>HomeworkFileAttachment → dart-application.md<br>HomeworkFileWorkspace → dart-application.md<br>HomeworkFileReceipt → dart-application.md<br>HomeworkFileDownload → dart-application.md |
@@ -42,6 +46,7 @@
 | `application/library_holdings.dart` | BookHolding → dart-application.md<br>BookHoldingsRead → dart-application.md |
 | `application/library_loans.dart` | LibraryLoan → dart-application.md<br>LibraryLoanPage → dart-application.md<br>LibraryLoansRead → dart-application.md<br>LibraryLoansOfficialGateway → dart-application.md<br>LibraryLoansGateway → dart-application.md |
 | `application/library_stats.dart` | CountPair → dart-application.md<br>ReadingRoom → dart-application.md<br>LibraryCampusStats → dart-application.md<br>LibraryStatsSnapshot → dart-application.md<br>LibraryStatsRead → dart-application.md<br>LibraryStatsGateway → dart-application.md |
+| `application/local_feature_store.dart` | LocalFeatureStore → dart-application.md<br>MemoryLocalFeatureStore → dart-application.md |
 | `application/local_tasks.dart` | LocalTaskRecord → dart-application.md<br>isLocalTaskDue → dart-application.md<br>localTaskDueFromHomework → dart-application.md<br>localTaskDueLabel → dart-application.md<br>LocalTasksRead → dart-application.md<br>LocalTaskGateway → dart-application.md<br>editLocalTasks → dart-application.md |
 | `application/maintenance.dart` | InstalledVersion → dart-application.md<br>AndroidDownload → dart-application.md<br>UpdateResult → dart-application.md<br>MaintenanceService → dart-application.md |
 | `application/mirror_service.dart` | MirrorService → dart-application.md<br>VerifiedRouteGateway → dart-application.md<br>CareerEventsGateway → dart-application.md<br>SessionGateway → dart-application.md<br>AcademicGateway → dart-application.md<br>CheckInGateway → dart-application.md<br>LibrarySeatingGateway → dart-application.md<br>LibraryCatalogGateway → dart-application.md<br>LibraryGateway → dart-application.md<br>BykcGateway → dart-application.md<br>GraduateGateway → dart-application.md<br>NoticeGateway → dart-application.md<br>CgyyGateway → dart-application.md<br>CampusGateway → dart-application.md<br>CgyyBookingGateway → dart-application.md<br>BykcPart → dart-application.md |
@@ -55,8 +60,9 @@
 | `application/reminder_platform.dart` | ReminderPlatform → dart-application.md<br>ScopedReminderPlatform → dart-application.md |
 | `application/reminder_store.dart` | ReminderStore → dart-application.md |
 | `application/saved_credential.dart` | SavedCredential → dart-application.md<br>SavedCredentialGateway → dart-application.md |
-| `application/schedule_ics.dart` | buildScheduleIcsBytes → dart-application.md<br>scheduleIcsFileName → dart-application.md<br>buildScheduleIcs → dart-application.md |
+| `application/schedule_ics.dart` | buildScheduleIcsBytes → dart-application.md<br>scheduleIcsFileName → dart-application.md<br>buildScheduleIcs → dart-application.md<br>buildWakeUpScheduleBytes → dart-application.md<br>scheduleWakeUpFileName → dart-application.md<br>buildWakeUpScheduleJson → dart-application.md |
 | `application/school_rules.dart` | SchoolRules → dart-application.md |
+| `application/school_schedule_clock.dart` | formatClockHm → dart-application.md<br>parseIsoDateUtc → dart-application.md<br>formatIsoDateUtc → dart-application.md<br>parseBeijingDateTimeUtc → dart-application.md |
 | `application/school_timestamp.dart` | parseSchoolTimestamp → dart-application.md |
 | `application/service_capabilities.dart` | ServiceCapabilities → dart-application.md |
 | `application/service_health.dart` | ServiceEndpointId → dart-application.md<br>EndpointHealthState → dart-application.md<br>EndpointHealthSnapshot → dart-application.md<br>ServiceHealthTracker → dart-application.md |
@@ -66,6 +72,7 @@
 | `application/startup_update_controller.dart` | StartupUpdateController → dart-application.md |
 | `application/student_service_links.dart` | StudentServiceLinksGateway → dart-application.md |
 | `application/task_storage_scope.dart` | TaskStorageRoot → dart-application.md<br>TaskStorageScope → dart-application.md |
+| `application/widget_payload.dart` | buildTodayWidgetPayloadJson → dart-application.md<br>buildScheduleWeekWidgetPayloadJson → dart-application.md<br>formatWidgetCourseTime → dart-application.md |
 | `design/apple_design.dart` | AppleDesign → dart-design.md |
 | `design/ginkgo_theme.dart` | ginkgoTheme → dart-design.md |
 | `design/tokens/colors.dart` | GinkgoColors → dart-design.md |
@@ -86,7 +93,9 @@
 | `features/auth/login_route_selector.dart` | LoginRouteSelector → dart-feature-auth.md |
 | `features/auth/session_recovery_page.dart` | SessionRecoveryPage → dart-feature-auth.md |
 | `features/bykc/bykc_course_tile.dart` | BykcCourseTile → dart-feature-bykc.md |
+| `features/bykc/bykc_detail_images.dart` | BykcDetailImagesSection → dart-feature-bykc.md<br>decodeInlineImageBytes → dart-feature-bykc.md |
 | `features/bykc/bykc_detail_page.dart` | BykcDetailPage → dart-feature-bykc.md |
+| `features/bykc/bykc_filter_section.dart` | BykcFilterSection → dart-feature-bykc.md |
 | `features/bykc/bykc_page.dart` | BykcLoader → dart-feature-bykc.md<br>BykcPage → dart-feature-bykc.md |
 | `features/bykc/bykc_statistics_view.dart` | BykcStatisticsView → dart-feature-bykc.md |
 | `features/bykc/bykc_widgets.dart` | BykcLabel → dart-feature-bykc.md<br>BykcMetadata → dart-feature-bykc.md<br>BykcSectionHeading → dart-feature-bykc.md<br>BykcCardRow → dart-feature-bykc.md<br>BykcStatisticsCard → dart-feature-bykc.md |
@@ -123,6 +132,8 @@
 | `features/evaluation/evaluation_page.dart` | EvaluationPage → dart-feature-evaluation.md |
 | `features/finance/finance_page.dart` | FinancePage → dart-feature-finance.md |
 | `features/finance/finance_visuals.dart` | formatCompactYuan → dart-feature-finance.md<br>FinanceInstrumentPanel → dart-feature-finance.md |
+| `features/grades/grade_simulator_panel.dart` | GradeSimulatorPanel → dart-feature-grades.md |
+| `features/grades/grades_course_widgets.dart` | GradeCourseRow → dart-feature-grades.md |
 | `features/grades/grades_page.dart` | GradesPage → dart-feature-grades.md |
 | `features/grades/grades_visuals.dart` | GradesInstrumentCard → dart-feature-grades.md |
 | `features/graduate/graduate_course_controls.dart` | GraduateCourseControls → dart-feature-graduate.md |
@@ -170,6 +181,7 @@
 | `features/schedule/schedule_controls.dart` | ScheduleControls → dart-feature-schedule.md |
 | `features/schedule/schedule_course_detail.dart` | ScheduleCourseDetailPage → dart-feature-schedule.md |
 | `features/schedule/schedule_day_strip.dart` | ScheduleDayStrip → dart-feature-schedule.md |
+| `features/schedule/schedule_export_and_custom_sheets.dart` | ScheduleExportFormat → dart-feature-schedule.md<br>ScheduleExportChoice → dart-feature-schedule.md<br>CustomCourseEditorOutcome → dart-feature-schedule.md<br>showScheduleExportSheet → dart-feature-schedule.md<br>showCustomCourseEditorSheet → dart-feature-schedule.md |
 | `features/schedule/schedule_grid.dart` | ScheduleGrid → dart-feature-schedule.md |
 | `features/schedule/schedule_grid_course_block.dart` | ScheduleGridCourseBlock → dart-feature-schedule.md |
 | `features/schedule/schedule_grid_layout.dart` | ScheduleGridLayout → dart-feature-schedule.md |
@@ -197,6 +209,7 @@
 | `features/today/today_course_list.dart` | TodayCourseRow → dart-feature-today.md<br>TodayCourseEmpty → dart-feature-today.md<br>TodayCourseEmptyBadge → dart-feature-today.md |
 | `features/today/today_course_section.dart` | TodayCoursePlaceholder → dart-feature-today.md<br>TodayCourseSection → dart-feature-today.md |
 | `features/today/today_exam_section.dart` | TodayExamSection → dart-feature-today.md |
+| `features/today/today_grade_notice_banner.dart` | TodayGradeNoticeBanner → dart-feature-today.md |
 | `features/today/today_homework_section.dart` | todayVisibleHomework → dart-feature-today.md<br>TodayHomeworkSection → dart-feature-today.md |
 | `features/today/today_page.dart` | TodayPage → dart-feature-today.md |
 | `features/today/today_page_actions.dart` | TodayNavigator → dart-feature-today.md |
@@ -208,7 +221,7 @@
 | `infrastructure/background_reminders.dart` | runBackgroundReminders → dart-infrastructure.md |
 | `infrastructure/bykc_decode.dart` | decodeBykcCatalog → dart-infrastructure.md<br>decodeBykcChosen → dart-infrastructure.md<br>decodeBykcStatistics → dart-infrastructure.md |
 | `infrastructure/cgyy_decode.dart` | decodeCgyyLoad → dart-infrastructure.md<br>decodeCgyyAction → dart-infrastructure.md |
-| `infrastructure/checkin_qr_saver.dart` | saveCheckinQrPng → dart-infrastructure.md<br>AndroidCheckinQrQuickHelper → dart-infrastructure.md |
+| `infrastructure/checkin_qr_saver.dart` | saveCheckinQrPng → dart-infrastructure.md<br>saveGalleryImagePng → dart-infrastructure.md<br>AndroidCheckinQrQuickHelper → dart-infrastructure.md |
 | `infrastructure/course_visibility_file_store.dart` | CourseVisibilityFileStore → dart-infrastructure.md |
 | `infrastructure/demo_evaluation.dart` | DemoEvaluation → dart-infrastructure.md |
 | `infrastructure/demo_finance.dart` | DemoFinance → dart-infrastructure.md |
@@ -227,6 +240,7 @@
 | `infrastructure/library_books_decode.dart` | decodeBookPage → dart-infrastructure.md |
 | `infrastructure/library_holdings_decode.dart` | decodeBookHoldings → dart-infrastructure.md |
 | `infrastructure/library_stats_decode.dart` | decodeLibraryStats → dart-infrastructure.md |
+| `infrastructure/local_feature_file_store.dart` | LocalFeatureFileStore → dart-infrastructure.md |
 | `infrastructure/local_tasks_decode.dart` | decodeLocalTasks → dart-infrastructure.md |
 | `infrastructure/maintenance_service.dart` | NativeMaintenanceService → dart-infrastructure.md |
 | `infrastructure/mirror_runtime.dart` | initializeMirrorRuntime → dart-infrastructure.md |
@@ -253,7 +267,7 @@
 | `infrastructure/serial_reminder_platform.dart` | SerialReminderPlatform → dart-infrastructure.md |
 | `infrastructure/shuttle_decode.dart` | decodeShuttleTimetable → dart-infrastructure.md |
 | `infrastructure/task_storage.dart` | localTasksStorageRoot → dart-infrastructure.md |
-| `infrastructure/widget_sync.dart` | syncTodayScheduleWidget → dart-infrastructure.md<br>clearScheduleWidget → dart-infrastructure.md |
+| `infrastructure/widget_sync.dart` | syncTodayScheduleWidget → dart-infrastructure.md<br>syncScheduleWeekWidget → dart-infrastructure.md<br>clearScheduleWidget → dart-infrastructure.md |
 | `main.dart` | main → dart-app.md<br>GinkgoRoot → dart-app.md |
 | `platform/android_update_controller.dart` | UpdateDownloadSource → dart-platform.md<br>UpdateDownloadPhase → dart-platform.md<br>UpdateRoot → dart-platform.md<br>ApkInstaller → dart-platform.md<br>AndroidUpdateController → dart-platform.md |
 | `platform/external_links.dart` | launchExternalLink → dart-platform.md |
@@ -408,7 +422,7 @@
 | `rust/crates/ginkgo_upstream/src/auth/session/automatic_route.rs` | VerifiedRouteHandler → rust-upstream-auth.md<br>AutomaticRouteOwner → rust-upstream-auth.md<br>AutomaticRouteState → rust-upstream-auth.md<br>revoke → rust-upstream-auth.md<br>can_migrate → rust-upstream-auth.md<br>set_verified_route_handler → rust-upstream-auth.md<br>allow_automatic_business_route → rust-upstream-auth.md<br>route_attempt → rust-upstream-auth.md<br>transition_saved_route → rust-upstream-auth.md<br>drain_cookie_writes → rust-upstream-auth.md<br>verified_business_fallback → rust-upstream-auth.md |
 | `rust/crates/ginkgo_upstream/src/auth/uc.rs` | activate_uc → rust-upstream-auth.md<br>validate_session → rust-upstream-auth.md<br>status_request → rust-upstream-auth.md<br>validate_response → rust-upstream-auth.md<br>parse_uc_status → rust-upstream-auth.md |
 | `rust/crates/ginkgo_upstream/src/auth/vault.rs` | MemoryVault → rust-upstream-auth.md<br>with → rust-upstream-auth.md<br>names → rust-upstream-auth.md<br>verify_vault_round_trip → rust-upstream-auth.md<br>sanitized → rust-upstream-auth.md |
-| `rust/crates/ginkgo_upstream/src/codecs/bykc.rs` | parse_chosen → rust-upstream-codecs.md<br>parse_statistics → rust-upstream-codecs.md<br>parse_catalog → rust-upstream-codecs.md |
+| `rust/crates/ginkgo_upstream/src/codecs/bykc.rs` | parse_chosen → rust-upstream-codecs.md<br>parse_statistics → rust-upstream-codecs.md<br>parse_catalog → rust-upstream-codecs.md<br>sanitize_course_desc → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/campus_card.rs` | ensure_success → rust-upstream-codecs.md<br>campus_card_number → rust-upstream-codecs.md<br>balance_minor → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/cgyy.rs` | number → rust-upstream-codecs.md<br>envelope → rust-upstream-codecs.md<br>sites → rust-upstream-codecs.md<br>day → rust-upstream-codecs.md<br>week_start → rust-upstream-codecs.md<br>can_cancel → rust-upstream-codecs.md<br>orders → rust-upstream-codecs.md<br>order → rust-upstream-codecs.md<br>lock_code → rust-upstream-codecs.md<br>order_page → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/checkin.rs` | parse_app_login → rust-upstream-codecs.md<br>parse_course_schedule → rust-upstream-codecs.md<br>login_name_from_url → rust-upstream-codecs.md<br>summary → rust-upstream-codecs.md<br>DayInput → rust-upstream-codecs.md<br>parse_sign_in → rust-upstream-codecs.md |

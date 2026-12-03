@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
 import 'package:ginkgo_mirror/features/reservations/reservation_widgets.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
@@ -26,7 +27,7 @@ class CgyyWriteGuardSection extends StatelessWidget {
     header: const Text('写入保护'),
     children: [
       Padding(
-        padding: const EdgeInsets.all(16),
+        padding: GinkgoSpacing.edgeInsetsCard,
         child: Text(
           guardKnown ? '上次操作结果待核实，请先核对最新预约记录。' : '尚未确认写入状态，暂不可提交。请刷新或读取最新记录核对。',
         ),
@@ -60,10 +61,15 @@ class CgyySiteQuerySection extends StatelessWidget {
     children: [
       cgyySiteContent(site),
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
+        padding: const EdgeInsets.fromLTRB(
+          GinkgoSpacing.base,
+          GinkgoSpacing.md,
+          GinkgoSpacing.base,
+          GinkgoSpacing.base,
+        ),
         child: Wrap(
-          spacing: 16,
-          runSpacing: 12,
+          spacing: GinkgoSpacing.base,
+          runSpacing: GinkgoSpacing.md,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Column(
@@ -71,17 +77,15 @@ class CgyySiteQuerySection extends StatelessWidget {
               children: [
                 Text(
                   '查询日期',
-                  style: TextStyle(
-                    fontSize: 13,
+                  style: GinkgoTypography.footnote.copyWith(
                     color: CupertinoColors.secondaryLabel.resolveFrom(context),
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: GinkgoSpacing.compact),
                 Text(
                   cgyyDisplayDate(date),
-                  style: const TextStyle(
-                    fontSize: 21,
-                    fontWeight: FontWeight.w600,
+                  style: GinkgoTypography.title2.copyWith(
+                    color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),
               ],
@@ -128,23 +132,29 @@ class CgyyBookingEntrySection extends StatelessWidget {
 /// exactly as the school reported it; the page never grades availability.
 List<Widget> cgyyDaySlots(BuildContext context, CgyyDay day) => [
   Padding(
-    padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+    padding: const EdgeInsets.only(
+      left: GinkgoSpacing.xl,
+      top: GinkgoSpacing.xl,
+      right: GinkgoSpacing.xl,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           '空间时段',
-          style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w600),
+          style: const TextStyle(
+            fontSize: GinkgoTypography.focusTitleSize,
+            fontWeight: FontWeight.w600,
+          ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: GinkgoSpacing.small),
         Text(
           '实际显示 ${cgyyDisplayDate(day.date)}',
-          style: TextStyle(
-            fontSize: 13,
+          style: GinkgoTypography.footnote.copyWith(
             color: CupertinoColors.secondaryLabel.resolveFrom(context),
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: GinkgoSpacing.sm),
         const AcademicBadge(
           '仅供查询',
           tint: CupertinoColors.systemTeal,
@@ -160,7 +170,10 @@ List<Widget> cgyyDaySlots(BuildContext context, CgyyDay day) => [
       header: Text(space.name),
       children: [
         if (space.slots.isEmpty)
-          const Padding(padding: EdgeInsets.all(16), child: Text('暂无时段')),
+          const Padding(
+            padding: GinkgoSpacing.edgeInsetsCard,
+            child: Text('暂无时段'),
+          ),
         for (final slot in space.slots)
           CgyySlotRow(time: slot.time, status: slot.status),
       ],

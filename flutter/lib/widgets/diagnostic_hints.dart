@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import 'package:ginkgo_mirror/application/diagnostic_log.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class DiagnosticHintOverlay extends StatelessWidget {
   const DiagnosticHintOverlay({super.key, required this.child});
@@ -31,11 +32,11 @@ class DiagnosticHintOverlay extends StatelessWidget {
                         border: Border.all(
                           color: CupertinoColors.separator.resolveFrom(context),
                         ),
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(GinkgoRadii.panel),
                       ),
                       padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
+                        horizontal: GinkgoSpacing.md,
+                        vertical: GinkgoSpacing.xs,
                       ),
                       child: Row(
                         children: [
@@ -43,24 +44,30 @@ class DiagnosticHintOverlay extends StatelessWidget {
                             CupertinoIcons.exclamationmark_circle,
                             size: 20,
                           ),
-                          const SizedBox(width: 8),
-                          const Expanded(
+                          const SizedBox(width: GinkgoSpacing.sm),
+                          Expanded(
                             child: Text(
                               '遇到问题，已记录脱敏诊断',
-                              style: TextStyle(fontSize: 13),
+                              style: GinkgoTypography.footnote.copyWith(
+                                color: CupertinoColors.label.resolveFrom(
+                                  context,
+                                ),
+                              ),
                             ),
                           ),
                           CupertinoButton(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(GinkgoSpacing.sm),
                             minimumSize: const Size(48, 48),
                             onPressed: () => _details(context, entry),
-                            child: const Text(
+                            child: Text(
                               '查看',
-                              style: TextStyle(fontSize: 13),
+                              style: GinkgoTypography.footnote.copyWith(
+                                color: CupertinoTheme.of(context).primaryColor,
+                              ),
                             ),
                           ),
                           CupertinoButton(
-                            padding: const EdgeInsets.all(8),
+                            padding: const EdgeInsets.all(GinkgoSpacing.sm),
                             minimumSize: const Size(48, 48),
                             onPressed: DiagnosticLog.shared.dismiss,
                             child: Semantics(

@@ -367,3 +367,177 @@ mod gate_budget_tests {
         assert_eq!(error.code, ginkgo_core::ErrorCode::InvalidRequest);
     }
 }
+
+/// Synthetic regressions reproducing module-read budget interleaving
+/// (`SESSION_ACCESS` 45 s + module gate 45 s + body 45 s = 135 s vs Dart's
+/// 120 s `nativeReadBudget`), blocking-task lock lifetime after timeout, and
+/// non-replayable write guarantees. Does not alter frozen network timeouts.
+#[cfg(test)]
+mod budget_interleaving_tests {
+    use super::*;
+    use std::sync::{
+        atomic::{AtomicUsize, Ordering},
+        mpsc, Arc,
+    };
+    use std::time::Duration;
+
+    const DART_OUTER_READ_BUDGET: Duration = Duration::from_secs(120);
+
+    #[tokio::test(start_paused = true)]
+    async fn module_read_three_stage_budget_can_exceed_dart_120s_outer_timeout() {
+        let _serial = TEST_GATE.lock().await;
+
+        // Stage 1: hold SESSION_ACCESS exclusively for 40 s (< 45 s gate cap).
+        let session_write = SESSION_ACCESS.write().await;
+        let release_session = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(40)).await;
+            drop(session_write);
+        });
+
+        // Stage 2: hold LIBRARY_ACCESS exclusively for 80 s so the read waits
+        // another 40 s (< 45 s gate cap) after acquiring SESSION_ACCESS at t=40s.
+        let library_write = LIBRARY_ACCESS.write().await;
+        let release_library = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(80)).await;
+            drop(library_write);
+        });
+
+        // Stage 3: body runs for 44 s (< 45 s read cap) => total 124 s > 120 s.
+        let started = tokio::time::Instant::now();
+        let outer = tokio::time::timeout(
+            DART_OUTER_READ_BUDGET,
+            with_module_read(ModuleAccess::Library, || async {
+                tokio::time::sleep(Duration::from_secs(44)).await;
+                Ok::<_, AppError>(42)
+            }),
+        )
+        .await;
+        let elapsed = started.elapsed();
+
+        assert!(
+            outer.is_err(),
+            "Dart's 120 s outer budget expires before the 40s + 40s + 44s Rust read settles"
+        );
+        assert_eq!(elapsed, DART_OUTER_READ_BUDGET);
+
+        // Both Rust gates are released immediately when the outer future is dropped.
+        release_session.await.expect("session releaser");
+        release_library.await.expect("library releaser");
+        assert!(SESSION_ACCESS.try_write().is_ok());
+        assert!(LIBRARY_ACCESS.try_write().is_ok());
+
+        // Without the 120 s outer wrapper, the same 40s + 40s + 44s read
+        // completes inside Rust at t=124 s, confirming the 135 s vs 120 s gap.
+        let session_write = SESSION_ACCESS.write().await;
+        let r1 = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(40)).await;
+            drop(session_write);
+        });
+        let library_write = LIBRARY_ACCESS.write().await;
+        let r2 = tokio::spawn(async move {
+            tokio::time::sleep(Duration::from_secs(80)).await;
+            drop(library_write);
+        });
+        let start_unwrapped = tokio::time::Instant::now();
+        let value = with_module_read(ModuleAccess::Library, || async {
+            tokio::time::sleep(Duration::from_secs(44)).await;
+            Ok::<_, AppError>(42)
+        })
+        .await
+        .expect("each Rust stage stays below 45 s so Rust finishes at 124 s");
+        assert_eq!(value, 42);
+        assert!(start_unwrapped.elapsed() >= Duration::from_secs(124));
+        r1.await.expect("r1");
+        r2.await.expect("r2");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn blocking_task_timeout_releases_session_gate_and_discards_late_result() {
+        let _serial = TEST_GATE.lock().await;
+        let (started_tx, started_rx) = mpsc::channel::<()>();
+        let (release_tx, release_rx) = mpsc::channel::<()>();
+        let (done_tx, done_rx) = mpsc::channel::<i32>();
+        let completed = Arc::new(AtomicUsize::new(0));
+        let completed_worker = Arc::clone(&completed);
+
+        let handle = tokio::spawn(with_session_read(|| async move {
+            tokio::task::spawn_blocking(move || {
+                let _ = started_tx.send(());
+                let _ = release_rx.recv();
+                completed_worker.fetch_add(1, Ordering::SeqCst);
+                let _ = done_tx.send(99);
+                Ok::<_, AppError>(99)
+            })
+            .await
+            .map_err(|_| AppError::unavailable())?
+        }));
+
+        // Let the spawned task run up to its spawn_blocking await so it acquires
+        // SESSION_ACCESS and registers the 45 s timer.
+        tokio::task::yield_now().await;
+        started_rx
+            .recv_timeout(Duration::from_secs(5))
+            .expect("blocking worker started");
+        // While the read is in flight, the exclusive write gate is held.
+        assert!(SESSION_ACCESS.try_write().is_err());
+
+        // Advance paused time explicitly past the 45 s read budget.
+        tokio::time::advance(Duration::from_secs(46)).await;
+        let result = handle.await.expect("read task joined");
+        assert_eq!(
+            result.expect_err("45 s read budget must time out").code,
+            ginkgo_core::ErrorCode::ServiceUnavailable
+        );
+        // Critical lock-lifetime invariant: SESSION_ACCESS was held by the async
+        // wrapper, NOT moved into spawn_blocking, so sign-out / exclusive writes
+        // are unblocked immediately even while the blocking worker is still stuck.
+        assert!(
+            SESSION_ACCESS.try_write().is_ok(),
+            "SESSION_ACCESS must be released immediately on blocking-task timeout"
+        );
+        assert_eq!(completed.load(Ordering::SeqCst), 0);
+
+        // Unblock the detached worker and verify it finishes without affecting
+        // the already-settled caller.
+        release_tx.send(()).expect("release worker");
+        assert_eq!(
+            done_rx
+                .recv_timeout(Duration::from_secs(5))
+                .expect("detached worker completes"),
+            99
+        );
+        assert_eq!(completed.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn module_submit_never_replays_on_gate_or_in_flight_timeout_and_releases_locks() {
+        let _serial = TEST_GATE.lock().await;
+        let attempts = Arc::new(AtomicUsize::new(0));
+
+        // Gate timeout before body starts -> 0 upstream write attempts.
+        let held_cgyy = CGYY_ACCESS.write().await;
+        let gate_attempts = Arc::clone(&attempts);
+        let gate_outcome = with_module_submit(ModuleAccess::Cgyy, || async move {
+            gate_attempts.fetch_add(1, Ordering::SeqCst);
+            1i32
+        })
+        .await;
+        assert!(matches!(gate_outcome, SubmitOutcome::GateTimeout));
+        assert_eq!(attempts.load(Ordering::SeqCst), 0);
+        drop(held_cgyy);
+        assert!(SESSION_ACCESS.try_write().is_ok());
+        assert!(CGYY_ACCESS.try_write().is_ok());
+
+        // In-flight timeout after body enters -> exactly 1 attempt, never replayed.
+        let inflight_attempts = Arc::clone(&attempts);
+        let inflight_outcome = with_module_submit(ModuleAccess::Cgyy, || async move {
+            inflight_attempts.fetch_add(1, Ordering::SeqCst);
+            std::future::pending::<i32>().await
+        })
+        .await;
+        assert!(matches!(inflight_outcome, SubmitOutcome::InFlightTimeout));
+        assert_eq!(attempts.load(Ordering::SeqCst), 1);
+        assert!(SESSION_ACCESS.try_write().is_ok());
+        assert!(CGYY_ACCESS.try_write().is_ok());
+    }
+}

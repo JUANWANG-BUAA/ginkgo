@@ -99,31 +99,31 @@
 ## features/cgyy/cgyy_day_view.dart
 
 - `class CgyyWriteGuardSection extends StatelessWidget` — The local write protection banner. It stays visible while the last write
-  <sub>class · features/cgyy/cgyy_day_view.dart:14</sub>
-    - `const CgyyWriteGuardSection({ super.key, required this.guardKnown, required this.enabled, required this.onReview, });`  <sub>:15</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:25</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:15</sub>
+    - `const CgyyWriteGuardSection({ super.key, required this.guardKnown, required this.enabled, required this.onReview, });`  <sub>:16</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:26</sub>
 - `class CgyySiteQuerySection extends StatelessWidget` — The queried venue and the day the slots belong to.
-  <sub>class · features/cgyy/cgyy_day_view.dart:45</sub>
-    - `const CgyySiteQuerySection({ super.key, required this.site, required this.date, required this.enabled, required this.onChooseDate, });`  <sub>:46</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:59</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:46</sub>
+    - `const CgyySiteQuerySection({ super.key, required this.site, required this.date, required this.enabled, required this.onChooseDate, });`  <sub>:47</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:60</sub>
 - `class CgyyBookingEntrySection extends StatelessWidget` — The entry that opens the booking form. It stays disabled while the write
-  <sub>class · features/cgyy/cgyy_day_view.dart:104</sub>
-    - `const CgyyBookingEntrySection({ super.key, required this.enabled, required this.onTap, });`  <sub>:105</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:114</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:108</sub>
+    - `const CgyyBookingEntrySection({ super.key, required this.enabled, required this.onTap, });`  <sub>:109</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:118</sub>
 - `List<Widget> cgyyDaySlots(BuildContext context, CgyyDay day) => …` — The heading and one section per space of the queried day. A slot is shown
-  <sub>function · features/cgyy/cgyy_day_view.dart:129</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:133</sub>
 - `class CgyyOrderListSection extends StatelessWidget` — The most recent bookings the school returned.
-  <sub>class · features/cgyy/cgyy_day_view.dart:171</sub>
-    - `const CgyyOrderListSection({ super.key, required this.orders, required this.onOpen, });`  <sub>:172</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:181</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:184</sub>
+    - `const CgyyOrderListSection({ super.key, required this.orders, required this.onOpen, });`  <sub>:185</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:194</sub>
 - `class CgyyOrderManageSection extends StatelessWidget` — The bookings that may still be cancelled. The school decides which ones
-  <sub>class · features/cgyy/cgyy_day_view.dart:208</sub>
-    - `const CgyyOrderManageSection({ super.key, required this.orders, required this.enabled, required this.onCancel, });`  <sub>:209</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:220</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:221</sub>
+    - `const CgyyOrderManageSection({ super.key, required this.orders, required this.enabled, required this.onCancel, });`  <sub>:222</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:233</sub>
 - `Future<DateTime?> cgyyPickDate(BuildContext context, DateTime initial) async {…}` — The date picker of the day page. Returns the picked date, or null when the
-  <sub>function · features/cgyy/cgyy_day_view.dart:237</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:250</sub>
 - `String cgyyDisplayDate(String value) {…}` — The school date plus its weekday, shown wherever a raw date is presented.
-  <sub>function · features/cgyy/cgyy_day_view.dart:285</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:298</sub>
 
 ## features/cgyy/cgyy_gateway.dart
 
@@ -195,9 +195,9 @@
     - `const CgyyTileContent({ super.key, required this.icon, required this.tint, required this.title, required this.detail, this.badges = const [], this.chevron = false, });`  <sub>:142</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:157</sub>
 - `class CgyySlotRow extends StatelessWidget`
-  <sub>class · features/cgyy/cgyy_widgets.dart:223</sub>
-    - `const CgyySlotRow({super.key, required this.time, required this.status});`  <sub>:224</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:227</sub>
+  <sub>class · features/cgyy/cgyy_widgets.dart:224</sub>
+    - `const CgyySlotRow({super.key, required this.time, required this.status});`  <sub>:225</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:228</sub>
 - `class SemanticsLabelIcon extends StatelessWidget` — Icon with a readable semantics label for icon-only stepper buttons.
   <sub>class · features/cgyy/cgyy_widgets.dart:267</sub>
     - `const SemanticsLabelIcon({ super.key, required this.label, required this.icon, });`  <sub>:268</sub>

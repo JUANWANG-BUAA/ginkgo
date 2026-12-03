@@ -33,6 +33,36 @@ Future<CheckinQrSaveStatus> saveCheckinQrPng(
   };
 }
 
+Future<GalleryImageSaveStatus> saveGalleryImagePng(
+  Uint8List pngBytes, {
+  required String fileName,
+  required bool Function() isCurrent,
+}) async {
+  if (!isCurrent()) return GalleryImageSaveStatus.stale;
+  final safeBase = fileName.trim().replaceAll(RegExp(r'[^A-Za-z0-9._-]'), '_');
+  final safeName = safeBase.isEmpty
+      ? 'ginkgo_image.png'
+      : (safeBase.toLowerCase().endsWith('.png') ? safeBase : '$safeBase.png');
+  if (defaultTargetPlatform == TargetPlatform.android) {
+    final outcome = await _checkinQrChannel.invokeMethod<String>('savePng', {
+      'bytes': pngBytes,
+      'fileName': safeName,
+      'overwrite': false,
+    });
+    if (!isCurrent()) return GalleryImageSaveStatus.stale;
+    if (outcome == 'saved') return GalleryImageSaveStatus.savedToGallery;
+  }
+  final fallback = await saveAndOpenSchoolFile(
+    HomeworkFileDownload(safeName, pngBytes),
+    isCurrent: isCurrent,
+  );
+  return switch (fallback.status) {
+    FileSaveStatus.saved => GalleryImageSaveStatus.savedToFile,
+    FileSaveStatus.cancelled => GalleryImageSaveStatus.cancelled,
+    FileSaveStatus.stale => GalleryImageSaveStatus.stale,
+  };
+}
+
 class AndroidCheckinQrQuickHelper implements CheckinQrQuickHelper {
   AndroidCheckinQrQuickHelper._();
 

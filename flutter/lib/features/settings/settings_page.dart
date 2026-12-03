@@ -28,12 +28,14 @@ class SettingsPage extends StatefulWidget {
     super.key,
     required this.service,
     required this.onSignOut,
+    this.capabilities,
     this.accountName,
     this.accountId,
     this.route,
     required this.maintenance,
   });
   final MirrorService service;
+  final ServiceCapabilities? capabilities;
 
   /// The self-check and update capability. It is absent when the app was
   /// started without the platform binding, and the entries that need it are
@@ -58,17 +60,18 @@ class _SettingsPageState extends State<SettingsPage> {
 
   bool get busy => clearingCache || signingOut || changingRoute;
 
-  late ServiceCapabilities capabilities = ServiceCapabilities.resolve(
-    widget.service,
-  );
+  late ServiceCapabilities capabilities =
+      widget.capabilities ?? ServiceCapabilities.resolve(widget.service);
   LearningSnapshotGateway? get snapshotGateway =>
       capabilities.learningSnapshots;
 
   @override
   void didUpdateWidget(SettingsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.service != widget.service) {
-      capabilities = ServiceCapabilities.resolve(widget.service);
+    if (oldWidget.service != widget.service ||
+        oldWidget.capabilities != widget.capabilities) {
+      capabilities =
+          widget.capabilities ?? ServiceCapabilities.resolve(widget.service);
       notice = null;
       routeNotice = null;
       changingRoute = false;

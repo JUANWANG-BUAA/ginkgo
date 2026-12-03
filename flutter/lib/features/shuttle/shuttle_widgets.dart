@@ -76,37 +76,35 @@ class ShuttlePlanNext extends StatelessWidget {
     child: Container(
       width: double.infinity,
       key: const Key('shuttle-plan-next'),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: GinkgoSpacing.edgeInsetsFocusRow,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             run.direction,
-            style: TextStyle(
-              fontSize: 14,
+            style: GinkgoTypography.subheadline.copyWith(
               fontWeight: FontWeight.w500,
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: GinkgoSpacing.xs),
           Wrap(
             spacing: 10,
-            runSpacing: 4,
+            runSpacing: GinkgoSpacing.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 run.time,
                 key: const Key('shuttle-plan-next-time'),
                 style: const TextStyle(
-                  fontSize: 32,
+                  fontSize: GinkgoTypography.metricProminentSize,
                   fontWeight: FontWeight.w600,
                   letterSpacing: -0.8,
                 ),
               ),
               Text(
                 shuttleCapacityLabel(run.capacity),
-                style: TextStyle(
-                  fontSize: 14,
+                style: GinkgoTypography.subheadline.copyWith(
                   fontWeight: FontWeight.w500,
                   color: AppleDesign.statusInactive.resolveFrom(context),
                 ),
@@ -135,44 +133,40 @@ class ShuttlePlanFollowing extends StatelessWidget {
     child: Container(
       width: double.infinity,
       key: Key('shuttle-plan-following-$index'),
-      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+      padding: GinkgoSpacing.edgeInsetsListTile,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
-            spacing: 8,
+            spacing: GinkgoSpacing.sm,
             runSpacing: 2,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
                 '随后',
-                style: TextStyle(
-                  fontSize: 13,
+                style: GinkgoTypography.footnote.copyWith(
                   fontWeight: FontWeight.w500,
                   color: AppleDesign.statusInactive.resolveFrom(context),
                 ),
               ),
               Text(
                 run.time,
-                style: const TextStyle(
-                  fontSize: 17,
-                  fontWeight: FontWeight.w600,
+                style: GinkgoTypography.headline.copyWith(
+                  color: CupertinoColors.label.resolveFrom(context),
                 ),
               ),
               Text(
                 shuttleCapacityLabel(run.capacity),
-                style: TextStyle(
-                  fontSize: 13,
+                style: GinkgoTypography.footnote.copyWith(
                   color: AppleDesign.statusInactive.resolveFrom(context),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: GinkgoSpacing.opticalIconInset),
           Text(
             run.direction,
-            style: TextStyle(
-              fontSize: 13,
+            style: GinkgoTypography.footnote.copyWith(
               height: 1.3,
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
@@ -202,7 +196,12 @@ class ShuttleTableSection extends StatelessWidget {
     header: Text(section.label.isEmpty ? '公开时刻表' : section.label),
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+        padding: const EdgeInsets.fromLTRB(
+          GinkgoSpacing.base,
+          GinkgoSpacing.md,
+          GinkgoSpacing.base,
+          GinkgoSpacing.xs,
+        ),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final directions = [
@@ -229,7 +228,7 @@ class ShuttleTableSection extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   directions[0],
-                  const SizedBox(height: 20),
+                  const SizedBox(height: GinkgoSpacing.metricGridSpacing),
                   directions[1],
                 ],
               );
@@ -239,7 +238,7 @@ class ShuttleTableSection extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(child: directions[0]),
-                const SizedBox(width: 12),
+                const SizedBox(width: GinkgoSpacing.md),
                 Expanded(child: directions[1]),
               ],
             );
@@ -269,12 +268,15 @@ class ShuttleDirectionRuns extends StatelessWidget {
     children: [
       Text(
         name,
-        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+        style: GinkgoTypography.footnote.copyWith(
+          fontWeight: FontWeight.w600,
+          color: CupertinoColors.label.resolveFrom(context),
+        ),
       ),
-      const SizedBox(height: 6),
+      const SizedBox(height: GinkgoSpacing.small),
       Wrap(
-        spacing: 6,
-        runSpacing: 6,
+        spacing: GinkgoSpacing.small,
+        runSpacing: GinkgoSpacing.small,
         children: [
           for (final run in runs)
             ShuttleRunChip(
@@ -297,17 +299,19 @@ class ShuttleRunChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+    padding: const EdgeInsets.symmetric(
+      horizontal: GinkgoSpacing.sm,
+      vertical: GinkgoSpacing.xs,
+    ),
     decoration: BoxDecoration(
       color: departed
           ? CupertinoColors.tertiarySystemFill.resolveFrom(context)
           : CupertinoTheme.of(context).primaryColor.withValues(alpha: 0.12),
-      borderRadius: BorderRadius.circular(8),
+      borderRadius: BorderRadius.circular(GinkgoRadii.button),
     ),
     child: Text(
       run.capacity.isEmpty ? run.time : '${run.time} · ${run.capacity}座',
-      style: TextStyle(
-        fontSize: 13,
+      style: GinkgoTypography.footnote.copyWith(
         color: departed
             ? CupertinoColors.secondaryLabel.resolveFrom(context)
             : CupertinoColors.label.resolveFrom(context),

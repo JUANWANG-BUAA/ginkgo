@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/rendering.dart';
 
 import 'package:ginkgo_mirror/application/collection_window.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -28,21 +29,24 @@ class CollectionToolbar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    padding: const EdgeInsets.symmetric(
+      horizontal: GinkgoSpacing.base,
+      vertical: GinkgoSpacing.small,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Wrap(
           alignment: WrapAlignment.spaceBetween,
           crossAxisAlignment: WrapCrossAlignment.center,
-          spacing: 8,
+          spacing: GinkgoSpacing.sm,
           children: [
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (busy) ...[
                   const GinkgoActivity(size: 17),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: GinkgoSpacing.small),
                 ],
                 Flexible(
                   child: Text(
@@ -50,8 +54,7 @@ class CollectionToolbar extends StatelessWidget {
                         ? '共 0 $unit'
                         : '本页 ${window.start + 1}–${window.end} · 共 ${window.count} $unit',
                     key: const Key('collection-range'),
-                    style: TextStyle(
-                      fontSize: 13,
+                    style: GinkgoTypography.footnote.copyWith(
                       color: CupertinoColors.secondaryLabel.resolveFrom(
                         context,
                       ),
@@ -69,7 +72,7 @@ class CollectionToolbar extends StatelessWidget {
                     child: Builder(
                       builder: (anchor) => CupertinoButton(
                         key: const Key('collection-page-picker'),
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
+                        padding: GinkgoSpacing.edgeInsetsPickerCompactAction,
                         minimumSize: const Size(48, 48),
                         onPressed: busy
                             ? null
@@ -92,7 +95,9 @@ class CollectionToolbar extends StatelessWidget {
                           '${window.page + 1} / ${window.pageCount}',
                           semanticsLabel:
                               '第 ${window.page + 1} 页，共 ${window.pageCount} 页，选择页码',
-                          style: const TextStyle(fontSize: 14),
+                          style: GinkgoTypography.subheadline.copyWith(
+                            color: CupertinoTheme.of(context).primaryColor,
+                          ),
                         ),
                       ),
                     ),
@@ -117,7 +122,7 @@ class CollectionToolbar extends StatelessWidget {
 
   Widget _arrow(bool next) => CupertinoButton(
     key: Key(next ? 'collection-next-page' : 'collection-previous-page'),
-    padding: const EdgeInsets.all(10),
+    padding: const EdgeInsets.all(GinkgoSpacing.sm),
     minimumSize: const Size(48, 48),
     onPressed:
         busy || (next ? window.page >= window.pageCount - 1 : window.page == 0)
@@ -158,16 +163,23 @@ class CollectionAnchor {
   final _key = GlobalKey();
   Widget get sliver => SliverToBoxAdapter(child: SizedBox(key: _key));
 
+  /// Current scroll offset of the anchor marker within its enclosing viewport,
+  /// or `null` when not yet laid out.
+  double? currentOffset() {
+    final object = _key.currentContext?.findRenderObject();
+    if (object == null || !object.attached) return null;
+    return RenderAbstractViewport.of(object)
+        .getOffsetToReveal(object, 0)
+        .offset;
+  }
+
   void reveal(ScrollController controller) {
     WidgetsBinding.instance.addPostFrameCallback((_) => _reveal(controller));
   }
 
   void _reveal(ScrollController controller) {
-    final object = _key.currentContext?.findRenderObject();
-    if (object == null || !object.attached || !controller.hasClients) return;
-    final offset = RenderAbstractViewport.of(object)
-        .getOffsetToReveal(object, 0)
-        .offset;
+    final offset = currentOffset();
+    if (offset == null || !controller.hasClients) return;
     controller.jumpTo(
       offset.clamp(
         controller.position.minScrollExtent,

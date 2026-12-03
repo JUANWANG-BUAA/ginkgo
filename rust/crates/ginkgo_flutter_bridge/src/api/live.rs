@@ -319,6 +319,7 @@ pub struct BykcCourseDetailsDto {
     pub enrolled: Option<i64>,
     pub campuses: Vec<String>,
     pub summary: Option<String>,
+    pub summary_images: Vec<String>,
     pub selected: Option<bool>,
     pub has_sign_config: Option<bool>,
 }

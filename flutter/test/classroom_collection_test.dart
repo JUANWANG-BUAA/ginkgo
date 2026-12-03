@@ -93,16 +93,18 @@ void main() {
       final anchorRow = find.byKey(
         const ValueKey('classroom-room-教学楼 A-room-90'),
       );
+      final beforeTop = tester.getRect(anchorRow).top;
       service.delayed = Completer<ClassroomResponse>();
       await tester.tap(find.bySemanticsLabel('刷新空教室').first);
       await tester.pump();
+      await tester.pump();
       expect(find.text('本页 51–100 · 共 600 间教室'), findsOneWidget);
+      expect(tester.getRect(anchorRow).top, closeTo(beforeTop, 1.0));
       service.delayed!.complete(service.result);
       await tester.pumpAndSettle();
-      // The current page and viewed item survive refresh. Exact pixel anchoring
-      // under sliver relayout remains a documented follow-up.
-      expect(tester.getRect(anchorRow).top, greaterThanOrEqualTo(0));
-      expect(tester.getRect(anchorRow).bottom, lessThan(1100));
+      // Exact pixel anchoring: neither entering refresh nor completing refresh
+      // shifts the viewed room under sliver relayout.
+      expect(tester.getRect(anchorRow).top, closeTo(beforeTop, 1.0));
       expect(find.text('本页 51–100 · 共 600 间教室'), findsOneWidget);
       await tester.tap(find.byKey(const Key('classroom-building-picker')));
       await tester.pumpAndSettle();
@@ -181,4 +183,55 @@ void main() {
     expect(service.reads, 2);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'refresh keeps the viewed room pixel-anchored when rooms shift or a stale notice appears',
+    (tester) async {
+      tester.view.physicalSize = const Size(430, 1100);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final service = ManyRoomsService();
+      await tester.pumpWidget(ginkgoApp(home: ClassroomPage(service: service)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('查询空教室'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('collection-next-page')));
+      await tester.pumpAndSettle();
+      final scrollable = find
+          .descendant(
+            of: find.byKey(const Key('classroom-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first;
+      final anchorRow = find.byKey(
+        const ValueKey('classroom-room-教学楼 A-room-75'),
+      );
+      await tester.scrollUntilVisible(anchorRow, 400, scrollable: scrollable);
+      await tester.pumpAndSettle();
+      final beforeTop = tester.getRect(anchorRow).top;
+
+      // Refresh returns a stale-notice failure while keeping the same snapshot:
+      // the pinned header grows for the stale warning, yet the viewed room
+      // stays anchored without jumping.
+      service.delayed = Completer<ClassroomResponse>();
+      await tester.tap(find.bySemanticsLabel('刷新空教室').first);
+      await tester.pump();
+      await tester.pump();
+      service.delayed!.complete(
+        ClassroomResponse(
+          buildings: service.result.buildings,
+          roomCount: service.result.roomCount,
+          buildingCount: service.result.buildingCount,
+          freeSlotCount: service.result.freeSlotCount,
+          fromCache: true,
+          failure: FailureCode.networkUnreachable,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('classroom-stale-notice')), findsOneWidget);
+      expect(tester.getRect(anchorRow).top, closeTo(beforeTop, 1.0));
+      expect(tester.takeException(), isNull);
+    },
+  );
 }

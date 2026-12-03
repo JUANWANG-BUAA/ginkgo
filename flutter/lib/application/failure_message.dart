@@ -19,7 +19,8 @@ String failureMessage(FailureCode? code, {String? detail}) {
     FailureCode.serviceUnavailable => '学校服务暂时不可用，请稍后重试',
     FailureCode.networkUnreachable => '无法连接网络，请检查手机网络或校园网后重试',
     FailureCode.captchaRequired => '学校要求验证码，请按提示完成验证',
-    FailureCode.invalidCredentials => '账号或密码错误，请检查后重试',
+    FailureCode.invalidCredentials =>
+      '学号或密码可能有误，或短时间尝试过多触发学校频率限制；请核对后再试',
     FailureCode.preLoginTip => '学校登录提示未通过，请稍后重试',
     FailureCode.accessPolicyDenied => '当前网络被学校访问策略拦截，请连接校园网或北航 VPN 后重试',
     FailureCode.redirectLimit => '学校认证跳转次数过多，请稍后重试',

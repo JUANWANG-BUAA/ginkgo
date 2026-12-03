@@ -10,7 +10,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/background_reminders.dart](#infrastructurebackgroundremindersdart) (1)
 - [infrastructure/bykc_decode.dart](#infrastructurebykcdecodedart) (3)
 - [infrastructure/cgyy_decode.dart](#infrastructurecgyydecodedart) (2)
-- [infrastructure/checkin_qr_saver.dart](#infrastructurecheckinqrsaverdart) (2)
+- [infrastructure/checkin_qr_saver.dart](#infrastructurecheckinqrsaverdart) (3)
 - [infrastructure/course_visibility_file_store.dart](#infrastructurecoursevisibilityfilestoredart) (1)
 - [infrastructure/demo_evaluation.dart](#infrastructuredemoevaluationdart) (1)
 - [infrastructure/demo_finance.dart](#infrastructuredemofinancedart) (1)
@@ -29,6 +29,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/library_books_decode.dart](#infrastructurelibrarybooksdecodedart) (1)
 - [infrastructure/library_holdings_decode.dart](#infrastructurelibraryholdingsdecodedart) (1)
 - [infrastructure/library_stats_decode.dart](#infrastructurelibrarystatsdecodedart) (1)
+- [infrastructure/local_feature_file_store.dart](#infrastructurelocalfeaturefilestoredart) (1)
 - [infrastructure/local_tasks_decode.dart](#infrastructurelocaltasksdecodedart) (1)
 - [infrastructure/maintenance_service.dart](#infrastructuremaintenanceservicedart) (1)
 - [infrastructure/mirror_runtime.dart](#infrastructuremirrorruntimedart) (1)
@@ -55,7 +56,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/serial_reminder_platform.dart](#infrastructureserialreminderplatformdart) (1)
 - [infrastructure/shuttle_decode.dart](#infrastructureshuttledecodedart) (1)
 - [infrastructure/task_storage.dart](#infrastructuretaskstoragedart) (1)
-- [infrastructure/widget_sync.dart](#infrastructurewidgetsyncdart) (2)
+- [infrastructure/widget_sync.dart](#infrastructurewidgetsyncdart) (3)
 
 ## infrastructure/background_reminders.dart
 
@@ -65,11 +66,11 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/bykc_decode.dart
 
 - `BykcCatalogRead decodeBykcCatalog(live.BykcCatalogResponse response) {…}`
-  <sub>function · infrastructure/bykc_decode.dart:32</sub>
+  <sub>function · infrastructure/bykc_decode.dart:33</sub>
 - `BykcChosenRead decodeBykcChosen(live.BykcChosenResponse response) {…}`
-  <sub>function · infrastructure/bykc_decode.dart:50</sub>
+  <sub>function · infrastructure/bykc_decode.dart:51</sub>
 - `BykcStatisticsRead decodeBykcStatistics(live.BykcStatisticsResponse response) {…}`
-  <sub>function · infrastructure/bykc_decode.dart:78</sub>
+  <sub>function · infrastructure/bykc_decode.dart:79</sub>
 
 ## infrastructure/cgyy_decode.dart
 
@@ -82,15 +83,17 @@ native/demo 适配器、运行时与持久化实现。
 
 - `Future<CheckinQrSaveStatus> saveCheckinQrPng( Uint8List pngBytes, { required bool Function() isCurrent, }) async {…}`
   <sub>function · infrastructure/checkin_qr_saver.dart:13</sub>
+- `Future<GalleryImageSaveStatus> saveGalleryImagePng( Uint8List pngBytes, { required String fileName, required bool Function() isCurrent, }) async {…}`
+  <sub>function · infrastructure/checkin_qr_saver.dart:36</sub>
 - `class AndroidCheckinQrQuickHelper implements CheckinQrQuickHelper`
-  <sub>class · infrastructure/checkin_qr_saver.dart:36</sub>
-    - `static final AndroidCheckinQrQuickHelper shared = AndroidCheckinQrQuickHelper._();`  <sub>:39</sub>
-    - `Future<void> Function()? _refreshHandler;`  <sub>:42</sub>
-    - `Future<CheckinScannerHost> probeScannerApp() async {…}`  <sub>:62</sub>
-    - `Future<CheckinScannerHost> launchScannerApp() async {…}`  <sub>:75</sub>
-    - `Future<CheckinQuickNotificationStatus> showQuickNotification({ String? statusText, }) async {…}`  <sub>:88</sub>
-    - `Future<void> dismissQuickNotification() async {…}`  <sub>:109</sub>
-    - `void setRefreshFromNotificationHandler(Future<void> Function()? handler) {…}`  <sub>:117</sub>
+  <sub>class · infrastructure/checkin_qr_saver.dart:66</sub>
+    - `static final AndroidCheckinQrQuickHelper shared = AndroidCheckinQrQuickHelper._();`  <sub>:69</sub>
+    - `Future<void> Function()? _refreshHandler;`  <sub>:72</sub>
+    - `Future<CheckinScannerHost> probeScannerApp() async {…}`  <sub>:92</sub>
+    - `Future<CheckinScannerHost> launchScannerApp() async {…}`  <sub>:105</sub>
+    - `Future<CheckinQuickNotificationStatus> showQuickNotification({ String? statusText, }) async {…}`  <sub>:118</sub>
+    - `Future<void> dismissQuickNotification() async {…}`  <sub>:139</sub>
+    - `void setRefreshFromNotificationHandler(Future<void> Function()? handler) {…}`  <sub>:147</sub>
 
 ## infrastructure/course_visibility_file_store.dart
 
@@ -242,6 +245,15 @@ native/demo 适配器、运行时与持久化实现。
 - `LibraryStatsRead decodeLibraryStats(live.LibraryStatsResponse response) {…}`
   <sub>function · infrastructure/library_stats_decode.dart:5</sub>
 
+## infrastructure/local_feature_file_store.dart
+
+- `class LocalFeatureFileStore implements LocalFeatureStore` — File-backed [LocalFeatureStore] using atomic temp-file replacement and
+  <sub>class · infrastructure/local_feature_file_store.dart:12</sub>
+    - `static final LocalFeatureFileStore shared = LocalFeatureFileStore();`  <sub>:15</sub>
+    - `Future<String?> read(String account, String namespace) {…}`  <sub>:61</sub>
+    - `Future<void> write(String account, String namespace, String content) {…}`  <sub>:73</sub>
+    - `Future<void> delete(String account, String namespace) {…}`  <sub>:115</sub>
+
 ## infrastructure/local_tasks_decode.dart
 
 - `LocalTasksRead decodeLocalTasks(live.LocalTasksResponse response) {…}` — Local records are validated by the Rust store on write, so the projection
@@ -363,7 +375,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_mirror_service.dart
 
 - `final class NativeMirrorService`
-  <sub>class · infrastructure/native_mirror_service.dart:51</sub>
+  <sub>class · infrastructure/native_mirror_service.dart:53</sub>
 
 ## infrastructure/native_navigation_links.dart
 
@@ -468,5 +480,7 @@ native/demo 适配器、运行时与持久化实现。
 
 - `Future<void> syncTodayScheduleWidget(TodayResponse value) async {…}` — Pushes the active account's today courses to the Android home-screen widget.
   <sub>function · infrastructure/widget_sync.dart:13</sub>
+- `Future<void> syncScheduleWeekWidget(ScheduleResponse data) async {…}` — Pushes the loaded week's per-day courses so the Android widget can roll over
+  <sub>function · infrastructure/widget_sync.dart:24</sub>
 - `Future<void> clearScheduleWidget() async {…}`
   <sub>function · infrastructure/widget_sync.dart:33</sub>

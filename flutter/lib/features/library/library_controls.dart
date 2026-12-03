@@ -35,13 +35,16 @@ class LibrarySearchField extends StatelessWidget {
       key: boxKey,
       decoration: BoxDecoration(
         color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(GinkgoRadii.compact),
       ),
-      padding: const EdgeInsets.only(left: 12, right: 2),
+      padding: const EdgeInsets.only(
+        left: GinkgoSpacing.md,
+        right: GinkgoSpacing.opticalIconInset,
+      ),
       child: Row(
         children: [
           Icon(CupertinoIcons.search, size: 17, color: secondary),
-          const SizedBox(width: 6),
+          const SizedBox(width: GinkgoSpacing.small),
           Expanded(
             child: CupertinoTextField(
               key: searchKey,
@@ -50,14 +53,21 @@ class LibrarySearchField extends StatelessWidget {
               textInputAction: TextInputAction.search,
               onSubmitted: (_) => onSubmit(),
               decoration: null,
-              padding: const EdgeInsets.symmetric(vertical: 11),
-              style: const TextStyle(fontSize: 17),
-              placeholderStyle: TextStyle(fontSize: 17, color: secondary),
+              padding: const EdgeInsets.symmetric(vertical: GinkgoSpacing.md),
+              style: GinkgoTypography.body.copyWith(
+                color: CupertinoColors.label.resolveFrom(context),
+              ),
+              placeholderStyle: GinkgoTypography.body.copyWith(
+                color: secondary,
+              ),
             ),
           ),
           CupertinoButton(
             key: submitKey,
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+            padding: const EdgeInsets.symmetric(
+              horizontal: GinkgoSpacing.md,
+              vertical: GinkgoSpacing.sm,
+            ),
             minimumSize: const Size(48, 48),
             onPressed: busy ? null : onSubmit,
             child: busy
@@ -135,7 +145,9 @@ class LibrarySortControl extends StatelessWidget {
           children: {
             for (final entry in options.entries)
               entry.key: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
+                padding: const EdgeInsets.symmetric(
+                  vertical: GinkgoSpacing.small,
+                ),
                 child: Text(entry.value),
               ),
           },
@@ -145,12 +157,12 @@ class LibrarySortControl extends StatelessWidget {
           },
         ),
       ),
-      const SizedBox(width: 8),
+      const SizedBox(width: GinkgoSpacing.sm),
       Semantics(
         label: descending ? '当前降序，切换为升序' : '当前升序，切换为降序',
         child: CupertinoButton(
           key: directionKey,
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(GinkgoSpacing.sm),
           minimumSize: const Size(48, 48),
           onPressed: busy ? null : onDirectionToggled,
           child: Icon(
@@ -189,25 +201,31 @@ class LibraryPager extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(4, 2, 4, 2),
+    padding: const EdgeInsets.symmetric(
+      horizontal: GinkgoSpacing.xs,
+      vertical: GinkgoSpacing.opticalIconInset,
+    ),
     // Wrap, not Row: large-type widths reflow the pager
     // onto two lines instead of overflowing.
     child: Wrap(
       alignment: WrapAlignment.spaceBetween,
       crossAxisAlignment: WrapCrossAlignment.center,
-      runSpacing: 4,
+      runSpacing: GinkgoSpacing.xs,
       children: [
         CupertinoButton(
           key: previousKey,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: GinkgoSpacing.md,
+            vertical: GinkgoSpacing.sm,
+          ),
           minimumSize: const Size(48, 48),
           onPressed: busy || page <= 1 ? null : onPrevious,
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(CupertinoIcons.chevron_left, size: 15),
-              SizedBox(width: 4),
-              Text('上一页', style: TextStyle(fontSize: 15)),
+              SizedBox(width: GinkgoSpacing.xs),
+              Text('上一页', style: TextStyle(fontSize: AppleDesign.calloutSize)),
             ],
           ),
         ),
@@ -216,22 +234,24 @@ class LibraryPager extends StatelessWidget {
           child: Text(
             '当前第 $page 页',
             key: labelKey,
-            style: TextStyle(
-              fontSize: 13,
+            style: GinkgoTypography.footnote.copyWith(
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
         ),
         CupertinoButton(
           key: nextKey,
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+          padding: const EdgeInsets.symmetric(
+            horizontal: GinkgoSpacing.md,
+            vertical: GinkgoSpacing.sm,
+          ),
           minimumSize: const Size(48, 48),
           onPressed: busy || !hasMore ? null : onNext,
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text('下一页', style: TextStyle(fontSize: 15)),
-              SizedBox(width: 4),
+              Text('下一页', style: TextStyle(fontSize: AppleDesign.calloutSize)),
+              SizedBox(width: GinkgoSpacing.xs),
               Icon(CupertinoIcons.chevron_right, size: 15),
             ],
           ),

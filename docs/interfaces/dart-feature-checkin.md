@@ -59,6 +59,6 @@
     - `const CheckinCourseRow({ super.key, required this.course, required this.windowOpen, required this.canSubmit, required this.onSubmit, });`  <sub>:12</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:28</sub>
 - `class CheckinStatusSummary extends StatelessWidget` — Day totals: count tile, proportional status meter and readable legend.
-  <sub>class · features/checkin/checkin_widgets.dart:181</sub>
-    - `const CheckinStatusSummary({ super.key, required this.dateLabel, required this.scopeLabel, required this.signed, required this.notSigned, required this.unknown, required this.fetchedAt, });`  <sub>:182</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:198</sub>
+  <sub>class · features/checkin/checkin_widgets.dart:176</sub>
+    - `const CheckinStatusSummary({ super.key, required this.dateLabel, required this.scopeLabel, required this.signed, required this.notSigned, required this.unknown, required this.fetchedAt, });`  <sub>:177</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:193</sub>

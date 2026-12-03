@@ -25,18 +25,18 @@
     - `const ShuttlePlanNext({super.key, required this.run});`  <sub>:70</sub>
     - `Widget build(BuildContext context) => …`  <sub>:75</sub>
 - `class ShuttlePlanFollowing extends StatelessWidget` — A departure after the next one.
-  <sub>class · features/shuttle/shuttle_widgets.dart:123</sub>
-    - `const ShuttlePlanFollowing({ super.key, required this.run, required this.index, });`  <sub>:124</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:134</sub>
+  <sub>class · features/shuttle/shuttle_widgets.dart:121</sub>
+    - `const ShuttlePlanFollowing({ super.key, required this.run, required this.index, });`  <sub>:122</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:132</sub>
 - `class ShuttleTableSection extends StatelessWidget` — One dated section of a published table: both directions and their runs.
-  <sub>class · features/shuttle/shuttle_widgets.dart:187</sub>
-    - `const ShuttleTableSection({ super.key, required this.section, required this.leftName, required this.rightName, required this.nowMinute, });`  <sub>:188</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:201</sub>
+  <sub>class · features/shuttle/shuttle_widgets.dart:181</sub>
+    - `const ShuttleTableSection({ super.key, required this.section, required this.leftName, required this.rightName, required this.nowMinute, });`  <sub>:182</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:195</sub>
 - `class ShuttleDirectionRuns extends StatelessWidget` — One direction of a published table and the runs printed under it.
-  <sub>class · features/shuttle/shuttle_widgets.dart:254</sub>
-    - `const ShuttleDirectionRuns({ super.key, required this.name, required this.runs, required this.nowMinute, });`  <sub>:255</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:267</sub>
+  <sub>class · features/shuttle/shuttle_widgets.dart:253</sub>
+    - `const ShuttleDirectionRuns({ super.key, required this.name, required this.runs, required this.nowMinute, });`  <sub>:254</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:266</sub>
 - `class ShuttleRunChip extends StatelessWidget` — One published run. Departed runs fall back to a quiet fill so the
-  <sub>class · features/shuttle/shuttle_widgets.dart:292</sub>
-    - `const ShuttleRunChip({super.key, required this.run, required this.departed});`  <sub>:293</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:299</sub>
+  <sub>class · features/shuttle/shuttle_widgets.dart:294</sub>
+    - `const ShuttleRunChip({super.key, required this.run, required this.departed});`  <sub>:295</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:301</sub>

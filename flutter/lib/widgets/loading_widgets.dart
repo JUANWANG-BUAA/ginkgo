@@ -123,30 +123,31 @@ class GinkgoLoadingView extends StatelessWidget {
     excludeSemantics: true,
     child: Padding(
       padding: EdgeInsets.symmetric(
-        vertical: compact ? 16 : 40,
-        horizontal: 24,
+        vertical: compact ? GinkgoSpacing.base : GinkgoSpacing.xxl,
+        horizontal: GinkgoSpacing.xl,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           GinkgoActivity(size: compact ? 24 : 36),
-          SizedBox(height: compact ? 8 : 14),
+          SizedBox(height: compact ? GinkgoSpacing.sm : GinkgoSpacing.md),
           Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: compact ? 14 : 15,
-              fontWeight: FontWeight.w500,
-              color: CupertinoColors.secondaryLabel.resolveFrom(context),
-            ),
+            style: (compact
+                    ? GinkgoTypography.subheadline
+                    : GinkgoTypography.callout)
+                .copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
           ),
           if (detail != null) ...[
-            const SizedBox(height: 4),
+            const SizedBox(height: GinkgoSpacing.xs),
             Text(
               detail!,
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 13,
+              style: GinkgoTypography.footnote.copyWith(
                 color: AppleDesign.statusInactive.resolveFrom(context),
               ),
             ),
@@ -187,11 +188,10 @@ class SectionFeedback extends StatelessWidget {
       children: [
         Text(loading ? label : error!),
         if (hasData) ...[
-          const SizedBox(height: 3),
+          const SizedBox(height: GinkgoSpacing.xs),
           Text(
             '保留上次结果',
-            style: TextStyle(
-              fontSize: 13,
+            style: GinkgoTypography.footnote.copyWith(
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
@@ -215,7 +215,7 @@ class SectionFeedback extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        padding: GinkgoSpacing.edgeInsetsFocusRow,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final stacked =
@@ -239,7 +239,7 @@ class SectionFeedback extends StatelessWidget {
             return Row(
               children: [
                 indicator,
-                const SizedBox(width: 12),
+                const SizedBox(width: GinkgoSpacing.md),
                 Expanded(child: message),
                 ?retry,
               ],

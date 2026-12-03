@@ -57,64 +57,65 @@
     - `enrolled: Option<i64>`  <sub>:25</sub>
     - `campuses: Vec<String>`  <sub>:26</sub>
     - `summary: Option<String>`  <sub>:27</sub>
-    - `selected: Option<bool>`  <sub>:28</sub>
-    - `has_sign_config: Option<bool>`  <sub>:29</sub>
+    - `summary_images: Vec<String>`  <sub>:29</sub>
+    - `selected: Option<bool>`  <sub>:30</sub>
+    - `has_sign_config: Option<bool>`  <sub>:31</sub>
 - `pub enum Category`
-  <sub>enum · rust/crates/ginkgo_domain/src/features/bykc.rs:34</sub>
+  <sub>enum · rust/crates/ginkgo_domain/src/features/bykc.rs:36</sub>
 - `pub struct Filter`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:41</sub>
-    - `search_text: String`  <sub>:42</sub>
-    - `category: Category`  <sub>:43</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:43</sub>
+    - `search_text: String`  <sub>:44</sub>
+    - `category: Category`  <sub>:45</sub>
 - `pub struct Request`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:46</sub>
-    - `courses: Vec<Course>`  <sub>:47</sub>
-    - `filter: Filter`  <sub>:48</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:48</sub>
+    - `courses: Vec<Course>`  <sub>:49</sub>
+    - `filter: Filter`  <sub>:50</sub>
 - `pub struct Count`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:51</sub>
-    - `category: Category`  <sub>:52</sub>
-    - `count: usize`  <sub>:53</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:53</sub>
+    - `category: Category`  <sub>:54</sub>
+    - `count: usize`  <sub>:55</sub>
 - `pub struct ResultSet`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:57</sub>
-    - `matching_course_ids: Vec<i64>`  <sub>:59</sub>
-    - `category_counts: Vec<Count>`  <sub>:60</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:59</sub>
+    - `matching_course_ids: Vec<i64>`  <sub>:61</sub>
+    - `category_counts: Vec<Count>`  <sub>:62</sub>
 - `pub fn filter(request: Request) -> Result<ResultSet, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bykc.rs:72</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bykc.rs:74</sub>
 - `pub struct Catalog`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:115</sub>
-    - `terms: Vec<Semester>`  <sub>:116</sub>
-    - `courses: Vec<Course>`  <sub>:117</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:117</sub>
+    - `terms: Vec<Semester>`  <sub>:118</sub>
+    - `courses: Vec<Course>`  <sub>:119</sub>
 - `pub struct Semester`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:120</sub>
-    - `id: String`  <sub>:121</sub>
-    - `name: String`  <sub>:122</sub>
-    - `start: Option<String>`  <sub>:123</sub>
-    - `end: Option<String>`  <sub>:124</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:122</sub>
+    - `id: String`  <sub>:123</sub>
+    - `name: String`  <sub>:124</sub>
+    - `start: Option<String>`  <sub>:125</sub>
+    - `end: Option<String>`  <sub>:126</sub>
 - `pub struct ChosenCourse` — A chosen-record ID is distinct from its nested course ID. Only fields shown
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:132</sub>
-    - `id: i64`  <sub>:133</sub>
-    - `course: Course`  <sub>:134</sub>
-    - `selected_at: Option<String>`  <sub>:135</sub>
-    - `checkin: Option<i64>`  <sub>:136</sub>
-    - `passed: Option<i64>`  <sub>:137</sub>
-    - `score: Option<i64>`  <sub>:138</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:134</sub>
+    - `id: i64`  <sub>:135</sub>
+    - `course: Course`  <sub>:136</sub>
+    - `selected_at: Option<String>`  <sub>:137</sub>
+    - `checkin: Option<i64>`  <sub>:138</sub>
+    - `passed: Option<i64>`  <sub>:139</sub>
+    - `score: Option<i64>`  <sub>:140</sub>
 - `pub struct ChosenCourses`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:142</sub>
-    - `term: Option<Semester>`  <sub>:143</sub>
-    - `courses: Option<Vec<ChosenCourse>>` — None means no valid semester range was available, not zero selections.  <sub>:145</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:144</sub>
+    - `term: Option<Semester>`  <sub>:145</sub>
+    - `courses: Option<Vec<ChosenCourse>>` — None means no valid semester range was available, not zero selections.  <sub>:147</sub>
 - `pub struct StatisticsEntry`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:149</sub>
-    - `category: String`  <sub>:150</sub>
-    - `subcategory: String`  <sub>:151</sub>
-    - `required: i64`  <sub>:152</sub>
-    - `completed: i64`  <sub>:153</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:151</sub>
+    - `category: String`  <sub>:152</sub>
+    - `subcategory: String`  <sub>:153</sub>
+    - `required: i64`  <sub>:154</sub>
+    - `completed: i64`  <sub>:155</sub>
 - `pub struct LearningStatistics`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:158</sub>
-    - `valid_course_count: Option<i64>`  <sub>:159</sub>
-    - `entries: Vec<StatisticsEntry>`  <sub>:160</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bykc.rs:160</sub>
+    - `valid_course_count: Option<i64>`  <sub>:161</sub>
+    - `entries: Vec<StatisticsEntry>`  <sub>:162</sub>
 - `pub fn current_semester(terms: &[Semester], instant: &str) -> Result<Option<Semester>, AppError> {…}` — Same active-first, latest-end fallback as BykcSemesterPolicy.swift. Naive
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bykc.rs:194</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bykc.rs:196</sub>
 - `pub fn semester_range(term: &Semester) -> Option<(String, String)> {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bykc.rs:217</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bykc.rs:219</sub>
 
 ## campus_activities
 

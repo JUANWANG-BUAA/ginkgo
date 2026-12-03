@@ -41,8 +41,8 @@ class LoginNetworkNote extends StatelessWidget {
   const LoginNetworkNote({super.key});
   @override
   Widget build(BuildContext context) => Text(
-    'WebVPN 网关可能需要再次认证。不保存也可登录；本次登录凭据仅在内存中用于恢复，'
-    '应用重启后可能需要重新登录。验证码不会保存。',
+    'WebVPN 网关可能需要再次认证：校外通过 WebVPN 访问部分服务或网关会话过期时，'
+    '需要凭据续期。不保存也可登录（本次凭据仅留内存，重启应用后需重新登录）；验证码不会保存。',
     textAlign: TextAlign.center,
     style: GinkgoTypography.footnote.copyWith(
       color: CupertinoColors.secondaryLabel.resolveFrom(context),

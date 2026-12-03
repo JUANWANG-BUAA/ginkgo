@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
 /// Device-level palette selection. Preview content is synthetic, never a course
@@ -11,7 +12,7 @@ class AccentThemePicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final preferences = AppPreferencesScope.of(context);
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: GinkgoSpacing.edgeInsetsCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -22,9 +23,9 @@ class AccentThemePicker extends StatelessWidget {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: GinkgoSpacing.md),
           AccentCoursePreview(accent: preferences.accent),
-          const SizedBox(height: 16),
+          const SizedBox(height: GinkgoSpacing.base),
           LayoutBuilder(
             builder: (context, constraints) {
               final singleColumn =
@@ -34,8 +35,8 @@ class AccentThemePicker extends StatelessWidget {
                   ? constraints.maxWidth
                   : (constraints.maxWidth - 8) / 2;
               return Wrap(
-                spacing: 8,
-                runSpacing: 8,
+                spacing: GinkgoSpacing.sm,
+                runSpacing: GinkgoSpacing.sm,
                 children: [
                   for (final accent in AppAccent.values)
                     SizedBox(
@@ -80,7 +81,7 @@ class _AccentChoice extends StatelessWidget {
       excludeSemantics: true,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(GinkgoRadii.panel),
           border: Border.all(
             color: selected
                 ? color
@@ -90,17 +91,17 @@ class _AccentChoice extends StatelessWidget {
         ),
         child: CupertinoButton(
           minimumSize: const Size(48, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+          padding: const EdgeInsets.all(GinkgoSpacing.md),
           pressedOpacity: MediaQuery.disableAnimationsOf(context) ? 1 : 0.6,
           onPressed: onPressed,
           child: Row(
             children: [
               Container(
-                width: 24,
-                height: 24,
+                width: GinkgoSpacing.xl,
+                height: GinkgoSpacing.xl,
                 decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: GinkgoSpacing.md),
               Expanded(
                 child: Text(
                   accent.label,
@@ -109,7 +110,7 @@ class _AccentChoice extends StatelessWidget {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: GinkgoSpacing.sm),
               Icon(
                 selected
                     ? CupertinoIcons.checkmark_circle_fill
@@ -143,28 +144,31 @@ class _AccentCoursePreviewState extends State<AccentCoursePreview> {
     final color = CupertinoDynamicColor.resolve(widget.accent.color, context);
     return Container(
       key: const ValueKey('accent-course-preview'),
-      padding: const EdgeInsets.all(16),
+      padding: GinkgoSpacing.edgeInsetsCard,
       decoration: BoxDecoration(
         color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
           context,
         ),
         border: Border.all(color: color),
-        borderRadius: BorderRadius.circular(14),
+        borderRadius: BorderRadius.circular(GinkgoRadii.panel),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('课程卡片 · 示例', style: TextStyle(color: color, fontSize: 14)),
-          const SizedBox(height: 8),
+          Text(
+            '课程卡片 · 示例',
+            style: GinkgoTypography.subheadline.copyWith(color: color),
+          ),
+          const SizedBox(height: GinkgoSpacing.sm),
           const Text('高等数学', style: TextStyle(fontWeight: FontWeight.w600)),
-          const SizedBox(height: 4),
+          const SizedBox(height: GinkgoSpacing.xs),
           const Text('08:00–09:35 · 教学楼 A101'),
-          const SizedBox(height: 12),
+          const SizedBox(height: GinkgoSpacing.md),
           CupertinoButton(
             key: const ValueKey('accent-preview-button'),
             minimumSize: const Size(48, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            borderRadius: BorderRadius.circular(10),
+            padding: const EdgeInsets.all(GinkgoSpacing.md),
+            borderRadius: BorderRadius.circular(GinkgoRadii.compact),
             pressedOpacity: MediaQuery.disableAnimationsOf(context) ? 1 : 0.6,
             onPressed: () => setState(() => _tried = !_tried),
             child: Text('试试按钮效果', style: TextStyle(color: color)),
@@ -173,8 +177,7 @@ class _AccentCoursePreviewState extends State<AccentCoursePreview> {
             liveRegion: true,
             child: Text(
               _tried ? '刚刚好，今天也从容出发。' : '仅预览样式，不会添加课程或提醒。',
-              style: TextStyle(
-                fontSize: 13,
+              style: GinkgoTypography.footnote.copyWith(
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
             ),

@@ -24,6 +24,7 @@ BykcCourse _course(live.BykcCourseDto dto) => BykcCourse(
           enrolled: dto.details!.enrolled,
           campuses: List.unmodifiable(dto.details!.campuses),
           summary: dto.details!.summary,
+          summaryImages: List.unmodifiable(dto.details!.summaryImages),
           selected: dto.details!.selected,
           hasSignConfig: dto.details!.hasSignConfig,
         ),

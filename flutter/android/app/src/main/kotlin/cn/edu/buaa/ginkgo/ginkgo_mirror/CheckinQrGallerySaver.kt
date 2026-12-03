@@ -104,18 +104,21 @@ class CheckinQrGallerySaver(
     private fun handleSavePng(call: MethodCall, result: MethodChannel.Result) {
         val bytes = call.argument<ByteArray>("bytes")
         if (bytes == null || bytes.size < PNG_MAGIC.size || bytes.size > LIMIT || !hasPngHeader(bytes)) {
-            result.error("invalid", "二维码图像数据无效", null)
+            result.error("invalid", "图像数据无效", null)
             return
         }
+        val rawName = call.argument<String>("fileName")
+        val targetName = sanitizePngFileName(rawName) ?: FILE_NAME
+        val overwrite = call.argument<Boolean>("overwrite") ?: (targetName == FILE_NAME)
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
             result.success("unsupported")
             return
         }
         executor.execute {
-            val outcome = saveToMediaStoreQ(bytes)
+            val outcome = saveToMediaStoreQ(bytes, targetName, overwrite)
             mainHandler.post {
                 if (disposed) {
-                    result.error("unavailable", "二维码保存服务已关闭", null)
+                    result.error("unavailable", "图片保存服务已关闭", null)
                 } else if (outcome) {
                     result.success("saved")
                 } else {
@@ -123,6 +126,13 @@ class CheckinQrGallerySaver(
                 }
             }
         }
+    }
+
+    private fun sanitizePngFileName(raw: String?): String? {
+        if (raw.isNullOrBlank()) return null
+        val cleaned = raw.trim().replace(Regex("[^A-Za-z0-9._-]"), "_")
+        if (cleaned.isEmpty() || cleaned.startsWith(".") || cleaned.contains("..")) return null
+        return if (cleaned.endsWith(".png", ignoreCase = true)) cleaned else "$cleaned.png"
     }
 
     private fun probeScannerApp(): String {
@@ -227,27 +237,33 @@ class CheckinQrGallerySaver(
         return true
     }
 
-    private fun saveToMediaStoreQ(bytes: ByteArray): Boolean {
+    private fun saveToMediaStoreQ(
+        bytes: ByteArray,
+        fileName: String,
+        overwrite: Boolean,
+    ): Boolean {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         val resolver = context.contentResolver
         val collection = MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
         val relativePath = "${Environment.DIRECTORY_PICTURES}/$RELATIVE_DIR"
 
-        // Remove previous app-owned QR image(s) so repeated saves never clutter the album.
-        try {
-            resolver.delete(
-                collection,
-                "${MediaStore.MediaColumns.DISPLAY_NAME} = ?",
-                arrayOf(FILE_NAME)
-            )
-        } catch (_: Exception) {
-            // Scoped storage allows deleting rows created by this package; ignore if absent.
+        if (overwrite) {
+            // Remove previous app-owned image(s) so repeated QR saves never clutter the album.
+            try {
+                resolver.delete(
+                    collection,
+                    "${MediaStore.MediaColumns.DISPLAY_NAME} = ?",
+                    arrayOf(fileName)
+                )
+            } catch (_: Exception) {
+                // Scoped storage allows deleting rows created by this package; ignore if absent.
+            }
         }
 
         val nowMs = System.currentTimeMillis()
         val nowSec = nowMs / 1000L
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, FILE_NAME)
+            put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
             put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
             put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath)
             put(MediaStore.MediaColumns.DATE_ADDED, nowSec)

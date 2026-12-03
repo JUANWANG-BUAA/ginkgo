@@ -157,7 +157,7 @@ class CgyyTileContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final color = tint.resolveFrom(context);
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: GinkgoSpacing.edgeInsetsCard,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -166,29 +166,26 @@ class CgyyTileContent extends StatelessWidget {
             height: 42,
             decoration: BoxDecoration(
               color: color.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(GinkgoRadii.panel),
             ),
             child: Icon(icon, color: color, size: 22),
           ),
-          const SizedBox(width: 13),
+          const SizedBox(width: GinkgoSpacing.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                  style: GinkgoTypography.headline.copyWith(
                     color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),
                 if (detail.isNotEmpty) ...[
-                  const SizedBox(height: 5),
+                  const SizedBox(height: GinkgoSpacing.compact),
                   Text(
                     detail,
-                    style: TextStyle(
-                      fontSize: 13,
+                    style: GinkgoTypography.footnote.copyWith(
                       height: 1.45,
                       color: CupertinoColors.secondaryLabel.resolveFrom(
                         context,
@@ -197,16 +194,20 @@ class CgyyTileContent extends StatelessWidget {
                   ),
                 ],
                 if (badges.isNotEmpty) ...[
-                  const SizedBox(height: 10),
-                  Wrap(spacing: 8, runSpacing: 8, children: badges),
+                  const SizedBox(height: GinkgoSpacing.sm),
+                  Wrap(
+                    spacing: GinkgoSpacing.sm,
+                    runSpacing: GinkgoSpacing.sm,
+                    children: badges,
+                  ),
                 ],
               ],
             ),
           ),
           if (chevron) ...[
-            const SizedBox(width: 6),
+            const SizedBox(width: GinkgoSpacing.small),
             Padding(
-              padding: const EdgeInsets.only(top: 9),
+              padding: const EdgeInsets.only(top: GinkgoSpacing.sm),
               child: Icon(
                 CupertinoIcons.chevron_right,
                 size: 14,
@@ -231,15 +232,14 @@ class CgyySlotRow extends StatelessWidget {
       _ => (AppleDesign.statusUncertain, CupertinoIcons.question_circle),
     };
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: GinkgoSpacing.edgeInsetsFocusRow,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final label = Text(
             time,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w600,
-              fontFeatures: [FontFeature.tabularFigures()],
+            style: GinkgoTypography.headline.copyWith(
+              color: CupertinoColors.label.resolveFrom(context),
+              fontFeatures: GinkgoTypography.tabularDigits,
             ),
           );
           final badge = AcademicBadge(status, tint: tint, icon: icon);
@@ -247,13 +247,13 @@ class CgyySlotRow extends StatelessWidget {
               MediaQuery.textScalerOf(context).scale(1) > 1.4) {
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [label, const SizedBox(height: 9), badge],
+              children: [label, const SizedBox(height: GinkgoSpacing.sm), badge],
             );
           }
           return Row(
             children: [
               Expanded(child: label),
-              const SizedBox(width: 12),
+              const SizedBox(width: GinkgoSpacing.md),
               badge,
             ],
           );

@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/homework_files.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// 学校提交方式的中文名。未识别的取值原样保留，便于排查协议变化。
 String homeworkSubmitMethodLabel(String method) =>
@@ -136,7 +137,7 @@ class HomeworkCapabilityNotes extends StatelessWidget {
       children: [
         for (final capability in notes)
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: GinkgoSpacing.edgeInsetsCard,
             child: Text(
               '${homeworkCapabilityLabel(capability.capability)}：'
               '${homeworkCapabilityStateLabel(capability.state)}\n'
@@ -181,8 +182,7 @@ class HomeworkSubmitActions extends StatelessWidget {
           child: Text(
             '个人文件作答 · 客户端上限 ${(limitBytes / (1024 * 1024)).toStringAsFixed(0)} MiB\n'
             '上传后还需确认提交；离开页面可能留下未绑定文件。',
-            style: TextStyle(
-              fontSize: 14,
+            style: GinkgoTypography.subheadline.copyWith(
               height: 1.45,
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
@@ -194,7 +194,7 @@ class HomeworkSubmitActions extends StatelessWidget {
         ),
         if (receipt != null)
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: GinkgoSpacing.edgeInsetsCard,
             child: Text('待提交文件：${receipt!.name}（${receipt!.size} 字节）'),
           ),
         if (receipt != null && !uncertain)
@@ -226,7 +226,7 @@ class HomeworkPendingSubmissionNotice extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       const Padding(
-        padding: EdgeInsets.all(16),
+        padding: GinkgoSpacing.edgeInsetsCard,
         child: Text('发现本机待确认提交。记录仅用于回查，不保存文件内容；确认结果前禁止重新上传或提交。'),
       ),
       for (var index = 0; index < count; index++)
@@ -249,10 +249,10 @@ class HomeworkFeedbackNote extends StatelessWidget {
     children: [
       if (data.returned) const CupertinoListTile(title: Text('作业已退回，请查看教师要求')),
       if (data.text?.isNotEmpty == true)
-        Padding(padding: const EdgeInsets.all(16), child: Text(data.text!)),
+        Padding(padding: GinkgoSpacing.edgeInsetsCard, child: Text(data.text!)),
       if (data.feedback?.isNotEmpty == true)
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: GinkgoSpacing.edgeInsetsCard,
           child: Text('评语：${data.feedback}'),
         ),
     ],
@@ -274,10 +274,13 @@ class HomeworkBlockedNote extends StatelessWidget {
   Widget build(BuildContext context) => Column(
     children: [
       if (blockedReason != null)
-        Padding(padding: const EdgeInsets.all(16), child: Text(blockedReason!)),
+        Padding(
+          padding: GinkgoSpacing.edgeInsetsCard,
+          child: Text(blockedReason!),
+        ),
       if (!canSubmit && blockedReason == null)
         const Padding(
-          padding: EdgeInsets.all(16),
+          padding: GinkgoSpacing.edgeInsetsCard,
           child: Text('当前作业个人文件提交条件尚未确认或不支持，请在官网核对。'),
         ),
     ],

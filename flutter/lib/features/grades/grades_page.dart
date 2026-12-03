@@ -1,17 +1,29 @@
-import 'package:flutter/cupertino.dart';
-import 'package:ginkgo_mirror/widgets/feature_intro.dart';
-import 'package:ginkgo_mirror/features/grades/grades_visuals.dart';
+import 'dart:async';
 
-import 'package:ginkgo_mirror/design/tokens.dart';
-import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
-import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
-import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
-import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/grade_baseline.dart';
+import 'package:ginkgo_mirror/application/grade_simulator.dart';
+import 'package:ginkgo_mirror/application/local_feature_store.dart';
+import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/features/grades/grade_simulator_panel.dart';
+import 'package:ginkgo_mirror/features/grades/grades_course_widgets.dart';
+import 'package:ginkgo_mirror/features/grades/grades_visuals.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/feature_intro.dart';
+import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 class GradesPage extends StatefulWidget {
-  const GradesPage({super.key, required this.service});
+  const GradesPage({
+    super.key,
+    required this.service,
+    this.accountId,
+    this.localStore,
+  });
   final AcademicGateway service;
+  final String? accountId;
+  final LocalFeatureStore? localStore;
   @override
   State<GradesPage> createState() => _GradesPageState();
 }
@@ -20,29 +32,168 @@ class _GradesPageState extends State<GradesPage> {
   GradeResponse? data;
   String? error;
   String? notice;
+  String? newGradeBanner;
   bool busy = false;
+  bool simulating = false;
   int requestSerial = 0;
   List<ScheduleTerm> terms = const [];
   String? selectedTerm;
+  List<GradeRulePreset> _presets = List<GradeRulePreset>.of(
+    GradeRulePreset.builtIn,
+  );
+  Future<void>? _presetsRestore;
+  GradeRulePreset _activePreset = GradeRulePreset.builtIn.first;
+  Set<String> _selectedIds = {};
+  Map<String, String> _exclusionReasons = {};
 
   @override
   void initState() {
     super.initState();
+    _presetsRestore = _restoreCustomPresets();
     load();
   }
 
   @override
   void didUpdateWidget(GradesPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.service != widget.service) {
+    if (oldWidget.service != widget.service ||
+        oldWidget.accountId != widget.accountId) {
       requestSerial++;
       data = null;
       error = null;
       notice = null;
+      newGradeBanner = null;
       busy = false;
+      simulating = false;
       terms = const [];
       selectedTerm = null;
+      _presets = List<GradeRulePreset>.of(GradeRulePreset.builtIn);
+      _activePreset = GradeRulePreset.builtIn.first;
+      _selectedIds = {};
+      _exclusionReasons = {};
+      _presetsRestore = _restoreCustomPresets();
       load();
+    }
+  }
+
+  Future<void> _restoreCustomPresets() async {
+    final store = widget.localStore;
+    final account = widget.accountId?.trim();
+    if (store == null || account == null || account.isEmpty) return;
+    final serial = requestSerial;
+    try {
+      final raw = await store.read(account, kGradeSimPresetsNamespace);
+      if (!mounted || serial != requestSerial) return;
+      final saved = GradeRulePreset.decodeList(raw);
+      if (saved.isEmpty) return;
+      setState(() {
+        _presets = [...GradeRulePreset.builtIn, ...saved];
+      });
+    } catch (_) {}
+  }
+
+  void _syncSimulationWithData(GradeResponse result) {
+    final applied = applyGradeRulePreset(result.courses, _activePreset);
+    _selectedIds = applied.selectedIds;
+    _exclusionReasons = applied.reasons;
+  }
+
+  Future<void> _checkGradeDiff(GradeResponse result, int serial) async {
+    final store = widget.localStore;
+    final account = widget.accountId?.trim();
+    if (store == null ||
+        account == null ||
+        account.isEmpty ||
+        result.failure != null ||
+        result.termId.isEmpty) {
+      return;
+    }
+    try {
+      final raw = await store.read(account, kGradeBaselineNamespace);
+      final previous = GradeBaseline.decode(raw);
+      final outcome = diffGradeResponse(
+        previous,
+        result,
+        timestamp: result.fetchedAt ?? DateTime.now().toUtc().toIso8601String(),
+      );
+      if (outcome == null || !mounted || serial != requestSerial) return;
+      await store.write(
+        account,
+        kGradeBaselineNamespace,
+        outcome.baseline.encode(),
+      );
+      if (!outcome.isFirstBaseline && outcome.hasChanges) {
+        final newCount = outcome.newlyPublished.length;
+        final updatedCount = outcome.scoreUpdated.length;
+        final parts = <String>[
+          if (newCount > 0) '新发布 $newCount 门成绩',
+          if (updatedCount > 0) '$updatedCount 门成绩有更新',
+        ];
+        final noticePayload = GradeNewNotice(
+          termId: result.termId,
+          newCount: newCount,
+          updatedCount: updatedCount,
+          detectedAt: outcome.baseline.updatedAt,
+        );
+        await store.write(
+          account,
+          kGradeNoticeNamespace,
+          noticePayload.encode(),
+        );
+        if (mounted && serial == requestSerial) {
+          setState(() => newGradeBanner = '检测到${parts.join('、')}');
+        }
+      }
+    } catch (_) {}
+  }
+
+  void _dismissGradeBanner() {
+    setState(() => newGradeBanner = null);
+    final store = widget.localStore;
+    final account = widget.accountId?.trim();
+    if (store != null && account != null && account.isNotEmpty) {
+      unawaited(
+        store
+            .delete(account, kGradeNoticeNamespace)
+            .catchError((Object _) {}),
+      );
+    }
+  }
+
+  void _applyPreset(GradeRulePreset preset) {
+    final current = data;
+    setState(() {
+      _activePreset = preset;
+      if (current != null) _syncSimulationWithData(current);
+    });
+  }
+
+  Future<void> _importPreset(GradeRulePreset preset) async {
+    final serial = requestSerial;
+    await _presetsRestore;
+    if (!mounted || serial != requestSerial) return;
+    final customOnly = _presets
+        .skip(GradeRulePreset.builtIn.length)
+        .where((p) => p.name != preset.name)
+        .toList()
+      ..add(preset);
+    setState(() {
+      _presets = [...GradeRulePreset.builtIn, ...customOnly];
+      _activePreset = preset;
+      if (data != null) _syncSimulationWithData(data!);
+    });
+    final store = widget.localStore;
+    final account = widget.accountId?.trim();
+    if (store != null && account != null && account.isEmpty == false) {
+      unawaited(
+        store
+            .write(
+              account,
+              kGradeSimPresetsNamespace,
+              GradeRulePreset.encodeList(customOnly),
+            )
+            .catchError((Object _) {}),
+      );
     }
   }
 
@@ -84,10 +235,12 @@ class _GradesPageState extends State<GradesPage> {
         }
         data = result;
         selectedTerm = result.termId.isEmpty ? selectedTerm : result.termId;
+        _syncSimulationWithData(result);
         notice = result.failure == null
             ? null
             : '${failureMessage(result.failure)}，正在显示上次结果。';
       });
+      unawaited(_checkGradeDiff(result, serial));
     } catch (_) {
       if (!mounted || serial != requestSerial) return;
       setState(() {
@@ -134,6 +287,24 @@ class _GradesPageState extends State<GradesPage> {
                     title: '正在切换学期',
                     description:
                         '正在读取${_termName(selectedTerm ?? '')}，当前显示${_termName(data!.termId)}的成绩。',
+                  ),
+                if (newGradeBanner != null)
+                  AppleSection(
+                    children: [
+                      AppleListTile(
+                        key: const Key('grades-new-banner'),
+                        leading: Icon(
+                          CupertinoIcons.sparkles,
+                          color: AppleDesign.statusSuccess.resolveFrom(context),
+                        ),
+                        title: Text(newGradeBanner!, style: AppleDesign.callout),
+                        trailing: CupertinoButton(
+                          padding: EdgeInsets.zero,
+                          onPressed: _dismissGradeBanner,
+                          child: const Text('知道了'),
+                        ),
+                      ),
+                    ],
                   ),
                 if (notice != null)
                   AppleSection(
@@ -195,33 +366,92 @@ class _GradesPageState extends State<GradesPage> {
   );
 
   List<Widget> _content(GradeResponse data) => [
-    GradesInstrumentCard(data: data, demo: widget.service.isDemo),
-    if (data.courses.isEmpty)
+    if (data.courses.isNotEmpty)
       AppleSection(
-        children: const [
-          AppleEmptyState(
-            icon: CupertinoIcons.chart_bar,
-            title: '本学期暂无成绩',
-            description: '成绩尚未发布，或当前学期没有课程。',
+        children: [
+          AppleListTile(
+            key: const Key('grades-simulator-toggle'),
+            onTap: () => setState(() {
+              simulating = !simulating;
+              if (simulating) _syncSimulationWithData(data);
+            }),
+            leading: Icon(
+              simulating
+                  ? CupertinoIcons.chart_bar_fill
+                  : CupertinoIcons.slider_horizontal_3,
+              color: CupertinoTheme.of(context).primaryColor,
+            ),
+            title: Text(
+              simulating ? '退出均分 / GPA 本地试算' : '均分 / GPA 本地试算（推免/奖学金自选）',
+              style: AppleDesign.callout.copyWith(
+                color: CupertinoTheme.of(context).primaryColor,
+              ),
+            ),
+            trailing: const CupertinoListTileChevron(),
           ),
         ],
-      )
-    else
-      AppleSection(
-        header: const FeatureSectionTitle(
-          '课程成绩',
-          icon: CupertinoIcons.book,
-          color: GinkgoColors.resourceBlue,
-        ),
-        children: [
-          for (final course in data.courses)
-            _GradeCourseRow(
-              key: Key('grade-course-${course.id}'),
-              course: course,
-              term: _termName(data.termId),
-            ),
-        ],
       ),
+    if (simulating && data.courses.isNotEmpty)
+      GradeSimulatorPanel(
+        courses: data.courses,
+        termName: _termName(data.termId),
+        presets: _presets,
+        activePreset: _activePreset,
+        selectedIds: _selectedIds,
+        exclusionReasons: _exclusionReasons,
+        onSelectPreset: _applyPreset,
+        onToggleCourse: (id) => setState(() {
+          if (_selectedIds.contains(id)) {
+            _selectedIds = Set<String>.of(_selectedIds)..remove(id);
+            _exclusionReasons = {
+              ..._exclusionReasons,
+              id: '已手动取消勾选',
+            };
+          } else {
+            _selectedIds = Set<String>.of(_selectedIds)..add(id);
+            _exclusionReasons = Map<String, String>.of(_exclusionReasons)
+              ..remove(id);
+          }
+        }),
+        onSelectAll: () => _applyPreset(GradeRulePreset.builtIn.first),
+        onClearAll: () => setState(() {
+          _selectedIds = {};
+          _exclusionReasons = {
+            for (final c in data.courses)
+              if (gradeNumericIneligibilityReason(c) == null) c.id: '已手动清空勾选',
+          };
+        }),
+        onImportPreset: _importPreset,
+      )
+    else ...[
+      GradesInstrumentCard(data: data, demo: widget.service.isDemo),
+      if (data.courses.isEmpty)
+        AppleSection(
+          children: const [
+            AppleEmptyState(
+              icon: CupertinoIcons.chart_bar,
+              title: '本学期暂无成绩',
+              description: '成绩尚未发布，或当前学期没有课程。',
+            ),
+          ],
+        )
+      else
+        AppleSection(
+          header: const FeatureSectionTitle(
+            '课程成绩',
+            icon: CupertinoIcons.book,
+            color: GinkgoColors.resourceBlue,
+          ),
+          children: [
+            for (final course in data.courses)
+              GradeCourseRow(
+                key: Key('grade-course-${course.id}'),
+                course: course,
+                term: _termName(data.termId),
+              ),
+          ],
+        ),
+    ],
   ];
 
   String _termName(String id) {
@@ -229,165 +459,3 @@ class _GradesPageState extends State<GradesPage> {
     return term?.name ?? id;
   }
 }
-
-class _GradeCourseRow extends StatelessWidget {
-  const _GradeCourseRow({super.key, required this.course, required this.term});
-  final GradeCourse course;
-  final String term;
-  @override
-  Widget build(BuildContext context) => CupertinoButton(
-    padding: const EdgeInsets.all(16),
-    onPressed: () => Navigator.of(context).push(
-      CupertinoPageRoute<void>(
-        builder: (_) => _GradeCourseDetails(course: course, term: term),
-      ),
-    ),
-    child: DefaultTextStyle(
-      style: CupertinoTheme.of(context).textTheme.textStyle,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stacked =
-              constraints.maxWidth < 300 ||
-              MediaQuery.textScalerOf(context).scale(1) > 1.4;
-          final heading = Text(
-            course.name,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-          );
-          final score = _ScoreBadge(course: course);
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (stacked) ...[
-                heading,
-                const SizedBox(height: GinkgoSpacing.md),
-                score,
-              ] else
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: heading),
-                    const SizedBox(width: 16),
-                    ConstrainedBox(
-                      constraints: BoxConstraints(
-                        maxWidth: constraints.maxWidth * 0.4,
-                      ),
-                      child: score,
-                    ),
-                  ],
-                ),
-              const SizedBox(height: GinkgoSpacing.md),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  AcademicBadge(
-                    course.credit == null
-                        ? '学分未提供'
-                        : '${_credit(course.credit!)} 学分',
-                  ),
-                  if (course.courseType?.isNotEmpty == true)
-                    AcademicBadge(course.courseType!),
-                ],
-              ),
-              if (course.code?.isNotEmpty == true) ...[
-                const SizedBox(height: 8),
-                Text(
-                  course.code!,
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                  ),
-                ),
-              ],
-            ],
-          );
-        },
-      ),
-    ),
-  );
-}
-
-class _ScoreBadge extends StatelessWidget {
-  const _ScoreBadge({required this.course});
-  final GradeCourse course;
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        course.score,
-        style: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.w600,
-          color: GinkgoColors.resourceBlue.resolveFrom(context),
-          fontFeatures: const [FontFeature.tabularFigures()],
-        ),
-      ),
-      const SizedBox(height: GinkgoSpacing.xs),
-      Text(
-        course.scoreType ?? '原始成绩',
-        style: TextStyle(
-          fontSize: 12,
-          color: CupertinoColors.secondaryLabel.resolveFrom(context),
-        ),
-      ),
-    ],
-  );
-}
-
-class _GradeCourseDetails extends StatelessWidget {
-  const _GradeCourseDetails({required this.course, required this.term});
-  final GradeCourse course;
-  final String term;
-  @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-      context,
-    ),
-    navigationBar: const CupertinoNavigationBar(middle: Text('课程成绩')),
-    child: SafeArea(
-      child: ListView(
-        children: [
-          FeatureIntro(
-            icon: CupertinoIcons.chart_bar_alt_fill,
-            title: course.name,
-            description: term,
-            color: CupertinoColors.systemBlue,
-            prominent: true,
-          ),
-          AppleSection(
-            header: const Text('学校成绩记录'),
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(18),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: _ScoreBadge(course: course),
-                ),
-              ),
-              AcademicFactRow(
-                label: '学分',
-                value: course.credit == null
-                    ? '学校未提供'
-                    : _credit(course.credit!),
-              ),
-              AcademicFactRow(
-                label: '课程类别',
-                value: course.courseType ?? '学校未提供',
-              ),
-              AcademicFactRow(
-                label: '计分方式',
-                value: course.scoreType ?? '学校未提供',
-              ),
-              AcademicFactRow(label: '课程代码', value: course.code ?? '学校未提供'),
-              AcademicFactRow(label: '学期', value: term),
-            ],
-          ),
-          const SizedBox(height: 24),
-        ],
-      ),
-    ),
-  );
-}
-
-String _credit(double? value) => value == null ? '未提供' : academicNumber(value);

@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:cross_file/cross_file.dart';
 
 import 'package:ginkgo_mirror/application/homework_files.dart';
@@ -38,3 +40,14 @@ class FileSaveResult {
   Future<FileOpenStatus> open() async =>
       await _opener?.call() ?? FileOpenStatus.unsupported;
 }
+
+enum GalleryImageSaveStatus { savedToGallery, savedToFile, cancelled, stale }
+
+/// Domain-neutral saver for user-initiated PNG exports (e.g. BYKC course
+/// posters or QR codes) that writes a distinct file without overwriting the
+/// single-slot check-in QR image.
+typedef GalleryImageSaver = Future<GalleryImageSaveStatus> Function(
+  Uint8List pngBytes, {
+  required String fileName,
+  required bool Function() isCurrent,
+});

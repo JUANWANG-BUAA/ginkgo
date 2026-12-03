@@ -183,6 +183,7 @@ fn bykc_course_dto(course: ginkgo_core::features::bykc::Course) -> BykcCourseDto
             enrolled: details.enrolled,
             campuses: details.campuses,
             summary: details.summary,
+            summary_images: details.summary_images,
             selected: details.selected,
             has_sign_config: details.has_sign_config,
         }),

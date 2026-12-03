@@ -216,12 +216,13 @@ token 层与视觉常量。
     - `static const double small = 6.0;`  <sub>:63</sub>
     - `static const double hairline = 0.5;`  <sub>:64</sub>
     - `static const double opticalIconInset = 1.0;`  <sub>:65</sub>
-    - `static const double factLabelWidth = 124.0;`  <sub>:66</sub>
-    - `static const double metricColumnWidth = 108.0;`  <sub>:67</sub>
-    - `static const double metricGridSpacing = 18.0;`  <sub>:68</sub>
-    - `static const double bottomScrollClearance = 96.0;`  <sub>:69</sub>
-    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:71</sub>
-    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:75</sub>
+    - `static const double meterBarHeight = 3.0;`  <sub>:66</sub>
+    - `static const double factLabelWidth = 124.0;`  <sub>:67</sub>
+    - `static const double metricColumnWidth = 108.0;`  <sub>:68</sub>
+    - `static const double metricGridSpacing = 18.0;`  <sub>:69</sub>
+    - `static const double bottomScrollClearance = 96.0;`  <sub>:70</sub>
+    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:72</sub>
+    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:76</sub>
 
 ## design/tokens/typography.dart
 

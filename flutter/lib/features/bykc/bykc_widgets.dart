@@ -23,15 +23,14 @@ class BykcLabel extends StatelessWidget {
             ? CupertinoColors.systemGreen.resolveFrom(context)
             : CupertinoColors.secondaryLabel.resolveFrom(context));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      padding: GinkgoSpacing.badgeInsets(compact: true, largeText: false),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.09),
-        borderRadius: BorderRadius.circular(6),
+        borderRadius: BorderRadius.circular(GinkgoRadii.badge),
       ),
       child: Text(
         text,
-        style: TextStyle(
-          fontSize: 12,
+        style: GinkgoTypography.caption.copyWith(
           color: color,
           fontWeight: (positive || tint != null)
               ? FontWeight.w600
@@ -59,24 +58,26 @@ class BykcMetadata extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Padding(
-        padding: const EdgeInsets.only(top: 2),
+        padding: GinkgoSpacing.edgeInsetsStatusGlyphAlignment,
         child: Icon(
           icon,
           size: 14,
           color: CupertinoColors.secondaryLabel.resolveFrom(context),
         ),
       ),
-      const SizedBox(width: 7),
+      const SizedBox(width: GinkgoSpacing.sm),
       Expanded(
         child: Text(
           text,
-          style: TextStyle(
-            fontSize: auxiliary ? 12 : 14,
-            fontWeight: prominent ? FontWeight.w500 : FontWeight.w400,
-            color: prominent
-                ? CupertinoColors.label.resolveFrom(context)
-                : CupertinoColors.secondaryLabel.resolveFrom(context),
-          ),
+          style: (auxiliary
+                  ? GinkgoTypography.caption
+                  : GinkgoTypography.subheadline)
+              .copyWith(
+                fontWeight: prominent ? FontWeight.w500 : FontWeight.w400,
+                color: prominent
+                    ? CupertinoColors.label.resolveFrom(context)
+                    : CupertinoColors.secondaryLabel.resolveFrom(context),
+              ),
         ),
       ),
     ],
@@ -90,20 +91,26 @@ class BykcSectionHeading extends StatelessWidget {
   final String? detail;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+    padding: const EdgeInsets.fromLTRB(
+      GinkgoSpacing.xl,
+      GinkgoSpacing.xl,
+      GinkgoSpacing.xl,
+      GinkgoSpacing.md,
+    ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           title,
-          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          style: GinkgoTypography.headline.copyWith(
+            color: CupertinoColors.label.resolveFrom(context),
+          ),
         ),
         if (detail != null) ...[
-          const SizedBox(height: 5),
+          const SizedBox(height: GinkgoSpacing.compact),
           Text(
             detail!,
-            style: TextStyle(
-              fontSize: 14,
+            style: GinkgoTypography.subheadline.copyWith(
               color: CupertinoColors.secondaryLabel.resolveFrom(context),
             ),
           ),
@@ -135,7 +142,7 @@ class BykcCardRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 16),
+    padding: GinkgoSpacing.edgeInsetsPage,
     child: ClipRSuperellipse(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(first ? 20 : 0),
@@ -150,9 +157,9 @@ class BykcCardRow extends StatelessWidget {
             child,
             if (!last)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                padding: GinkgoSpacing.edgeInsetsPage,
                 child: Container(
-                  height: 0.5,
+                  height: GinkgoSpacing.hairline,
                   color: CupertinoColors.separator
                       .resolveFrom(context)
                       .withValues(alpha: 0.2),
@@ -183,7 +190,7 @@ class BykcStatisticsCard extends StatelessWidget {
         ? CupertinoColors.systemGreen.resolveFrom(context)
         : CupertinoColors.activeBlue.resolveFrom(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: GinkgoSpacing.edgeInsetsFocusRow,
       child: Semantics(
         label:
             '${entry.category}，${entry.subcategory}，已完成 $completed 项，应完成 $required 项，$status',
@@ -192,8 +199,8 @@ class BykcStatisticsCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Wrap(
-                spacing: 12,
-                runSpacing: 6,
+                spacing: GinkgoSpacing.md,
+                runSpacing: GinkgoSpacing.small,
                 alignment: WrapAlignment.spaceBetween,
                 children: [
                   Text(
@@ -205,28 +212,27 @@ class BykcStatisticsCard extends StatelessWidget {
                   ),
                   Text(
                     '$completed / $required',
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w600,
-                      color: complete ? color : null,
+                    style: GinkgoTypography.headline.copyWith(
+                      color: complete
+                          ? color
+                          : CupertinoColors.label.resolveFrom(context),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 5),
+              const SizedBox(height: GinkgoSpacing.compact),
               Text(
                 status,
-                style: TextStyle(
-                  fontSize: 12,
+                style: GinkgoTypography.caption.copyWith(
                   color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 ),
               ),
               if (required > 0) ...[
-                const SizedBox(height: 9),
+                const SizedBox(height: GinkgoSpacing.sm),
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(3),
+                  borderRadius: BorderRadius.circular(GinkgoRadii.pill),
                   child: SizedBox(
-                    height: 3,
+                    height: GinkgoSpacing.meterBarHeight,
                     child: ColoredBox(
                       color: CupertinoColors.tertiarySystemFill.resolveFrom(
                         context,

@@ -4601,8 +4601,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   BykcCourseDetailsDto dco_decode_bykc_course_details_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 11)
-      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
+    if (arr.length != 12)
+      throw Exception('unexpected arr length: expect 12 but see ${arr.length}');
     return BykcCourseDetailsDto(
       start: dco_decode_opt_String(arr[0]),
       end: dco_decode_opt_String(arr[1]),
@@ -4613,8 +4613,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       enrolled: dco_decode_opt_box_autoadd_i_64(arr[6]),
       campuses: dco_decode_list_String(arr[7]),
       summary: dco_decode_opt_String(arr[8]),
-      selected: dco_decode_opt_box_autoadd_bool(arr[9]),
-      hasSignConfig: dco_decode_opt_box_autoadd_bool(arr[10]),
+      summaryImages: dco_decode_list_String(arr[9]),
+      selected: dco_decode_opt_box_autoadd_bool(arr[10]),
+      hasSignConfig: dco_decode_opt_box_autoadd_bool(arr[11]),
     );
   }
 
@@ -8333,6 +8334,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_enrolled = sse_decode_opt_box_autoadd_i_64(deserializer);
     var var_campuses = sse_decode_list_String(deserializer);
     var var_summary = sse_decode_opt_String(deserializer);
+    var var_summaryImages = sse_decode_list_String(deserializer);
     var var_selected = sse_decode_opt_box_autoadd_bool(deserializer);
     var var_hasSignConfig = sse_decode_opt_box_autoadd_bool(deserializer);
     return BykcCourseDetailsDto(
@@ -8345,6 +8347,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       enrolled: var_enrolled,
       campuses: var_campuses,
       summary: var_summary,
+      summaryImages: var_summaryImages,
       selected: var_selected,
       hasSignConfig: var_hasSignConfig,
     );
@@ -13081,6 +13084,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_box_autoadd_i_64(self.enrolled, serializer);
     sse_encode_list_String(self.campuses, serializer);
     sse_encode_opt_String(self.summary, serializer);
+    sse_encode_list_String(self.summaryImages, serializer);
     sse_encode_opt_box_autoadd_bool(self.selected, serializer);
     sse_encode_opt_box_autoadd_bool(self.hasSignConfig, serializer);
   }
