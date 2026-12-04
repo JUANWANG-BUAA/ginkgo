@@ -381,7 +381,7 @@ class _LibrarySeatPageState extends State<LibrarySeatPage> {
             if (seats != null)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(32, 10, 32, 0),
+                  padding: const EdgeInsets.only(left: GinkgoSpacing.xxl, top: GinkgoSpacing.medium, right: GinkgoSpacing.xxl),
                   child: Text(
                     '选择空闲座位后确认预约。',
                     style: TextStyle(

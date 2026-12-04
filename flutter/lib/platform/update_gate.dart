@@ -124,7 +124,7 @@ class UpdateRequiredPage extends StatelessWidget {
     child: SafeArea(
       child: Center(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+          padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.spacious, vertical: GinkgoSpacing.xl),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -133,7 +133,7 @@ class UpdateRequiredPage extends StatelessWidget {
                 size: 56,
                 color: CupertinoTheme.of(context).primaryColor,
               ),
-              const SizedBox(height: 20),
+              const SizedBox(height: GinkgoSpacing.lg),
               Text(
                 '需要更新',
                 style: TextStyle(
@@ -153,7 +153,7 @@ class UpdateRequiredPage extends StatelessWidget {
                 ),
               ),
               if (installedVersion != null) ...[
-                const SizedBox(height: 10),
+                const SizedBox(height: GinkgoSpacing.medium),
                 Text(
                   '当前版本 $installedVersion',
                   style: TextStyle(
@@ -162,7 +162,7 @@ class UpdateRequiredPage extends StatelessWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 28),
+              const SizedBox(height: GinkgoSpacing.spacious),
               SizedBox(
                 width: double.infinity,
                 child: CupertinoButton.filled(

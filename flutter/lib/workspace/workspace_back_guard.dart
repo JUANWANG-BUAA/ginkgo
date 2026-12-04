@@ -79,10 +79,7 @@ class WorkspaceBackHint extends StatelessWidget {
                         ),
                       ),
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 14,
-                        ),
+                        padding: EdgeInsets.symmetric(horizontal: GinkgoSpacing.lg, vertical: GinkgoSpacing.inset),
                         child: Text('再返回一次退出 Ginkgo'),
                       ),
                     ),

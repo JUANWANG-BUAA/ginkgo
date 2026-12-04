@@ -132,7 +132,7 @@ class _CgyyLockCodePageState extends State<CgyyLockCodePage> {
                 header: const Text('当前时段可开门'),
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(GinkgoSpacing.lg),
                     child: Center(
                       child: Text(
                         current.qrCode!,

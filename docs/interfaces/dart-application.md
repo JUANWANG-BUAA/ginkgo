@@ -46,7 +46,7 @@
 - [application/local_feature_store.dart](#applicationlocalfeaturestoredart) (2)
 - [application/local_tasks.dart](#applicationlocaltasksdart) (7)
 - [application/maintenance.dart](#applicationmaintenancedart) (4)
-- [application/mirror_service.dart](#applicationmirrorservicedart) (16)
+- [application/mirror_service.dart](#applicationmirrorservicedart) (17)
 - [application/network_account.dart](#applicationnetworkaccountdart) (5)
 - [application/notices.dart](#applicationnoticesdart) (2)
 - [application/platform_actions.dart](#applicationplatformactionsdart) (1)
@@ -801,72 +801,74 @@
 - `abstract interface class MirrorService` — Page-facing capabilities. Tests and alternative adapters need no native runtime.
   <sub>class · application/mirror_service.dart:25</sub>
 - `abstract interface class VerifiedRouteGateway`
-  <sub>class · application/mirror_service.dart:35</sub>
-    - `Future<RouteChoice?> lastVerifiedRoute();`  <sub>:36</sub>
-    - `Future<FailureCode?> switchVerifiedRoute(RouteChoice route);`  <sub>:37</sub>
+  <sub>class · application/mirror_service.dart:36</sub>
+    - `Future<RouteChoice?> lastVerifiedRoute();`  <sub>:37</sub>
+    - `Future<FailureCode?> switchVerifiedRoute(RouteChoice route);`  <sub>:38</sub>
 - `abstract interface class CareerEventsGateway implements MirrorEnvironment` — Public career-calendar reads; no login and no background refresh.
-  <sub>class · application/mirror_service.dart:41</sub>
-    - `Future<CareerEventsRead> careerEvents({ required String month, bool forceRefresh = false, });`  <sub>:42</sub>
+  <sub>class · application/mirror_service.dart:42</sub>
+    - `Future<CareerEventsRead> careerEvents({ required String month, bool forceRefresh = false, });`  <sub>:43</sub>
 - `abstract interface class SessionGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:48</sub>
-    - `Future<SessionResponse> restoreSession();`  <sub>:49</sub>
-    - `Future<SessionResponse> login({ required String account, required String password, String? captcha, required bool remember, });`  <sub>:51</sub>
-    - `Future<SessionResponse> signOut();`  <sub>:58</sub>
-    - `Future<SessionResponse> setRoute(RouteChoice route);`  <sub>:60</sub>
-    - `Future<bool> clearCache();`  <sub>:62</sub>
-    - `Future<bool> verifyBridgeContract();`  <sub>:64</sub>
+  <sub>class · application/mirror_service.dart:49</sub>
+    - `Future<SessionResponse> restoreSession();`  <sub>:50</sub>
+    - `Future<SessionResponse> login({ required String account, required String password, String? captcha, required bool remember, });`  <sub>:52</sub>
+    - `Future<SessionResponse> signOut();`  <sub>:59</sub>
+    - `Future<SessionResponse> setRoute(RouteChoice route);`  <sub>:61</sub>
+    - `Future<bool> clearCache();`  <sub>:63</sub>
+    - `Future<bool> verifyBridgeContract();`  <sub>:65</sub>
 - `abstract interface class AcademicGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:67</sub>
-    - `Future<QueryDates> dates(String instant);`  <sub>:68</sub>
-    - `Future<ClassroomResponse> classrooms(DemoScope scope, ClassroomQuery query);`  <sub>:70</sub>
-    - `Future<RuleExamples> rules();`  <sub>:72</sub>
-    - `Future<ScheduleResponse> schedule({ String? termId, int? week, bool forceRefresh = false, });`  <sub>:74</sub>
-    - `Future<GradeTermsResponse> gradeTerms();`  <sub>:80</sub>
-    - `Future<GradeResponse> grades({String? termCode, bool forceRefresh = false});`  <sub>:82</sub>
-    - `Future<TodayResponse> today({bool forceRefresh = false});`  <sub>:84</sub>
-    - `Future<HomeworkResponse> homework({bool forceRefresh = false});`  <sub>:86</sub>
-    - `Future<HomeworkDetailResponse> homeworkDetail( String assignmentId, { bool forceRefresh = false, });`  <sub>:88</sub>
+  <sub>class · application/mirror_service.dart:68</sub>
+    - `Future<QueryDates> dates(String instant);`  <sub>:69</sub>
+    - `Future<ClassroomResponse> classrooms(DemoScope scope, ClassroomQuery query);`  <sub>:71</sub>
+    - `Future<RuleExamples> rules();`  <sub>:73</sub>
+    - `Future<ScheduleResponse> schedule({ String? termId, int? week, bool forceRefresh = false, });`  <sub>:75</sub>
+    - `Future<GradeTermsResponse> gradeTerms();`  <sub>:81</sub>
+    - `Future<GradeResponse> grades({String? termCode, bool forceRefresh = false});`  <sub>:83</sub>
+    - `Future<TodayResponse> today({bool forceRefresh = false});`  <sub>:85</sub>
+    - `Future<HomeworkResponse> homework({bool forceRefresh = false});`  <sub>:87</sub>
+    - `Future<HomeworkDetailResponse> homeworkDetail( String assignmentId, { bool forceRefresh = false, });`  <sub>:89</sub>
 - `abstract interface class CheckInGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:94</sub>
-    - `Future<CheckInResponse> checkin({bool forceRefresh = false});`  <sub>:95</sub>
-    - `Future<CheckInResponse> checkinOnDate( String date, { bool forceRefresh = false, });`  <sub>:97</sub>
-    - `Future<CheckInQrResponse> prepareCheckinQr( String courseId, { bool revalidateCourse = true, int offsetMs = 0, });`  <sub>:102</sub>
-    - `Future<CheckinProgressRead> checkinProgress();`  <sub>:108</sub>
+  <sub>class · application/mirror_service.dart:95</sub>
+    - `Future<CheckInResponse> checkin({bool forceRefresh = false});`  <sub>:96</sub>
+    - `Future<CheckInResponse> checkinOnDate( String date, { bool forceRefresh = false, });`  <sub>:98</sub>
+    - `Future<CheckInQrResponse> prepareCheckinQr( String courseId, { bool revalidateCourse = true, int offsetMs = 0, });`  <sub>:103</sub>
+    - `Future<CheckinProgressRead> checkinProgress();`  <sub>:109</sub>
 - `abstract interface class LibrarySeatingGateway implements LibraryStatsGateway`
-  <sub>class · application/mirror_service.dart:111</sub>
-    - `Future<MutationResponse> reserveLibrarySeat({ required String areaId, required String seatId, required LibrarySlot slot, });`  <sub>:112</sub>
-    - `Future<MutationResponse> performLibraryAction( String bookingId, String action, );`  <sub>:118</sub>
-    - `Future<LibraryVenuesResponse> libraryVenues({bool forceRefresh = false});`  <sub>:123</sub>
-    - `Future<LibraryAreasResponse> libraryAreas(String libraryId);`  <sub>:125</sub>
-    - `Future<LibrarySlotsResponse> librarySlots(String areaId);`  <sub>:127</sub>
-    - `Future<LibrarySeatsResponse> librarySeats({ required String areaId, required LibrarySlot slot, });`  <sub>:129</sub>
-    - `Future<LibraryBookingsResponse> libraryBookings({bool forceRefresh = false});`  <sub>:134</sub>
-    - `Future<LibraryHistoryResponse> libraryHistory( int page, { bool forceRefresh = false, });`  <sub>:136</sub>
+  <sub>class · application/mirror_service.dart:112</sub>
+    - `Future<MutationResponse> reserveLibrarySeat({ required String areaId, required String seatId, required LibrarySlot slot, });`  <sub>:113</sub>
+    - `Future<MutationResponse> performLibraryAction( String bookingId, String action, );`  <sub>:119</sub>
+    - `Future<LibraryVenuesResponse> libraryVenues({bool forceRefresh = false});`  <sub>:124</sub>
+    - `Future<LibraryAreasResponse> libraryAreas(String libraryId);`  <sub>:126</sub>
+    - `Future<LibrarySlotsResponse> librarySlots(String areaId);`  <sub>:128</sub>
+    - `Future<LibrarySeatsResponse> librarySeats({ required String areaId, required LibrarySlot slot, });`  <sub>:130</sub>
+    - `Future<LibraryBookingsResponse> libraryBookings({bool forceRefresh = false});`  <sub>:135</sub>
+    - `Future<LibraryHistoryResponse> libraryHistory( int page, { bool forceRefresh = false, });`  <sub>:137</sub>
 - `abstract interface class LibraryCatalogGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:142</sub>
-    - `Future<BookPageRead> libraryBooks({ required String query, required int page, String sort, bool descending, });` — Public OPAC search. Anonymous and read-only; never personal records.  <sub>:145</sub>
-    - `Future<BookHoldingsRead> libraryHoldings(String bibId);` — Public holdings for one bib id; the school's nested JSON stays in Rust.  <sub>:153</sub>
+  <sub>class · application/mirror_service.dart:143</sub>
+    - `Future<BookPageRead> libraryBooks({ required String query, required int page, String sort, bool descending, });` — Public OPAC search. Anonymous and read-only; never personal records.  <sub>:146</sub>
+    - `Future<BookHoldingsRead> libraryHoldings(String bibId);` — Public holdings for one bib id; the school's nested JSON stays in Rust.  <sub>:154</sub>
 - `abstract interface class LibraryGateway`
-  <sub>class · application/mirror_service.dart:156</sub>
+  <sub>class · application/mirror_service.dart:157</sub>
 - `abstract interface class BykcGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:159</sub>
-    - `Future<BykcPartRead> bykcPart(BykcPart part, {bool forceRefresh = false});`  <sub>:160</sub>
+  <sub>class · application/mirror_service.dart:160</sub>
+    - `Future<BykcPartRead> bykcPart(BykcPart part, {bool forceRefresh = false});`  <sub>:161</sub>
 - `abstract interface class GraduateGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:163</sub>
-    - `Future<GraduateRead> graduatePart({ required bool report, required bool forceRefresh, });`  <sub>:164</sub>
+  <sub>class · application/mirror_service.dart:164</sub>
+    - `Future<GraduateRead> graduatePart({ required bool report, required bool forceRefresh, });`  <sub>:165</sub>
+- `abstract interface class AcademicPortalGateway`
+  <sub>class · application/mirror_service.dart:171</sub>
 - `abstract interface class NoticeGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:170</sub>
-    - `Future<NoticesRead> notices({bool forceRefresh = false});`  <sub>:171</sub>
-- `abstract interface class CgyyGateway implements MirrorEnvironment`
   <sub>class · application/mirror_service.dart:174</sub>
-    - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, });`  <sub>:175</sub>
+    - `Future<NoticesRead> notices({bool forceRefresh = false});`  <sub>:175</sub>
+- `abstract interface class CgyyGateway implements MirrorEnvironment`
+  <sub>class · application/mirror_service.dart:178</sub>
+    - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, });`  <sub>:179</sub>
 - `abstract interface class CampusGateway`
-  <sub>class · application/mirror_service.dart:183</sub>
-- `abstract interface class CgyyBookingGateway` — Separate capability: read-only adapters never gain writes implicitly.
   <sub>class · application/mirror_service.dart:187</sub>
-    - `Future<CgyyActionResult> executeCgyy(CgyyCommand command);`  <sub>:188</sub>
+- `abstract interface class CgyyBookingGateway` — Separate capability: read-only adapters never gain writes implicitly.
+  <sub>class · application/mirror_service.dart:191</sub>
+    - `Future<CgyyActionResult> executeCgyy(CgyyCommand command);`  <sub>:192</sub>
 - `enum BykcPart { catalog, chosen, statistics }`
-  <sub>enum · application/mirror_service.dart:191</sub>
+  <sub>enum · application/mirror_service.dart:195</sub>
 
 ## application/network_account.dart
 
@@ -1035,7 +1037,7 @@
 - `class ServiceCapabilities` — Optional capabilities of the injected service, resolved once.
   <sub>class · application/service_capabilities.dart:20</sub>
     - `const ServiceCapabilities({ this.academic, this.gatewayVerification, this.verifiedRoute, this.savedCredential, this.careerEvents, this.campusActivities, this.courseAnnouncement, this.courseAssessment, this.courseLearningContext, this.courseResource, this.cgyyBooking, this.graduateCreditMap, this.learningCourse, this.learningSnapshots, this.libraryLoans, this.libraryLoansOfficial, this.campusCard, this.financeIncome, this.networkAccount, this.teachingEvaluation, this.reminderPlanning, this.studentServiceLinks, });`  <sub>:21</sub>
-    - `static ServiceCapabilities resolve(MirrorService service) => …` — The composition root resolves every optional capability exactly once, so  <sub>:115</sub>
+    - `static ServiceCapabilities resolve(Object service) => …` — The composition root resolves every optional capability exactly once, so  <sub>:77</sub>
 
 ## application/service_health.dart
 

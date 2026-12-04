@@ -394,6 +394,24 @@ class BoundaryTests(unittest.TestCase):
             self.assertEqual(BOUNDARY.PENDING_ADAPTER_IMPORTS, set())
             self.assertTrue(BOUNDARY.dart_boundary_violations(root))
 
+    def test_cross_feature_imports_fail_closed_outside_allowlist(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            source = root / 'flutter/lib/features/alpha/alpha_page.dart'
+            target = root / 'flutter/lib/features/beta/beta_widgets.dart'
+            source.parent.mkdir(parents=True)
+            target.parent.mkdir(parents=True)
+            target.write_text('class BetaWidget {}\n')
+            source.write_text(
+                "import 'package:ginkgo_mirror/features/beta/beta_widgets.dart';\n"
+            )
+            errors = BOUNDARY.cross_feature_violations(root)
+            self.assertEqual(len(errors), 1)
+            self.assertIn('cross-feature import', errors[0])
+            source.write_text(
+                "import 'package:ginkgo_mirror/widgets/reservation_widgets.dart';\n"
+            )
+            self.assertEqual(BOUNDARY.cross_feature_violations(root), [])
 
 
 if __name__ == '__main__':

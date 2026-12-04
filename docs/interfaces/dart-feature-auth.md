@@ -5,6 +5,13 @@
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 `flutter/lib/features/auth/` 的页面、域内组件与模型。
 
+## features/auth/login_brand_header.dart
+
+- `class LoginBrandHeader extends StatelessWidget` — Branded hero mark, title, and tagline shown at the top of the sign-in form.
+  <sub>class · features/auth/login_brand_header.dart:7</sub>
+    - `const LoginBrandHeader({super.key, required this.tallViewport});`  <sub>:8</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:16</sub>
+
 ## features/auth/login_challenge_row.dart
 
 - `class LoginChallengeRow extends StatelessWidget` — Displays the login captcha image and its refresh control inside the form card.

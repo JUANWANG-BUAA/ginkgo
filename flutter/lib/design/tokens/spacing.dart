@@ -62,6 +62,11 @@ abstract final class GinkgoSpacing {
   static const double xs = 4.0;
   static const double compact = 5.0;
   static const double small = 6.0;
+  static const double medium = 10.0;
+  static const double inset = 14.0;
+  static const double lg = 20.0;
+  static const double spacious = 28.0;
+  static const double touchTarget = 48.0;
   static const double hairline = 0.5;
   static const double opticalIconInset = 1.0;
   static const double meterBarHeight = 3.0;

@@ -13,7 +13,7 @@ class LoginFeedback extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
     child: Padding(
-      padding: const EdgeInsets.only(top: 10, left: 4),
+      padding: const EdgeInsets.only(top: GinkgoSpacing.medium, left: GinkgoSpacing.xs),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

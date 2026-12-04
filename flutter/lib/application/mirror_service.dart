@@ -26,6 +26,7 @@ abstract interface class MirrorService
     implements
         SessionGateway,
         AcademicGateway,
+        AcademicPortalGateway,
         CheckInGateway,
         LibraryGateway,
         CampusGateway,
@@ -166,6 +167,9 @@ abstract interface class GraduateGateway implements MirrorEnvironment {
     required bool forceRefresh,
   });
 }
+
+abstract interface class AcademicPortalGateway
+    implements AcademicGateway, GraduateGateway {}
 
 abstract interface class NoticeGateway implements MirrorEnvironment {
   Future<NoticesRead> notices({bool forceRefresh = false});

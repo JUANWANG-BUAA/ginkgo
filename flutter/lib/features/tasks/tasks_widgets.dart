@@ -297,8 +297,7 @@ class TasksPageHeader extends StatelessWidget {
             child: Row(
               children: [
                 if (canPop)
-                  SizedBox(
-                    height: 48,
+                  SizedBox(height: GinkgoSpacing.touchTarget,
                     child: CupertinoNavigationBarBackButton(
                       key: const Key('tasks-back'),
                       previousPageTitle: '',

@@ -305,7 +305,7 @@ class _ShuttlePageState extends State<ShuttlePage> with WidgetsBindingObserver {
                     ),
                 // The former ListView sat inside SafeArea; keep the bottom inset
                 // now that the page is a sliver list.
-                SizedBox(height: 24 + MediaQuery.paddingOf(context).bottom),
+                SizedBox(height: GinkgoSpacing.xl + MediaQuery.paddingOf(context).bottom),
               ],
             ),
           ),

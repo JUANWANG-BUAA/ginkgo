@@ -329,6 +329,54 @@ def dart_import_cycles(root):
     ]
 
 
+# Intentional page-navigation links between feature domains. Shared rules belong
+# in `shared/` and shared UI belongs in `widgets/`; new cross-feature imports
+# fail closed unless explicitly justified here.
+ALLOWED_CROSS_FEATURE_IMPORTS = {
+    ('features/academic/academic_hub_page.dart', 'features/graduate/graduate_page.dart'),
+    ('features/academic/academic_hub_page.dart', 'features/undergraduate/undergraduate_page.dart'),
+    ('features/classroom/classroom_page.dart', 'features/academic/rules_page.dart'),
+    ('features/settings/settings_page.dart', 'features/learning/learning_snapshots_page.dart'),
+    ('features/tasks/tasks_page.dart', 'features/homework/homework_detail_page.dart'),
+    ('features/today/today_page.dart', 'features/settings/network_diagnostics_page.dart'),
+    ('features/today/today_page_actions.dart', 'features/homework/homework_detail_page.dart'),
+    ('features/today/today_page_actions.dart', 'features/tasks/tasks_page.dart'),
+}
+
+
+def cross_feature_violations(root):
+    """Feature domains stay isolated: shared rules go in shared/, shared UI in widgets/."""
+    errors = []
+    lib = root / 'flutter/lib'
+    features = lib / 'features'
+    if not features.exists():
+        return errors
+    directive = re.compile(r'''(?:import|export)\s+['"]([^'"]+)['"]''')
+    for file in sorted(features.rglob('*.dart')):
+        rel = file.relative_to(lib).as_posix()
+        my_domain = rel.split('/')[1]
+        for imported in directive.findall(file.read_text()):
+            if imported.startswith('package:ginkgo_mirror/'):
+                target_path = lib / imported.removeprefix('package:ginkgo_mirror/')
+            elif ':' not in imported:
+                target_path = file.parent / imported
+            else:
+                continue
+            try:
+                target_rel = target_path.resolve().relative_to(lib.resolve()).as_posix()
+            except ValueError:
+                continue
+            if not target_rel.startswith('features/'):
+                continue
+            target_domain = target_rel.split('/')[1]
+            if target_domain != my_domain and (rel, target_rel) not in ALLOWED_CROSS_FEATURE_IMPORTS:
+                errors.append(
+                    f'{rel}: cross-feature import {target_rel} is disallowed; '
+                    f'extract shared rules to shared/ or shared UI to widgets/'
+                )
+    return errors
+
+
 def violations(root):
     metadata = json.loads(subprocess.check_output(
         ['cargo', 'metadata', '--manifest-path', str(root / 'rust/Cargo.toml'),
@@ -339,6 +387,7 @@ def violations(root):
     errors += layout_violations(root)
     errors += sync_lock_await_violations(root)
     errors += dart_import_cycles(root)
+    errors += cross_feature_violations(root)
     return errors
 
 

@@ -69,10 +69,7 @@ class CgyySlotGrid extends StatelessWidget {
                       '$spaceName ${slot.time} ${isSelected(slot) ? '已选' : '空闲'}',
                   child: CupertinoButton(
                     minimumSize: const Size(96, 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 5,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.medium, vertical: GinkgoSpacing.compact),
                     color: isSelected(slot)
                         ? accent.withValues(alpha: 0.16)
                         : CupertinoColors.tertiarySystemFill.resolveFrom(

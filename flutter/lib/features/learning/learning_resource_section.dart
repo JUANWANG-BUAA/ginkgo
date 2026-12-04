@@ -113,7 +113,7 @@ class LearningResourceSection extends StatelessWidget {
     children: [
       if (path.isEmpty)
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 0),
+          padding: const EdgeInsets.only(left: GinkgoSpacing.base, top: GinkgoSpacing.inset, right: GinkgoSpacing.base),
           child: Align(
             alignment: Alignment.centerLeft,
             child: Text(

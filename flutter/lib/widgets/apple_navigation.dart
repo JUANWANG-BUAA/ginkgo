@@ -110,7 +110,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                               ),
                       ),
                     ),
-                    const SizedBox(width: 10),
+                    const SizedBox(width: GinkgoSpacing.medium),
                     Expanded(
                       child: Text(
                         widget.title,

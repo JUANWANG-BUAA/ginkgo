@@ -37,7 +37,7 @@ class AcademicHubPage extends StatelessWidget {
     this.onOpenFeature,
   });
 
-  final MirrorService service;
+  final AcademicPortalGateway service;
   final GraduateCreditMapGateway? creditMapGateway;
   final String? accountId;
   final ValueChanged<String>? onOpenFeature;

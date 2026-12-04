@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/widgets/ginkgo_mark.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
@@ -12,6 +11,7 @@ import 'package:ginkgo_mirror/application/contracts.dart'
     show FailureCode, RouteChoice, SessionResponse, SessionState;
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
+import 'login_brand_header.dart';
 import 'login_challenge_row.dart';
 import 'login_route_selector.dart';
 import 'login_credential_field.dart';
@@ -35,7 +35,7 @@ class LoginPage extends StatefulWidget {
     this.beforeSessionAction,
   });
 
-  final MirrorService service;
+  final SessionGateway service;
   final ValueChanged<SessionResponse> onSignedIn;
   final VoidCallback onDemo;
   final String? initialMessage;
@@ -336,7 +336,7 @@ class _LoginPageState extends State<LoginPage> {
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 28),
+          padding: const EdgeInsets.all(GinkgoSpacing.spacious),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(
@@ -346,46 +346,9 @@ class _LoginPageState extends State<LoginPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    SizedBox(height: constraints.maxHeight > 650 ? 48 : 8),
-                    Center(
-                      child: Container(
-                        width: 84,
-                        height: 84,
-                        decoration: BoxDecoration(
-                          color: GinkgoColors.accent.withValues(alpha: .1),
-                          borderRadius: BorderRadius.circular(GinkgoRadii.sheet),
-                        ),
-                        child: const Center(
-                          child: GinkgoMark(
-                            key: Key('login-mark'),
-                            size: 52,
-                            color: GinkgoColors.accent,
-                            veinColor: GinkgoColors.accentSubtle,
-                          ),
-                        ),
-                      ),
+                    LoginBrandHeader(
+                      tallViewport: constraints.maxHeight > 650,
                     ),
-                    const SizedBox(height: GinkgoSpacing.xl),
-                    const Text(
-                      'Ginkgo',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: GinkgoTypography.metricProminentSize,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -.7,
-                      ),
-                    ),
-                    const SizedBox(height: GinkgoSpacing.sm),
-                    Text(
-                      '让校园生活井然有序',
-                      textAlign: TextAlign.center,
-                      style: GinkgoTypography.bodyCondensed.copyWith(
-                        color: CupertinoColors.secondaryLabel.resolveFrom(
-                          context,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: GinkgoSpacing.xxl),
                     Padding(
                       padding: const EdgeInsets.only(left: GinkgoSpacing.xs, bottom: GinkgoSpacing.md),
                       child: Text(
@@ -427,7 +390,9 @@ class _LoginPageState extends State<LoginPage> {
                             ),
                             Container(
                               height: GinkgoSpacing.hairline,
-                              margin: const EdgeInsets.only(left: 48),
+                              margin: const EdgeInsets.only(
+                                left: GinkgoSpacing.touchTarget,
+                              ),
                               color: CupertinoColors.separator.resolveFrom(
                                 context,
                               ),

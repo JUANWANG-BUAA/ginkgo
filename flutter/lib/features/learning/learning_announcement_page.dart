@@ -8,6 +8,7 @@ import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'learning_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class LearningAnnouncementPage extends StatefulWidget {
   const LearningAnnouncementPage({
@@ -92,7 +93,7 @@ class LearningAnnouncementPageState extends State<LearningAnnouncementPage> {
     navigationBar: const CupertinoNavigationBar(middle: Text('公告详情')),
     child: SafeArea(
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 80),
+        padding: const EdgeInsets.only(bottom: GinkgoSpacing.bottomScrollClearance),
         children: [
           LearningText(
             detail.value?.title ?? widget.announcement.title,

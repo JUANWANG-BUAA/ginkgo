@@ -8,16 +8,16 @@
 ## features/learning/learning_announcement_page.dart
 
 - `class LearningAnnouncementPage extends StatefulWidget`
-  <sub>class · features/learning/learning_announcement_page.dart:12</sub>
-    - `const LearningAnnouncementPage({ super.key, required this.service, required this.course, required this.announcement, required this.isCurrent, this.column, this.saveFile, });`  <sub>:13</sub>
-    - `final bool Function() isCurrent;`  <sub>:26</sub>
-    - `State<LearningAnnouncementPage> createState() => …`  <sub>:29</sub>
+  <sub>class · features/learning/learning_announcement_page.dart:13</sub>
+    - `const LearningAnnouncementPage({ super.key, required this.service, required this.course, required this.announcement, required this.isCurrent, this.column, this.saveFile, });`  <sub>:14</sub>
+    - `final bool Function() isCurrent;`  <sub>:27</sub>
+    - `State<LearningAnnouncementPage> createState() => …`  <sub>:30</sub>
 - `class LearningAnnouncementPageState extends State<LearningAnnouncementPage>`
-  <sub>class · features/learning/learning_announcement_page.dart:33</sub>
-    - `final detail = RefreshSection<CourseAnnouncementDetail>();`  <sub>:34</sub>
-    - `void initState() {…}`  <sub>:36</sub>
-    - `void dispose() {…}`  <sub>:82</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:88</sub>
+  <sub>class · features/learning/learning_announcement_page.dart:34</sub>
+    - `final detail = RefreshSection<CourseAnnouncementDetail>();`  <sub>:35</sub>
+    - `void initState() {…}`  <sub>:37</sub>
+    - `void dispose() {…}`  <sub>:83</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:89</sub>
 
 ## features/learning/learning_cards.dart
 

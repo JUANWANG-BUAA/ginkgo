@@ -110,7 +110,7 @@
     - `const WorkspaceBackHint({super.key, required this.controller});`  <sub>:55</sub>
     - `Widget build(BuildContext context) => …`  <sub>:59</sub>
 - `Widget guardWorkspaceBack({ required Widget child, required VoidCallback onBack, }) => …`
-  <sub>function · workspace/workspace_back_guard.dart:98</sub>
+  <sub>function · workspace/workspace_back_guard.dart:95</sub>
 
 ## workspace/workspace_catalog.dart
 

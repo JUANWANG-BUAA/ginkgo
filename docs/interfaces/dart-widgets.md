@@ -69,11 +69,11 @@
     - `const AppleToolbarButton({ super.key, required this.child, required this.onPressed, required this.label, this.busy = false, });`  <sub>:151</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:163</sub>
 - `class ApplePickerTile<T> extends StatelessWidget`
-  <sub>class · widgets/apple_controls.dart:236</sub>
-    - `const ApplePickerTile({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, this.enabled = true, this.useWheel = false, });`  <sub>:237</sub>
-    - `final String Function(T) label;`  <sub>:250</sub>
-    - `final void Function(T) onSelected;`  <sub>:251</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:255</sub>
+  <sub>class · widgets/apple_controls.dart:235</sub>
+    - `const ApplePickerTile({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, this.enabled = true, this.useWheel = false, });`  <sub>:236</sub>
+    - `final String Function(T) label;`  <sub>:249</sub>
+    - `final void Function(T) onSelected;`  <sub>:250</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:254</sub>
 
 ## widgets/apple_navigation.dart
 

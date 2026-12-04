@@ -60,10 +60,7 @@ class LongPageScroll extends StatelessWidget {
               ),
               child: CupertinoButton(
                 key: const Key('page-back-to-top'),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.inset, vertical: GinkgoSpacing.medium),
                 minimumSize: const Size(48, 48),
                 onPressed: () {
                   FocusManager.instance.primaryFocus?.unfocus();

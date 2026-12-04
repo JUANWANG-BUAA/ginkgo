@@ -157,7 +157,7 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
           selected == null ? 'shortcut-open-$id' : 'shortcut-choice-$id',
         ),
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.inset, vertical: GinkgoSpacing.medium),
         onPressed: action,
         child: Row(
           children: [

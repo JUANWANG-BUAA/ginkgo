@@ -43,76 +43,38 @@ class ServiceCapabilities {
     this.studentServiceLinks,
   });
 
-  factory ServiceCapabilities.of(MirrorService service) => ServiceCapabilities(
-    academic: service,
-    verifiedRoute: service is VerifiedRouteGateway
-        ? service as VerifiedRouteGateway
-        : null,
-    savedCredential: service is SavedCredentialGateway
-        ? service as SavedCredentialGateway
-        : null,
-    gatewayVerification: service is GatewayVerificationGateway
-        ? service as GatewayVerificationGateway
-        : null,
-    careerEvents: service is CareerEventsGateway
-        ? service as CareerEventsGateway
-        : null,
-    campusActivities: service is CampusActivitiesGateway
-        ? service as CampusActivitiesGateway
-        : null,
-    courseAnnouncement: service is CourseAnnouncementGateway
-        ? service as CourseAnnouncementGateway
-        : null,
-    courseAssessment: service is CourseAssessmentGateway
-        ? service as CourseAssessmentGateway
-        : null,
+  factory ServiceCapabilities.of(Object service) => ServiceCapabilities(
+    academic: service is AcademicGateway ? service : null,
+    verifiedRoute: service is VerifiedRouteGateway ? service : null,
+    savedCredential: service is SavedCredentialGateway ? service : null,
+    gatewayVerification: service is GatewayVerificationGateway ? service : null,
+    careerEvents: service is CareerEventsGateway ? service : null,
+    campusActivities: service is CampusActivitiesGateway ? service : null,
+    courseAnnouncement: service is CourseAnnouncementGateway ? service : null,
+    courseAssessment: service is CourseAssessmentGateway ? service : null,
     courseLearningContext: service is CourseLearningContextGateway
-        ? service as CourseLearningContextGateway
+        ? service
         : null,
-    courseResource: service is CourseResourceGateway
-        ? service as CourseResourceGateway
-        : null,
-    cgyyBooking: service is CgyyBookingGateway
-        ? service as CgyyBookingGateway
-        : null,
-    graduateCreditMap: service is GraduateCreditMapGateway
-        ? service as GraduateCreditMapGateway
-        : null,
-    learningCourse: service is LearningCourseGateway
-        ? service as LearningCourseGateway
-        : null,
-    learningSnapshots: service is LearningSnapshotGateway
-        ? service as LearningSnapshotGateway
-        : null,
-    libraryLoans: service is LibraryLoansGateway
-        ? service as LibraryLoansGateway
-        : null,
+    courseResource: service is CourseResourceGateway ? service : null,
+    cgyyBooking: service is CgyyBookingGateway ? service : null,
+    graduateCreditMap: service is GraduateCreditMapGateway ? service : null,
+    learningCourse: service is LearningCourseGateway ? service : null,
+    learningSnapshots: service is LearningSnapshotGateway ? service : null,
+    libraryLoans: service is LibraryLoansGateway ? service : null,
     libraryLoansOfficial: service is LibraryLoansOfficialGateway
-        ? service as LibraryLoansOfficialGateway
+        ? service
         : null,
-    campusCard: service is CampusCardGateway
-        ? service as CampusCardGateway
-        : null,
-    financeIncome: service is FinanceIncomeGateway
-        ? service as FinanceIncomeGateway
-        : null,
-    networkAccount: service is NetworkAccountGateway
-        ? service as NetworkAccountGateway
-        : null,
-    teachingEvaluation: service is TeachingEvaluationGateway
-        ? service as TeachingEvaluationGateway
-        : null,
-    reminderPlanning: service is ReminderPlanningGateway
-        ? service as ReminderPlanningGateway
-        : null,
-    studentServiceLinks: service is StudentServiceLinksGateway
-        ? service as StudentServiceLinksGateway
-        : null,
+    campusCard: service is CampusCardGateway ? service : null,
+    financeIncome: service is FinanceIncomeGateway ? service : null,
+    networkAccount: service is NetworkAccountGateway ? service : null,
+    teachingEvaluation: service is TeachingEvaluationGateway ? service : null,
+    reminderPlanning: service is ReminderPlanningGateway ? service : null,
+    studentServiceLinks: service is StudentServiceLinksGateway ? service : null,
   );
 
   /// The composition root resolves every optional capability exactly once, so
   /// no page has to probe the service at runtime.
-  static ServiceCapabilities resolve(MirrorService service) =>
+  static ServiceCapabilities resolve(Object service) =>
       ServiceCapabilities.of(service);
 
   final AcademicGateway? academic;

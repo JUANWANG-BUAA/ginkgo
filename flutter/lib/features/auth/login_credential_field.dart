@@ -40,7 +40,7 @@ Widget loginCredentialField({
     suffix: !obscure
         ? null
         : CupertinoButton(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
+            padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.inset),
             onPressed: busy ? null : togglePassword,
             child: Icon(
               showPassword ? CupertinoIcons.eye_slash : CupertinoIcons.eye,

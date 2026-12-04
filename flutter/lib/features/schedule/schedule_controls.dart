@@ -250,12 +250,7 @@ class ScheduleControls extends StatelessWidget {
       ),
     );
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        canPop ? GinkgoSpacing.xs : GinkgoSpacing.pageInset,
-        GinkgoSpacing.xs,
-        GinkgoSpacing.sm,
-        0,
-      ),
+      padding: EdgeInsets.only(left: canPop ? GinkgoSpacing.xs : GinkgoSpacing.pageInset, top: GinkgoSpacing.xs, right: GinkgoSpacing.sm),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

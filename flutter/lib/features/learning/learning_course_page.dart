@@ -425,7 +425,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
       ),
       child: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.only(bottom: 80),
+          padding: const EdgeInsets.only(bottom: GinkgoSpacing.bottomScrollClearance),
           children: [
             LearningCourseHeroCard(
               course: widget.course,

@@ -408,7 +408,7 @@ class _GraduateDisclosureState extends State<GraduateDisclosure> {
               ),
             ],
             if (widget.summary != null) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: GinkgoSpacing.medium),
               widget.summary!,
             ],
           ],

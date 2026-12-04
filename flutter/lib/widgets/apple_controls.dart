@@ -217,8 +217,7 @@ class AppleToolbarButton extends StatelessWidget {
             shape: BoxShape.circle,
             color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
           ),
-          child: SizedBox(
-            width: 48,
+          child: SizedBox(width: GinkgoSpacing.touchTarget,
             height: 48,
             child: Center(
               child: IconTheme.merge(

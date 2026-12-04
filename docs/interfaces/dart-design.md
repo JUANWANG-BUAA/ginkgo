@@ -218,16 +218,21 @@ token 层与视觉常量。
     - `static const double xs = 4.0;`  <sub>:62</sub>
     - `static const double compact = 5.0;`  <sub>:63</sub>
     - `static const double small = 6.0;`  <sub>:64</sub>
-    - `static const double hairline = 0.5;`  <sub>:65</sub>
-    - `static const double opticalIconInset = 1.0;`  <sub>:66</sub>
-    - `static const double meterBarHeight = 3.0;`  <sub>:67</sub>
-    - `static const double factLabelWidth = 124.0;`  <sub>:68</sub>
-    - `static const double metricColumnWidth = 108.0;`  <sub>:69</sub>
-    - `static const double metricGridSpacing = 18.0;`  <sub>:70</sub>
-    - `static const double bottomScrollClearance = 96.0;`  <sub>:71</sub>
-    - `static const double wheelPickerHeight = 216.0;`  <sub>:72</sub>
-    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:74</sub>
-    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:78</sub>
+    - `static const double medium = 10.0;`  <sub>:65</sub>
+    - `static const double inset = 14.0;`  <sub>:66</sub>
+    - `static const double lg = 20.0;`  <sub>:67</sub>
+    - `static const double spacious = 28.0;`  <sub>:68</sub>
+    - `static const double touchTarget = 48.0;`  <sub>:69</sub>
+    - `static const double hairline = 0.5;`  <sub>:70</sub>
+    - `static const double opticalIconInset = 1.0;`  <sub>:71</sub>
+    - `static const double meterBarHeight = 3.0;`  <sub>:72</sub>
+    - `static const double factLabelWidth = 124.0;`  <sub>:73</sub>
+    - `static const double metricColumnWidth = 108.0;`  <sub>:74</sub>
+    - `static const double metricGridSpacing = 18.0;`  <sub>:75</sub>
+    - `static const double bottomScrollClearance = 96.0;`  <sub>:76</sub>
+    - `static const double wheelPickerHeight = 216.0;`  <sub>:77</sub>
+    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:79</sub>
+    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:83</sub>
 
 ## design/tokens/typography.dart
 

@@ -127,7 +127,7 @@ class DesktopWorkspaceShell extends StatelessWidget {
   }
 
   Widget _section(BuildContext context, String title) => Padding(
-    padding: const EdgeInsets.fromLTRB(14, 14, 14, 4),
+    padding: const EdgeInsets.fromLTRB(GinkgoSpacing.inset, GinkgoSpacing.inset, GinkgoSpacing.inset, GinkgoSpacing.xs),
     child: Text(
       title,
       style: TextStyle(
