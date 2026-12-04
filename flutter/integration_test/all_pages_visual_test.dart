@@ -37,7 +37,7 @@ import 'package:ginkgo_mirror/features/library/library_holdings_page.dart';
 import 'package:ginkgo_mirror/features/library/library_seat_page.dart';
 import 'package:ginkgo_mirror/features/library/library_slot_page.dart';
 import 'package:ginkgo_mirror/features/library/library_stats_page.dart';
-import 'package:ginkgo_mirror/features/schedule/course_range_page.dart';
+import 'package:ginkgo_mirror/widgets/course_range_page.dart';
 import 'package:ginkgo_mirror/features/settings/network_diagnostics_page.dart';
 import 'package:ginkgo_mirror/features/settings/maintenance_pages.dart';
 import 'package:ginkgo_mirror/features/settings/preferences_pages.dart';

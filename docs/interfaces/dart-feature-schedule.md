@@ -7,7 +7,6 @@
 
 ## 目录
 
-- [features/schedule/course_range_page.dart](#featuresschedulecourserangepagedart) (1)
 - [features/schedule/schedule_controls.dart](#featuresscheduleschedulecontrolsdart) (1)
 - [features/schedule/schedule_course_detail.dart](#featuresscheduleschedulecoursedetaildart) (1)
 - [features/schedule/schedule_day_strip.dart](#featuresschedulescheduledaystripdart) (1)
@@ -20,13 +19,6 @@
 - [features/schedule/schedule_views.dart](#featuresschedulescheduleviewsdart) (3)
 - [features/schedule/schedule_week_strip.dart](#featuresschedulescheduleweekstripdart) (1)
 - [features/schedule/schedule_widgets.dart](#featuresscheduleschedulewidgetsdart) (8)
-
-## features/schedule/course_range_page.dart
-
-- `class CourseRangePage extends StatelessWidget`
-  <sub>class · features/schedule/course_range_page.dart:8</sub>
-    - `const CourseRangePage({ super.key, required this.preferences, required this.system, required this.courses, this.courseRoles = const {}, });`  <sub>:9</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:21</sub>
 
 ## features/schedule/schedule_controls.dart
 

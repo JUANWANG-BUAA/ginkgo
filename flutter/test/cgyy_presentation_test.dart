@@ -5,7 +5,7 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_gateway.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_models.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_page.dart';
-import 'package:ginkgo_mirror/features/reservations/reservation_widgets.dart';
+import 'package:ginkgo_mirror/widgets/reservation_widgets.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
 

@@ -22,7 +22,7 @@ import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
-import 'package:ginkgo_mirror/features/schedule/course_range_page.dart';
+import 'package:ginkgo_mirror/widgets/course_range_page.dart';
 
 /// Per-course classroom QR generation with智慧北航 scan guidance and status readback.
 class CheckInPage extends StatefulWidget {

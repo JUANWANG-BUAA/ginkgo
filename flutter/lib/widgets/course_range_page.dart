@@ -1,9 +1,8 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
-
-import 'schedule_widgets.dart';
 
 class CourseRangePage extends StatelessWidget {
   const CourseRangePage({
@@ -28,8 +27,8 @@ class CourseRangePage extends StatelessWidget {
       child: SafeArea(
         child: ListView(
           children: [
-            ScheduleSection(
-              title: '作为我的学生课程',
+            AppleSection(
+              header: const Text('作为我的学生课程'),
               children: [
                 for (final course in courses.entries)
                   AppleListTile(
@@ -59,7 +58,7 @@ class CourseRangePage extends StatelessWidget {
                 onAction: preferences.retryRestore,
                 error: true,
               ),
-            const SizedBox(height: 64),
+            const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
           ],
         ),
       ),

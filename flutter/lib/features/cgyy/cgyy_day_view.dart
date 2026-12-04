@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
-import 'package:ginkgo_mirror/features/reservations/reservation_widgets.dart';
+import 'package:ginkgo_mirror/widgets/reservation_widgets.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_modal_sheet.dart';

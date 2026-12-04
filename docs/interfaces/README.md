@@ -20,10 +20,10 @@
 | [组装（ginkgo_runtime）](rust-runtime.md) | `rust-runtime.md` | 11 |
 | [桥接（ginkgo_flutter_bridge）](rust-bridge.md) | `rust-bridge.md` | 407 |
 | [Dart 应用接口（flutter/lib/application）](dart-application.md) | `dart-application.md` | 260 |
-| [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 74 |
-| [跨域共享状态（flutter/lib/shared）](dart-shared.md) | `dart-shared.md` | 35 |
+| [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 78 |
+| [跨域共享状态（flutter/lib/shared）](dart-shared.md) | `dart-shared.md` | 42 |
 | [平台集成（flutter/lib/platform）](dart-platform.md) | `dart-platform.md` | 13 |
-| [共享呈现组件（flutter/lib/widgets）](dart-widgets.md) | `dart-widgets.md` | 77 |
+| [共享呈现组件（flutter/lib/widgets）](dart-widgets.md) | `dart-widgets.md` | 79 |
 | [设计系统（flutter/lib/design）](dart-design.md) | `dart-design.md` | 14 |
 | [应用外壳组件（flutter/lib/app）](dart-app.md) | `dart-app.md` | 5 |
 | [工作区壳层（flutter/lib/workspace）](dart-workspace.md) | `dart-workspace.md` | 31 |
@@ -40,13 +40,12 @@
 | [Flutter 功能域：finance](dart-feature-finance.md) | `dart-feature-finance.md` | 4 |
 | [Flutter 功能域：grades](dart-feature-grades.md) | `dart-feature-grades.md` | 4 |
 | [Flutter 功能域：graduate](dart-feature-graduate.md) | `dart-feature-graduate.md` | 25 |
-| [Flutter 功能域：homework](dart-feature-homework.md) | `dart-feature-homework.md` | 26 |
+| [Flutter 功能域：homework](dart-feature-homework.md) | `dart-feature-homework.md` | 19 |
 | [Flutter 功能域：learning](dart-feature-learning.md) | `dart-feature-learning.md` | 18 |
 | [Flutter 功能域：library](dart-feature-library.md) | `dart-feature-library.md` | 28 |
 | [Flutter 功能域：network_account](dart-feature-network_account.md) | `dart-feature-network_account.md` | 6 |
 | [Flutter 功能域：notices](dart-feature-notices.md) | `dart-feature-notices.md` | 1 |
-| [Flutter 功能域：reservations](dart-feature-reservations.md) | `dart-feature-reservations.md` | 1 |
-| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 33 |
+| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 32 |
 | [Flutter 功能域：settings](dart-feature-settings.md) | `dart-feature-settings.md` | 18 |
 | [Flutter 功能域：shuttle](dart-feature-shuttle.md) | `dart-feature-shuttle.md` | 8 |
 | [Flutter 功能域：tasks](dart-feature-tasks.md) | `dart-feature-tasks.md` | 6 |

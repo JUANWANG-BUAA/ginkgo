@@ -10,9 +10,9 @@ import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
-import 'package:ginkgo_mirror/features/schedule/course_range_page.dart';
+import 'package:ginkgo_mirror/widgets/course_range_page.dart';
 import 'package:ginkgo_mirror/features/homework/homework_list_slivers.dart';
-import 'package:ginkgo_mirror/features/homework/homework_projection.dart';
+import 'package:ginkgo_mirror/shared/homework_projection.dart';
 import 'package:ginkgo_mirror/features/homework/homework_visuals.dart';
 
 import 'package:ginkgo_mirror/shared/today_time.dart';

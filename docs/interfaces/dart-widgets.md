@@ -13,6 +13,7 @@
 - [widgets/apple_page_chrome.dart](#widgetsapplepagechromedart) (2)
 - [widgets/apple_surfaces.dart](#widgetsapplesurfacesdart) (4)
 - [widgets/collection_toolbar.dart](#widgetscollectiontoolbardart) (3)
+- [widgets/course_range_page.dart](#widgetscourserangepagedart) (1)
 - [widgets/date_tile.dart](#widgetsdatetiledart) (1)
 - [widgets/day_scroll_physics.dart](#widgetsdayscrollphysicsdart) (1)
 - [widgets/diagnostic_hints.dart](#widgetsdiagnostichintsdart) (1)
@@ -29,6 +30,7 @@
 - [widgets/public_information_page.dart](#widgetspublicinformationpagedart) (1)
 - [widgets/release_notes_view.dart](#widgetsreleasenotesviewdart) (11)
 - [widgets/reminder_badge.dart](#widgetsreminderbadgedart) (1)
+- [widgets/reservation_widgets.dart](#widgetsreservationwidgetsdart) (1)
 - [widgets/resource_meter.dart](#widgetsresourcemeterdart) (1)
 - [widgets/school_links.dart](#widgetsschoollinksdart) (3)
 - [widgets/status_chip.dart](#widgetsstatuschipdart) (3)
@@ -130,6 +132,13 @@
     - `Widget get sliver => …`  <sub>:164</sub>
     - `double? currentOffset() {…}` — Current scroll offset of the anchor marker within its enclosing viewport,  <sub>:168</sub>
     - `void reveal(ScrollController controller) {…}`  <sub>:176</sub>
+
+## widgets/course_range_page.dart
+
+- `class CourseRangePage extends StatelessWidget`
+  <sub>class · widgets/course_range_page.dart:7</sub>
+    - `const CourseRangePage({ super.key, required this.preferences, required this.system, required this.courses, this.courseRoles = const {}, });`  <sub>:8</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:20</sub>
 
 ## widgets/date_tile.dart
 
@@ -309,6 +318,13 @@
   <sub>class · widgets/reminder_badge.dart:5</sub>
     - `const ReminderBadge({super.key, required this.count, required this.child});`  <sub>:6</sub>
     - `Widget build(BuildContext context) => …`  <sub>:10</sub>
+
+## widgets/reservation_widgets.dart
+
+- `class ReservationActionButton extends StatefulWidget` — The shared reservation action control, aligned with native button styles:
+  <sub>class · widgets/reservation_widgets.dart:11</sub>
+    - `const ReservationActionButton({ super.key, this.buttonKey, required this.label, required this.icon, required this.onPressed, this.tint, this.primary = false, this.busy = false, this.compact = false, });`  <sub>:12</sub>
+    - `State<ReservationActionButton> createState() => …`  <sub>:30</sub>
 
 ## widgets/resource_meter.dart
 

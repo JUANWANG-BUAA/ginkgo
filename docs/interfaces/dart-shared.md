@@ -11,6 +11,7 @@
 - [shared/checkin_sessions.dart](#sharedcheckinsessionsdart) (2)
 - [shared/checkin_visibility.dart](#sharedcheckinvisibilitydart) (5)
 - [shared/course_visibility.dart](#sharedcoursevisibilitydart) (2)
+- [shared/homework_projection.dart](#sharedhomeworkprojectiondart) (7)
 - [shared/homework_visibility.dart](#sharedhomeworkvisibilitydart) (3)
 - [shared/query_cache_scope.dart](#sharedquerycachescopedart) (1)
 - [shared/reminder_controller.dart](#sharedremindercontrollerdart) (1)
@@ -104,6 +105,23 @@
     - `final CourseVisibility Function(String account) controllerFactory;`  <sub>:128</sub>
     - `static CourseVisibility? of(BuildContext context) => …`  <sub>:130</sub>
     - `State<CourseVisibilityScope> createState() => …`  <sub>:134</sub>
+
+## shared/homework_projection.dart
+
+- `HomeworkDeadlineStatus classifyHomeworkDeadline( String? dueAt, [ DateTime? beijingNow, ]) => …` — Classify a homework deadline against Beijing wall clock time.
+  <sub>function · shared/homework_projection.dart:17</sub>
+- `bool isHomeworkOverdue(String? dueAt, [DateTime? beijingNow]) => …` — Helper to test if a deadline is strictly classified as overdue.
+  <sub>function · shared/homework_projection.dart:26</sub>
+- `String? homeworkRelativeDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Returns an intuitive relative deadline countdown with 00:00 midnight warning.
+  <sub>function · shared/homework_projection.dart:37</sub>
+- `String homeworkCompactDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Produces a strict single-line, unambiguous deadline string (under 22 chars).
+  <sub>function · shared/homework_projection.dart:103</sub>
+- `String homeworkCountdownBadge(String? dueAt, [DateTime? beijingNow]) {…}` — Crisp short countdown label for a status pill (e.g. "剩 35 天", "仅剩 6 小时",
+  <sub>function · shared/homework_projection.dart:175</sub>
+- `String? homeworkDueSummary(String? dueAt, [DateTime? beijingNow]) {…}` — Concise clock/date deadline string paired next to [homeworkCountdownBadge].
+  <sub>function · shared/homework_projection.dart:212</sub>
+- `CupertinoDynamicColor homeworkDeadlineTint( String? dueAt, [ DateTime? beijingNow, ]) {…}` — Color for the deadline status:
+  <sub>function · shared/homework_projection.dart:244</sub>
 
 ## shared/homework_visibility.dart
 

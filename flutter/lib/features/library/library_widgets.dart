@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart' show LibraryBooking;
 import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/features/reservations/reservation_widgets.dart';
+import 'package:ginkgo_mirror/widgets/reservation_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/status_chip.dart';
 

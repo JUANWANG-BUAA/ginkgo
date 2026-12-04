@@ -4,7 +4,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/infrastructure/demo_mirror_service.dart';
-import 'package:ginkgo_mirror/features/reservations/reservation_widgets.dart';
+import 'package:ginkgo_mirror/widgets/reservation_widgets.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_page.dart';
 import 'package:ginkgo_mirror/features/classroom/classroom_page.dart';
 import 'package:ginkgo_mirror/workspace/service_directory.dart';

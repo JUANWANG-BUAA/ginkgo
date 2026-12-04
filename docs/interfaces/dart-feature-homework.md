@@ -70,23 +70,6 @@
     - `const HomeworkPage({ super.key, required this.service, required this.fileActions, this.initialFilter = 0, this.now, });`  <sub>:21</sub>
     - `State<HomeworkPage> createState() => …`  <sub>:35</sub>
 
-## features/homework/homework_projection.dart
-
-- `HomeworkDeadlineStatus classifyHomeworkDeadline( String? dueAt, [ DateTime? beijingNow, ]) => …` — Classify a homework deadline against Beijing wall clock time.
-  <sub>function · features/homework/homework_projection.dart:17</sub>
-- `bool isHomeworkOverdue(String? dueAt, [DateTime? beijingNow]) => …` — Helper to test if a deadline is strictly classified as overdue.
-  <sub>function · features/homework/homework_projection.dart:26</sub>
-- `String? homeworkRelativeDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Returns an intuitive relative deadline countdown with 00:00 midnight warning.
-  <sub>function · features/homework/homework_projection.dart:37</sub>
-- `String homeworkCompactDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Produces a strict single-line, unambiguous deadline string (under 22 chars).
-  <sub>function · features/homework/homework_projection.dart:103</sub>
-- `String homeworkCountdownBadge(String? dueAt, [DateTime? beijingNow]) {…}` — Crisp short countdown label for a status pill (e.g. "剩 35 天", "仅剩 6 小时",
-  <sub>function · features/homework/homework_projection.dart:175</sub>
-- `String? homeworkDueSummary(String? dueAt, [DateTime? beijingNow]) {…}` — Concise clock/date deadline string paired next to [homeworkCountdownBadge].
-  <sub>function · features/homework/homework_projection.dart:212</sub>
-- `CupertinoDynamicColor homeworkDeadlineTint( String? dueAt, [ DateTime? beijingNow, ]) {…}` — Color for the deadline status:
-  <sub>function · features/homework/homework_projection.dart:244</sub>
-
 ## features/homework/homework_visuals.dart
 
 - `class HomeworkTelemetryCard extends StatelessWidget` — Compact interactive progress card for HomeworkPage built on [GinkgoCard].

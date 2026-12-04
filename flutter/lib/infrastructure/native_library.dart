@@ -97,4 +97,19 @@ mixin NativeLibrary {
   }) => boundedNativeRead(
     () => live.loadLibraryHistory(page: page, forceRefresh: forceRefresh),
   );
+
+  Future<live.MutationResponse> reserveLibrarySeat({
+    required String areaId,
+    required String seatId,
+    required LibrarySlot slot,
+  }) => boundedNativeWrite(
+    () => live.reserveLibrarySeat(areaId: areaId, seatId: seatId, slot: slot),
+  );
+
+  Future<live.MutationResponse> performLibraryAction(
+    String bookingId,
+    String action,
+  ) => boundedNativeWrite(
+    () => live.performLibraryAction(bookingId: bookingId, action: action),
+  );
 }

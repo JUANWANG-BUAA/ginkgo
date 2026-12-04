@@ -22,7 +22,7 @@ import 'library_widgets.dart';
 /// Library hierarchy and explicit, single-attempt booking actions.
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key, required this.service, this.onOpenLoans});
-  final MirrorService service;
+  final LibraryGateway service;
   final VoidCallback? onOpenLoans;
   @override
   State<LibraryPage> createState() => _LibraryPageState();

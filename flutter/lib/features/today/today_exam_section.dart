@@ -21,7 +21,7 @@ class TodayExamSection extends StatefulWidget {
     this.onWeekNumberChanged,
   });
 
-  final MirrorService service;
+  final AcademicGateway service;
   final DateTime now;
   final int refreshToken;
   final ValueChanged<String>? onOpen;

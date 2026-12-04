@@ -149,7 +149,6 @@
 | `features/homework/homework_files_widgets.dart` | homeworkSubmitMethodLabel → dart-feature-homework.md<br>homeworkAttachmentKindLabel → dart-feature-homework.md<br>homeworkCapabilityLabel → dart-feature-homework.md<br>homeworkCapabilityStateLabel → dart-feature-homework.md<br>HomeworkSubmitSummary → dart-feature-homework.md<br>HomeworkAttachmentList → dart-feature-homework.md<br>HomeworkCapabilityNotes → dart-feature-homework.md<br>HomeworkSubmitActions → dart-feature-homework.md<br>HomeworkPendingSubmissionNotice → dart-feature-homework.md<br>HomeworkFeedbackNote → dart-feature-homework.md<br>HomeworkBlockedNote → dart-feature-homework.md |
 | `features/homework/homework_list_slivers.dart` | buildHomeworkListSlivers → dart-feature-homework.md |
 | `features/homework/homework_page.dart` | HomeworkPage → dart-feature-homework.md |
-| `features/homework/homework_projection.dart` | classifyHomeworkDeadline → dart-feature-homework.md<br>isHomeworkOverdue → dart-feature-homework.md<br>homeworkRelativeDeadline → dart-feature-homework.md<br>homeworkCompactDeadline → dart-feature-homework.md<br>homeworkCountdownBadge → dart-feature-homework.md<br>homeworkDueSummary → dart-feature-homework.md<br>homeworkDeadlineTint → dart-feature-homework.md |
 | `features/homework/homework_visuals.dart` | HomeworkTelemetryCard → dart-feature-homework.md |
 | `features/homework/homework_widgets.dart` | homeworkFilterLabel → dart-feature-homework.md<br>HomeworkStatusBadge → dart-feature-homework.md<br>HomeworkItemTile → dart-feature-homework.md |
 | `features/learning/learning_announcement_page.dart` | LearningAnnouncementPage → dart-feature-learning.md<br>LearningAnnouncementPageState → dart-feature-learning.md |
@@ -177,8 +176,6 @@
 | `features/network_account/network_account_page.dart` | NetworkAccountPage → dart-feature-network_account.md |
 | `features/network_account/network_account_visuals.dart` | parseTrafficBytesForChart → dart-feature-network_account.md<br>formatTrafficScaleTick → dart-feature-network_account.md<br>formatTrafficTotal → dart-feature-network_account.md<br>NetworkTrafficProjection → dart-feature-network_account.md<br>NetworkAccountInstrumentPanel → dart-feature-network_account.md |
 | `features/notices/notices_page.dart` | NoticesPage → dart-feature-notices.md |
-| `features/reservations/reservation_widgets.dart` | ReservationActionButton → dart-feature-reservations.md |
-| `features/schedule/course_range_page.dart` | CourseRangePage → dart-feature-schedule.md |
 | `features/schedule/schedule_controls.dart` | ScheduleControls → dart-feature-schedule.md |
 | `features/schedule/schedule_course_detail.dart` | ScheduleCourseDetailPage → dart-feature-schedule.md |
 | `features/schedule/schedule_day_strip.dart` | ScheduleDayStrip → dart-feature-schedule.md |
@@ -246,12 +243,16 @@
 | `infrastructure/local_tasks_decode.dart` | decodeLocalTasks → dart-infrastructure.md |
 | `infrastructure/maintenance_service.dart` | NativeMaintenanceService → dart-infrastructure.md |
 | `infrastructure/mirror_runtime.dart` | initializeMirrorRuntime → dart-infrastructure.md |
+| `infrastructure/native_academic.dart` | NativeAcademic → dart-infrastructure.md |
 | `infrastructure/native_auth_challenge.dart` | NativeAuthChallengeGateway → dart-infrastructure.md<br>decodeLoginChallenge → dart-infrastructure.md<br>NativeGatewayVerification → dart-infrastructure.md |
 | `infrastructure/native_campus_activities.dart` | decodeCampusActivities → dart-infrastructure.md<br>NativeCampusActivities → dart-infrastructure.md |
+| `infrastructure/native_campus_info.dart` | NativeCampusInfo → dart-infrastructure.md |
 | `infrastructure/native_career.dart` | decodeCareerEvents → dart-infrastructure.md<br>NativeCareer → dart-infrastructure.md |
+| `infrastructure/native_cgyy_bykc.dart` | NativeCgyyBykc → dart-infrastructure.md |
 | `infrastructure/native_command.dart` | clearInFlightNativeReads → dart-infrastructure.md |
 | `infrastructure/native_evaluation.dart` | decodeTeachingEvaluation → dart-infrastructure.md<br>NativeEvaluation → dart-infrastructure.md |
 | `infrastructure/native_finance.dart` | decodeFinanceIncomes → dart-infrastructure.md<br>NativeFinance → dart-infrastructure.md |
+| `infrastructure/native_graduate.dart` | NativeGraduate → dart-infrastructure.md |
 | `infrastructure/native_homework_files.dart` | NativeHomeworkFiles → dart-infrastructure.md |
 | `infrastructure/native_learning.dart` | NativeLearning → dart-infrastructure.md |
 | `infrastructure/native_library.dart` | NativeLibrary → dart-infrastructure.md |
@@ -490,6 +491,7 @@
 | `shared/checkin_sessions.dart` | checkinSessionKey → dart-shared.md<br>uniqueCheckinSessions → dart-shared.md |
 | `shared/checkin_visibility.dart` | checkinCourseKey → dart-shared.md<br>normalizeCheckinCourseName → dart-shared.md<br>nonStudentCourseNamesFromHomework → dart-shared.md<br>personalCheckInCourses → dart-shared.md<br>matchCheckInForTodayCourse → dart-shared.md |
 | `shared/course_visibility.dart` | CourseVisibility → dart-shared.md<br>CourseVisibilityScope → dart-shared.md |
+| `shared/homework_projection.dart` | classifyHomeworkDeadline → dart-shared.md<br>isHomeworkOverdue → dart-shared.md<br>homeworkRelativeDeadline → dart-shared.md<br>homeworkCompactDeadline → dart-shared.md<br>homeworkCountdownBadge → dart-shared.md<br>homeworkDueSummary → dart-shared.md<br>homeworkDeadlineTint → dart-shared.md |
 | `shared/homework_visibility.dart` | isNonStudentCourseRole → dart-shared.md<br>homeworkCourseRoleLabel → dart-shared.md<br>personalHomeworkItems → dart-shared.md |
 | `shared/query_cache_scope.dart` | QueryCacheScope → dart-shared.md |
 | `shared/reminder_controller.dart` | ReminderController → dart-shared.md |
@@ -505,6 +507,7 @@
 | `widgets/apple_page_chrome.dart` | AppleRefreshPageHeader → dart-widgets.md<br>AppleStatusSection → dart-widgets.md |
 | `widgets/apple_surfaces.dart` | ApplePageHeader → dart-widgets.md<br>AppleEmptyState → dart-widgets.md<br>AppleSection → dart-widgets.md<br>AppleListTile → dart-widgets.md |
 | `widgets/collection_toolbar.dart` | CollectionToolbar → dart-widgets.md<br>CollectionQuerySurface → dart-widgets.md<br>CollectionAnchor → dart-widgets.md |
+| `widgets/course_range_page.dart` | CourseRangePage → dart-widgets.md |
 | `widgets/date_tile.dart` | DateTile → dart-widgets.md |
 | `widgets/day_scroll_physics.dart` | DayScrollPhysics → dart-widgets.md |
 | `widgets/diagnostic_hints.dart` | DiagnosticHintOverlay → dart-widgets.md |
@@ -521,6 +524,7 @@
 | `widgets/public_information_page.dart` | PublicInformationPage → dart-widgets.md |
 | `widgets/release_notes_view.dart` | NotesBlock → dart-widgets.md<br>NotesHeading → dart-widgets.md<br>NotesBullet → dart-widgets.md<br>NotesParagraph → dart-widgets.md<br>NotesSpan → dart-widgets.md<br>NotesText → dart-widgets.md<br>NotesLink → dart-widgets.md<br>openableReleaseLink → dart-widgets.md<br>parseNotesInline → dart-widgets.md<br>parseReleaseNotes → dart-widgets.md<br>ReleaseNotesView → dart-widgets.md |
 | `widgets/reminder_badge.dart` | ReminderBadge → dart-widgets.md |
+| `widgets/reservation_widgets.dart` | ReservationActionButton → dart-widgets.md |
 | `widgets/resource_meter.dart` | ResourceMeter → dart-widgets.md |
 | `widgets/school_links.dart` | ExternalLinkScope → dart-widgets.md<br>openSchoolLink → dart-widgets.md<br>showSchoolLinkError → dart-widgets.md |
 | `widgets/status_chip.dart` | StatusTone → dart-widgets.md<br>statusToneColor → dart-widgets.md<br>StatusChip → dart-widgets.md |

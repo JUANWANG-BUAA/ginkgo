@@ -33,12 +33,16 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/local_tasks_decode.dart](#infrastructurelocaltasksdecodedart) (1)
 - [infrastructure/maintenance_service.dart](#infrastructuremaintenanceservicedart) (1)
 - [infrastructure/mirror_runtime.dart](#infrastructuremirrorruntimedart) (1)
+- [infrastructure/native_academic.dart](#infrastructurenativeacademicdart) (1)
 - [infrastructure/native_auth_challenge.dart](#infrastructurenativeauthchallengedart) (3)
 - [infrastructure/native_campus_activities.dart](#infrastructurenativecampusactivitiesdart) (2)
+- [infrastructure/native_campus_info.dart](#infrastructurenativecampusinfodart) (1)
 - [infrastructure/native_career.dart](#infrastructurenativecareerdart) (2)
+- [infrastructure/native_cgyy_bykc.dart](#infrastructurenativecgyybykcdart) (1)
 - [infrastructure/native_command.dart](#infrastructurenativecommanddart) (1)
 - [infrastructure/native_evaluation.dart](#infrastructurenativeevaluationdart) (2)
 - [infrastructure/native_finance.dart](#infrastructurenativefinancedart) (2)
+- [infrastructure/native_graduate.dart](#infrastructurenativegraduatedart) (1)
 - [infrastructure/native_homework_files.dart](#infrastructurenativehomeworkfilesdart) (1)
 - [infrastructure/native_learning.dart](#infrastructurenativelearningdart) (1)
 - [infrastructure/native_library.dart](#infrastructurenativelibrarydart) (1)
@@ -279,6 +283,21 @@ native/demo 适配器、运行时与持久化实现。
 - `Future<void> initializeMirrorRuntime() => …` — Load FFI without eagerly constructing the network session.
   <sub>function · infrastructure/mirror_runtime.dart:4</sub>
 
+## infrastructure/native_academic.dart
+
+- `mixin NativeAcademic` — Academic reads & check-in telemetry: schedule, grades, today, check-in, and rules.
+  <sub>mixin · infrastructure/native_academic.dart:13</sub>
+    - `Future<QueryDates> dates(String instant) => …`  <sub>:17</sub>
+    - `Future<RuleExamples> rules() => …`  <sub>:20</sub>
+    - `Future<ScheduleResponse> schedule({ String? termId, int? week, bool forceRefresh = false, }) async {…}`  <sub>:23</sub>
+    - `Future<GradeTermsResponse> gradeTerms() => …`  <sub>:78</sub>
+    - `Future<GradeResponse> grades({String? termCode, bool forceRefresh = false}) => …`  <sub>:81</sub>
+    - `Future<TodayResponse> today({bool forceRefresh = false}) async {…}`  <sub>:91</sub>
+    - `Future<CheckInResponse> checkin({bool forceRefresh = false}) => …`  <sub>:125</sub>
+    - `Future<CheckInResponse> checkinOnDate( String date, { bool forceRefresh = false, }) => …`  <sub>:141</sub>
+    - `Future<CheckinProgressRead> checkinProgress() async {…}`  <sub>:154</sub>
+    - `Future<CheckInQrResponse> prepareCheckinQr( String courseId, { bool revalidateCourse = true, int offsetMs = 0, }) => …`  <sub>:168</sub>
+
 ## infrastructure/native_auth_challenge.dart
 
 - `class NativeAuthChallengeGateway implements AuthChallengeGateway`
@@ -300,6 +319,17 @@ native/demo 适配器、运行时与持久化实现。
   <sub>mixin · infrastructure/native_campus_activities.dart:39</sub>
     - `Future<CampusActivitiesRead> campusActivities({ int page = 1, bool forceRefresh = false, }) => …`  <sub>:41</sub>
 
+## infrastructure/native_campus_info.dart
+
+- `mixin NativeCampusInfo` — Campus card, public notices, shuttle timetable, empty classrooms, and local tasks.
+  <sub>mixin · infrastructure/native_campus_info.dart:13</sub>
+    - `String? studentServiceUrl(String id) => …`  <sub>:14</sub>
+    - `Future<live.CampusCardBalanceResponse> campusCardBalance() => …`  <sub>:16</sub>
+    - `Future<NoticesRead> notices({bool forceRefresh = false}) => …`  <sub>:23</sub>
+    - `Future<ShuttleTimetableRead> shuttleTimetable() => …`  <sub>:35</sub>
+    - `Future<ClassroomResponse> classrooms(DemoScope scope, ClassroomQuery query) => …`  <sub>:45</sub>
+    - `Future<LocalTasksRead> editTasks({ required String root, required String action, String? id, String? title, String? due, bool? completed, }) async => …`  <sub>:63</sub>
+
 ## infrastructure/native_career.dart
 
 - `CareerEventsRead decodeCareerEvents(live.CareerEventsResponse response) {…}`
@@ -307,6 +337,14 @@ native/demo 适配器、运行时与持久化实现。
 - `mixin NativeCareer implements CareerEventsGateway`
   <sub>mixin · infrastructure/native_career.dart:40</sub>
     - `Future<CareerEventsRead> careerEvents({ required String month, bool forceRefresh = false, }) => …`  <sub>:42</sub>
+
+## infrastructure/native_cgyy_bykc.dart
+
+- `mixin NativeCgyyBykc` — BYKC course reads and CGYY seminar-room reads & confirmed bookings.
+  <sub>mixin · infrastructure/native_cgyy_bykc.dart:16</sub>
+    - `Future<BykcPartRead> bykcPart(BykcPart part, {bool forceRefresh = false}) => …`  <sub>:19</sub>
+    - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, }) => …`  <sub>:49</sub>
+    - `Future<CgyyActionResult> executeCgyy(CgyyCommand command) async {…}`  <sub>:76</sub>
 
 ## infrastructure/native_command.dart
 
@@ -328,6 +366,13 @@ native/demo 适配器、运行时与持久化实现。
 - `mixin NativeFinance implements FinanceIncomeGateway`
   <sub>mixin · infrastructure/native_finance.dart:39</sub>
     - `Future<FinanceIncomeRead> loadFinanceIncomes() async {…}`  <sub>:43</sub>
+
+## infrastructure/native_graduate.dart
+
+- `mixin NativeGraduate` — Graduate academic portal reads (training report, courses, profile, credit map).
+  <sub>mixin · infrastructure/native_graduate.dart:10</sub>
+    - `Future<GraduateRead> graduatePart({ required bool report, required bool forceRefresh, }) => …`  <sub>:13</sub>
+    - `Future<GraduateCreditMapRead> graduateCreditMap({ bool forceRefresh = false, }) async {…}`  <sub>:27</sub>
 
 ## infrastructure/native_homework_files.dart
 
@@ -362,6 +407,8 @@ native/demo 适配器、运行时与持久化实现。
     - `Future<LibrarySeatsResponse> librarySeats({ required String areaId, required LibrarySlot slot, }) => …`  <sub>:69</sub>
     - `Future<LibraryBookingsResponse> libraryBookings({ bool forceRefresh = false, }) => …`  <sub>:82</sub>
     - `Future<live.LibraryHistoryResponse> libraryHistory( int page, { bool forceRefresh = false, }) => …`  <sub>:94</sub>
+    - `Future<live.MutationResponse> reserveLibrarySeat({ required String areaId, required String seatId, required LibrarySlot slot, }) => …`  <sub>:101</sub>
+    - `Future<live.MutationResponse> performLibraryAction( String bookingId, String action, ) => …`  <sub>:109</sub>
 
 ## infrastructure/native_library_loans.dart
 
@@ -374,8 +421,8 @@ native/demo 适配器、运行时与持久化实现。
 
 ## infrastructure/native_mirror_service.dart
 
-- `final class NativeMirrorService`
-  <sub>class · infrastructure/native_mirror_service.dart:53</sub>
+- `final class NativeMirrorService` — Live FRB adapter assembled from focused per-domain native mixins.
+  <sub>class · infrastructure/native_mirror_service.dart:35</sub>
 
 ## infrastructure/native_navigation_links.dart
 
