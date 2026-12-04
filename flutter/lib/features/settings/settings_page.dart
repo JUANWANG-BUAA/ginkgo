@@ -55,6 +55,7 @@ class _SettingsPageState extends State<SettingsPage> {
   String? notice;
   bool changingRoute = false;
   String? routeNotice;
+  RouteChoice? _pendingReauthRoute;
   String versionLabel = '读取中…';
   int routeRevision = 0;
 
@@ -74,6 +75,7 @@ class _SettingsPageState extends State<SettingsPage> {
           widget.capabilities ?? ServiceCapabilities.resolve(widget.service);
       notice = null;
       routeNotice = null;
+      _pendingReauthRoute = null;
       changingRoute = false;
       clearingCache = false;
       signingOut = false;
@@ -110,6 +112,12 @@ class _SettingsPageState extends State<SettingsPage> {
     RouteChoice.webVpn => '仅 WebVPN',
   };
 
+  String _shortRouteLabel(RouteChoice route) => switch (route) {
+    RouteChoice.automatic => '自动路线',
+    RouteChoice.direct => '仅直连',
+    RouteChoice.webVpn => '仅 WebVPN',
+  };
+
   Future<bool> _confirm(String title, String message) async {
     final value = await showCupertinoDialog<bool>(
       context: context,
@@ -142,23 +150,30 @@ class _SettingsPageState extends State<SettingsPage> {
     setState(() {
       changingRoute = true;
       routeNotice = null;
+      _pendingReauthRoute = null;
     });
     try {
       final failure = await gateway.switchVerifiedRoute(route);
       if (!mounted || widget.service != service) return;
       if (failure != null) {
-        setState(
-          () => routeNotice = switch (failure) {
+        final needsReauth =
+            failure == FailureCode.moduleAuthRequired ||
+            failure == FailureCode.sessionExpired ||
+            failure == FailureCode.captchaRequired;
+        setState(() {
+          _pendingReauthRoute = needsReauth ? route : null;
+          routeNotice = switch (failure) {
             FailureCode.moduleAuthRequired => '目标路线尚未验证，已保留当前路线和登录。',
             _ => failureMessage(failure),
-          },
-        );
+          };
+        });
         return;
       }
       await preferences.setRouteMode(route.name);
       if (!mounted || widget.service != service) return;
       setState(() {
         routeRevision++;
+        _pendingReauthRoute = null;
         routeNotice = preferences.writeError ?? '网络路线已更新';
       });
     } catch (_) {
@@ -264,6 +279,7 @@ class _SettingsPageState extends State<SettingsPage> {
                           ? null
                           : () => SessionReauthScope.of(context)!(
                               reason: '请核对已保存的账号密码并重新登录。',
+                              accountHint: widget.accountId,
                             ),
                     ),
                   AppleListTile(
@@ -362,6 +378,33 @@ class _SettingsPageState extends State<SettingsPage> {
                               : routeNotice!,
                         ),
                       ),
+                    ),
+                  if (!changingRoute &&
+                      _pendingReauthRoute != null &&
+                      SessionReauthScope.of(context) != null)
+                    AppleListTile(
+                      key: const Key('settings-switch-route-reauth'),
+                      leading: Icon(
+                        CupertinoIcons.arrow_right_arrow_left_circle_fill,
+                        color: CupertinoTheme.of(context).primaryColor,
+                      ),
+                      title: Text(
+                        '切至「${_shortRouteLabel(_pendingReauthRoute!)}」并重新验证',
+                        style: TextStyle(
+                          color: CupertinoTheme.of(context).primaryColor,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      trailing: const CupertinoListTileChevron(),
+                      onTap: () {
+                        final target = _pendingReauthRoute!;
+                        SessionReauthScope.of(context)!(
+                          targetRoute: target,
+                          accountHint: widget.accountId,
+                          reason:
+                              '已切至${_shortRouteLabel(target)}，已保留记住的账号密码，轻点登录即可完成切换。',
+                        );
+                      },
                     ),
                 ],
               ),

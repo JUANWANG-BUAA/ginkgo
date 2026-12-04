@@ -152,6 +152,8 @@ class _GinkgoRootState extends State<GinkgoRoot> {
   WorkspaceOfflineState _offlineState = WorkspaceOfflineState.online;
   String? _offlineMessage;
   bool _offlineReauthNeeded = false;
+  String? _reauthAccountHint;
+  RouteChoice? _reauthTargetRoute;
 
   @override
   void initState() {
@@ -412,6 +414,8 @@ class _GinkgoRootState extends State<GinkgoRoot> {
         stage = _Stage.signedOut;
         captchaRequired = false;
         message = null;
+        _reauthAccountHint = null;
+        _reauthTargetRoute = null;
         _offlineState = WorkspaceOfflineState.online;
         _offlineMessage = null;
         _offlineReauthNeeded = false;
@@ -421,15 +425,28 @@ class _GinkgoRootState extends State<GinkgoRoot> {
   }
 
   /// Returns to [LoginPage] without wiping saved credentials or setting
-  /// [AppPreferences.explicitSignOut], so an expired 24h session can be
-  /// renewed in one tap with pre-filled Keystore credentials.
-  Future<void> reauthenticate({String? reason}) async {
+  /// [AppPreferences.explicitSignOut], so an expired session or route switch
+  /// can be completed in one tap with pre-filled Keystore credentials.
+  Future<void> reauthenticate({
+    String? reason,
+    RouteChoice? targetRoute,
+    String? accountHint,
+  }) async {
     ServiceHealthTracker.shared.clear();
+    final nextAccount = accountHint ?? session?.account;
+    if (targetRoute != null) {
+      await _preferences.setRouteMode(targetRoute.name);
+      try {
+        await widget.liveService.setRoute(targetRoute);
+      } catch (_) {}
+    }
     if (!mounted) return;
     setState(() {
       session = null;
       stage = _Stage.signedOut;
       captchaRequired = false;
+      _reauthAccountHint = nextAccount;
+      _reauthTargetRoute = targetRoute;
       _offlineState = WorkspaceOfflineState.online;
       _offlineMessage = null;
       _offlineReauthNeeded = false;
@@ -446,6 +463,8 @@ class _GinkgoRootState extends State<GinkgoRoot> {
       stage = _Stage.signedIn;
       captchaRequired = false;
       message = null;
+      _reauthAccountHint = null;
+      _reauthTargetRoute = null;
       _offlineState = WorkspaceOfflineState.online;
       _offlineMessage = null;
       _offlineReauthNeeded = false;
@@ -496,6 +515,8 @@ class _GinkgoRootState extends State<GinkgoRoot> {
           service: widget.liveService,
           initialMessage: message,
           initialCaptcha: captchaRequired,
+          initialAccountHint: _reauthAccountHint,
+          initialRoute: _reauthTargetRoute,
           onRetryPreferences: _preferences.readFailed ? retryPreferences : null,
           beforeSessionAction: _awaitPendingRevocation,
           challengeGateway:

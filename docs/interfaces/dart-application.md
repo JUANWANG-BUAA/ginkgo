@@ -1085,17 +1085,17 @@
 
 ## application/session_reauth.dart
 
-- `typedef SessionReauthCallback = Future<void> Function({String? reason});`
-  <sub>typedef · application/session_reauth.dart:3</sub>
+- `typedef SessionReauthCallback =`
+  <sub>typedef · application/session_reauth.dart:5</sub>
 - `enum WorkspaceOfflineState { online, syncing, offline }` — Non-blocking status of background session restoration when the workspace
-  <sub>enum · application/session_reauth.dart:7</sub>
+  <sub>enum · application/session_reauth.dart:14</sub>
 - `class SessionReauthScope extends InheritedWidget` — Provides a non-destructive return to the login screen when an upstream
-  <sub>class · application/session_reauth.dart:12</sub>
-    - `const SessionReauthScope({ super.key, required this.onReauthenticate, this.offlineState = WorkspaceOfflineState.online, this.offlineMessage, this.onRetryRestore, required super.child, });`  <sub>:13</sub>
-    - `final Future<void> Function()? onRetryRestore;`  <sub>:25</sub>
-    - `static SessionReauthCallback? of(BuildContext context) => …`  <sub>:27</sub>
-    - `static SessionReauthScope? scopeOf(BuildContext context) => …`  <sub>:31</sub>
-    - `bool updateShouldNotify(SessionReauthScope oldWidget) => …`  <sub>:35</sub>
+  <sub>class · application/session_reauth.dart:19</sub>
+    - `const SessionReauthScope({ super.key, required this.onReauthenticate, this.offlineState = WorkspaceOfflineState.online, this.offlineMessage, this.onRetryRestore, required super.child, });`  <sub>:20</sub>
+    - `final Future<void> Function()? onRetryRestore;`  <sub>:32</sub>
+    - `static SessionReauthCallback? of(BuildContext context) => …`  <sub>:34</sub>
+    - `static SessionReauthScope? scopeOf(BuildContext context) => …`  <sub>:38</sub>
+    - `bool updateShouldNotify(SessionReauthScope oldWidget) => …`  <sub>:42</sub>
 
 ## application/shuttle.dart
 

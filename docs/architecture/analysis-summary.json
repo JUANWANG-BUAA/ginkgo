@@ -1,6 +1,6 @@
 {
-  "revision": "d49928c1300131235b5df07364fdc0434179540a",
-  "sourceFingerprint": "66c6e89f046520a9e5f08bb84db00b2c5ae78e94ce9046da32d20d1701874d72",
+  "revision": "3185b274050ecb2ec0170f64148d4de403fa1cc0",
+  "sourceFingerprint": "322c78ec933aebc01051d031eb6dae286843c68e55411433a6450e40bc029ed7",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.99.1 (58cf8f9c 2026-10-13)",
@@ -102,13 +102,13 @@
   "ffiPairs": 105,
   "counts": {
     "syntax-call": 1020,
-    "contains": 2779,
-    "reference": 21934,
-    "call": 22148,
-    "construct": 7641,
+    "contains": 2783,
+    "reference": 21989,
+    "call": 22163,
+    "construct": 7656,
     "implementation": 302,
-    "await": 632,
-    "invoke": 288,
+    "await": 634,
+    "invoke": 290,
     "ffi-pair": 105
   },
   "fileCycles": [],

@@ -29,6 +29,8 @@ class LoginPage extends StatefulWidget {
     required this.onDemo,
     this.initialMessage,
     this.initialCaptcha = false,
+    this.initialAccountHint,
+    this.initialRoute,
     this.onRetryPreferences,
     this.challengeGateway,
     this.savedCredential,
@@ -40,6 +42,8 @@ class LoginPage extends StatefulWidget {
   final VoidCallback onDemo;
   final String? initialMessage;
   final bool initialCaptcha;
+  final String? initialAccountHint;
+  final RouteChoice? initialRoute;
   final VoidCallback? onRetryPreferences;
   final AuthChallengeGateway? challengeGateway;
   final SavedCredentialGateway? savedCredential;
@@ -143,11 +147,13 @@ class _LoginPageState extends State<LoginPage> {
     _dependenciesApplied = true;
     final preferences = AppPreferencesScope.of(context);
     remember = preferences.rememberPassword;
-    _route = switch (preferences.routeMode) {
-      'direct' => RouteChoice.direct,
-      'webVpn' => RouteChoice.webVpn,
-      _ => RouteChoice.automatic,
-    };
+    _route =
+        widget.initialRoute ??
+        switch (preferences.routeMode) {
+          'direct' => RouteChoice.direct,
+          'webVpn' => RouteChoice.webVpn,
+          _ => RouteChoice.automatic,
+        };
     retryPause.restore(
       rejectedCount: preferences.loginRejectedCount,
       retryUntilEpochMs: preferences.loginRetryUntilEpochMs,
@@ -160,15 +166,31 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  void _applyAccountHintFallback() {
+    final hint = widget.initialAccountHint?.trim();
+    if (hint == null || hint.isEmpty) return;
+    if (account.text.isNotEmpty || password.text.isNotEmpty) return;
+    _suppressCredentialChange = true;
+    account.text = hint;
+    _suppressCredentialChange = false;
+  }
+
   Future<void> _loadSavedCredential(AppPreferences preferences) async {
     final vault =
         widget.savedCredential ??
         ServiceCapabilities.resolve(widget.service).savedCredential;
-    if (vault == null) return;
+    if (vault == null) {
+      _applyAccountHintFallback();
+      return;
+    }
     try {
       await widget.beforeSessionAction?.call();
       final saved = await vault.savedCredential();
-      if (!mounted || saved == null) return;
+      if (!mounted) return;
+      if (saved == null) {
+        _applyAccountHintFallback();
+        return;
+      }
       // Never overwrite anything the user already started typing.
       if (account.text.isNotEmpty || password.text.isNotEmpty) return;
       _suppressCredentialChange = true;
@@ -182,6 +204,7 @@ class _LoginPageState extends State<LoginPage> {
       unawaited(preferences.setRememberPassword(true));
     } catch (_) {
       _suppressCredentialChange = false;
+      if (mounted) _applyAccountHintFallback();
     }
   }
 

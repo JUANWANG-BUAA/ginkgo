@@ -1,6 +1,13 @@
 import 'package:flutter/widgets.dart';
 
-typedef SessionReauthCallback = Future<void> Function({String? reason});
+import 'package:ginkgo_mirror/application/contracts.dart' show RouteChoice;
+
+typedef SessionReauthCallback =
+    Future<void> Function({
+      String? reason,
+      RouteChoice? targetRoute,
+      String? accountHint,
+    });
 
 /// Non-blocking status of background session restoration when the workspace
 /// opened immediately from an account-scoped offline cache.

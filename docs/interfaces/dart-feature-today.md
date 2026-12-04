@@ -141,10 +141,10 @@
 ## features/today/today_status_strip.dart
 
 - `class TodayStatusStrip extends StatelessWidget` — Compact single-line status bar at the top of TodayPage: keeps next-course
-  <sub>class · features/today/today_status_strip.dart:13</sub>
-    - `const TodayStatusStrip({ super.key, required this.demo, required this.loadingLabels, required this.readySections, required this.errorSections, required this.routeRevision, this.captivePortal = false, this.onOpenWifiSettings, this.verifiedRoute, this.tracker, this.onOpenDiagnostics, });`  <sub>:14</sub>
-    - `final Future<bool> Function()? onOpenWifiSettings;`  <sub>:34</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:40</sub>
+  <sub>class · features/today/today_status_strip.dart:15</sub>
+    - `const TodayStatusStrip({ super.key, required this.demo, this.accountId, required this.loadingLabels, required this.readySections, required this.errorSections, required this.routeRevision, this.captivePortal = false, this.onOpenWifiSettings, this.verifiedRoute, this.tracker, this.onOpenDiagnostics, });`  <sub>:16</sub>
+    - `final Future<bool> Function()? onOpenWifiSettings;`  <sub>:38</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:44</sub>
 
 ## features/today/today_tasks_section.dart
 

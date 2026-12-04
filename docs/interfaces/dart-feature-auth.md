@@ -52,9 +52,9 @@
 
 - `class LoginPage extends StatefulWidget`
   <sub>class · features/auth/login_page.dart:24</sub>
-    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.onRetryPreferences, this.challengeGateway, this.savedCredential, this.beforeSessionAction, });`  <sub>:25</sub>
-    - `final Future<void> Function()? beforeSessionAction;`  <sub>:46</sub>
-    - `State<LoginPage> createState() => …`  <sub>:49</sub>
+    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.initialAccountHint, this.initialRoute, this.onRetryPreferences, this.challengeGateway, this.savedCredential, this.beforeSessionAction, });`  <sub>:25</sub>
+    - `final Future<void> Function()? beforeSessionAction;`  <sub>:50</sub>
+    - `State<LoginPage> createState() => …`  <sub>:53</sub>
 
 ## features/auth/login_retry_pause.dart
 

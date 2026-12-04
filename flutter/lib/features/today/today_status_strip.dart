@@ -1,9 +1,11 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/application/contracts.dart' show RouteChoice;
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
 import 'package:ginkgo_mirror/application/session_reauth.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/verified_route_label.dart';
 
@@ -14,6 +16,7 @@ class TodayStatusStrip extends StatelessWidget {
   const TodayStatusStrip({
     super.key,
     required this.demo,
+    this.accountId,
     required this.loadingLabels,
     required this.readySections,
     required this.errorSections,
@@ -26,6 +29,7 @@ class TodayStatusStrip extends StatelessWidget {
   });
 
   final bool demo;
+  final String? accountId;
   final List<String> loadingLabels;
   final int readySections;
   final int errorSections;
@@ -122,8 +126,25 @@ class TodayStatusStrip extends StatelessWidget {
             : isOffline && retryRestore != null
             ? () => retryRestore()
             : sessionExpired && reauth != null
-            ? () => reauth()
+            ? () => reauth(accountHint: accountId)
             : onOpenDiagnostics;
+        final routeMode = AppPreferencesScope.of(context).routeMode;
+        final showRouteSwitch =
+            !demo &&
+            !isSyncing &&
+            !captivePortal &&
+            !sessionExpired &&
+            (isOffline || issues > 0) &&
+            reauth != null;
+        final alternateRoute = routeMode == 'webVpn'
+            ? RouteChoice.direct
+            : RouteChoice.webVpn;
+        final alternateShortLabel = alternateRoute == RouteChoice.direct
+            ? '切直连'
+            : '切 WebVPN';
+        final alternateTitle = alternateRoute == RouteChoice.direct
+            ? '仅直连'
+            : '仅 WebVPN';
         final trailingLabel = captivePortal && onOpenWifiSettings != null
             ? '去认证'
             : isOffline && retryRestore != null
@@ -212,6 +233,40 @@ class TodayStatusStrip extends StatelessWidget {
                         ),
                       ),
                     ),
+                    if (showRouteSwitch) ...[
+                      const SizedBox(width: GinkgoSpacing.sm),
+                      GestureDetector(
+                        key: const Key('today-switch-route-action'),
+                        behavior: HitTestBehavior.opaque,
+                        onTap: () => reauth(
+                          targetRoute: alternateRoute,
+                          accountHint: accountId,
+                          reason:
+                              '已切至$alternateTitle，已保留记住的账号密码，轻点登录即可重连。',
+                        ),
+                        child: DecoratedBox(
+                          decoration: BoxDecoration(
+                            color: color.withValues(alpha: dark ? 0.22 : 0.12),
+                            borderRadius: BorderRadius.circular(
+                              GinkgoRadii.pill,
+                            ),
+                          ),
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: GinkgoSpacing.sm,
+                              vertical: GinkgoSpacing.xs,
+                            ),
+                            child: Text(
+                              alternateShortLabel,
+                              style: GinkgoTypography.caption.copyWith(
+                                color: color,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                     if (trailingLabel != null) ...[
                       const SizedBox(width: GinkgoSpacing.sm),
                       DecoratedBox(

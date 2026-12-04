@@ -438,6 +438,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
                   TodayDateContext(label: _headerDateLabel),
                   TodayStatusStrip(
                     demo: widget.service.isDemo,
+                    accountId: widget.accountId,
                     loadingLabels: _loadingLabels,
                     readySections: _readySections,
                     errorSections: _errorSections,
