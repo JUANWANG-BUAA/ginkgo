@@ -90,11 +90,11 @@
 - `List<ServiceDescriptor> searchableServices( List<WorkspaceDestination> destinations, ) => …` — Searches compile-time metadata; it does not request school or personal data.
   <sub>function · workspace/service_search.dart:52</sub>
 - `Future<void> openServiceDescriptor( BuildContext context, WorkspaceContext workspace, ServiceDescriptor entry, ) async {…}`
-  <sub>function · workspace/service_search.dart:186</sub>
+  <sub>function · workspace/service_search.dart:193</sub>
 - `class ServiceSearchContent extends StatelessWidget` — Shared service search field and grouped local results on the More page.
-  <sub>class · workspace/service_search.dart:210</sub>
-    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:211</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:227</sub>
+  <sub>class · workspace/service_search.dart:217</sub>
+    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:218</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:234</sub>
 
 ## workspace/workspace_back_guard.dart
 
@@ -115,9 +115,9 @@
 ## workspace/workspace_catalog.dart
 
 - `WorkspaceDestination? destinationById(String id) {…}` — 按 id 查找；壳层与今日快捷入口只使用字符串标识。
-  <sub>function · workspace/workspace_catalog.dart:320</sub>
+  <sub>function · workspace/workspace_catalog.dart:352</sub>
 - `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
-  <sub>function · workspace/workspace_catalog.dart:338</sub>
+  <sub>function · workspace/workspace_catalog.dart:370</sub>
 
 ## workspace/workspace_shell.dart
 
@@ -189,9 +189,9 @@
     - `const WorkspaceTabScaffold({ super.key, required this.controller, required this.tabBar, required this.tabBuilder, });`  <sub>:115</sub>
     - `State<WorkspaceTabScaffold> createState() => …`  <sub>:127</sub>
 - `class WorkspaceTabTransition extends StatelessWidget` — Paint-only page-turn motion. The incoming sheet slides in one full page
-  <sub>class · workspace/workspace_tab_transition.dart:299</sub>
-    - `const WorkspaceTabTransition({ super.key, required this.index, required this.child, });`  <sub>:300</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:310</sub>
+  <sub>class · workspace/workspace_tab_transition.dart:304</sub>
+    - `const WorkspaceTabTransition({ super.key, required this.index, required this.child, });`  <sub>:305</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:315</sub>
 
 ## workspace/workspace_types.dart
 

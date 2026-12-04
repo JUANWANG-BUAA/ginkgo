@@ -1,0 +1,16 @@
+# Portable Cargo build profile tuning without modifying frozen rust/Cargo.toml.
+# - Workspace dev builds keep line-tables-only for exact file:line panics while
+#   avoiding hundreds of megabytes of full DWARF type/variable tables.
+# - Third-party crates drop dev debuginfo and receive light optimization so
+#   debug APKs and Rust tests run faster and occupy a fraction of the disk space.
+# - Release builds use a single codegen unit on top of Cargo.toml's thin LTO
+#   for tighter codegen and smaller Android/Windows shared libraries.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = 0
+opt-level = 1
+
+[profile.release]
+codegen-units = 1

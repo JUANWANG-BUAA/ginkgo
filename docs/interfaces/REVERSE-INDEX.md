@@ -14,7 +14,7 @@
 | `application/background_reminders.dart` | BackgroundReminderBatch → dart-application.md<br>backgroundReminderBatch → dart-application.md |
 | `application/busy_gate.dart` | BusyGate → dart-application.md |
 | `application/bykc.dart` | BykcSemester → dart-application.md<br>BykcCourseDetails → dart-application.md<br>BykcCourse → dart-application.md<br>BykcCatalog → dart-application.md<br>BykcChosenRecord → dart-application.md<br>BykcChosenCourses → dart-application.md<br>BykcStatisticsEntry → dart-application.md<br>BykcStatistics → dart-application.md<br>BykcPartRead → dart-application.md<br>BykcCatalogRead → dart-application.md<br>BykcChosenRead → dart-application.md<br>BykcStatisticsRead → dart-application.md |
-| `application/bykc_rules.dart` | BykcStatusFilter → dart-application.md<br>BykcSignFilter → dart-application.md<br>BykcCourseWindow → dart-application.md<br>BykcFilterState → dart-application.md<br>classifyBykcCourseWindow → dart-application.md<br>extractBykcCampuses → dart-application.md<br>filterBykcCourses → dart-application.md<br>BykcConflictItem → dart-application.md<br>detectBykcConflicts → dart-application.md<br>bykcSelectReminderTime → dart-application.md<br>parseBeijingDateTime → dart-application.md<br>parseBeijingDate → dart-application.md |
+| `application/bykc_rules.dart` | BykcStatusFilter → dart-application.md<br>BykcSignFilter → dart-application.md<br>BykcCourseWindow → dart-application.md<br>BykcFilterState → dart-application.md<br>classifyBykcCourseWindow → dart-application.md<br>normalizeBykcCampusLabel → dart-application.md<br>normalizeBykcCampuses → dart-application.md<br>extractBykcCampuses → dart-application.md<br>filterBykcCourses → dart-application.md<br>BykcConflictItem → dart-application.md<br>detectBykcConflicts → dart-application.md<br>bykcSelectReminderTime → dart-application.md<br>parseBeijingDateTime → dart-application.md<br>parseBeijingDate → dart-application.md |
 | `application/campus_activities.dart` | CampusActivity → dart-application.md<br>CampusActivities → dart-application.md<br>CampusActivitiesRead → dart-application.md<br>CampusActivitiesGateway → dart-application.md |
 | `application/campus_card.dart` | CampusCardGateway → dart-application.md |
 | `application/career.dart` | CareerEvent → dart-application.md<br>CareerEvents → dart-application.md<br>CareerEventsRead → dart-application.md |
@@ -84,6 +84,7 @@
 | `design/tokens/radii.dart` | GinkgoRadii → dart-design.md |
 | `design/tokens/spacing.dart` | GinkgoSpacing → dart-design.md |
 | `design/tokens/typography.dart` | GinkgoTypography → dart-design.md |
+| `features/academic/academic_hub_page.dart` | AcademicIdentity → dart-feature-academic.md<br>resolveAcademicIdentity → dart-feature-academic.md<br>AcademicHubPage → dart-feature-academic.md |
 | `features/academic/rules_page.dart` | RulesPage → dart-feature-academic.md |
 | `features/auth/login_challenge_row.dart` | LoginChallengeRow → dart-feature-auth.md<br>LoginRememberRow → dart-feature-auth.md |
 | `features/auth/login_credential_field.dart` | loginCredentialField → dart-feature-auth.md |
@@ -131,7 +132,7 @@
 | `features/classroom/classroom_widgets.dart` | ClassroomResultsHeader → dart-feature-classroom.md<br>ClassroomResultTile → dart-feature-classroom.md<br>ClassroomSectionStates → dart-feature-classroom.md<br>ClassroomShortcutButton → dart-feature-classroom.md<br>ClassroomFilterPicker → dart-feature-classroom.md |
 | `features/evaluation/evaluation_page.dart` | EvaluationPage → dart-feature-evaluation.md |
 | `features/finance/finance_page.dart` | FinancePage → dart-feature-finance.md |
-| `features/finance/finance_visuals.dart` | formatCompactYuan → dart-feature-finance.md<br>FinanceInstrumentPanel → dart-feature-finance.md |
+| `features/finance/finance_visuals.dart` | formatCompactYuan → dart-feature-finance.md<br>formatVialScaleYuan → dart-feature-finance.md<br>FinanceInstrumentPanel → dart-feature-finance.md |
 | `features/grades/grade_simulator_panel.dart` | GradeSimulatorPanel → dart-feature-grades.md |
 | `features/grades/grades_course_widgets.dart` | GradeCourseRow → dart-feature-grades.md |
 | `features/grades/grades_page.dart` | GradesPage → dart-feature-grades.md |
@@ -141,7 +142,7 @@
 | `features/graduate/graduate_credit_map_page.dart` | refreshGraduateCreditMap → dart-feature-graduate.md<br>GraduateCreditMapView → dart-feature-graduate.md<br>GraduateCreditMapPage → dart-feature-graduate.md |
 | `features/graduate/graduate_credit_map_widgets.dart` | GraduateCreditMapNotice → dart-feature-graduate.md<br>GraduateCreditMapNodeCard → dart-feature-graduate.md |
 | `features/graduate/graduate_page.dart` | GraduateLoader → dart-feature-graduate.md<br>GraduatePage → dart-feature-graduate.md |
-| `features/graduate/graduate_sections.dart` | GraduateViewSwitcher → dart-feature-graduate.md<br>GraduatePartNotices → dart-feature-graduate.md<br>GraduateOverview → dart-feature-graduate.md<br>GraduateProfileSection → dart-feature-graduate.md<br>GraduateProfileView → dart-feature-graduate.md |
+| `features/graduate/graduate_sections.dart` | GraduateViewSwitcher → dart-feature-graduate.md<br>GraduateQuickHub → dart-feature-graduate.md<br>GraduateIdentityBanner → dart-feature-graduate.md<br>GraduatePartNotices → dart-feature-graduate.md<br>GraduateOverview → dart-feature-graduate.md<br>GraduateProfileSection → dart-feature-graduate.md<br>GraduateProfileView → dart-feature-graduate.md |
 | `features/graduate/graduate_widgets.dart` | graduateCreditLabel → dart-feature-graduate.md<br>GraduateStat → dart-feature-graduate.md<br>GraduateStatRow → dart-feature-graduate.md<br>GraduateCreditBar → dart-feature-graduate.md<br>GraduateCreditProgress → dart-feature-graduate.md<br>GraduateDisclosure → dart-feature-graduate.md<br>GraduateCategoryRow → dart-feature-graduate.md |
 | `features/homework/homework_detail_page.dart` | HomeworkDetailPage → dart-feature-homework.md |
 | `features/homework/homework_files_panel.dart` | HomeworkFilesPanel → dart-feature-homework.md |
@@ -174,7 +175,7 @@
 | `features/library/library_venue_selection_page.dart` | LibraryVenueSelectionPage → dart-feature-library.md |
 | `features/library/library_widgets.dart` | LibrarySectionStatus → dart-feature-library.md<br>LibraryDisclosureToggle → dart-feature-library.md<br>LibraryNoteText → dart-feature-library.md<br>libraryActionLabel → dart-feature-library.md<br>libraryActionIcon → dart-feature-library.md<br>libraryActionTint → dart-feature-library.md<br>LibraryBookingCard → dart-feature-library.md |
 | `features/network_account/network_account_page.dart` | NetworkAccountPage → dart-feature-network_account.md |
-| `features/network_account/network_account_visuals.dart` | parseTrafficBytesForChart → dart-feature-network_account.md<br>formatTrafficScaleTick → dart-feature-network_account.md<br>formatTrafficTotal → dart-feature-network_account.md<br>NetworkAccountInstrumentPanel → dart-feature-network_account.md |
+| `features/network_account/network_account_visuals.dart` | parseTrafficBytesForChart → dart-feature-network_account.md<br>formatTrafficScaleTick → dart-feature-network_account.md<br>formatTrafficTotal → dart-feature-network_account.md<br>NetworkTrafficProjection → dart-feature-network_account.md<br>NetworkAccountInstrumentPanel → dart-feature-network_account.md |
 | `features/notices/notices_page.dart` | NoticesPage → dart-feature-notices.md |
 | `features/reservations/reservation_widgets.dart` | ReservationActionButton → dart-feature-reservations.md |
 | `features/schedule/course_range_page.dart` | CourseRangePage → dart-feature-schedule.md |

@@ -116,8 +116,9 @@ class _ScheduleGridState extends State<ScheduleGrid> {
       final gridHeight =
           scheduleGridHeaderHeight + sectionCount * scheduleGridCellHeight;
 
-      final grid = SizedBox(
-        width: totalWidth,
+      final grid = RepaintBoundary(
+        child: SizedBox(
+          width: totalWidth,
         height: gridHeight,
         child: ColoredBox(
           color: cardBg,
@@ -203,6 +204,7 @@ class _ScheduleGridState extends State<ScheduleGrid> {
                 }(),
             ],
           ),
+        ),
         ),
       );
 

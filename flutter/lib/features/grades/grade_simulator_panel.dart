@@ -74,7 +74,7 @@ class _GradeSimulatorPanelState extends State<GradeSimulatorPanel> {
             child: Column(
               children: [
                 Text(
-                  '纯声明式过滤规则，不执行脚本。支持 includeCourseTypes、excludeCourseTypes、excludeNameKeywords、minCredit。',
+                  '支持字段：includeCourseTypes、excludeCourseTypes、excludeNameKeywords、minCredit。',
                   style: AppleDesign.caption,
                 ),
                 const SizedBox(height: GinkgoSpacing.sm),
@@ -133,8 +133,6 @@ class _GradeSimulatorPanelState extends State<GradeSimulatorPanel> {
     final gpaLabel = result.buaaGpa == null
         ? '—'
         : result.buaaGpa!.toStringAsFixed(3);
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final accent = CupertinoTheme.of(context).primaryColor;
 
     return Column(
       children: [
@@ -161,7 +159,6 @@ class _GradeSimulatorPanelState extends State<GradeSimulatorPanel> {
               icon: CupertinoIcons.checkmark_circle,
             ),
           ],
-          note: '本地试算仅供参考，不代表学校认定',
         ),
         AppleSection(
           header: const Text('规则与批量操作'),
@@ -174,48 +171,76 @@ class _GradeSimulatorPanelState extends State<GradeSimulatorPanel> {
               label: (p) => p.name,
               onSelected: widget.onSelectPreset,
             ),
-            AppleListTile(
-              key: const Key('grade-sim-select-all'),
-              onTap: widget.onSelectAll,
-              title: Text(
-                '全选有效成绩',
-                style: AppleDesign.callout.copyWith(color: accent),
+            Padding(
+              padding: const EdgeInsets.symmetric(
+                horizontal: GinkgoSpacing.base,
+                vertical: GinkgoSpacing.sm,
               ),
-              trailing: Icon(CupertinoIcons.checkmark_alt, color: accent),
-            ),
-            AppleListTile(
-              key: const Key('grade-sim-clear-all'),
-              onTap: widget.onClearAll,
-              title: Text(
-                '清空勾选',
-                style: AppleDesign.callout.copyWith(color: secondary),
-              ),
-            ),
-            AppleListTile(
-              key: const Key('grade-sim-import-rule'),
-              onTap: _openImportDialog,
-              title: Text(
-                '导入 JSON 规则配置',
-                style: AppleDesign.callout.copyWith(color: accent),
-              ),
-              trailing: Icon(CupertinoIcons.doc_plaintext, color: accent),
-            ),
-            AppleListTile(
-              key: const Key('grade-sim-copy-summary'),
-              onTap: () => _copySummary(result),
-              title: Text(
-                '复制试算摘要',
-                style: AppleDesign.callout.copyWith(color: accent),
-              ),
-              subtitle: _statusMessage == null
-                  ? null
-                  : Text(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GinkgoActionButton(
+                          key: const Key('grade-sim-select-all'),
+                          label: '全选有效成绩',
+                          icon: CupertinoIcons.checkmark_alt,
+                          compact: true,
+                          variant: GinkgoButtonVariant.tinted,
+                          onPressed: widget.onSelectAll,
+                        ),
+                      ),
+                      const SizedBox(width: GinkgoSpacing.sm),
+                      Expanded(
+                        child: GinkgoActionButton(
+                          key: const Key('grade-sim-clear-all'),
+                          label: '清空勾选',
+                          icon: CupertinoIcons.clear,
+                          compact: true,
+                          variant: GinkgoButtonVariant.subtle,
+                          onPressed: widget.onClearAll,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: GinkgoSpacing.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: GinkgoActionButton(
+                          key: const Key('grade-sim-import-rule'),
+                          label: '导入 JSON 规则',
+                          icon: CupertinoIcons.doc_plaintext,
+                          compact: true,
+                          variant: GinkgoButtonVariant.subtle,
+                          onPressed: _openImportDialog,
+                        ),
+                      ),
+                      const SizedBox(width: GinkgoSpacing.sm),
+                      Expanded(
+                        child: GinkgoActionButton(
+                          key: const Key('grade-sim-copy-summary'),
+                          label: '复制试算摘要',
+                          icon: CupertinoIcons.doc_on_doc,
+                          compact: true,
+                          variant: GinkgoButtonVariant.tinted,
+                          onPressed: () => _copySummary(result),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_statusMessage != null) ...[
+                    const SizedBox(height: GinkgoSpacing.sm),
+                    Text(
                       _statusMessage!,
                       style: AppleDesign.footnote.copyWith(
                         color: AppleDesign.statusSuccess.resolveFrom(context),
                       ),
                     ),
-              trailing: Icon(CupertinoIcons.doc_on_doc, color: accent),
+                  ],
+                ],
+              ),
             ),
           ],
         ),

@@ -191,7 +191,6 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
                         icon: CupertinoIcons.doc_text,
                       ),
                     ],
-                    note: '数量与可借状态来自学校目录，可能会变化。',
                   ),
                 if (error != null)
                   AppleStatusSection(

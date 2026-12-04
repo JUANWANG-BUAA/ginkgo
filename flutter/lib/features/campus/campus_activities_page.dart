@@ -40,7 +40,6 @@ class CampusActivitiesPage extends StatelessWidget {
       children: [
         AppleListTile(
           title: Text('第 $page 页'),
-          subtitle: const Text('列表页顺序按学校官网分页'),
           trailing: CupertinoButton(
             onPressed: busy ? null : () => select(page == 1 ? 2 : 1),
             minimumSize: const Size(48, 48),

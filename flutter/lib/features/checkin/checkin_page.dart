@@ -503,7 +503,7 @@ class _CheckInPageState extends State<CheckInPage> {
               description: original.courses.isNotEmpty
                   ? '课程已按你的本机范围收起，可在“我的课程范围”恢复。'
                   : widget.history
-                  ? '该日期没有可查询课程，不代表出勤或缺勤。'
+                  ? '该日期暂无课程'
                   : '学校返回当天无课程，可以到课表确认其他教学周。',
             ),
           ],

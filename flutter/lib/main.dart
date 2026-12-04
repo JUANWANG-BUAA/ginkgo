@@ -50,12 +50,18 @@ Future<void> main() async {
     writer: preferenceStore.write,
     reader: preferenceStore.read,
   );
-  await preferences.restore();
-  final initialHint = preferences.explicitSignOut || preferences.readFailed
-      ? null
-      : await OfflineCacheStore.shared.readSessionHint();
+  // Overlap preference restore, session hint read, and Rust FFI initialization
+  // so cold startup does not serialize disk IO behind native library loading.
+  final hintFuture = OfflineCacheStore.shared.readSessionHint();
+  final prefsFuture = preferences.restore();
   try {
-    await initializeMirrorRuntime();
+    await Future.wait<void>([
+      prefsFuture,
+      initializeMirrorRuntime(),
+    ]);
+    final initialHint = preferences.explicitSignOut || preferences.readFailed
+        ? null
+        : await hintFuture;
     runApp(
       GinkgoRoot(
         preferences: preferences,

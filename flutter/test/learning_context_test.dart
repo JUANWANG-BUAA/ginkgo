@@ -264,7 +264,7 @@ void main() {
     await t.tap(find.byIcon(CupertinoIcons.info_circle));
     await t.pumpAndSettle();
     expect(find.text('学习接口状态'), findsOneWidget);
-    expect(find.textContaining('不主动批量探测'), findsOneWidget);
+    expect(find.textContaining('栏目：'), findsOneWidget);
     expect(f.requestedPaths.length, before);
   });
   testWidgets('directory late result cannot replace newer root request', (

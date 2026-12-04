@@ -354,22 +354,6 @@ class _TasksPageState extends State<TasksPage> {
           SliverToBoxAdapter(
             child: Column(
               children: [
-                if (tasks.any((t) => t.sourceAssignmentId != null))
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      GinkgoSpacing.xl,
-                      GinkgoSpacing.base,
-                      GinkgoSpacing.xl,
-                      GinkgoSpacing.xs,
-                    ),
-                    child: Text(
-                      '个人待办仅保存在本机。完成不代表已向学校提交作业。',
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: AppleDesign.statusInactive.resolveFrom(context),
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
                 if (busy && tasks.isEmpty) GinkgoLoadingView(label: busyLabel),
                 if (busy && tasks.isNotEmpty)
                   Padding(
@@ -414,7 +398,7 @@ class _TasksPageState extends State<TasksPage> {
                     children: [
                       AppleEmptyState(
                         title: '暂无待办',
-                        description: '仅保存在本机，不代表学校作业提交状态。',
+                        description: '点击下方按钮添加新待办。',
                         action: '添加待办',
                         onAction: () => editor(),
                       ),

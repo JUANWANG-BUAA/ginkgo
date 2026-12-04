@@ -248,8 +248,13 @@ class ScheduleSemesterWeeks extends StatelessWidget {
 
 /// The exam schedule of the term, styled after iOS Academic cards.
 class ScheduleExamList extends StatelessWidget {
-  const ScheduleExamList({super.key, required this.exams});
+  const ScheduleExamList({
+    super.key,
+    required this.exams,
+    this.graduatePortal = false,
+  });
   final List<ScheduleExam> exams;
+  final bool graduatePortal;
 
   @override
   Widget build(BuildContext context) {
@@ -258,7 +263,12 @@ class ScheduleExamList extends StatelessWidget {
       title: '考试安排',
       children: [
         if (exams.isEmpty)
-          const AppleEmptyState(title: '本学期暂无考试安排', description: '请留意学校后续通知。'),
+          AppleEmptyState(
+            title: graduatePortal ? '暂无考试安排' : '本学期暂无考试安排',
+            description: graduatePortal
+                ? '研究生系统暂未开放考试查询接口'
+                : '考场与时间公布后将在此显示',
+          ),
         for (final exam in exams)
           Padding(
             padding: GinkgoSpacing.edgeInsetsCard,

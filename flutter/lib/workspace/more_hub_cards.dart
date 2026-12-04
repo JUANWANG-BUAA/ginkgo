@@ -25,8 +25,8 @@ class MoreControlHub extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accountSubtitle = demo
-        ? '离线演示 · 外观、隐私与返回登录'
-        : '${accountName ?? accountId ?? '当前账号'} · 外观、路线与退出登录';
+        ? '离线演示 · 外观与返回登录'
+        : '${accountName ?? accountId ?? '当前账号'} · 外观与路线';
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -71,7 +71,7 @@ class MoreControlHub extends StatelessWidget {
                 color: tint,
                 title: '实时接口状态',
                 subtitle: observed == 0
-                    ? '查看各业务模块可用性、缓存与响应耗时'
+                    ? '接口可用性与耗时'
                     : '已观测 $observed 项 · 可用 ${health.healthyCount} 项',
                 badgeText: badge,
                 onTap: onOpenDiagnostics,
@@ -199,7 +199,7 @@ class _HubCard extends StatelessWidget {
                   const SizedBox(height: GinkgoSpacing.xs),
                   Text(
                     subtitle,
-                    maxLines: 2,
+                    maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: GinkgoTypography.caption.copyWith(color: secondary),
                   ),

@@ -21,10 +21,13 @@ class TodayCourseRow extends StatelessWidget {
   final CheckInCourse? checkin;
   final VoidCallback? onOpenCheckIn;
 
+  static final _timeRangePattern = RegExp(
+    r'^(\d{1,2}:\d{2})\s*[-–—~～]\s*(\d{1,2}:\d{2})$',
+  );
+
   @override
   Widget build(BuildContext context) {
-    final times = RegExp(r'^(\d{1,2}:\d{2})\s*[-–—~～]\s*(\d{1,2}:\d{2})$')
-        .firstMatch(course.time?.trim() ?? '');
+    final times = _timeRangePattern.firstMatch(course.time?.trim() ?? '');
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final isRunning = status == '正在上课';
     final stripeColor = isRunning

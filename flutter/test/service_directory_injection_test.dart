@@ -171,7 +171,12 @@ void main() {
         ),
       ),
     );
-    expect(find.text('研究生教务'), findsOneWidget);
+    expect(find.text('教务'), findsOneWidget);
+    expect(find.text('考试安排'), findsOneWidget);
+    expect(find.text('成绩'), findsOneWidget);
+    expect(find.text('课程评教'), findsOneWidget);
+    expect(find.text('本科生教务'), findsNothing);
+    expect(find.text('研究生教务'), findsNothing);
     expect(find.text('研究生学分图'), findsNothing);
   });
   for (final entry in [('SPOC 学习', LearningPage), ('本人借阅', LibraryLoansPage)]) {

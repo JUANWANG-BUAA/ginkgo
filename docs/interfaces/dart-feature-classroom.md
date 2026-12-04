@@ -61,7 +61,7 @@
     - `const ClassroomFooterNote({ super.key, required this.isDemo, required this.onOpenRules, });`  <sub>:268</sub>
     - `Widget build(BuildContext context) => …`  <sub>:277</sub>
 - `Future<DateTime?> showClassroomDatePicker( BuildContext context, DateTime initial, ) async {…}` — Picks one day inside the supported range. The picked day is reported to
-  <sub>function · features/classroom/classroom_sections.dart:304</sub>
+  <sub>function · features/classroom/classroom_sections.dart:292</sub>
 
 ## features/classroom/classroom_status.dart
 

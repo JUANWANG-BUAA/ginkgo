@@ -161,14 +161,14 @@ class _BykcDetailPageState extends State<BykcDetailPage> {
                     course.position ?? '上游未提供',
                     icon: CupertinoIcons.location,
                   ),
-                  if (details != null && details.campuses.isNotEmpty)
+                  if (details != null &&
+                      normalizeBykcCampuses(details.campuses).isNotEmpty)
                     SummaryItem(
                       '校区',
-                      details.campuses.join('、'),
+                      normalizeBykcCampuses(details.campuses).join('、'),
                       icon: CupertinoIcons.map,
                     ),
                 ],
-                note: '课程信息按学校原文展示，未提供的字段写明未提供。',
               ),
               if (chosenRecord != null)
                 AppleSection(
@@ -203,7 +203,6 @@ class _BykcDetailPageState extends State<BykcDetailPage> {
               if (widget.conflicts.isNotEmpty)
                 AppleSection(
                   header: const Text('时间冲突提醒'),
-                  footer: const Text('基于本机已加载课表与已选博雅计算，选课前请核对。'),
                   children: [
                     for (final conflict in widget.conflicts)
                       AppleListTile(
@@ -260,7 +259,7 @@ class _BykcDetailPageState extends State<BykcDetailPage> {
                       ),
                       subtitle: _reminderMessage == null
                           ? Text(
-                              '写入个人待办（非精确系统提醒，省电策略下不保证准点）',
+                              '加入个人待办提醒',
                               style: AppleDesign.caption.copyWith(
                                 color: CupertinoColors.secondaryLabel
                                     .resolveFrom(context),

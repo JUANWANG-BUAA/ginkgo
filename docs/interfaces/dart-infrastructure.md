@@ -439,16 +439,16 @@ native/demo 适配器、运行时与持久化实现。
   <sub>class · infrastructure/offline_cache_store.dart:35</sub>
     - `static final shared = OfflineCacheStore();`  <sub>:39</sub>
     - `final Future<Directory> Function() _supportDirectory;`  <sub>:43</sub>
-    - `Future<OfflineSessionHint?> readSessionHint() async {…}`  <sub>:85</sub>
-    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:109</sub>
-    - `Future<void> clearSessionHint() => …`  <sub>:121</sub>
-    - `Future<void> clearAccount(String? account) => …`  <sub>:128</sub>
-    - `Future<void> saveToday(String account, TodayResponse value) => …`  <sub>:140</sub>
-    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) async {…}`  <sub>:152</sub>
-    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) => …`  <sub>:167</sub>
-    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) async {…}`  <sub>:198</sub>
-    - `Future<void> saveHomework(String account, HomeworkResponse value) => …`  <sub>:235</sub>
-    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) async {…}`  <sub>:250</sub>
+    - `Future<OfflineSessionHint?> readSessionHint() async {…}`  <sub>:105</sub>
+    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:129</sub>
+    - `Future<void> clearSessionHint() => …`  <sub>:141</sub>
+    - `Future<void> clearAccount(String? account) => …`  <sub>:148</sub>
+    - `Future<void> saveToday(String account, TodayResponse value) => …`  <sub>:162</sub>
+    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) async {…}`  <sub>:177</sub>
+    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) => …`  <sub>:192</sub>
+    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) async {…}`  <sub>:226</sub>
+    - `Future<void> saveHomework(String account, HomeworkResponse value) => …`  <sub>:263</sub>
+    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) async {…}`  <sub>:281</sub>
 
 ## infrastructure/reminder_store.dart
 

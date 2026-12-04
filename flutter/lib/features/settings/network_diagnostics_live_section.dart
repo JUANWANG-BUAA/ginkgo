@@ -68,7 +68,6 @@ class LiveServiceHealthSection extends StatelessWidget {
             ),
             AppleSection(
               header: const Text('实时接口可用性总览'),
-              footer: const Text('使用各功能时自动被动记录真实请求状态与耗时，不额外发起后台轮询。'),
               children: [
                 AppleListTile(
                   key: const Key('live-health-summary'),

@@ -106,12 +106,6 @@ class _LibraryStatsPageState extends State<LibraryStatsPage> {
     GinkgoSpacing.xxl,
     0,
   );
-  static const EdgeInsets _disclaimerPadding = EdgeInsets.fromLTRB(
-    GinkgoSpacing.xxl,
-    GinkgoSpacing.xl,
-    GinkgoSpacing.xxl,
-    GinkgoSpacing.xxl,
-  );
 
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
@@ -137,9 +131,9 @@ class _LibraryStatsPageState extends State<LibraryStatsPage> {
                 padding: _captionPadding,
                 child: Text(
                   widget.service.isDemo
-                      ? '离线合成样例 · 不代表当前人数'
+                      ? '离线演示'
                       : updatedAt == null
-                      ? '图书馆官网公开信息'
+                      ? '图书馆实时统计'
                       : '更新于 $updatedAt${fromCache ? ' · 缓存' : ''}',
                   style: GinkgoTypography.footnote.copyWith(
                     color: CupertinoColors.secondaryLabel.resolveFrom(context),
@@ -160,16 +154,6 @@ class _LibraryStatsPageState extends State<LibraryStatsPage> {
                 const GinkgoLoadingView(label: '正在读取在馆数据…'),
               if (campuses case final items?)
                 for (final campus in items) _campus(campus),
-              Padding(
-                padding: _disclaimerPadding,
-                child: Text(
-                  '人数与空间余量由图书馆官网提供，可能存在更新延迟。空闲不代表一定可预约，请以预约系统为准。',
-                  style: GinkgoTypography.footnote.copyWith(
-                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                    height: 1.4,
-                  ),
-                ),
-              ),
               const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
             ],
           ),

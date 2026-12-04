@@ -28,7 +28,6 @@ class BykcDetailImagesSection extends StatelessWidget {
     if (images.isEmpty) return const SizedBox.shrink();
     return AppleSection(
       header: const Text('课程附件图片'),
-      footer: const Text('轻点图片可放大查看或保存到相册（常含课程群二维码或活动海报）。'),
       children: [
         Padding(
           padding: GinkgoSpacing.edgeInsetsCard,
@@ -82,6 +81,13 @@ class _BykcImageThumb extends StatelessWidget {
     final provider = _resolveProvider(source);
     final surface = CupertinoColors.tertiarySystemFill.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final thumbExtent = GinkgoLayout.rowHeight * 2.5;
+    final cachePx = (thumbExtent * MediaQuery.devicePixelRatioOf(context))
+        .round()
+        .clamp(64, 512);
+    final thumbProvider = provider == null
+        ? null
+        : ResizeImage.resizeIfNeeded(cachePx, null, provider);
     return Semantics(
       button: true,
       label: '课程简介图片 ${index + 1}，轻点查看大图',
@@ -90,10 +96,10 @@ class _BykcImageThumb extends StatelessWidget {
         child: ClipRRect(
           borderRadius: BorderRadius.circular(GinkgoRadii.panel),
           child: Container(
-            width: GinkgoLayout.rowHeight * 2.5,
-            height: GinkgoLayout.rowHeight * 2.5,
+            width: thumbExtent,
+            height: thumbExtent,
             color: surface,
-            child: provider == null
+            child: thumbProvider == null
                 ? Center(
                     child: Icon(
                       CupertinoIcons.photo,
@@ -101,7 +107,7 @@ class _BykcImageThumb extends StatelessWidget {
                     ),
                   )
                 : Image(
-                    image: provider,
+                    image: thumbProvider,
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stack) => Center(
                       child: Padding(
@@ -260,14 +266,32 @@ class _BykcImagePreviewPageState extends State<_BykcImagePreviewPage> {
   }
 }
 
+const int _maxCachedImageProviders = 24;
+final Map<String, ImageProvider> _providerCache = <String, ImageProvider>{};
+
 ImageProvider? _resolveProvider(String source) {
-  final inlineBytes = decodeInlineImageBytes(source);
-  if (inlineBytes != null) return MemoryImage(inlineBytes);
-  final uri = Uri.tryParse(source);
-  if (uri != null && uri.scheme == 'https') {
-    return NetworkImage(source);
+  final cached = _providerCache.remove(source);
+  if (cached != null) {
+    _providerCache[source] = cached;
+    return cached;
   }
-  return null;
+  ImageProvider? resolved;
+  final inlineBytes = decodeInlineImageBytes(source);
+  if (inlineBytes != null) {
+    resolved = MemoryImage(inlineBytes);
+  } else {
+    final uri = Uri.tryParse(source);
+    if (uri != null && uri.scheme == 'https') {
+      resolved = NetworkImage(source);
+    }
+  }
+  if (resolved != null) {
+    if (_providerCache.length >= _maxCachedImageProviders) {
+      _providerCache.remove(_providerCache.keys.first);
+    }
+    _providerCache[source] = resolved;
+  }
+  return resolved;
 }
 
 /// Decodes a whitelisted `data:image/...;base64,...` inline image string.

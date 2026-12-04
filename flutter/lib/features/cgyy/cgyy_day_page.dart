@@ -281,7 +281,6 @@ class _CgyyDayPageState extends State<CgyyDayPage> {
                     icon: CupertinoIcons.location,
                   ),
                 ],
-                note: '时段为学校公布的空闲情况，最终以审批结果为准。',
               ),
             if (bookingGateway != null && (!guardKnown || reviewRequired))
               CgyyWriteGuardSection(

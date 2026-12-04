@@ -32,10 +32,10 @@
 
 - `class ScheduleControls extends StatelessWidget` — Compact iOS Calendar-style top header replacing stacked title & control cards.
   <sub>class · features/schedule/schedule_controls.dart:11</sub>
-    - `const ScheduleControls({ super.key, required this.snapshot, required this.terms, required this.weeks, required this.selectedTerm, required this.selectedWeek, required this.busy, required this.searchActive, required this.onSelectTerm, required this.onSelectWeek, required this.onToggleSearch, required this.onRefresh, this.canExport, this.onExportIcs, this.onAddCustomCourse, });`  <sub>:12</sub>
-    - `final Future<void> Function(String termId) onSelectTerm;`  <sub>:36</sub>
-    - `final void Function(int week) onSelectWeek;`  <sub>:37</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:45</sub>
+    - `const ScheduleControls({ super.key, required this.snapshot, required this.terms, required this.weeks, required this.selectedTerm, required this.selectedWeek, required this.busy, required this.searchActive, required this.onSelectTerm, required this.onSelectWeek, required this.onToggleSearch, required this.onRefresh, this.canExport, this.onExportIcs, this.onAddCustomCourse, this.examMode = false, });`  <sub>:12</sub>
+    - `final Future<void> Function(String termId) onSelectTerm;`  <sub>:37</sub>
+    - `final void Function(int week) onSelectWeek;`  <sub>:38</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:47</sub>
 
 ## features/schedule/schedule_course_detail.dart
 
@@ -64,7 +64,7 @@
 - `Future<ScheduleExportChoice?> showScheduleExportSheet( BuildContext context, { required List<ScheduleCourse> courses, required int weekNumber, }) {…}` — Modal sheet letting the user choose export format (`.ics` or WakeUp) and
   <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:30</sub>
 - `Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet( BuildContext context, { required int initialWeek, CustomScheduleCourse? existing, }) async {…}` — Modal editor for adding, editing, or deleting a local-only custom course.
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:148</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:172</sub>
 
 ## features/schedule/schedule_grid.dart
 
@@ -89,9 +89,9 @@
 ## features/schedule/schedule_page.dart
 
 - `class SchedulePage extends StatefulWidget`
-  <sub>class · features/schedule/schedule_page.dart:25</sub>
-    - `const SchedulePage({ super.key, required this.service, this.fileActions = const PlatformActions(), this.accountId, this.onOpenCheckIn, });`  <sub>:26</sub>
-    - `State<SchedulePage> createState() => …`  <sub>:38</sub>
+  <sub>class · features/schedule/schedule_page.dart:27</sub>
+    - `const SchedulePage({ super.key, required this.service, this.fileActions = const PlatformActions(), this.accountId, this.onOpenCheckIn, this.initialViewMode = ScheduleViewMode.weekGrid, });`  <sub>:28</sub>
+    - `State<SchedulePage> createState() => …`  <sub>:42</sub>
 
 ## features/schedule/schedule_style.dart
 
@@ -120,8 +120,8 @@
     - `Widget build(BuildContext context) {…}`  <sub>:189</sub>
 - `class ScheduleExamList extends StatelessWidget` — The exam schedule of the term, styled after iOS Academic cards.
   <sub>class · features/schedule/schedule_views.dart:250</sub>
-    - `const ScheduleExamList({super.key, required this.exams});`  <sub>:251</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:255</sub>
+    - `const ScheduleExamList({ super.key, required this.exams, this.graduatePortal = false, });`  <sub>:251</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:260</sub>
 
 ## features/schedule/schedule_week_strip.dart
 

@@ -193,15 +193,17 @@ class AppleEmptyState extends StatelessWidget {
             fontWeight: FontWeight.w600,
           ),
         ),
-        const SizedBox(height: GinkgoSpacing.sm),
-        Text(
-          description,
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: AppleDesign.calloutSize,
-            color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        if (description.trim().isNotEmpty) ...[
+          const SizedBox(height: GinkgoSpacing.sm),
+          Text(
+            description,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: AppleDesign.calloutSize,
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+            ),
           ),
-        ),
+        ],
         if (action != null)
           CupertinoButton(onPressed: onAction, child: Text(action!)),
       ],

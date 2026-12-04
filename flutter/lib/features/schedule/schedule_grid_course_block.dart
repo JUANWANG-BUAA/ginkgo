@@ -73,16 +73,33 @@ class ScheduleGridCourseBlock extends StatelessWidget {
                                 ),
                               ),
                               if (place.isNotEmpty)
-                                Text(
-                                  '@$place',
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GinkgoTypography.caption2.copyWith(
-                                    height: 1.12,
-                                    fontWeight: FontWeight.w600,
-                                    color: color,
-                                  ),
-                                ),
+                                place.length <= 7
+                                    ? FittedBox(
+                                        fit: BoxFit.scaleDown,
+                                        alignment: Alignment.centerLeft,
+                                        child: Text(
+                                          place,
+                                          maxLines: 1,
+                                          softWrap: false,
+                                          style: GinkgoTypography.caption2
+                                              .copyWith(
+                                                height: 1.12,
+                                                fontWeight: FontWeight.w600,
+                                                color: color,
+                                              ),
+                                        ),
+                                      )
+                                    : Text(
+                                        place,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: GinkgoTypography.caption2
+                                            .copyWith(
+                                              height: 1.12,
+                                              fontWeight: FontWeight.w600,
+                                              color: color,
+                                            ),
+                                      ),
                             ],
                           ),
                         ),

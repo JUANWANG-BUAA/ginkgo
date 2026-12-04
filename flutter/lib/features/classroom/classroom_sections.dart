@@ -276,23 +276,11 @@ class ClassroomFooterNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Column(
     children: [
-      Padding(
-        padding: const EdgeInsets.only(
-          left: GinkgoSpacing.xxl,
-          top: GinkgoSpacing.xl,
-          right: GinkgoSpacing.xxl,
+      if (isDemo)
+        CupertinoButton(
+          onPressed: onOpenRules,
+          child: Text('查看共享规则示例', style: GinkgoTypography.footnote),
         ),
-        child: Text(
-          isDemo ? '离线合成样例，不连接学校账号；日期与校区用于演示查询流程。' : '真实账号只读数据；刷新失败时保留上次查询结果。',
-          style: GinkgoTypography.caption.copyWith(
-            color: CupertinoColors.secondaryLabel.resolveFrom(context),
-          ),
-        ),
-      ),
-      CupertinoButton(
-        onPressed: onOpenRules,
-        child: Text('查看共享规则示例', style: GinkgoTypography.footnote),
-      ),
       const SizedBox(height: GinkgoSpacing.xl),
       const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
     ],

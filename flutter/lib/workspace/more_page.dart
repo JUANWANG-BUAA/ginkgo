@@ -104,6 +104,8 @@ class _MorePageState extends State<MorePage> {
       for (final destination in widget.destinations)
         if (!MorePage.tabIds.contains(destination.id) &&
             destination.id != 'graduate-credit-map' &&
+            destination.id != 'undergraduate' &&
+            destination.id != 'graduate' &&
             destination.id != 'network-diagnostics')
           WorkspaceShortcut(
             id: destination.id,

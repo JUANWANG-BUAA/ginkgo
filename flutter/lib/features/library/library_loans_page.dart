@@ -119,13 +119,13 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
 
   String _error(FailureCode code) => switch (code) {
     FailureCode.sessionExpired || FailureCode.moduleAuthRequired =>
-      '本次查询未能确认图书馆读者身份，可在图书馆官网单独查询。这不代表整个 App 已退出。',
+      '本次查询未能确认图书馆读者身份，请重试或前往图书馆官网查询。',
     FailureCode.redirectLimit =>
       '读者认证反复跳转，本次未能确认图书馆会话；可在官网单独核对借阅，官网登录状态不会同步到 App。',
     FailureCode.changedResponse => '借阅接口路径或数据结构发生变化，请通过官网核对。',
     FailureCode.accessPolicyDenied => '当前网络或读者权限不允许查询，请通过官网核对。',
     FailureCode.businessRejected => '图书馆未受理本次查询，请通过官网核对。',
-    FailureCode.networkUnreachable => '未能连接借阅服务，请检查网络后重试；这不代表没有借阅记录。',
+    FailureCode.networkUnreachable => '未能连接借阅服务，请检查网络后重试。',
     _ => '借阅服务暂不可用，请稍后重试；不能据此判断接口不存在。',
   };
   @override

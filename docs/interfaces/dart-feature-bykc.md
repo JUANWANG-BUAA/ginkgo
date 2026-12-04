@@ -19,7 +19,7 @@
     - `const BykcDetailImagesSection({ super.key, required this.courseId, required this.images, this.imageSaver, });`  <sub>:15</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
 - `Uint8List? decodeInlineImageBytes(String source) {…}` — Decodes a whitelisted `data:image/...;base64,...` inline image string.
-  <sub>function · features/bykc/bykc_detail_images.dart:274</sub>
+  <sub>function · features/bykc/bykc_detail_images.dart:298</sub>
 
 ## features/bykc/bykc_detail_page.dart
 
@@ -31,10 +31,10 @@
 
 ## features/bykc/bykc_filter_section.dart
 
-- `class BykcFilterSection extends StatelessWidget` — Compact multi-dimensional BYKC catalog filter section with reset action.
-  <sub>class · features/bykc/bykc_filter_section.dart:8</sub>
-    - `const BykcFilterSection({ super.key, required this.filter, required this.categories, required this.campuses, required this.onChanged, required this.onReset, });`  <sub>:9</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:25</sub>
+- `class BykcFilterSection extends StatelessWidget` — Compact single-row horizontal BYKC catalog filter chip bar with active state
+  <sub>class · features/bykc/bykc_filter_section.dart:10</sub>
+    - `const BykcFilterSection({ super.key, required this.filter, required this.categories, required this.campuses, required this.onChanged, required this.onReset, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
 
 ## features/bykc/bykc_page.dart
 

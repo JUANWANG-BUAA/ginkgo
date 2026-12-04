@@ -2,6 +2,12 @@ import 'package:ginkgo_mirror/application/contracts.dart';
 
 /// Published shuttle values only: no live seats, no ticketing.
 
+final _shuttleTimePattern = RegExp(r'^(\d{1,2}):(\d{2})$');
+final _shuttleWeekdayRangePattern = RegExp(
+  r'星期([一二三四五六日天])(?:至|到|-|—|–|~)星期([一二三四五六日天])',
+);
+final _shuttleWeekdaySinglePattern = RegExp(r'星期([一二三四五六日天])');
+
 /// One scheduled departure as printed by the school.
 class ShuttleRun {
   const ShuttleRun({
@@ -16,7 +22,7 @@ class ShuttleRun {
 
   /// Minutes past midnight, or null when the printed time is not `H:mm`.
   int? get minuteOfDay {
-    final match = RegExp(r'^(\d{1,2}):(\d{2})$').firstMatch(time);
+    final match = _shuttleTimePattern.firstMatch(time);
     if (match == null) return null;
     final hour = int.parse(match[1]!);
     final minute = int.parse(match[2]!);
@@ -49,8 +55,7 @@ class ShuttleSection {
       return weekday >= DateTime.saturday;
     }
     if (text.contains('工作日')) return weekday <= DateTime.friday;
-    final range = RegExp(r'星期([一二三四五六日天])(?:至|到|-|—|–|~)星期([一二三四五六日天])')
-        .firstMatch(text);
+    final range = _shuttleWeekdayRangePattern.firstMatch(text);
     if (range != null) {
       final from = _weekdayIndex(range.group(1)!);
       final to = _weekdayIndex(range.group(2)!);
@@ -60,7 +65,7 @@ class ShuttleSection {
             : weekday >= from || weekday <= to;
       }
     }
-    final singles = RegExp(r'星期([一二三四五六日天])')
+    final singles = _shuttleWeekdaySinglePattern
         .allMatches(text)
         .map((match) => _weekdayIndex(match.group(1)!))
         .whereType<int>()

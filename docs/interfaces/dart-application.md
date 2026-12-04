@@ -11,7 +11,7 @@
 - [application/background_reminders.dart](#applicationbackgroundremindersdart) (2)
 - [application/busy_gate.dart](#applicationbusygatedart) (1)
 - [application/bykc.dart](#applicationbykcdart) (12)
-- [application/bykc_rules.dart](#applicationbykcrulesdart) (12)
+- [application/bykc_rules.dart](#applicationbykcrulesdart) (14)
 - [application/campus_activities.dart](#applicationcampusactivitiesdart) (4)
 - [application/campus_card.dart](#applicationcampuscarddart) (1)
 - [application/career.dart](#applicationcareerdart) (3)
@@ -168,21 +168,25 @@
     - `static BykcFilterState decode(String? raw) {…}`  <sub>:100</sub>
 - `BykcCourseWindow classifyBykcCourseWindow( BykcCourse course, DateTime nowBeijing, ) {…}` — Classifies a BYKC course relative to [nowBeijing] without fabricating
   <sub>function · application/bykc_rules.dart:121</sub>
+- `String normalizeBykcCampusLabel(String raw) {…}` — Normalizes upstream BYKC campus codes (e.g. `ALL` -> `全部校区`) so list
+  <sub>function · application/bykc_rules.dart:157</sub>
+- `List<String> normalizeBykcCampuses(List<String> raw) {…}` — Deduplicates and normalizes a course's campus list while preserving order.
+  <sub>function · application/bykc_rules.dart:164</sub>
 - `List<String> extractBykcCampuses(List<BykcCourse> courses) {…}`
-  <sub>function · application/bykc_rules.dart:155</sub>
+  <sub>function · application/bykc_rules.dart:176</sub>
 - `List<BykcCourse> filterBykcCourses( List<BykcCourse> courses, { required BykcFilterState filter, required String query, required DateTime nowBeijing, }) {…}`
-  <sub>function · application/bykc_rules.dart:167</sub>
+  <sub>function · application/bykc_rules.dart:185</sub>
 - `class BykcConflictItem` — One time-overlap conflict between a BYKC course and a schedule class or
-  <sub>class · application/bykc_rules.dart:212</sub>
-    - `const BykcConflictItem({ required this.source, required this.title, required this.timeLabel, });`  <sub>:213</sub>
+  <sub>class · application/bykc_rules.dart:233</sub>
+    - `const BykcConflictItem({ required this.source, required this.title, required this.timeLabel, });`  <sub>:234</sub>
 - `List<BykcConflictItem> detectBykcConflicts( BykcCourse target, { ScheduleResponse? schedule, List<BykcChosenRecord>? chosen, }) {…}` — Detects strict half-open `[start, end)` time overlaps between [target] and
-  <sub>function · application/bykc_rules.dart:227</sub>
+  <sub>function · application/bykc_rules.dart:248</sub>
 - `DateTime? bykcSelectReminderTime( BykcCourse course, { required DateTime nowBeijing, }) {…}` — Computes the 5-minute-prior registration reminder time for an upcoming BYKC
-  <sub>function · application/bykc_rules.dart:305</sub>
+  <sub>function · application/bykc_rules.dart:326</sub>
 - `DateTime? parseBeijingDateTime(String? raw) => …`
-  <sub>function · application/bykc_rules.dart:316</sub>
+  <sub>function · application/bykc_rules.dart:337</sub>
 - `DateTime? parseBeijingDate(String? raw) => …`
-  <sub>function · application/bykc_rules.dart:318</sub>
+  <sub>function · application/bykc_rules.dart:339</sub>
 
 ## application/campus_activities.dart
 
@@ -1013,18 +1017,18 @@
 ## application/school_schedule_clock.dart
 
 - `String formatClockHm((int, int) clock) => …`
-  <sub>function · application/school_schedule_clock.dart:38</sub>
+  <sub>function · application/school_schedule_clock.dart:44</sub>
 - `DateTime? parseIsoDateUtc(String? raw) {…}`
-  <sub>function · application/school_schedule_clock.dart:48</sub>
+  <sub>function · application/school_schedule_clock.dart:54</sub>
 - `String formatIsoDateUtc(DateTime date) => …`
-  <sub>function · application/school_schedule_clock.dart:59</sub>
+  <sub>function · application/school_schedule_clock.dart:65</sub>
 - `DateTime? parseBeijingDateTimeUtc(String? raw) {…}`
-  <sub>function · application/school_schedule_clock.dart:64</sub>
+  <sub>function · application/school_schedule_clock.dart:70</sub>
 
 ## application/school_timestamp.dart
 
 - `DateTime? parseSchoolTimestamp(String? value) {…}` — School wall-clock value for local validation and presentation.
-  <sub>function · application/school_timestamp.dart:5</sub>
+  <sub>function · application/school_timestamp.dart:9</sub>
 
 ## application/service_capabilities.dart
 
@@ -1094,29 +1098,29 @@
 ## application/shuttle.dart
 
 - `class ShuttleRun` — One scheduled departure as printed by the school.
-  <sub>class · application/shuttle.dart:6</sub>
-    - `const ShuttleRun({ required this.index, required this.time, required this.capacity, });`  <sub>:7</sub>
-    - `int? get minuteOfDay {…}` — Minutes past midnight, or null when the printed time is not `H:mm`.  <sub>:18</sub>
+  <sub>class · application/shuttle.dart:12</sub>
+    - `const ShuttleRun({ required this.index, required this.time, required this.capacity, });`  <sub>:13</sub>
+    - `int? get minuteOfDay {…}` — Minutes past midnight, or null when the printed time is not `H:mm`.  <sub>:24</sub>
 - `class ShuttleSection` — One direction pair under a validity label such as "星期一至星期五".
-  <sub>class · application/shuttle.dart:29</sub>
-    - `const ShuttleSection({ required this.label, required this.left, required this.right, });`  <sub>:30</sub>
-    - `bool appliesToday(int weekday) {…}` — Published validity labels name weekdays rather than dates. Only labels  <sub>:42</sub>
+  <sub>class · application/shuttle.dart:35</sub>
+    - `const ShuttleSection({ required this.label, required this.left, required this.right, });`  <sub>:36</sub>
+    - `bool appliesToday(int weekday) {…}` — Published validity labels name weekdays rather than dates. Only labels  <sub>:48</sub>
 - `class ShuttleTable` — One published table: two directions plus their dated sections.
-  <sub>class · application/shuttle.dart:85</sub>
-    - `const ShuttleTable({ required this.left, required this.right, required this.sections, });`  <sub>:86</sub>
+  <sub>class · application/shuttle.dart:90</sub>
+    - `const ShuttleTable({ required this.left, required this.right, required this.sections, });`  <sub>:91</sub>
 - `class ShuttleTimetable`
-  <sub>class · application/shuttle.dart:96</sub>
-    - `const ShuttleTimetable({ required this.tables, required this.source, required this.liveSource, });`  <sub>:97</sub>
-    - `List<ShuttleDeparture> todayRuns(DateTime clock) {…}` — Flattens every published run that applies today. Duplicate rows across  <sub>:109</sub>
+  <sub>class · application/shuttle.dart:101</sub>
+    - `const ShuttleTimetable({ required this.tables, required this.source, required this.liveSource, });`  <sub>:102</sub>
+    - `List<ShuttleDeparture> todayRuns(DateTime clock) {…}` — Flattens every published run that applies today. Duplicate rows across  <sub>:114</sub>
 - `class ShuttleDeparture` — A today-applicable departure with its direction resolved from the table.
-  <sub>class · application/shuttle.dart:146</sub>
-    - `const ShuttleDeparture({ required this.direction, required this.time, required this.minutes, required this.capacity, });`  <sub>:147</sub>
+  <sub>class · application/shuttle.dart:151</sub>
+    - `const ShuttleDeparture({ required this.direction, required this.time, required this.minutes, required this.capacity, });`  <sub>:152</sub>
 - `class ShuttleTimetableRead`
-  <sub>class · application/shuttle.dart:160</sub>
-    - `const ShuttleTimetableRead({this.data, this.failure});`  <sub>:161</sub>
+  <sub>class · application/shuttle.dart:165</sub>
+    - `const ShuttleTimetableRead({this.data, this.failure});`  <sub>:166</sub>
 - `abstract interface class ShuttleGateway implements MirrorEnvironment`
-  <sub>class · application/shuttle.dart:166</sub>
-    - `Future<ShuttleTimetableRead> shuttleTimetable();` — Published shuttle timetable (official page). No live seats, no ticketing.  <sub>:168</sub>
+  <sub>class · application/shuttle.dart:171</sub>
+    - `Future<ShuttleTimetableRead> shuttleTimetable();` — Published shuttle timetable (official page). No live seats, no ticketing.  <sub>:173</sub>
 
 ## application/startup_update_controller.dart
 

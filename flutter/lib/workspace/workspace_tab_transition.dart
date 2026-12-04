@@ -168,9 +168,14 @@ class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
     final node = _focus.putIfAbsent(selected, () => FocusScopeNode());
     FocusScope.of(context).setFirstFocus(node);
     // Build the page subtrees only on selection/layout changes, never per frame.
+    // Isolate each tab in a RepaintBoundary so tab slides & scrolling reuse layers.
     final pages = <int, Widget>{
       for (final index in _visited)
-        index: Builder(builder: (context) => widget.tabBuilder(context, index)),
+        index: RepaintBoundary(
+          child: Builder(
+            builder: (context) => widget.tabBuilder(context, index),
+          ),
+        ),
     };
     final media = MediaQuery.of(context);
     var contentMedia = media.removeViewInsets(removeBottom: true);

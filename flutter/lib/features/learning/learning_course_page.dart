@@ -331,10 +331,9 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
         '测验：${labels[health.assessments] ?? '尚未验证'}',
         '资料下载：${labels[health.resourceDownload] ?? '尚未验证'}',
         '公告附件：${labels[health.announcementDownload] ?? '尚未验证'}',
-        '仅依据本会话实际操作，不主动批量探测；尚未验证不等于失效。',
       ].join('\n');
     } catch (_) {
-      content = '暂未取得接口状态，不能据此判断学校接口不存在。';
+      content = '暂未取得接口状态。';
     }
     if (!mounted || !current(e)) return;
     await showCupertinoDialog<void>(

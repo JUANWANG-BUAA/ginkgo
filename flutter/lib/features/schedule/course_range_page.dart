@@ -30,7 +30,6 @@ class CourseRangePage extends StatelessWidget {
           children: [
             ScheduleSection(
               title: '作为我的学生课程',
-              footer: const Text('关闭非个人课程后，主列表和统计会将其收起，可随时恢复。'),
               children: [
                 for (final course in courses.entries)
                   AppleListTile(

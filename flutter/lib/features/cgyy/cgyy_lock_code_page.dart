@@ -104,7 +104,7 @@ class _CgyyLockCodePageState extends State<CgyyLockCodePage> {
           if (error != null)
             AppleStatusSection(
               title: '门锁密码读取失败',
-              description: '请检查学校会话和网络后重试；读取失败不代表没有预约。',
+              description: '请检查网络和会话后重试。',
               action: '重试',
               onAction: busy ? null : () => load(force: true),
               error: true,

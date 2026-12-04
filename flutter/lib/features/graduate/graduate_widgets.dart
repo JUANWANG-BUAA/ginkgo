@@ -170,7 +170,8 @@ class GraduateCreditProgress extends StatelessWidget {
               label: '要求学分',
               value: graduateCreditLabel(required),
             ),
-            AcademicMetric(label: '待考核', value: graduateCreditLabel(pending)),
+            if (pending != null)
+              AcademicMetric(label: '待考核', value: graduateCreditLabel(pending)),
           ],
         ),
         const SizedBox(height: GinkgoSpacing.pageInset),

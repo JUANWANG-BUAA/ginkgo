@@ -7,11 +7,14 @@ import 'package:ginkgo_mirror/shared/today_time.dart';
 String checkinCourseKey(CheckInCourse course) =>
     course.courseId ?? course.courseNum ?? course.id;
 
+final _checkinSpacePattern = RegExp(r'[\s\u3000]+');
+final _checkinClockPattern = RegExp(r'(\d{1,2}:\d{2})');
+
 /// Conservative course-name normalization for cross-system matching
 /// (iClass <-> Academic Affairs timetable / SPOC).
 String normalizeCheckinCourseName(String raw) => raw
     .trim()
-    .replaceAll(RegExp(r'[\s\u3000]+'), '')
+    .replaceAll(_checkinSpacePattern, '')
     .replaceAll('（', '(')
     .replaceAll('）', ')')
     .replaceAll('：', ':')
@@ -95,7 +98,7 @@ List<CheckInCourse> personalCheckInCourses(
 }
 
 String? _startClock(String? raw) {
-  final match = RegExp(r'(\d{1,2}:\d{2})').firstMatch(raw ?? '');
+  final match = _checkinClockPattern.firstMatch(raw ?? '');
   if (match == null) return null;
   final parts = match.group(1)!.split(':');
   return '${parts[0].padLeft(2, '0')}:${parts[1]}';

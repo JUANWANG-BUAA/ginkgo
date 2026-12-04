@@ -51,7 +51,11 @@ class TodayDateContext extends StatelessWidget {
     if (AppleDesign.desktop(context)) return const SizedBox.shrink();
     return Padding(
       key: const Key('today-date-context'),
-      padding: GinkgoSpacing.edgeInsetsPage,
+      padding: const EdgeInsets.only(
+        left: GinkgoSpacing.pageInset,
+        right: GinkgoSpacing.pageInset,
+        bottom: GinkgoSpacing.sm,
+      ),
       child: Text(
         label,
         style: GinkgoTypography.footnote.copyWith(

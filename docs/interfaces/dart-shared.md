@@ -76,13 +76,13 @@
 - `String checkinCourseKey(CheckInCourse course) => …` — Canonical per-course visibility key for iClass check-in entries.
   <sub>function · shared/checkin_visibility.dart:7</sub>
 - `String normalizeCheckinCourseName(String raw) => …` — Conservative course-name normalization for cross-system matching
-  <sub>function · shared/checkin_visibility.dart:12</sub>
+  <sub>function · shared/checkin_visibility.dart:15</sub>
 - `Set<String> nonStudentCourseNamesFromHomework(HomeworkResponse? homework) {…}` — Normalized names of courses confirmed as non-student (assistant/teacher) in
-  <sub>function · shared/checkin_visibility.dart:22</sub>
+  <sub>function · shared/checkin_visibility.dart:25</sub>
 - `List<CheckInCourse> personalCheckInCourses( Iterable<CheckInCourse> courses, { CourseVisibility? visibility, HomeworkResponse? homework, TodayResponse? todaySchedule, String? checkinDate, }) {…}` — Filter iClass check-in courses down to the student's own courses:
-  <sub>function · shared/checkin_visibility.dart:54</sub>
+  <sub>function · shared/checkin_visibility.dart:57</sub>
 - `CheckInCourse? matchCheckInForTodayCourse( TodayCourse course, Iterable<CheckInCourse> checkins, ) {…}` — Find the iClass check-in record corresponding to a student timetable course
-  <sub>function · shared/checkin_visibility.dart:107</sub>
+  <sub>function · shared/checkin_visibility.dart:110</sub>
 
 ## shared/course_visibility.dart
 
@@ -194,10 +194,10 @@
 - `int schoolWallClockMillis(DateTime value) {…}` — Absolute epoch milliseconds for a point the rules port was given.
   <sub>function · shared/today_time.dart:16</sub>
 - `DateTime? todayDate(String value) {…}`
-  <sub>function · shared/today_time.dart:22</sub>
+  <sub>function · shared/today_time.dart:24</sub>
 - `DateTime? todayDue(String? value) {…}` — Presentation ordering and urgency only; never schedule an alarm from the
-  <sub>function · shared/today_time.dart:36</sub>
+  <sub>function · shared/today_time.dart:38</sub>
 - `int todayCompareDue(String? a, String? b) {…}`
-  <sub>function · shared/today_time.dart:47</sub>
+  <sub>function · shared/today_time.dart:49</sub>
 - `String todayDueLabel(String? value, DateTime now, {bool localTask = false}) {…}`
-  <sub>function · shared/today_time.dart:54</sub>
+  <sub>function · shared/today_time.dart:56</sub>

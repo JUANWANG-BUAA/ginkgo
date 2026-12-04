@@ -212,6 +212,7 @@ class _UndergraduatePageState extends State<UndergraduatePage> {
         title: '学期',
         value: _selectedTerm ?? _terms.first.id,
         values: _terms.map((t) => t.id).toList(growable: false),
+        useWheel: _terms.length > 6,
         label: _termName,
         onSelected: (id) {
           if (id == _selectedTerm) return;
@@ -262,23 +263,21 @@ class _UndergraduatePageState extends State<UndergraduatePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
+              Wrap(
+                spacing: GinkgoSpacing.sm,
+                runSpacing: GinkgoSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  Expanded(
-                    child: Text(
-                      [
-                        _termName(_selectedTerm),
-                        if (schedule != null && schedule.weekNumber > 0)
-                          '第 ${schedule.weekNumber} 周',
-                      ].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GinkgoTypography.headline.copyWith(
-                        color: labelColor,
-                      ),
+                  Text(
+                    [
+                      _termName(_selectedTerm),
+                      if (schedule != null && schedule.weekNumber > 0)
+                        '第 ${schedule.weekNumber} 周',
+                    ].join(' · '),
+                    style: GinkgoTypography.headline.copyWith(
+                      color: labelColor,
                     ),
                   ),
-                  const SizedBox(width: GinkgoSpacing.sm),
                   DecoratedBox(
                     decoration: BoxDecoration(
                       color: accent.withValues(alpha: dark ? 0.22 : 0.12),
@@ -364,107 +363,182 @@ class _UndergraduatePageState extends State<UndergraduatePage> {
       ),
       children: exams.isEmpty
           ? [
-              AppleEmptyState(
-                icon: CupertinoIcons.calendar_badge_minus,
-                title: _looksGraduateTerm ? '本科考试接口未对研究生开放' : '本学期暂无考试安排',
-                description: _looksGraduateTerm
-                    ? '当前账号为研究生课表源，可在课表页查看日程或前往研究生教务。'
-                    : '教务系统发布考场与座号后将自动在此汇总显示。',
-              ),
+              if (_looksGraduateTerm)
+                AppleListTile(
+                  leading: Icon(
+                    CupertinoIcons.calendar_badge_minus,
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  ),
+                  title: const Text('本科考试接口未对研究生开放'),
+                  subtitle: const Text('可在课表页查看日程或前往研究生教务。'),
+                )
+              else
+                const AppleEmptyState(
+                  icon: CupertinoIcons.calendar_badge_minus,
+                  title: '本学期暂无考试安排',
+                  description: '教务系统发布考场与座号后将自动在此汇总显示。',
+                ),
             ]
           : [for (final exam in exams) _ExamTile(exam: exam)],
     );
   }
 
-  Widget _buildQuickActionsSection(BuildContext context) => AppleSection(
-    header: const FeatureSectionTitle(
-      '本科教务常用功能',
-      icon: CupertinoIcons.square_grid_2x2_fill,
-      color: GinkgoColors.resourceBlue,
-    ),
-    children: [
-      if (widget.onOpenFeature != null) ...[
-        AppleListTile(
-          key: const Key('undergrad-open-schedule'),
-          leading: const GinkgoIconTile(
-            icon: CupertinoIcons.calendar,
-            size: GinkgoIconTokens.md,
-            iconSize: GinkgoIconTokens.glyphMd,
-            color: GinkgoColors.resourceBlue,
-          ),
-          title: const Text('本科周课表与节次'),
-          subtitle: const Text('切换学期周次、检索课程与教室'),
-          trailing: const CupertinoListTileChevron(),
-          onTap: () => widget.onOpenFeature!('schedule'),
+  Widget _buildQuickActionsSection(BuildContext context) {
+    if (widget.onOpenFeature == null) return const SizedBox.shrink();
+    final items = [
+      (
+        key: const Key('undergrad-open-schedule'),
+        id: 'schedule',
+        title: '周课表',
+        subtitle: '学期周次与教室',
+        icon: CupertinoIcons.calendar,
+        color: GinkgoColors.resourceBlue,
+      ),
+      (
+        key: const Key('undergrad-open-grades'),
+        id: 'grades',
+        title: '成绩与绩点',
+        subtitle: '成绩、学分与试算',
+        icon: CupertinoIcons.chart_bar_alt_fill,
+        color: GinkgoColors.resourcePurple,
+      ),
+      (
+        key: const Key('undergrad-open-bykc'),
+        id: 'bykc',
+        title: '博雅课程',
+        subtitle: '目录与开抢提醒',
+        icon: CupertinoIcons.book_solid,
+        color: GinkgoColors.resourceTeal,
+      ),
+      (
+        key: const Key('undergrad-open-evaluation'),
+        id: 'teaching-evaluation',
+        title: '课程评教',
+        subtitle: '评教进度核对',
+        icon: CupertinoIcons.checkmark_rectangle,
+        color: GinkgoColors.resourceTeal,
+      ),
+      (
+        key: const Key('undergrad-open-homework'),
+        id: 'homework',
+        title: 'SPOC 作业',
+        subtitle: '截止倒计时',
+        icon: CupertinoIcons.doc_text,
+        color: GinkgoColors.accent,
+      ),
+      (
+        key: const Key('undergrad-open-learning'),
+        id: 'learning',
+        title: 'SPOC 学习',
+        subtitle: '资料、公告与测验',
+        icon: CupertinoIcons.book_circle,
+        color: GinkgoColors.resourceBlue,
+      ),
+    ];
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final surface = CupertinoColors.secondarySystemGroupedBackground
+        .resolveFrom(context);
+    final border = CupertinoColors.separator
+        .resolveFrom(context)
+        .withValues(alpha: dark ? 0.45 : 0.35);
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+
+    Widget buildCard(
+      ({
+        Key key,
+        String id,
+        String title,
+        String subtitle,
+        IconData icon,
+        Color color,
+      }) item,
+    ) => CupertinoButton(
+      key: item.key,
+      padding: EdgeInsets.zero,
+      minimumSize: const Size(48, 48),
+      onPressed: () => widget.onOpenFeature!(item.id),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(GinkgoRadii.group),
+          border: Border.all(color: border, width: _hairline),
         ),
-        AppleListTile(
-          key: const Key('undergrad-open-grades'),
-          leading: const GinkgoIconTile(
-            icon: CupertinoIcons.chart_bar_alt_fill,
-            size: GinkgoIconTokens.md,
-            iconSize: GinkgoIconTokens.glyphMd,
-            color: GinkgoColors.resourcePurple,
+        child: Padding(
+          padding: const EdgeInsets.all(GinkgoSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  GinkgoIconTile(
+                    icon: item.icon,
+                    size: GinkgoIconTokens.md,
+                    iconSize: GinkgoIconTokens.glyphMd,
+                    color: item.color,
+                  ),
+                  const CupertinoListTileChevron(),
+                ],
+              ),
+              const SizedBox(height: GinkgoSpacing.sm),
+              Text(
+                item.title,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GinkgoTypography.callout.copyWith(
+                  color: labelColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              const SizedBox(height: GinkgoSpacing.opticalIconInset),
+              Text(
+                item.subtitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: GinkgoTypography.caption.copyWith(color: secondary),
+              ),
+            ],
           ),
-          title: const Text('课程成绩与绩点明细'),
-          subtitle: const Text('按学期核对成绩、学分与加权均分'),
-          trailing: const CupertinoListTileChevron(),
-          onTap: () => widget.onOpenFeature!('grades'),
         ),
-        AppleListTile(
-          key: const Key('undergrad-open-bykc'),
-          leading: const GinkgoIconTile(
-            icon: CupertinoIcons.book_solid,
-            size: GinkgoIconTokens.md,
-            iconSize: GinkgoIconTokens.glyphMd,
-            color: GinkgoColors.resourceTeal,
+      ),
+    );
+
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        GinkgoSpacing.pageInset,
+        GinkgoSpacing.xl,
+        GinkgoSpacing.pageInset,
+        0,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Padding(
+            padding: EdgeInsets.only(
+              left: GinkgoSpacing.sm,
+              bottom: GinkgoSpacing.sm,
+            ),
+            child: FeatureSectionTitle(
+              '教务常用功能',
+              icon: CupertinoIcons.square_grid_2x2_fill,
+              color: GinkgoColors.resourceBlue,
+            ),
           ),
-          title: const Text('博雅课程目录'),
-          subtitle: const Text('查看可选博雅讲座与报名时间'),
-          trailing: const CupertinoListTileChevron(),
-          onTap: () => widget.onOpenFeature!('bykc'),
-        ),
-        AppleListTile(
-          key: const Key('undergrad-open-evaluation'),
-          leading: const GinkgoIconTile(
-            icon: CupertinoIcons.checkmark_rectangle,
-            size: GinkgoIconTokens.md,
-            iconSize: GinkgoIconTokens.glyphMd,
-            color: GinkgoColors.resourceTeal,
-          ),
-          title: const Text('教学评价完成度'),
-          subtitle: const Text('只读核对本学期未评课程进度'),
-          trailing: const CupertinoListTileChevron(),
-          onTap: () => widget.onOpenFeature!('teaching-evaluation'),
-        ),
-        AppleListTile(
-          key: const Key('undergrad-open-homework'),
-          leading: const GinkgoIconTile(
-            icon: CupertinoIcons.doc_text,
-            size: GinkgoIconTokens.md,
-            iconSize: GinkgoIconTokens.glyphMd,
-            color: GinkgoColors.accent,
-          ),
-          title: const Text('SPOC 课程作业'),
-          subtitle: const Text('追踪截止倒计时与个人提交进度'),
-          trailing: const CupertinoListTileChevron(),
-          onTap: () => widget.onOpenFeature!('homework'),
-        ),
-        AppleListTile(
-          key: const Key('undergrad-open-learning'),
-          leading: const GinkgoIconTile(
-            icon: CupertinoIcons.book_circle,
-            size: GinkgoIconTokens.md,
-            iconSize: GinkgoIconTokens.glyphMd,
-            color: GinkgoColors.resourceBlue,
-          ),
-          title: const Text('SPOC 课程资料与公告'),
-          subtitle: const Text('浏览课程公告、课件资料与测验'),
-          trailing: const CupertinoListTileChevron(),
-          onTap: () => widget.onOpenFeature!('learning'),
-        ),
-      ],
-    ],
-  );
+          for (var i = 0; i < items.length; i += 2) ...[
+            if (i > 0) const SizedBox(height: GinkgoSpacing.sm),
+            Row(
+              children: [
+                Expanded(child: buildCard(items[i])),
+                const SizedBox(width: GinkgoSpacing.sm),
+                Expanded(child: buildCard(items[i + 1])),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }
 
 class _ExamTile extends StatelessWidget {

@@ -19,10 +19,10 @@ CupertinoApp 组合与主题桥接。
 - `Future<void> main() async {…}`
   <sub>function · main.dart:44</sub>
 - `class GinkgoRoot extends StatefulWidget`
-  <sub>class · main.dart:105</sub>
-    - `const GinkgoRoot({ super.key, this.liveService = const NativeMirrorService(), this.demoService = const DemoMirrorService(), this.preferences, this.initialSessionHint, this.loadUpdateGate, this.startupUpdates, this.challengeGateway, });`  <sub>:106</sub>
-    - `final Future<UpdateGate?> Function()? loadUpdateGate;` — 启动时读取最低版本清单；测试与离线场景传 null 即跳过门禁。  <sub>:126</sub>
-    - `State<GinkgoRoot> createState() => …`  <sub>:128</sub>
+  <sub>class · main.dart:111</sub>
+    - `const GinkgoRoot({ super.key, this.liveService = const NativeMirrorService(), this.demoService = const DemoMirrorService(), this.preferences, this.initialSessionHint, this.loadUpdateGate, this.startupUpdates, this.challengeGateway, });`  <sub>:112</sub>
+    - `final Future<UpdateGate?> Function()? loadUpdateGate;` — 启动时读取最低版本清单；测试与离线场景传 null 即跳过门禁。  <sub>:132</sub>
+    - `State<GinkgoRoot> createState() => …`  <sub>:134</sub>
 
 ## startup_page.dart
 

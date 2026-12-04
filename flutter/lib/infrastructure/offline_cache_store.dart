@@ -42,6 +42,10 @@ class OfflineCacheStore {
 
   final Future<Directory> Function() _supportDirectory;
   Future<void> _serial = Future.value();
+  Future<Directory>? _cachedRootFuture;
+  final Map<String, String> _digestCache = <String, String>{};
+  final Map<String, Map<String, Object?>?> _accountCache =
+      <String, Map<String, Object?>?>{};
 
   Future<T> _enqueue<T>(Future<T> Function() work) {
     final next = _serial.then((_) => work());
@@ -50,17 +54,33 @@ class OfflineCacheStore {
   }
 
   Future<Directory> _cacheDir() async {
-    final root = await _supportDirectory();
+    final root = await (_cachedRootFuture ??= _supportDirectory());
     return Directory('${root.path}/offline-cache-v1');
   }
 
-  String _accountDigest(String account) =>
-      sha256.convert(utf8.encode(account.trim().toLowerCase())).toString().substring(0, 24);
+  String _accountDigest(String account) {
+    final normalized = account.trim().toLowerCase();
+    return _digestCache.putIfAbsent(
+      normalized,
+      () => sha256.convert(utf8.encode(normalized)).toString().substring(0, 24),
+    );
+  }
 
-  Future<File> _hintFile() async => File('${(await _cacheDir()).path}/session-hint-v1.json');
+  Future<File> _hintFile() async =>
+      File('${(await _cacheDir()).path}/session-hint-v1.json');
 
   Future<File> _accountFile(String account) async =>
       File('${(await _cacheDir()).path}/acct-${_accountDigest(account)}.json');
+
+  Future<Map<String, Object?>?> _readAccountRoot(String account) async {
+    final digest = _accountDigest(account);
+    if (_accountCache.containsKey(digest)) {
+      return _accountCache[digest];
+    }
+    final decoded = await _readJson(await _accountFile(account));
+    _accountCache[digest] = decoded;
+    return decoded;
+  }
 
   Future<void> _atomicWrite(File file, Map<String, Object?> data) async {
     await file.parent.create(recursive: true);
@@ -128,9 +148,11 @@ class OfflineCacheStore {
   Future<void> clearAccount(String? account) => _enqueue(() async {
     try {
       if (account != null && account.trim().isNotEmpty) {
+        _accountCache.remove(_accountDigest(account));
         final file = await _accountFile(account);
         if (await file.exists()) await file.delete();
       } else {
+        _accountCache.clear();
         final dir = await _cacheDir();
         if (await dir.exists()) await dir.delete(recursive: true);
       }
@@ -143,9 +165,12 @@ class OfflineCacheStore {
     }
     try {
       final file = await _accountFile(account);
-      final root = await _readJson(file) ?? <String, Object?>{'v': 1};
+      final root = Map<String, Object?>.from(
+        await _readAccountRoot(account) ?? const <String, Object?>{'v': 1},
+      );
       root['today'] = _encodeToday(value);
       await _atomicWrite(file, root);
+      _accountCache[_accountDigest(account)] = root;
     } catch (_) {}
   });
 
@@ -155,7 +180,7 @@ class OfflineCacheStore {
   }) async {
     if (account.trim().isEmpty) return null;
     try {
-      final root = await _readJson(await _accountFile(account));
+      final root = await _readAccountRoot(account);
       final raw = root?['today'];
       if (raw is! Map) return null;
       return _decodeToday(raw, attachFailure);
@@ -175,7 +200,9 @@ class OfflineCacheStore {
     }
     try {
       final file = await _accountFile(account);
-      final root = await _readJson(file) ?? <String, Object?>{'v': 1};
+      final root = Map<String, Object?>.from(
+        await _readAccountRoot(account) ?? const <String, Object?>{'v': 1},
+      );
       final encoded = _encodeSchedule(value);
       if (requestedTermId == null && requestedWeek == null) {
         root['scheduleDefault'] = encoded;
@@ -192,6 +219,7 @@ class OfflineCacheStore {
       }
       root['scheduleWeeks'] = weeks;
       await _atomicWrite(file, root);
+      _accountCache[_accountDigest(account)] = root;
     } catch (_) {}
   });
 
@@ -203,7 +231,7 @@ class OfflineCacheStore {
   }) async {
     if (account.trim().isEmpty) return null;
     try {
-      final root = await _readJson(await _accountFile(account));
+      final root = await _readAccountRoot(account);
       if (root == null) return null;
       if (termId == null && week == null) {
         final raw = root['scheduleDefault'];
@@ -241,9 +269,12 @@ class OfflineCacheStore {
         }
         try {
           final file = await _accountFile(account);
-          final root = await _readJson(file) ?? <String, Object?>{'v': 1};
+          final root = Map<String, Object?>.from(
+            await _readAccountRoot(account) ?? const <String, Object?>{'v': 1},
+          );
           root['homework'] = _encodeHomework(value);
           await _atomicWrite(file, root);
+          _accountCache[_accountDigest(account)] = root;
         } catch (_) {}
       });
 
@@ -253,7 +284,7 @@ class OfflineCacheStore {
   }) async {
     if (account.trim().isEmpty) return null;
     try {
-      final root = await _readJson(await _accountFile(account));
+      final root = await _readAccountRoot(account);
       final raw = root?['homework'];
       if (raw is! Map) return null;
       return _decodeHomework(raw, attachFailure);

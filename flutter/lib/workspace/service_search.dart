@@ -53,7 +53,10 @@ List<ServiceDescriptor> searchableServices(
   List<WorkspaceDestination> destinations,
 ) => [
   for (final destination in destinations)
-    if (destination.id != 'today' && destination.id != 'graduate-credit-map')
+    if (destination.id != 'today' &&
+        destination.id != 'graduate-credit-map' &&
+        destination.id != 'undergraduate' &&
+        destination.id != 'graduate')
       _destinationDescriptor(destination),
   const ServiceDescriptor(
     officialId: 'official-print-guide',
@@ -115,18 +118,21 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
     aliases: id == 'settings'
         ? const ['账号与设置', '账户', '偏好', '外观', '隐私']
         : switch (id) {
-            'schedule' => const ['查课表', '考试', '上课'],
-            'homework' => const ['作业', '截止'],
-            'undergraduate' => const [
+            'schedule' => const ['查课表', '上课'],
+            'exams' => const ['考试', '考试安排', '考场', '座号', '期末'],
+            'academic' => const [
+              '教务',
               '本科',
-              '本科教务',
-              '本研一体',
-              'byxt',
-              '考试安排',
-              '考场',
-              '选课',
+              '本科生教务',
+              '研究生',
+              '研究生教务',
               '培养方案',
+              '学籍',
+              '学分',
+              'byxt',
+              'gsmis',
             ],
+            'homework' => const ['作业', '截止'],
             'teaching-evaluation' => const ['评教', '学评教', '问卷'],
             'library' => const ['查书', '书目', '馆藏', '座位', '选座'],
             'library-loans' => const ['借书', '借阅', '还书'],
@@ -155,7 +161,8 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'network-account' => '查看网费余额与校园网流量',
             'finance-incomes' => '查看助研津贴、助学金与劳务费记录',
             'teaching-evaluation' => '查看本学期课程评教进度',
-            'undergraduate' => '本科课表、考试安排、绩点总览与 BYXT 官网入口',
+            'academic' => '按身份自动进入本科或研究生教务中心',
+            'exams' => '查看本学期考试时间、考场与座号',
             'campus-activities' => '学校官网讲座与演出，含活动时间和地点',
             _ => '打开${destination.title}',
           },

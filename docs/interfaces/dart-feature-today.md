@@ -44,27 +44,27 @@
 - `class TodayCourseWindow` — Presentation-only interpretation of the existing Today clock range.
   <sub>class · features/today/today_course_focus.dart:15</sub>
     - `const TodayCourseWindow(this.starts, this.ends);`  <sub>:16</sub>
-    - `static TodayCourseWindow? parse(String date, String? time) {…}`  <sub>:19</sub>
-    - `String status(DateTime now) => …`  <sub>:35</sub>
+    - `static TodayCourseWindow? parse(String date, String? time) {…}`  <sub>:23</sub>
+    - `String status(DateTime now) => …`  <sub>:38</sub>
 - `class TodayCourseFocus extends StatelessWidget`
-  <sub>class · features/today/today_course_focus.dart:42</sub>
-    - `const TodayCourseFocus({ super.key, required this.data, required this.now, this.onOpen, this.stale = false, this.checkinCourses = const [], this.onOpenCheckIn, });`  <sub>:43</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:63</sub>
+  <sub>class · features/today/today_course_focus.dart:45</sub>
+    - `const TodayCourseFocus({ super.key, required this.data, required this.now, this.onOpen, this.stale = false, this.checkinCourses = const [], this.onOpenCheckIn, });`  <sub>:46</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:66</sub>
 
 ## features/today/today_course_list.dart
 
 - `class TodayCourseRow extends StatelessWidget` — Keep course times on a visible axis, like the native Today views. At large
   <sub>class · features/today/today_course_list.dart:11</sub>
     - `const TodayCourseRow({ super.key, required this.course, required this.status, this.checkin, this.onOpenCheckIn, });`  <sub>:12</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:25</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:29</sub>
 - `class TodayCourseEmpty extends StatelessWidget` — Empty / unconfirmed course state. Large type stacks the identity above the
-  <sub>class · features/today/today_course_list.dart:187</sub>
-    - `const TodayCourseEmpty({ super.key, required this.error, required this.onOpenSchedule, });`  <sub>:188</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:198</sub>
+  <sub>class · features/today/today_course_list.dart:190</sub>
+    - `const TodayCourseEmpty({ super.key, required this.error, required this.onOpenSchedule, });`  <sub>:191</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:201</sub>
 - `class TodayCourseEmptyBadge extends StatelessWidget` — The icon tile that marks an empty or unconfirmed course list.
-  <sub>class · features/today/today_course_list.dart:317</sub>
-    - `const TodayCourseEmptyBadge({ super.key, required this.icon, required this.accent, required this.failed, required this.size, required this.iconSize, required this.radius, });`  <sub>:318</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:334</sub>
+  <sub>class · features/today/today_course_list.dart:320</sub>
+    - `const TodayCourseEmptyBadge({ super.key, required this.icon, required this.accent, required this.failed, required this.size, required this.iconSize, required this.radius, });`  <sub>:321</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:337</sub>
 
 ## features/today/today_course_section.dart
 
@@ -127,9 +127,9 @@
     - `const TodayDateContext({super.key, required this.label});`  <sub>:45</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:50</sub>
 - `class TodayAllQuietView extends StatelessWidget` — Calm all-clear view shown on days with no classes, homework, exams or tasks.
-  <sub>class · features/today/today_page_header.dart:67</sub>
-    - `const TodayAllQuietView({super.key, required this.now});`  <sub>:68</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:73</sub>
+  <sub>class · features/today/today_page_header.dart:71</sub>
+    - `const TodayAllQuietView({super.key, required this.now});`  <sub>:72</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:77</sub>
 
 ## features/today/today_presentation.dart
 

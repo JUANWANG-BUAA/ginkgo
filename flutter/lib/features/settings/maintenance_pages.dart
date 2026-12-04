@@ -262,9 +262,6 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
     children: [
       AppleSection(
         header: const Text('检查应用运行环境'),
-        footer: const Text(
-          '检查只在你点击后运行。不登录学校账号、不提交业务操作、不上传诊断报告。公开服务连通不代表所有学校接口均可用。',
-        ),
         children: [
           AppleListTile(
             title: Text(busy ? '正在检查…' : '开始本机自检'),

@@ -325,7 +325,7 @@ class _GradesPageState extends State<GradesPage> {
                       AppleEmptyState(
                         title: error!,
                         description: data == null
-                            ? '请根据上方提示处理后重试。'
+                            ? ''
                             : '正在保留${_termName(data!.termId)}的成绩。',
                         error: true,
                         action: '重试',
@@ -352,6 +352,7 @@ class _GradesPageState extends State<GradesPage> {
         title: '学期',
         value: selectedTerm ?? terms.first.id,
         values: terms.map((term) => term.id).toList(),
+        useWheel: terms.length > 6,
         label: (id) {
           final term = terms.where((term) => term.id == id).firstOrNull;
           return term?.name ?? id;
@@ -424,7 +425,8 @@ class _GradesPageState extends State<GradesPage> {
         onImportPreset: _importPreset,
       )
     else ...[
-      GradesInstrumentCard(data: data, demo: widget.service.isDemo),
+      if (data.courses.isNotEmpty)
+        GradesInstrumentCard(data: data, demo: widget.service.isDemo),
       if (data.courses.isEmpty)
         AppleSection(
           children: const [

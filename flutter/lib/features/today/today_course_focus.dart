@@ -16,10 +16,13 @@ class TodayCourseWindow {
   const TodayCourseWindow(this.starts, this.ends);
   final DateTime starts, ends;
 
+  static final _windowPattern = RegExp(
+    r'^(\d{1,2}):(\d{2})\s*[-–—~～]\s*(\d{1,2}):(\d{2})$',
+  );
+
   static TodayCourseWindow? parse(String date, String? time) {
     final day = todayDate(date);
-    final match = RegExp(r'^(\d{1,2}):(\d{2})\s*[-–—~～]\s*(\d{1,2}):(\d{2})$')
-        .firstMatch(time?.trim() ?? '');
+    final match = _windowPattern.firstMatch(time?.trim() ?? '');
     if (day == null || match == null) return null;
     final parts = [for (var i = 1; i <= 4; i++) int.parse(match[i]!)];
     if (parts[0] > 23 || parts[2] > 23 || parts[1] > 59 || parts[3] > 59) {

@@ -45,7 +45,6 @@ class CareerEventsPage extends StatelessWidget {
           children: [
             AppleListTile(
               title: Text(month),
-              subtitle: const Text('按学校就业网日历月份查询'),
               trailing: CupertinoButton(
                 onPressed: busy
                     ? null

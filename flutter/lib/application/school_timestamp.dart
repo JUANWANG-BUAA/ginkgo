@@ -1,11 +1,13 @@
+final _schoolTimestampPattern = RegExp(
+  r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?$',
+);
+
 /// School wall-clock value for local validation and presentation.
 /// The returned UTC container represents Beijing wall time, not an instant.
 /// Unzoned upstream values already describe
 /// Beijing wall time; zoned instants are converted without the device timezone.
 DateTime? parseSchoolTimestamp(String? value) {
-  final match = RegExp(
-    r'^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(?::(\d{2})(?:\.\d{1,9})?)?(Z|[+-]\d{2}:?\d{2})?$',
-  ).firstMatch(value?.trim() ?? '');
+  final match = _schoolTimestampPattern.firstMatch(value?.trim() ?? '');
   if (match == null) return null;
   final year = int.parse(match[1]!);
   final month = int.parse(match[2]!);

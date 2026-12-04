@@ -13,6 +13,24 @@ String formatCompactYuan(int minor) {
   return '${minor < 0 ? '-' : ''}¥$whole.$fraction';
 }
 
+/// Short currency label designed for narrow liquid-vial tick columns (<= 5 chars)
+/// so large balances never truncate into misleading smaller digits.
+String formatVialScaleYuan(int minor) {
+  final yuan = minor.abs() / 100.0;
+  final sign = minor < 0 ? '-' : '';
+  if (yuan >= 10000) {
+    final wan = yuan / 10000.0;
+    final text = wan >= 10 ? wan.round().toString() : wan.toStringAsFixed(1);
+    return '$sign¥$text万';
+  }
+  if (yuan >= 1000) {
+    final k = yuan / 1000.0;
+    final text = k >= 10 ? k.round().toString() : k.toStringAsFixed(1);
+    return '$sign¥${text}k';
+  }
+  return '$sign¥${yuan.round()}';
+}
+
 String _monthKeyOf(FinanceIncomeEntry entry) {
   final raw = entry.recordedDate?.trim() ?? '';
   if (raw.length >= 7 && raw[4] == '-') {
@@ -182,9 +200,9 @@ class FinanceInstrumentPanel extends StatelessWidget {
         fillRatio: netRatio,
         palette: LiquidPalette.emerald,
         scaleTicks: [
-          '- ${formatCompactYuan((denom * 0.75).round())}',
-          '- ${formatCompactYuan((denom * 0.50).round())}',
-          '- ${formatCompactYuan((denom * 0.25).round())}',
+          '- ${formatVialScaleYuan((denom * 0.75).round())}',
+          '- ${formatVialScaleYuan((denom * 0.50).round())}',
+          '- ${formatVialScaleYuan((denom * 0.25).round())}',
         ],
         footer: '实发率 $netPct%',
         semanticLabel: '财务收入税后实发比例',

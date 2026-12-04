@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/graduate_credit_map.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -49,10 +50,16 @@ class GraduateCreditMapView extends StatelessWidget {
     super.key,
     required this.report,
     required this.supported,
+    this.embedSummary = true,
+    this.collapsibleNodes = false,
+    this.onOpenCategory,
   });
 
   final RefreshSection<GraduateCreditMapRead> report;
   final bool supported;
+  final bool embedSummary;
+  final bool collapsibleNodes;
+  final ValueChanged<String>? onOpenCategory;
 
   List<Widget> children(BuildContext context) {
     final read = report.value;
@@ -60,10 +67,10 @@ class GraduateCreditMapView extends StatelessWidget {
     return [
       if (!supported)
         const GraduateCreditMapNotice('当前服务未接入学分地图；未发起学校读取，不能据此判断接口失效'),
-      if (report.loading)
+      if (report.loading && data == null)
         const Padding(
-          padding: EdgeInsets.all(20),
-          child: GinkgoActivity(size: 24),
+          padding: EdgeInsets.all(GinkgoSpacing.xl),
+          child: GinkgoActivity(size: GinkgoSpacing.xl),
         ),
       if (report.error case final error?)
         GraduateCreditMapNotice(
@@ -75,17 +82,21 @@ class GraduateCreditMapView extends StatelessWidget {
       if (data != null) ...[
         if (data.notice case final notice?) GraduateCreditMapNotice(notice),
         if (data.isEmpty) const GraduateCreditMapNotice('学校返回的执行报告暂无条目'),
-        if (data.summary case final summary?)
-          GraduateCreditMapNodeCard(node: summary, summary: true),
-        if (!data.isEmpty && data.summary == null)
+        if (embedSummary && data.summary != null)
+          GraduateCreditMapNodeCard(node: data.summary!, summary: true),
+        if (embedSummary && !data.isEmpty && data.summary == null)
           const GraduateCreditMapNotice(
             '未提供可确认的执行报告总进度。以下可能是方案课程池，不推算总学分或毕业缺口。',
             warning: true,
           ),
-        for (final node in data.nodes) GraduateCreditMapNodeCard(node: node),
-        const GraduateCreditMapNotice(
-          '类别、课组和课程可能重叠，不累加为总学分；待考核不计入已获，缺失值显示“未确认”。',
-        ),
+        for (final node in data.nodes)
+          GraduateCreditMapNodeCard(
+            node: node,
+            collapsible: collapsibleNodes,
+            onOpenCategory: onOpenCategory == null
+                ? null
+                : () => onOpenCategory!(node.title),
+          ),
       ],
     ];
   }
@@ -157,7 +168,7 @@ class _GraduateCreditMapPageState extends State<GraduateCreditMapPage> {
           ApplePageHeader(
             largeTitle: const Text('研究生学分地图'),
             section: '研究生教务',
-            subtitle: '学校执行报告的要求、已获与待考核，不等于毕业资格认定',
+            subtitle: '培养方案学分执行情况',
             icon: CupertinoIcons.chart_bar,
             trailing: AppleToolbarButton(
               label: '刷新学分地图',
@@ -176,7 +187,9 @@ class _GraduateCreditMapPageState extends State<GraduateCreditMapPage> {
               supported: supported,
             ).children(context),
           ),
-          const SliverToBoxAdapter(child: SizedBox(height: 100)),
+          const SliverToBoxAdapter(
+            child: SizedBox(height: GinkgoSpacing.bottomScrollClearance),
+          ),
         ],
       ),
     );

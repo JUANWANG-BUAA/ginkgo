@@ -23,7 +23,6 @@ class AppearancePage extends StatelessWidget {
       children: [
         AppleSection(
           header: const Text('外观'),
-          footer: const Text('跟随系统会随手机的深浅色设置自动切换。'),
           children: [
             for (final item in AppAppearance.values)
               AppleListTile(
@@ -46,7 +45,6 @@ class AppearancePage extends StatelessWidget {
         ),
         const AppleSection(
           header: Text('强调色'),
-          footer: Text('点选即刻应用，深浅色自动搭配。仅更改本机显示，不改变警告和错误等状态色。'),
           children: [AccentThemePicker()],
         ),
         AppleSection(

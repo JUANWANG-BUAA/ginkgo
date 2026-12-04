@@ -6,12 +6,14 @@ import 'package:ginkgo_mirror/widgets/liquid_vial_gauge.dart';
 import 'package:ginkgo_mirror/widgets/status_chip.dart';
 import 'package:ginkgo_mirror/widgets/telemetry_instrument_card.dart';
 
+final _trafficBytesPattern = RegExp(r'^(\d+(?:\.\d+)?)([a-zA-Z]*)$');
+
 /// Pure presentation parser converting human traffic text (e.g. `12.5G`, `512M`, `0`)
 /// into 1024-based bytes for ratio and tick visualization; returns `null` when unknown.
 double? parseTrafficBytesForChart(String raw) {
   final compact = raw.replaceAll(' ', '').replaceAll(',', '');
   if (compact.isEmpty || compact.startsWith('-')) return null;
-  final match = RegExp(r'^(\d+(?:\.\d+)?)([a-zA-Z]*)$').firstMatch(compact);
+  final match = _trafficBytesPattern.firstMatch(compact);
   if (match == null) return null;
   final value = double.tryParse(match.group(1)!);
   if (value == null || !value.isFinite) return null;
@@ -58,8 +60,70 @@ String formatTrafficTotal(double bytes) {
   return '${(bytes / 1024.0).toStringAsFixed(0)}K';
 }
 
+/// Pure presentation projection for one campus network product.
+///
+/// BUAA campus traffic separates the monthly **free quota** (`used + free`)
+/// from **pay-as-you-go balance allowance** (`paid`, derived from net fee).
+/// Combining free + paid into one denominator distorts free-quota percentages,
+/// and stacking `used` + `paidRemaining` in one bar misrepresents usage.
+class NetworkTrafficProjection {
+  const NetworkTrafficProjection({
+    required this.inPaidStage,
+    required this.poolBytes,
+    required this.remainingRatio,
+    required this.usedRatio,
+    required this.paidBytes,
+  });
+
+  final bool inPaidStage;
+  final double? poolBytes;
+  final double? remainingRatio;
+  final double? usedRatio;
+  final double? paidBytes;
+
+  static NetworkTrafficProjection? fromProduct(NetworkTrafficProduct? active) {
+    if (active == null) return null;
+    final used = parseTrafficBytesForChart(active.usedText);
+    final free = parseTrafficBytesForChart(active.freeRemainingText);
+    final paid = parseTrafficBytesForChart(active.paidRemainingText);
+
+    if (used != null && free != null && free > 0) {
+      final freePool = used + free;
+      if (freePool > 0) {
+        return NetworkTrafficProjection(
+          inPaidStage: false,
+          poolBytes: freePool,
+          remainingRatio: (free / freePool).clamp(0.0, 1.0),
+          usedRatio: (used / freePool).clamp(0.0, 1.0),
+          paidBytes: paid,
+        );
+      }
+    }
+
+    if (used != null && paid != null && (used + paid) > 0) {
+      final paidPool = used + paid;
+      return NetworkTrafficProjection(
+        inPaidStage: true,
+        poolBytes: paidPool,
+        remainingRatio: (paid / paidPool).clamp(0.0, 1.0),
+        usedRatio: (used / paidPool).clamp(0.0, 1.0),
+        paidBytes: paid,
+      );
+    }
+
+    return NetworkTrafficProjection(
+      inPaidStage: false,
+      poolBytes: null,
+      remainingRatio: null,
+      usedRatio: null,
+      paidBytes: paid,
+    );
+  }
+}
+
 /// Top instrument panel for [NetworkAccountPage]: renders a 3D glass liquid
-/// vial of campus traffic consumption alongside multi-segment quota bars.
+/// vial of remaining free-quota (or paid-stage) traffic alongside an honest
+/// single-semantics usage bar and separated quota meters.
 class NetworkAccountInstrumentPanel extends StatelessWidget {
   const NetworkAccountInstrumentPanel({
     super.key,
@@ -104,52 +168,39 @@ class NetworkAccountInstrumentPanel extends StatelessWidget {
         ? 0
         : selectedProduct.clamp(0, products.length - 1);
     final active = products.isEmpty ? null : products[safeIdx];
+    final projection = NetworkTrafficProjection.fromProduct(active);
 
-    final usedBytes = active == null
-        ? null
-        : parseTrafficBytesForChart(active.usedText);
-    final freeBytes = active == null
-        ? null
-        : parseTrafficBytesForChart(active.freeRemainingText);
-    final paidBytes = active == null
-        ? null
-        : parseTrafficBytesForChart(active.paidRemainingText);
+    final poolBytes = projection?.poolBytes;
+    final remRatio = projection?.remainingRatio;
+    final usedRatio = projection?.usedRatio;
+    final inPaidStage = projection?.inPaidStage ?? false;
+    final hasValidPool = poolBytes != null && remRatio != null && usedRatio != null;
 
-    final totalBytes =
-        (usedBytes != null && freeBytes != null && paidBytes != null)
-        ? usedBytes + freeBytes + paidBytes
-        : null;
-    final hasValidPool = totalBytes != null && totalBytes > 0;
-    final usedRatio = hasValidPool
-        ? (usedBytes! / totalBytes).clamp(0.0, 1.0)
-        : null;
-    final freeRatio = hasValidPool
-        ? (freeBytes! / totalBytes).clamp(0.0, 1.0)
-        : null;
-    final paidRatio = hasValidPool
-        ? (paidBytes! / totalBytes).clamp(0.0, 1.0)
-        : null;
-
-    final usedPct = usedRatio == null ? null : (usedRatio * 100).round();
-    final remPct = usedPct == null ? null : (100 - usedPct).clamp(0, 100);
-    final tightQuota = usedRatio != null && usedRatio >= 0.82;
+    final remPct = remRatio == null ? null : (remRatio * 100).round();
+    final usedPct = remPct == null ? null : (100 - remPct).clamp(0, 100);
+    final tightQuota =
+        inPaidStage || (remRatio != null && remRatio <= 0.20);
 
     final scaleTicks = hasValidPool
         ? [
-            formatTrafficScaleTick(totalBytes * 0.75),
-            formatTrafficScaleTick(totalBytes * 0.50),
-            formatTrafficScaleTick(totalBytes * 0.25),
+            formatTrafficScaleTick(poolBytes * 0.75),
+            formatTrafficScaleTick(poolBytes * 0.50),
+            formatTrafficScaleTick(poolBytes * 0.25),
           ]
         : const ['- 75%', '- 50%', '- 25%'];
 
     final vial = LiquidVialWell(
       code: 'NET',
-      readout: usedPct != null ? '$usedPct%' : '--',
-      fillRatio: usedRatio,
+      readout: remPct != null ? '$remPct%' : '--',
+      fillRatio: remRatio,
       palette: tightQuota ? LiquidPalette.amber : LiquidPalette.cobalt,
       scaleTicks: scaleTicks,
-      footer: active != null ? '已用 ${active.usedText}' : '流量',
-      semanticLabel: '校园网流量已用比例',
+      footer: active == null
+          ? '流量'
+          : inPaidStage
+          ? '计费余 ${active.paidRemainingText}'
+          : '免费余 ${active.freeRemainingText}',
+      semanticLabel: inPaidStage ? '校园网计费流量剩余比例' : '校园网免费流量剩余比例',
     );
 
     if (report == null) {
@@ -168,8 +219,10 @@ class NetworkAccountInstrumentPanel extends StatelessWidget {
       );
     }
 
-    final headline = usedPct != null && remPct != null
-        ? '$usedPct% 已用 · $remPct% 剩余'
+    final headline = hasValidPool && active != null
+        ? (inPaidStage
+              ? '免费已用尽 · 计费余 ${active.paidRemainingText}'
+              : '免费余 $remPct% · 已用 $usedPct%')
         : active != null
         ? '已用 ${active.usedText}'
         : report.trafficFailure != null
@@ -177,10 +230,16 @@ class NetworkAccountInstrumentPanel extends StatelessWidget {
         : '暂无在用流量产品';
 
     final subheadline = hasValidPool && active != null
-        ? '${active.usedText} / ${formatTrafficTotal(totalBytes)}'
+        ? (inPaidStage
+              ? '本月已用 ${active.usedText} · 计费可折算 ${active.paidRemainingText}'
+              : '本月免费配额 ${formatTrafficTotal(poolBytes)}（已用 ${active.usedText}）')
         : active != null
         ? '免费剩余 ${active.freeRemainingText} · 计费剩余 ${active.paidRemainingText}'
         : '';
+
+    final paidBytes = projection?.paidBytes;
+    final hasPaidAllowance =
+        active != null && (paidBytes == null || paidBytes > 0);
 
     return TelemetryInstrumentCard(
       vial: vial,
@@ -192,25 +251,27 @@ class NetworkAccountInstrumentPanel extends StatelessWidget {
       segments: hasValidPool
           ? [
               BarSegment(
-                fraction: usedRatio!,
-                startColor: const Color(0xFF1D4ED8),
-                endColor: const Color(0xFF0EA5E9),
+                fraction: usedRatio,
+                startColor: inPaidStage
+                    ? const Color(0xFFD97706)
+                    : const Color(0xFF1D4ED8),
+                endColor: inPaidStage
+                    ? const Color(0xFFFBBF24)
+                    : const Color(0xFF0EA5E9),
               ),
-              if (paidRatio != null && paidRatio > 0)
-                BarSegment(
-                  fraction: paidRatio,
-                  startColor: const Color(0xFF6366F1),
-                  endColor: const Color(0xFFA855F7),
-                ),
             ]
           : const [],
-      barLeadingCaption: active == null
+      barLeadingCaption: active == null ? null : '本月已用 ${active.usedText}',
+      barTrailingCaption: active == null
           ? null
-          : '已用 ${active.usedText} · 免费余 ${active.freeRemainingText}',
-      barTrailingCaption: null,
+          : inPaidStage
+          ? '计费余 ${active.paidRemainingText}'
+          : '免费余 ${active.freeRemainingText}',
       sectionTitle: active != null ? '流量配额' : null,
-      sectionBadge: usedRatio == null
+      sectionBadge: remRatio == null
           ? null
+          : inPaidStage
+          ? '计费中'
           : tightQuota
           ? '偏紧'
           : '充裕',
@@ -226,21 +287,26 @@ class NetworkAccountInstrumentPanel extends StatelessWidget {
             )
           : null,
       meters: [
-        if (active != null && freeRatio != null)
+        if (active != null && !inPaidStage && remRatio != null)
           TelemetryMeterData(
             label: '免费剩余',
-            ratio: freeRatio,
-            trailing: '${(freeRatio * 100).round()}% · ${active.freeRemainingText}',
+            ratio: remRatio,
+            trailing: '$remPct% · ${active.freeRemainingText}',
             startColor: const Color(0xFF0B68F5),
             endColor: const Color(0xFF38BDF8),
           ),
-        if (active != null && paidRatio != null)
+        if (active != null && inPaidStage && remRatio != null)
           TelemetryMeterData(
             label: '计费剩余',
-            ratio: paidRatio,
+            ratio: remRatio,
+            trailing: '$remPct% · ${active.paidRemainingText}',
+            startColor: const Color(0xFFD97706),
+            endColor: const Color(0xFFFBBF24),
+          ),
+        if (!inPaidStage && hasPaidAllowance)
+          TelemetryMeterData(
+            label: '余额折算',
             trailing: active.paidRemainingText,
-            startColor: const Color(0xFF4F46E5),
-            endColor: const Color(0xFF818CF8),
           ),
       ],
     );

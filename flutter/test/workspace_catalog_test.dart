@@ -79,9 +79,11 @@ void main() {
     // Every destination either shows in the sidebar or a mobile tab, so no
     // feature can be registered without a way to reach it.
     for (final destination in workspaceDestinations) {
-      // These sub-routes are reached through parent pages (Graduate / Settings)
-      // or the mobile service directory rather than a tab or a sidebar row.
+      // These sub-routes are reached through parent pages (AcademicHub /
+      // Graduate / Settings) rather than duplicating a sidebar row.
       if (destination.id == 'graduate-credit-map' ||
+          destination.id == 'undergraduate' ||
+          destination.id == 'graduate' ||
           destination.id == 'network-diagnostics') {
         continue;
       }

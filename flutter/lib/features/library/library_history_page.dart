@@ -125,7 +125,7 @@ class _LibraryHistoryPageState extends State<LibraryHistoryPage> {
                     ),
                   ],
                   note: [
-                    widget.service.isDemo ? '离线合成样例' : '学校预约记录，此页只读',
+                    if (widget.service.isDemo) '离线演示',
                     if (result.fetchedAt != null)
                       '更新于 ${result.fetchedAt!.replaceFirst('T', ' ')}',
                     if (result.stale) '上次结果',

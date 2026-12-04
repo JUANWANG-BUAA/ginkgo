@@ -122,7 +122,6 @@ class _NoticesPageState extends State<NoticesPage> {
                     icon: CupertinoIcons.news_solid,
                   ),
                 ],
-                note: '北航新闻网 · 发布日期不是个人截止时间。',
               ),
             if (notices != null && notices!.isNotEmpty)
               AppleSection(

@@ -4,7 +4,7 @@
 > 修改接口后运行 `python3 scripts/generate-interface-index.py` 重新生成；
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 
-按目录分组统计：35 个分组节点（其中 33 个有出向依赖）、157 条跨组依赖。箭头方向为「依赖方 → 被依赖方」。
+按目录分组统计：35 个分组节点（其中 33 个有出向依赖）、160 条跨组依赖。箭头方向为「依赖方 → 被依赖方」。
 
 ## 依赖图
 
@@ -54,6 +54,8 @@ flowchart LR
   n_app --> n_widgets
   n_application --> n_src
   n_features_academic --> n_application
+  n_features_academic --> n_features_graduate
+  n_features_academic --> n_features_undergraduate
   n_features_academic --> n_widgets
   n_features_auth --> n_application
   n_features_auth --> n_design
@@ -176,6 +178,7 @@ flowchart LR
   n_workspace --> n_app
   n_workspace --> n_application
   n_workspace --> n_design
+  n_workspace --> n_features_academic
   n_workspace --> n_features_bykc
   n_workspace --> n_features_campus
   n_workspace --> n_features_campus_card
@@ -243,6 +246,10 @@ flowchart LR
 | `flutter/lib/application/contracts.dart:28` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/application/failures.dart:1` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/application/failures.dart:2` | `flutter/lib/src/rust/api/rules.dart` |
+| `flutter/lib/features/academic/academic_hub_page.dart:3` | `flutter/lib/application/graduate_credit_map.dart` |
+| `flutter/lib/features/academic/academic_hub_page.dart:4` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/features/academic/academic_hub_page.dart:5` | `flutter/lib/features/graduate/graduate_page.dart` |
+| `flutter/lib/features/academic/academic_hub_page.dart:6` | `flutter/lib/features/undergraduate/undergraduate_page.dart` |
 | `flutter/lib/features/academic/rules_page.dart:6` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/features/academic/rules_page.dart:5` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/features/academic/rules_page.dart:3` | `flutter/lib/widgets/apple_widgets.dart` |
@@ -487,32 +494,38 @@ flowchart LR
 | `flutter/lib/features/grades/grades_visuals.dart:6` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/features/grades/grades_visuals.dart:7` | `flutter/lib/shared/school_timestamp.dart` |
 | `flutter/lib/features/grades/grades_visuals.dart:8` | `flutter/lib/widgets/academic_widgets.dart` |
-| `flutter/lib/features/graduate/graduate_course_controls.dart:5` | `flutter/lib/application/graduate.dart` |
-| `flutter/lib/features/graduate/graduate_course_controls.dart:3` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_course_controls.dart:3` | `flutter/lib/application/graduate.dart` |
+| `flutter/lib/features/graduate/graduate_course_controls.dart:4` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/graduate/graduate_course_controls.dart:5` | `flutter/lib/widgets/apple_widgets.dart` |
 | `flutter/lib/features/graduate/graduate_course_widgets.dart:7` | `flutter/lib/application/graduate.dart` |
 | `flutter/lib/features/graduate/graduate_course_widgets.dart:4` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/features/graduate/graduate_course_widgets.dart:3` | `flutter/lib/widgets/academic_widgets.dart` |
 | `flutter/lib/features/graduate/graduate_course_widgets.dart:5` | `flutter/lib/widgets/apple_widgets.dart` |
 | `flutter/lib/features/graduate/graduate_credit_map_page.dart:5` | `flutter/lib/application/graduate_credit_map.dart` |
 | `flutter/lib/features/graduate/graduate_credit_map_page.dart:6` | `flutter/lib/application/refresh_section.dart` |
-| `flutter/lib/features/graduate/graduate_credit_map_page.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/graduate/graduate_credit_map_page.dart:8` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_credit_map_page.dart:7` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/graduate/graduate_credit_map_page.dart:8` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_credit_map_page.dart:9` | `flutter/lib/widgets/loading_widgets.dart` |
 | `flutter/lib/features/graduate/graduate_credit_map_widgets.dart:3` | `flutter/lib/application/graduate_credit_map.dart` |
-| `flutter/lib/features/graduate/graduate_credit_map_widgets.dart:5` | `flutter/lib/design/apple_design.dart` |
-| `flutter/lib/features/graduate/graduate_credit_map_widgets.dart:4` | `flutter/lib/widgets/academic_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_credit_map_widgets.dart:4` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/graduate/graduate_credit_map_widgets.dart:5` | `flutter/lib/widgets/academic_widgets.dart` |
 | `flutter/lib/features/graduate/graduate_credit_map_widgets.dart:6` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/graduate/graduate_page.dart:14` | `flutter/lib/application/graduate.dart` |
+| `flutter/lib/features/graduate/graduate_page.dart:16` | `flutter/lib/application/graduate.dart` |
 | `flutter/lib/features/graduate/graduate_page.dart:3` | `flutter/lib/application/graduate_credit_map.dart` |
 | `flutter/lib/features/graduate/graduate_page.dart:5` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/features/graduate/graduate_page.dart:4` | `flutter/lib/application/refresh_section.dart` |
-| `flutter/lib/features/graduate/graduate_page.dart:6` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/graduate/graduate_page.dart:8` | `flutter/lib/widgets/loading_widgets.dart` |
-| `flutter/lib/features/graduate/graduate_page.dart:7` | `flutter/lib/widgets/long_page_scroll.dart` |
-| `flutter/lib/features/graduate/graduate_sections.dart:8` | `flutter/lib/application/graduate.dart` |
-| `flutter/lib/features/graduate/graduate_sections.dart:4` | `flutter/lib/widgets/academic_widgets.dart` |
-| `flutter/lib/features/graduate/graduate_sections.dart:5` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/graduate/graduate_sections.dart:2` | `flutter/lib/widgets/feature_intro.dart` |
-| `flutter/lib/features/graduate/graduate_sections.dart:6` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_page.dart:6` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/graduate/graduate_page.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_page.dart:8` | `flutter/lib/widgets/feature_intro.dart` |
+| `flutter/lib/features/graduate/graduate_page.dart:10` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_page.dart:9` | `flutter/lib/widgets/long_page_scroll.dart` |
+| `flutter/lib/features/graduate/graduate_sections.dart:3` | `flutter/lib/application/graduate.dart` |
+| `flutter/lib/features/graduate/graduate_sections.dart:4` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/graduate/graduate_sections.dart:5` | `flutter/lib/widgets/academic_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_sections.dart:6` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/graduate/graduate_sections.dart:7` | `flutter/lib/widgets/feature_intro.dart` |
+| `flutter/lib/features/graduate/graduate_sections.dart:8` | `flutter/lib/widgets/ginkgo_visuals.dart` |
+| `flutter/lib/features/graduate/graduate_sections.dart:9` | `flutter/lib/widgets/loading_widgets.dart` |
 | `flutter/lib/features/graduate/graduate_widgets.dart:9` | `flutter/lib/application/graduate.dart` |
 | `flutter/lib/features/graduate/graduate_widgets.dart:6` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/features/graduate/graduate_widgets.dart:5` | `flutter/lib/widgets/academic_widgets.dart` |
@@ -1216,31 +1229,33 @@ flowchart LR
 | `flutter/lib/workspace/service_search.dart:2` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/workspace/service_search.dart:3` | `flutter/lib/widgets/apple_widgets.dart` |
 | `flutter/lib/workspace/service_search.dart:5` | `flutter/lib/widgets/school_links.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:13` | `flutter/lib/application/graduate.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:3` | `flutter/lib/features/bykc/bykc_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:5` | `flutter/lib/features/campus/campus_activities_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:4` | `flutter/lib/features/campus_card/campus_card_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:8` | `flutter/lib/features/career/career_events_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:9` | `flutter/lib/features/cgyy/cgyy_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:6` | `flutter/lib/features/checkin/checkin_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:7` | `flutter/lib/features/classroom/classroom_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:10` | `flutter/lib/features/evaluation/evaluation_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:11` | `flutter/lib/features/finance/finance_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:15` | `flutter/lib/features/grades/grades_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:12` | `flutter/lib/features/graduate/graduate_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:16` | `flutter/lib/features/homework/homework_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:18` | `flutter/lib/features/learning/learning_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:14` | `flutter/lib/features/library/library_loans_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:17` | `flutter/lib/features/library/library_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:19` | `flutter/lib/features/network_account/network_account_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:20` | `flutter/lib/features/notices/notices_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:21` | `flutter/lib/features/schedule/schedule_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:24` | `flutter/lib/features/settings/network_diagnostics_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:25` | `flutter/lib/features/settings/settings_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:22` | `flutter/lib/features/shuttle/shuttle_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:26` | `flutter/lib/features/tasks/tasks_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:27` | `flutter/lib/features/today/today_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:28` | `flutter/lib/features/undergraduate/undergraduate_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:14` | `flutter/lib/application/graduate.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:3` | `flutter/lib/features/academic/academic_hub_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:4` | `flutter/lib/features/bykc/bykc_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:6` | `flutter/lib/features/campus/campus_activities_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:5` | `flutter/lib/features/campus_card/campus_card_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:9` | `flutter/lib/features/career/career_events_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:10` | `flutter/lib/features/cgyy/cgyy_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:7` | `flutter/lib/features/checkin/checkin_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:8` | `flutter/lib/features/classroom/classroom_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:11` | `flutter/lib/features/evaluation/evaluation_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:12` | `flutter/lib/features/finance/finance_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:16` | `flutter/lib/features/grades/grades_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:13` | `flutter/lib/features/graduate/graduate_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:17` | `flutter/lib/features/homework/homework_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:19` | `flutter/lib/features/learning/learning_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:15` | `flutter/lib/features/library/library_loans_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:18` | `flutter/lib/features/library/library_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:20` | `flutter/lib/features/network_account/network_account_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:21` | `flutter/lib/features/notices/notices_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:22` | `flutter/lib/features/schedule/schedule_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:23` | `flutter/lib/features/schedule/schedule_widgets.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:27` | `flutter/lib/features/settings/network_diagnostics_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:28` | `flutter/lib/features/settings/settings_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:25` | `flutter/lib/features/shuttle/shuttle_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:29` | `flutter/lib/features/tasks/tasks_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:30` | `flutter/lib/features/today/today_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:31` | `flutter/lib/features/undergraduate/undergraduate_page.dart` |
 | `flutter/lib/workspace/workspace_shell.dart:10` | `flutter/lib/app/ginkgo_app.dart` |
 | `flutter/lib/workspace/workspace_shell.dart:28` | `flutter/lib/app/ginkgo_app.dart` |
 | `flutter/lib/workspace/workspace_shell.dart:3` | `flutter/lib/application/contracts.dart` |

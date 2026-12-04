@@ -23,7 +23,6 @@ class BykcStatisticsView extends StatelessWidget {
         SliverToBoxAdapter(
           child: AppleSection(
             header: const Text('学习进度'),
-            footer: const Text('学校提供的累计统计，可能与本学期已选数量不同。'),
             children: [
               AppleListTile(
                 leading: const Icon(

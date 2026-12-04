@@ -57,13 +57,37 @@ Future<ScheduleExportChoice?> showScheduleExportSheet(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        '导出第 $weekNumber 周课表',
-                        style: AppleDesign.headline.copyWith(
-                          color: CupertinoColors.label.resolveFrom(
-                            sheetContext,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              '导出第 $weekNumber 周课表',
+                              style: AppleDesign.headline.copyWith(
+                                color: CupertinoColors.label.resolveFrom(
+                                  sheetContext,
+                                ),
+                              ),
+                            ),
                           ),
-                        ),
+                          CupertinoButton(
+                            key: const Key('schedule-export-toggle-all'),
+                            padding: GinkgoSpacing.edgeInsetsPickerCompactAction,
+                            minimumSize: const Size(48, 48),
+                            onPressed: () => setSheetState(() {
+                              if (selected.length == courses.length) {
+                                selected.clear();
+                              } else {
+                                selected
+                                  ..clear()
+                                  ..addAll(courses.map((c) => c.id));
+                              }
+                            }),
+                            child: Text(
+                              selected.length == courses.length ? '全不选' : '全选',
+                              style: AppleDesign.callout.copyWith(color: accent),
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: GinkgoSpacing.md),
                       SizedBox(
@@ -165,9 +189,6 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
     builder: (sheetContext) => StatefulBuilder(
       builder: (sheetContext, setSheetState) {
         final danger = AppleDesign.statusDanger.resolveFrom(sheetContext);
-        final secondary = CupertinoColors.secondaryLabel.resolveFrom(
-          sheetContext,
-        );
         return SafeArea(
           top: false,
           child: SingleChildScrollView(
@@ -185,11 +206,6 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                     style: AppleDesign.headline.copyWith(
                       color: CupertinoColors.label.resolveFrom(sheetContext),
                     ),
-                  ),
-                  const SizedBox(height: GinkgoSpacing.sm),
-                  Text(
-                    '仅存于本机且按账号隔离，学校课表刷新不会覆盖。',
-                    style: AppleDesign.caption.copyWith(color: secondary),
                   ),
                   const SizedBox(height: GinkgoSpacing.md),
                   CupertinoTextField(
@@ -217,39 +233,62 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                     label: (d) => '星期${_weekdayChar(d)}',
                     onSelected: (v) => setSheetState(() => day = v),
                   ),
-                  ApplePickerTile<int>(
-                    title: '开始节次',
-                    value: startSection,
-                    values: [for (var i = 1; i <= 14; i++) i],
-                    label: (s) => '第 $s 节',
-                    onSelected: (v) => setSheetState(() {
-                      startSection = v;
-                      if (endSection < startSection) endSection = startSection;
-                    }),
+                  const SizedBox(height: GinkgoSpacing.xs),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _CompactWheelField<int>(
+                          label: '开始节次',
+                          value: startSection,
+                          values: [for (var i = 1; i <= 14; i++) i],
+                          format: (s) => '第 $s 节',
+                          onSelected: (v) => setSheetState(() {
+                            startSection = v;
+                            if (endSection < startSection) {
+                              endSection = startSection;
+                            }
+                          }),
+                        ),
+                      ),
+                      const SizedBox(width: GinkgoSpacing.sm),
+                      Expanded(
+                        child: _CompactWheelField<int>(
+                          label: '结束节次',
+                          value: endSection,
+                          values: [for (var i = startSection; i <= 14; i++) i],
+                          format: (s) => '第 $s 节',
+                          onSelected: (v) =>
+                              setSheetState(() => endSection = v),
+                        ),
+                      ),
+                    ],
                   ),
-                  ApplePickerTile<int>(
-                    title: '结束节次',
-                    value: endSection,
-                    values: [for (var i = startSection; i <= 14; i++) i],
-                    label: (s) => '第 $s 节',
-                    onSelected: (v) => setSheetState(() => endSection = v),
-                  ),
-                  ApplePickerTile<int>(
-                    title: '起始周',
-                    value: startWeek,
-                    values: [for (var i = 1; i <= 25; i++) i],
-                    label: (w) => '第 $w 周',
-                    onSelected: (v) => setSheetState(() {
-                      startWeek = v;
-                      if (endWeek < startWeek) endWeek = startWeek;
-                    }),
-                  ),
-                  ApplePickerTile<int>(
-                    title: '结束周',
-                    value: endWeek,
-                    values: [for (var i = startWeek; i <= 25; i++) i],
-                    label: (w) => '第 $w 周',
-                    onSelected: (v) => setSheetState(() => endWeek = v),
+                  const SizedBox(height: GinkgoSpacing.sm),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: _CompactWheelField<int>(
+                          label: '起始周',
+                          value: startWeek,
+                          values: [for (var i = 1; i <= 25; i++) i],
+                          format: (w) => '第 $w 周',
+                          onSelected: (v) => setSheetState(() {
+                            startWeek = v;
+                            if (endWeek < startWeek) endWeek = startWeek;
+                          }),
+                        ),
+                      ),
+                      const SizedBox(width: GinkgoSpacing.sm),
+                      Expanded(
+                        child: _CompactWheelField<int>(
+                          label: '结束周',
+                          value: endWeek,
+                          values: [for (var i = startWeek; i <= 25; i++) i],
+                          format: (w) => '第 $w 周',
+                          onSelected: (v) => setSheetState(() => endWeek = v),
+                        ),
+                      ),
+                    ],
                   ),
                   if (validationError != null) ...[
                     const SizedBox(height: GinkgoSpacing.sm),
@@ -328,3 +367,86 @@ String _weekdayChar(int day) => switch (day) {
   6 => '六',
   _ => '日',
 };
+
+class _CompactWheelField<T> extends StatelessWidget {
+  const _CompactWheelField({
+    required this.label,
+    required this.value,
+    required this.values,
+    required this.format,
+    required this.onSelected,
+  });
+
+  final String label;
+  final T value;
+  final List<T> values;
+  final String Function(T) format;
+  final ValueChanged<T> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final surface = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final accent = CupertinoTheme.of(context).primaryColor;
+    return Semantics(
+      button: true,
+      label: '$label：${format(value)}',
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: const Size(48, 48),
+        onPressed: () async {
+          final picked = await chooseWheel<T>(
+            context,
+            label,
+            values,
+            format,
+            selected: value,
+          );
+          if (picked != null && context.mounted) onSelected(picked);
+        },
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(GinkgoRadii.button),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: GinkgoSpacing.md,
+              vertical: GinkgoSpacing.sm,
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        label,
+                        style: GinkgoTypography.caption.copyWith(
+                          color: secondary,
+                        ),
+                      ),
+                      const SizedBox(height: GinkgoSpacing.opticalIconInset),
+                      Text(
+                        format(value),
+                        style: GinkgoTypography.callout.copyWith(
+                          color: accent,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  CupertinoIcons.chevron_up_chevron_down,
+                  size: GinkgoSpacing.md,
+                  color: accent,
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

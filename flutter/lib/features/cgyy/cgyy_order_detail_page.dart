@@ -118,7 +118,6 @@ class _CgyyOrderDetailPageState extends State<CgyyOrderDetailPage> {
                   icon: CupertinoIcons.checkmark_seal,
                 ),
               ],
-              note: '订单查回不等于审批通过；取消资格以学校页面为准。',
             ),
           if (order case final current?)
             AppleSection(

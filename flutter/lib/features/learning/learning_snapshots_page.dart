@@ -137,7 +137,6 @@ class _LearningSnapshotsPageState extends State<LearningSnapshotsPage> {
                 : StatusTone.neutral,
           ),
         ],
-        note: '默认关闭；不增加学校查询，不保存账号密码。',
       ),
       AppleSection(
         header: const Text('本机加密存储'),
@@ -181,11 +180,10 @@ class _LearningSnapshotsPageState extends State<LearningSnapshotsPage> {
           ],
         ),
       const AppleSection(
-        footer: Text('这不是完整离线数据库。课表、成绩、作业与本人借阅不在本开关范围；无需保存快照也能正常查询。'),
         children: [
           AppleListTile(
-            title: Text('仅使用已确认的业务数据'),
-            subtitle: Text('网络失败不会刷新有效期；认证或协议异常不采用磁盘旧数据。'),
+            title: Text('仅缓存已成功读取的学习数据'),
+            subtitle: Text('默认关闭，有效期 5 分钟，不包含账号密码。'),
           ),
         ],
       ),

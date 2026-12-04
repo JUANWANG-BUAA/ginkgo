@@ -152,13 +152,31 @@ BykcCourseWindow classifyBykcCourseWindow(
   return BykcCourseWindow.unknown;
 }
 
+/// Normalizes upstream BYKC campus codes (e.g. `ALL` -> `全部校区`) so list
+/// filters and detail views never display duplicate labels like `ALL、全部校区`.
+String normalizeBykcCampusLabel(String raw) {
+  final trimmed = raw.trim();
+  if (trimmed.toUpperCase() == 'ALL') return '全部校区';
+  return trimmed;
+}
+
+/// Deduplicates and normalizes a course's campus list while preserving order.
+List<String> normalizeBykcCampuses(List<String> raw) {
+  final seen = <String>{};
+  final result = <String>[];
+  for (final campus in raw) {
+    final normalized = normalizeBykcCampusLabel(campus);
+    if (normalized.isNotEmpty && seen.add(normalized)) {
+      result.add(normalized);
+    }
+  }
+  return result;
+}
+
 List<String> extractBykcCampuses(List<BykcCourse> courses) {
   final set = <String>{};
   for (final c in courses) {
-    for (final campus in c.details?.campuses ?? const <String>[]) {
-      final trimmed = campus.trim();
-      if (trimmed.isNotEmpty) set.add(trimmed);
-    }
+    set.addAll(normalizeBykcCampuses(c.details?.campuses ?? const <String>[]));
   }
   final sorted = set.toList()..sort();
   return ['全部', ...sorted];
@@ -176,8 +194,11 @@ List<BykcCourse> filterBykcCourses(
       return false;
     }
     if (filter.campus != '全部') {
-      final campuses = course.details?.campuses ?? const <String>[];
-      if (!campuses.contains(filter.campus)) return false;
+      final campuses = normalizeBykcCampuses(
+        course.details?.campuses ?? const <String>[],
+      );
+      final targetCampus = normalizeBykcCampusLabel(filter.campus);
+      if (!campuses.contains(targetCampus)) return false;
     }
     if (filter.signMode == BykcSignFilter.selfSignOnly &&
         course.details?.hasSignConfig != true) {

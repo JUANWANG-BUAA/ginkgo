@@ -3,7 +3,9 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/graduate_credit_map.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:ginkgo_mirror/widgets/long_page_scroll.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -29,6 +31,7 @@ class GraduatePage extends StatefulWidget {
     this.service,
     this.creditMapGateway,
     this.initialView = GraduateView.credits,
+    this.onOpenFeature,
   });
   final GraduateLoader? loader;
   final GraduateGateway? service;
@@ -36,6 +39,7 @@ class GraduatePage extends StatefulWidget {
   /// The credit-map projection is an independent capability.
   final GraduateCreditMapGateway? creditMapGateway;
   final GraduateView initialView;
+  final ValueChanged<String>? onOpenFeature;
   @override
   State<GraduatePage> createState() => _GraduatePageState();
 }
@@ -211,9 +215,12 @@ class _GraduatePageState extends State<GraduatePage> {
     }
   }
 
-  void _openCategory(GraduateSection section) {
+  void _openCategory(GraduateSection section) =>
+      _openCategoryByTitle(section.title);
+
+  void _openCategoryByTitle(String title) {
     setState(() {
-      category = section.title;
+      category = categories.contains(title) ? title : '全部类别';
       courseFilter = GraduateCourseFilter.all;
       search.clear();
       filterCourses();
@@ -288,6 +295,10 @@ class _GraduatePageState extends State<GraduatePage> {
                           onRetry: () => _loadPart(status, force: true),
                         ),
                       if (view == GraduateView.credits) ...[
+                        if (widget.onOpenFeature != null)
+                          GraduateQuickHub(
+                            onOpenFeature: widget.onOpenFeature!,
+                          ),
                         GraduatePartNotices(
                           title: '学籍信息',
                           loading: status.loading,
@@ -296,19 +307,12 @@ class _GraduatePageState extends State<GraduatePage> {
                           notice: status.notice,
                           onRetry: () => _loadPart(status, force: true),
                         ),
-                        if (status.sections
-                                ?.expand((section) => section.rows)
-                                .firstOrNull
-                            case final row?)
-                          AppleSection(
-                            children: [
-                              AppleListTile(
-                                title: const Text('学籍信息'),
-                                subtitle: Text(row.detail),
-                                trailing: const CupertinoListTileChevron(),
-                                onTap: () => selectView(GraduateView.profile),
-                              ),
-                            ],
+                        if (status.sections != null &&
+                            status.sections!.isNotEmpty)
+                          GraduateIdentityBanner(
+                            sections: status.sections!,
+                            onOpenProfile: () =>
+                                selectView(GraduateView.profile),
                           ),
                         if (report.sections != null)
                           SectionReveal(
@@ -327,22 +331,31 @@ class _GraduatePageState extends State<GraduatePage> {
                               reportDataExpanded: reportDataExpanded,
                               onReportDataExpanded: (value) =>
                                   reportDataExpanded = value,
+                              showCategories:
+                                  creditMap.value?.data?.nodes.isNotEmpty !=
+                                  true,
                             ),
                           ),
                         if (widget.creditMapGateway != null) ...[
-                          const Padding(
-                            padding: EdgeInsets.fromLTRB(24, 20, 24, 4),
-                            child: Text(
-                              '详细学分地图',
-                              style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.w600,
+                          if (creditMap.value?.data?.nodes.isNotEmpty == true)
+                            const Padding(
+                              padding: EdgeInsets.fromLTRB(
+                                GinkgoSpacing.xl,
+                                GinkgoSpacing.xl,
+                                GinkgoSpacing.xl,
+                                GinkgoSpacing.sm,
+                              ),
+                              child: FeatureSectionTitle(
+                                '类别与课组',
+                                icon: CupertinoIcons.square_grid_2x2,
                               ),
                             ),
-                          ),
                           ...GraduateCreditMapView(
                             report: creditMap,
                             supported: true,
+                            embedSummary: report.sections == null,
+                            collapsibleNodes: true,
+                            onOpenCategory: _openCategoryByTitle,
                           ).children(context),
                         ],
                       ],
@@ -378,7 +391,9 @@ class _GraduatePageState extends State<GraduatePage> {
                           GraduateCourseCard(entry: visibleCourses[index]),
                     ),
                   ),
-                const SliverToBoxAdapter(child: SizedBox(height: 32)),
+                const SliverToBoxAdapter(
+                  child: SizedBox(height: GinkgoSpacing.xxl),
+                ),
               ],
             ),
           ),

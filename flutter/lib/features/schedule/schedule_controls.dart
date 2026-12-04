@@ -25,6 +25,7 @@ class ScheduleControls extends StatelessWidget {
     this.canExport,
     this.onExportIcs,
     this.onAddCustomCourse,
+    this.examMode = false,
   });
   final ScheduleResponse snapshot;
   final Map<String, ScheduleTerm> terms;
@@ -40,6 +41,7 @@ class ScheduleControls extends StatelessWidget {
   final bool? canExport;
   final VoidCallback? onExportIcs;
   final VoidCallback? onAddCustomCourse;
+  final bool examMode;
 
   @override
   Widget build(BuildContext context) {
@@ -234,9 +236,22 @@ class ScheduleControls extends StatelessWidget {
       ),
     );
 
+    final canPop = Navigator.of(context).canPop();
+    final examTitle = Padding(
+      padding: const EdgeInsets.symmetric(vertical: GinkgoSpacing.xs),
+      child: Text(
+        '考试安排',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: GinkgoTypography.title.copyWith(
+          fontWeight: FontWeight.w700,
+          color: CupertinoColors.label.resolveFrom(context),
+        ),
+      ),
+    );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
+      padding: EdgeInsets.fromLTRB(
+        canPop ? GinkgoSpacing.xs : GinkgoSpacing.pageInset,
         GinkgoSpacing.xs,
         GinkgoSpacing.sm,
         0,
@@ -246,22 +261,35 @@ class ScheduleControls extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: weekButton),
-              currentWeekButton,
-              circleToolButton(
-                key: const Key('schedule-search-toggle'),
-                label: searchActive ? '收起搜索' : '搜索课程',
-                active: searchActive,
-                onPressed: onToggleSearch,
-                icon: Icon(
-                  CupertinoIcons.search,
-                  size: 18,
-                  color: searchActive
-                      ? primary
-                      : CupertinoColors.label.resolveFrom(context),
+              if (canPop)
+                CupertinoButton(
+                  key: const Key('schedule-back-button'),
+                  padding: EdgeInsets.zero,
+                  minimumSize: GinkgoButtonTokens.minTarget,
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  child: Semantics(
+                    button: true,
+                    label: '返回',
+                    child: Icon(CupertinoIcons.back, color: primary),
+                  ),
                 ),
-              ),
-              if (onAddCustomCourse != null)
+              Expanded(child: examMode ? examTitle : weekButton),
+              if (!examMode && !canPop) currentWeekButton,
+              if (!examMode)
+                circleToolButton(
+                  key: const Key('schedule-search-toggle'),
+                  label: searchActive ? '收起搜索' : '搜索课程',
+                  active: searchActive,
+                  onPressed: onToggleSearch,
+                  icon: Icon(
+                    CupertinoIcons.search,
+                    size: 18,
+                    color: searchActive
+                        ? primary
+                        : CupertinoColors.label.resolveFrom(context),
+                  ),
+                ),
+              if (!examMode && onAddCustomCourse != null)
                 circleToolButton(
                   key: const Key('schedule-add-custom'),
                   label: '新增自建课程',
@@ -272,7 +300,8 @@ class ScheduleControls extends StatelessWidget {
                     color: CupertinoColors.label.resolveFrom(context),
                   ),
                 ),
-              if (onExportIcs != null &&
+              if (!examMode &&
+                  onExportIcs != null &&
                   (canExport ?? snapshot.courses.isNotEmpty))
                 circleToolButton(
                   key: const Key('schedule-export-ics'),
@@ -286,7 +315,7 @@ class ScheduleControls extends StatelessWidget {
                 ),
               circleToolButton(
                 key: const Key('schedule-refresh-button'),
-                label: '刷新课表',
+                label: examMode ? '刷新考试安排' : '刷新课表',
                 onPressed: busy ? null : onRefresh,
                 icon: busy
                     ? const GinkgoActivity(size: 17)
@@ -298,7 +327,14 @@ class ScheduleControls extends StatelessWidget {
               ),
             ],
           ),
-          termButton,
+          Row(
+            children: [
+              if (canPop)
+                const SizedBox(width: GinkgoSpacing.pageInset - GinkgoSpacing.xs),
+              Flexible(child: termButton),
+              if (!examMode && canPop) currentWeekButton,
+            ],
+          ),
         ],
       ),
     );

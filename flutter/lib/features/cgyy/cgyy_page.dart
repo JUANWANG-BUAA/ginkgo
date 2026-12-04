@@ -138,7 +138,6 @@ class _CgyyPageState extends State<CgyyPage> {
                       icon: CupertinoIcons.map,
                     ),
                   ],
-                  note: '研讨室指教学楼 CGYY；图书馆另提供座位预约。',
                 ),
               AppleSection(
                 children: [

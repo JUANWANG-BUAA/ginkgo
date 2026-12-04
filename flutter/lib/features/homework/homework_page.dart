@@ -255,7 +255,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
             SliverToBoxAdapter(
               child: AppleEmptyState(
                 title: error!,
-                description: '请根据上方提示处理后重试。',
+                description: '',
                 error: true,
                 action: '重试',
                 onAction: () => load(force: true),

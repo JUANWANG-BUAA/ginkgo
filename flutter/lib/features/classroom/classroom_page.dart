@@ -389,7 +389,7 @@ class _ClassroomPageState extends State<ClassroomPage> {
                   else if (!queried && error == null && !busy)
                     const ClassroomMessageState(
                       title: '选择范围后查询',
-                      description: '查询结果来自学校当天公布的空闲安排，不会占用或预订教室。',
+                      description: '选择校区和日期即可查询空闲教室。',
                     )
                   else if (response case final result? when queried) ...[
                     ClassroomResultSummarySection(

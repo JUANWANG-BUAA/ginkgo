@@ -1,14 +1,15 @@
 import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 
+final _isoDateTilePattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})(?:$|[ T])');
+
 /// A calendar anchor for an explicit ISO date; unknown formats stay textual.
 class DateTile extends StatelessWidget {
   const DateTile(this.value, {super.key});
   final String value;
   @override
   Widget build(BuildContext context) {
-    final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})(?:$|[ T])')
-        .firstMatch(value);
+    final match = _isoDateTilePattern.firstMatch(value);
     final color = GinkgoColors.resourceBlue.resolveFrom(context);
     if (match == null) return Icon(CupertinoIcons.calendar, color: color);
     return ExcludeSemantics(

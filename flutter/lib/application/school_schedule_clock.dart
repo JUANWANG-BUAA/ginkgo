@@ -25,9 +25,15 @@ import 'package:ginkgo_mirror/application/contracts.dart';
   return ((total ~/ 60).clamp(0, 23), total % 60);
 }
 
+final _clockHmPattern = RegExp(r'(\d{1,2}):(\d{2})');
+final _isoDatePrefixPattern = RegExp(r'^(\d{4})-(\d{2})-(\d{2})');
+final _beijingDateTimePattern = RegExp(
+  r'^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?',
+);
+
 (int, int)? parseClockHm(String? raw) {
   if (raw == null) return null;
-  final match = RegExp(r'(\d{1,2}):(\d{2})').firstMatch(raw);
+  final match = _clockHmPattern.firstMatch(raw);
   if (match == null) return null;
   final h = int.tryParse(match.group(1)!);
   final m = int.tryParse(match.group(2)!);
@@ -47,7 +53,7 @@ String formatClockHm((int, int) clock) =>
 
 DateTime? parseIsoDateUtc(String? raw) {
   if (raw == null || raw.trim().isEmpty) return null;
-  final match = RegExp(r'^(\d{4})-(\d{2})-(\d{2})').firstMatch(raw.trim());
+  final match = _isoDatePrefixPattern.firstMatch(raw.trim());
   if (match == null) return null;
   final y = int.tryParse(match.group(1)!);
   final mo = int.tryParse(match.group(2)!);
@@ -63,9 +69,7 @@ String formatIsoDateUtc(DateTime date) =>
 
 DateTime? parseBeijingDateTimeUtc(String? raw) {
   if (raw == null || raw.trim().isEmpty) return null;
-  final match = RegExp(
-    r'^(\d{4})-(\d{2})-(\d{2})[T\s](\d{2}):(\d{2})(?::(\d{2}))?',
-  ).firstMatch(raw.trim());
+  final match = _beijingDateTimePattern.firstMatch(raw.trim());
   if (match == null) return null;
   final y = int.tryParse(match.group(1)!);
   final mo = int.tryParse(match.group(2)!);

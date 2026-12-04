@@ -22,6 +22,8 @@ import 'schedule_views.dart';
 import 'schedule_week_strip.dart';
 import 'schedule_widgets.dart';
 
+final _scheduleGraduateTermPattern = RegExp(r'^\d{5}$');
+
 class SchedulePage extends StatefulWidget {
   const SchedulePage({
     super.key,
@@ -29,11 +31,13 @@ class SchedulePage extends StatefulWidget {
     this.fileActions = const PlatformActions(),
     this.accountId,
     this.onOpenCheckIn,
+    this.initialViewMode = ScheduleViewMode.weekGrid,
   });
   final AcademicGateway service;
   final PlatformActions fileActions;
   final String? accountId;
   final VoidCallback? onOpenCheckIn;
+  final ScheduleViewMode initialViewMode;
   @override
   State<SchedulePage> createState() => _SchedulePageState();
 }
@@ -70,6 +74,7 @@ class _SchedulePageState extends State<SchedulePage> {
   @override
   void initState() {
     super.initState();
+    viewMode = widget.initialViewMode;
     _customCoursesRestore = _restoreCustomCourses();
     load();
   }
@@ -215,9 +220,6 @@ class _SchedulePageState extends State<SchedulePage> {
           selectedDay =
               scheduleTodayColumn(weeks[result.weekNumber]?.startDate) ??
               (days.keys.isEmpty ? 1 : days.keys.first);
-        }
-        if (result.exams.isEmpty && viewMode == ScheduleViewMode.exam) {
-          viewMode = ScheduleViewMode.weekGrid;
         }
         notice = result.failure == null
             ? null
@@ -446,10 +448,13 @@ class _SchedulePageState extends State<SchedulePage> {
   );
 
   List<Widget> _content(ScheduleResponse snapshot) {
+    final isExam = viewMode == ScheduleViewMode.exam;
     final syncNote = snapshot.fetchedAt == null && widget.service.isDemo
         ? '离线合成样例'
         : '更新于 ${schoolTimestampLabel(snapshot.fetchedAt)}';
-    final countSummary = snapshot.exams.isEmpty
+    final countSummary = isExam
+        ? '${snapshot.exams.length} 场考试 · $syncNote'
+        : snapshot.exams.isEmpty
         ? '${filtered.length} 节课 · $syncNote'
         : '${filtered.length} 节课 · ${snapshot.exams.length} 场考试 · $syncNote';
 
@@ -474,22 +479,23 @@ class _SchedulePageState extends State<SchedulePage> {
         onRefresh: () => load(force: true),
         canExport: sorted.isNotEmpty,
         onAddCustomCourse:
-            (widget.service.isDemo ||
-                widget.fileActions.localFeatureStore == null)
+            widget.service.isDemo ||
+                widget.fileActions.localFeatureStore == null
             ? null
             : _openCustomCourseEditor,
         onExportIcs: widget.fileActions.learningFileSaver == null
             ? null
             : _exportSchedule,
+        examMode: isExam,
       ),
-      if (snapshot.weeks.isNotEmpty)
+      if (snapshot.weeks.isNotEmpty && !isExam)
         ScheduleWeekStrip(
           weeks: snapshot.weeks,
           selectedWeek: selectedWeek,
           onSelected: selectWeek,
         ),
       if (notice != null) _noticeBanner(),
-      _viewModeSwitch(snapshot),
+      _viewModeSwitch(),
       if (viewMode == ScheduleViewMode.weekGrid ||
           viewMode == ScheduleViewMode.dayList)
         ScheduleCourseBrowser(
@@ -513,18 +519,20 @@ class _SchedulePageState extends State<SchedulePage> {
       else if (viewMode == ScheduleViewMode.semester)
         ScheduleSemesterWeeks(weeks: snapshot.weeks, onSelected: selectWeek)
       else
-        ScheduleExamList(exams: snapshot.exams),
-      SummaryLine('本周课表', countSummary, icon: CupertinoIcons.calendar),
+        ScheduleExamList(
+          exams: snapshot.exams,
+          graduatePortal: _scheduleGraduateTermPattern.hasMatch(snapshot.termId.trim()),
+        ),
+      SummaryLine(
+        isExam ? '考试安排' : '本周课表',
+        countSummary,
+        icon: CupertinoIcons.calendar,
+      ),
     ];
   }
 
-  Widget _viewModeSwitch(ScheduleResponse snapshot) {
-    final modes = <ScheduleViewMode>[
-      ScheduleViewMode.weekGrid,
-      ScheduleViewMode.dayList,
-      ScheduleViewMode.semester,
-      if (snapshot.exams.isNotEmpty) ScheduleViewMode.exam,
-    ];
+  Widget _viewModeSwitch() {
+    const modes = ScheduleViewMode.values;
     if (MediaQuery.textScalerOf(context).scale(1) > 1.4) {
       return ScheduleSection(
         children: [

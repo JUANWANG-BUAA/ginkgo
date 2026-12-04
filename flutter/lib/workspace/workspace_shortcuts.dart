@@ -224,9 +224,6 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
             ? () => setState(() => _draft = List.of(selected))
             : null,
       ),
-      footer: Text(
-        _preferences.memoryOnly ? '演示模式仅本次有效，不保存常用项。' : '仅保存在本机当前账号。',
-      ),
       children: [
         if (_preferences.loading) _message('正在读取常用服务偏好…'),
         if (_preferences.error != null) ...[

@@ -107,13 +107,13 @@
     - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:157</sub>
     - `Widget build(BuildContext context) => …`  <sub>:172</sub>
 - `class AppleSection extends StatelessWidget` — Modern inset groups use a continuous corner, a quiet content surface and
-  <sub>class · widgets/apple_surfaces.dart:214</sub>
-    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, });`  <sub>:215</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:226</sub>
+  <sub>class · widgets/apple_surfaces.dart:216</sub>
+    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, });`  <sub>:217</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:228</sub>
 - `class AppleListTile extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:313</sub>
-    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:314</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:331</sub>
+  <sub>class · widgets/apple_surfaces.dart:315</sub>
+    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:316</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:333</sub>
 
 ## widgets/collection_toolbar.dart
 
@@ -134,9 +134,9 @@
 ## widgets/date_tile.dart
 
 - `class DateTile extends StatelessWidget` — A calendar anchor for an explicit ISO date; unknown formats stay textual.
-  <sub>class · widgets/date_tile.dart:5</sub>
-    - `const DateTile(this.value, {super.key});`  <sub>:6</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:9</sub>
+  <sub>class · widgets/date_tile.dart:7</sub>
+    - `const DateTile(this.value, {super.key});`  <sub>:8</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:11</sub>
 
 ## widgets/day_scroll_physics.dart
 
@@ -216,21 +216,21 @@
     - `const GinkgoActivity({super.key, this.size = 22});`  <sub>:11</sub>
     - `State<GinkgoActivity> createState() => …`  <sub>:15</sub>
 - `class GinkgoLoadingView extends StatelessWidget` — Unified first-load feedback: a branded leaf plus one stable live-region
-  <sub>class · widgets/loading_widgets.dart:107</sub>
-    - `const GinkgoLoadingView({ super.key, required this.label, this.detail, this.compact = false, });`  <sub>:108</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:120</sub>
+  <sub>class · widgets/loading_widgets.dart:118</sub>
+    - `const GinkgoLoadingView({ super.key, required this.label, this.detail, this.compact = false, });`  <sub>:119</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:131</sub>
 - `class SectionFeedback extends StatelessWidget` — Stable, inline status: stale content stays in place during refresh/failure.
-  <sub>class · widgets/loading_widgets.dart:162</sub>
-    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:163</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:181</sub>
+  <sub>class · widgets/loading_widgets.dart:173</sub>
+    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:174</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:192</sub>
 - `class SectionReveal extends StatelessWidget` — Fade only on first insertion; later refreshes keep layout and content steady.
-  <sub>class · widgets/loading_widgets.dart:255</sub>
-    - `const SectionReveal({super.key, required this.child});`  <sub>:256</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:260</sub>
+  <sub>class · widgets/loading_widgets.dart:266</sub>
+    - `const SectionReveal({super.key, required this.child});`  <sub>:267</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:271</sub>
 - `class PageRefreshShortcut extends StatelessWidget` — Desktop refresh lives in the focused page, including its search fields.
-  <sub>class · widgets/loading_widgets.dart:269</sub>
-    - `const PageRefreshShortcut({super.key, required this.child, this.onRefresh});`  <sub>:270</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:275</sub>
+  <sub>class · widgets/loading_widgets.dart:280</sub>
+    - `const PageRefreshShortcut({super.key, required this.child, this.onRefresh});`  <sub>:281</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:286</sub>
 
 ## widgets/long_page_scroll.dart
 

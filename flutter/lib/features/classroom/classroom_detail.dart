@@ -55,20 +55,6 @@ class ClassroomDetail extends StatelessWidget {
             header: const Text('节次状态'),
             children: [ClassroomSectionStates(states: room.sectionStates)],
           ),
-          AppleSection(
-            children: [
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Text(
-                  '✓ 表示学校标为空闲；— 表示未标为空闲，不代表已确认占用。实际使用前请以现场和学校安排为准。',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     ),

@@ -1,11 +1,10 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/application/graduate.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
-import 'package:ginkgo_mirror/application/graduate.dart';
-
-/// Search, filters and the result count of the course list. The page owns
-/// the filter state; this section only reports it back.
+/// Search, compact filter row and the result count of the course list.
 class GraduateCourseControls extends StatelessWidget {
   const GraduateCourseControls({
     super.key,
@@ -39,7 +38,12 @@ class GraduateCourseControls extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+        padding: const EdgeInsets.fromLTRB(
+          GinkgoSpacing.pageInset,
+          GinkgoSpacing.pageInset,
+          GinkgoSpacing.pageInset,
+          0,
+        ),
         child: CupertinoSearchTextField(
           key: const Key('graduate-search'),
           controller: search,
@@ -49,28 +53,65 @@ class GraduateCourseControls extends StatelessWidget {
       ),
       AppleSection(
         children: [
-          ApplePickerTile<String>(
-            title: '课程类别',
-            value: category,
-            values: categories,
-            label: (value) => value,
-            onSelected: onCategoryChanged,
-          ),
-          ApplePickerTile<GraduateCourseFilter>(
-            title: '完成状态',
-            value: filter,
-            values: GraduateCourseFilter.values,
-            label: (value) => value.label,
-            onSelected: onFilterChanged,
-          ),
+          if (MediaQuery.textScalerOf(context).scale(1) > 1.4) ...[
+            ApplePickerTile<String>(
+              title: '课程类别',
+              value: category,
+              values: categories,
+              useWheel: categories.length > 8,
+              label: (value) => value,
+              onSelected: onCategoryChanged,
+            ),
+            ApplePickerTile<GraduateCourseFilter>(
+              title: '完成状态',
+              value: filter,
+              values: GraduateCourseFilter.values,
+              label: (value) => value.label,
+              onSelected: onFilterChanged,
+            ),
+          ] else
+            Row(
+              children: [
+                Expanded(
+                  child: ApplePickerTile<String>(
+                    title: '课程类别',
+                    value: category,
+                    values: categories,
+                    useWheel: categories.length > 8,
+                    label: (value) => value,
+                    onSelected: onCategoryChanged,
+                  ),
+                ),
+                Container(
+                  width: GinkgoSpacing.hairline,
+                  height: GinkgoSpacing.xxl,
+                  color: CupertinoColors.separator
+                      .resolveFrom(context)
+                      .withValues(alpha: 0.35),
+                ),
+                Expanded(
+                  child: ApplePickerTile<GraduateCourseFilter>(
+                    title: '完成状态',
+                    value: filter,
+                    values: GraduateCourseFilter.values,
+                    label: (value) => value.label,
+                    onSelected: onFilterChanged,
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(24, 16, 24, 12),
+        padding: const EdgeInsets.fromLTRB(
+          GinkgoSpacing.xl,
+          GinkgoSpacing.md,
+          GinkgoSpacing.xl,
+          GinkgoSpacing.sm,
+        ),
         child: Text(
           '$resultCount 条课程记录',
-          style: TextStyle(
-            fontSize: 14,
+          style: GinkgoTypography.footnote.copyWith(
             color: CupertinoColors.secondaryLabel.resolveFrom(context),
           ),
         ),

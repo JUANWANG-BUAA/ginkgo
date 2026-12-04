@@ -247,7 +247,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
               children: [
                 AppleEmptyState(
                   title: error!,
-                  description: data == null ? '请根据上方提示处理后重试。' : '正在保留上次详情。',
+                  description: data == null ? '' : '正在保留上次详情。',
                   error: true,
                   action: '重试',
                   onAction: () => load(force: true),

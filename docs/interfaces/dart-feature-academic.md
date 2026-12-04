@@ -5,6 +5,17 @@
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 `flutter/lib/features/academic/` 的页面、域内组件与模型。
 
+## features/academic/academic_hub_page.dart
+
+- `enum AcademicIdentity { undergraduate, graduate }` — Academic portal role inferred from the signed-in BUAA student ID.
+  <sub>enum · features/academic/academic_hub_page.dart:9</sub>
+- `AcademicIdentity resolveAcademicIdentity(String? accountId) {…}` — Infers whether [accountId] belongs to a BUAA graduate or undergraduate
+  <sub>function · features/academic/academic_hub_page.dart:17</sub>
+- `class AcademicHubPage extends StatelessWidget` — Unified Academic Center destination (`教务`). Automatically opens the
+  <sub>class · features/academic/academic_hub_page.dart:31</sub>
+    - `const AcademicHubPage({ super.key, required this.service, this.creditMapGateway, this.accountId, this.onOpenFeature, });`  <sub>:32</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:46</sub>
+
 ## features/academic/rules_page.dart
 
 - `class RulesPage extends StatefulWidget`

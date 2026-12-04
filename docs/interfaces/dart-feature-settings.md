@@ -70,17 +70,17 @@
     - `const AppearancePage({super.key});`  <sub>:14</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:16</sub>
 - `class SystemPreferencesPage extends StatefulWidget`
-  <sub>class · features/settings/preferences_pages.dart:99</sub>
-    - `const SystemPreferencesPage({ super.key, this.service = const NativeSystemSettingsService(), });`  <sub>:100</sub>
-    - `State<SystemPreferencesPage> createState() => …`  <sub>:106</sub>
+  <sub>class · features/settings/preferences_pages.dart:97</sub>
+    - `const SystemPreferencesPage({ super.key, this.service = const NativeSystemSettingsService(), });`  <sub>:98</sub>
+    - `State<SystemPreferencesPage> createState() => …`  <sub>:104</sub>
 - `class PrivacyPage extends StatelessWidget`
-  <sub>class · features/settings/preferences_pages.dart:363</sub>
-    - `const PrivacyPage({super.key});`  <sub>:364</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:366</sub>
+  <sub>class · features/settings/preferences_pages.dart:361</sub>
+    - `const PrivacyPage({super.key});`  <sub>:362</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:364</sub>
 - `class AboutPage extends StatefulWidget`
-  <sub>class · features/settings/preferences_pages.dart:412</sub>
-    - `const AboutPage({ super.key, this.system = const NativeSystemSettingsService(), });`  <sub>:413</sub>
-    - `State<AboutPage> createState() => …`  <sub>:419</sub>
+  <sub>class · features/settings/preferences_pages.dart:410</sub>
+    - `const AboutPage({ super.key, this.system = const NativeSystemSettingsService(), });`  <sub>:411</sub>
+    - `State<AboutPage> createState() => …`  <sub>:417</sub>
 
 ## features/settings/settings_page.dart
 

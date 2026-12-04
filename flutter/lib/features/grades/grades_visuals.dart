@@ -65,8 +65,8 @@ class GradesInstrumentCard extends StatelessWidget {
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     final note = demo
-        ? '离线合成样例 · 统计百分制或计分方式未标明的有效数字成绩'
-        : '统计百分制或计分方式未标明的有效数字成绩 · 更新于 ${schoolTimestampLabel(data.fetchedAt)}';
+        ? '离线演示'
+        : '更新于 ${schoolTimestampLabel(data.fetchedAt)}';
 
     final heroMetrics = Column(
       crossAxisAlignment: CrossAxisAlignment.start,

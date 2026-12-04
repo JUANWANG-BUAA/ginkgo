@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/features/academic/academic_hub_page.dart';
 import 'package:ginkgo_mirror/features/bykc/bykc_page.dart';
 import 'package:ginkgo_mirror/features/campus_card/campus_card_page.dart';
 import 'package:ginkgo_mirror/features/campus/campus_activities_page.dart';
@@ -19,6 +20,8 @@ import 'package:ginkgo_mirror/features/learning/learning_page.dart';
 import 'package:ginkgo_mirror/features/network_account/network_account_page.dart';
 import 'package:ginkgo_mirror/features/notices/notices_page.dart';
 import 'package:ginkgo_mirror/features/schedule/schedule_page.dart';
+import 'package:ginkgo_mirror/features/schedule/schedule_widgets.dart'
+    show ScheduleViewMode;
 import 'package:ginkgo_mirror/features/shuttle/shuttle_page.dart';
 import 'package:ginkgo_mirror/workspace/more_page.dart';
 import 'package:ginkgo_mirror/features/settings/network_diagnostics_page.dart';
@@ -147,10 +150,36 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     ),
   ),
   WorkspaceDestination(
+    id: 'academic',
+    title: '教务',
+    icon: CupertinoIcons.rectangle_stack_person_crop_fill,
+    section: WorkspaceSection.academics,
+    build: (context) => AcademicHubPage(
+      service: context.service,
+      creditMapGateway: context.capabilities.graduateCreditMap,
+      accountId: context.accountId,
+      onOpenFeature: context.openFeature,
+    ),
+  ),
+  WorkspaceDestination(
+    id: 'exams',
+    title: '考试安排',
+    icon: CupertinoIcons.doc_checkmark_fill,
+    section: WorkspaceSection.academics,
+    build: (context) => SchedulePage(
+      service: context.service,
+      fileActions: context.platformActions,
+      accountId: context.accountId,
+      initialViewMode: ScheduleViewMode.exam,
+      onOpenCheckIn: () => context.openFeature('checkin'),
+    ),
+  ),
+  WorkspaceDestination(
     id: 'undergraduate',
     title: '本科生教务',
     icon: CupertinoIcons.rosette,
     section: WorkspaceSection.academics,
+    sidebar: false,
     build: (context) => UndergraduatePage(
       service: context.service,
       onOpenFeature: context.openFeature,
@@ -161,9 +190,11 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     title: '研究生教务',
     icon: CupertinoIcons.briefcase_fill,
     section: WorkspaceSection.academics,
+    sidebar: false,
     build: (context) => GraduatePage(
       service: context.service,
       creditMapGateway: context.capabilities.graduateCreditMap,
+      onOpenFeature: context.openFeature,
     ),
   ),
   WorkspaceDestination(
@@ -176,6 +207,7 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
       service: context.service,
       creditMapGateway: context.capabilities.graduateCreditMap,
       initialView: GraduateView.credits,
+      onOpenFeature: context.openFeature,
     ),
   ),
   WorkspaceDestination(
