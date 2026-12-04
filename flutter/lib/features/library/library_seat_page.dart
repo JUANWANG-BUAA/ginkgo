@@ -300,14 +300,14 @@ class _LibrarySeatPageState extends State<LibrarySeatPage> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+                        padding: const EdgeInsets.only(left: GinkgoSpacing.base, top: GinkgoSpacing.sm, right: GinkgoSpacing.base),
                         child: Text(
                           widget.area.name,
-                          style: const TextStyle(fontSize: 13),
+                          style: TextStyle(fontSize: GinkgoTypography.footnote.fontSize),
                         ),
                       ),
                       Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 0),
+                        padding: const EdgeInsets.only(left: GinkgoSpacing.base, top: GinkgoSpacing.base, right: GinkgoSpacing.base),
                         child: LibraryFilterField(
                           placeholder: '搜索座位编号',
                           filterKey: const Key('library-seat-search'),
@@ -385,7 +385,7 @@ class _LibrarySeatPageState extends State<LibrarySeatPage> {
                   child: Text(
                     '选择空闲座位后确认预约。',
                     style: TextStyle(
-                      fontSize: 13,
+                      fontSize: GinkgoTypography.footnote.fontSize,
                       color: CupertinoColors.secondaryLabel.resolveFrom(
                         context,
                       ),
@@ -393,7 +393,7 @@ class _LibrarySeatPageState extends State<LibrarySeatPage> {
                   ),
                 ),
               ),
-            const SliverToBoxAdapter(child: SizedBox(height: 96)),
+            const SliverToBoxAdapter(child: SizedBox(height: GinkgoSpacing.bottomScrollClearance)),
           ],
         ),
       ),

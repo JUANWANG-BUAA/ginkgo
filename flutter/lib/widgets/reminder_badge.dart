@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// iOS-style unread capsule: semantic label, no color-only meaning.
 class ReminderBadge extends StatelessWidget {
@@ -17,18 +18,18 @@ class ReminderBadge extends StatelessWidget {
           child: Semantics(
             label: '$count 条未读提醒',
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
+              padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.xs, vertical: GinkgoSpacing.opticalIconInset),
               constraints: const BoxConstraints(minWidth: 16, minHeight: 16),
               decoration: BoxDecoration(
                 color: CupertinoColors.systemRed.resolveFrom(context),
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(GinkgoRadii.compact),
               ),
               child: Text(
                 count > 99 ? '99+' : '$count',
                 textAlign: TextAlign.center,
-                style: const TextStyle(
+                style: TextStyle(
                   color: CupertinoColors.white,
-                  fontSize: 10,
+                  fontSize: GinkgoTypography.tabLabel.fontSize,
                   fontWeight: FontWeight.w600,
                 ),
               ),

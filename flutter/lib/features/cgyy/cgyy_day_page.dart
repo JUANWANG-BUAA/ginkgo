@@ -14,6 +14,7 @@ import 'cgyy_models.dart';
 import 'cgyy_order_detail_page.dart';
 import 'cgyy_review_page.dart';
 import 'cgyy_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 export 'cgyy_gateway.dart' show CgyyLoader;
 
@@ -335,7 +336,7 @@ class _CgyyDayPageState extends State<CgyyDayPage> {
                 enabled: !busy && !actionBusy && guardKnown && !reviewRequired,
                 onCancel: cancelOrder,
               ),
-            const SizedBox(height: 32),
+            const SizedBox(height: GinkgoSpacing.xxl),
           ],
         ),
       ),

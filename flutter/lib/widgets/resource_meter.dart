@@ -24,10 +24,10 @@ class ResourceMeter extends StatelessWidget {
   static const double _barHeight = 8.0;
   static const EdgeInsets _chevronPadding = EdgeInsets.only(
     left: GinkgoSpacing.sm,
-    top: GinkgoSpacing.opticalIconInset * 2,
+    top: GinkgoSpacing.xxs,
   );
   static const EdgeInsets _subBaselinePadding = EdgeInsets.only(
-    bottom: GinkgoSpacing.opticalIconInset * 2,
+    bottom: GinkgoSpacing.xxs,
   );
 
   @override
@@ -120,7 +120,7 @@ class ResourceMeter extends StatelessWidget {
             ],
           ),
           if (ratio != null) ...[
-            const SizedBox(height: GinkgoSpacing.sm + GinkgoSpacing.opticalIconInset * 2),
+            const SizedBox(height: GinkgoSpacing.sm + GinkgoSpacing.xxs),
             Semantics(
               label: '$label 空闲比例',
               value: '$pct%',

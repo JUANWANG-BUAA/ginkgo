@@ -339,12 +339,7 @@ class _GraduatePageState extends State<GraduatePage> {
                         if (widget.creditMapGateway != null) ...[
                           if (creditMap.value?.data?.nodes.isNotEmpty == true)
                             const Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                GinkgoSpacing.xl,
-                                GinkgoSpacing.xl,
-                                GinkgoSpacing.xl,
-                                GinkgoSpacing.sm,
-                              ),
+                              padding: EdgeInsets.fromLTRB(GinkgoSpacing.xl, GinkgoSpacing.xl, GinkgoSpacing.xl, GinkgoSpacing.sm),
                               child: FeatureSectionTitle(
                                 '类别与课组',
                                 icon: CupertinoIcons.square_grid_2x2,

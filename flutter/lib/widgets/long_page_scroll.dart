@@ -45,7 +45,7 @@ class LongPageScroll extends StatelessWidget {
               decoration: BoxDecoration(
                 color: CupertinoColors.secondarySystemGroupedBackground
                     .resolveFrom(context),
-                borderRadius: BorderRadius.circular(24),
+                borderRadius: BorderRadius.circular(GinkgoRadii.sheet),
                 border: Border.all(
                   color: CupertinoColors.separator.resolveFrom(context),
                   width: 0.5,
@@ -79,12 +79,17 @@ class LongPageScroll extends StatelessWidget {
                     );
                   }
                 },
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(CupertinoIcons.arrow_up_to_line, size: 17),
-                    SizedBox(width: 6),
-                    Text('顶部', style: TextStyle(fontSize: 14)),
+                    const Icon(CupertinoIcons.arrow_up_to_line, size: 17),
+                    const SizedBox(width: GinkgoSpacing.small),
+                    Text(
+                      '顶部',
+                      style: TextStyle(
+                        fontSize: GinkgoTypography.subheadline.fontSize,
+                      ),
+                    ),
                   ],
                 ),
               ),

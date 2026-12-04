@@ -119,7 +119,7 @@ class LearningResourceSection extends StatelessWidget {
             child: Text(
               '根目录',
               style: TextStyle(
-                fontSize: 14,
+                fontSize: GinkgoTypography.subheadline.fontSize,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
             ),
@@ -147,7 +147,7 @@ class LearningResourceSection extends StatelessWidget {
           child: const Text('返回上一级'),
         ),
       Padding(
-        padding: const EdgeInsets.all(16),
+        padding: GinkgoSpacing.edgeInsetsCard,
         child: CupertinoSearchTextField(
           key: ValueKey(
             'learning-resource-search-${path.map((f) => f.id).join('/')}/$page',

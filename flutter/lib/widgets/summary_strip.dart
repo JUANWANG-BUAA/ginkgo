@@ -81,12 +81,7 @@ class SummaryStrip extends StatelessWidget {
               container: true,
               label: note,
               child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  GinkgoSpacing.base,
-                  GinkgoSpacing.xs,
-                  GinkgoSpacing.base,
-                  0,
-                ),
+                padding: const EdgeInsets.only(left: GinkgoSpacing.base, top: GinkgoSpacing.xs, right: GinkgoSpacing.base),
                 child: ExcludeSemantics(
                   child: Builder(
                     builder: (context) {

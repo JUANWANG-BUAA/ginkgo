@@ -11,7 +11,7 @@
 - [features/schedule/schedule_controls.dart](#featuresscheduleschedulecontrolsdart) (1)
 - [features/schedule/schedule_course_detail.dart](#featuresscheduleschedulecoursedetaildart) (1)
 - [features/schedule/schedule_day_strip.dart](#featuresschedulescheduledaystripdart) (1)
-- [features/schedule/schedule_export_and_custom_sheets.dart](#featuresschedulescheduleexportandcustomsheetsdart) (5)
+- [features/schedule/schedule_export_and_custom_sheets.dart](#featuresschedulescheduleexportandcustomsheetsdart) (7)
 - [features/schedule/schedule_grid.dart](#featuresscheduleschedulegriddart) (1)
 - [features/schedule/schedule_grid_course_block.dart](#featuresscheduleschedulegridcourseblockdart) (1)
 - [features/schedule/schedule_grid_layout.dart](#featuresscheduleschedulegridlayoutdart) (1)
@@ -54,17 +54,21 @@
 ## features/schedule/schedule_export_and_custom_sheets.dart
 
 - `enum ScheduleExportFormat { ics, wakeup }`
-  <sub>enum · features/schedule/schedule_export_and_custom_sheets.dart:9</sub>
+  <sub>enum · features/schedule/schedule_export_and_custom_sheets.dart:12</sub>
 - `class ScheduleExportChoice`
-  <sub>class · features/schedule/schedule_export_and_custom_sheets.dart:11</sub>
-    - `const ScheduleExportChoice({ required this.format, required this.selectedIds, });`  <sub>:12</sub>
+  <sub>class · features/schedule/schedule_export_and_custom_sheets.dart:14</sub>
+    - `const ScheduleExportChoice({ required this.format, required this.selectedIds, });`  <sub>:15</sub>
 - `class CustomCourseEditorOutcome`
-  <sub>class · features/schedule/schedule_export_and_custom_sheets.dart:21</sub>
-    - `const CustomCourseEditorOutcome({this.saved, this.deletedId});`  <sub>:22</sub>
+  <sub>class · features/schedule/schedule_export_and_custom_sheets.dart:24</sub>
+    - `const CustomCourseEditorOutcome({this.saved, this.deletedId});`  <sub>:25</sub>
 - `Future<ScheduleExportChoice?> showScheduleExportSheet( BuildContext context, { required List<ScheduleCourse> courses, required int weekNumber, }) {…}` — Modal sheet letting the user choose export format (`.ics` or WakeUp) and
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:30</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:33</sub>
 - `Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet( BuildContext context, { required int initialWeek, CustomScheduleCourse? existing, }) async {…}` — Modal editor for adding, editing, or deleting a local-only custom course.
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:172</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:175</sub>
+- `LearningDownload buildScheduleExportDownload({ required ScheduleResponse snapshot, required List<ScheduleCourse> courses, required ScheduleExportChoice choice, }) => …` — Builds the exported `.ics` or WakeUp download payload for [choice].
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:458</sub>
+- `Future<ScheduleCourse?> showScheduleConflictSheet( BuildContext context, List<ScheduleCourse> overlap, ) => …` — Modal picker shown when multiple courses overlap in the same timetable slot.
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:482</sub>
 
 ## features/schedule/schedule_grid.dart
 
@@ -89,9 +93,9 @@
 ## features/schedule/schedule_page.dart
 
 - `class SchedulePage extends StatefulWidget`
-  <sub>class · features/schedule/schedule_page.dart:27</sub>
-    - `const SchedulePage({ super.key, required this.service, this.fileActions = const PlatformActions(), this.accountId, this.onOpenCheckIn, this.initialViewMode = ScheduleViewMode.weekGrid, });`  <sub>:28</sub>
-    - `State<SchedulePage> createState() => …`  <sub>:42</sub>
+  <sub>class · features/schedule/schedule_page.dart:25</sub>
+    - `const SchedulePage({ super.key, required this.service, this.fileActions = const PlatformActions(), this.accountId, this.onOpenCheckIn, this.initialViewMode = ScheduleViewMode.weekGrid, });`  <sub>:26</sub>
+    - `State<SchedulePage> createState() => …`  <sub>:40</sub>
 
 ## features/schedule/schedule_style.dart
 
@@ -115,13 +119,13 @@
     - `const ScheduleCourseBrowser({ super.key, required this.snapshot, required this.courses, required this.days, required this.weeks, required this.mode, required this.search, required this.searchVisible, required this.selectedDay, required this.onSelectedDay, required this.onSearchChanged, required this.onCourseTap, this.onConflictTap, this.onSwipeWeek, });`  <sub>:17</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:48</sub>
 - `class ScheduleSemesterWeeks extends StatelessWidget` — The teaching weeks of the term, presented as an iOS grouped list.
-  <sub>class · features/schedule/schedule_views.dart:179</sub>
-    - `const ScheduleSemesterWeeks({ super.key, required this.weeks, required this.onSelected, });`  <sub>:180</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:189</sub>
+  <sub>class · features/schedule/schedule_views.dart:169</sub>
+    - `const ScheduleSemesterWeeks({ super.key, required this.weeks, required this.onSelected, });`  <sub>:170</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:179</sub>
 - `class ScheduleExamList extends StatelessWidget` — The exam schedule of the term, styled after iOS Academic cards.
-  <sub>class · features/schedule/schedule_views.dart:250</sub>
-    - `const ScheduleExamList({ super.key, required this.exams, this.graduatePortal = false, });`  <sub>:251</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:260</sub>
+  <sub>class · features/schedule/schedule_views.dart:240</sub>
+    - `const ScheduleExamList({ super.key, required this.exams, this.graduatePortal = false, });`  <sub>:241</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:250</sub>
 
 ## features/schedule/schedule_week_strip.dart
 

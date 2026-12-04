@@ -46,12 +46,12 @@
 | [Flutter 功能域：network_account](dart-feature-network_account.md) | `dart-feature-network_account.md` | 6 |
 | [Flutter 功能域：notices](dart-feature-notices.md) | `dart-feature-notices.md` | 1 |
 | [Flutter 功能域：reservations](dart-feature-reservations.md) | `dart-feature-reservations.md` | 1 |
-| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 31 |
+| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 33 |
 | [Flutter 功能域：settings](dart-feature-settings.md) | `dart-feature-settings.md` | 18 |
 | [Flutter 功能域：shuttle](dart-feature-shuttle.md) | `dart-feature-shuttle.md` | 8 |
 | [Flutter 功能域：tasks](dart-feature-tasks.md) | `dart-feature-tasks.md` | 6 |
-| [Flutter 功能域：today](dart-feature-today.md) | `dart-feature-today.md` | 22 |
-| [Flutter 功能域：undergraduate](dart-feature-undergraduate.md) | `dart-feature-undergraduate.md` | 1 |
+| [Flutter 功能域：today](dart-feature-today.md) | `dart-feature-today.md` | 23 |
+| [Flutter 功能域：undergraduate](dart-feature-undergraduate.md) | `dart-feature-undergraduate.md` | 4 |
 
 ## 快速导航
 

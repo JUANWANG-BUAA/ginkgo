@@ -16,7 +16,7 @@
 - [features/today/today_grade_notice_banner.dart](#featurestodaytodaygradenoticebannerdart) (1)
 - [features/today/today_homework_section.dart](#featurestodaytodayhomeworksectiondart) (2)
 - [features/today/today_page.dart](#featurestodaytodaypagedart) (1)
-- [features/today/today_page_actions.dart](#featurestodaytodaypageactionsdart) (1)
+- [features/today/today_page_actions.dart](#featurestodaytodaypageactionsdart) (2)
 - [features/today/today_page_header.dart](#featurestodaytodaypageheaderdart) (3)
 - [features/today/today_presentation.dart](#featurestodaytodaypresentationdart) (1)
 - [features/today/today_status_strip.dart](#featurestodaytodaystatusstripdart) (1)
@@ -103,18 +103,20 @@
 ## features/today/today_page.dart
 
 - `class TodayPage extends StatefulWidget`
-  <sub>class · features/today/today_page.dart:34</sub>
-    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:35</sub>
-    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:59</sub>
-    - `State<TodayPage> createState() => …`  <sub>:61</sub>
+  <sub>class · features/today/today_page.dart:33</sub>
+    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:34</sub>
+    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:58</sub>
+    - `State<TodayPage> createState() => …`  <sub>:60</sub>
 
 ## features/today/today_page_actions.dart
 
 - `class TodayNavigator` — Opens the pages the today dashboard links to. Only one route may be
-  <sub>class · features/today/today_page_actions.dart:12</sub>
-    - `bool get opening => …` — True while a linked page is being opened.  <sub>:16</sub>
-    - `Future<void> openTasks( BuildContext context, { required MirrorService service, required PlatformActions fileActions, required String? storageRoot, required String? taskId, required bool Function() isCurrent, required Future<void> Function() reload, required void Function(String message) onFailure, }) async {…}`  <sub>:18</sub>
-    - `Future<void> openHomework( BuildContext context, { required MirrorService service, required PlatformActions fileActions, required String? storageRoot, required HomeworkItem item, required bool Function() isCurrent, required Future<void> Function() reload, required void Function(String message) onFailure, }) async {…}`  <sub>:53</sub>
+  <sub>class · features/today/today_page_actions.dart:18</sub>
+    - `bool get opening => …` — True while a linked page is being opened.  <sub>:22</sub>
+    - `Future<void> openTasks( BuildContext context, { required MirrorService service, required PlatformActions fileActions, required String? storageRoot, required String? taskId, required bool Function() isCurrent, required Future<void> Function() reload, required void Function(String message) onFailure, }) async {…}`  <sub>:24</sub>
+    - `Future<void> openHomework( BuildContext context, { required MirrorService service, required PlatformActions fileActions, required String? storageRoot, required HomeworkItem item, required bool Function() isCurrent, required Future<void> Function() reload, required void Function(String message) onFailure, }) async {…}`  <sub>:59</sub>
+- `bool isAllQuietToday({ required DateTime now, required int errorSections, required bool examsVisible, required TodayResponse? courseData, required HomeworkResponse? homeworkData, required TodayTasksSnapshot? tasksData, required CheckInResponse? checkinData, required CourseVisibility? visibility, }) {…}` — True only when every Today section has confirmed, fresh, error-free data
+  <sub>function · features/today/today_page_actions.dart:96</sub>
 
 ## features/today/today_page_header.dart
 

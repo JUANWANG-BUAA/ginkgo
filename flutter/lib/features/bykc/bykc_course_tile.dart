@@ -69,10 +69,10 @@ class BykcCourseTile extends StatelessWidget {
           : null,
       title: Text(
         course.name,
-        style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+        style: TextStyle(fontSize: GinkgoTypography.body.fontSize, fontWeight: FontWeight.w600),
       ),
       subtitle: Padding(
-        padding: const EdgeInsets.only(top: 8),
+        padding: const EdgeInsets.only(top: GinkgoSpacing.sm),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -116,14 +116,14 @@ class BykcCourseTile extends StatelessWidget {
               ),
             ],
             if ((course.position ?? '').trim().isNotEmpty) ...[
-              const SizedBox(height: 5),
+              const SizedBox(height: GinkgoSpacing.compact),
               BykcMetadata(
                 icon: CupertinoIcons.location,
                 text: course.position!,
               ),
             ],
             if ((course.teacher ?? '').trim().isNotEmpty) ...[
-              const SizedBox(height: 5),
+              const SizedBox(height: GinkgoSpacing.compact),
               BykcMetadata(
                 icon: CupertinoIcons.person,
                 text: course.teacher!,

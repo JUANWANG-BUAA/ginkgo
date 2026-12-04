@@ -13,6 +13,7 @@ import 'learning_announcement_page.dart';
 import 'learning_cards.dart';
 import 'learning_resource_section.dart';
 import 'learning_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 enum LearningCourseTab { resources, announcements, assessments }
 
@@ -434,7 +435,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
             ),
             if (linkError != null) LearningText(linkError!, warning: true),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              padding: const EdgeInsets.fromLTRB(GinkgoSpacing.base, GinkgoSpacing.xs, GinkgoSpacing.base, GinkgoSpacing.md),
               child: SizedBox(
                 width: double.infinity,
                 child: CupertinoSlidingSegmentedControl<LearningCourseTab>(

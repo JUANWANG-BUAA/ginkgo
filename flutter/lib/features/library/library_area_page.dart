@@ -10,6 +10,7 @@ import 'package:ginkgo_mirror/widgets/resource_meter.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 
 import 'library_slot_page.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// Library hierarchy and explicit, single-attempt booking actions.
 class LibraryAreaPage extends StatefulWidget {
@@ -164,7 +165,7 @@ class _LibraryAreaPageState extends State<LibraryAreaPage> {
                         ),
                   ],
                 ),
-              const SizedBox(height: 96),
+              const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
             ],
           ),
         ],

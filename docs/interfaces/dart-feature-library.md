@@ -33,17 +33,17 @@
 ## features/library/library_area_page.dart
 
 - `class LibraryAreaPage extends StatefulWidget` — Library hierarchy and explicit, single-attempt booking actions.
-  <sub>class · features/library/library_area_page.dart:15</sub>
-    - `const LibraryAreaPage({ super.key, required this.service, required this.venue, required this.onReservationChanged, required this.onViewReservations, });`  <sub>:16</sub>
-    - `final Future<void> Function() onReservationChanged;`  <sub>:23</sub>
-    - `State<LibraryAreaPage> createState() => …`  <sub>:28</sub>
+  <sub>class · features/library/library_area_page.dart:16</sub>
+    - `const LibraryAreaPage({ super.key, required this.service, required this.venue, required this.onReservationChanged, required this.onViewReservations, });`  <sub>:17</sub>
+    - `final Future<void> Function() onReservationChanged;`  <sub>:24</sub>
+    - `State<LibraryAreaPage> createState() => …`  <sub>:29</sub>
 
 ## features/library/library_books_page.dart
 
 - `class LibraryBooksPage extends StatefulWidget` — Public OPAC search. Anonymous, read-only and never personal: holdings are
-  <sub>class · features/library/library_books_page.dart:16</sub>
-    - `const LibraryBooksPage({super.key, required this.service});`  <sub>:17</sub>
-    - `State<LibraryBooksPage> createState() => …`  <sub>:20</sub>
+  <sub>class · features/library/library_books_page.dart:17</sub>
+    - `const LibraryBooksPage({super.key, required this.service});`  <sub>:18</sub>
+    - `State<LibraryBooksPage> createState() => …`  <sub>:21</sub>
 
 ## features/library/library_cards.dart
 
@@ -104,9 +104,9 @@
 ## features/library/library_history_page.dart
 
 - `class LibraryHistoryPage extends StatefulWidget` — member/seat is a read-only POST. Page failures never advance the cursor.
-  <sub>class · features/library/library_history_page.dart:12</sub>
-    - `const LibraryHistoryPage({super.key, required this.service});`  <sub>:13</sub>
-    - `State<LibraryHistoryPage> createState() => …`  <sub>:16</sub>
+  <sub>class · features/library/library_history_page.dart:13</sub>
+    - `const LibraryHistoryPage({super.key, required this.service});`  <sub>:14</sub>
+    - `State<LibraryHistoryPage> createState() => …`  <sub>:17</sub>
 
 ## features/library/library_holdings_page.dart
 
@@ -118,9 +118,9 @@
 ## features/library/library_loans_page.dart
 
 - `class LibraryLoansPage extends StatefulWidget` — Private records live in session memory only (never written to disk) and are
-  <sub>class · features/library/library_loans_page.dart:16</sub>
-    - `const LibraryLoansPage({super.key, this.gateway, this.officialGateway});`  <sub>:17</sub>
-    - `State<LibraryLoansPage> createState() => …`  <sub>:24</sub>
+  <sub>class · features/library/library_loans_page.dart:17</sub>
+    - `const LibraryLoansPage({super.key, this.gateway, this.officialGateway});`  <sub>:18</sub>
+    - `State<LibraryLoansPage> createState() => …`  <sub>:25</sub>
 
 ## features/library/library_page.dart
 
@@ -140,10 +140,10 @@
 ## features/library/library_slot_page.dart
 
 - `class LibrarySlotPage extends StatefulWidget` — Library hierarchy and explicit, single-attempt booking actions.
-  <sub>class · features/library/library_slot_page.dart:17</sub>
-    - `const LibrarySlotPage({ super.key, required this.service, required this.area, required this.onReservationChanged, required this.onViewReservations, });`  <sub>:18</sub>
-    - `final Future<void> Function() onReservationChanged;`  <sub>:25</sub>
-    - `State<LibrarySlotPage> createState() => …`  <sub>:30</sub>
+  <sub>class · features/library/library_slot_page.dart:18</sub>
+    - `const LibrarySlotPage({ super.key, required this.service, required this.area, required this.onReservationChanged, required this.onViewReservations, });`  <sub>:19</sub>
+    - `final Future<void> Function() onReservationChanged;`  <sub>:26</sub>
+    - `State<LibrarySlotPage> createState() => …`  <sub>:31</sub>
 
 ## features/library/library_stats_page.dart
 

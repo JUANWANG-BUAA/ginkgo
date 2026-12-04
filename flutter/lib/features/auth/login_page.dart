@@ -353,7 +353,7 @@ class _LoginPageState extends State<LoginPage> {
                         height: 84,
                         decoration: BoxDecoration(
                           color: GinkgoColors.accent.withValues(alpha: .1),
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(GinkgoRadii.sheet),
                         ),
                         child: const Center(
                           child: GinkgoMark(
@@ -370,7 +370,7 @@ class _LoginPageState extends State<LoginPage> {
                       'Ginkgo',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 32,
+                        fontSize: GinkgoTypography.metricProminentSize,
                         fontWeight: FontWeight.w700,
                         letterSpacing: -.7,
                       ),
@@ -387,7 +387,7 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: GinkgoSpacing.xxl),
                     Padding(
-                      padding: const EdgeInsets.only(left: 4, bottom: 12),
+                      padding: const EdgeInsets.only(left: GinkgoSpacing.xs, bottom: GinkgoSpacing.md),
                       child: Text(
                         '统一身份认证',
                         style: GinkgoTypography.subheadline.copyWith(

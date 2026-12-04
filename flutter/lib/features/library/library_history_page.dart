@@ -7,6 +7,7 @@ import 'package:ginkgo_mirror/application/contracts.dart'
     show LibraryHistoryResponse;
 
 import 'library_controls.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// member/seat is a read-only POST. Page failures never advance the cursor.
 class LibraryHistoryPage extends StatefulWidget {
@@ -148,7 +149,7 @@ class _LibraryHistoryPageState extends State<LibraryHistoryPage> {
                             booking.title.isEmpty ? '图书馆座位' : booking.title,
                           ),
                           subtitle: Padding(
-                            padding: const EdgeInsets.only(top: 6),
+                            padding: const EdgeInsets.only(top: GinkgoSpacing.small),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -159,7 +160,7 @@ class _LibraryHistoryPageState extends State<LibraryHistoryPage> {
                                       '${clock(booking.startTime)}–${clock(booking.endTime)}',
                                   ].where((s) => s.isNotEmpty).join(' · '),
                                 ),
-                                const SizedBox(height: 4),
+                                const SizedBox(height: GinkgoSpacing.xs),
                                 Text(
                                   booking.statusName.isEmpty
                                       ? '状态未确认'
@@ -177,7 +178,7 @@ class _LibraryHistoryPageState extends State<LibraryHistoryPage> {
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: GinkgoSpacing.edgeInsetsCard,
                   child: LibraryPageButtons(
                     canGoPrevious: !busy && result.page > 1,
                     canGoNext: !busy && result.hasNext,
@@ -188,7 +189,7 @@ class _LibraryHistoryPageState extends State<LibraryHistoryPage> {
                   ),
                 ),
               ],
-              const SizedBox(height: 96),
+              const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
             ],
           ),
         ],

@@ -8,6 +8,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 
 import 'library_seat_page.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// Library hierarchy and explicit, single-attempt booking actions.
 ///
@@ -191,7 +192,7 @@ class _LibrarySlotPageState extends State<LibrarySlotPage> {
                         ),
                   ],
                 ),
-              const SizedBox(height: 96),
+              const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
             ],
           ),
         ],

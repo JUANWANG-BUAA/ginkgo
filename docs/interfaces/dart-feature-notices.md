@@ -8,6 +8,6 @@
 ## features/notices/notices_page.dart
 
 - `class NoticesPage extends StatefulWidget`
-  <sub>class · features/notices/notices_page.dart:12</sub>
-    - `const NoticesPage({super.key, required this.service});`  <sub>:13</sub>
-    - `State<NoticesPage> createState() => …`  <sub>:16</sub>
+  <sub>class · features/notices/notices_page.dart:13</sub>
+    - `const NoticesPage({super.key, required this.service});`  <sub>:14</sub>
+    - `State<NoticesPage> createState() => …`  <sub>:17</sub>

@@ -99,18 +99,18 @@
 ## workspace/workspace_back_guard.dart
 
 - `class WorkspaceBackController extends ChangeNotifier` — Attached to each tab's first route, so detail routes and dialogs retain
-  <sub>class · workspace/workspace_back_guard.dart:9</sub>
-    - `bool get exitArmed => …`  <sub>:16</sub>
-    - `void disarm() {…}`  <sub>:18</sub>
-    - `void back({required bool atWorkspace, required VoidCallback goToWorkspace}) {…}`  <sub>:25</sub>
-    - `void didChangeAppLifecycleState(AppLifecycleState state) {…}`  <sub>:41</sub>
-    - `void dispose() {…}`  <sub>:46</sub>
+  <sub>class · workspace/workspace_back_guard.dart:10</sub>
+    - `bool get exitArmed => …`  <sub>:17</sub>
+    - `void disarm() {…}`  <sub>:19</sub>
+    - `void back({required bool atWorkspace, required VoidCallback goToWorkspace}) {…}`  <sub>:26</sub>
+    - `void didChangeAppLifecycleState(AppLifecycleState state) {…}`  <sub>:42</sub>
+    - `void dispose() {…}`  <sub>:47</sub>
 - `class WorkspaceBackHint extends StatelessWidget`
-  <sub>class · workspace/workspace_back_guard.dart:53</sub>
-    - `const WorkspaceBackHint({super.key, required this.controller});`  <sub>:54</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:58</sub>
+  <sub>class · workspace/workspace_back_guard.dart:54</sub>
+    - `const WorkspaceBackHint({super.key, required this.controller});`  <sub>:55</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:59</sub>
 - `Widget guardWorkspaceBack({ required Widget child, required VoidCallback onBack, }) => …`
-  <sub>function · workspace/workspace_back_guard.dart:97</sub>
+  <sub>function · workspace/workspace_back_guard.dart:98</sub>
 
 ## workspace/workspace_catalog.dart
 

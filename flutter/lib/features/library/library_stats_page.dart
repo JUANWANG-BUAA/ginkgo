@@ -100,12 +100,7 @@ class _LibraryStatsPageState extends State<LibraryStatsPage> {
     );
   }
 
-  static const EdgeInsets _captionPadding = EdgeInsets.fromLTRB(
-    GinkgoSpacing.xxl,
-    GinkgoSpacing.base,
-    GinkgoSpacing.xxl,
-    0,
-  );
+  static const EdgeInsets _captionPadding = EdgeInsets.only(left: GinkgoSpacing.xxl, top: GinkgoSpacing.base, right: GinkgoSpacing.xxl);
 
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(

@@ -33,10 +33,10 @@
     - `const ShuttleTableSection({ super.key, required this.section, required this.leftName, required this.rightName, required this.nowMinute, });`  <sub>:182</sub>
     - `Widget build(BuildContext context) => …`  <sub>:195</sub>
 - `class ShuttleDirectionRuns extends StatelessWidget` — One direction of a published table and the runs printed under it.
-  <sub>class · features/shuttle/shuttle_widgets.dart:253</sub>
-    - `const ShuttleDirectionRuns({ super.key, required this.name, required this.runs, required this.nowMinute, });`  <sub>:254</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:266</sub>
+  <sub>class · features/shuttle/shuttle_widgets.dart:248</sub>
+    - `const ShuttleDirectionRuns({ super.key, required this.name, required this.runs, required this.nowMinute, });`  <sub>:249</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:261</sub>
 - `class ShuttleRunChip extends StatelessWidget` — One published run. Departed runs fall back to a quiet fill so the
-  <sub>class · features/shuttle/shuttle_widgets.dart:294</sub>
-    - `const ShuttleRunChip({super.key, required this.run, required this.departed});`  <sub>:295</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:301</sub>
+  <sub>class · features/shuttle/shuttle_widgets.dart:289</sub>
+    - `const ShuttleRunChip({super.key, required this.run, required this.departed});`  <sub>:290</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:296</sub>

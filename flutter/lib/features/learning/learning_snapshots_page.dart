@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/query_snapshots.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class LearningSnapshotsPage extends StatefulWidget {
   const LearningSnapshotsPage({super.key, required this.gateway});
@@ -172,7 +173,7 @@ class _LearningSnapshotsPageState extends State<LearningSnapshotsPage> {
       if (status?.message case final message?)
         AppleSection(
           children: [
-            Padding(padding: const EdgeInsets.all(16), child: Text(message)),
+            Padding(padding: GinkgoSpacing.edgeInsetsCard, child: Text(message)),
             CupertinoButton(
               onPressed: busy || error != null ? null : () => _toggle(false),
               child: const Text('关闭并清除'),

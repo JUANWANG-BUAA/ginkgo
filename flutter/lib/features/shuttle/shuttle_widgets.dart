@@ -196,12 +196,7 @@ class ShuttleTableSection extends StatelessWidget {
     header: Text(section.label.isEmpty ? '公开时刻表' : section.label),
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GinkgoSpacing.base,
-          GinkgoSpacing.md,
-          GinkgoSpacing.base,
-          GinkgoSpacing.xs,
-        ),
+        padding: const EdgeInsets.fromLTRB(GinkgoSpacing.base, GinkgoSpacing.md, GinkgoSpacing.base, GinkgoSpacing.xs),
         child: LayoutBuilder(
           builder: (context, constraints) {
             final directions = [

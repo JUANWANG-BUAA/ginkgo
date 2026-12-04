@@ -10,6 +10,7 @@ import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'library_controls.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// Private records live in session memory only (never written to disk) and are
 /// cleared on sign-out, account/gateway switch, or explicit cache clear.
@@ -164,7 +165,7 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
               children: [
                 if (widget.gateway == null)
                   const Padding(
-                    padding: EdgeInsets.all(16),
+                    padding: GinkgoSpacing.edgeInsetsCard,
                     child: Text('当前服务未提供本人借阅读取能力。'),
                   )
                 else if (_busy)
@@ -179,7 +180,7 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
                     icon: CupertinoIcons.book,
                   ),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                    padding: const EdgeInsets.only(left: GinkgoSpacing.base, right: GinkgoSpacing.base, bottom: GinkgoSpacing.md),
                     child: CupertinoButton.filled(
                       key: const Key('library-loans-first-read'),
                       minimumSize: const Size(48, 48),
@@ -204,7 +205,7 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
                 if (data != null) ...[
                   if (retained)
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: GinkgoSpacing.edgeInsetsCard,
                       child: Text('以下为第 ${data.page} 页上次读取的结果，未确认是否最新。'),
                     ),
                   SummaryStrip(
@@ -228,7 +229,7 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
                   ),
                   if (data.items.isEmpty)
                     Padding(
-                      padding: const EdgeInsets.all(16),
+                      padding: GinkgoSpacing.edgeInsetsCard,
                       child: Text(
                         retained
                             ? '上次读取时本页没有借阅记录。'
@@ -259,7 +260,7 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
                     ),
                   if (data.hasMore && data.page >= 100)
                     const Padding(
-                      padding: EdgeInsets.all(16),
+                      padding: GinkgoSpacing.edgeInsetsCard,
                       child: Text('已达本机查询页数上限，请到官网查看其余记录。'),
                     ),
                 ],

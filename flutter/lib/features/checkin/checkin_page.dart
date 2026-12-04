@@ -98,8 +98,7 @@ class _CheckInPageState extends State<CheckInPage> {
                   ),
                 ],
               ),
-              SizedBox(
-                height: 216,
+              SizedBox(height: GinkgoSpacing.wheelPickerHeight,
                 child: CupertinoDatePicker(
                   mode: CupertinoDatePickerMode.date,
                   initialDateTime: selectedDate,
@@ -409,7 +408,7 @@ class _CheckInPageState extends State<CheckInPage> {
             if (busy && data != null)
               Padding(
                 key: const Key('checkin-refreshing'),
-                padding: const EdgeInsets.all(16),
+                padding: GinkgoSpacing.edgeInsetsCard,
                 child: Center(
                   child: Semantics(
                     label: '正在刷新签到状态',
@@ -417,7 +416,7 @@ class _CheckInPageState extends State<CheckInPage> {
                   ),
                 ),
               ),
-            const SizedBox(height: 96),
+            const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
           ],
         ),
       ],
@@ -537,14 +536,14 @@ class _CheckInPageState extends State<CheckInPage> {
       AppleSection(
         children: [
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: GinkgoSpacing.edgeInsetsCard,
             child: Text(
               widget.service.isDemo
                   ? '演示模式仅展示合成签到码'
                   : '课前 10 分钟开放实时签到码，保存至相册后在智慧北航扫一扫完成签到。',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: GinkgoTypography.footnote.fontSize,
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
             ),

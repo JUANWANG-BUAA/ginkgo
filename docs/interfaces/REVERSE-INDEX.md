@@ -182,7 +182,7 @@
 | `features/schedule/schedule_controls.dart` | ScheduleControls → dart-feature-schedule.md |
 | `features/schedule/schedule_course_detail.dart` | ScheduleCourseDetailPage → dart-feature-schedule.md |
 | `features/schedule/schedule_day_strip.dart` | ScheduleDayStrip → dart-feature-schedule.md |
-| `features/schedule/schedule_export_and_custom_sheets.dart` | ScheduleExportFormat → dart-feature-schedule.md<br>ScheduleExportChoice → dart-feature-schedule.md<br>CustomCourseEditorOutcome → dart-feature-schedule.md<br>showScheduleExportSheet → dart-feature-schedule.md<br>showCustomCourseEditorSheet → dart-feature-schedule.md |
+| `features/schedule/schedule_export_and_custom_sheets.dart` | ScheduleExportFormat → dart-feature-schedule.md<br>ScheduleExportChoice → dart-feature-schedule.md<br>CustomCourseEditorOutcome → dart-feature-schedule.md<br>showScheduleExportSheet → dart-feature-schedule.md<br>showCustomCourseEditorSheet → dart-feature-schedule.md<br>buildScheduleExportDownload → dart-feature-schedule.md<br>showScheduleConflictSheet → dart-feature-schedule.md |
 | `features/schedule/schedule_grid.dart` | ScheduleGrid → dart-feature-schedule.md |
 | `features/schedule/schedule_grid_course_block.dart` | ScheduleGridCourseBlock → dart-feature-schedule.md |
 | `features/schedule/schedule_grid_layout.dart` | ScheduleGridLayout → dart-feature-schedule.md |
@@ -213,12 +213,13 @@
 | `features/today/today_grade_notice_banner.dart` | TodayGradeNoticeBanner → dart-feature-today.md |
 | `features/today/today_homework_section.dart` | todayVisibleHomework → dart-feature-today.md<br>TodayHomeworkSection → dart-feature-today.md |
 | `features/today/today_page.dart` | TodayPage → dart-feature-today.md |
-| `features/today/today_page_actions.dart` | TodayNavigator → dart-feature-today.md |
+| `features/today/today_page_actions.dart` | TodayNavigator → dart-feature-today.md<br>isAllQuietToday → dart-feature-today.md |
 | `features/today/today_page_header.dart` | TodayPageHeader → dart-feature-today.md<br>TodayDateContext → dart-feature-today.md<br>TodayAllQuietView → dart-feature-today.md |
 | `features/today/today_presentation.dart` | todayCoursePlaceLabel → dart-feature-today.md |
 | `features/today/today_status_strip.dart` | TodayStatusStrip → dart-feature-today.md |
 | `features/today/today_tasks_section.dart` | TodayTasksSnapshot → dart-feature-today.md<br>TodayTasksSection → dart-feature-today.md |
 | `features/undergraduate/undergraduate_page.dart` | UndergraduatePage → dart-feature-undergraduate.md |
+| `features/undergraduate/undergraduate_sections.dart` | UndergraduateGraduateNotice → dart-feature-undergraduate.md<br>UndergraduateExamsSection → dart-feature-undergraduate.md<br>UndergraduateQuickActionsSection → dart-feature-undergraduate.md |
 | `infrastructure/background_reminders.dart` | runBackgroundReminders → dart-infrastructure.md |
 | `infrastructure/bykc_decode.dart` | decodeBykcCatalog → dart-infrastructure.md<br>decodeBykcChosen → dart-infrastructure.md<br>decodeBykcStatistics → dart-infrastructure.md |
 | `infrastructure/cgyy_decode.dart` | decodeCgyyLoad → dart-infrastructure.md<br>decodeCgyyAction → dart-infrastructure.md |

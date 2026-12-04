@@ -44,7 +44,7 @@ class GraduateStatRow extends StatelessWidget {
         Text(
           '${stat.label} ${stat.value}',
           style: TextStyle(
-            fontSize: 13,
+            fontSize: GinkgoTypography.footnote.fontSize,
             fontWeight: stat.weight,
             color: stat.color,
           ),
@@ -398,11 +398,11 @@ class _GraduateDisclosureState extends State<GraduateDisclosure> {
               ),
             ),
             if (widget.subtitle != null) ...[
-              const SizedBox(height: 5),
+              const SizedBox(height: GinkgoSpacing.compact),
               Text(
                 widget.subtitle!,
                 style: TextStyle(
-                  fontSize: 13,
+                  fontSize: GinkgoTypography.footnote.fontSize,
                   color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 ),
               ),
@@ -467,7 +467,7 @@ class GraduateCategoryRow extends StatelessWidget {
                     value: ratio,
                     pendingValue: progress.pendingRatio,
                   ),
-                  const SizedBox(height: 8),
+                  const SizedBox(height: GinkgoSpacing.sm),
                 ],
                 GraduateStatRow([
                   GraduateStat('尚需', graduateCreditLabel(remaining)),

@@ -20,7 +20,7 @@
 ## features/auth/login_credential_field.dart
 
 - `Widget loginCredentialField({ required BuildContext context, required bool busy, required bool challengeBusy, required bool showPassword, required VoidCallback togglePassword, required Key key, required TextEditingController controller, required String placeholder, required String label, bool obscure = false, TextInputAction? textInputAction, Iterable<String>? autofillHints, ValueChanged<String>? onSubmitted, }) => …`
-  <sub>function · features/auth/login_credential_field.dart:3</sub>
+  <sub>function · features/auth/login_credential_field.dart:4</sub>
 
 ## features/auth/login_feedback.dart
 

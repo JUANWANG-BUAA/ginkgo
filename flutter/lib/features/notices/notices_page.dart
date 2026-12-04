@@ -8,6 +8,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/notices.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class NoticesPage extends StatefulWidget {
   const NoticesPage({super.key, required this.service});
@@ -148,7 +149,7 @@ class _NoticesPageState extends State<NoticesPage> {
                     ),
                 ],
               ),
-            const SizedBox(height: 96),
+            const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
           ],
         ),
       ],
@@ -179,7 +180,7 @@ class _NoticeDetailState extends State<_NoticeDetail> {
     ),
     child: SafeArea(
       child: ListView(
-        padding: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(GinkgoSpacing.xl),
         children: [
           FeatureIntro(
             icon: CupertinoIcons.news_solid,
@@ -188,20 +189,20 @@ class _NoticeDetailState extends State<_NoticeDetail> {
             color: CupertinoColors.systemBlue,
             prominent: true,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: GinkgoSpacing.xl),
           Text(
             widget.notice.summary.isEmpty
                 ? '列表未提供摘要，请查看官网原文。'
                 : widget.notice.summary,
           ),
-          const SizedBox(height: 24),
+          const SizedBox(height: GinkgoSpacing.xl),
           CupertinoButton.filled(
             onPressed: open,
             child: const Text('在浏览器查看原文'),
           ),
           if (error != null)
             Padding(
-              padding: const EdgeInsets.only(top: 16),
+              padding: const EdgeInsets.only(top: GinkgoSpacing.base),
               child: Text(error!),
             ),
         ],

@@ -2,9 +2,12 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/custom_schedule.dart';
+import 'package:ginkgo_mirror/application/schedule_ics.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_modal_sheet.dart';
+
+import 'schedule_widgets.dart';
 
 enum ScheduleExportFormat { ics, wakeup }
 
@@ -450,3 +453,59 @@ class _CompactWheelField<T> extends StatelessWidget {
     );
   }
 }
+
+/// Builds the exported `.ics` or WakeUp download payload for [choice].
+LearningDownload buildScheduleExportDownload({
+  required ScheduleResponse snapshot,
+  required List<ScheduleCourse> courses,
+  required ScheduleExportChoice choice,
+}) => switch (choice.format) {
+  ScheduleExportFormat.ics => LearningDownload(
+    scheduleIcsFileName(snapshot),
+    buildScheduleIcsBytes(
+      snapshot,
+      includedCourseIds: choice.selectedIds,
+      overrideCourses: courses,
+    ),
+  ),
+  ScheduleExportFormat.wakeup => LearningDownload(
+    scheduleWakeUpFileName(snapshot),
+    buildWakeUpScheduleBytes(
+      snapshot,
+      includedCourseIds: choice.selectedIds,
+      overrideCourses: courses,
+    ),
+  ),
+};
+
+/// Modal picker shown when multiple courses overlap in the same timetable slot.
+Future<ScheduleCourse?> showScheduleConflictSheet(
+  BuildContext context,
+  List<ScheduleCourse> overlap,
+) => showGinkgoModalSheet<ScheduleCourse>(
+  context: context,
+  builder: (sheetContext) => SafeArea(
+    top: false,
+    child: Padding(
+      padding: GinkgoSpacing.edgeInsetsCard,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            '该时段有 ${overlap.length} 门重叠课程',
+            style: GinkgoTypography.headline.copyWith(
+              color: CupertinoColors.label.resolveFrom(sheetContext),
+            ),
+          ),
+          const SizedBox(height: GinkgoSpacing.sm),
+          for (final course in overlap)
+            ScheduleCourseRow(
+              course: course,
+              onTap: () => Navigator.of(sheetContext).pop(course),
+            ),
+        ],
+      ),
+    ),
+  ),
+);

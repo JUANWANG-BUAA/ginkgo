@@ -54,12 +54,7 @@ class HomeworkTelemetryCard extends StatelessWidget {
 
     return GinkgoCard(
       key: const Key('homework-telemetry-card'),
-      margin: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.sm,
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.xs,
-      ),
+      margin: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
       padding: const EdgeInsets.symmetric(
         horizontal: GinkgoSpacing.pageInset,
         vertical: GinkgoSpacing.md,

@@ -10,6 +10,7 @@ import 'library_cards.dart';
 import 'library_controls.dart';
 import 'library_holdings_page.dart';
 import 'library_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// Public OPAC search. Anonymous, read-only and never personal: holdings are
 /// fetched on demand and the school's nested JSON is decoded in Rust.
@@ -133,7 +134,7 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
                 AppleSection(
                   children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+                      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.base, GinkgoSpacing.sm, GinkgoSpacing.base, GinkgoSpacing.xs),
                       child: LibrarySearchField(
                         controller: query,
                         placeholder: '书名、作者或 ISBN',
@@ -145,7 +146,7 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+                      padding: const EdgeInsets.only(left: GinkgoSpacing.base, top: GinkgoSpacing.xs, right: GinkgoSpacing.base),
                       child: LibrarySortControl(
                         sort: sort,
                         descending: descending,

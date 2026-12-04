@@ -176,14 +176,17 @@ token 层与视觉常量。
 
 - `abstract final class GinkgoRadii` — Corner radius tokens using continuous Apple superellipse curves.
   <sub>class · design/tokens/radii.dart:4</sub>
-    - `static const double badge = 7.0;`  <sub>:5</sub>
-    - `static const double button = 8.0;`  <sub>:6</sub>
-    - `static const double compact = 10.0;`  <sub>:7</sub>
-    - `static const double panel = 12.0;`  <sub>:8</sub>
-    - `static const double dialog = 18.0;`  <sub>:9</sub>
-    - `static const double group = 16.0;` — Inset list groups stay softly rounded without making each section read as  <sub>:13</sub>
-    - `static const double pill = 999.0;`  <sub>:14</sub>
-    - `static final borderRadiusDialog = BorderRadius.circular(dialog);`  <sub>:16</sub>
+    - `static const double micro = 2.0;`  <sub>:5</sub>
+    - `static const double bar = 3.0;`  <sub>:6</sub>
+    - `static const double badge = 7.0;`  <sub>:7</sub>
+    - `static const double button = 8.0;`  <sub>:8</sub>
+    - `static const double compact = 10.0;`  <sub>:9</sub>
+    - `static const double panel = 12.0;`  <sub>:10</sub>
+    - `static const double dialog = 18.0;`  <sub>:11</sub>
+    - `static const double sheet = 24.0;`  <sub>:12</sub>
+    - `static const double group = 16.0;` — Inset list groups stay softly rounded without making each section read as  <sub>:16</sub>
+    - `static const double pill = 999.0;`  <sub>:17</sub>
+    - `static final borderRadiusDialog = BorderRadius.circular(dialog);`  <sub>:19</sub>
 
 ## design/tokens/spacing.dart
 
@@ -211,18 +214,20 @@ token 层与视觉常量。
     - `static const edgeInsetsBalanceHero = EdgeInsets.symmetric( horizontal: pageInset, vertical: 20, );`  <sub>:47</sub>
     - `static const edgeInsetsFact = EdgeInsets.symmetric( horizontal: 16, vertical: 13, );`  <sub>:51</sub>
     - `static EdgeInsets summaryStart({ required bool single, required bool desktop, }) => …`  <sub>:56</sub>
-    - `static const double xs = 4.0;`  <sub>:61</sub>
-    - `static const double compact = 5.0;`  <sub>:62</sub>
-    - `static const double small = 6.0;`  <sub>:63</sub>
-    - `static const double hairline = 0.5;`  <sub>:64</sub>
-    - `static const double opticalIconInset = 1.0;`  <sub>:65</sub>
-    - `static const double meterBarHeight = 3.0;`  <sub>:66</sub>
-    - `static const double factLabelWidth = 124.0;`  <sub>:67</sub>
-    - `static const double metricColumnWidth = 108.0;`  <sub>:68</sub>
-    - `static const double metricGridSpacing = 18.0;`  <sub>:69</sub>
-    - `static const double bottomScrollClearance = 96.0;`  <sub>:70</sub>
-    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:72</sub>
-    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:76</sub>
+    - `static const double xxs = 2.0;`  <sub>:61</sub>
+    - `static const double xs = 4.0;`  <sub>:62</sub>
+    - `static const double compact = 5.0;`  <sub>:63</sub>
+    - `static const double small = 6.0;`  <sub>:64</sub>
+    - `static const double hairline = 0.5;`  <sub>:65</sub>
+    - `static const double opticalIconInset = 1.0;`  <sub>:66</sub>
+    - `static const double meterBarHeight = 3.0;`  <sub>:67</sub>
+    - `static const double factLabelWidth = 124.0;`  <sub>:68</sub>
+    - `static const double metricColumnWidth = 108.0;`  <sub>:69</sub>
+    - `static const double metricGridSpacing = 18.0;`  <sub>:70</sub>
+    - `static const double bottomScrollClearance = 96.0;`  <sub>:71</sub>
+    - `static const double wheelPickerHeight = 216.0;`  <sub>:72</sub>
+    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:74</sub>
+    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:78</sub>
 
 ## design/tokens/typography.dart
 
@@ -239,12 +244,13 @@ token 层与视觉常量。
     - `static const bodyCondensedSize = 16.0;`  <sub>:61</sub>
     - `static const calloutSize = 15.0;`  <sub>:62</sub>
     - `static const metricSize = 24.0;`  <sub>:63</sub>
-    - `static const metricProminentSize = 32.0;`  <sub>:64</sub>
-    - `static const bodyCondensed = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: bodyCondensedSize, letterSpacing: -0.2, color: GinkgoColors.label, );` — Dense rows and sidebars. 16 and 15 are the two most used sizes in the  <sub>:69</sub>
-    - `static const callout = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: calloutSize, letterSpacing: -0.18, color: GinkgoColors.label, );`  <sub>:78</sub>
-    - `static const subheadline = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 14, letterSpacing: -0.15, color: GinkgoColors.label, );`  <sub>:87</sub>
-    - `static const footnote = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 13, letterSpacing: -0.08, color: GinkgoColors.secondaryLabel, );`  <sub>:96</sub>
-    - `static const caption = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 12, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:105</sub>
-    - `static const caption2 = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 11, letterSpacing: 0.06, color: GinkgoColors.tertiaryLabel, );`  <sub>:114</sub>
-    - `static const tabLabel = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: -0.24, color: GinkgoColors.tertiaryLabel, );` — Keeps Cupertino tab labels on the app's bundled typefaces while retaining  <sub>:125</sub>
-    - `static const tabularDigits = [FontFeature.tabularFigures()];`  <sub>:135</sub>
+    - `static const heroTitleSize = 28.0;`  <sub>:64</sub>
+    - `static const metricProminentSize = 32.0;`  <sub>:65</sub>
+    - `static const bodyCondensed = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: bodyCondensedSize, letterSpacing: -0.2, color: GinkgoColors.label, );` — Dense rows and sidebars. 16 and 15 are the two most used sizes in the  <sub>:70</sub>
+    - `static const callout = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: calloutSize, letterSpacing: -0.18, color: GinkgoColors.label, );`  <sub>:79</sub>
+    - `static const subheadline = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 14, letterSpacing: -0.15, color: GinkgoColors.label, );`  <sub>:88</sub>
+    - `static const footnote = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 13, letterSpacing: -0.08, color: GinkgoColors.secondaryLabel, );`  <sub>:97</sub>
+    - `static const caption = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 12, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:106</sub>
+    - `static const caption2 = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 11, letterSpacing: 0.06, color: GinkgoColors.tertiaryLabel, );`  <sub>:115</sub>
+    - `static const tabLabel = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: -0.24, color: GinkgoColors.tertiaryLabel, );` — Keeps Cupertino tab labels on the app's bundled typefaces while retaining  <sub>:126</sub>
+    - `static const tabularDigits = [FontFeature.tabularFigures()];`  <sub>:136</sub>

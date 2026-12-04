@@ -103,7 +103,7 @@ class LearningFileButtonState extends State<LearningFileButton> {
         if (saved != null)
           CupertinoButton(onPressed: open, child: const Text('打开已保存文件')),
         if (message != null)
-          Text(message!, style: const TextStyle(fontSize: 12)),
+          Text(message!, style: TextStyle(fontSize: GinkgoTypography.caption.fontSize)),
       ],
     ),
   );
@@ -154,7 +154,7 @@ class LearningText extends StatelessWidget {
   final bool heading, warning;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+    padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.xl, vertical: GinkgoSpacing.md),
     child: Text(
       text,
       style: TextStyle(

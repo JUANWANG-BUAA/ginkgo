@@ -6,6 +6,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'cgyy_gateway.dart';
 import 'cgyy_models.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class CgyyLockCodePage extends StatefulWidget {
   const CgyyLockCodePage({
@@ -137,7 +138,7 @@ class _CgyyLockCodePageState extends State<CgyyLockCodePage> {
                         current.qrCode!,
                         textAlign: TextAlign.center,
                         style: const TextStyle(
-                          fontSize: 32,
+                          fontSize: GinkgoTypography.metricProminentSize,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 4,
                         ),

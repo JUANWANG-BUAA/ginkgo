@@ -8,18 +8,8 @@ import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
 import 'package:ginkgo_mirror/features/homework/homework_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
-const EdgeInsets _quickFilterPadding = EdgeInsets.fromLTRB(
-  GinkgoSpacing.pageInset,
-  GinkgoSpacing.sm,
-  GinkgoSpacing.pageInset,
-  0,
-);
-const EdgeInsets _countHeaderPadding = EdgeInsets.fromLTRB(
-  GinkgoSpacing.desktopPageInset,
-  GinkgoSpacing.base,
-  GinkgoSpacing.desktopPageInset,
-  GinkgoSpacing.sm,
-);
+const EdgeInsets _quickFilterPadding = EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.sm, right: GinkgoSpacing.pageInset);
+const EdgeInsets _countHeaderPadding = EdgeInsets.fromLTRB(GinkgoSpacing.desktopPageInset, GinkgoSpacing.base, GinkgoSpacing.desktopPageInset, GinkgoSpacing.sm);
 
 /// Builds the optional unknown-status filter, count header, unified progressive
 /// homework list (or calm empty state) for [HomeworkPage].

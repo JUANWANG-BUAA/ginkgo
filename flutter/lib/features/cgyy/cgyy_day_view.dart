@@ -61,12 +61,7 @@ class CgyySiteQuerySection extends StatelessWidget {
     children: [
       cgyySiteContent(site),
       Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GinkgoSpacing.base,
-          GinkgoSpacing.md,
-          GinkgoSpacing.base,
-          GinkgoSpacing.base,
-        ),
+        padding: const EdgeInsets.fromLTRB(GinkgoSpacing.base, GinkgoSpacing.md, GinkgoSpacing.base, GinkgoSpacing.base),
         child: Wrap(
           spacing: GinkgoSpacing.base,
           runSpacing: GinkgoSpacing.md,

@@ -65,10 +65,7 @@ class DesktopWorkspaceShell extends StatelessWidget {
                 ),
                 Expanded(
                   child: ListView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 8,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.sm, vertical: GinkgoSpacing.sm),
                     children: [
                       for (final section in WorkspaceSection.values) ...[
                         _section(context, section.title),
@@ -134,7 +131,7 @@ class DesktopWorkspaceShell extends StatelessWidget {
     child: Text(
       title,
       style: TextStyle(
-        fontSize: 11,
+        fontSize: GinkgoTypography.caption2.fontSize,
         fontWeight: FontWeight.w600,
         letterSpacing: 0.6,
         color: CupertinoColors.secondaryLabel.resolveFrom(context),

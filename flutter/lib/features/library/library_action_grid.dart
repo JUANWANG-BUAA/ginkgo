@@ -61,12 +61,7 @@ class LibraryBentoGrid extends StatelessWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.md,
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.xs,
-      ),
+      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.md, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final singleColumn =

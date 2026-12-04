@@ -48,9 +48,9 @@
 ## features/bykc/bykc_statistics_view.dart
 
 - `class BykcStatisticsView extends StatelessWidget` — 学习进度统计视图。
-  <sub>class · features/bykc/bykc_statistics_view.dart:13</sub>
-    - `const BykcStatisticsView({super.key, required this.data});`  <sub>:14</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:19</sub>
+  <sub>class · features/bykc/bykc_statistics_view.dart:14</sub>
+    - `const BykcStatisticsView({super.key, required this.data});`  <sub>:15</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:20</sub>
 
 ## features/bykc/bykc_widgets.dart
 
@@ -67,10 +67,10 @@
     - `const BykcSectionHeading({super.key, required this.title, this.detail});`  <sub>:89</sub>
     - `Widget build(BuildContext context) => …`  <sub>:93</sub>
 - `class BykcCardRow extends StatelessWidget` — One row of a rounded BYKC card group. The group keeps a continuous
-  <sub>class · features/bykc/bykc_widgets.dart:125</sub>
-    - `const BykcCardRow({ super.key, required this.child, this.first = false, this.last = false, });`  <sub>:126</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:144</sub>
+  <sub>class · features/bykc/bykc_widgets.dart:120</sub>
+    - `const BykcCardRow({ super.key, required this.child, this.first = false, this.last = false, });`  <sub>:121</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:139</sub>
 - `class BykcStatisticsCard extends StatelessWidget` — Progress of one required category reported by the school.
-  <sub>class · features/bykc/bykc_widgets.dart:176</sub>
-    - `const BykcStatisticsCard({super.key, required this.entry});`  <sub>:177</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:180</sub>
+  <sub>class · features/bykc/bykc_widgets.dart:171</sub>
+    - `const BykcStatisticsCard({super.key, required this.entry});`  <sub>:172</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:175</sub>

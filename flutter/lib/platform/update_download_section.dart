@@ -65,13 +65,13 @@ class UpdateDownloadSection extends StatelessWidget {
           ),
           if (current && phase == UpdateDownloadPhase.downloading) ...[
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.base, vertical: GinkgoSpacing.sm),
               child: Semantics(
                 label: '下载进度',
                 value: '${(controller.progress * 100).round()}%',
                 child: LayoutBuilder(
                   builder: (context, bounds) => ClipRRect(
-                    borderRadius: BorderRadius.circular(3),
+                    borderRadius: BorderRadius.circular(GinkgoRadii.bar),
                     child: Stack(
                       children: [
                         Container(

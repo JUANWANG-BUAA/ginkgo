@@ -49,3 +49,6 @@ codex-session-*.md
 
 # Independent architecture analyzer package
 scripts/architecture/dart/.dart_tool/
+
+# Local IDE configuration
+.vscode/

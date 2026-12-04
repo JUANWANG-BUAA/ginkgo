@@ -10,6 +10,7 @@ import 'cgyy_gateway.dart';
 import 'cgyy_lock_code_page.dart';
 import 'cgyy_models.dart';
 import 'cgyy_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 export 'cgyy_day_page.dart' show CgyyDayPage, CgyyLoader;
 
@@ -196,7 +197,7 @@ class _CgyyPageState extends State<CgyyPage> {
                       ),
                   ],
                 ),
-              const SizedBox(height: 96),
+              const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
             ],
           ),
         ],

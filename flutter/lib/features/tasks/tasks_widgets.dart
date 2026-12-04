@@ -293,7 +293,7 @@ class TasksPageHeader extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.base, vertical: GinkgoSpacing.xs),
             child: Row(
               children: [
                 if (canPop)

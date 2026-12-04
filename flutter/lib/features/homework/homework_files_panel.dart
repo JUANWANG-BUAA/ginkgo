@@ -8,6 +8,7 @@ import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'homework_files_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class HomeworkFilesPanel extends StatefulWidget {
   const HomeworkFilesPanel({
@@ -370,12 +371,12 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
           ),
         if (recoveryMessage != null)
           Padding(
-            padding: const EdgeInsets.all(16),
+            padding: GinkgoSpacing.edgeInsetsCard,
             child: Text(recoveryMessage!),
           ),
         if (busy && !confirming)
           const Padding(
-            padding: EdgeInsets.all(12),
+            padding: EdgeInsets.all(GinkgoSpacing.md),
             child: GinkgoActivity(size: 24),
           ),
         CupertinoListTile(
@@ -401,7 +402,7 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
           HomeworkSubmitSummary(data: d),
           if (d.methods.any((m) => m != 'file'))
             const Padding(
-              padding: EdgeInsets.all(16),
+              padding: GinkgoSpacing.edgeInsetsCard,
               child: Text(
                 '目前仅支持个人文件作答；文本、链接、录音、注释及小组作答请前往官网。若作业允许个人文件方式，可继续下方文件流程。',
               ),
@@ -418,7 +419,7 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
           ),
           if (capabilities.isEmpty)
             const Padding(
-              padding: EdgeInsets.all(16),
+              padding: GinkgoSpacing.edgeInsetsCard,
               child: Text('提交能力状态尚未确认，请刷新后再试；附件仍可独立查看。'),
             ),
           HomeworkCapabilityNotes(

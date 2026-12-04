@@ -137,7 +137,7 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
       CupertinoButton(
         key: ValueKey(key),
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.base, vertical: GinkgoSpacing.md),
         onPressed: action,
         child: Text(label),
       );
@@ -169,7 +169,7 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
                 selected: selected == true,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: GinkgoSpacing.md),
             Expanded(
               child: Text(
                 title,
@@ -181,7 +181,7 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: GinkgoSpacing.sm),
             ExcludeSemantics(
               child: Icon(
                 selected == null
@@ -202,7 +202,7 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
   }
 
   Widget _message(String text) =>
-      Padding(padding: const EdgeInsets.all(16), child: Text(text));
+      Padding(padding: GinkgoSpacing.edgeInsetsCard, child: Text(text));
 
   @override
   Widget build(BuildContext context) {

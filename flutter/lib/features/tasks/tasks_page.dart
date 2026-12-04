@@ -358,7 +358,7 @@ class _TasksPageState extends State<TasksPage> {
                 if (busy && tasks.isNotEmpty)
                   Padding(
                     key: const Key('tasks-refreshing'),
-                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    padding: const EdgeInsets.symmetric(vertical: GinkgoSpacing.md),
                     child: Center(
                       child: Semantics(
                         label: busyLabel,
@@ -408,7 +408,7 @@ class _TasksPageState extends State<TasksPage> {
                     widget.initialTaskId != null &&
                     !tasks.any((t) => t.id == widget.initialTaskId))
                   const Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: EdgeInsets.all(GinkgoSpacing.xl),
                     child: Text('该待办已不在当前账号的本机列表中。'),
                   ),
                 for (final noDue in [false, true])
@@ -433,7 +433,7 @@ class _TasksPageState extends State<TasksPage> {
                         child: CupertinoButton(
                           key: const Key('tasks-completed-toggle'),
                           minimumSize: const Size(48, 48),
-                          padding: const EdgeInsets.all(16),
+                          padding: GinkgoSpacing.edgeInsetsCard,
                           onPressed: () => setState(
                             () => completedExpanded = !completedExpanded,
                           ),
@@ -463,7 +463,7 @@ class _TasksPageState extends State<TasksPage> {
                           row(task),
                     ],
                   ),
-                const SizedBox(height: 96),
+                const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
               ],
             ),
           ),

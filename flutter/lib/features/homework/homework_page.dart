@@ -239,11 +239,11 @@ class _HomeworkPageState extends State<HomeworkPage> {
               child: AppleSection(
                 children: [
                   Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: GinkgoSpacing.edgeInsetsCard,
                     child: Text(
                       notice!,
                       style: TextStyle(
-                        fontSize: 14,
+                        fontSize: GinkgoTypography.subheadline.fontSize,
                         color: AppleDesign.statusPending.resolveFrom(context),
                       ),
                     ),
@@ -265,7 +265,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
             const SliverToBoxAdapter(child: GinkgoLoadingView(label: '正在读取作业…'))
           else
             ..._content(data!),
-          const SliverToBoxAdapter(child: SizedBox(height: 96)),
+          const SliverToBoxAdapter(child: SizedBox(height: GinkgoSpacing.bottomScrollClearance)),
         ],
       ),
     ),
@@ -304,12 +304,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
       SliverToBoxAdapter(
         child: GinkgoCard(
           key: const Key('homework-course-range'),
-          margin: const EdgeInsets.fromLTRB(
-            GinkgoSpacing.pageInset,
-            GinkgoSpacing.sm,
-            GinkgoSpacing.pageInset,
-            0,
-          ),
+          margin: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.sm, right: GinkgoSpacing.pageInset),
           padding: GinkgoSpacing.edgeInsetsListTile,
           onTap: () => Navigator.of(context).push(
             CupertinoPageRoute<void>(
@@ -355,12 +350,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
     SliverToBoxAdapter(
       key: const Key('homework-status-summary'),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GinkgoSpacing.pageInset,
-          GinkgoSpacing.base,
-          GinkgoSpacing.pageInset,
-          0,
-        ),
+        padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.base, right: GinkgoSpacing.pageInset),
         child: MediaQuery.textScalerOf(context).scale(14) > 20
             ? ApplePickerTile<int>(
                 title: '作业状态',
@@ -430,12 +420,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
     ),
     SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GinkgoSpacing.pageInset,
-          GinkgoSpacing.md,
-          GinkgoSpacing.pageInset,
-          0,
-        ),
+        padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.md, right: GinkgoSpacing.pageInset),
         child: CupertinoSearchTextField(
           key: const Key('homework-search'),
           controller: searchController,

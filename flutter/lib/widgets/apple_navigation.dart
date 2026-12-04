@@ -59,7 +59,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
           duration: AppleDesign.duration(context, 140),
           curve: Curves.easeOut,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(GinkgoRadii.compact),
             color: widget.selected
                 ? accent.withValues(alpha: 0.11)
                 : hovered || focused
@@ -84,7 +84,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                     height: 16,
                     decoration: BoxDecoration(
                       color: accent,
-                      borderRadius: BorderRadius.circular(2),
+                      borderRadius: BorderRadius.circular(GinkgoRadii.micro),
                     ),
                   ),
                 ),
@@ -97,7 +97,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                 onFocusChange: (value) => setState(() => focused = value),
                 child: Row(
                   children: [
-                    const SizedBox(width: 4),
+                    const SizedBox(width: GinkgoSpacing.xs),
                     ReminderBadge(
                       count: widget.unreadCount,
                       child: Icon(
@@ -115,7 +115,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                       child: Text(
                         widget.title,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: GinkgoTypography.footnote.fontSize,
                           fontWeight: widget.selected
                               ? FontWeight.w600
                               : FontWeight.w400,

@@ -9,7 +9,6 @@ import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/service_capabilities.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/top_bounce_scroll_physics.dart';
-import 'package:ginkgo_mirror/features/homework/homework_projection.dart';
 import 'package:ginkgo_mirror/features/settings/network_diagnostics_page.dart';
 import 'package:ginkgo_mirror/shared/checkin_visibility.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
@@ -373,52 +372,16 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     );
   }
 
-  bool _isAllQuietToday(BuildContext context) {
-    final courseData = data;
-    final homeworkData = homework.value;
-    final tasksData = tasks.value;
-    if (_errorSections > 0 ||
-        _examsVisible ||
-        courseData == null ||
-        homeworkData == null ||
-        tasksData == null) {
-      return false;
-    }
-    final today = DateTime.utc(_now.year, _now.month, _now.day);
-    if (courseData.courses.isNotEmpty || todayDate(courseData.date) != today) {
-      return false;
-    }
-    final checkinData = checkin.value;
-    if (checkinData != null) {
-      final checkinDate = todayDate(checkinData.date);
-      final checkinNeedsRefresh =
-          checkinData.stale || checkinDate == null || checkinDate != today;
-      if (checkinNeedsRefresh ||
-          TodayCheckInSection.pendingCourses(
-            checkinData,
-            visibility: CourseVisibilityScope.of(context),
-            homework: homeworkData,
-            todaySchedule: courseData,
-          ).isNotEmpty) {
-        return false;
-      }
-    }
-    if (homeworkData.rolesComplete != true) return false;
-    final personalHomework = personalHomeworkItems(
-      homeworkData.items,
-      CourseVisibilityScope.of(context),
-    );
-    if (personalHomework.any(
-      (item) =>
-          item.status == HomeworkStatus.unknown ||
-          (item.status == HomeworkStatus.pending &&
-              !isHomeworkOverdue(item.dueAt, _now)),
-    )) {
-      return false;
-    }
-    if (tasksData.items.any((task) => !task.completed)) return false;
-    return true;
-  }
+  bool _isAllQuietToday(BuildContext context) => isAllQuietToday(
+    now: _now,
+    errorSections: _errorSections,
+    examsVisible: _examsVisible,
+    courseData: data,
+    homeworkData: homework.value,
+    tasksData: tasks.value,
+    checkinData: checkin.value,
+    visibility: CourseVisibilityScope.of(context),
+  );
 
   @override
   Widget build(BuildContext context) {

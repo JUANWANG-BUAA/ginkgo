@@ -178,7 +178,7 @@ class HomeworkSubmitActions extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.all(16),
+          padding: GinkgoSpacing.edgeInsetsCard,
           child: Text(
             '个人文件作答 · 客户端上限 ${(limitBytes / (1024 * 1024)).toStringAsFixed(0)} MiB\n'
             '上传后还需确认提交；离开页面可能留下未绑定文件。',

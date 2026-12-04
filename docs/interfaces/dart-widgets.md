@@ -242,10 +242,10 @@
 ## widgets/maintenance_scaffold.dart
 
 - `class MaintenanceScaffold extends StatelessWidget`
-  <sub>class · widgets/maintenance_scaffold.dart:5</sub>
-    - `const MaintenanceScaffold({ super.key, required this.title, required this.children, this.onRefresh, this.busy = false, this.section, this.subtitle, this.icon, });`  <sub>:6</sub>
-    - `final Future<void> Function()? onRefresh;`  <sub>:18</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:23</sub>
+  <sub>class · widgets/maintenance_scaffold.dart:6</sub>
+    - `const MaintenanceScaffold({ super.key, required this.title, required this.children, this.onRefresh, this.busy = false, this.section, this.subtitle, this.icon, });`  <sub>:7</sub>
+    - `final Future<void> Function()? onRefresh;`  <sub>:19</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:24</sub>
 
 ## widgets/mutation_dialog.dart
 
@@ -306,9 +306,9 @@
 ## widgets/reminder_badge.dart
 
 - `class ReminderBadge extends StatelessWidget` — iOS-style unread capsule: semantic label, no color-only meaning.
-  <sub>class · widgets/reminder_badge.dart:4</sub>
-    - `const ReminderBadge({super.key, required this.count, required this.child});`  <sub>:5</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:9</sub>
+  <sub>class · widgets/reminder_badge.dart:5</sub>
+    - `const ReminderBadge({super.key, required this.count, required this.child});`  <sub>:6</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:10</sub>
 
 ## widgets/resource_meter.dart
 
@@ -350,22 +350,22 @@
     - `const SummaryStrip({super.key, required this.items, this.note});`  <sub>:41</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:49</sub>
 - `Color summaryValueColor(BuildContext context, StatusTone tone) {…}` — The colour of a summary value.
-  <sub>function · widgets/summary_strip.dart:338</sub>
+  <sub>function · widgets/summary_strip.dart:333</sub>
 - `class SummaryLine extends StatelessWidget` — A single label/value line for the top of a section.
-  <sub>class · widgets/summary_strip.dart:350</sub>
-    - `const SummaryLine( this.label, this.value, { super.key, this.icon, this.tone = StatusTone.neutral, });`  <sub>:351</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:365</sub>
+  <sub>class · widgets/summary_strip.dart:345</sub>
+    - `const SummaryLine( this.label, this.value, { super.key, this.icon, this.tone = StatusTone.neutral, });`  <sub>:346</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:360</sub>
 - `class MetricValue extends StatelessWidget` — A right aligned number that acts as the visual anchor of one row.
-  <sub>class · widgets/summary_strip.dart:499</sub>
-    - `const MetricValue( this.value, { super.key, this.prominent = false, this.tone = StatusTone.neutral, this.suffix, });`  <sub>:500</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:514</sub>
+  <sub>class · widgets/summary_strip.dart:494</sub>
+    - `const MetricValue( this.value, { super.key, this.prominent = false, this.tone = StatusTone.neutral, this.suffix, });`  <sub>:495</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:509</sub>
 
 ## widgets/telemetry_instrument_card.dart
 
 - `class TelemetryInstrumentCard extends StatelessWidget` — Composite tactile telemetry instrument card:
   <sub>class · widgets/telemetry_instrument_card.dart:13</sub>
     - `const TelemetryInstrumentCard({ super.key, required this.vial, required this.title, required this.statusLabel, this.statusTone = StatusTone.neutral, required this.headline, this.subheadline, this.segments = const [], this.barLeadingCaption, this.barTrailingCaption, this.sectionTitle, this.sectionBadge, this.sectionBadgeTone = StatusTone.success, this.switcher, this.meters = const [], });`  <sub>:14</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:61</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:56</sub>
 
 ## widgets/telemetry_primitives.dart
 

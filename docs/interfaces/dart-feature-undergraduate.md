@@ -11,3 +11,18 @@
   <sub>class · features/undergraduate/undergraduate_page.dart:17</sub>
     - `const UndergraduatePage({ super.key, required this.service, this.onOpenFeature, });`  <sub>:18</sub>
     - `State<UndergraduatePage> createState() => …`  <sub>:28</sub>
+
+## features/undergraduate/undergraduate_sections.dart
+
+- `class UndergraduateGraduateNotice extends StatelessWidget`
+  <sub>class · features/undergraduate/undergraduate_sections.dart:9</sub>
+    - `const UndergraduateGraduateNotice({super.key, this.onOpenFeature});`  <sub>:10</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:15</sub>
+- `class UndergraduateExamsSection extends StatelessWidget`
+  <sub>class · features/undergraduate/undergraduate_sections.dart:34</sub>
+    - `const UndergraduateExamsSection({ super.key, required this.exams, required this.looksGraduateTerm, });`  <sub>:35</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:45</sub>
+- `class UndergraduateQuickActionsSection extends StatelessWidget`
+  <sub>class · features/undergraduate/undergraduate_sections.dart:73</sub>
+    - `const UndergraduateQuickActionsSection({ super.key, required this.onOpenFeature, });`  <sub>:74</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:82</sub>

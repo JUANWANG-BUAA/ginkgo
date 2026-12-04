@@ -15,9 +15,9 @@
 ## features/homework/homework_files_panel.dart
 
 - `class HomeworkFilesPanel extends StatefulWidget`
-  <sub>class · features/homework/homework_files_panel.dart:12</sub>
-    - `const HomeworkFilesPanel({ super.key, required this.assignmentId, required this.title, required this.course, required this.gateway, this.onSubmitted, required this.pickFile, required this.saveFile, });`  <sub>:13</sub>
-    - `State<HomeworkFilesPanel> createState() => …`  <sub>:29</sub>
+  <sub>class · features/homework/homework_files_panel.dart:13</sub>
+    - `const HomeworkFilesPanel({ super.key, required this.assignmentId, required this.title, required this.course, required this.gateway, this.onSubmitted, required this.pickFile, required this.saveFile, });`  <sub>:14</sub>
+    - `State<HomeworkFilesPanel> createState() => …`  <sub>:30</sub>
 
 ## features/homework/homework_files_widgets.dart
 
@@ -61,7 +61,7 @@
 ## features/homework/homework_list_slivers.dart
 
 - `List<Widget> buildHomeworkListSlivers({ required BuildContext context, required HomeworkResponse data, required List<HomeworkItem> visible, required int unknown, required int filter, required bool includeTeaching, required bool allPersonalSubmitted, required String search, required DateTime clock, required AcademicGateway service, required PlatformActions fileActions, required ValueChanged<int> onToggleFilter, required VoidCallback onShowAll, required VoidCallback onClearFilters, }) {…}` — Builds the optional unknown-status filter, count header, unified progressive
-  <sub>function · features/homework/homework_list_slivers.dart:26</sub>
+  <sub>function · features/homework/homework_list_slivers.dart:16</sub>
 
 ## features/homework/homework_page.dart
 

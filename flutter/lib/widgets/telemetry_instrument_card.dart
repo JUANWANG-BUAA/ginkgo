@@ -44,12 +44,7 @@ class TelemetryInstrumentCard extends StatelessWidget {
   final Widget? switcher;
   final List<TelemetryMeterData> meters;
 
-  static const EdgeInsets _outerMargin = EdgeInsets.fromLTRB(
-    GinkgoSpacing.pageInset,
-    GinkgoSpacing.md,
-    GinkgoSpacing.pageInset,
-    GinkgoSpacing.xs,
-  );
+  static const EdgeInsets _outerMargin = EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.md, GinkgoSpacing.pageInset, GinkgoSpacing.xs);
   static const double _cardInset = GinkgoSpacing.md + GinkgoSpacing.xs;
   static const EdgeInsets _innerPadding = EdgeInsets.all(_cardInset);
   static const double _labelColWidth = 68.0;

@@ -1,4 +1,5 @@
 import 'package:flutter/cupertino.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 Widget loginCredentialField({
   required BuildContext context,
@@ -29,7 +30,7 @@ Widget loginCredentialField({
     enabled: !busy && !challengeBusy,
     obscureText: obscure && !showPassword,
     prefix: Padding(
-      padding: const EdgeInsets.only(left: 16),
+      padding: const EdgeInsets.only(left: GinkgoSpacing.base),
       child: Icon(
         obscure ? CupertinoIcons.lock : CupertinoIcons.person,
         size: 20,

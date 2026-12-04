@@ -91,12 +91,7 @@ class BykcSectionHeading extends StatelessWidget {
   final String? detail;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      GinkgoSpacing.xl,
-      GinkgoSpacing.xl,
-      GinkgoSpacing.xl,
-      GinkgoSpacing.md,
-    ),
+    padding: const EdgeInsets.fromLTRB(GinkgoSpacing.xl, GinkgoSpacing.xl, GinkgoSpacing.xl, GinkgoSpacing.md),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

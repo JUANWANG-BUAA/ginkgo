@@ -137,12 +137,12 @@ class UpdateRequiredPage extends StatelessWidget {
               Text(
                 '需要更新',
                 style: TextStyle(
-                  fontSize: 28,
+                  fontSize: GinkgoTypography.heroTitleSize,
                   fontWeight: FontWeight.w700,
                   color: CupertinoColors.label.resolveFrom(context),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: GinkgoSpacing.md),
               Text(
                 gate.message ?? '当前版本已不兼容学校接口的变化，请安装新版本后继续使用。',
                 textAlign: TextAlign.center,
@@ -157,7 +157,7 @@ class UpdateRequiredPage extends StatelessWidget {
                 Text(
                   '当前版本 $installedVersion',
                   style: TextStyle(
-                    fontSize: 13,
+                    fontSize: GinkgoTypography.footnote.fontSize,
                     color: CupertinoColors.tertiaryLabel.resolveFrom(context),
                   ),
                 ),

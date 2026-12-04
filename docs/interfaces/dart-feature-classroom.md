@@ -93,15 +93,15 @@
     - `const ClassroomResultTile({ super.key, required this.room, required this.building, required this.heading, required this.onTap, });`  <sub>:136</sub>
     - `Widget build(BuildContext context) => …`  <sub>:149</sub>
 - `class ClassroomSectionStates extends StatelessWidget` — Availability of every section of one room. The grid mirrors what the
-  <sub>class · features/classroom/classroom_widgets.dart:217</sub>
-    - `const ClassroomSectionStates({super.key, required this.states});`  <sub>:218</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:222</sub>
+  <sub>class · features/classroom/classroom_widgets.dart:212</sub>
+    - `const ClassroomSectionStates({super.key, required this.states});`  <sub>:213</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:217</sub>
 - `class ClassroomShortcutButton extends StatelessWidget` — Shortcut to today or tomorrow. Disabled until the school date is known.
-  <sub>class · features/classroom/classroom_widgets.dart:294</sub>
-    - `const ClassroomShortcutButton({ super.key, required this.title, required this.value, required this.onSelected, this.enabled = true, this.selected = false, });`  <sub>:295</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:310</sub>
+  <sub>class · features/classroom/classroom_widgets.dart:289</sub>
+    - `const ClassroomShortcutButton({ super.key, required this.title, required this.value, required this.onSelected, this.enabled = true, this.selected = false, });`  <sub>:290</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:305</sub>
 - `class ClassroomFilterPicker<T> extends StatelessWidget` — One filter row backed by a picker sheet. The page applies the value and
-  <sub>class · features/classroom/classroom_widgets.dart:325</sub>
-    - `const ClassroomFilterPicker({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, });`  <sub>:326</sub>
-    - `final String Function(T) label;`  <sub>:337</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:341</sub>
+  <sub>class · features/classroom/classroom_widgets.dart:320</sub>
+    - `const ClassroomFilterPicker({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, });`  <sub>:321</sub>
+    - `final String Function(T) label;`  <sub>:332</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:336</sub>

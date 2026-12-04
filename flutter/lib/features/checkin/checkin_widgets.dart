@@ -214,12 +214,7 @@ class CheckinStatusSummary extends StatelessWidget {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(
-            GinkgoSpacing.base,
-            0,
-            GinkgoSpacing.base,
-            GinkgoSpacing.base,
-          ),
+          padding: const EdgeInsets.only(left: GinkgoSpacing.base, right: GinkgoSpacing.base, bottom: GinkgoSpacing.base),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -319,11 +314,11 @@ class CheckinStatusSummary extends StatelessWidget {
           shape: BoxShape.circle,
         ),
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: GinkgoSpacing.small),
       Text(
         '$title $count',
         style: TextStyle(
-          fontSize: 13,
+          fontSize: GinkgoTypography.footnote.fontSize,
           fontWeight: FontWeight.w600,
           color: CupertinoColors.secondaryLabel.resolveFrom(context),
         ),

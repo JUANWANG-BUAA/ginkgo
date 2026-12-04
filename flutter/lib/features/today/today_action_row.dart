@@ -63,7 +63,7 @@ class TodayActionRow extends StatelessWidget {
                             : FontWeight.w500,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: GinkgoSpacing.xs),
                   ],
                   Text(
                     title,
@@ -88,7 +88,7 @@ class TodayActionRow extends StatelessWidget {
                     ),
                   ),
                   if (subtitle != null) ...[
-                    const SizedBox(height: 4),
+                    const SizedBox(height: GinkgoSpacing.xs),
                     Text(
                       subtitle!,
                       style: TextStyle(
@@ -101,9 +101,9 @@ class TodayActionRow extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailing != null) ...[const SizedBox(width: 12), trailing!],
+            if (trailing != null) ...[const SizedBox(width: GinkgoSpacing.md), trailing!],
             if (onTap != null) ...[
-              const SizedBox(width: 12),
+              const SizedBox(width: GinkgoSpacing.md),
               const ExcludeSemantics(child: CupertinoListTileChevron()),
             ],
           ],

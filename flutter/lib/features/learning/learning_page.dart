@@ -11,6 +11,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'learning_cards.dart';
 import 'learning_course_page.dart';
 import 'learning_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class LearningPage extends StatefulWidget {
   const LearningPage({
@@ -116,7 +117,7 @@ class _LearningPageState extends State<LearningPage> {
             if (courses.value?.data.isNotEmpty == true)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: GinkgoSpacing.edgeInsetsCard,
                   child: CupertinoSearchTextField(
                     key: ValueKey('learning-search-$epoch'),
                     placeholder: '搜索已加载课程、教师或学期',

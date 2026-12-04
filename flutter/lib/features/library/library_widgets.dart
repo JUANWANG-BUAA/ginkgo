@@ -62,7 +62,7 @@ class LibraryDisclosureToggle extends StatelessWidget {
     return Align(
       alignment: Alignment.centerLeft,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(8, 0, 16, 4),
+        padding: const EdgeInsets.only(left: GinkgoSpacing.sm, right: GinkgoSpacing.base, bottom: GinkgoSpacing.xs),
         child: Semantics(
           button: true,
           label: label,
@@ -71,19 +71,19 @@ class LibraryDisclosureToggle extends StatelessWidget {
           excludeSemantics: true,
           child: CupertinoButton(
             key: toggleKey,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
+            padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.sm),
             minimumSize: const Size(48, 48),
             onPressed: onToggle,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(CupertinoIcons.info, size: 14, color: secondary),
-                const SizedBox(width: 4),
+                const SizedBox(width: GinkgoSpacing.xs),
                 Text(
                   expanded ? '收起说明' : label,
-                  style: TextStyle(fontSize: 13, color: secondary),
+                  style: TextStyle(fontSize: GinkgoTypography.footnote.fontSize, color: secondary),
                 ),
-                const SizedBox(width: 2),
+                const SizedBox(width: GinkgoSpacing.xxs),
                 Icon(
                   expanded
                       ? CupertinoIcons.chevron_up
@@ -108,11 +108,11 @@ class LibraryNoteText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(24, 0, 24, 12),
+    padding: const EdgeInsets.only(left: GinkgoSpacing.xl, right: GinkgoSpacing.xl, bottom: GinkgoSpacing.md),
     child: Text(
       text,
       style: TextStyle(
-        fontSize: 13,
+        fontSize: GinkgoTypography.footnote.fontSize,
         height: 1.4,
         color: CupertinoColors.secondaryLabel.resolveFrom(context),
       ),

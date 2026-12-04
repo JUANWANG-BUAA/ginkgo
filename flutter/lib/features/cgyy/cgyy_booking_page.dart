@@ -10,6 +10,7 @@ import 'cgyy_booking_write.dart';
 import 'cgyy_captcha_page.dart';
 import 'cgyy_models.dart';
 import 'cgyy_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// Mirrors IOSCgyyView's grouped native form and explicit confirmation flow.
 /// Form content is memory-only and never enters diagnostics/preferences.
@@ -383,7 +384,7 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
                   onSubmit: prepare,
                   onLeave: leave,
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: GinkgoSpacing.xxl),
               ],
             ),
           ],

@@ -55,12 +55,7 @@ class LearningCourseCard extends StatelessWidget {
     final hasTerm = presentText(course.term);
 
     return GinkgoCard(
-      margin: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.sm,
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.xs,
-      ),
+      margin: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
       padding: const EdgeInsets.all(GinkgoSpacing.pageInset),
       accent: accent,
       onTap: onTap,
@@ -152,12 +147,7 @@ class LearningCourseHeroCard extends StatelessWidget {
     final hasTerm = presentText(course.term);
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.md,
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.sm,
-      ),
+      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.md, GinkgoSpacing.pageInset, GinkgoSpacing.sm),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: surface,

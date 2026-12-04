@@ -57,7 +57,7 @@ class _ReservationActionButtonState extends State<ReservationActionButton> {
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(widget.icon, size: 16),
-              const SizedBox(width: 6),
+              const SizedBox(width: GinkgoSpacing.small),
               Flexible(
                 child: Text(
                   widget.label,
@@ -73,7 +73,7 @@ class _ReservationActionButtonState extends State<ReservationActionButton> {
           );
     final padding = widget.compact
         ? const EdgeInsets.symmetric(horizontal: 13)
-        : const EdgeInsets.symmetric(horizontal: 16);
+        : GinkgoSpacing.edgeInsetsPage;
     final button = widget.primary
         ? CupertinoButton.filled(
             key: widget.buttonKey,

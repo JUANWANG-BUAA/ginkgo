@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// Attached to each tab's first route, so detail routes and dialogs retain
 /// their own back behavior. The exit window never survives leaving the tab.
@@ -71,7 +72,7 @@ class WorkspaceBackHint extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: CupertinoColors.secondarySystemGroupedBackground
                             .resolveFrom(context),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(GinkgoRadii.group),
                         border: Border.all(
                           color: CupertinoColors.separator.resolveFrom(context),
                           width: 0.5,

@@ -535,7 +535,7 @@ class _BykcPageState extends State<BykcPage> {
               BykcPart.statistics => [_statistics()],
             },
           const SliverToBoxAdapter(
-            child: SizedBox(height: GinkgoSpacing.xxl * 3),
+            child: SizedBox(height: GinkgoSpacing.bottomScrollClearance),
           ),
         ],
       ),

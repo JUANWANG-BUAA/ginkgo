@@ -61,6 +61,7 @@ abstract final class GinkgoTypography {
   static const bodyCondensedSize = 16.0;
   static const calloutSize = 15.0;
   static const metricSize = 24.0;
+  static const heroTitleSize = 28.0;
   static const metricProminentSize = 32.0;
 
   /// Dense rows and sidebars. 16 and 15 are the two most used sizes in the

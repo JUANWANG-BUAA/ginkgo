@@ -171,14 +171,14 @@ class AppleToolbarButton extends StatelessWidget {
         onTap: onPressed,
         excludeSemantics: true,
         child: CupertinoButton(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(GinkgoSpacing.sm),
           minimumSize: const Size(48, 48),
           onPressed: onPressed,
           child: DecoratedBox(
             decoration: BoxDecoration(
               color: CupertinoColors.secondarySystemGroupedBackground
                   .resolveFrom(context),
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(GinkgoRadii.button),
               border: Border.all(
                 color: CupertinoColors.separator
                     .resolveFrom(context)

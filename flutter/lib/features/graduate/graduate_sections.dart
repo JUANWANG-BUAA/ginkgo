@@ -24,12 +24,7 @@ class GraduateViewSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(
-      GinkgoSpacing.pageInset,
-      GinkgoSpacing.pageInset,
-      GinkgoSpacing.pageInset,
-      0,
-    ),
+    padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.pageInset, right: GinkgoSpacing.pageInset),
     child: MediaQuery.textScalerOf(context).scale(14) > 20
         ? ApplePickerTile<GraduateView>(
             title: '查看',
@@ -420,12 +415,7 @@ class GraduateProfileView extends StatelessWidget {
       children: [
         if (college != null || major != null)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              GinkgoSpacing.pageInset,
-              GinkgoSpacing.md,
-              GinkgoSpacing.pageInset,
-              0,
-            ),
+            padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.md, right: GinkgoSpacing.pageInset),
             child: DecoratedBox(
               decoration: BoxDecoration(
                 color: surface,

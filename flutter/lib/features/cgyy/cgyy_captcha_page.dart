@@ -178,12 +178,12 @@ class _CgyyCaptchaPageState extends State<CgyyCaptchaPage> {
               children: [
                 if (background == null && error == null)
                   const Padding(
-                    padding: EdgeInsets.all(24),
+                    padding: EdgeInsets.all(GinkgoSpacing.xl),
                     child: GinkgoActivity(size: 17),
                   ),
                 if (background != null)
                   Padding(
-                    padding: const EdgeInsets.all(16),
+                    padding: GinkgoSpacing.edgeInsetsCard,
                     child: SizedBox(
                       height: 180,
                       child: FittedBox(

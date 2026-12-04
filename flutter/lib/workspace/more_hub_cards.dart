@@ -29,12 +29,7 @@ class MoreControlHub extends StatelessWidget {
         : '${accountName ?? accountId ?? '当前账号'} · 外观与路线';
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.sm,
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.xs,
-      ),
+      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final stacked =

@@ -146,12 +146,7 @@ class GradesInstrumentCard extends StatelessWidget {
 
     return Padding(
       key: const Key('grades-instrument-card'),
-      padding: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.md,
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.xs,
-      ),
+      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.md, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: surface,

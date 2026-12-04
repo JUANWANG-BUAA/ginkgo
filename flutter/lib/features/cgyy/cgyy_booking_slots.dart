@@ -35,7 +35,7 @@ class CgyySlotGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     final accent = CupertinoTheme.of(context).primaryColor;
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: GinkgoSpacing.edgeInsetsCard,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -52,11 +52,11 @@ class CgyySlotGrid extends StatelessWidget {
               ),
               Text(
                 '${slots.length} 段可约',
-                style: TextStyle(fontSize: 12, color: accent),
+                style: TextStyle(fontSize: GinkgoTypography.caption.fontSize, color: accent),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: GinkgoSpacing.sm),
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -78,7 +78,7 @@ class CgyySlotGrid extends StatelessWidget {
                         : CupertinoColors.tertiarySystemFill.resolveFrom(
                             context,
                           ),
-                    borderRadius: BorderRadius.circular(7),
+                    borderRadius: BorderRadius.circular(GinkgoRadii.badge),
                     onPressed: enabled ? () => onToggle(slot) : null,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
@@ -86,14 +86,14 @@ class CgyySlotGrid extends StatelessWidget {
                         Text(
                           slot.time,
                           style: TextStyle(
-                            fontSize: 12,
+                            fontSize: GinkgoTypography.caption.fontSize,
                             color: CupertinoColors.label.resolveFrom(context),
                           ),
                         ),
                         Text(
                           isSelected(slot) ? '已选' : '空闲',
                           style: TextStyle(
-                            fontSize: 11,
+                            fontSize: GinkgoTypography.caption2.fontSize,
                             color: isSelected(slot)
                                 ? accent
                                 : CupertinoColors.secondaryLabel.resolveFrom(

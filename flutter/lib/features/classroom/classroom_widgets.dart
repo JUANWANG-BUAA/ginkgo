@@ -153,12 +153,7 @@ class ClassroomResultTile extends StatelessWidget {
       children: [
         if (heading)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              GinkgoSpacing.base,
-              GinkgoSpacing.base,
-              GinkgoSpacing.base,
-              GinkgoSpacing.sm,
-            ),
+            padding: const EdgeInsets.fromLTRB(GinkgoSpacing.base, GinkgoSpacing.base, GinkgoSpacing.base, GinkgoSpacing.sm),
             child: Text(
               building,
               style: GinkgoTypography.subheadline.copyWith(

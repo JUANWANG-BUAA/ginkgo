@@ -68,30 +68,30 @@
     - `const GraduateViewSwitcher({ super.key, required this.view, required this.onChanged, });`  <sub>:16</sub>
     - `Widget build(BuildContext context) => …`  <sub>:26</sub>
 - `class GraduateQuickHub extends StatelessWidget` — Compact horizontal quick-jump strip connecting Graduate Admin directly to
-  <sub>class · features/graduate/graduate_sections.dart:72</sub>
-    - `const GraduateQuickHub({super.key, required this.onOpenFeature});`  <sub>:73</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:78</sub>
+  <sub>class · features/graduate/graduate_sections.dart:67</sub>
+    - `const GraduateQuickHub({super.key, required this.onOpenFeature});`  <sub>:68</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:73</sub>
 - `class GraduateIdentityBanner extends StatelessWidget` — Compact academic identity strip shown at the top of the credit map tab.
-  <sub>class · features/graduate/graduate_sections.dart:178</sub>
-    - `const GraduateIdentityBanner({ super.key, required this.sections, required this.onOpenProfile, });`  <sub>:179</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:189</sub>
+  <sub>class · features/graduate/graduate_sections.dart:173</sub>
+    - `const GraduateIdentityBanner({ super.key, required this.sections, required this.onOpenProfile, });`  <sub>:174</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:184</sub>
 - `class GraduatePartNotices extends StatelessWidget` — Loading, error and notice lines for one academic part. Suppresses redundant
-  <sub>class · features/graduate/graduate_sections.dart:240</sub>
-    - `const GraduatePartNotices({ super.key, required this.title, required this.loading, required this.hasSections, required this.error, required this.notice, required this.onRetry, });`  <sub>:241</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:257</sub>
+  <sub>class · features/graduate/graduate_sections.dart:235</sub>
+    - `const GraduatePartNotices({ super.key, required this.title, required this.loading, required this.hasSections, required this.error, required this.notice, required this.onRetry, });`  <sub>:236</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:252</sub>
 - `class GraduateOverview extends StatelessWidget` — Credit progress and (when no detailed credit map replaces it) the category
-  <sub>class · features/graduate/graduate_sections.dart:296</sub>
-    - `const GraduateOverview({ super.key, required this.sections, required this.expandedSections, required this.onExpanded, required this.onOpenCategory, required this.reportDataExpanded, required this.onReportDataExpanded, this.showCategories = true, });`  <sub>:297</sub>
-    - `final void Function(String title, bool expanded) onExpanded;`  <sub>:312</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:319</sub>
+  <sub>class · features/graduate/graduate_sections.dart:291</sub>
+    - `const GraduateOverview({ super.key, required this.sections, required this.expandedSections, required this.onExpanded, required this.onOpenCategory, required this.reportDataExpanded, required this.onReportDataExpanded, this.showCategories = true, });`  <sub>:292</sub>
+    - `final void Function(String title, bool expanded) onExpanded;`  <sub>:307</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:314</sub>
 - `class GraduateProfileSection extends StatelessWidget` — The student record fields the school returned.
-  <sub>class · features/graduate/graduate_sections.dart:367</sub>
-    - `const GraduateProfileSection({super.key, required this.section});`  <sub>:368</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:373</sub>
+  <sub>class · features/graduate/graduate_sections.dart:362</sub>
+    - `const GraduateProfileSection({super.key, required this.section});`  <sub>:363</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:368</sub>
 - `class GraduateProfileView extends StatelessWidget` — The student record lens: a compact identity card header followed by the
-  <sub>class · features/graduate/graduate_sections.dart:384</sub>
-    - `const GraduateProfileView({ super.key, required this.sections, required this.loading, required this.hasSections, required this.error, required this.notice, required this.onRetry, });`  <sub>:385</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:401</sub>
+  <sub>class · features/graduate/graduate_sections.dart:379</sub>
+    - `const GraduateProfileView({ super.key, required this.sections, required this.loading, required this.hasSections, required this.error, required this.notice, required this.onRetry, });`  <sub>:380</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:396</sub>
 
 ## features/graduate/graduate_widgets.dart
 

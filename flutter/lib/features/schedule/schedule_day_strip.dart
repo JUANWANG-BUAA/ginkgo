@@ -170,7 +170,7 @@ class ScheduleDayStrip extends StatelessWidget {
                         Container(
                           width: 4.5,
                           height: 4.5,
-                          margin: const EdgeInsets.symmetric(horizontal: 1),
+                          margin: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.opticalIconInset),
                           decoration: BoxDecoration(
                             color: courseColor(context, c.color, c.name),
                             shape: BoxShape.circle,

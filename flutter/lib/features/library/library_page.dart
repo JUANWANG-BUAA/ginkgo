@@ -235,7 +235,7 @@ class _LibraryPageState extends State<LibraryPage> {
                   ],
                 ),
               ],
-              const SizedBox(height: 96),
+              const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
             ],
           ),
         ],

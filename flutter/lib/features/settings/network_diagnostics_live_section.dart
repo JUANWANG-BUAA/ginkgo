@@ -208,12 +208,7 @@ class _UptimeMatrixCard extends StatelessWidget {
 
     return Padding(
       key: const Key('live-health-telemetry-card'),
-      padding: const EdgeInsets.fromLTRB(
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.md,
-        GinkgoSpacing.pageInset,
-        GinkgoSpacing.xs,
-      ),
+      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.md, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: surface,

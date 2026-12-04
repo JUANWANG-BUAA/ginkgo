@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'apple_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class MaintenanceScaffold extends StatelessWidget {
   const MaintenanceScaffold({
@@ -37,7 +38,7 @@ class MaintenanceScaffold extends StatelessWidget {
           ),
           if (onRefresh != null)
             CupertinoSliverRefreshControl(onRefresh: onRefresh),
-          SliverList.list(children: [...children, const SizedBox(height: 96)]),
+          SliverList.list(children: [...children, const SizedBox(height: GinkgoSpacing.bottomScrollClearance)]),
         ],
       ),
     ),

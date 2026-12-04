@@ -5,6 +5,7 @@ import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/application/bykc.dart';
 
 import 'bykc_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// 学习进度统计视图。
 ///
@@ -34,8 +35,8 @@ class BykcStatisticsView extends StatelessWidget {
                   data.validCourseCount == null
                       ? '上游未提供'
                       : '${data.validCourseCount} 门',
-                  style: const TextStyle(
-                    fontSize: 22,
+                  style: TextStyle(
+                    fontSize: GinkgoTypography.title2.fontSize,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
@@ -61,7 +62,7 @@ class BykcStatisticsView extends StatelessWidget {
                 if (row.first)
                   BykcSectionHeading(title: row.category, detail: '已完成 / 应完成'),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  padding: GinkgoSpacing.edgeInsetsPage,
                   child: ClipRSuperellipse(
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(row.first ? 20 : 0),
@@ -75,9 +76,7 @@ class BykcStatisticsView extends StatelessWidget {
                           BykcStatisticsCard(entry: row.entry),
                           if (!row.last)
                             Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
+                              padding: GinkgoSpacing.edgeInsetsPage,
                               child: Container(
                                 height: 0.5,
                                 color: CupertinoColors.separator

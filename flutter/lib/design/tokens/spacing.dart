@@ -58,6 +58,7 @@ abstract final class GinkgoSpacing {
     required bool desktop,
   }) => EdgeInsets.only(top: single ? 14 : (desktop ? 18 : 20));
 
+  static const double xxs = 2.0;
   static const double xs = 4.0;
   static const double compact = 5.0;
   static const double small = 6.0;
@@ -68,6 +69,7 @@ abstract final class GinkgoSpacing {
   static const double metricColumnWidth = 108.0;
   static const double metricGridSpacing = 18.0;
   static const double bottomScrollClearance = 96.0;
+  static const double wheelPickerHeight = 216.0;
 
   static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric(
     horizontal: 2,

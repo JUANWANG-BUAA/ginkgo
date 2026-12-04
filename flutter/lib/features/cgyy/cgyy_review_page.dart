@@ -7,6 +7,7 @@ import 'package:ginkgo_mirror/application/mirror_service.dart';
 
 import 'cgyy_models.dart';
 import 'cgyy_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// A fresh, visible review snapshot, not a background read-and-unlock action.
 class CgyyReviewPage extends StatefulWidget {
@@ -127,7 +128,7 @@ class _CgyyReviewPageState extends State<CgyyReviewPage> {
                   ),
                   children: [
                     Padding(
-                      padding: EdgeInsets.all(16),
+                      padding: GinkgoSpacing.edgeInsetsCard,
                       child: Text(
                         '请查看下方本次重新读取的订单、地点、时段及审批状态，再决定是否解除保护。离开本页不会解除保护。',
                       ),
@@ -139,7 +140,7 @@ class _CgyyReviewPageState extends State<CgyyReviewPage> {
                   AppleSection(
                     children: [
                       Padding(
-                        padding: const EdgeInsets.all(16),
+                        padding: GinkgoSpacing.edgeInsetsCard,
                         child: Text(error!),
                       ),
                     ],
@@ -161,12 +162,12 @@ class _CgyyReviewPageState extends State<CgyyReviewPage> {
                     children: [
                       if (orders!.isEmpty)
                         const Padding(
-                          padding: EdgeInsets.all(16),
+                          padding: GinkgoSpacing.edgeInsetsCard,
                           child: Text('本次未查到最近预约记录；这不证明上次操作未生效。'),
                         ),
                       for (final order in orders!)
                         Padding(
-                          padding: const EdgeInsets.all(16),
+                          padding: GinkgoSpacing.edgeInsetsCard,
                           child: Text(order.summary),
                         ),
                     ],
@@ -200,7 +201,7 @@ class _CgyyReviewPageState extends State<CgyyReviewPage> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: GinkgoSpacing.xl),
               ],
             ),
           ],

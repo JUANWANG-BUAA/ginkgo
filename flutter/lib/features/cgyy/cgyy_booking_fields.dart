@@ -4,6 +4,7 @@ import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 import 'cgyy_models.dart';
 import 'cgyy_widgets.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// A labelled booking field. The label doubles as the placeholder and as the
 /// semantics name so the field stays readable without a visible title.
@@ -59,7 +60,7 @@ class CgyyParticipantStepper extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         CupertinoButton.tinted(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(GinkgoSpacing.sm),
           minimumSize: const Size(48, 48),
           onPressed: enabled && value > 1 ? () => onChanged(value - 1) : null,
           child: const SemanticsLabelIcon(
@@ -67,9 +68,9 @@ class CgyyParticipantStepper extends StatelessWidget {
             icon: CupertinoIcons.minus,
           ),
         ),
-        const SizedBox(width: 2),
+        const SizedBox(width: GinkgoSpacing.xxs),
         CupertinoButton.tinted(
-          padding: const EdgeInsets.all(8),
+          padding: const EdgeInsets.all(GinkgoSpacing.sm),
           minimumSize: const Size(48, 48),
           onPressed: enabled && value < 100 ? () => onChanged(value + 1) : null,
           child: const SemanticsLabelIcon(

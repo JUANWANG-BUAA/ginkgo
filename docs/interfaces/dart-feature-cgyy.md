@@ -26,17 +26,17 @@
 ## features/cgyy/cgyy_booking_fields.dart
 
 - `class CgyyBookingTextField extends StatelessWidget` — A labelled booking field. The label doubles as the placeholder and as the
-  <sub>class · features/cgyy/cgyy_booking_fields.dart:10</sub>
-    - `const CgyyBookingTextField({ super.key, required this.label, required this.controller, this.number = false, this.multiline = false, this.enabled = true, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:24</sub>
+  <sub>class · features/cgyy/cgyy_booking_fields.dart:11</sub>
+    - `const CgyyBookingTextField({ super.key, required this.label, required this.controller, this.number = false, this.multiline = false, this.enabled = true, });`  <sub>:12</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:25</sub>
 - `class CgyyParticipantStepper extends StatelessWidget` — The participant counter. The stepper never leaves the 1–100 range the
-  <sub>class · features/cgyy/cgyy_booking_fields.dart:44</sub>
-    - `const CgyyParticipantStepper({ super.key, required this.value, required this.onChanged, this.enabled = true, });`  <sub>:45</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:56</sub>
+  <sub>class · features/cgyy/cgyy_booking_fields.dart:45</sub>
+    - `const CgyyParticipantStepper({ super.key, required this.value, required this.onChanged, this.enabled = true, });`  <sub>:46</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:57</sub>
 - `class CgyyPurposePicker extends StatelessWidget` — The activity type picker. The anchored menu keeps every option above the
-  <sub>class · features/cgyy/cgyy_booking_fields.dart:87</sub>
-    - `const CgyyPurposePicker({ super.key, required this.purposes, required this.purposeId, required this.onChanged, this.enabled = true, });`  <sub>:88</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:101</sub>
+  <sub>class · features/cgyy/cgyy_booking_fields.dart:88</sub>
+    - `const CgyyPurposePicker({ super.key, required this.purposes, required this.purposeId, required this.onChanged, this.enabled = true, });`  <sub>:89</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:102</sub>
 
 ## features/cgyy/cgyy_booking_form.dart
 
@@ -64,9 +64,9 @@
 ## features/cgyy/cgyy_booking_page.dart
 
 - `class CgyyBookingPage extends StatefulWidget` — Mirrors IOSCgyyView's grouped native form and explicit confirmation flow.
-  <sub>class · features/cgyy/cgyy_booking_page.dart:16</sub>
-    - `const CgyyBookingPage({ super.key, required this.gateway, required this.siteId, required this.siteName, required this.date, });`  <sub>:17</sub>
-    - `State<CgyyBookingPage> createState() => …`  <sub>:28</sub>
+  <sub>class · features/cgyy/cgyy_booking_page.dart:17</sub>
+    - `const CgyyBookingPage({ super.key, required this.gateway, required this.siteId, required this.siteName, required this.date, });`  <sub>:18</sub>
+    - `State<CgyyBookingPage> createState() => …`  <sub>:29</sub>
 
 ## features/cgyy/cgyy_booking_slots.dart
 
@@ -92,9 +92,9 @@
 ## features/cgyy/cgyy_day_page.dart
 
 - `class CgyyDayPage extends StatefulWidget`
-  <sub>class · features/cgyy/cgyy_day_page.dart:20</sub>
-    - `const CgyyDayPage({ super.key, required this.demo, this.site, this.loader, this.service, this.bookingGateway, });`  <sub>:21</sub>
-    - `State<CgyyDayPage> createState() => …`  <sub>:37</sub>
+  <sub>class · features/cgyy/cgyy_day_page.dart:21</sub>
+    - `const CgyyDayPage({ super.key, required this.demo, this.site, this.loader, this.service, this.bookingGateway, });`  <sub>:22</sub>
+    - `State<CgyyDayPage> createState() => …`  <sub>:38</sub>
 
 ## features/cgyy/cgyy_day_view.dart
 
@@ -107,23 +107,23 @@
     - `const CgyySiteQuerySection({ super.key, required this.site, required this.date, required this.enabled, required this.onChooseDate, });`  <sub>:47</sub>
     - `Widget build(BuildContext context) => …`  <sub>:60</sub>
 - `class CgyyBookingEntrySection extends StatelessWidget` — The entry that opens the booking form. It stays disabled while the write
-  <sub>class · features/cgyy/cgyy_day_view.dart:108</sub>
-    - `const CgyyBookingEntrySection({ super.key, required this.enabled, required this.onTap, });`  <sub>:109</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:118</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:103</sub>
+    - `const CgyyBookingEntrySection({ super.key, required this.enabled, required this.onTap, });`  <sub>:104</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:113</sub>
 - `List<Widget> cgyyDaySlots(BuildContext context, CgyyDay day) => …` — The heading and one section per space of the queried day. A slot is shown
-  <sub>function · features/cgyy/cgyy_day_view.dart:133</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:128</sub>
 - `class CgyyOrderListSection extends StatelessWidget` — The most recent bookings the school returned.
-  <sub>class · features/cgyy/cgyy_day_view.dart:184</sub>
-    - `const CgyyOrderListSection({ super.key, required this.orders, required this.onOpen, });`  <sub>:185</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:194</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:179</sub>
+    - `const CgyyOrderListSection({ super.key, required this.orders, required this.onOpen, });`  <sub>:180</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:189</sub>
 - `class CgyyOrderManageSection extends StatelessWidget` — The bookings that may still be cancelled. The school decides which ones
-  <sub>class · features/cgyy/cgyy_day_view.dart:221</sub>
-    - `const CgyyOrderManageSection({ super.key, required this.orders, required this.enabled, required this.onCancel, });`  <sub>:222</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:233</sub>
+  <sub>class · features/cgyy/cgyy_day_view.dart:216</sub>
+    - `const CgyyOrderManageSection({ super.key, required this.orders, required this.enabled, required this.onCancel, });`  <sub>:217</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:228</sub>
 - `Future<DateTime?> cgyyPickDate(BuildContext context, DateTime initial) async {…}` — The date picker of the day page. Returns the picked date, or null when the
-  <sub>function · features/cgyy/cgyy_day_view.dart:250</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:245</sub>
 - `String cgyyDisplayDate(String value) {…}` — The school date plus its weekday, shown wherever a raw date is presented.
-  <sub>function · features/cgyy/cgyy_day_view.dart:298</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:293</sub>
 
 ## features/cgyy/cgyy_gateway.dart
 
@@ -141,9 +141,9 @@
 ## features/cgyy/cgyy_lock_code_page.dart
 
 - `class CgyyLockCodePage extends StatefulWidget`
-  <sub>class · features/cgyy/cgyy_lock_code_page.dart:10</sub>
-    - `const CgyyLockCodePage({ super.key, this.demo = false, this.loader, this.service, });`  <sub>:11</sub>
-    - `State<CgyyLockCodePage> createState() => …`  <sub>:23</sub>
+  <sub>class · features/cgyy/cgyy_lock_code_page.dart:11</sub>
+    - `const CgyyLockCodePage({ super.key, this.demo = false, this.loader, this.service, });`  <sub>:12</sub>
+    - `State<CgyyLockCodePage> createState() => …`  <sub>:24</sub>
 
 ## features/cgyy/cgyy_models.dart
 
@@ -165,16 +165,16 @@
 ## features/cgyy/cgyy_page.dart
 
 - `class CgyyPage extends StatefulWidget`
-  <sub>class · features/cgyy/cgyy_page.dart:16</sub>
-    - `const CgyyPage({ super.key, this.demo = false, this.loader, this.service, this.bookingGateway, });`  <sub>:17</sub>
-    - `State<CgyyPage> createState() => …`  <sub>:31</sub>
+  <sub>class · features/cgyy/cgyy_page.dart:17</sub>
+    - `const CgyyPage({ super.key, this.demo = false, this.loader, this.service, this.bookingGateway, });`  <sub>:18</sub>
+    - `State<CgyyPage> createState() => …`  <sub>:32</sub>
 
 ## features/cgyy/cgyy_review_page.dart
 
 - `class CgyyReviewPage extends StatefulWidget` — A fresh, visible review snapshot, not a background read-and-unlock action.
-  <sub>class · features/cgyy/cgyy_review_page.dart:12</sub>
-    - `const CgyyReviewPage({super.key, required this.gateway});`  <sub>:13</sub>
-    - `State<CgyyReviewPage> createState() => …`  <sub>:16</sub>
+  <sub>class · features/cgyy/cgyy_review_page.dart:13</sub>
+    - `const CgyyReviewPage({super.key, required this.gateway});`  <sub>:14</sub>
+    - `State<CgyyReviewPage> createState() => …`  <sub>:17</sub>
 
 ## features/cgyy/cgyy_widgets.dart
 

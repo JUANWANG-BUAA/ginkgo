@@ -64,12 +64,7 @@ class ScheduleCourseBrowser extends StatelessWidget {
       children: [
         if (searchVisible || searching)
           Padding(
-            padding: const EdgeInsets.fromLTRB(
-              GinkgoSpacing.md,
-              GinkgoSpacing.xs,
-              GinkgoSpacing.md,
-              GinkgoSpacing.xs,
-            ),
+            padding: const EdgeInsets.fromLTRB(GinkgoSpacing.md, GinkgoSpacing.xs, GinkgoSpacing.md, GinkgoSpacing.xs),
             child: CupertinoSearchTextField(
               key: const Key('schedule-search'),
               placeholder: '搜索本周课程、教师或地点',
@@ -120,12 +115,7 @@ class ScheduleCourseBrowser extends StatelessWidget {
               children: [
                 if (grid)
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(
-                      GinkgoSpacing.md,
-                      GinkgoSpacing.xs,
-                      GinkgoSpacing.md,
-                      0,
-                    ),
+                    padding: const EdgeInsets.only(left: GinkgoSpacing.md, top: GinkgoSpacing.xs, right: GinkgoSpacing.md),
                     child: ScheduleGrid(
                       courses: courses,
                       weekStart: weekStart,

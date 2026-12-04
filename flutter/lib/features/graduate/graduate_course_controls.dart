@@ -38,12 +38,7 @@ class GraduateCourseControls extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GinkgoSpacing.pageInset,
-          GinkgoSpacing.pageInset,
-          GinkgoSpacing.pageInset,
-          0,
-        ),
+        padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.pageInset, right: GinkgoSpacing.pageInset),
         child: CupertinoSearchTextField(
           key: const Key('graduate-search'),
           controller: search,
@@ -103,12 +98,7 @@ class GraduateCourseControls extends StatelessWidget {
         ],
       ),
       Padding(
-        padding: const EdgeInsets.fromLTRB(
-          GinkgoSpacing.xl,
-          GinkgoSpacing.md,
-          GinkgoSpacing.xl,
-          GinkgoSpacing.sm,
-        ),
+        padding: const EdgeInsets.fromLTRB(GinkgoSpacing.xl, GinkgoSpacing.md, GinkgoSpacing.xl, GinkgoSpacing.sm),
         child: Text(
           '$resultCount 条课程记录',
           style: GinkgoTypography.footnote.copyWith(

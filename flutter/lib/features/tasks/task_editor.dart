@@ -115,8 +115,7 @@ class _TaskEditorState extends State<TaskEditor> {
                   ),
                 ],
               ),
-              SizedBox(
-                height: 216,
+              SizedBox(height: GinkgoSpacing.wheelPickerHeight,
                 child: CupertinoDatePicker(
                   key: const Key('task-deadline-picker'),
                   mode: includeTime
@@ -365,12 +364,7 @@ class _TaskEditorState extends State<TaskEditor> {
                 ],
               ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(
-                GinkgoSpacing.xxl,
-                GinkgoSpacing.base,
-                GinkgoSpacing.xxl,
-                GinkgoSpacing.xl,
-              ),
+              padding: const EdgeInsets.fromLTRB(GinkgoSpacing.xxl, GinkgoSpacing.base, GinkgoSpacing.xxl, GinkgoSpacing.xl),
               child: Text(
                 '这是本机个人待办，标记完成不代表已向学校提交作业。',
                 style: GinkgoTypography.footnote.copyWith(
