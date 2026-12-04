@@ -96,7 +96,7 @@ pub(crate) async fn follow_redirects_and_check_error<T: HttpTransport>(
         if response.status == 401 || cas::extract_error_text(&response.body).is_some() {
             return Err(login_page_error(&response.body));
         }
-        if response.body.contains("input name=\"execution\"") {
+        if cas::extract_execution(&response.body).is_some() {
             return Err(login_page_error(&response.body));
         }
         return Ok(());

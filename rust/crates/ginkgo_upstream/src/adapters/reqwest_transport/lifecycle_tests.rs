@@ -55,11 +55,13 @@ fn timed_transport() -> ReqwestTransport {
             .build()
             .unwrap(),
         scoped_client: None,
-        runtime: Builder::new_multi_thread()
-            .worker_threads(2)
-            .enable_all()
-            .build()
-            .unwrap(),
+        runtime: Some(
+            Builder::new_multi_thread()
+                .worker_threads(2)
+                .enable_all()
+                .build()
+                .unwrap(),
+        ),
     }
 }
 
@@ -179,4 +181,54 @@ fn actual_cookie_max_age_starts_at_response_arrival() {
         Some("SHORT=synthetic".into()),
         "request latency must not consume a response cookie's Max-Age"
     );
+}
+
+#[test]
+fn non_ascii_utf8_headers_are_preserved_not_silently_dropped() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/utf8-headers", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        let (mut socket, _) = accept_request(&listener);
+        let response = "HTTP/1.1 200 OK\r\nContent-Disposition: attachment; filename=\"实验报告.pdf\"\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok";
+        socket.write_all(response.as_bytes()).unwrap();
+    });
+    let transport = ReqwestTransport::new().unwrap();
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let response = runtime
+        .block_on(transport.send(HttpRequest::get(url)))
+        .unwrap();
+    server.join().unwrap();
+    assert_eq!(
+        response.header("content-disposition"),
+        Some("attachment; filename=\"实验报告.pdf\"")
+    );
+}
+
+#[test]
+fn body_read_timeout_is_unavailable_never_unreachable() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/stall-body", listener.local_addr().unwrap());
+    let (done_tx, done_rx) = mpsc::channel();
+    let server = std::thread::spawn(move || {
+        let (mut socket, _) = accept_request(&listener);
+        socket
+            .write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 100\r\nConnection: close\r\n\r\nhi")
+            .unwrap();
+        let _ = done_rx.recv_timeout(Duration::from_secs(2));
+    });
+    let transport = timed_transport();
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    assert_eq!(
+        runtime.block_on(transport.send(HttpRequest::get(url))),
+        Err(TransportError::Unavailable),
+        "a server that already sent headers was reached; body timeout must be Unavailable"
+    );
+    let _ = done_tx.send(());
+    server.join().unwrap();
+}
+
+#[tokio::test]
+async fn dropping_reqwest_transport_inside_async_context_does_not_panic() {
+    let transport = ReqwestTransport::new().unwrap();
+    drop(transport);
 }

@@ -14,6 +14,51 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         self.snapshots.library_history.lock().clear();
         self.snapshots.library_venues.lock().clear();
     }
+
+    fn library_mutation_owner(
+        &self,
+    ) -> Result<(super::session_service::AccountOwner, i64), crate::AppError> {
+        let identity = self.identity.lock();
+        let account = identity
+            .authenticated
+            .as_ref()
+            .ok_or_else(crate::AppError::session_expired)?
+            .account
+            .clone();
+        Ok((
+            super::session_service::AccountOwner {
+                account,
+                generation: identity.generation,
+            },
+            identity.persisted_started_at_ms,
+        ))
+    }
+
+    /// Accepts a single in-lifetime silent_login generation bump for the same
+    /// authenticated session, while still rejecting sign-out, account switch,
+    /// or A -> B -> A re-authentication.
+    fn refresh_library_owner(
+        &self,
+        owner: &mut super::session_service::AccountOwner,
+        started_at: i64,
+    ) -> Result<(), crate::AppError> {
+        let identity = self.identity.lock();
+        let current = identity
+            .authenticated
+            .as_ref()
+            .ok_or_else(crate::AppError::session_expired)?;
+        if current.account != owner.account || identity.persisted_started_at_ms != started_at {
+            return Err(crate::AppError::session_expired());
+        }
+        if identity.generation == owner.generation
+            || identity.generation == owner.generation.wrapping_add(1)
+        {
+            owner.generation = identity.generation;
+            Ok(())
+        } else {
+            Err(crate::AppError::session_expired())
+        }
+    }
 }
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryMutationSource
     for SchoolClient<T, V>
@@ -29,13 +74,16 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryMutationSource
         // interleave; this check makes the guarantee local instead of implicit,
         // so the port is safe for any caller and the rule is testable without
         // the bridge.
-        let Ok(owner) = self.account_owner() else {
+        let Ok((mut owner, started_at)) = self.library_mutation_owner() else {
             return MutationOutcome::not_submitted("请先登录，未提交预约");
         };
         // Revalidate the selected slot and seat from upstream before the single write.
         let Ok(slots) = self.load_library_slots(area_id).await else {
             return MutationOutcome::not_submitted("无法核对时段，未提交预约");
         };
+        if self.refresh_library_owner(&mut owner, started_at).is_err() {
+            return MutationOutcome::not_submitted("账号已变化，未提交预约");
+        }
         if !slots.contains(&slot) {
             return MutationOutcome::not_submitted("预约时段已变化，请重新选择");
         }
@@ -45,6 +93,9 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryMutationSource
         else {
             return MutationOutcome::not_submitted("无法核对座位，未提交预约");
         };
+        if self.refresh_library_owner(&mut owner, started_at).is_err() {
+            return MutationOutcome::not_submitted("账号已变化，未提交预约");
+        }
         if !seats.iter().any(|s| s.id == seat_id && s.available) {
             return MutationOutcome::not_submitted("该座位已不可用，请重新选择");
         }
@@ -58,7 +109,9 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryMutationSource
         let Ok(token) = self.library_token().await else {
             return MutationOutcome::not_submitted("图书馆登录失效，未提交预约");
         };
-        if self.check_account_owner(&owner).is_err() {
+        if self.refresh_library_owner(&mut owner, started_at).is_err()
+            || self.check_account_owner(&owner).is_err()
+        {
             return MutationOutcome::not_submitted("账号已变化，未提交预约");
         }
         let result = library_http::mutate(
@@ -73,13 +126,16 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryMutationSource
     }
 
     async fn perform_library_action(&self, booking_id: &str, action: &str) -> MutationOutcome {
-        let Ok(owner) = self.account_owner() else {
+        let Ok((mut owner, started_at)) = self.library_mutation_owner() else {
             return MutationOutcome::not_submitted("请先登录，未提交操作");
         };
         let snapshot = match self.load_library_bookings(true).await {
             Ok(snapshot) if snapshot.failure.is_none() => snapshot,
             _ => return MutationOutcome::not_submitted("无法核对当前预约，未提交操作"),
         };
+        if self.refresh_library_owner(&mut owner, started_at).is_err() {
+            return MutationOutcome::not_submitted("账号已变化，未提交操作");
+        }
         let Some(booking) = snapshot.bookings.iter().find(|b| b.id == booking_id) else {
             return MutationOutcome::not_submitted("当前预约已变化，未提交操作");
         };
@@ -114,7 +170,9 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryMutationSource
         let Ok(token) = self.library_token().await else {
             return MutationOutcome::not_submitted("图书馆登录失效，未提交操作");
         };
-        if self.check_account_owner(&owner).is_err() {
+        if self.refresh_library_owner(&mut owner, started_at).is_err()
+            || self.check_account_owner(&owner).is_err()
+        {
             return MutationOutcome::not_submitted("账号已变化，未提交操作");
         }
         let result = library_http::mutate(&self.session, &token, path, &body).await;

@@ -36,6 +36,10 @@ Flutter 登录编排、平台配置、runtime 组装以及其他业务模块即�
 
 用户在模拟器直连不可达 `spoc.buaa.edu.cn` / `iclass.buaa.edu.cn` 场景下报告两页均显示“数据格式无法识别”（耗时 20021 ms / 10002 ms），确认根因后明确回复“没问题”授权窄范围修复：仅修订 `rust/crates/ginkgo_upstream/src/auth/uc.rs` 的 `parse_uc_status`，将 `d.buaa.edu.cn` 针对 XHR 请求返回的网关未登录 JSON（`{"success": false, "url": "/login", ...}`）归类为 `SessionExpired`，使既有 `automatic_route.rs` 准确上报 `ModuleAuthRequired("webvpn_route_login_required")` 而非 `ChangedResponse`。CAS、验证码、Cookie、路线状态机、HTTP 传输与密码单次提交均保持原字节不变；原始 Beta.9 清单哈希保留不动。详见 [2026-11-26 审计记录](_audit/2026-11-26-webvpn-xhr-uc-fallback.md)。
 
+### 2026-12-04 授权例外（盲审网络与会话缺陷修复）
+
+2026-12-04，经无上下文注入的独立盲审检出网络与会话库中的高危缺陷（包含开机 5 分钟内刷新验证码 `Instant` 减法 Panic、Cookie 持久化契约冲突导致冷启动删会话、持久化写与登出清理竞态、重定向缺少逐跳主机白名单及 `response_limit` 丢失、热恢复未清残留身份、读体超时误判离线与非 ASCII 头丢失等），向用户完整汇报后用户明确回复“允许解冻，派出子代理修复”。原始 Beta.9 基线及 64 项 `files` 哈希均保留不动，仅在 `authorized_revisions` 与 `scripts/check-network-freeze.py` 中逐字固定本次 20 个获准修订文件的 SHA-256 摘要，并同步通过 22/22 编译期变异回归门禁。详见 [2026-12-04 审计记录](_audit/2026-12-04-network-audit-fixes.md)。后续不得以此例外未经用户授权继续修改冻结文件。
+
 `python3 scripts/check-network-freeze.py` 无网络、无账号、无需历史 Git 对象，逐文件比较固定 Beta.9 清单；新增、删除、改动或符号链接均失败。完整本地门禁和 Mirror CI 在开始时执行它，并运行检查器自己的反例测试。
 
 这是防止误改和明确代理权限的仓库约束，不是不可绕过的访问控制；有仓库写权限的人仍能改门禁。后续 agent 必须遵守用户授权规则，不得以这种技术限制为理由自行解冻。

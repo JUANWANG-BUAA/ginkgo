@@ -84,19 +84,19 @@
 - `pub fn sign(path: &str, params: &BTreeMap<String, String>, timestamp: i64) -> String {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:13</sub>
 - `pub async fn login<T: HttpTransport>( session: &Session<T>, credentials: Option<&Credentials>, ) -> Result<String, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:119</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:146</sub>
 - `pub const ORDERS_PAGE_SIZE: i64 = 5;` — Official mobile page size for `/api/orders/mine` (§6B.1).
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:178</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:199</sub>
 - `pub const ORDERS_MAX_PAGES: i64 = 4;` — Hard bound on the pages one read may walk. This is deliberately small: a
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:181</sub>
-- `pub async fn load<T: HttpTransport>( session: &Session<T>, kind: &str, site: i64, date: &str, token: Option<&str>, ) -> Result<Value, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:183</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:202</sub>
+- `pub async fn load<T: HttpTransport + Sync>( session: &Session<T>, kind: &str, site: i64, date: &str, token: Option<&str>, ) -> Result<Value, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:204</sub>
 - `pub async fn load_orders<T: HttpTransport>( session: &Session<T>, page: i64, size: i64, token: &str, ) -> Result<Value, AppError> {…}` — One explicit `page`/`size` orders read. Callers own the bounded paging loop.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:242</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:267</sub>
 - `pub async fn read_orders<T: HttpTransport>( session: &Session<T>, token: &str, ) -> Result<Value, AppError> {…}` — Bounded orders read. Starts at the official page 0 / size 5 and merges at
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:271</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:296</sub>
 - `pub async fn business<T: HttpTransport>( session: &Session<T>, path: &str, params: BTreeMap<String, String>, token: &str, ) -> Result<Value, AppError> {…}` — Signed business request; caller owns mutation confirmation and retry policy.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:315</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:340</sub>
 
 ## checkin_http
 
@@ -407,9 +407,9 @@
 ## reqwest_transport
 
 - `pub struct ReqwestTransport`
-  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/reqwest_transport.rs:58</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/reqwest_transport.rs:60</sub>
 - `pub fn new() -> Result<Self, TransportError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/reqwest_transport.rs:66</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/reqwest_transport.rs:76</sub>
 
 ## schedule_http
 

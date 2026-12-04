@@ -15,39 +15,39 @@ HTTP 传输、Cookie、路由与错误映射。
 ## cookie
 
 - `pub struct Cookie`
-  <sub>struct · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:12</sub>
-    - `name: String`  <sub>:13</sub>
-    - `value: String`  <sub>:14</sub>
-    - `domain: String`  <sub>:15</sub>
-    - `host_only: bool`  <sub>:16</sub>
-    - `path: String`  <sub>:17</sub>
-    - `secure: bool`  <sub>:18</sub>
-    - `http_only: bool`  <sub>:19</sub>
-    - `expires_at_ms: Option<i64>`  <sub>:20</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:21</sub>
+    - `name: String`  <sub>:22</sub>
+    - `value: String`  <sub>:23</sub>
+    - `domain: String`  <sub>:24</sub>
+    - `host_only: bool`  <sub>:25</sub>
+    - `path: String`  <sub>:26</sub>
+    - `secure: bool`  <sub>:27</sub>
+    - `http_only: bool`  <sub>:28</sub>
+    - `expires_at_ms: Option<i64>`  <sub>:29</sub>
 - `pub fn is_expired(&self, now_ms: i64) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:26</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:52</sub>
 - `pub struct CookieJar`
-  <sub>struct · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:52</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:78</sub>
 - `pub fn new() -> Self {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:58</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:93</sub>
 - `pub fn now_ms() -> i64 {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:62</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:97</sub>
 - `pub fn store(&mut self, request_url: &str, header: &str, now_ms: i64) {…}` — Store one `Set-Cookie` header received for `request_url`.
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:70</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:105</sub>
 - `pub fn header_for(&mut self, url: &str, now_ms: i64) -> Option<String> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:179</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:241</sub>
 - `pub fn contains(&self, name: &str) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:202</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:264</sub>
 - `pub(crate) fn revision(&self) -> u64 {…}` — Changes on every accepted Set-Cookie, including rotation and deletion.
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:207</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:269</sub>
 - `pub fn len(&self) -> usize {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:211</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:273</sub>
 - `pub fn is_empty(&self) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:215</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:277</sub>
 - `pub fn clear(&mut self) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:219</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:281</sub>
 - `pub(crate) fn is_sane(&self) -> bool {…}` — Reject malformed or unexpectedly large jars before restoring them from
-  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:225</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/foundation/cookie.rs:287</sub>
 
 ## http
 
@@ -128,7 +128,7 @@ HTTP 传输、Cookie、路由与错误映射。
 - `pub fn resolve_redirect(location: &str, base: &str) -> Option<String> {…}` — Resolve a `Location` value that may be absolute, gateway-relative, or
   <sub>fn · rust/crates/ginkgo_upstream/src/foundation/webvpn.rs:116</sub>
 - `pub enum WebVpnError`
-  <sub>enum · rust/crates/ginkgo_upstream/src/foundation/webvpn.rs:205</sub>
+  <sub>enum · rust/crates/ginkgo_upstream/src/foundation/webvpn.rs:224</sub>
 
 ## test_support
 

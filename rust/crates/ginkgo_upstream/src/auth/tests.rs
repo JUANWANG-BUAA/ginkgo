@@ -363,7 +363,7 @@ async fn unauthorized_navigation_is_not_a_password_rejection() {
                 HttpResponse::new(200, UC_ACTIVATION_URL, ""),
                 HttpResponse::new(401, UC_STATUS_URL, ""),
             ],
-            ErrorCode::ServiceUnavailable,
+            ErrorCode::SessionExpired,
         ),
     ] {
         let transport = MockTransport::with_responses(responses);
@@ -985,4 +985,126 @@ async fn cas_paragraph_error_cannot_be_overridden_by_valid_uc_identity() {
         2,
         "must not activate UC after explicit refusal"
     );
+}
+
+#[test]
+fn credentials_debug_redacts_password_and_captcha() {
+    let creds = Credentials {
+        username: "sy2501001".into(),
+        password: "super-secret-password".into(),
+        captcha_text: Some("9876".into()),
+    };
+    let formatted = format!("{creds:?}");
+    assert!(formatted.contains("sy2501001"));
+    assert!(formatted.contains("<redacted>"));
+    assert!(!formatted.contains("super-secret-password"));
+    assert!(!formatted.contains("9876"));
+}
+
+#[tokio::test]
+async fn hidden_execution_input_after_post_is_detected_as_login_page() {
+    let body = r#"<html><form action="/login" method="post"><input type="hidden" name="execution" value="re-rendered-token" /></form></html>"#;
+    let transport =
+        MockTransport::with_responses(vec![login_page(), HttpResponse::new(200, LOGIN_URL, body)]);
+    let error = login(&Session::new(transport.clone()), &credentials())
+        .await
+        .expect_err("re-rendered login form with type=hidden must not pass as login success");
+    assert_eq!(error.code, ErrorCode::PreLoginTip);
+    assert_eq!(transport.request_count(), 2);
+}
+
+#[tokio::test]
+async fn send_following_redirects_enforces_host_allowlist_userinfo_and_response_limit() {
+    // 1. Untrusted third-party redirect is rejected without contacting it.
+    let transport = MockTransport::with_responses(vec![
+        HttpResponse::new(302, "https://byxt.buaa.edu.cn/start", "")
+            .with_header("Location", "https://attacker.example/steal"),
+        HttpResponse::new(200, "https://attacker.example/steal", "pwn"),
+    ]);
+    let session = Session::new(transport.clone());
+    let error = session
+        .send_following_redirects(HttpRequest::get("https://byxt.buaa.edu.cn/start"))
+        .await
+        .expect_err("must reject untrusted external redirect");
+    assert_eq!(error.detail.as_deref(), Some("untrusted_redirect"));
+    assert_eq!(transport.request_count(), 1);
+
+    // 2. HTTPS redirect with userinfo is rejected without contacting it.
+    let transport = MockTransport::with_responses(vec![HttpResponse::new(
+        302,
+        "https://byxt.buaa.edu.cn/start",
+        "",
+    )
+    .with_header("Location", "https://user:pass@sso.buaa.edu.cn/login")]);
+    let session = Session::new(transport.clone());
+    let error = session
+        .send_following_redirects(HttpRequest::get("https://byxt.buaa.edu.cn/start"))
+        .await
+        .expect_err("must reject userinfo redirect");
+    assert_eq!(error.detail.as_deref(), Some("insecure_redirect"));
+    assert_eq!(transport.request_count(), 1);
+
+    // 3. Campus card flow (pass.cc-pay.cn -> sso.buaa.edu.cn -> pass.cc-pay.cn)
+    // is allowed, preserves response_limit on every hop, and still blocks arbitrary hosts.
+    let transport = MockTransport::with_responses(vec![
+        HttpResponse::new(302, "https://pass.cc-pay.cn/login", "")
+            .with_header("Location", "https://sso.buaa.edu.cn/login?service=card"),
+        HttpResponse::new(302, "https://sso.buaa.edu.cn/login?service=card", "")
+            .with_header("Location", "https://pass.cc-pay.cn/login?ticket=ST-1"),
+        HttpResponse::new(200, "https://pass.cc-pay.cn/login?ticket=ST-1", "ok"),
+    ]);
+    let session = Session::new(transport.clone());
+    let mut request = HttpRequest::get("https://pass.cc-pay.cn/login");
+    request.response_limit = Some(64 * 1024);
+    let response = session.send_following_redirects(request).await.unwrap();
+    assert_eq!(response.status, 200);
+    let requests = transport.requests();
+    assert_eq!(requests.len(), 3);
+    assert!(
+        requests
+            .iter()
+            .all(|req| req.response_limit == Some(64 * 1024)),
+        "response_limit must survive every redirect hop"
+    );
+}
+
+#[tokio::test]
+async fn automatic_fallback_does_not_retry_unavailable_or_mutate_route_when_fallback_fails() {
+    // Unavailable (e.g. response size limit) must NOT fall back to WebVPN.
+    for is_auth in [false, true] {
+        let transport = MockTransport::with_results(vec![
+            Err(TransportError::Unavailable),
+            Ok(HttpResponse::new(200, LOGIN_URL, "should not run")),
+        ]);
+        let session = Session::new(transport.clone());
+        let result = if is_auth {
+            session.send_auth(HttpRequest::get(LOGIN_URL)).await
+        } else {
+            session
+                .send_with_fallback(HttpRequest::get("https://byxt.buaa.edu.cn/start"))
+                .await
+        };
+        assert_eq!(result.unwrap_err().code, ErrorCode::ServiceUnavailable);
+        assert_eq!(transport.request_count(), 1);
+        assert_eq!(session.route(), SessionRoute::Automatic);
+    }
+
+    // Both direct and WebVPN unreachable must leave route as Automatic (not unverified WebVpn).
+    for is_auth in [false, true] {
+        let transport = MockTransport::with_results(vec![
+            Err(TransportError::Unreachable),
+            Err(TransportError::Unreachable),
+        ]);
+        let session = Session::new(transport.clone());
+        let result = if is_auth {
+            session.send_auth(HttpRequest::get(LOGIN_URL)).await
+        } else {
+            session
+                .send_with_fallback(HttpRequest::get("https://byxt.buaa.edu.cn/start"))
+                .await
+        };
+        assert_eq!(result.unwrap_err().code, ErrorCode::NetworkUnreachable);
+        assert_eq!(transport.request_count(), 2);
+        assert_eq!(session.route(), SessionRoute::Automatic);
+    }
 }

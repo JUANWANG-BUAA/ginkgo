@@ -30,6 +30,9 @@ use std::{
 fn automatic_login_failure_ttl(code: &ErrorCode) -> Duration {
     match code {
         ErrorCode::InvalidCredentials | ErrorCode::PreLoginTip => Duration::from_secs(30 * 60),
+        // A valid UC session only needs brief burst deduplication across
+        // concurrent module reads, never a 60s global recovery blackout.
+        ErrorCode::ModuleAuthRequired => Duration::from_secs(5),
         _ => Duration::from_secs(60),
     }
 }
@@ -68,6 +71,8 @@ pub(crate) struct PendingLogin {
     account: String,
     generation: u64,
     created: Instant,
+    revoked: bool,
+    refresh_nonce: u64,
 }
 
 impl PendingLogin {
@@ -78,10 +83,16 @@ impl PendingLogin {
     }
 
     fn valid(&self, account: &str, generation: u64) -> bool {
-        self.account == account
+        !self.revoked
+            && self.account == account
             && self.generation == generation
             && self.created.elapsed() < Duration::from_secs(300)
     }
+}
+
+pub(crate) struct PendingPurge {
+    pub generation: u64,
+    pub account: Option<String>,
 }
 
 /// All account-scoped authentication state has one lifetime and one reset.
@@ -135,9 +146,10 @@ pub struct SchoolClient<T: HttpTransport, V: CredentialVault> {
     pub(crate) cgyy_safety:
         Mutex<std::collections::BTreeMap<String, super::cgyy_booking_service::BookingSafety>>,
     pub(crate) cgyy_mutation_gate: tokio::sync::Mutex<()>,
-    /// Account revoked by the last sign-out, handed from the fast revocation
-    /// step to the credential purge that runs outside the caller's gate.
-    pub(crate) forgotten_account: Mutex<Option<String>>,
+    /// Generation and account revoked by the last sign-out, handed from the
+    /// fast revocation step to the credential purge running outside the gate.
+    pub(crate) pending_purge: Mutex<Option<PendingPurge>>,
+    pub(crate) credential_vault_gate: tokio::sync::Mutex<()>,
 }
 
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
@@ -172,7 +184,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 true
             });
         }
-        {
+        if vault.supports_session_persistence() {
             let vault = Arc::clone(&vault);
             let identity = Arc::clone(&identity);
             session.set_cookie_persistor(move |cookies| {
@@ -218,7 +230,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             graduate_request_gate: tokio::sync::Mutex::new(()),
             library_login_gate: tokio::sync::Mutex::new(()),
             cgyy_safety: Mutex::default(),
-            forgotten_account: Mutex::default(),
+            pending_purge: Mutex::default(),
+            credential_vault_gate: tokio::sync::Mutex::new(()),
             cgyy_mutation_gate: tokio::sync::Mutex::new(()),
         }
     }
@@ -320,37 +333,45 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     }
 
     pub(crate) async fn persist_active_session(&self) -> Result<(), AppError> {
-        let (account, profile_name, started_at, active_route) = {
-            let identity = self.identity.lock();
-            let user = identity
-                .authenticated
-                .as_ref()
-                .ok_or_else(AppError::session_expired)?;
-            (
-                user.account.clone(),
-                user.profile.name.clone(),
-                identity.persisted_started_at_ms,
-                identity
-                    .active_route
-                    .ok_or_else(AppError::session_expired)?,
-            )
-        };
-        let mut record = PersistedSession::new(
-            account,
-            profile_name,
-            active_route,
-            self.session.cookie_snapshot(),
-        );
-        record.saved_at_ms = started_at;
+        if !self.vault.supports_session_persistence() {
+            return Ok(());
+        }
         let vault = Arc::clone(&self.vault);
-        tokio::task::spawn_blocking(move || vault.save_session(&record))
+        self.session
+            .run_serialized_cookie_write(|cookies| {
+                let (account, profile_name, started_at, active_route) = {
+                    let identity = self.identity.lock();
+                    let user = identity
+                        .authenticated
+                        .as_ref()
+                        .ok_or_else(AppError::session_expired)?;
+                    (
+                        user.account.clone(),
+                        user.profile.name.clone(),
+                        identity.persisted_started_at_ms,
+                        identity
+                            .active_route
+                            .ok_or_else(AppError::session_expired)?,
+                    )
+                };
+                let mut record =
+                    PersistedSession::new(account, profile_name, active_route, cookies);
+                record.saved_at_ms = started_at;
+                Ok(async move {
+                    tokio::task::spawn_blocking(move || vault.save_session(&record))
+                        .await
+                        .map_err(|_| AppError::credential_store())?
+                })
+            })
             .await
-            .map_err(|_| AppError::credential_store())?
     }
 
     pub(crate) async fn load_persisted_session(
         &self,
     ) -> Result<Option<PersistedSession>, AppError> {
+        if !self.vault.supports_session_persistence() {
+            return Ok(None);
+        }
         let vault = Arc::clone(&self.vault);
         tokio::task::spawn_blocking(move || vault.load_session())
             .await
@@ -358,6 +379,9 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     }
 
     pub(crate) async fn delete_persisted_session(&self) -> Result<(), AppError> {
+        if !self.vault.supports_session_persistence() {
+            return Ok(());
+        }
         let vault = Arc::clone(&self.vault);
         tokio::task::spawn_blocking(move || vault.delete_session())
             .await
@@ -436,7 +460,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         {
             return Err(AppError::new(ErrorCode::CaptchaRequired));
         }
-        let credentials = self.recovery_credentials(&account)?;
+        let credentials = self.load_recovery_credentials(&account).await?;
         let result = match auth::login(&self.session, &credentials).await {
             Ok(LoginResult::SignedIn(profile)) => {
                 {
@@ -469,6 +493,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                     account,
                     generation: owner.generation,
                     created: Instant::now(),
+                    revoked: false,
+                    refresh_nonce: 0,
                 });
                 Err(AppError::with_detail(
                     ErrorCode::CaptchaRequired,
@@ -526,7 +552,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         let outcome = match auth::validate_session(&session).await {
             Ok(profile) => Ok(LoginResult::SignedIn(profile)),
             Err(error) if error.code == ErrorCode::SessionExpired => {
-                match self.recovery_credentials(&account) {
+                match self.load_recovery_credentials(&account).await {
                     Ok(credentials) => auth::login(&session, &credentials).await,
                     Err(error) => Err(error),
                 }
@@ -546,6 +572,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         result
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub(crate) fn recovery_credentials(
         &self,
         account: &str,
@@ -561,7 +588,25 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             .ok_or_else(AppError::session_expired)
     }
 
-    fn check_automatic_login_failure(&self) -> Result<(), AppError> {
+    pub(crate) async fn load_recovery_credentials(
+        &self,
+        account: &str,
+    ) -> Result<crate::auth::Credentials, AppError> {
+        if let Some(credentials) = self
+            .session_credentials()
+            .filter(|credentials| credentials.username.eq_ignore_ascii_case(account))
+        {
+            return Ok(credentials);
+        }
+        let vault = Arc::clone(&self.vault);
+        let account = account.to_owned();
+        tokio::task::spawn_blocking(move || vault.load(&account))
+            .await
+            .map_err(|_| AppError::credential_store())??
+            .ok_or_else(AppError::session_expired)
+    }
+
+    pub(crate) fn check_automatic_login_failure(&self) -> Result<(), AppError> {
         let failure = self.automatic_login_failure.lock();
         match failure.as_ref() {
             Some((at, error)) if at.elapsed() < automatic_login_failure_ttl(&error.code) => {

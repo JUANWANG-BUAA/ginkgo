@@ -18,10 +18,15 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CampusCardBalanceSource
     for SchoolClient<T, V>
 {
     async fn campus_card_balance(&self) -> Result<CampusCardBalance, AppError> {
-        let owner = self.account_owner()?;
+        let mut owner = self.account_owner()?;
         let result = match self.fetch_campus_card_balance().await {
             Err(error) if error.code == crate::ErrorCode::SessionExpired => {
+                self.check_account_owner(&owner)?;
                 self.silent_login().await?;
+                // Silent recovery increments identity generation once for the
+                // same account; a sign-out or account switch still fails closed.
+                owner.generation = owner.generation.wrapping_add(1);
+                self.check_account_owner(&owner)?;
                 self.fetch_campus_card_balance().await
             }
             other => other,

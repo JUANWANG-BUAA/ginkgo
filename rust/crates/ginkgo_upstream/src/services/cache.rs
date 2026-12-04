@@ -17,6 +17,20 @@ pub(crate) struct Timed<T> {
     pub value: T,
     /// Restored disk values never count as a fresh network/cache success.
     pub restored: bool,
+    /// Age carried from a restored archive, avoiding `Instant::now() - age`
+    /// which panics when `age` exceeds system uptime.
+    restored_age: Duration,
+}
+
+impl<T> Timed<T> {
+    fn age_at(&self, now: Instant) -> Duration {
+        self.restored_age
+            .saturating_add(now.saturating_duration_since(self.fetched_at))
+    }
+
+    pub(crate) fn age(&self) -> Duration {
+        self.age_at(Instant::now())
+    }
 }
 
 pub(crate) struct SnapshotCache<K, V> {
@@ -45,7 +59,7 @@ impl<K: Ord + Clone, V> SnapshotCache<K, V> {
     pub fn fresh(&self, key: &K) -> Option<&Timed<V>> {
         self.entries
             .get(key)
-            .filter(|entry| !entry.restored && entry.fetched_at.elapsed() < CACHE_TTL)
+            .filter(|entry| !entry.restored && entry.age() < CACHE_TTL)
     }
 
     pub fn any(&self, key: &K) -> Option<&Timed<V>> {
@@ -91,11 +105,12 @@ impl<K: Ord + Clone, V> SnapshotCache<K, V> {
     }
 
     fn insert_with_timestamp(&mut self, key: K, value: V, timestamp: String) {
+        let now = Instant::now();
         if self.entries.len() >= CAPACITY && !self.entries.contains_key(&key) {
             if let Some(oldest) = self
                 .entries
                 .iter()
-                .min_by_key(|(_, entry)| entry.fetched_at)
+                .max_by_key(|(_, entry)| entry.age_at(now))
                 .map(|(key, _)| key.clone())
             {
                 self.entries.remove(&oldest);
@@ -104,10 +119,11 @@ impl<K: Ord + Clone, V> SnapshotCache<K, V> {
         self.entries.insert(
             key,
             Timed {
-                fetched_at: Instant::now(),
+                fetched_at: now,
                 timestamp,
                 value,
                 restored: false,
+                restored_age: Duration::ZERO,
             },
         );
     }
@@ -124,8 +140,8 @@ impl<K: Ord + Clone, V> SnapshotCache<K, V> {
         }
         self.insert_with_timestamp(key.clone(), value, timestamp);
         if let Some(entry) = self.entries.get_mut(&key) {
-            entry.fetched_at = Instant::now() - age;
             entry.restored = true;
+            entry.restored_age = age;
         }
     }
 
@@ -158,8 +174,7 @@ impl<K: Ord + Clone, V: Clone> SnapshotCache<K, V> {
                 match self.any(&key) {
                     Some(entry)
                         if entry.restored
-                            && (!error.allows_stale_snapshot()
-                                || entry.fetched_at.elapsed() >= CACHE_TTL) =>
+                            && (!error.allows_stale_snapshot() || entry.age() >= CACHE_TTL) =>
                     {
                         Err(error)
                     }
@@ -232,8 +247,7 @@ where
             match cache.any(&key) {
                 Some(entry)
                     if entry.restored
-                        && (!error.allows_stale_snapshot()
-                            || entry.fetched_at.elapsed() >= CACHE_TTL) =>
+                        && (!error.allows_stale_snapshot() || entry.age() >= CACHE_TTL) =>
                 {
                     Err(error)
                 }
@@ -333,7 +347,7 @@ mod tests {
         let key = "scope".to_owned();
         cache.insert(key.clone(), vec![7]);
         let entry = cache.entries.get_mut(&key).expect("snapshot");
-        entry.fetched_at = Instant::now() - CACHE_TTL;
+        entry.restored_age = CACHE_TTL;
         let fetched_at = entry.fetched_at;
         let timestamp = entry.timestamp.clone();
         let error = crate::AppError::session_expired();
@@ -453,7 +467,7 @@ mod tests {
         let mut cache = SnapshotCache::<String, i32>::default();
         cache.insert("z-oldest".into(), 7);
         let old = cache.entries.get_mut("z-oldest").expect("entry");
-        old.fetched_at = Instant::now() - CACHE_TTL;
+        old.restored_age = CACHE_TTL;
         let timestamp = old.timestamp.clone();
         assert!(cache.fresh(&"z-oldest".into()).is_none());
         assert_eq!(
@@ -470,5 +484,49 @@ mod tests {
         assert_eq!(cache.fresh(&"a-0".into()).expect("replacement").value, 99);
         cache.clear();
         assert!(cache.any(&"a-0".into()).is_none());
+    }
+
+    #[test]
+    fn restore_age_exceeding_uptime_never_panics_and_preserves_ttl_expiry() {
+        let mut cache = SnapshotCache::<String, i32>::default();
+        // Huge age exceeding both system uptime and CACHE_TTL is rejected safely.
+        cache.restore(
+            "too-old".into(),
+            1,
+            now_shanghai(),
+            Duration::from_secs(10_000_000),
+        );
+        assert!(cache.any(&"too-old".into()).is_none());
+
+        // Age below CACHE_TTL (which can still exceed system uptime right after boot)
+        // is tracked via `restored_age` without `Instant::now() - age`.
+        let key = "near-expiry".to_owned();
+        cache.restore(
+            key.clone(),
+            42,
+            now_shanghai(),
+            CACHE_TTL - Duration::from_secs(1),
+        );
+        assert!(
+            cache.fresh(&key).is_none(),
+            "restored entries are fallback-only"
+        );
+        let ticket = cache.begin(&key);
+        let fallback = cache
+            .resolve_current(key.clone(), ticket, Err(crate::AppError::unavailable()))
+            .expect("still within TTL before expiry");
+        assert_eq!(fallback.data, 42);
+
+        // Once total age reaches/exceeds CACHE_TTL (even with huge restored_age),
+        // fallback expires cleanly without panicking.
+        cache.entries.get_mut(&key).expect("entry").restored_age = Duration::from_secs(10_000_000);
+        let ticket = cache.begin(&key);
+        assert_eq!(
+            cache
+                .resolve_current(key, ticket, Err(crate::AppError::unavailable()))
+                .expect_err("expired restored snapshot must not be served")
+                .code,
+            crate::ErrorCode::ServiceUnavailable
+        );
     }
 }

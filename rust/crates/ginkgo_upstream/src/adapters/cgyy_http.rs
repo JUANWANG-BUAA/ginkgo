@@ -77,11 +77,7 @@ fn request(
     }
     request
 }
-async fn decode<T: HttpTransport>(
-    session: &Session<T>,
-    request: HttpRequest,
-) -> Result<Value, AppError> {
-    let response = session.send_direct(request).await?;
+fn parse_response(response: HttpResponse) -> Result<Value, AppError> {
     if response.status == 401 || cas::is_login_redirect(&response.final_url, &response.body) {
         return Err(AppError::session_expired());
     }
@@ -91,6 +87,37 @@ async fn decode<T: HttpTransport>(
     let value: Value = serde_json::from_str(&response.body).map_err(|_| AppError::changed())?;
     cgyy::envelope(&value)?;
     Ok(value)
+}
+async fn decode<T: HttpTransport>(
+    session: &Session<T>,
+    request: HttpRequest,
+) -> Result<Value, AppError> {
+    let response = session.send_direct(request).await?;
+    parse_response(response)
+}
+async fn decode_anonymous<T: HttpTransport + Sync>(
+    session: &Session<T>,
+    request: HttpRequest,
+) -> Result<Value, AppError> {
+    let response = session
+        .send_anonymous(request, crate::auth::session::RouteMode::Direct)
+        .await?;
+    parse_response(response)
+}
+fn validated_cas_action(base_url: &str, raw_action: Option<&str>) -> Result<url::Url, AppError> {
+    let raw = raw_action.unwrap_or(base_url);
+    let action = url::Url::parse(base_url)
+        .and_then(|u| u.join(raw))
+        .map_err(|_| AppError::changed())?;
+    if action.scheme() != "https"
+        || action.host_str() != Some("sso.buaa.edu.cn")
+        || !action.username().is_empty()
+        || action.password().is_some()
+        || !matches!(action.port(), None | Some(443))
+    {
+        return Err(AppError::changed());
+    }
+    Ok(action)
 }
 async fn follow<T: HttpTransport>(
     session: &Session<T>,
@@ -129,14 +156,8 @@ pub async fn login<T: HttpTransport>(
             return Err(AppError::new(ErrorCode::CaptchaRequired));
         }
         let credential = credentials.ok_or_else(AppError::session_expired)?;
-        let action = cas::extract_login_form_action(&response.body)
-            .unwrap_or_else(|| response.final_url.clone());
-        let action = url::Url::parse(&response.final_url)
-            .and_then(|u| u.join(&action))
-            .map_err(|_| AppError::changed())?;
-        if action.scheme() != "https" || action.host_str() != Some("sso.buaa.edu.cn") {
-            return Err(AppError::changed());
-        }
+        let raw_action = cas::extract_login_form_action(&response.body);
+        let action = validated_cas_action(&response.final_url, raw_action.as_deref())?;
         let form = cas::form_urlencode(&cas::login_fields(
             &response.body,
             &credential.username,
@@ -180,13 +201,25 @@ pub const ORDERS_PAGE_SIZE: i64 = 5;
 /// short visible history is reported as such instead of scanning everything.
 pub const ORDERS_MAX_PAGES: i64 = 4;
 
-pub async fn load<T: HttpTransport>(
+pub async fn load<T: HttpTransport + Sync>(
     session: &Session<T>,
     kind: &str,
     site: i64,
     date: &str,
     token: Option<&str>,
 ) -> Result<Value, AppError> {
+    if kind == "venues" {
+        let params = BTreeMap::from([
+            ("page".into(), "-1".into()),
+            ("size".into(), "-1".into()),
+            ("reservationRoleId".into(), "3".into()),
+        ]);
+        return decode_anonymous(
+            session,
+            request("/api/front/website/venues", params, None, None),
+        )
+        .await;
+    }
     if kind == "order" {
         if site <= 0 {
             return Err(AppError::invalid());
@@ -205,14 +238,6 @@ pub async fn load<T: HttpTransport>(
         .await;
     }
     let (path, params) = match kind {
-        "venues" => (
-            "/api/front/website/venues",
-            vec![
-                ("page", "-1".to_owned()),
-                ("size", "-1".into()),
-                ("reservationRoleId", "3".into()),
-            ],
-        ),
         "day" => (
             "/api/reservation/day/info",
             vec![
@@ -339,5 +364,116 @@ mod tests {
             ),
             "e5293206cc00281c757eed3674ab37ea"
         );
+    }
+
+    #[tokio::test]
+    async fn venues_read_is_anonymous_and_does_not_carry_or_mutate_direct_cookies() {
+        use crate::test_support::MockTransport;
+
+        let transport = MockTransport::with_responses(vec![HttpResponse::new(
+            200,
+            "https://cgyy.buaa.edu.cn/venue-zhjs-server/api/front/website/venues",
+            r#"{"code":200,"data":{"content":[]}}"#,
+        )
+        .with_set_cookie("SESSION=mutated; Path=/; Secure")]);
+        let session = Session::new(transport.clone());
+        // Seed a direct cookie on cgyy.buaa.edu.cn; anonymous venues read must
+        // neither send it nor import the response's Set-Cookie into direct_jar.
+        let mut seeded = crate::foundation::cookie::CookieJar::new();
+        seeded.store(
+            "https://cgyy.buaa.edu.cn/",
+            "SESSION=existing; Path=/; Secure",
+            crate::foundation::cookie::CookieJar::now_ms(),
+        );
+        session.restore_cookies(crate::auth::session::SessionCookies {
+            direct: seeded,
+            webvpn: crate::foundation::cookie::CookieJar::new(),
+        });
+
+        let result = load(&session, "venues", 0, "", Some("should-not-send"))
+            .await
+            .expect("anonymous venues read");
+        assert_eq!(result["code"], 200);
+        let requests = transport.requests();
+        assert_eq!(requests.len(), 1);
+        assert!(
+            requests[0].header_value("Cookie").is_none(),
+            "public venues read must not carry direct_jar cookies"
+        );
+        assert!(
+            requests[0].header_value("cgAuthorization").is_none(),
+            "public venues read must not carry auth token"
+        );
+        let mut after = session.cookie_snapshot().direct;
+        assert_eq!(
+            after
+                .header_for(
+                    "https://cgyy.buaa.edu.cn/",
+                    crate::foundation::cookie::CookieJar::now_ms()
+                )
+                .as_deref(),
+            Some("SESSION=existing"),
+            "public venues read must not mutate direct_jar"
+        );
+    }
+
+    #[tokio::test]
+    async fn login_rejects_hostile_form_actions_before_posting_credentials() {
+        use crate::{foundation::http::HttpMethod, test_support::MockTransport};
+
+        let creds = Credentials {
+            username: "sy2501001".into(),
+            password: "synthetic-secret".into(),
+            captcha_text: None,
+        };
+        for hostile in [
+            "http://sso.buaa.edu.cn/login",
+            "https://evil.example/login",
+            "https://user@sso.buaa.edu.cn/login",
+            "https://user:pass@sso.buaa.edu.cn/login",
+            "https://:pass@sso.buaa.edu.cn/login",
+            "https://sso.buaa.edu.cn:8443/login",
+            "https://sso.buaa.edu.cn.evil.example/login",
+        ] {
+            assert_eq!(
+                validated_cas_action("https://sso.buaa.edu.cn/login", Some(hostile))
+                    .expect_err("hostile action must be rejected")
+                    .code,
+                ErrorCode::ChangedResponse,
+                "expected rejection for {hostile}"
+            );
+            let form =
+                format!(r#"<form action="{hostile}"><input name="execution" value="e1s1"></form>"#);
+            let transport = MockTransport::with_responses(vec![HttpResponse::new(
+                200,
+                "https://sso.buaa.edu.cn/login?service=https%3A%2F%2Fcgyy.buaa.edu.cn%2F",
+                form,
+            )]);
+            let session = Session::new(transport.clone());
+            let err = login(&session, Some(&creds))
+                .await
+                .expect_err("hostile form must fail closed");
+            assert_eq!(err.code, ErrorCode::ChangedResponse);
+            assert!(
+                transport
+                    .requests()
+                    .iter()
+                    .all(|r| r.method != HttpMethod::Post),
+                "credentials must never be POSTed to {hostile}"
+            );
+        }
+
+        // Valid relative, default-port, and explicit :443 actions are accepted.
+        for valid in [
+            None,
+            Some("/login?service=https%3A%2F%2Fcgyy.buaa.edu.cn%2F"),
+            Some("https://sso.buaa.edu.cn/login"),
+            Some("https://sso.buaa.edu.cn:443/login"),
+        ] {
+            assert!(
+                validated_cas_action("https://sso.buaa.edu.cn/login", valid).is_ok(),
+                "expected acceptance for {valid:?}"
+            );
+        }
     }
 }

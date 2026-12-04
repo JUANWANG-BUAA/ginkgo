@@ -1,6 +1,6 @@
 {
-  "revision": "3185b274050ecb2ec0170f64148d4de403fa1cc0",
-  "sourceFingerprint": "322c78ec933aebc01051d031eb6dae286843c68e55411433a6450e40bc029ed7",
+  "revision": "61f2a35f93796db1482b187c6e6398a12440560e",
+  "sourceFingerprint": "23a912f497c95d46cddcf90e2291bf8f60b1de10570fa8994af2cbe9abd2b6b1",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.99.1 (58cf8f9c 2026-10-13)",
@@ -43,12 +43,22 @@
       },
       {
         "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
-        "name": "write_index",
+        "name": "read_index_locked",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "write_index_locked",
         "reason": "prepareCallHierarchy returned no item"
       },
       {
         "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
         "name": "load",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "supports_session_persistence",
         "reason": "prepareCallHierarchy returned no item"
       },
       {
@@ -101,12 +111,12 @@
   },
   "ffiPairs": 105,
   "counts": {
-    "syntax-call": 1020,
-    "contains": 2783,
+    "syntax-call": 1022,
+    "contains": 2781,
     "reference": 21989,
-    "call": 22163,
+    "call": 22568,
     "construct": 7656,
-    "implementation": 302,
+    "implementation": 306,
     "await": 634,
     "invoke": 290,
     "ffi-pair": 105

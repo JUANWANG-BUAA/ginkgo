@@ -92,7 +92,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         }
         Ok(context)
     }
-    fn accept_homework(&self, owner: &(String, u64), handle: &str) -> bool {
+    async fn accept_homework(&self, owner: &(String, u64), handle: &str) -> bool {
         {
             let identity = self.identity.lock();
             if identity.generation != owner.1
@@ -104,7 +104,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 return false;
             }
         }
-        // Snapshot the deletion target under the lock; delete outside it.
+        // Snapshot the deletion target under the lock; delete outside it on a
+        // blocking thread so file removal and directory fsync never stall async workers.
         let target = {
             let files = self.homework_files.lock();
             if !files.uploads.get(handle).is_some_and(|u| u.owner == *owner) {
@@ -115,11 +116,32 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         let Ok((path, file, assignment)) = target else {
             return false;
         };
-        if journal::clear_record(&path, handle, &file, &assignment).is_err() {
+        let handle_owned = handle.to_owned();
+        let cleared = tokio::task::spawn_blocking(move || {
+            journal::clear_record(&path, &handle_owned, &file, &assignment)
+        })
+        .await
+        .unwrap_or_else(|_| Err(AppError::unavailable()));
+        if cleared.is_err() {
             return false;
         }
+        {
+            let identity = self.identity.lock();
+            if identity.generation != owner.1
+                || identity
+                    .authenticated
+                    .as_ref()
+                    .is_none_or(|identity| identity.account != owner.0)
+            {
+                return false;
+            }
+        }
         let mut files = self.homework_files.lock();
-        if let Some(upload) = files.uploads.get_mut(handle) {
+        if let Some(upload) = files
+            .uploads
+            .get_mut(handle)
+            .filter(|upload| upload.owner == *owner)
+        {
             upload.state = State::Accepted;
             true
         } else {
@@ -369,7 +391,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
             return MutationOutcome::uncertain();
         }
         if result.is_ok_and(|s| protocol::matches_file(&s, &file, baseline)) {
-            if !self.accept_homework(&owner, handle) {
+            if !self.accept_homework(&owner, handle).await {
                 return MutationOutcome::uncertain();
             }
             MutationOutcome::new(
@@ -444,7 +466,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
             return MutationOutcome::uncertain();
         }
         if result.is_ok_and(|s| protocol::matches_file(&s, &file, baseline)) {
-            if !self.accept_homework(&owner, handle) {
+            if !self.accept_homework(&owner, handle).await {
                 return MutationOutcome::uncertain();
             }
             self.invalidate_homework();

@@ -133,7 +133,7 @@ pub fn resolve_redirect(location: &str, base: &str) -> Option<String> {
         .ok()?
         .join(location)
         .ok()
-        .map(|url| url.to_string())
+        .map(|url| unwrap(url.as_str()))
 }
 
 fn parse_protocol(segment: &str) -> Option<(&str, Option<u16>)> {
@@ -180,11 +180,30 @@ fn decrypt_host(encoded: &str) -> Option<String> {
     cipher.decrypt(&mut buffer);
     buffer.truncate(host_length);
     let host = String::from_utf8(buffer).ok()?;
-    if host.is_empty() {
-        None
-    } else {
+    if is_valid_decrypted_host(&host) {
         Some(host)
+    } else {
+        None
     }
+}
+
+fn is_valid_decrypted_host(host: &str) -> bool {
+    if host.is_empty() || host.len() > 253 {
+        return false;
+    }
+    if host.starts_with('[') && host.ends_with(']') {
+        let inner = &host[1..host.len() - 1];
+        return !inner.is_empty()
+            && inner
+                .bytes()
+                .all(|byte| byte.is_ascii_hexdigit() || byte == b':' || byte == b'.');
+    }
+    !host.starts_with('.')
+        && !host.ends_with('.')
+        && !host.contains("..")
+        && host
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'.' || byte == b'-')
 }
 
 fn hex(bytes: &[u8]) -> String {
@@ -265,5 +284,40 @@ mod tests {
         assert!(should_route("https://buaa.edu.cn/"));
         assert!(!should_route("https://d.buaa.edu.cn/login"));
         assert!(!should_route("https://github.com/JUANWANG-BUAA/ginkgo"));
+    }
+
+    #[test]
+    fn protocol_relative_gateway_redirect_is_unwrapped() {
+        let upstream = "https://uc.buaa.edu.cn/api/uc/status?x=1";
+        let wrapped = wrap(upstream).expect("wraps");
+        let protocol_relative = wrapped.strip_prefix("https:").expect("https prefix");
+        assert!(protocol_relative.starts_with("//d.buaa.edu.cn/https/"));
+        assert_eq!(
+            resolve_redirect(protocol_relative, "https://sso.buaa.edu.cn/login").as_deref(),
+            Some(upstream)
+        );
+    }
+
+    #[test]
+    fn decrypt_host_rejects_injected_host_characters() {
+        for bad_host in [
+            "user:pass@evil.example",
+            "evil.example/injected",
+            "evil.example?q=1",
+            "evil.example#frag",
+            "evil.example:8443",
+            "bad host",
+            ".leading.dot",
+            "trailing.dot.",
+            "double..dot",
+        ] {
+            let encoded = encrypt_host(bad_host).expect("encrypts");
+            assert!(
+                decrypt_host(&encoded).is_none(),
+                "must reject decrypted host {bad_host:?}"
+            );
+            let gateway = format!("https://{GATEWAY_HOST}/https/{encoded}/path");
+            assert_eq!(unwrap(&gateway), gateway);
+        }
     }
 }

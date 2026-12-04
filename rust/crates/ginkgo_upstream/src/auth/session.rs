@@ -253,10 +253,37 @@ impl<T: HttpTransport> Session<T> {
         let Some(persistor) = persistor else {
             return;
         };
-        let _gate = self.cookie_persist_gate.lock().await;
+        let gate = Arc::clone(&self.cookie_persist_gate).lock_owned().await;
         if let Some(persist) = persistor(self.cookie_snapshot()) {
-            persist.await;
+            // Keep the gate held until the blocking vault write completes,
+            // even if a caller deadline cancels this future.
+            let _ = tokio::spawn(async move {
+                let _gate = gate;
+                persist.await;
+            })
+            .await;
         }
+    }
+
+    /// Serialize an explicit session-snapshot save through the same gate as
+    /// `Set-Cookie` persistence and `drain_cookie_writes`.
+    pub(crate) async fn run_serialized_cookie_write<R, F, Fut>(
+        &self,
+        write: F,
+    ) -> Result<R, AppError>
+    where
+        R: Send + 'static,
+        F: FnOnce(SessionCookies) -> Result<Fut, AppError>,
+        Fut: Future<Output = Result<R, AppError>> + Send + 'static,
+    {
+        let gate = Arc::clone(&self.cookie_persist_gate).lock_owned().await;
+        let fut = write(self.cookie_snapshot())?;
+        tokio::spawn(async move {
+            let _gate = gate;
+            fut.await
+        })
+        .await
+        .map_err(|_| AppError::credential_store())?
     }
 
     /// How often one of the cookie-jar locks was recovered from a poisoned
@@ -307,6 +334,11 @@ impl<T: HttpTransport> Session<T> {
         if request.method != HttpMethod::Get {
             return self.send_with_fallback(request).await;
         }
+        let initial_host = url::Url::parse(&request.url)
+            .ok()
+            .and_then(|url| url.host_str().map(str::to_ascii_lowercase));
+        let response_limit = request.response_limit;
+        let binary_response = request.binary_response;
         let mut current = request;
         for _ in 0..10 {
             let negotiation: Vec<_> = current
@@ -327,7 +359,15 @@ impl<T: HttpTransport> Session<T> {
                 return Ok(response);
             };
             let next = redirect::resolve_get(location, &response.final_url)?;
+            if !is_allowed_redirect_host(&next, initial_host.as_deref()) {
+                return Err(AppError::with_detail(
+                    crate::ErrorCode::ChangedResponse,
+                    "untrusted_redirect",
+                ));
+            }
             current = HttpRequest::get(next);
+            current.response_limit = response_limit;
+            current.binary_response = binary_response;
             // Preserve public negotiation metadata, never credentials or origin-bound headers.
             current.headers.extend(negotiation);
         }
@@ -368,18 +408,21 @@ impl<T: HttpTransport> Session<T> {
         }
         let should_fallback = match &response {
             Ok(response) => response.status == 483 || cas::is_access_policy_denied(&response.body),
-            Err(_) => safe_to_retry,
+            Err(error) => safe_to_retry && error.code == crate::ErrorCode::NetworkUnreachable,
         };
         if !should_fallback || attempted_route != RouteMode::Automatic || !safe_to_retry {
             return response;
         }
         // Every failed automatic direct read gets its own one-time fallback,
         // even when a peer already switched the shared route. Writes never do.
-        self.activate_automatic_webvpn_fallback();
-        if self.route() != RouteMode::WebVpn {
+        if !matches!(self.route(), RouteMode::Automatic | RouteMode::WebVpn) {
             return response;
         }
-        self.send_routed(request, RouteMode::WebVpn).await
+        let fallback = self.send_routed(request, RouteMode::WebVpn).await;
+        if fallback.is_ok() {
+            self.activate_automatic_webvpn_fallback();
+        }
+        fallback
     }
 
     /// Authentication GETs may probe WebVPN once after a direct failure.
@@ -399,16 +442,19 @@ impl<T: HttpTransport> Session<T> {
         // POSTs are still never replayed, so the password is submitted once.
         let blocked = match &response {
             Ok(response) => response.status == 483 || cas::is_access_policy_denied(&response.body),
-            Err(_) => safe_to_retry,
+            Err(error) => safe_to_retry && error.code == crate::ErrorCode::NetworkUnreachable,
         };
         if !blocked || !safe_to_retry || attempted_route != RouteMode::Automatic {
             return response;
         }
-        self.activate_automatic_webvpn_fallback();
-        if self.route() != RouteMode::WebVpn {
+        if !matches!(self.route(), RouteMode::Automatic | RouteMode::WebVpn) {
             return response;
         }
-        self.send_routed(request, RouteMode::WebVpn).await
+        let fallback = self.send_routed(request, RouteMode::WebVpn).await;
+        if fallback.is_ok() {
+            self.activate_automatic_webvpn_fallback();
+        }
+        fallback
     }
 
     async fn send_routed(
@@ -576,6 +622,19 @@ fn is_gateway(url: &str) -> bool {
         .is_some_and(|host| host == webvpn::GATEWAY_HOST)
 }
 
+fn is_allowed_redirect_host(target: &str, initial_host: Option<&str>) -> bool {
+    let Ok(url) = url::Url::parse(target) else {
+        return false;
+    };
+    let Some(host) = url.host_str().map(str::to_ascii_lowercase) else {
+        return false;
+    };
+    if host == "buaa.edu.cn" || host.ends_with(".buaa.edu.cn") {
+        return true;
+    }
+    initial_host.is_some_and(|initial| host == initial)
+}
+
 #[cfg(test)]
 mod concurrent_fallback_tests {
     use super::*;
@@ -595,7 +654,7 @@ mod concurrent_fallback_tests {
                 Ok(HttpResponse::new(200, request.url, "synthetic"))
             } else {
                 self.gate.wait().await;
-                Err(TransportError::Unavailable)
+                Err(TransportError::Unreachable)
             }
         }
     }

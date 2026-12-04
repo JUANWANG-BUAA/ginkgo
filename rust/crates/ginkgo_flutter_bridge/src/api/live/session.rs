@@ -79,22 +79,28 @@ pub(super) async fn sign_out() -> SessionResponse {
     // in-memory revocation; the saved-password purge touches platform storage
     // (JNI + blocking `commit()`) and runs after the gate is released, so a
     // slow Keystore can never queue other commands behind a logout.
-    let revoked = with_session_write(|| async {
+    let target = match with_session_write(|| async {
         let Some(service) = SERVICE.get() else {
-            return Ok(false);
+            return Ok(None);
         };
         revoke_locally(service).await;
-        Ok(true)
+        Ok(Some(service))
     })
-    .await;
-    if !matches!(revoked, Ok(true)) {
-        // Failing to enter the gate must never skip revocation and then report
-        // a signed-out UI while the old identity and cookies remain usable.
-        if let Some(service) = SERVICE.get() {
-            revoke_locally(service).await;
+    .await
+    {
+        Ok(target) => target,
+        Err(_) => {
+            // Failing to enter the gate must never skip revocation and then report
+            // a signed-out UI while the old identity and cookies remain usable.
+            if let Some(service) = SERVICE.get() {
+                revoke_locally(service).await;
+                Some(service)
+            } else {
+                None
+            }
         }
-    }
-    if let Some(service) = SERVICE.get() {
+    };
+    if let Some(service) = target {
         service.purge_credentials().await;
     }
     signed_out()
@@ -136,4 +142,23 @@ pub(super) async fn clear_cache() -> bool {
 }
 pub(super) fn verify_credential_storage(account: String, secret: String) -> bool {
     ginkgo_runtime::verify_credential_storage(&account, &secret)
+}
+
+#[cfg(test)]
+mod saved_credential_gate_tests {
+    use super::*;
+
+    #[tokio::test(start_paused = true)]
+    async fn load_saved_credential_waits_for_session_write_gate() {
+        let _serial = runtime::TEST_GATE.lock().await;
+        let write = SESSION_ACCESS.write().await;
+        let response = load_saved_credential().await;
+        assert!(response.account.is_none());
+        assert!(response.password.is_none());
+        assert!(matches!(
+            response.failure,
+            Some(FailureCode::ServiceUnavailable)
+        ));
+        drop(write);
+    }
 }

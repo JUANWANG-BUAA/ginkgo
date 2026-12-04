@@ -32,11 +32,24 @@ pub const UC_ACTIVATION_URL: &str =
     "https://uc.buaa.edu.cn/api/login?target=https%3A%2F%2Fuc.buaa.edu.cn%2F%23%2Fuser%2Flogin";
 pub const UC_STATUS_URL: &str = "https://uc.buaa.edu.cn/api/uc/status";
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Credentials {
     pub username: String,
     pub password: String,
     pub captcha_text: Option<String>,
+}
+
+impl std::fmt::Debug for Credentials {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Credentials")
+            .field("username", &self.username)
+            .field("password", &"<redacted>")
+            .field(
+                "captcha_text",
+                &self.captcha_text.as_ref().map(|_| "<redacted>"),
+            )
+            .finish()
+    }
 }
 
 /// Read-only credential port used by recovery paths.
@@ -64,6 +77,13 @@ pub trait CredentialVault: CredentialSource + 'static {
     }
     fn has_session(&self) -> Result<bool, AppError> {
         Ok(false)
+    }
+
+    /// Whether this vault persists encrypted session cookie snapshots.
+    /// Desktop keyrings override this to `false` so `Session` skips cookie
+    /// cloning and blocking persistence tasks on every `Set-Cookie`.
+    fn supports_session_persistence(&self) -> bool {
+        true
     }
 }
 
@@ -108,6 +128,19 @@ pub async fn complete_login<T: HttpTransport>(
     credentials: &Credentials,
     page: LoginPage,
 ) -> Result<LoginResult, AppError> {
+    complete_login_verified(session, credentials, page)
+        .await
+        .map(|(result, _)| result)
+}
+
+/// Same as [`complete_login`], also reporting whether the supplied password
+/// was actually submitted to CAS (`true`) vs bypassed via `ExistingSession`
+/// (`false`). Callers must not overwrite saved secrets with unverified input.
+pub(crate) async fn complete_login_verified<T: HttpTransport>(
+    session: &Session<T>,
+    credentials: &Credentials,
+    page: LoginPage,
+) -> Result<(LoginResult, bool), AppError> {
     if credentials.username.trim().is_empty() || credentials.password.is_empty() {
         return Err(AppError::invalid());
     }
@@ -123,7 +156,9 @@ pub async fn complete_login<T: HttpTransport>(
     } else {
         page
     };
-    finish_login(session, credentials, page).await
+    let password_verified = matches!(page, LoginPage::Form { .. });
+    let result = finish_login(session, credentials, page).await?;
+    Ok((result, password_verified))
 }
 
 async fn finish_login<T: HttpTransport>(

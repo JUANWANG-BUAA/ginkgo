@@ -517,3 +517,39 @@ async fn session_protocol_automatic_route_checkin_never_submits_saved_password_f
     assert!(service.status().signed_in());
     transport.assert_finished();
 }
+
+#[tokio::test]
+async fn verified_business_fallback_skips_probe_when_webvpn_jar_is_empty() {
+    let transport = TranscriptTransport::new(vec![(
+        HttpRequest::get(BUSINESS),
+        Err(TransportError::Unreachable),
+    )]);
+    let service = SchoolClient::new(Session::new(transport.clone()), MemoryVault::default());
+    service.set_route(RoutePreference::Automatic);
+    service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "fixture".into(),
+        },
+    );
+    let mut direct = CookieJar::new();
+    direct.store(
+        UC_STATUS_URL,
+        "UC=direct; Path=/; Secure",
+        CookieJar::now_ms(),
+    );
+    service.session.restore_cookies(SessionCookies {
+        direct,
+        webvpn: CookieJar::new(),
+    });
+    let error = service
+        .session
+        .send_with_fallback(HttpRequest::get(BUSINESS))
+        .await
+        .expect_err("empty webvpn jar must not send doomed probe");
+    assert_eq!(error.code, ErrorCode::ModuleAuthRequired);
+    assert_eq!(error.detail.as_deref(), Some("webvpn_route_login_required"));
+    assert_eq!(service.session.route(), RouteMode::Direct);
+    transport.assert_finished();
+}

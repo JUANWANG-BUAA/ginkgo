@@ -33,6 +33,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                     account: owner.account.clone(),
                     generation: owner.generation,
                     created: Instant::now(),
+                    revoked: false,
+                    refresh_nonce: 0,
                 });
                 Err(AppError::with_detail(
                     ErrorCode::CaptchaRequired,
@@ -81,7 +83,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             let page = if refresh {
                 // Revoke the old execution before contacting the school.
                 if let Some(pending) = self.identity.lock().gateway_pending.as_mut() {
-                    pending.created = Instant::now() - Duration::from_secs(301);
+                    pending.revoked = true;
                 }
                 let page = auth::fetch_login_page(&session).await?;
                 self.check_account_owner(&owner)?;
@@ -126,6 +128,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                     account: owner.account.clone(),
                     generation: owner.generation,
                     created: Instant::now(),
+                    revoked: false,
+                    refresh_nonce: 0,
                 });
             }
             Ok(Some(result))
@@ -145,7 +149,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         let _gate = self.gateway_recovery_gate.lock().await;
         let _school = self.school_recovery_gate.lock().await;
         let owner = self.account_owner()?;
-        let credentials = self.recovery_credentials(&owner.account)?;
+        let credentials = self.load_recovery_credentials(&owner.account).await?;
         let page = {
             let mut identity = self.identity.lock();
             let pending = identity
@@ -612,5 +616,87 @@ mod tests {
         assert_eq!(posts.len(), 1);
         assert!(posts[0].body.as_ref().unwrap().contains("execution-cap-1"));
         assert!(service.gateway_login_failure.lock().is_none());
+    }
+
+    #[tokio::test]
+    async fn refresh_revokes_pending_login_via_flag_without_backdating_created() {
+        for gateway in [false, true] {
+            let (service, _) = service(
+                vec![
+                    page("cap-1"),
+                    HttpResponse::new(503, auth::LOGIN_URL, "temporary"),
+                    page("cap-2"),
+                    image(),
+                ],
+                gateway,
+            );
+            if gateway {
+                service.ensure_webvpn_session().await.unwrap_err();
+                let original_created = service
+                    .identity
+                    .lock()
+                    .gateway_pending
+                    .as_ref()
+                    .unwrap()
+                    .created;
+                assert!(service
+                    .gateway_challenge(Some("cap-1"), true)
+                    .await
+                    .is_err());
+                {
+                    let identity = service.identity.lock();
+                    let pending = identity.gateway_pending.as_ref().unwrap();
+                    assert!(pending.revoked);
+                    assert_eq!(pending.created, original_created);
+                    assert!(!pending.valid("sy2501001", identity.generation));
+                }
+                let next = service
+                    .gateway_challenge(Some("cap-1"), true)
+                    .await
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(next.challenge_id, "cap-2");
+                assert!(
+                    !service
+                        .identity
+                        .lock()
+                        .gateway_pending
+                        .as_ref()
+                        .unwrap()
+                        .revoked
+                );
+            } else {
+                service
+                    .sign_in("sy2501001", "synthetic", None, false)
+                    .await
+                    .unwrap();
+                let original_created = service
+                    .identity
+                    .lock()
+                    .pending_login
+                    .as_ref()
+                    .unwrap()
+                    .created;
+                assert!(service.login_challenge(Some("cap-1"), true).await.is_err());
+                {
+                    let identity = service.identity.lock();
+                    let pending = identity.pending_login.as_ref().unwrap();
+                    assert!(pending.revoked);
+                    assert_eq!(pending.created, original_created);
+                    assert!(!pending.valid("sy2501001", identity.generation));
+                }
+                let next = service.login_challenge(Some("cap-1"), true).await.unwrap();
+                assert_eq!(next.challenge_id, "cap-2");
+                assert!(
+                    !service
+                        .identity
+                        .lock()
+                        .pending_login
+                        .as_ref()
+                        .unwrap()
+                        .revoked
+                );
+            }
+        }
     }
 }

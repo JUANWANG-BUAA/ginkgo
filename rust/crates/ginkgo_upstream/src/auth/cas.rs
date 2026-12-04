@@ -96,7 +96,11 @@ pub fn is_password_expiry_page(html: &str) -> bool {
 }
 
 pub fn is_login_redirect(final_url: &str, body: &str) -> bool {
-    if final_url.contains("sso.buaa.edu.cn") {
+    let unwrapped = crate::foundation::webvpn::unwrap(final_url);
+    if url::Url::parse(&unwrapped).is_ok_and(|url| {
+        url.host_str()
+            .is_some_and(|host| host.eq_ignore_ascii_case("sso.buaa.edu.cn"))
+    }) {
         return true;
     }
     body.chars()
@@ -379,6 +383,20 @@ mod tests {
           <input type="hidden" name="_eventId" value="ignoreAndContinue" /></form>"#;
         assert!(is_password_expiry_page(expiry));
         assert!(!is_password_expiry_page("<p>密码过期</p>"));
+    }
+
+    #[test]
+    fn is_login_redirect_checks_exact_cas_host_not_substring() {
+        assert!(is_login_redirect("https://sso.buaa.edu.cn/login", ""));
+        assert!(is_login_redirect("https://SSO.BUAA.EDU.CN/login?x=1", ""));
+        assert!(!is_login_redirect(
+            "https://sso.buaa.edu.cn.evil.example/login",
+            ""
+        ));
+        assert!(!is_login_redirect(
+            "https://byxt.buaa.edu.cn/cb?next=https://sso.buaa.edu.cn/login",
+            ""
+        ));
     }
 }
 

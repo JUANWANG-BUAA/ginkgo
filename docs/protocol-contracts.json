@@ -43,7 +43,7 @@
         "AUTH-05",
         "AUTH-06"
       ],
-      "source_sha256": "014f0efbf56b1078e3ff7e204bcbc9720138c02cdcc44b50aaf3459104060c18",
+      "source_sha256": "992c8213188a444fc13421023343f9972c2ba7f92d478eaea7fe2adfd1a274a4",
       "document_sha256": "4859c2d21507286444ec8c8fb32e6decb826dddd6bdcbfc989f260ceec40d83a"
     },
     {
@@ -81,7 +81,7 @@
         "WRITE-01",
         "WRITE-02"
       ],
-      "source_sha256": "1ba1b8d39eff0052e0721b47966d797bc293753e4b11aefbb85cd0f5cd0e5c8c",
+      "source_sha256": "4b83c0380dc3056c4739749cab7e155472897a7b3f53e2db693869d308cf0929",
       "document_sha256": "b2e6f90b4ecb1421d4289a8fd1a7e9d3c9338f20ead3c1e7c1730bf9c84eea01"
     },
     {
@@ -139,7 +139,7 @@
         "PREF-01",
         "READ-01"
       ],
-      "source_sha256": "5a524b109dda81373885affebdb07c53860ee282c9c78b4c7be615a2971d5819",
+      "source_sha256": "0ef74f09ef5bbea0b93efe4885132f59a2ca332a5b0f0afbf9dcaf400af6ed7b",
       "document_sha256": "beee59048501885bd6e216cbe77b6491193791017d16b4a79cf77cde1238538b"
     }
   ]

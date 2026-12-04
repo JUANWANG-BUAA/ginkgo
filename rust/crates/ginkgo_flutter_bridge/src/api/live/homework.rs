@@ -3,12 +3,21 @@ use super::*;
 
 static HOMEWORK_READ_GATE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
+/// Coalesces fast concurrent startup reads within a short window so healthy
+/// requests share one cache fill, without letting a stalled upstream hold
+/// `SESSION_ACCESS.read()` on an unbounded mutex wait.
+async fn try_coalesce_homework() -> Option<tokio::sync::MutexGuard<'static, ()>> {
+    tokio::time::timeout(std::time::Duration::from_secs(3), HOMEWORK_READ_GATE.lock())
+        .await
+        .ok()
+}
+
 pub(super) async fn load_homework(force_refresh: bool) -> crate::api::mirror::HomeworkResponse {
     let result = match service() {
         Ok(service) => {
             with_session_read(|| async {
                 let _coalesce = if !force_refresh {
-                    Some(HOMEWORK_READ_GATE.lock().await)
+                    try_coalesce_homework().await
                 } else {
                     None
                 };
@@ -425,5 +434,21 @@ mod homework_file_tests {
             ("handle-1", "合成.pdf")
         );
         assert_eq!(response.size, 20 * 1024 * 1024);
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn homework_coalescing_gate_times_out_instead_of_waiting_forever() {
+        let held = HOMEWORK_READ_GATE.lock().await;
+        let started = tokio::time::Instant::now();
+        assert!(
+            try_coalesce_homework().await.is_none(),
+            "stalled peer must not block homework coalescing indefinitely"
+        );
+        assert_eq!(started.elapsed(), std::time::Duration::from_secs(3));
+        drop(held);
+        assert!(
+            try_coalesce_homework().await.is_some(),
+            "uncontended homework read acquires coalescing gate immediately"
+        );
     }
 }

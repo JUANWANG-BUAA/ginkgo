@@ -241,20 +241,24 @@ impl<T: HttpTransport> Session<T> {
             }
         };
         if let Some(epoch) = epoch {
-            let (probe_jar, revision) = {
+            let (mut candidate, revision) = {
                 let automatic = self.automatic_route.lock();
-                (
-                    Mutex::new(self.webvpn_jar.lock().clone()),
-                    automatic.webvpn_revision,
-                )
+                (self.webvpn_jar.lock().clone(), automatic.webvpn_revision)
             };
+            let probe_request = uc::status_request();
+            let probe_url = webvpn::wrap(&probe_request.url).map_err(|_| AppError::invalid())?;
+            if candidate
+                .header_for(&probe_url, CookieJar::now_ms())
+                .is_none()
+            {
+                return Err(AppError::with_detail(
+                    ErrorCode::ModuleAuthRequired,
+                    "webvpn_route_login_required",
+                ));
+            }
+            let probe_jar = Mutex::new(candidate);
             let result = self
-                .send_routed_using(
-                    uc::status_request(),
-                    RouteMode::WebVpn,
-                    epoch,
-                    Some(&probe_jar),
-                )
+                .send_routed_using(probe_request, RouteMode::WebVpn, epoch, Some(&probe_jar))
                 .await
                 .and_then(uc::validate_response);
             let result = result

@@ -38,8 +38,15 @@ MUTATIONS = [
     ("unpin-authenticated-route", "auth/session.rs", "*route = RouteMode::Direct;",
      "*route = RouteMode::Automatic;", "session_protocol"),
     ("persist-preference-as-route", "services/session_service.rs",
-     "            active_route,\n            self.session.cookie_snapshot(),",
-     "            RouteMode::Automatic,\n            self.session.cookie_snapshot(),", "session_protocol"),
+     """                let mut record =
+                    PersistedSession::new(account, profile_name, active_route, cookies);
+                record.saved_at_ms = started_at;
+                Ok(async move {""",
+     """                let mut record =
+                    PersistedSession::new(account, profile_name, RouteMode::Automatic, cookies);
+                record.saved_at_ms = started_at;
+                Ok(async move {""",
+     "session_protocol"),
     ("lose-captcha-route", "services/session_service/session_source.rs",
      "self.session.set_route(page.route);", "self.session.set_route(self.preference().into());",
      "session_protocol"),
@@ -56,8 +63,21 @@ MUTATIONS = [
      'format!("https://{GATEWAY_HOST}/{protocol}/{encoded_host}{path}")',
      'format!("https://{GATEWAY_HOST}/{protocol}/{encoded_host}{}", url.path())', "reference_business_wire_capture"),
     ("optional-password-blocks-cookie-restore", "services/session_service/session_source.rs",
-     "cannot invalidate it.\n                            let remembered =\n                                self.vault.load(&account).is_ok_and(|entry| entry.is_some());",
-     "cannot invalidate it.\n                            let remembered = self.vault.load(&account)?.is_some();",
+     """                            // optional password entry cannot invalidate it.
+                            let vault = Arc::clone(&self.vault);
+                            let lookup = account.clone();
+                            let remembered = tokio::task::spawn_blocking(move || {
+                                vault.load(&lookup).is_ok_and(|entry| entry.is_some())
+                            })
+                            .await
+                            .unwrap_or(false);""",
+     """                            // optional password entry cannot invalidate it.
+                            let vault = Arc::clone(&self.vault);
+                            let lookup = account.clone();
+                            let remembered = tokio::task::spawn_blocking(move || vault.load(&lookup))
+                                .await
+                                .map_err(|_| AppError::credential_store())??
+                                .is_some();""",
      "session_protocol_valid_cookies_do_not_depend_on_optional_password_storage"),
     ("accept-unverified-gateway-identity", "auth/session/automatic_route.rs",
      ".and_then(uc::validate_response)",
@@ -74,8 +94,8 @@ MUTATIONS = [
      "network:actual_cookie_max_age_starts_at_response_arrival"),
     ("foreign-domain-cookie-return", "foundation/cookie.rs",
      """                    } else if !candidate.is_empty() {
-                        // An invalid Domain rejects the cookie. Treating it
-                        // as host-only sends a foreign cookie back to origin.
+                        // An invalid or public-suffix Domain rejects the cookie.
+                        // Treating it as host-only sends a foreign cookie back to origin.
                         return;
                     }""",
      "                    }", "network:transport_loopback_reference_capture"),

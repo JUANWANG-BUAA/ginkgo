@@ -3,12 +3,15 @@ package cn.edu.buaa.ginkgo.ginkgo_mirror
 import android.content.Context
 import android.content.SharedPreferences
 import android.security.keystore.KeyGenParameterSpec
+import android.security.keystore.KeyPermanentlyInvalidatedException
 import android.security.keystore.KeyProperties
 import android.util.Base64
 import android.util.Log
 import org.json.JSONArray
+import java.security.InvalidKeyException
 import java.security.KeyStore
 import java.security.MessageDigest
+import java.security.UnrecoverableKeyException
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
@@ -38,6 +41,7 @@ object CredentialVault {
     private var appContext: Context? = null
 
     @JvmStatic
+    @Synchronized
     fun initialize(context: Context) {
         appContext = context.applicationContext
         try {
@@ -48,30 +52,44 @@ object CredentialVault {
         }
     }
 
+    private fun isKeyInvalidated(t: Throwable): Boolean =
+        t is KeyPermanentlyInvalidatedException ||
+            t is UnrecoverableKeyException ||
+            t is InvalidKeyException
+
     @JvmStatic
+    @Synchronized
     fun save(account: String, payload: String): Boolean {
         val context = appContext ?: return false
-        return encryptAndSaveCredential(context, account, payload) || run {
-            resetKey(KEY_ALIAS)
+        return try {
             encryptAndSaveCredential(context, account, payload)
+        } catch (t: Throwable) {
+            if (!isKeyInvalidated(t)) {
+                Log.e(TAG, "credential save failed")
+                return false
+            }
+            resetKey(KEY_ALIAS)
+            try {
+                encryptAndSaveCredential(context, account, payload)
+            } catch (_: Throwable) {
+                Log.e(TAG, "credential save failed")
+                false
+            }
         }
     }
 
-    private fun encryptAndSaveCredential(context: Context, account: String, payload: String): Boolean = try {
+    private fun encryptAndSaveCredential(context: Context, account: String, payload: String): Boolean {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, key())
         val iv = cipher.iv
-        if (iv.size != IV_BYTES) false else {
-            val ciphertext = cipher.doFinal("$account\n$payload".toByteArray(Charsets.UTF_8))
-            val blob = Base64.encodeToString(iv + ciphertext, Base64.NO_WRAP)
-            prefs(context).edit().putString(hash(account), blob).commit()
-        }
-    } catch (t: Throwable) {
-        Log.e(TAG, "credential save failed")
-        false
+        if (iv.size != IV_BYTES) return false
+        val ciphertext = cipher.doFinal("$account\n$payload".toByteArray(Charsets.UTF_8))
+        val blob = Base64.encodeToString(iv + ciphertext, Base64.NO_WRAP)
+        return prefs(context).edit().putString(hash(account), blob).commit()
     }
 
     @JvmStatic
+    @Synchronized
     fun load(account: String): String? = try {
         val context = appContext ?: return null
         val blob = prefs(context).getString(hash(account), null) ?: return null
@@ -81,11 +99,12 @@ object CredentialVault {
         if (plaintext.substring(0, separator) != account) return null
         plaintext.substring(separator + 1)
     } catch (t: Throwable) {
-        Log.e(TAG, "credential load failed: ${t.javaClass.simpleName}: ${t.message}")
+        Log.e(TAG, "credential load failed: ${t.javaClass.simpleName}")
         null
     }
 
     @JvmStatic
+    @Synchronized
     fun delete(account: String): Boolean = try {
         val context = appContext ?: return false
         prefs(context).edit().remove(hash(account)).commit()
@@ -95,6 +114,7 @@ object CredentialVault {
     }
 
     @JvmStatic
+    @Synchronized
     fun accounts(): String? = try {
         val context = appContext ?: return null
         val names = JSONArray()
@@ -111,6 +131,7 @@ object CredentialVault {
     }
 
     @JvmStatic
+    @Synchronized
     fun clear(): Boolean = try {
         val context = appContext ?: return false
         prefs(context).edit().clear().commit()
@@ -121,33 +142,42 @@ object CredentialVault {
 
     /** Store Rust's opaque, versioned cookie snapshot with its own Keystore key. */
     @JvmStatic
+    @Synchronized
     fun saveSession(payload: String): Boolean {
         val context = appContext ?: return false
         if (payload.isEmpty() || payload.length > 262_144) return false
-        return encryptAndSaveSession(context, payload) || run {
-            resetKey(SESSION_KEY_ALIAS)
+        return try {
             encryptAndSaveSession(context, payload)
+        } catch (t: Throwable) {
+            if (!isKeyInvalidated(t)) {
+                Log.e(TAG, "session save failed")
+                return false
+            }
+            resetKey(SESSION_KEY_ALIAS)
+            try {
+                encryptAndSaveSession(context, payload)
+            } catch (_: Throwable) {
+                Log.e(TAG, "session save failed")
+                false
+            }
         }
     }
 
-    private fun encryptAndSaveSession(context: Context, payload: String): Boolean = try {
+    private fun encryptAndSaveSession(context: Context, payload: String): Boolean {
         val cipher = Cipher.getInstance(TRANSFORMATION)
         cipher.init(Cipher.ENCRYPT_MODE, sessionKey())
         cipher.updateAAD(SESSION_AAD)
         val iv = cipher.iv
-        if (iv.size != IV_BYTES) false else {
-            val blob = Base64.encodeToString(
-                iv + cipher.doFinal(payload.toByteArray(Charsets.UTF_8)),
-                Base64.NO_WRAP,
-            )
-            sessionPrefs(context).edit().putString(SESSION_SLOT, blob).commit()
-        }
-    } catch (t: Throwable) {
-        Log.e(TAG, "session save failed")
-        false
+        if (iv.size != IV_BYTES) return false
+        val blob = Base64.encodeToString(
+            iv + cipher.doFinal(payload.toByteArray(Charsets.UTF_8)),
+            Base64.NO_WRAP,
+        )
+        return sessionPrefs(context).edit().putString(SESSION_SLOT, blob).commit()
     }
 
     @JvmStatic
+    @Synchronized
     fun loadSession(): String? = try {
         val context = checkNotNull(appContext)
         val blob = sessionPrefs(context).getString(SESSION_SLOT, null) ?: return null
@@ -169,6 +199,7 @@ object CredentialVault {
     }
 
     @JvmStatic
+    @Synchronized
     fun deleteSession(): Boolean = try {
         val context = appContext ?: return false
         sessionPrefs(context).edit().remove(SESSION_SLOT).commit()
@@ -178,6 +209,7 @@ object CredentialVault {
     }
 
     @JvmStatic
+    @Synchronized
     fun hasSession(): Boolean = try {
         val context = appContext ?: return false
         sessionPrefs(context).contains(SESSION_SLOT)

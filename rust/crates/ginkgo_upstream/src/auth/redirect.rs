@@ -16,6 +16,16 @@ pub(crate) fn resolve_get(location: &str, base: &str) -> Result<String, AppError
 pub(crate) fn resolve_navigation_get(location: &str, base: &str) -> Result<String, AppError> {
     let target = webvpn::resolve_redirect(location, base).ok_or_else(AppError::changed)?;
     let parsed = url::Url::parse(&target).map_err(|_| AppError::changed())?;
+    let has_raw_userinfo = target
+        .split_once("://")
+        .and_then(|(_, rest)| rest.split(['/', '?', '#']).next())
+        .is_some_and(|authority| authority.contains('@'));
+    if !parsed.username().is_empty() || parsed.password().is_some() || has_raw_userinfo {
+        return Err(AppError::with_detail(
+            ErrorCode::ChangedResponse,
+            "insecure_redirect",
+        ));
+    }
     if parsed.scheme() == "https" {
         return Ok(target);
     }
@@ -114,5 +124,23 @@ mod tests {
             resolve_get(empty, "https://sso.buaa.edu.cn/login").unwrap(),
             empty
         );
+    }
+
+    #[test]
+    fn https_redirects_with_userinfo_are_rejected() {
+        for target in [
+            "https://user:pass@sso.buaa.edu.cn/login",
+            "https://user@sso.buaa.edu.cn/login",
+            "https://@sso.buaa.edu.cn/login",
+        ] {
+            assert_eq!(
+                resolve_get(target, "https://uc.buaa.edu.cn/")
+                    .unwrap_err()
+                    .detail
+                    .as_deref(),
+                Some("insecure_redirect"),
+                "must reject userinfo in {target}"
+            );
+        }
     }
 }

@@ -17,15 +17,19 @@
   <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:39</sub>
 - `pub fn create_service() -> Result<AppService, AppError> {…}` — Called lazily on the first command, never while Flutter initializes.
   <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:44</sub>
-- `pub type BackgroundService = Workspace<SchoolClient<ReqwestTransport, ginkgo_upstream::auth::vault::MemoryVault>>;`
-  <sub>type · rust/crates/ginkgo_runtime/src/lib.rs:52</sub>
+- `pub struct SharedReqwestTransport(Arc<ReqwestTransport>);` — Shared transport handle backed by a process-wide `ReqwestTransport`.
+  <sub>struct · rust/crates/ginkgo_runtime/src/lib.rs:56</sub>
+- `pub type BackgroundService = Workspace<SchoolClient<SharedReqwestTransport, ginkgo_upstream::auth::vault::MemoryVault>>;`
+  <sub>type · rust/crates/ginkgo_runtime/src/lib.rs:81</sub>
 - `pub fn create_background_service(owner: &str) -> Result<BackgroundService, AppError> {…}` — Background jobs cannot access passwords or persist session mutations.
-  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:56</sub>
+  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:85</sub>
+- `pub fn create_empty_background_service() -> Result<BackgroundService, AppError> {…}` — Builds a signed-out background workspace sharing the process-wide background
+  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:97</sub>
 - `pub fn has_saved_accounts() -> Result<bool, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:66</sub>
+  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:105</sub>
 - `pub fn load_saved_credential() -> Result<Option<(String, String)>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:71</sub>
+  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:110</sub>
 - `pub fn verify_credential_storage(account: &str, secret: &str) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:88</sub>
+  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:127</sub>
 - `pub async fn check_update( current: &str, ) -> Result<ginkgo_core::features::updates::UpdateSummary, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:94</sub>
+  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:133</sub>

@@ -368,7 +368,7 @@ mod tests {
             .expect("gateway prefix")
             .to_string();
         let transport = MockTransport::with_results(vec![
-            Err(TransportError::Unavailable),
+            Err(TransportError::Unreachable),
             Ok(HttpResponse::new(302, &entry_wrapped, "").with_header("Location", &step_relative)),
             Ok(HttpResponse::new(200, &landed_wrapped, "<html></html>")),
         ]);

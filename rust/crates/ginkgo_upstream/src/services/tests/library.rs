@@ -703,3 +703,177 @@ async fn current_webvpn_library_gateway_challenge_retries_only_the_read_once() {
         transport.assert_finished();
     }
 }
+
+#[tokio::test]
+async fn library_mutations_succeed_after_silent_login_bumps_generation_and_still_reject_aba() {
+    use crate::codecs::{library::LibrarySlot, mutation::MutationState};
+
+    // 1. reserve_library_seat triggers silent_login during slot check -> must still submit.
+    let mut responses = login_chain("sy2501001", "fixture");
+    responses.push(HttpResponse::new(
+        200,
+        crate::adapters::library_http::LOGIN_START,
+        FORM_PAGE,
+    ));
+    responses.push(uc_expired());
+    responses.extend(login_chain("sy2501001", "fixture"));
+    responses.extend([
+        library_login_redirect(),
+        library_token_response(),
+        HttpResponse::new(
+            200,
+            "slots",
+            serde_json::json!({"code":0,"data":fixture("library","slots-normal-v1.json")["input"]["data"]}).to_string(),
+        ),
+        HttpResponse::new(
+            200,
+            "seats",
+            serde_json::json!({"code":0,"data":fixture("library","seats-normal-v1.json")["input"]["data"]}).to_string(),
+        ),
+        HttpResponse::new(200, "reserve", r#"{"code":1}"#),
+    ]);
+    let (service, transport) = build_service(responses, MemoryVault::default());
+    service
+        .sign_in("sy2501001", "pa+ss/word", None, false)
+        .await
+        .unwrap();
+    let before_gen = service.account_owner().unwrap().generation;
+    let outcome = service
+        .reserve_library_seat(
+            "a1",
+            "s1",
+            LibrarySlot {
+                id: "2026-10-20/t1".into(),
+                day: "2026-10-20".into(),
+                start: "08:00".into(),
+                end: "10:00".into(),
+            },
+        )
+        .await;
+    assert_eq!(outcome.state, MutationState::Accepted);
+    assert_eq!(
+        service.account_owner().unwrap().generation,
+        before_gen.wrapping_add(1)
+    );
+    assert_eq!(
+        transport
+            .requests()
+            .iter()
+            .filter(|r| r.url.ends_with("space/confirm"))
+            .count(),
+        1
+    );
+
+    // 2. perform_library_action triggers silent_login during bookings revalidation -> must still submit.
+    let mut responses = login_chain("sy2501001", "fixture");
+    responses.push(HttpResponse::new(
+        200,
+        crate::adapters::library_http::LOGIN_START,
+        FORM_PAGE,
+    ));
+    responses.push(uc_expired());
+    responses.extend(login_chain("sy2501001", "fixture"));
+    responses.extend([
+        library_login_redirect(),
+        library_token_response(),
+        HttpResponse::new(
+            200,
+            "bookings",
+            serde_json::json!({"code":0,"data":[{"id":"b1","type":2,"status":1,"day":"2099-10-20","end_time":"12:00","oksign":1}]}).to_string(),
+        ),
+        HttpResponse::new(200, "cancel", r#"{"code":0}"#),
+    ]);
+    let (service, transport) = build_service(responses, MemoryVault::default());
+    service
+        .sign_in("sy2501001", "pa+ss/word", None, false)
+        .await
+        .unwrap();
+    let outcome = service.perform_library_action("b1", "cancel").await;
+    assert_eq!(outcome.state, MutationState::Accepted);
+    assert_eq!(
+        transport
+            .requests()
+            .iter()
+            .filter(|r| r.url.ends_with("seminar/cancel"))
+            .count(),
+        1
+    );
+
+    // 3. A -> B -> A switch during precheck still rejects the write before dispatch.
+    struct PausingSlotsTransport {
+        inner: MockTransport,
+        entered: std::sync::Arc<tokio::sync::Notify>,
+        resume: std::sync::Arc<tokio::sync::Notify>,
+    }
+    impl crate::foundation::http::HttpTransport for PausingSlotsTransport {
+        async fn send(&self, request: HttpRequest) -> Result<HttpResponse, TransportError> {
+            if request.url.contains("Space/map") {
+                self.entered.notify_one();
+                self.resume.notified().await;
+            }
+            self.inner.send(request).await
+        }
+    }
+    let entered = std::sync::Arc::new(tokio::sync::Notify::new());
+    let resume = std::sync::Arc::new(tokio::sync::Notify::new());
+    let inner = MockTransport::with_responses(vec![
+        HttpResponse::new(
+            200,
+            "slots",
+            serde_json::json!({"code":0,"data":fixture("library","slots-normal-v1.json")["input"]["data"]}).to_string(),
+        ),
+        HttpResponse::new(
+            200,
+            "seats",
+            serde_json::json!({"code":0,"data":fixture("library","seats-normal-v1.json")["input"]["data"]}).to_string(),
+        ),
+    ]);
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(PausingSlotsTransport {
+            inner: inner.clone(),
+            entered: entered.clone(),
+            resume: resume.clone(),
+        }),
+        MemoryVault::default(),
+    );
+    let profile_a = || UserProfile {
+        school_id: "sy2501001".into(),
+        name: "李文".into(),
+    };
+    service.set_authenticated("sy2501001".into(), profile_a());
+    service.identity.lock().library_token = Some("tok-a".into());
+    let (outcome, ()) = tokio::join!(
+        service.reserve_library_seat(
+            "a1",
+            "s1",
+            LibrarySlot {
+                id: "2026-10-20/t1".into(),
+                day: "2026-10-20".into(),
+                start: "08:00".into(),
+                end: "10:00".into(),
+            },
+        ),
+        async {
+            entered.notified().await;
+            service.set_authenticated(
+                "sy2501002".into(),
+                UserProfile {
+                    school_id: "sy2501002".into(),
+                    name: "张三".into(),
+                },
+            );
+            service.set_authenticated("sy2501001".into(), profile_a());
+            service.identity.lock().library_token = Some("tok-a2".into());
+            resume.notify_one();
+        }
+    );
+    assert_eq!(outcome.state, MutationState::NotSubmitted);
+    assert_eq!(
+        inner
+            .requests()
+            .iter()
+            .filter(|r| r.url.ends_with("space/confirm"))
+            .count(),
+        0
+    );
+}

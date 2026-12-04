@@ -67,6 +67,19 @@ mod tests {
         ));
         assert!(result.account.is_none());
     }
+
+    #[tokio::test]
+    async fn background_service_constructed_and_dropped_on_tokio_worker_does_not_panic() {
+        // Mirrors `read()`: construct on blocking pool, await on Tokio worker,
+        // then drop `BackgroundService` directly on the Tokio async worker.
+        let service = tokio::task::spawn_blocking(ginkgo_runtime::create_empty_background_service)
+            .await
+            .expect("blocking join")
+            .expect("empty background service");
+        let outcome = service.restore().await.expect("empty vault restore");
+        assert!(matches!(outcome, SessionOutcome::SignedOut));
+        drop(service);
+    }
 }
 
 #[tokio::test]

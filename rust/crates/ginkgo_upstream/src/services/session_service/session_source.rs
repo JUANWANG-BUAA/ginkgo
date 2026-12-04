@@ -2,14 +2,17 @@
 //!
 //! 认证与会话状态全部留在这里；Flutter 只见粗粒度结果。字段可见性不变。
 
-use super::{AuthenticatedIdentity, Identity, PendingLogin, RouteMode, SchoolClient};
+use super::{AuthenticatedIdentity, Identity, PendingLogin, PendingPurge, RouteMode, SchoolClient};
 use crate::{
     auth::{self, CredentialVault, Credentials, LoginPage, LoginResult},
     foundation::{http::HttpTransport, mutex::lock_value},
     AppError, ErrorCode,
 };
 use ginkgo_domain::ports::*;
-use std::{sync::atomic::Ordering, time::Instant};
+use std::{
+    sync::{atomic::Ordering, Arc},
+    time::Instant,
+};
 
 #[cfg(test)]
 #[path = "../tests/cold_restore.rs"]
@@ -21,7 +24,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
         expected_id: Option<&str>,
         refresh: bool,
     ) -> Result<LoginChallengeData, AppError> {
-        let (page, route, account, generation, created) = {
+        let (page, route, account, generation, created, refresh_nonce) = {
             let mut identity = self.identity.lock();
             let generation = identity.generation;
             let pending = identity
@@ -46,7 +49,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                 return Err(AppError::session_expired());
             }
             if refresh {
-                pending.created = Instant::now() - std::time::Duration::from_secs(301);
+                pending.revoked = true;
+                pending.refresh_nonce = pending.refresh_nonce.wrapping_add(1);
             }
             (
                 pending.page.clone(),
@@ -54,6 +58,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                 pending.account.clone(),
                 pending.generation,
                 pending.created,
+                pending.refresh_nonce,
             )
         };
         self.session.set_route(route);
@@ -66,6 +71,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                     pending.account == account
                         && pending.generation == generation
                         && pending.created == created
+                        && pending.refresh_nonce == refresh_nonce
                 })
             {
                 identity.pending_login = None;
@@ -101,6 +107,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                 || identity.pending_login.as_ref().is_none_or(|pending| {
                     !pending.belongs_to(&account, generation)
                         || pending.created != created
+                        || pending.refresh_nonce != refresh_nonce
                         || (!refresh && !pending.valid(&account, generation))
                 })
             {
@@ -112,6 +119,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                 account: account.clone(),
                 generation,
                 created: if refresh { Instant::now() } else { created },
+                revoked: false,
+                refresh_nonce: 0,
             });
         }
         let identity = self.identity.lock();
@@ -320,8 +329,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                 auth::fetch_login_page(&self.session).await?
             }
         };
-        match auth::complete_login(&self.session, &credentials, page).await {
-            Ok(LoginResult::CaptchaRequired { challenge, page }) => {
+        match auth::complete_login_verified(&self.session, &credentials, page).await {
+            Ok((LoginResult::CaptchaRequired { challenge, page }, _)) => {
                 let mut identity = self.identity.lock();
                 if identity.generation != generation {
                     return Err(AppError::session_expired());
@@ -334,30 +343,62 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                     account: account.to_owned(),
                     generation,
                     created: Instant::now(),
+                    revoked: false,
+                    refresh_nonce: 0,
                 });
                 Ok(SessionOutcome::CaptchaRequired(challenge))
             }
-            Ok(LoginResult::SignedIn(profile)) => {
+            Ok((LoginResult::SignedIn(profile), password_verified)) => {
                 self.clear_automatic_login_failure();
                 let canonical_account = profile.school_id.clone();
-                let remembered = if remember {
-                    let saved = self.vault.save(&canonical_account, &credentials).is_ok();
-                    if saved && canonical_account != account {
-                        let _ = self.vault.delete(account);
+                let remembered = {
+                    let _vault_gate = self.credential_vault_gate.lock().await;
+                    let prior_forgotten = self
+                        .pending_purge
+                        .lock()
+                        .take()
+                        .and_then(|pending| pending.account);
+                    let vault = Arc::clone(&self.vault);
+                    let canonical = canonical_account.clone();
+                    let submitted_account = account.to_owned();
+                    let creds_for_vault = credentials.clone();
+                    let remembered = tokio::task::spawn_blocking(move || {
+                        if let Some(old) = prior_forgotten {
+                            if !old.eq_ignore_ascii_case(&canonical) {
+                                let _ = vault.delete(&old);
+                            }
+                        }
+                        if remember {
+                            if password_verified {
+                                let saved = vault.save(&canonical, &creds_for_vault).is_ok();
+                                if saved && canonical != submitted_account {
+                                    let _ = vault.delete(&submitted_account);
+                                }
+                                saved
+                            } else {
+                                // ExistingSession bypassed password verification:
+                                // never overwrite the vault with an unverified secret.
+                                vault.load(&canonical).is_ok_and(|entry| entry.is_some())
+                            }
+                        } else {
+                            let _ = vault.delete(&canonical);
+                            if canonical != submitted_account {
+                                let _ = vault.delete(&submitted_account);
+                            }
+                            false
+                        }
+                    })
+                    .await
+                    .unwrap_or(false);
+                    self.clear_caches();
+                    self.set_authenticated(canonical_account, profile.clone());
+                    // set_authenticated resets the record; only seat verified
+                    // credentials so ExistingSession cannot plant an unverified secret.
+                    if password_verified {
+                        self.remember_session_credentials(&credentials);
                     }
-                    saved
-                } else {
-                    let _ = self.vault.delete(&canonical_account);
-                    if canonical_account != account {
-                        let _ = self.vault.delete(account);
-                    }
-                    false
+                    remembered
                 };
-                self.clear_caches();
-                self.set_authenticated(canonical_account, profile.clone());
-                // set_authenticated resets the record; re-seat the credential
-                // afterwards so the gateway can be opened in the same session.
-                self.remember_session_credentials(&credentials);
                 // Session persistence is independent from the optional saved
                 // password. A Keystore failure does not turn a valid login
                 // into a failed school authentication.
@@ -409,8 +450,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                             self.clear_caches();
                             // Cookie authentication already succeeded. The
                             // optional password entry cannot invalidate it.
-                            let remembered =
-                                self.vault.load(&account).is_ok_and(|entry| entry.is_some());
+                            let vault = Arc::clone(&self.vault);
+                            let lookup = account.clone();
+                            let remembered = tokio::task::spawn_blocking(move || {
+                                vault.load(&lookup).is_ok_and(|entry| entry.is_some())
+                            })
+                            .await
+                            .unwrap_or(false);
                             self.set_authenticated(account, profile.clone());
                             self.identity.lock().persisted_started_at_ms = saved.saved_at_ms;
                             let _ = self.persist_active_session().await;
@@ -467,8 +513,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                             // session. Keep it for retry; never enter password recovery.
                             let profile = result.map_err(|_| error)?;
                             self.clear_caches();
-                            let remembered =
-                                self.vault.load(&account).is_ok_and(|entry| entry.is_some());
+                            let vault = Arc::clone(&self.vault);
+                            let lookup = account.clone();
+                            let remembered = tokio::task::spawn_blocking(move || {
+                                vault.load(&lookup).is_ok_and(|entry| entry.is_some())
+                            })
+                            .await
+                            .unwrap_or(false);
                             return Ok(SessionOutcome::SignedIn {
                                 profile,
                                 remembered,
@@ -495,16 +546,25 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
             match auth::validate_session(&self.session).await {
                 Ok(profile) if profile.school_id == account => {
                     self.update_profile(&account, profile.clone())?;
+                    let vault = Arc::clone(&self.vault);
+                    let lookup = account.clone();
+                    let remembered = tokio::task::spawn_blocking(move || {
+                        vault.load(&lookup).is_ok_and(|entry| entry.is_some())
+                    })
+                    .await
+                    .unwrap_or(false);
                     return Ok(SessionOutcome::SignedIn {
                         profile,
-                        remembered: self.vault.load(&account).is_ok_and(|entry| entry.is_some()),
+                        remembered,
                     });
                 }
                 // The cookie jar no longer belongs to the published account.
                 // Drop it and fall through to the saved-credential flow rather
                 // than rebinding the profile of a different login.
                 Ok(_) => self.clear_identity(),
-                Err(error) if error.code == ErrorCode::SessionExpired => {}
+                Err(error) if error.code == ErrorCode::SessionExpired => {
+                    self.clear_identity();
+                }
                 // The directory being unreachable says nothing about the
                 // school session: keep the saved identity instead of forcing
                 // the user back to the login page.
@@ -516,12 +576,16 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                         .as_ref()
                         .map(|user| user.profile.clone());
                     if let Some(profile) = profile {
+                        let vault = Arc::clone(&self.vault);
+                        let lookup = account.clone();
+                        let remembered = tokio::task::spawn_blocking(move || {
+                            vault.load(&lookup).is_ok_and(|entry| entry.is_some())
+                        })
+                        .await
+                        .unwrap_or(false);
                         return Ok(SessionOutcome::SignedIn {
                             profile,
-                            remembered: self
-                                .vault
-                                .load(&account)
-                                .is_ok_and(|entry| entry.is_some()),
+                            remembered,
                         });
                     }
                 }
@@ -529,18 +593,25 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
             }
         }
 
-        let accounts = match self.vault.accounts() {
-            Ok(accounts) => accounts,
-            Err(_) => return Ok(SessionOutcome::SignedOut),
+        let accounts = {
+            let vault = Arc::clone(&self.vault);
+            match tokio::task::spawn_blocking(move || vault.accounts()).await {
+                Ok(Ok(accounts)) => accounts,
+                Ok(Err(_)) | Err(_) => return Ok(SessionOutcome::SignedOut),
+            }
         };
         // A startup must never cycle through saved accounts and submit several
         // passwords. Further account selection belongs to explicit sign-in.
         let Some(account) = accounts.into_iter().next() else {
             return Ok(SessionOutcome::SignedOut);
         };
-        let credentials = match self.vault.load(&account) {
-            Ok(Some(credentials)) => credentials,
-            Ok(None) | Err(_) => return Ok(SessionOutcome::SignedOut),
+        let credentials = {
+            let vault = Arc::clone(&self.vault);
+            let lookup = account.clone();
+            match tokio::task::spawn_blocking(move || vault.load(&lookup)).await {
+                Ok(Ok(Some(credentials))) => credentials,
+                Ok(Ok(None)) | Ok(Err(_)) | Err(_) => return Ok(SessionOutcome::SignedOut),
+            }
         };
         let page = auth::fetch_login_page(&self.session).await?;
         match auth::complete_login(&self.session, &credentials, page).await {
@@ -564,11 +635,15 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
                     account: credentials.username,
                     generation,
                     created: Instant::now(),
+                    revoked: false,
+                    refresh_nonce: 0,
                 });
                 Ok(SessionOutcome::CaptchaRequired(challenge))
             }
             Err(error) if error.code == ErrorCode::InvalidCredentials => {
-                let _ = self.vault.delete(&account);
+                let vault = Arc::clone(&self.vault);
+                let account = account.clone();
+                let _ = tokio::task::spawn_blocking(move || vault.delete(&account)).await;
                 Ok(SessionOutcome::SignedOut)
             }
             Err(error) => Err(error),
@@ -578,29 +653,44 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
     /// Local sign-out never waits for an upstream round trip. Identity,
     /// cookies, snapshots and the saved password are always cleared.
     async fn sign_out(&self) {
-        self.forgotten_account.lock().take();
-        let account = {
-            let mut identity = self.identity.lock();
-            let account = identity.authenticated.take().map(|user| user.account);
-            *identity = Identity {
-                generation: identity.generation.wrapping_add(1),
-                ..Identity::default()
-            };
-            account
-        };
-        // Remember the account for the credential purge, which runs after the
-        // caller has released its gate. A route change or failed restore can
-        // already have cleared identity, so both may be empty.
-        *self.forgotten_account.lock() = account;
-        self.session.clear_cookies();
+        let prior = self
+            .pending_purge
+            .lock()
+            .take()
+            .and_then(|pending| pending.account);
+        let account = self
+            .identity
+            .lock()
+            .authenticated
+            .as_ref()
+            .map(|user| user.account.clone())
+            .or(prior);
         self.clear_identity();
+        let generation = self.identity.lock().generation;
+        // Remember the post-sign-out generation and account for the credential
+        // purge, which runs after the caller has released its gate. A fast
+        // re-login advances `generation` so a lagging purge cannot wipe it.
+        *self.pending_purge.lock() = Some(PendingPurge {
+            generation,
+            account,
+        });
     }
 
     /// Remove every saved password. This is a JNI round trip into Keystore
     /// followed by a blocking `SharedPreferences.commit()`, so it runs on a
     /// blocking thread and never under the caller's session gate.
     async fn purge_credentials(&self) {
+        let Some(pending) = self.pending_purge.lock().take() else {
+            return;
+        };
+        if self.identity.lock().generation != pending.generation {
+            return;
+        }
         self.session.drain_cookie_writes().await;
+        let _vault_gate = self.credential_vault_gate.lock().await;
+        if self.identity.lock().generation != pending.generation {
+            return;
+        }
         if self.delete_persisted_session().await.is_err() {
             let _ = self.delete_persisted_session().await;
         }
@@ -608,24 +698,29 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SessionSource for Schoo
         // account; Android vault no longer reports that failure as an empty
         // list. Explicit logout must still remove saved accounts so nothing
         // can be restored.
-        let mut accounts = self.vault.accounts().unwrap_or_default();
-        if let Some(account) = self.forgotten_account.lock().take() {
-            if !accounts.contains(&account) {
-                accounts.push(account);
+        let vault = Arc::clone(&self.vault);
+        let forgotten = pending.account;
+        let _ = tokio::task::spawn_blocking(move || {
+            let mut accounts = vault.accounts().unwrap_or_default();
+            if let Some(account) = forgotten {
+                if !accounts.contains(&account) {
+                    accounts.push(account);
+                }
             }
-        }
-        if accounts.is_empty() {
-            return;
-        }
-        // Deletes are idempotent local keychain operations; one retry covers a
-        // transient Keystore/keychain failure. The caller runs this *after*
-        // releasing its session gate, so a slow `commit()` delays only this
-        // command; every queued read proceeds.
-        for account in accounts {
-            if self.vault.delete(&account).is_err() {
-                let _ = self.vault.delete(&account);
+            if accounts.is_empty() {
+                return;
             }
-        }
+            // Deletes are idempotent local keychain operations; one retry covers a
+            // transient Keystore/keychain failure. The caller runs this *after*
+            // releasing its session gate, so a slow `commit()` delays only this
+            // command; every queued read proceeds.
+            for account in accounts {
+                if vault.delete(&account).is_err() {
+                    let _ = vault.delete(&account);
+                }
+            }
+        })
+        .await;
     }
 
     /// Clear all read snapshots without touching credentials or the session.

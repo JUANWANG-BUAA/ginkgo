@@ -452,6 +452,21 @@ pub(super) async fn load_cgyy(
     cgyy_load_response(data, failure)
 }
 
+fn map_cgyy_submit_outcome(
+    outcome: SubmitOutcome<Result<ginkgo_core::features::cgyy_booking::CgyyActionResult, AppError>>,
+) -> Result<ginkgo_core::features::cgyy_booking::CgyyActionResult, AppError> {
+    match outcome {
+        SubmitOutcome::Completed(result) => result,
+        SubmitOutcome::GateTimeout => Err(AppError::unavailable()),
+        SubmitOutcome::InFlightTimeout => Ok(
+            ginkgo_core::features::cgyy_booking::CgyyActionResult::message(
+                "uncertain",
+                "提交超时，结果待核实；请到我的预约回查，勿重复提交",
+            ),
+        ),
+    }
+}
+
 pub(super) async fn execute_cgyy(command: String) -> CgyyActionResultResponse {
     let Ok(_write) = CGYY_WRITE.try_lock() else {
         // A second submit while one is in flight is a local backstop: report
@@ -465,21 +480,9 @@ pub(super) async fn execute_cgyy(command: String) -> CgyyActionResultResponse {
         // A dropped command may still have been submitted school-side; the
         // pending marker the command wrote survives the drop and the next
         // status read reports the outcome as unverified.
-        Ok(service) => {
-            let runtime = tokio::runtime::Handle::current();
-            match with_module_submit(ModuleAccess::Cgyy, || {
-                tokio::task::spawn_blocking(move || {
-                    runtime.block_on(service.execute_cgyy_json(&command))
-                })
-            })
-            .await
-            {
-                SubmitOutcome::Completed(Ok(result)) => result,
-                SubmitOutcome::Completed(Err(_))
-                | SubmitOutcome::GateTimeout
-                | SubmitOutcome::InFlightTimeout => Err(AppError::unavailable()),
-            }
-        }
+        Ok(service) => map_cgyy_submit_outcome(
+            with_module_submit(ModuleAccess::Cgyy, || service.execute_cgyy_json(&command)).await,
+        ),
         Err(error) => Err(error),
     };
     cgyy_action_response(result)
@@ -754,3 +757,67 @@ fn update_response(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod cgyy_submit_tests {
+    use super::*;
+    use std::sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc,
+    };
+
+    #[test]
+    fn cgyy_submit_timeout_distinguishes_gate_unavailable_from_in_flight_uncertain() {
+        let gate = cgyy_action_response(map_cgyy_submit_outcome(SubmitOutcome::GateTimeout));
+        assert!(gate.data.is_none());
+        assert!(matches!(
+            gate.failure,
+            Some(FailureCode::ServiceUnavailable)
+        ));
+
+        let in_flight =
+            cgyy_action_response(map_cgyy_submit_outcome(SubmitOutcome::InFlightTimeout));
+        assert!(in_flight.failure.is_none());
+        let data = in_flight
+            .data
+            .expect("in-flight timeout returns uncertain payload");
+        assert_eq!(data.state, "uncertain");
+        assert!(!data.message.is_empty());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn cgyy_in_flight_timeout_drops_future_before_releasing_locks() {
+        let _serial = TEST_GATE.lock().await;
+        let dropped_while_locked = Arc::new(AtomicBool::new(false));
+        let flag = Arc::clone(&dropped_while_locked);
+
+        struct LockCheckDrop(Arc<AtomicBool>);
+        impl Drop for LockCheckDrop {
+            fn drop(&mut self) {
+                // Both SESSION_ACCESS (read) and CGYY_ACCESS (write) must still
+                // be held when the timed-out CGYY future is cancelled/dropped.
+                let session_held = SESSION_ACCESS.try_write().is_err();
+                let cgyy_held = CGYY_ACCESS.try_read().is_err();
+                self.0.store(session_held && cgyy_held, Ordering::SeqCst);
+            }
+        }
+
+        let outcome = with_module_submit(ModuleAccess::Cgyy, || async move {
+            let _guard = LockCheckDrop(flag);
+            std::future::pending::<
+                Result<ginkgo_core::features::cgyy_booking::CgyyActionResult, AppError>,
+            >()
+            .await
+        })
+        .await;
+        let response = cgyy_action_response(map_cgyy_submit_outcome(outcome));
+        assert!(response.failure.is_none());
+        assert_eq!(response.data.expect("uncertain").state, "uncertain");
+        assert!(
+            dropped_while_locked.load(Ordering::SeqCst),
+            "in-flight CGYY future must be dropped while module/session locks are held"
+        );
+        assert!(SESSION_ACCESS.try_write().is_ok());
+        assert!(CGYY_ACCESS.try_write().is_ok());
+    }
+}

@@ -49,10 +49,37 @@ pub(super) fn validate_response(response: HttpResponse) -> Result<UserProfile, A
     {
         return Err(AppError::new(ErrorCode::AccessPolicyDenied));
     }
+    if response.status == 401 {
+        return Err(AppError::session_expired());
+    }
+    if (300..400).contains(&response.status)
+        && response
+            .header("location")
+            .is_some_and(|location| is_login_location(location, &response.final_url))
+    {
+        return Err(AppError::session_expired());
+    }
     if response.status != 200 {
         return Err(AppError::new(ErrorCode::ServiceUnavailable));
     }
     parse_uc_status(&response.body)
+}
+
+fn is_login_location(location: &str, base: &str) -> bool {
+    let Some(resolved) = crate::foundation::webvpn::resolve_redirect(location, base) else {
+        return false;
+    };
+    let Ok(url) = url::Url::parse(&resolved) else {
+        return false;
+    };
+    let Some(host) = url.host_str() else {
+        return false;
+    };
+    if host.eq_ignore_ascii_case("sso.buaa.edu.cn") {
+        return true;
+    }
+    host.eq_ignore_ascii_case(crate::foundation::webvpn::GATEWAY_HOST)
+        && url.path().trim_end_matches('/').ends_with("/login")
 }
 
 /// Parse the UC status body. Structure changes are errors, never an implicit
@@ -141,5 +168,46 @@ mod tests {
                 ErrorCode::ChangedResponse
             );
         }
+    }
+
+    #[test]
+    fn validate_response_treats_401_and_login_redirects_as_session_expired() {
+        assert_eq!(
+            validate_response(HttpResponse::new(401, UC_STATUS_URL, ""))
+                .expect_err("401 is expired")
+                .code,
+            ErrorCode::SessionExpired
+        );
+        for location in [
+            "https://sso.buaa.edu.cn/login?service=https%3A%2F%2Fuc.buaa.edu.cn",
+            "https://d.buaa.edu.cn/login",
+        ] {
+            let response =
+                HttpResponse::new(302, UC_STATUS_URL, "").with_header("Location", location);
+            assert_eq!(
+                validate_response(response)
+                    .expect_err("login redirect is expired")
+                    .code,
+                ErrorCode::SessionExpired,
+                "location={location}"
+            );
+        }
+        let gateway_relative = HttpResponse::new(302, "https://d.buaa.edu.cn/status", "")
+            .with_header("Location", "/login");
+        assert_eq!(
+            validate_response(gateway_relative)
+                .expect_err("gateway relative login redirect")
+                .code,
+            ErrorCode::SessionExpired
+        );
+        // Non-login redirects remain ServiceUnavailable.
+        let other = HttpResponse::new(302, UC_STATUS_URL, "")
+            .with_header("Location", "https://uc.buaa.edu.cn/maintenance");
+        assert_eq!(
+            validate_response(other)
+                .expect_err("non-login redirect")
+                .code,
+            ErrorCode::ServiceUnavailable
+        );
     }
 }

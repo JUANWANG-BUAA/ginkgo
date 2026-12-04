@@ -32,11 +32,16 @@ impl KeyringVault {
         Entry::new(SERVICE, INDEX).map_err(|_| AppError::credential_store())
     }
 
-    fn write_index(&self, accounts: &[String]) -> Result<(), AppError> {
-        let _guard = self
-            .index_lock
-            .lock()
-            .map_err(|_| AppError::credential_store())?;
+    fn read_index_locked() -> Result<Vec<String>, AppError> {
+        match Self::index_entry()?.get_password() {
+            Ok(payload) => serde_json::from_str::<Vec<String>>(&payload)
+                .map_err(|_| AppError::credential_store()),
+            Err(KeyringError::NoEntry) => Ok(Vec::new()),
+            Err(_) => Err(AppError::credential_store()),
+        }
+    }
+
+    fn write_index_locked(accounts: &[String]) -> Result<(), AppError> {
         let payload = serde_json::to_string(accounts).map_err(|_| AppError::credential_store())?;
         Self::index_entry()?
             .set_password(&payload)
@@ -57,39 +62,50 @@ impl CredentialSource for KeyringVault {
 }
 
 impl CredentialVault for KeyringVault {
+    fn supports_session_persistence(&self) -> bool {
+        false
+    }
+
     fn save(&self, account: &str, credentials: &Credentials) -> Result<(), AppError> {
         let payload = serde_json::to_string(&sanitized(credentials))
+            .map_err(|_| AppError::credential_store())?;
+        let _guard = self
+            .index_lock
+            .lock()
             .map_err(|_| AppError::credential_store())?;
         Self::entry(account)?
             .set_password(&payload)
             .map_err(|_| AppError::credential_store())?;
-        let mut accounts = self.accounts()?;
+        let mut accounts = Self::read_index_locked()?;
         if !accounts.iter().any(|saved| saved == account) {
             accounts.push(account.to_owned());
-            self.write_index(&accounts)?;
+            Self::write_index_locked(&accounts)?;
         }
         Ok(())
     }
 
     fn delete(&self, account: &str) -> Result<(), AppError> {
+        let _guard = self
+            .index_lock
+            .lock()
+            .map_err(|_| AppError::credential_store())?;
         match Self::entry(account)?.delete_credential() {
             Ok(()) | Err(KeyringError::NoEntry) => {}
             Err(_) => return Err(AppError::credential_store()),
         }
-        let mut accounts = self.accounts()?;
+        let mut accounts = Self::read_index_locked()?;
         if accounts.iter().any(|saved| saved == account) {
             accounts.retain(|saved| saved != account);
-            self.write_index(&accounts)?;
+            Self::write_index_locked(&accounts)?;
         }
         Ok(())
     }
 
     fn accounts(&self) -> Result<Vec<String>, AppError> {
-        match Self::index_entry()?.get_password() {
-            Ok(payload) => serde_json::from_str::<Vec<String>>(&payload)
-                .map_err(|_| AppError::credential_store()),
-            Err(KeyringError::NoEntry) => Ok(Vec::new()),
-            Err(_) => Err(AppError::credential_store()),
-        }
+        let _guard = self
+            .index_lock
+            .lock()
+            .map_err(|_| AppError::credential_store())?;
+        Self::read_index_locked()
     }
 }

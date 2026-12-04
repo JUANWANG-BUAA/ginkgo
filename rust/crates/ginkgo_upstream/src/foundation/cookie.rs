@@ -4,10 +4,19 @@
 //! never sees or forwards them. This jar implements the RFC 6265 subset the
 //! campus hosts need: domain/path/secure matching, `Max-Age` and `Expires`.
 use serde::{Deserialize, Serialize};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::{
+    fmt,
+    time::{SystemTime, UNIX_EPOCH},
+};
 use url::Url;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+const MAX_COOKIES: usize = 512;
+const MAX_NAME_LEN: usize = 256;
+const MAX_VALUE_LEN: usize = 4096;
+const MAX_DOMAIN_LEN: usize = 253;
+const MAX_PATH_LEN: usize = 1024;
+
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Cookie {
     pub name: String,
@@ -20,6 +29,23 @@ pub struct Cookie {
     pub expires_at_ms: Option<i64>,
     created_at_ms: i64,
     sequence: u64,
+}
+
+impl fmt::Debug for Cookie {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Cookie")
+            .field("name", &self.name)
+            .field("value", &"<redacted>")
+            .field("domain", &self.domain)
+            .field("host_only", &self.host_only)
+            .field("path", &self.path)
+            .field("secure", &self.secure)
+            .field("http_only", &self.http_only)
+            .field("expires_at_ms", &self.expires_at_ms)
+            .field("created_at_ms", &self.created_at_ms)
+            .field("sequence", &self.sequence)
+            .finish()
+    }
 }
 
 impl Cookie {
@@ -47,11 +73,20 @@ impl Cookie {
     }
 }
 
-#[derive(Debug, Default, Clone, Serialize, Deserialize)]
+#[derive(Default, Clone, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CookieJar {
     cookies: Vec<Cookie>,
     sequence: u64,
+}
+
+impl fmt::Debug for CookieJar {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("CookieJar")
+            .field("cookies", &self.cookies)
+            .field("sequence", &self.sequence)
+            .finish()
+    }
 }
 
 impl CookieJar {
@@ -81,7 +116,7 @@ impl CookieJar {
         };
         let name = name.trim();
         let value = value.trim();
-        if name.is_empty() || name.bytes().any(|byte| byte <= 0x20 || byte >= 0x7f) {
+        if !is_valid_name(name) || !is_valid_value(value) {
             return;
         }
 
@@ -102,17 +137,19 @@ impl CookieJar {
                 "domain" => {
                     let candidate = value.trim_start_matches('.').to_ascii_lowercase();
                     if !candidate.is_empty()
+                        && !is_public_suffix(&candidate)
+                        && is_valid_domain(&candidate)
                         && (host == candidate || host.ends_with(&format!(".{candidate}")))
                     {
                         domain_attribute = Some(candidate);
                     } else if !candidate.is_empty() {
-                        // An invalid Domain rejects the cookie. Treating it
-                        // as host-only sends a foreign cookie back to origin.
+                        // An invalid or public-suffix Domain rejects the cookie.
+                        // Treating it as host-only sends a foreign cookie back to origin.
                         return;
                     }
                 }
                 "path" => {
-                    if value.starts_with('/') {
+                    if is_valid_path(value) {
                         path_attribute = Some(value.to_string());
                     }
                 }
@@ -122,11 +159,8 @@ impl CookieJar {
                     }
                 }
                 "expires" => {
-                    if let Ok(time) = httpdate::parse_http_date(value) {
-                        expires = time
-                            .duration_since(UNIX_EPOCH)
-                            .ok()
-                            .map(|duration| duration.as_millis() as i64);
+                    if let Some(ms) = parse_cookie_expires_ms(value) {
+                        expires = Some(ms);
                     }
                 }
                 "secure" => secure = true,
@@ -136,7 +170,20 @@ impl CookieJar {
         }
 
         let domain = domain_attribute.clone().unwrap_or_else(|| host.clone());
-        let path = path_attribute.unwrap_or_else(|| default_path(url.path()));
+        if !is_valid_domain(&domain) {
+            return;
+        }
+        let path = path_attribute.unwrap_or_else(|| {
+            let default = default_path(url.path());
+            if is_valid_path(&default) {
+                default
+            } else {
+                "/".to_string()
+            }
+        });
+        if !is_valid_path(&path) {
+            return;
+        }
         let expires_at_ms = match max_age {
             Some(seconds) if seconds <= 0 => Some(now_ms - 1),
             Some(seconds) => Some(now_ms.saturating_add(seconds.saturating_mul(1000))),
@@ -172,6 +219,21 @@ impl CookieJar {
         }) {
             *existing = cookie;
         } else {
+            if self.cookies.len() >= MAX_COOKIES {
+                self.cookies.retain(|existing| !existing.is_expired(now_ms));
+            }
+            while self.cookies.len() >= MAX_COOKIES {
+                if let Some((index, _)) = self
+                    .cookies
+                    .iter()
+                    .enumerate()
+                    .min_by_key(|(_, existing)| (existing.name == "CASTGC", existing.sequence))
+                {
+                    self.cookies.remove(index);
+                } else {
+                    break;
+                }
+            }
             self.cookies.push(cookie);
         }
     }
@@ -223,32 +285,68 @@ impl CookieJar {
     /// Reject malformed or unexpectedly large jars before restoring them from
     /// an encrypted platform store.
     pub(crate) fn is_sane(&self) -> bool {
-        self.cookies.len() <= 512
+        self.cookies.len() <= MAX_COOKIES
             && self.cookies.iter().all(|cookie| {
-                !cookie.name.is_empty()
-                    && cookie.name.len() <= 256
-                    && cookie.name.bytes().all(|byte| {
-                        byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte)
-                    })
-                    && !cookie.value.is_empty()
-                    && cookie.value.len() <= 4096
-                    && !cookie
-                        .value
-                        .bytes()
-                        .any(|byte| byte <= 0x20 || byte >= 0x7f)
-                    && !cookie.domain.is_empty()
-                    && cookie.domain.len() <= 253
-                    && cookie.domain == cookie.domain.to_ascii_lowercase()
-                    && cookie
-                        .domain
-                        .bytes()
-                        .all(|byte| byte.is_ascii_alphanumeric() || byte == b'.' || byte == b'-')
-                    && cookie.path.starts_with('/')
-                    && cookie.path.len() <= 1024
-                    && !cookie.path.bytes().any(|byte| byte <= 0x20 || byte >= 0x7f)
+                is_valid_name(&cookie.name)
+                    && is_valid_value(&cookie.value)
+                    && is_valid_domain(&cookie.domain)
+                    && is_valid_path(&cookie.path)
                     && cookie.sequence < self.sequence
             })
     }
+}
+
+fn is_valid_name(name: &str) -> bool {
+    !name.is_empty()
+        && name.len() <= MAX_NAME_LEN
+        && name
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || b"!#$%&'*+-.^_`|~".contains(&byte))
+}
+
+fn is_valid_value(value: &str) -> bool {
+    value.len() <= MAX_VALUE_LEN && !value.bytes().any(|byte| byte <= 0x20 || byte >= 0x7f)
+}
+
+fn is_valid_domain(domain: &str) -> bool {
+    !domain.is_empty()
+        && domain.len() <= MAX_DOMAIN_LEN
+        && domain == domain.to_ascii_lowercase()
+        && domain
+            .bytes()
+            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'.' || byte == b'-')
+}
+
+fn is_valid_path(path: &str) -> bool {
+    path.starts_with('/')
+        && path.len() <= MAX_PATH_LEN
+        && !path.bytes().any(|byte| byte <= 0x20 || byte >= 0x7f)
+}
+
+fn is_public_suffix(domain: &str) -> bool {
+    if !domain.contains('.') || domain.ends_with('.') || domain.contains("..") {
+        return true;
+    }
+    matches!(
+        domain,
+        "edu.cn"
+            | "com.cn"
+            | "org.cn"
+            | "net.cn"
+            | "gov.cn"
+            | "ac.cn"
+            | "mil.cn"
+            | "co.uk"
+            | "org.uk"
+            | "ac.uk"
+            | "gov.uk"
+            | "com.hk"
+            | "edu.hk"
+            | "com.tw"
+            | "edu.tw"
+            | "co.jp"
+            | "ac.jp"
+    )
 }
 
 fn default_path(request_path: &str) -> String {
@@ -256,6 +354,91 @@ fn default_path(request_path: &str) -> String {
         Some(0) | None => "/".to_string(),
         Some(index) => request_path[..index].to_string(),
     }
+}
+
+fn parse_cookie_expires_ms(raw: &str) -> Option<i64> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    if let Ok(time) = httpdate::parse_http_date(trimmed) {
+        return Some(match time.duration_since(UNIX_EPOCH) {
+            Ok(duration) => i64::try_from(duration.as_millis()).unwrap_or(i64::MAX),
+            Err(_) => -1,
+        });
+    }
+    // Netscape/RFC 6265 cookies frequently hyphenate DD-Mon-YYYY; normalize to
+    // IMF-fixdate spacing and retry httpdate for >= 1970 dates.
+    let normalized = trimmed.replace('-', " ");
+    if let Ok(time) = httpdate::parse_http_date(&normalized) {
+        return Some(match time.duration_since(UNIX_EPOCH) {
+            Ok(duration) => i64::try_from(duration.as_millis()).unwrap_or(i64::MAX),
+            Err(_) => -1,
+        });
+    }
+    // `httpdate::parse_http_date` rejects years before 1970; map valid
+    // pre-1970 HTTP/cookie dates to `-1` (expired) instead of session cookies.
+    if is_valid_pre_1970_date(&normalized) {
+        return Some(-1);
+    }
+    None
+}
+
+fn is_valid_pre_1970_date(normalized: &str) -> bool {
+    let mut has_month = false;
+    let mut has_day = false;
+    let mut has_time = false;
+    let mut pre_1970_year = false;
+    for raw_token in normalized.split_whitespace() {
+        let token = raw_token.trim_matches(',');
+        if token.len() == 3
+            && matches!(
+                token.to_ascii_lowercase().as_str(),
+                "jan"
+                    | "feb"
+                    | "mar"
+                    | "apr"
+                    | "may"
+                    | "jun"
+                    | "jul"
+                    | "aug"
+                    | "sep"
+                    | "oct"
+                    | "nov"
+                    | "dec"
+            )
+        {
+            has_month = true;
+            continue;
+        }
+        if let Some((hh, rest)) = token.split_once(':') {
+            if let Some((mm, ss)) = rest.split_once(':') {
+                if matches!(hh.parse::<u8>(), Ok(0..=23))
+                    && matches!(mm.parse::<u8>(), Ok(0..=59))
+                    && matches!(ss.parse::<u8>(), Ok(0..=60))
+                {
+                    has_time = true;
+                    continue;
+                }
+            }
+        }
+        if token.len() == 4 && token.bytes().all(|b| b.is_ascii_digit()) {
+            if let Ok(year) = token.parse::<u16>() {
+                if (1601..1970).contains(&year) {
+                    pre_1970_year = true;
+                    continue;
+                }
+            }
+        }
+        if (1..=2).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_digit()) {
+            if let Ok(day) = token.parse::<u8>() {
+                if (1..=31).contains(&day) {
+                    has_day = true;
+                }
+            }
+        }
+    }
+    has_month && has_day && has_time && pre_1970_year
 }
 
 fn path_matches(request_path: &str, cookie_path: &str) -> bool {
@@ -403,5 +586,140 @@ mod tests {
                 .as_deref(),
             Some("name=value")
         );
+    }
+
+    #[test]
+    fn empty_cookie_value_roundtrips_and_passes_is_sane() {
+        let mut jar = CookieJar::new();
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "EMPTY=; Path=/; Secure",
+            NOON,
+        );
+        assert!(jar.is_sane());
+        assert_eq!(
+            jar.header_for("https://sso.buaa.edu.cn/login", NOON)
+                .as_deref(),
+            Some("EMPTY=")
+        );
+        let serialized = serde_json::to_vec(&jar).unwrap();
+        let restored: CookieJar = serde_json::from_slice(&serialized).unwrap();
+        assert!(restored.is_sane());
+    }
+
+    #[test]
+    fn pre_1970_expires_deletes_existing_cookie() {
+        for expired in [
+            "Wed, 31 Dec 1969 23:59:59 GMT",
+            "Wed, 31-Dec-1969 23:59:59 GMT",
+            "Thu, 01-Jan-1970 00:00:00 GMT",
+        ] {
+            let mut jar = CookieJar::new();
+            jar.store(
+                "https://sso.buaa.edu.cn/login",
+                "SESSION=live; Path=/; Secure",
+                NOON,
+            );
+            assert!(jar.contains("SESSION"));
+            jar.store(
+                "https://sso.buaa.edu.cn/login",
+                &format!("SESSION=gone; Path=/; Expires={expired}; Secure"),
+                NOON,
+            );
+            assert!(
+                !jar.contains("SESSION"),
+                "must delete for Expires={expired}"
+            );
+            assert!(jar.is_empty());
+            assert!(jar.is_sane());
+        }
+        // Unparseable Expires remains a session cookie instead of deleting.
+        let mut jar = CookieJar::new();
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "KEEP=live; Path=/; Expires=not-a-date; Secure",
+            NOON,
+        );
+        assert!(jar.contains("KEEP"));
+    }
+
+    #[test]
+    fn jar_enforces_512_cap_eviction_and_stays_sane() {
+        let mut jar = CookieJar::new();
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "CASTGC=TGT-keep; Path=/; Secure",
+            NOON,
+        );
+        for index in 0..600 {
+            jar.store(
+                "https://sso.buaa.edu.cn/login",
+                &format!("C{index}=val{index}; Path=/; Secure"),
+                NOON + index as i64,
+            );
+        }
+        assert_eq!(jar.len(), MAX_COOKIES);
+        assert!(jar.is_sane());
+        assert!(jar.contains("CASTGC"));
+        assert!(jar.contains("C599"));
+        assert!(!jar.contains("C0"));
+    }
+
+    #[test]
+    fn public_suffix_domains_are_rejected() {
+        let mut jar = CookieJar::new();
+        for domain in [
+            "cn", ".cn", "edu.cn", ".edu.cn", "com.cn", "org.cn", "gov.cn", "ac.cn",
+        ] {
+            jar.store(
+                "https://sso.buaa.edu.cn/login",
+                &format!("BAD=1; Domain={domain}; Path=/; Secure"),
+                NOON,
+            );
+        }
+        assert!(jar.is_empty());
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "OK=1; Domain=.buaa.edu.cn; Path=/; Secure",
+            NOON,
+        );
+        assert_eq!(jar.len(), 1);
+        assert!(jar.is_sane());
+    }
+
+    #[test]
+    fn store_rejects_insane_cookies_so_jar_stays_sane() {
+        let mut jar = CookieJar::new();
+        let long_name = format!("{}=ok", "a".repeat(MAX_NAME_LEN + 1));
+        let long_value = format!("ok={}", "v".repeat(MAX_VALUE_LEN + 1));
+        let long_path = format!("ok=1; Path=/{}", "p".repeat(MAX_PATH_LEN + 1));
+        for header in [
+            "bad(name)=1",
+            "ok=has space",
+            "ok=non\u{00ff}ascii",
+            &long_name,
+            &long_value,
+        ] {
+            jar.store("https://sso.buaa.edu.cn/login", header, NOON);
+        }
+        assert!(jar.is_empty());
+        // Overlong path attribute is ignored and falls back to default path.
+        jar.store("https://sso.buaa.edu.cn/login", &long_path, NOON);
+        assert_eq!(jar.len(), 1);
+        assert!(jar.is_sane());
+    }
+
+    #[test]
+    fn debug_output_redacts_cookie_values() {
+        let mut jar = CookieJar::new();
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "CASTGC=TGT-super-secret-value; Path=/; Secure",
+            NOON,
+        );
+        let formatted = format!("{jar:?}");
+        assert!(formatted.contains("CASTGC"));
+        assert!(formatted.contains("<redacted>"));
+        assert!(!formatted.contains("TGT-super-secret-value"));
     }
 }

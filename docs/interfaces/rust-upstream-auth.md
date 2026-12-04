@@ -11,13 +11,13 @@
 - [challenge](#challenge) (1)
 - [iclass](#iclass) (1)
 - [login](#login) (4)
-- [mod](#mod) (13)
+- [mod](#mod) (14)
 - [android_vault](#androidvault) (2)
 - [keyring_vault](#keyringvault) (2)
 - [mod](#mod) (2)
 - [redirect](#redirect) (3)
 - [automatic_route](#automaticroute) (11)
-- [session](#session) (30)
+- [session](#session) (31)
 - [uc](#uc) (5)
 - [vault](#vault) (5)
 
@@ -44,13 +44,13 @@
 - `pub fn is_login_redirect(final_url: &str, body: &str) -> bool {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:98</sub>
 - `pub fn module_refusal(final_url: &str, body: &str) -> AppError {…}` — Classify a module answer that is not the expected payload.
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:116</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:120</sub>
 - `pub fn login_fields( html: &str, username: &str, password: &str, captcha_text: Option<&str>, ) -> Vec<(String, String)> {…}` — Follow UBAA's normal-form input selection and eight-field captcha branch.
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:126</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:130</sub>
 - `pub(crate) fn captcha_login_fields( username: &str, password: &str, execution: &str, captcha: &str, ) -> Vec<(String, String)> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:198</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:202</sub>
 - `pub fn form_urlencode(fields: &[(String, String)]) -> String {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:219</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/cas.rs:223</sub>
 
 ## challenge
 
@@ -89,31 +89,34 @@
     - `password: String`  <sub>:38</sub>
     - `captcha_text: Option<String>`  <sub>:39</sub>
 - `pub trait CredentialSource: Send + Sync` — Read-only credential port used by recovery paths.
-  <sub>trait · rust/crates/ginkgo_upstream/src/auth/mod.rs:43</sub>
-    - `fn load(&self, account: &str) -> Result<Option<Credentials>, AppError>;`  <sub>:44</sub>
+  <sub>trait · rust/crates/ginkgo_upstream/src/auth/mod.rs:56</sub>
+    - `fn load(&self, account: &str) -> Result<Option<Credentials>, AppError>;`  <sub>:57</sub>
 - `pub trait CredentialVault: CredentialSource + 'static` — Platform secure-storage port. Implementations wrap the Android Keystore or
-  <sub>trait · rust/crates/ginkgo_upstream/src/auth/mod.rs:49</sub>
-    - `fn save(&self, account: &str, credentials: &Credentials) -> Result<(), AppError>;`  <sub>:50</sub>
-    - `fn delete(&self, account: &str) -> Result<(), AppError>;`  <sub>:51</sub>
-    - `fn accounts(&self) -> Result<Vec<String>, AppError>;`  <sub>:52</sub>
-    - `fn save_session(&self, _session: &PersistedSession) -> Result<(), AppError> {…}` — Session cookies use a separate encrypted record from optional saved  <sub>:56</sub>
-    - `fn load_session(&self) -> Result<Option<PersistedSession>, AppError> {…}`  <sub>:59</sub>
-    - `fn delete_session(&self) -> Result<(), AppError> {…}`  <sub>:62</sub>
-    - `fn has_session(&self) -> Result<bool, AppError> {…}`  <sub>:65</sub>
+  <sub>trait · rust/crates/ginkgo_upstream/src/auth/mod.rs:62</sub>
+    - `fn save(&self, account: &str, credentials: &Credentials) -> Result<(), AppError>;`  <sub>:63</sub>
+    - `fn delete(&self, account: &str) -> Result<(), AppError>;`  <sub>:64</sub>
+    - `fn accounts(&self) -> Result<Vec<String>, AppError>;`  <sub>:65</sub>
+    - `fn save_session(&self, _session: &PersistedSession) -> Result<(), AppError> {…}` — Session cookies use a separate encrypted record from optional saved  <sub>:69</sub>
+    - `fn load_session(&self) -> Result<Option<PersistedSession>, AppError> {…}`  <sub>:72</sub>
+    - `fn delete_session(&self) -> Result<(), AppError> {…}`  <sub>:75</sub>
+    - `fn has_session(&self) -> Result<bool, AppError> {…}`  <sub>:78</sub>
+    - `fn supports_session_persistence(&self) -> bool {…}` — Whether this vault persists encrypted session cookie snapshots.  <sub>:85</sub>
 - `pub enum LoginPage`
-  <sub>enum · rust/crates/ginkgo_upstream/src/auth/mod.rs:73</sub>
+  <sub>enum · rust/crates/ginkgo_upstream/src/auth/mod.rs:93</sub>
 - `pub enum LoginResult`
-  <sub>enum · rust/crates/ginkgo_upstream/src/auth/mod.rs:84</sub>
+  <sub>enum · rust/crates/ginkgo_upstream/src/auth/mod.rs:104</sub>
 - `pub async fn login<T: HttpTransport>( session: &Session<T>, credentials: &Credentials, ) -> Result<LoginResult, AppError> {…}` — Complete the documented CAS → UC chain. A captcha challenge is returned
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:96</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:116</sub>
 - `pub async fn complete_login<T: HttpTransport>( session: &Session<T>, credentials: &Credentials, page: LoginPage, ) -> Result<LoginResult, AppError> {…}` — Resume a prepared login. UBAA fetches the login endpoint again before a
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:106</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:126</sub>
+- `pub(crate) async fn complete_login_verified<T: HttpTransport>( session: &Session<T>, credentials: &Credentials, page: LoginPage, ) -> Result<(LoginResult, bool), AppError> {…}` — Same as [`complete_login`], also reporting whether the supplied password
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:139</sub>
 - `pub(crate) fn directory_unavailable(error: &AppError) -> bool {…}` — Transient reachability failures may preserve an already verified identity.
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:224</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:259</sub>
 - `pub async fn login_with_store<T: HttpTransport, C: CredentialSource + ?Sized>( session: &Session<T>, store: &C, account: &str, ) -> Result<LoginResult, AppError> {…}` — Load credentials from the platform vault, then log in. This is the only
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:233</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:268</sub>
 - `pub async fn establish_webvpn_session<T: HttpTransport>( session: &Session<T>, credentials: &Credentials, ) -> Result<(), AppError> {…}` — Explicitly establish a WebVPN session before routed campus traffic. The
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:244</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/mod.rs:279</sub>
 
 ## android_vault
 
@@ -143,7 +146,7 @@
 - `pub(crate) fn resolve_navigation_get(location: &str, base: &str) -> Result<String, AppError> {…}` — Navigation itself does not classify CAS error queries. UBAA checks them
   <sub>fn · rust/crates/ginkgo_upstream/src/auth/redirect.rs:16</sub>
 - `pub(crate) fn reject_reported_error(target: &str) -> Result<(), AppError> {…}` — A reported authentication error is not a successful service redirect.
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/redirect.rs:42</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/redirect.rs:52</sub>
 
 ## automatic_route
 
@@ -222,26 +225,28 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:228</sub>
 - `pub(crate) fn set_cookie_persistor( &self, persistor: impl Fn(SessionCookies) -> Option<CookiePersistFuture> + Send + Sync + 'static, ) {…}` — Install an owner-aware persistence callback. Public reads create an
   <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:237</sub>
+- `pub(crate) async fn run_serialized_cookie_write<R, F, Fut>( &self, write: F, ) -> Result<R, AppError>` — Serialize an explicit session-snapshot save through the same gate as
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:270</sub>
 - `pub fn poison_events(&self) -> u64 {…}` — How often one of the cookie-jar locks was recovered from a poisoned
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:265</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:292</sub>
 - `pub fn webvpn_cookie_present(&self) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:269</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:296</sub>
 - `pub fn direct_cookie_present(&self) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:273</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:300</sub>
 - `pub async fn send_direct(&self, request: HttpRequest) -> Result<HttpResponse, AppError> {…}` — CGYY is direct-only. Never mutate the shared route across an await.
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:278</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:305</sub>
 - `pub(crate) fn cgyy_sso_token(&self) -> Option<String> {…}` — Rust-only access for CGYY's documented SSO cookie; never bridged to Dart.
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:283</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:310</sub>
 - `pub async fn send(&self, request: HttpRequest) -> Result<HttpResponse, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:295</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:322</sub>
 - `pub async fn send_following_redirects( &self, request: HttpRequest, ) -> Result<HttpResponse, AppError> {…}` — Follow browser-style redirects for a safe GET. Business systems such as
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:303</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:330</sub>
 - `pub async fn send_anonymous( &self, request: HttpRequest, _preference: RouteMode, ) -> Result<HttpResponse, AppError>` — Make an anonymous request without exposing or modifying the signed-in
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:340</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:380</sub>
 - `pub async fn send_with_fallback(&self, request: HttpRequest) -> Result<HttpResponse, AppError> {…}` — Send once, then retry a safe GET once through WebVPN when automatic
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:355</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:395</sub>
 - `pub async fn send_auth(&self, mut request: HttpRequest) -> Result<HttpResponse, AppError> {…}` — Authentication GETs may probe WebVPN once after a direct failure.
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:387</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/session.rs:430</sub>
 
 ## uc
 
@@ -254,7 +259,7 @@
 - `pub(super) fn validate_response(response: HttpResponse) -> Result<UserProfile, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/auth/uc.rs:46</sub>
 - `pub fn parse_uc_status(body: &str) -> Result<UserProfile, AppError> {…}` — Parse the UC status body. Structure changes are errors, never an implicit
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/uc.rs:60</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/uc.rs:87</sub>
 
 ## vault
 

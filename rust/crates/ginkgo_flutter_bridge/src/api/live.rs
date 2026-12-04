@@ -77,26 +77,27 @@ pub struct SavedCredentialResponse {
 /// blocking thread so the login form can pre-fill remembered credentials when
 /// CAS requests a fresh captcha or session re-verification.
 pub async fn load_saved_credential() -> SavedCredentialResponse {
-    match tokio::task::spawn_blocking(ginkgo_runtime::load_saved_credential).await {
-        Ok(Ok(Some((account, password)))) => SavedCredentialResponse {
+    match with_session_read(|| async {
+        tokio::task::spawn_blocking(ginkgo_runtime::load_saved_credential)
+            .await
+            .map_err(|_| AppError::credential_store())?
+    })
+    .await
+    {
+        Ok(Some((account, password))) => SavedCredentialResponse {
             account: Some(account),
             password: Some(password),
             failure: None,
         },
-        Ok(Ok(None)) => SavedCredentialResponse {
+        Ok(None) => SavedCredentialResponse {
             account: None,
             password: None,
             failure: None,
         },
-        Ok(Err(error)) => SavedCredentialResponse {
+        Err(error) => SavedCredentialResponse {
             account: None,
             password: None,
             failure: Some(FailureCode::from(error.code)),
-        },
-        Err(_) => SavedCredentialResponse {
-            account: None,
-            password: None,
-            failure: Some(FailureCode::CredentialStore),
         },
     }
 }

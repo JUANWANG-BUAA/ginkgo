@@ -1039,3 +1039,427 @@ async fn cold_snapshot_directory_failure_preserves_record_without_publishing_ide
     assert!(vault.has_session().unwrap());
     assert_eq!(transport.request_count(), 1);
 }
+
+#[tokio::test]
+async fn hot_restore_session_expired_clears_stale_identity_and_cookies() {
+    let mut responses = login_chain("sy2501001", "fixture");
+    responses.push(super::uc_expired());
+    let vault = MemoryVault::default();
+    let (service, _) = build_service(responses, vault.clone());
+    service
+        .sign_in("sy2501001", "pa+ss/word", None, false)
+        .await
+        .unwrap();
+    // Remove persisted snapshot so restore() exercises the hot in-memory path.
+    vault.delete_session().unwrap();
+    assert!(service.status().signed_in());
+    assert!(service.session.direct_cookie_present());
+
+    let outcome = service.restore().await.unwrap();
+    assert!(matches!(outcome, SessionOutcome::SignedOut));
+    assert!(!service.status().signed_in());
+    assert!(!service.session.direct_cookie_present());
+}
+
+#[tokio::test]
+async fn existing_session_sign_in_does_not_overwrite_vault_or_session_credentials() {
+    // 1. Existing vault entry must not be overwritten with an unverified password.
+    let vault = seeded("sy2501001");
+    let transport = MockTransport::with_responses(vec![
+        HttpResponse::new(302, LOGIN_URL, "")
+            .with_header("Location", "https://uc.buaa.edu.cn/home")
+            .with_set_cookie("CASTGC=TGT-existing; Path=/; Secure; HttpOnly"),
+        HttpResponse::new(200, UC_ACTIVATION_URL, ""),
+        uc_ok("sy2501001", "fixture"),
+    ]);
+    let service = SchoolClient::new(crate::auth::session::Session::new(transport), vault.clone());
+    let outcome = service
+        .sign_in("sy2501001", "unverified-wrong-pw", None, true)
+        .await
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        SessionOutcome::SignedIn {
+            remembered: true,
+            ..
+        }
+    ));
+    assert_eq!(
+        vault.load("sy2501001").unwrap().unwrap().password,
+        "pa+ss/word",
+        "ExistingSession must not overwrite verified saved password"
+    );
+    assert!(
+        service.session_credentials().is_none(),
+        "ExistingSession must not seat unverified password into session_credentials"
+    );
+
+    // 2. Empty vault + ExistingSession + remember=true must NOT save unverified password.
+    let empty_vault = MemoryVault::default();
+    let transport = MockTransport::with_responses(vec![
+        HttpResponse::new(302, LOGIN_URL, "")
+            .with_header("Location", "https://uc.buaa.edu.cn/home")
+            .with_set_cookie("CASTGC=TGT-existing; Path=/; Secure; HttpOnly"),
+        HttpResponse::new(200, UC_ACTIVATION_URL, ""),
+        uc_ok("sy2501001", "fixture"),
+    ]);
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(transport),
+        empty_vault.clone(),
+    );
+    let outcome = service
+        .sign_in("sy2501001", "unverified-pw", None, true)
+        .await
+        .unwrap();
+    assert!(matches!(
+        outcome,
+        SessionOutcome::SignedIn {
+            remembered: false,
+            ..
+        }
+    ));
+    assert!(empty_vault.names().is_empty());
+    assert!(service.session_credentials().is_none());
+}
+
+#[tokio::test]
+async fn cancelling_set_cookie_persist_keeps_purge_behind_blocking_worker() {
+    use std::{
+        future::{poll_fn, Future},
+        sync::{mpsc, Arc, Mutex as StdMutex},
+        task::Poll,
+        time::Duration,
+    };
+
+    let vault = MemoryVault::default();
+    let mut responses = login_chain("sy2501001", "fixture");
+    responses.push(
+        HttpResponse::new(200, "https://sso.buaa.edu.cn/refresh", "ok")
+            .with_set_cookie("CASTGC=TGT-rotated; Path=/; Secure; HttpOnly"),
+    );
+    let (service, _) = build_service(responses, vault.clone());
+    service
+        .sign_in("sy2501001", "pa+ss/word", None, true)
+        .await
+        .unwrap();
+
+    let started = Arc::new(tokio::sync::Notify::new());
+    let entered = Arc::clone(&started);
+    let (release, receiver) = mpsc::channel();
+    let receiver = StdMutex::new(Some(receiver));
+    let vault_ref = Arc::clone(&service.vault);
+    service.session.set_cookie_persistor(move |cookies| {
+        let receiver = receiver.lock().unwrap().take()?;
+        let mut record = vault_ref.load_session().unwrap().unwrap();
+        record.cookies = cookies;
+        let vault_ref = Arc::clone(&vault_ref);
+        let entered = Arc::clone(&entered);
+        Some(Box::pin(async move {
+            tokio::task::spawn_blocking(move || {
+                entered.notify_one();
+                receiver.recv_timeout(Duration::from_secs(3)).unwrap();
+                vault_ref.save_session(&record).unwrap();
+            })
+            .await
+            .unwrap();
+        }))
+    });
+
+    tokio::select! {
+        res = service.session.send(HttpRequest::get("https://sso.buaa.edu.cn/refresh")) => {
+            panic!("send returned before blocked cookie persist finished: {res:?}");
+        }
+        () = started.notified() => (),
+    }
+    service.sign_out().await;
+    let mut purge = Box::pin(service.purge_credentials());
+    assert!(
+        poll_fn(|cx| Poll::Ready(purge.as_mut().poll(cx).is_pending())).await,
+        "purge_credentials must wait for cancelled Set-Cookie blocking write"
+    );
+    release.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(3), purge)
+        .await
+        .unwrap();
+    assert!(vault.load_session().unwrap().is_none());
+    assert!(vault.names().is_empty());
+}
+
+#[tokio::test]
+async fn lagging_purge_credentials_cannot_wipe_fast_relogin_with_new_account() {
+    use std::{
+        future::{poll_fn, Future},
+        sync::{mpsc, Arc, Mutex as StdMutex},
+        task::Poll,
+        time::Duration,
+    };
+
+    // Case 1: fast sign_in(B) completes after sign_out(A) before purge_credentials runs.
+    let vault = MemoryVault::default();
+    let mut responses = login_chain("sy2501001", "user-a");
+    responses.extend(login_chain("sy2501002", "user-b"));
+    let (service, _) = build_service(responses, vault.clone());
+    service
+        .sign_in("sy2501001", "secret-a", None, true)
+        .await
+        .unwrap();
+    service.sign_out().await;
+    service
+        .sign_in("sy2501002", "secret-b", None, true)
+        .await
+        .unwrap();
+    service.purge_credentials().await;
+    assert_eq!(service.status().account.as_deref(), Some("sy2501002"));
+    assert_eq!(
+        vault.load("sy2501002").unwrap().unwrap().password,
+        "secret-b"
+    );
+    assert!(vault.load("sy2501001").unwrap().is_none());
+    assert_eq!(
+        vault
+            .load_session()
+            .unwrap()
+            .expect("account B persisted session must survive")
+            .account,
+        "sy2501002"
+    );
+
+    // Case 2: purge_credentials already started and paused on drain_cookie_writes
+    // before account B authenticates and advances identity.generation.
+    let vault = MemoryVault::default();
+    let mut responses = login_chain("sy2501001", "user-a");
+    responses.push(
+        HttpResponse::new(200, "https://sso.buaa.edu.cn/refresh", "ok")
+            .with_set_cookie("CASTGC=TGT-a-rotated; Path=/; Secure; HttpOnly"),
+    );
+    let (service, _) = build_service(responses, vault.clone());
+    service
+        .sign_in("sy2501001", "secret-a", None, true)
+        .await
+        .unwrap();
+
+    let started = Arc::new(tokio::sync::Notify::new());
+    let entered = Arc::clone(&started);
+    let (release, receiver) = mpsc::channel();
+    let receiver = StdMutex::new(Some(receiver));
+    let vault_ref = Arc::clone(&service.vault);
+    service.session.set_cookie_persistor(move |cookies| {
+        let receiver = receiver.lock().unwrap().take()?;
+        let mut record = vault_ref.load_session().unwrap().unwrap();
+        record.cookies = cookies;
+        let vault_ref = Arc::clone(&vault_ref);
+        let entered = Arc::clone(&entered);
+        Some(Box::pin(async move {
+            tokio::task::spawn_blocking(move || {
+                entered.notify_one();
+                receiver.recv_timeout(Duration::from_secs(3)).unwrap();
+                vault_ref.save_session(&record).unwrap();
+            })
+            .await
+            .unwrap();
+        }))
+    });
+
+    tokio::select! {
+        _ = service.session.send(HttpRequest::get("https://sso.buaa.edu.cn/refresh")) => {
+            panic!("should still be blocked on cookie write");
+        }
+        () = started.notified() => (),
+    }
+
+    service.sign_out().await;
+    let mut lagging_purge = Box::pin(service.purge_credentials());
+    assert!(
+        poll_fn(|cx| Poll::Ready(lagging_purge.as_mut().poll(cx).is_pending())).await,
+        "purge pauses on drain_cookie_writes after taking pending_purge"
+    );
+
+    // Account B saves its credential and advances identity.generation before purge resumes.
+    vault
+        .save(
+            "sy2501002",
+            &Credentials {
+                username: "sy2501002".into(),
+                password: "secret-b".into(),
+                captcha_text: None,
+            },
+        )
+        .unwrap();
+    service.set_authenticated(
+        "sy2501002".into(),
+        UserProfile {
+            school_id: "sy2501002".into(),
+            name: "user-b".into(),
+        },
+    );
+
+    release.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(3), lagging_purge)
+        .await
+        .unwrap();
+
+    // Generation moved past A's sign-out, so lagging purge must NOT wipe B's vault or session.
+    assert_eq!(service.status().account.as_deref(), Some("sy2501002"));
+    assert_eq!(
+        vault.load("sy2501002").unwrap().unwrap().password,
+        "secret-b"
+    );
+    assert!(vault.load_session().unwrap().is_some());
+}
+
+#[tokio::test]
+async fn vault_without_session_persistence_skips_cookie_saves() {
+    struct DesktopLikeVault(MemoryVault);
+    impl CredentialSource for DesktopLikeVault {
+        fn load(&self, account: &str) -> Result<Option<Credentials>, crate::AppError> {
+            self.0.load(account)
+        }
+    }
+    impl CredentialVault for DesktopLikeVault {
+        fn supports_session_persistence(&self) -> bool {
+            false
+        }
+        fn save(&self, account: &str, credentials: &Credentials) -> Result<(), crate::AppError> {
+            self.0.save(account, credentials)
+        }
+        fn delete(&self, account: &str) -> Result<(), crate::AppError> {
+            self.0.delete(account)
+        }
+        fn accounts(&self) -> Result<Vec<String>, crate::AppError> {
+            self.0.accounts()
+        }
+        fn save_session(&self, _: &PersistedSession) -> Result<(), crate::AppError> {
+            panic!("save_session must not be called when supports_session_persistence is false")
+        }
+        fn load_session(&self) -> Result<Option<PersistedSession>, crate::AppError> {
+            panic!("load_session must not be called when supports_session_persistence is false")
+        }
+        fn delete_session(&self) -> Result<(), crate::AppError> {
+            panic!("delete_session must not be called when supports_session_persistence is false")
+        }
+    }
+
+    let mut responses = login_chain("sy2501001", "fixture");
+    responses.push(
+        HttpResponse::new(200, "https://sso.buaa.edu.cn/refresh", "ok")
+            .with_set_cookie("CASTGC=TGT-2; Path=/; Secure"),
+    );
+    let transport = MockTransport::with_responses(responses);
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(transport),
+        DesktopLikeVault(MemoryVault::default()),
+    );
+    service
+        .sign_in("sy2501001", "pa+ss/word", None, true)
+        .await
+        .unwrap();
+    service
+        .session
+        .send(HttpRequest::get("https://sso.buaa.edu.cn/refresh"))
+        .await
+        .unwrap();
+    assert_eq!(service.status().account.as_deref(), Some("sy2501001"));
+}
+
+#[tokio::test]
+async fn silent_login_valid_uc_cooldown_is_short_not_60s() {
+    use std::time::{Duration, Instant};
+    let (service, _) = recovery_failure_service();
+    *service.automatic_login_failure.lock() = Some((
+        Instant::now() - Duration::from_secs(6),
+        crate::AppError::module_auth_required(),
+    ));
+    assert!(
+        service.check_automatic_login_failure().is_ok(),
+        "ModuleAuthRequired must not block global silent_login for 60s"
+    );
+    *service.automatic_login_failure.lock() = Some((
+        Instant::now() - Duration::from_secs(6),
+        crate::AppError::unavailable(),
+    ));
+    assert!(
+        service.check_automatic_login_failure().is_err(),
+        "ServiceUnavailable keeps the 60s cooldown"
+    );
+}
+
+#[tokio::test]
+async fn persist_active_session_serializes_with_drain_cookie_writes() {
+    use std::{
+        future::{poll_fn, Future},
+        sync::{mpsc, Arc, Mutex as StdMutex},
+        task::Poll,
+        time::Duration,
+    };
+
+    struct BlockingSessionVault {
+        inner: MemoryVault,
+        started: Arc<tokio::sync::Notify>,
+        release: StdMutex<Option<mpsc::Receiver<()>>>,
+    }
+    impl CredentialSource for BlockingSessionVault {
+        fn load(&self, account: &str) -> Result<Option<Credentials>, crate::AppError> {
+            self.inner.load(account)
+        }
+    }
+    impl CredentialVault for BlockingSessionVault {
+        fn save(&self, account: &str, credentials: &Credentials) -> Result<(), crate::AppError> {
+            self.inner.save(account, credentials)
+        }
+        fn delete(&self, account: &str) -> Result<(), crate::AppError> {
+            self.inner.delete(account)
+        }
+        fn accounts(&self) -> Result<Vec<String>, crate::AppError> {
+            self.inner.accounts()
+        }
+        fn save_session(&self, session: &PersistedSession) -> Result<(), crate::AppError> {
+            if let Some(rx) = self.release.lock().unwrap().take() {
+                self.started.notify_one();
+                rx.recv_timeout(Duration::from_secs(3)).unwrap();
+            }
+            self.inner.save_session(session)
+        }
+        fn load_session(&self) -> Result<Option<PersistedSession>, crate::AppError> {
+            self.inner.load_session()
+        }
+        fn delete_session(&self) -> Result<(), crate::AppError> {
+            self.inner.delete_session()
+        }
+    }
+
+    let started = Arc::new(tokio::sync::Notify::new());
+    let (tx, rx) = mpsc::channel();
+    let inner = MemoryVault::default();
+    let vault = BlockingSessionVault {
+        inner: inner.clone(),
+        started: Arc::clone(&started),
+        release: StdMutex::new(Some(rx)),
+    };
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(MockTransport::default()),
+        vault,
+    );
+    service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "fixture".into(),
+        },
+    );
+
+    // Drop persist_active_session once the blocking worker enters save_session.
+    tokio::select! {
+        res = service.persist_active_session() => panic!("should block in save_session: {res:?}"),
+        () = started.notified() => (),
+    }
+    let mut drain = Box::pin(service.session.drain_cookie_writes());
+    assert!(
+        poll_fn(|cx| Poll::Ready(drain.as_mut().poll(cx).is_pending())).await,
+        "drain_cookie_writes must wait for persist_active_session's blocking save"
+    );
+    tx.send(()).unwrap();
+    tokio::time::timeout(Duration::from_secs(3), drain)
+        .await
+        .unwrap();
+    assert!(inner.load_session().unwrap().is_some());
+}

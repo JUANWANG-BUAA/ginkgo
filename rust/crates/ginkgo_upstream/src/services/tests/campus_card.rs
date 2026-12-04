@@ -153,3 +153,41 @@ async fn account_aba_during_balance_read_discards_private_response() {
         ErrorCode::SessionExpired
     );
 }
+
+#[tokio::test]
+async fn silent_login_recovery_refreshes_owner_generation_and_returns_balance() {
+    let mut responses = vec![
+        entry(),
+        HttpResponse::new(
+            200,
+            "https://sso.buaa.edu.cn/login?service=https%3A%2F%2Fpass.cc-pay.cn%2Flogin",
+            FORM_PAGE,
+        ),
+        uc_expired(),
+    ];
+    responses.extend(login_chain("sy2501001", "李文"));
+    responses.extend([entry(), callback(), user(), cards(), balance()]);
+
+    let (service, _transport) = build_service(responses, seeded("sy2501001"));
+    service
+        .session
+        .set_route(crate::auth::session::RouteMode::Direct);
+    service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "李文".into(),
+        },
+    );
+    let before_gen = service.account_owner().unwrap().generation;
+
+    let result = service
+        .campus_card_balance()
+        .await
+        .expect("retry after silent_login must succeed");
+    assert_eq!(result.balance_minor, 12345);
+    assert_eq!(
+        service.account_owner().unwrap().generation,
+        before_gen.wrapping_add(1)
+    );
+}

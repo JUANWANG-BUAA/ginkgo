@@ -14,10 +14,10 @@
 | [应用编排（ginkgo_core）](rust-core-application.md) | `rust-core-application.md` | 97 |
 | [上游适配器（ginkgo_upstream::adapters）](rust-upstream-adapters.md) | `rust-upstream-adapters.md` | 162 |
 | [上游解析（ginkgo_upstream::codecs）](rust-upstream-codecs.md) | `rust-upstream-codecs.md` | 96 |
-| [认证与会话（ginkgo_upstream::auth）](rust-upstream-auth.md) | `rust-upstream-auth.md` | 93 |
-| [上游服务（ginkgo_upstream::services）](rust-upstream-services.md) | `rust-upstream-services.md` | 125 |
+| [认证与会话（ginkgo_upstream::auth）](rust-upstream-auth.md) | `rust-upstream-auth.md` | 95 |
+| [上游服务（ginkgo_upstream::services）](rust-upstream-services.md) | `rust-upstream-services.md` | 129 |
 | [上游基础能力（ginkgo_upstream）](rust-upstream-foundation.md) | `rust-upstream-foundation.md` | 53 |
-| [组装（ginkgo_runtime）](rust-runtime.md) | `rust-runtime.md` | 11 |
+| [组装（ginkgo_runtime）](rust-runtime.md) | `rust-runtime.md` | 13 |
 | [桥接（ginkgo_flutter_bridge）](rust-bridge.md) | `rust-bridge.md` | 407 |
 | [Dart 应用接口（flutter/lib/application）](dart-application.md) | `dart-application.md` | 261 |
 | [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 78 |

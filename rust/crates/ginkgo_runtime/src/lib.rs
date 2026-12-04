@@ -9,7 +9,7 @@ use ginkgo_upstream::{
     },
     services::session_service::SchoolClient,
 };
-use std::sync::{Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 
 pub fn get_or_retry<'a, T>(
     cell: &'a OnceLock<T>,
@@ -49,18 +49,57 @@ pub fn create_service() -> Result<AppService, AppError> {
     )))
 }
 
+/// Shared transport handle backed by a process-wide `ReqwestTransport`.
+/// Dropping a clone only decrements the `Arc` count so dropping a background
+/// service on a Tokio async worker never drops a `tokio::runtime::Runtime`.
+#[derive(Clone)]
+pub struct SharedReqwestTransport(Arc<ReqwestTransport>);
+
+impl ginkgo_upstream::foundation::http::HttpTransport for SharedReqwestTransport {
+    async fn send(
+        &self,
+        request: ginkgo_upstream::foundation::http::HttpRequest,
+    ) -> Result<
+        ginkgo_upstream::foundation::http::HttpResponse,
+        ginkgo_upstream::foundation::http::TransportError,
+    > {
+        self.0.send(request).await
+    }
+}
+
+fn shared_transport() -> Result<SharedReqwestTransport, AppError> {
+    static TRANSPORT: OnceLock<Arc<ReqwestTransport>> = OnceLock::new();
+    static TRANSPORT_INIT: Mutex<()> = Mutex::new(());
+    let transport = get_or_retry(&TRANSPORT, &TRANSPORT_INIT, || {
+        ReqwestTransport::new()
+            .map(Arc::new)
+            .map_err(|_| AppError::unavailable())
+    })?;
+    Ok(SharedReqwestTransport(Arc::clone(transport)))
+}
+
 pub type BackgroundService =
-    Workspace<SchoolClient<ReqwestTransport, ginkgo_upstream::auth::vault::MemoryVault>>;
+    Workspace<SchoolClient<SharedReqwestTransport, ginkgo_upstream::auth::vault::MemoryVault>>;
 
 /// Background jobs cannot access passwords or persist session mutations.
 pub fn create_background_service(owner: &str) -> Result<BackgroundService, AppError> {
     let snapshot = platform_vault()?
         .load_session()?
         .ok_or_else(AppError::session_expired)?;
-    let transport = ReqwestTransport::new().map_err(|_| AppError::unavailable())?;
+    let transport = shared_transport()?;
     Ok(Workspace::new(
         ginkgo_upstream::services::background_session::from_snapshot(transport, snapshot, owner)?,
     ))
+}
+
+/// Builds a signed-out background workspace sharing the process-wide background
+/// transport without reading the platform vault.
+pub fn create_empty_background_service() -> Result<BackgroundService, AppError> {
+    let transport = shared_transport()?;
+    Ok(Workspace::new(SchoolClient::new(
+        Session::new(transport),
+        ginkgo_upstream::auth::vault::MemoryVault::default(),
+    )))
 }
 
 pub fn has_saved_accounts() -> Result<bool, AppError> {
@@ -94,24 +133,8 @@ pub fn verify_credential_storage(account: &str, secret: &str) -> bool {
 pub async fn check_update(
     current: &str,
 ) -> Result<ginkgo_core::features::updates::UpdateSummary, AppError> {
-    static TRANSPORT: OnceLock<ReqwestTransport> = OnceLock::new();
-    static TRANSPORT_INIT: Mutex<()> = Mutex::new(());
-    let transport = get_or_retry(&TRANSPORT, &TRANSPORT_INIT, || {
-        ReqwestTransport::new().map_err(|_| AppError::unavailable())
-    })?;
-    ginkgo_upstream::services::updates_service::check(UpdateTransport(transport), current).await
-}
-struct UpdateTransport(&'static ReqwestTransport);
-impl ginkgo_upstream::foundation::http::HttpTransport for UpdateTransport {
-    async fn send(
-        &self,
-        request: ginkgo_upstream::foundation::http::HttpRequest,
-    ) -> Result<
-        ginkgo_upstream::foundation::http::HttpResponse,
-        ginkgo_upstream::foundation::http::TransportError,
-    > {
-        self.0.send(request).await
-    }
+    let transport = shared_transport()?;
+    ginkgo_upstream::services::updates_service::check(transport, current).await
 }
 
 pub mod demo;
@@ -170,5 +193,17 @@ mod composition_tests {
         .expect("the successful value must be cached");
         assert_eq!(*cached, 7);
         assert_eq!(attempts, 2);
+    }
+
+    #[test]
+    fn shared_transport_reuses_one_static_runtime_across_background_services() {
+        let first = shared_transport().expect("first shared transport");
+        let second = shared_transport().expect("second shared transport");
+        assert!(Arc::ptr_eq(&first.0, &second.0));
+        // Static OnceLock retains one Arc reference, so dropping both handles
+        // never drops the underlying Tokio runtime.
+        assert!(Arc::strong_count(&first.0) >= 3);
+        drop(second);
+        assert!(Arc::strong_count(&first.0) >= 2);
     }
 }

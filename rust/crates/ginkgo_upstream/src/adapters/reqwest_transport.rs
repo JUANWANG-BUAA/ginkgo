@@ -47,6 +47,8 @@ fn builder() -> reqwest::ClientBuilder {
         .connect_timeout(Duration::from_secs(10))
         .timeout(Duration::from_secs(30))
         .read_timeout(Duration::from_secs(30))
+        .tcp_keepalive(Duration::from_secs(20))
+        .pool_idle_timeout(Duration::from_secs(30))
         // Android OkHttp adds gzip negotiation at engine level, even though
         // the shared Ktor factory has no ContentEncoding plugin. CIO differs.
         .gzip(true)
@@ -59,7 +61,15 @@ pub struct ReqwestTransport {
     client: Client,
     /// Only used for [`INCOMPLETE_CHAIN_HOSTS`]; every other host uses `client`.
     scoped_client: Option<Client>,
-    runtime: Runtime,
+    runtime: Option<Runtime>,
+}
+
+impl Drop for ReqwestTransport {
+    fn drop(&mut self) {
+        if let Some(runtime) = self.runtime.take() {
+            runtime.shutdown_background();
+        }
+    }
 }
 
 impl ReqwestTransport {
@@ -76,7 +86,7 @@ impl ReqwestTransport {
         Ok(Self {
             client,
             scoped_client,
-            runtime,
+            runtime: Some(runtime),
         })
     }
 
@@ -96,7 +106,12 @@ impl HttpTransport for ReqwestTransport {
         request: HttpRequest,
     ) -> impl Future<Output = Result<HttpResponse, TransportError>> + Send {
         let client = self.client_for(&request.url);
-        let handle = self.runtime.handle().clone();
+        let handle = self
+            .runtime
+            .as_ref()
+            .expect("ReqwestTransport runtime exists until drop")
+            .handle()
+            .clone();
         async move {
             let task = handle.spawn(execute(client, request));
             // Dropping a timed-out read must also stop its HTTP task, otherwise
@@ -154,13 +169,13 @@ async fn execute(client: Client, request: HttpRequest) -> Result<HttpResponse, T
     let mut set_cookies = Vec::new();
     for (name, value) in response.headers() {
         let name = name.as_str().to_ascii_lowercase();
-        let Ok(value) = value.to_str() else {
+        let Some(value) = decode_header_value(value) else {
             continue;
         };
         if name == "set-cookie" {
-            set_cookies.push(value.to_string());
+            set_cookies.push(value);
         } else {
-            headers.insert(name, value.to_string());
+            headers.insert(name, value);
         }
     }
     let limit = request.response_limit.unwrap_or(16 * 1024 * 1024);
@@ -168,7 +183,11 @@ async fn execute(client: Client, request: HttpRequest) -> Result<HttpResponse, T
         return Err(TransportError::Unavailable);
     }
     let mut body = Vec::new();
-    while let Some(chunk) = response.chunk().await.map_err(|error| classify(&error))? {
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|_| TransportError::Unavailable)?
+    {
         if body.len().saturating_add(chunk.len()) > limit {
             return Err(TransportError::Unavailable);
         }
@@ -186,6 +205,20 @@ async fn execute(client: Client, request: HttpRequest) -> Result<HttpResponse, T
         },
         bytes: request.binary_response.then_some(body),
     })
+}
+
+fn decode_header_value(value: &reqwest::header::HeaderValue) -> Option<String> {
+    if let Ok(text) = value.to_str() {
+        return Some(text.to_string());
+    }
+    let text = std::str::from_utf8(value.as_bytes()).ok()?;
+    if text
+        .bytes()
+        .any(|byte| (byte < 0x20 && byte != b'\t') || byte == 0x7f)
+    {
+        return None;
+    }
+    Some(text.to_string())
 }
 
 #[cfg(test)]
