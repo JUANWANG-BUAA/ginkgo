@@ -1,5 +1,14 @@
 # 发布说明
 
+## Ginkgo Desktop 0.1.0-beta.12（2026-12-07，macOS + Windows 公开试用）
+
+- **桌面端 Stage 1 + Stage 2 全面重构**：启用全新银杏品牌 `.icns` / `.ico` 图标、macOS 透明标题栏与 `1280×800` 默认窗口；引入 `⌘K / Ctrl+K` 全局命令面板，重做今日 7:5 Bento 双栏、周课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏以及学业成绩可排序多列表格。
+- **双平台统一发包**：提供 macOS Universal DMG（Apple Silicon + Intel）与 Windows x64 安装器（EXE + 便携 ZIP），完整变更与 SHA-256 见 [releases/desktop-beta12.md](releases/desktop-beta12.md)。
+
+## Ginkgo Android 0.1.0-beta.12（已发布）
+
+- **视觉重构与身份过滤**：重构今日工作台视觉层次与浅/深色主题一致性，自动过滤助教课程以防误展示作业与签到提醒，新增本科生教务、财务收入只读、网费流量、评教检查、今日课表桌面小组件与 `.ics` 日历导出，完整说明见 [releases/android-beta12.md](releases/android-beta12.md)。
+
 ## Ginkgo Android 0.1.0-beta.9（2026-11-03，已发布）
 
 - **登录稳定性修复**：修复 Beta.8 中"仅 WebVPN + 验证码"的登录阻断，现已恢复正常。

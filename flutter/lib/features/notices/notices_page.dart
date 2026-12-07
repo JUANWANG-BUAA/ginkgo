@@ -4,6 +4,8 @@ import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:ginkgo_mirror/widgets/school_links.dart';
 
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
+import 'package:ginkgo_mirror/widgets/desktop_split_pane.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
@@ -19,6 +21,7 @@ class NoticesPage extends StatefulWidget {
 
 class _NoticesPageState extends State<NoticesPage> {
   late final RefreshSection<List<Notice>> section;
+  Notice? _selectedNotice;
   List<Notice>? get notices => section.value;
   String? get error => section.error;
   bool get busy => section.loading;
@@ -69,12 +72,18 @@ class _NoticesPageState extends State<NoticesPage> {
     );
   }
 
+  bool _sameNotice(Notice a, Notice b) =>
+      a.url == b.url && a.title == b.title && a.publishedAt == b.publishedAt;
+
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-      context,
-    ),
-    child: CustomScrollView(
+  Widget build(BuildContext context) {
+    final splitDesktop = DesktopContentScope.canSplit(context);
+    final items = notices;
+    final activeNotice =
+        splitDesktop && _selectedNotice != null && items != null
+        ? items.where((item) => _sameNotice(item, _selectedNotice!)).firstOrNull
+        : null;
+    final master = CustomScrollView(
       key: const Key('notices-scroll'),
       slivers: [
         ApplePageHeader(
@@ -131,20 +140,37 @@ class _NoticesPageState extends State<NoticesPage> {
                   icon: CupertinoIcons.news,
                 ),
                 children: [
-                  for (final notice in notices!)
-                    AppleListTile(
-                      leading: DateTile(notice.publishedAt),
-                      leadingSize: 48,
-                      title: Text(notice.title),
-                      subtitle: Text(notice.publishedAt),
-                      trailing: const Icon(
-                        CupertinoIcons.chevron_right,
-                        size: 16,
-                      ),
-                      onTap: () => Navigator.of(context).push(
-                        CupertinoPageRoute<void>(
-                          builder: (_) => _NoticeDetail(notice: notice),
+                  for (var i = 0; i < notices!.length; i++)
+                    ColoredBox(
+                      color:
+                          activeNotice != null &&
+                              _sameNotice(notices![i], activeNotice)
+                          ? CupertinoTheme.of(
+                              context,
+                            ).primaryColor.withValues(alpha: 0.10)
+                          : CupertinoColors.systemBackground
+                                .resolveFrom(context)
+                                .withValues(alpha: 0),
+                      child: AppleListTile(
+                        key: ValueKey('notice-item-$i'),
+                        leading: DateTile(notices![i].publishedAt),
+                        leadingSize: 48,
+                        title: Text(notices![i].title),
+                        subtitle: Text(notices![i].publishedAt),
+                        trailing: const Icon(
+                          CupertinoIcons.chevron_right,
+                          size: 16,
                         ),
+                        onTap: splitDesktop
+                            ? () => setState(
+                                () => _selectedNotice = notices![i],
+                              )
+                            : () => Navigator.of(context).push(
+                                CupertinoPageRoute<void>(
+                                  builder: (_) =>
+                                      _NoticeDetail(notice: notices![i]),
+                                ),
+                              ),
                       ),
                     ),
                 ],
@@ -153,18 +179,69 @@ class _NoticesPageState extends State<NoticesPage> {
           ],
         ),
       ],
+    );
+    final child = splitDesktop
+        ? DesktopSplitPane(
+            onEscape: activeNotice != null
+                ? () => setState(() => _selectedNotice = null)
+                : null,
+            master: master,
+            detail: activeNotice != null
+                ? _NoticeDetailBody(
+                    key: ValueKey(
+                      '${activeNotice.url}|${activeNotice.title}',
+                    ),
+                    notice: activeNotice,
+                    embedded: true,
+                    onClose: () => setState(() => _selectedNotice = null),
+                  )
+                : const DesktopDetailEmptyState(
+                    icon: CupertinoIcons.news,
+                    title: '选择一条校园通知',
+                    description: '点击左侧通知查看完整摘要或跳转原文。',
+                  ),
+          )
+        : master;
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+        context,
+      ),
+      child: SafeArea(child: child),
+    );
+  }
+}
+
+class _NoticeDetail extends StatelessWidget {
+  const _NoticeDetail({required this.notice});
+  final Notice notice;
+
+  @override
+  Widget build(BuildContext context) => CupertinoPageScaffold(
+    navigationBar: const CupertinoNavigationBar(
+      middle: Text('通知详情'),
+      previousPageTitle: '校园通知',
     ),
+    child: SafeArea(child: _NoticeDetailBody(notice: notice)),
   );
 }
 
-class _NoticeDetail extends StatefulWidget {
-  const _NoticeDetail({required this.notice});
+class _NoticeDetailBody extends StatefulWidget {
+  const _NoticeDetailBody({
+    super.key,
+    required this.notice,
+    this.embedded = false,
+    this.onClose,
+  });
+
   final Notice notice;
+  final bool embedded;
+  final VoidCallback? onClose;
+
   @override
-  State<_NoticeDetail> createState() => _NoticeDetailState();
+  State<_NoticeDetailBody> createState() => _NoticeDetailBodyState();
 }
 
-class _NoticeDetailState extends State<_NoticeDetail> {
+class _NoticeDetailBodyState extends State<_NoticeDetailBody> {
   String? error;
   Future<void> open() async {
     if (!await openSchoolLink(context, widget.notice.url) && mounted) {
@@ -173,40 +250,69 @@ class _NoticeDetailState extends State<_NoticeDetail> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    navigationBar: const CupertinoNavigationBar(
-      middle: Text('通知详情'),
-      previousPageTitle: '校园通知',
-    ),
-    child: SafeArea(
-      child: ListView(
-        padding: const EdgeInsets.all(GinkgoSpacing.xl),
+  Widget build(BuildContext context) {
+    final list = ListView(
+      padding: const EdgeInsets.all(GinkgoSpacing.xl),
+      children: [
+        FeatureIntro(
+          icon: CupertinoIcons.news_solid,
+          title: widget.notice.title,
+          description: widget.notice.publishedAt,
+          color: CupertinoColors.systemBlue,
+          prominent: true,
+        ),
+        const SizedBox(height: GinkgoSpacing.xl),
+        Text(
+          widget.notice.summary.isEmpty
+              ? '列表未提供摘要，请查看官网原文。'
+              : widget.notice.summary,
+        ),
+        const SizedBox(height: GinkgoSpacing.xl),
+        CupertinoButton.filled(
+          onPressed: open,
+          child: const Text('在浏览器查看原文'),
+        ),
+        if (error != null)
+          Padding(
+            padding: const EdgeInsets.only(top: GinkgoSpacing.base),
+            child: Text(error!),
+          ),
+      ],
+    );
+    if (!widget.embedded) return list;
+    return ColoredBox(
+      color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
+      child: Column(
         children: [
-          FeatureIntro(
-            icon: CupertinoIcons.news_solid,
-            title: widget.notice.title,
-            description: widget.notice.publishedAt,
-            color: CupertinoColors.systemBlue,
-            prominent: true,
-          ),
-          const SizedBox(height: GinkgoSpacing.xl),
-          Text(
-            widget.notice.summary.isEmpty
-                ? '列表未提供摘要，请查看官网原文。'
-                : widget.notice.summary,
-          ),
-          const SizedBox(height: GinkgoSpacing.xl),
-          CupertinoButton.filled(
-            onPressed: open,
-            child: const Text('在浏览器查看原文'),
-          ),
-          if (error != null)
-            Padding(
-              padding: const EdgeInsets.only(top: GinkgoSpacing.base),
-              child: Text(error!),
+          Padding(
+            padding: GinkgoSpacing.edgeInsetsDesktopPickerHeader,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    '通知详情',
+                    style: GinkgoTypography.headline.copyWith(
+                      color: CupertinoColors.label.resolveFrom(context),
+                    ),
+                  ),
+                ),
+                if (widget.onClose != null)
+                  AppleToolbarButton(
+                    key: const Key('notice-detail-close'),
+                    label: '关闭详情',
+                    onPressed: widget.onClose,
+                    child: const Icon(CupertinoIcons.xmark),
+                  ),
+              ],
             ),
+          ),
+          Container(
+            height: GinkgoSpacing.hairline,
+            color: GinkgoSurfaceTokens.dividerColor(context),
+          ),
+          Expanded(child: list),
         ],
       ),
-    ),
-  );
+    );
+  }
 }

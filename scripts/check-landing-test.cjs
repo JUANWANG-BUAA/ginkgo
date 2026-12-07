@@ -59,3 +59,48 @@ test('static Android fallback points to the selected APK sidecar', () => {
   const checksum = html.match(/data-android-checksums href="([^"]+)"/)[1];
   assert.equal(checksum, `${apk}.sha256`);
 });
+function desktopRelease(version) {
+  const tag = `desktop-v${version}`;
+  const assets = [
+    `Ginkgo-${version}-macos-universal.dmg`,
+    `Ginkgo-${version}-windows-x64-setup.exe`,
+    `Ginkgo-${version}-windows-x64.zip`,
+    'checksums.txt',
+  ];
+  return {
+    tag_name: tag,
+    draft: false,
+    published_at: '2026-12-07T04:00:00Z',
+    html_url: `${base}tag/${tag}`,
+    assets: assets.map((name) => ({
+      name,
+      size: 1,
+      browser_download_url: `${base}download/${tag}/${name}`,
+    })),
+  };
+}
+test('desktop release updates macOS DMG and Windows EXE/ZIP without colliding with Android or macOS zip', async () => {
+  const android = release('0.1.0-beta.12', 'sidecar');
+  const desktop = desktopRelease('0.1.0-beta.12');
+  const state = await run([desktop, android]);
+  assert.equal(state.get('[data-macos-version]').textContent, '0.1.0-beta.12');
+  assert.equal(state.get('[data-windows-version]').textContent, '0.1.0-beta.12');
+  assert.equal(state.get('[data-android-version]').textContent, '0.1.0-beta.12');
+  assert.equal(state.get('[data-download-dmg]').href, desktop.assets[0].browser_download_url);
+  assert.equal(
+    state.get('[data-download-dmg-proxy]').href,
+    `https://gh-proxy.com/${desktop.assets[0].browser_download_url}`,
+  );
+  assert.equal(state.get('[data-download-windows]').href, desktop.assets[1].browser_download_url);
+  assert.equal(state.get('[data-download-windows-zip]').href, desktop.assets[2].browser_download_url);
+  assert.equal(state.get('[data-macos-checksums]').href, desktop.assets[3].browser_download_url);
+  assert.equal(state.get('[data-windows-checksums]').href, desktop.assets[3].browser_download_url);
+  assert.equal(state.has('[data-download-zip]'), false);
+});
+test('untrusted desktop release HTML URL is ignored for macOS and Windows', async () => {
+  const desktop = desktopRelease('0.1.0-beta.12');
+  desktop.html_url = 'https://untrusted.example/releases/tag/desktop-v0.1.0-beta.12';
+  const state = await run([desktop]);
+  assert.equal(state.has('[data-download-dmg]'), false);
+  assert.equal(state.has('[data-download-windows]'), false);
+});

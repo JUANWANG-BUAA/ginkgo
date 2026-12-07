@@ -1,9 +1,10 @@
 # Ginkgo · 北航校园工作台
 
-> 课表、作业、签到码、图书馆座位、研讨室与校园账户查询，收进一个 Android 应用。
+> 课表、作业、签到码、图书馆选座、研讨室与校园账户查询，收进 **Android、macOS 与 Windows** 三端统一工作台。
 > Flutter + Rust 本地直连学校系统或北航官方 WebVPN，不经过自建中转服务器；余额与发放记录按需读取、默认遮挡、不落盘。
 
-[![下载 Android 版](https://img.shields.io/badge/下载-Android%20Beta-2f7d4a?style=flat-square)](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.12)
+[![下载 Android 版](https://img.shields.io/badge/Android-Beta%200.1.0--beta.12-2f7d4a?style=flat-square)](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.12)
+[![下载桌面版](https://img.shields.io/badge/macOS%20%2F%20Windows-Beta%200.1.0--beta.12-3d603d?style=flat-square)](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.12)
 [![项目主页](https://img.shields.io/badge/项目主页-juanwang--buaa.github.io%2Fginkgo-2f7d4a?style=flat-square)](https://juanwang-buaa.github.io/ginkgo/)
 [![架构设计](https://img.shields.io/badge/架构-Flutter%20%2B%20Rust%20窄接口-3d603d?style=flat-square)](docs/ARCHITECTURE-TOPOLOGY.md)
 [![许可](https://img.shields.io/badge/许可-MIT-2f7d4a?style=flat-square)](LICENSE)
@@ -12,14 +13,32 @@
 
 ## 当前版本与平台范围
 
-- **Android（唯一持续开发平台）**：基于 Flutter + Rust，手机端五栏底部导航，平板与宽屏切换侧栏。Windows 共用同一工程仅保编译；macOS / iOS 原生工程已归档冻结。
-- **最新公开版本**：**Android 0.1.0-beta.12**（`0.1.0-beta.12+22`）· [下载 ARM64 APK](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/android-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-android-arm64.apk) · [发布说明](docs/releases/android-beta12.md)
+- **三端统一工作台（Android + macOS + Windows）**：共用同一套 Flutter UI + Rust 协议核心。移动端保留单手流畅体验，桌面端完成 **Stage 1 + Stage 2 大屏重构**：左侧栏导航、`⌘K / Ctrl+K` 全局命令面板、今日 7:5 Bento 看板、课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏以及成绩可排序多列表格，并统一更换为银杏品牌桌面图标与 macOS 透明标题栏。
+- **桌面端公开版本**：**Desktop 0.1.0-beta.12**（`desktop-v0.1.0-beta.12`）· [macOS Universal DMG](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-macos-universal.dmg) · [Windows x64 安装器](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64-setup.exe) · [便携 ZIP](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64.zip) · [桌面发布说明](docs/releases/desktop-beta12.md)
+- **Android 公开版本**：**Android 0.1.0-beta.12**（`0.1.0-beta.12+22`）· [下载 ARM64 APK](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/android-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-android-arm64.apk) · [Android 发布说明](docs/releases/android-beta12.md)
 - **验收与冻结说明**：真机账号与写入验收进度见 [MIRROR-TODO](docs/MIRROR-TODO.md)；共享网络与认证链保持 [Beta.9 冻结基线](docs/NETWORK-FREEZE.md)。
-- **问题反馈**：[提交 Android Beta 反馈](https://github.com/JUANWANG-BUAA/ginkgo/issues/new?template=android-beta.md)（请勿附密码、Cookie、真实学号或未打码截图）。
+- **历史原生工程**：早期独立开发的 SwiftUI macOS / iOS 源码已冻结归档（分别位于 `BUAA-Assistant/` 与 `BUAA-Assistant-iOS/`），不再排期新功能。
+- **问题反馈**：[提交试用反馈](https://github.com/JUANWANG-BUAA/ginkgo/issues/new?template=android-beta.md)（请勿附密码、Cookie、真实学号或未打码截图）。
 
 ---
 
 ## 界面预览
+
+### 桌面端工作台（macOS / Windows · 1920 × 1200 离线演示数据）
+
+| 今日工作台（浅色 · 7:5 Bento） | 今日工作台（深色 · 自动适配） |
+| :---: | :---: |
+| ![桌面今日浅色](docs/images/desktop-today.png) | ![桌面今日深色](docs/images/desktop-today-dark.png) |
+
+| 周课表双栏与右侧详情 / 空教室 | 作业与通知 Master-Detail 分栏 |
+| :---: | :---: |
+| ![桌面课表](docs/images/desktop-schedule.png) | ![桌面作业](docs/images/desktop-homework.png) |
+
+| 学业成绩与培养方案（可排序检索多列表格） |
+| :---: |
+| ![桌面成绩表格](docs/images/desktop-grades.png) |
+
+### Android 移动端概览（1080 × 2400 离线演示数据）
 
 浅色与深色主题概览（隔离 Android 模拟器离线演示合成数据）：
 
@@ -115,7 +134,13 @@ flutter pub get
 flutter devices
 flutter run -d emulator-5554
 
-# 3. 构建正常入口 Android ARM64 安装包
+# 3. 运行桌面端（macOS / Windows）或打包发布产物
+flutter run -d macos --target lib/main.dart
+bash scripts/generate-desktop-icons.sh          # 生成 macOS .icns 与 Windows .ico 品牌图标
+bash scripts/build-macos-flutter-dmg.sh         # 构建通用架构（arm64 + x86_64）macOS DMG
+flutter build windows --release --target lib/main.dart   # Windows 上构建 Release，再由 packaging/windows/Ginkgo.iss 生成安装包
+
+# 4. 构建正常入口 Android ARM64 安装包
 flutter build apk --debug --target-platform android-arm64 --target lib/main.dart
 ```
 
@@ -127,10 +152,10 @@ flutter build apk --debug --target-platform android-arm64 --target lib/main.dart
 
 | 平台 | 当前状态 | 说明 |
 | --- | --- | --- |
-| **Android** | **主推 · 持续开发** | 当前公开版本 `0.1.0-beta.12`（ARM64 APK）；新模块与真实设备验收持续推进中 |
-| Windows | 共用工程 · 仅保编译 | 与 Android 共用 Flutter + Rust 工作区（CI 持续验证编译），公开历史包 `0.1.0-alpha.6` |
-| macOS | 已冻结归档 | 独立原生 Swift/SwiftUI 客户端，保留源码与文档，见 [平台对照](docs/MIRROR-PARITY.md) |
-| iOS | 已冻结归档 | 独立原生 SwiftUI 壳，保留源码与构建说明，见 [docs/IOS.md](docs/IOS.md) |
+| **Android** | **Beta 公开试用 · 持续开发** | 当前公开版本 `0.1.0-beta.12`（ARM64 APK）；新模块与真实设备验收持续推进中 |
+| **macOS（Flutter + Rust）** | **Beta 公开试用 · 桌面重构完成** | 当前公开版本 `desktop-v0.1.0-beta.12`（Apple Silicon + Intel Universal DMG）；含 Stage 1+2 双栏/命令面板/透明标题栏 |
+| **Windows（Flutter + Rust）** | **Beta 公开试用 · 桌面重构完成** | 当前公开版本 `desktop-v0.1.0-beta.12`（x64 Inno Setup EXE + 便携 ZIP）；与 macOS / Android 共享统一代码库 |
+| SwiftUI macOS / iOS | 已冻结归档 | 早期原生 SwiftUI 源码保留于 `BUAA-Assistant/` 与 `BUAA-Assistant-iOS/`（停在 `v0.1.0-alpha.7`），详见 [docs/IOS.md](docs/IOS.md) 与 [平台对照](docs/MIRROR-PARITY.md) |
 
 平台演进策略见 [多平台路线](docs/MULTI-PLATFORM-STRATEGY.md)；待办事项唯一入口为 [docs/MIRROR-TODO.md](docs/MIRROR-TODO.md)。
 

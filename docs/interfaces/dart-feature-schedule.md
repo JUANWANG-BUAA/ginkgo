@@ -10,6 +10,7 @@
 - [features/schedule/schedule_controls.dart](#featuresscheduleschedulecontrolsdart) (1)
 - [features/schedule/schedule_course_detail.dart](#featuresscheduleschedulecoursedetaildart) (1)
 - [features/schedule/schedule_day_strip.dart](#featuresschedulescheduledaystripdart) (1)
+- [features/schedule/schedule_desktop_inspector.dart](#featuresschedulescheduledesktopinspectordart) (1)
 - [features/schedule/schedule_export_and_custom_sheets.dart](#featuresschedulescheduleexportandcustomsheetsdart) (7)
 - [features/schedule/schedule_grid.dart](#featuresscheduleschedulegriddart) (1)
 - [features/schedule/schedule_grid_course_block.dart](#featuresscheduleschedulegridcourseblockdart) (1)
@@ -23,11 +24,11 @@
 ## features/schedule/schedule_controls.dart
 
 - `class ScheduleControls extends StatelessWidget` — Compact iOS Calendar-style top header replacing stacked title & control cards.
-  <sub>class · features/schedule/schedule_controls.dart:11</sub>
-    - `const ScheduleControls({ super.key, required this.snapshot, required this.terms, required this.weeks, required this.selectedTerm, required this.selectedWeek, required this.busy, required this.searchActive, required this.onSelectTerm, required this.onSelectWeek, required this.onToggleSearch, required this.onRefresh, this.canExport, this.onExportIcs, this.onAddCustomCourse, this.examMode = false, });`  <sub>:12</sub>
-    - `final Future<void> Function(String termId) onSelectTerm;`  <sub>:37</sub>
-    - `final void Function(int week) onSelectWeek;`  <sub>:38</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:47</sub>
+  <sub>class · features/schedule/schedule_controls.dart:13</sub>
+    - `const ScheduleControls({ super.key, required this.snapshot, required this.terms, required this.weeks, required this.selectedTerm, required this.selectedWeek, required this.busy, required this.searchActive, required this.onSelectTerm, required this.onSelectWeek, required this.onToggleSearch, required this.onRefresh, this.canExport, this.onExportIcs, this.onAddCustomCourse, this.examMode = false, this.desktopViewModeBar, });`  <sub>:14</sub>
+    - `final Future<void> Function(String termId) onSelectTerm;`  <sub>:40</sub>
+    - `final void Function(int week) onSelectWeek;`  <sub>:41</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:51</sub>
 
 ## features/schedule/schedule_course_detail.dart
 
@@ -42,6 +43,13 @@
   <sub>class · features/schedule/schedule_day_strip.dart:12</sub>
     - `const ScheduleDayStrip({ super.key, required this.weekStart, required this.selectedDay, required this.onSelected, this.dayCourses = const {}, });`  <sub>:13</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
+
+## features/schedule/schedule_desktop_inspector.dart
+
+- `class ScheduleDesktopInspector extends StatelessWidget` — Right-hand course detail drawer rendered inline beside the schedule on wide
+  <sub>class · features/schedule/schedule_desktop_inspector.dart:13</sub>
+    - `const ScheduleDesktopInspector({ super.key, required this.course, required this.termName, required this.weekNumber, required this.week, required this.dayTitle, this.onOpenCheckIn, required this.onClose, });`  <sub>:14</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:34</sub>
 
 ## features/schedule/schedule_export_and_custom_sheets.dart
 
@@ -85,9 +93,9 @@
 ## features/schedule/schedule_page.dart
 
 - `class SchedulePage extends StatefulWidget`
-  <sub>class · features/schedule/schedule_page.dart:25</sub>
-    - `const SchedulePage({ super.key, required this.service, this.fileActions = const PlatformActions(), this.accountId, this.onOpenCheckIn, this.initialViewMode = ScheduleViewMode.weekGrid, });`  <sub>:26</sub>
-    - `State<SchedulePage> createState() => …`  <sub>:40</sub>
+  <sub>class · features/schedule/schedule_page.dart:27</sub>
+    - `const SchedulePage({ super.key, required this.service, this.fileActions = const PlatformActions(), this.accountId, this.onOpenCheckIn, this.initialViewMode = ScheduleViewMode.weekGrid, });`  <sub>:28</sub>
+    - `State<SchedulePage> createState() => …`  <sub>:42</sub>
 
 ## features/schedule/schedule_style.dart
 

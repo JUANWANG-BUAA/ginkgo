@@ -134,32 +134,37 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
     final data = _data;
     final failure = _failure;
     final retained = _busy || failure != null;
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-        context,
-      ),
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('本人借阅'),
-        // Keep refresh available after a successful read. The first read is
-        // also offered in the empty state so it is discoverable in context.
-        trailing: widget.gateway == null || data == null || failure != null
-            ? null
-            : CupertinoButton(
-                key: const Key('library-loans-read'),
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(48, 48),
-                onPressed: _busy ? null : () => _read(data.page),
-                child: _busy
-                    ? const CupertinoActivityIndicator(radius: 9)
-                    : const Icon(
-                        CupertinoIcons.refresh,
-                        semanticLabel: '刷新本人借阅',
-                      ),
-              ),
-      ),
-      child: SafeArea(
-        child: ListView(
-          children: [
+    final desktop = AppleDesign.desktop(context);
+    // Keep refresh available after a successful read. The first read is
+    // also offered in the empty state so it is discoverable in context.
+    final trailing = widget.gateway == null || data == null || failure != null
+        ? null
+        : (desktop
+              ? AppleToolbarButton(
+                  key: const Key('library-loans-read'),
+                  label: '刷新本人借阅',
+                  busy: _busy,
+                  onPressed: _busy ? null : () => _read(data.page),
+                  child: _busy
+                      ? const CupertinoActivityIndicator(radius: 9)
+                      : const Icon(
+                          CupertinoIcons.refresh,
+                          semanticLabel: '刷新本人借阅',
+                        ),
+                )
+              : CupertinoButton(
+                  key: const Key('library-loans-read'),
+                  padding: EdgeInsets.zero,
+                  minimumSize: const Size(48, 48),
+                  onPressed: _busy ? null : () => _read(data.page),
+                  child: _busy
+                      ? const CupertinoActivityIndicator(radius: 9)
+                      : const Icon(
+                          CupertinoIcons.refresh,
+                          semanticLabel: '刷新本人借阅',
+                        ),
+                ));
+    final children = [
             AppleSection(
               header: const Text('当前借阅'),
               children: [
@@ -266,9 +271,37 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
                 ],
               ],
             ),
+    ];
+
+    if (desktop) {
+      return CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+          context,
+        ),
+        child: CustomScrollView(
+          slivers: [
+            ApplePageHeader(
+              largeTitle: const Text('本人借阅'),
+              section: '校园',
+              subtitle: '当前借阅图书与归还期限',
+              icon: CupertinoIcons.book,
+              trailing: trailing,
+            ),
+            SliverList.list(children: children),
           ],
         ),
+      );
+    }
+
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+        context,
       ),
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('本人借阅'),
+        trailing: trailing,
+      ),
+      child: SafeArea(child: ListView(children: children)),
     );
   }
 }

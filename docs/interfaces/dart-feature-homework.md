@@ -9,8 +9,8 @@
 
 - `class HomeworkDetailPage extends StatefulWidget`
   <sub>class · features/homework/homework_detail_page.dart:21</sub>
-    - `const HomeworkDetailPage({ super.key, required this.item, required this.fileActions, required this.service, this.taskService, this.storageRoot, this.openTaskOnLinked = true, });`  <sub>:22</sub>
-    - `State<HomeworkDetailPage> createState() => …`  <sub>:40</sub>
+    - `const HomeworkDetailPage({ super.key, required this.item, required this.fileActions, required this.service, this.taskService, this.storageRoot, this.openTaskOnLinked = true, this.embedded = false, this.onClose, });`  <sub>:22</sub>
+    - `State<HomeworkDetailPage> createState() => …`  <sub>:44</sub>
 
 ## features/homework/homework_files_panel.dart
 
@@ -60,15 +60,15 @@
 
 ## features/homework/homework_list_slivers.dart
 
-- `List<Widget> buildHomeworkListSlivers({ required BuildContext context, required HomeworkResponse data, required List<HomeworkItem> visible, required int unknown, required int filter, required bool includeTeaching, required bool allPersonalSubmitted, required String search, required DateTime clock, required AcademicGateway service, required PlatformActions fileActions, required ValueChanged<int> onToggleFilter, required VoidCallback onShowAll, required VoidCallback onClearFilters, }) {…}` — Builds the optional unknown-status filter, count header, unified progressive
+- `List<Widget> buildHomeworkListSlivers({ required BuildContext context, required HomeworkResponse data, required List<HomeworkItem> visible, required int unknown, required int filter, required bool includeTeaching, required bool allPersonalSubmitted, required String search, required DateTime clock, required AcademicGateway service, required PlatformActions fileActions, required ValueChanged<int> onToggleFilter, required VoidCallback onShowAll, required VoidCallback onClearFilters, String? selectedId, ValueChanged<HomeworkItem>? onSelectItem, }) {…}` — Builds the optional unknown-status filter, count header, unified progressive
   <sub>function · features/homework/homework_list_slivers.dart:16</sub>
 
 ## features/homework/homework_page.dart
 
 - `class HomeworkPage extends StatefulWidget`
-  <sub>class · features/homework/homework_page.dart:20</sub>
-    - `const HomeworkPage({ super.key, required this.service, required this.fileActions, this.initialFilter = 0, this.now, });`  <sub>:21</sub>
-    - `State<HomeworkPage> createState() => …`  <sub>:35</sub>
+  <sub>class · features/homework/homework_page.dart:23</sub>
+    - `const HomeworkPage({ super.key, required this.service, required this.fileActions, this.initialFilter = 0, this.now, });`  <sub>:24</sub>
+    - `State<HomeworkPage> createState() => …`  <sub>:38</sub>
 
 ## features/homework/homework_visuals.dart
 

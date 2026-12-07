@@ -68,15 +68,40 @@ class NativeSystemSettingsService
       ? await channel.invokeMethod<String>('requestNotifications') ?? 'unknown'
       : 'unsupported';
   @override
-  Future<bool> openNotifications() async => isAndroid
-      ? await channel.invokeMethod<bool>('openNotifications') ?? false
-      : Platform.isWindows &&
-            await launchUrl(Uri.parse('ms-settings:notifications'));
+  Future<bool> openNotifications() async {
+    if (isAndroid) {
+      return await channel.invokeMethod<bool>('openNotifications') ?? false;
+    }
+    if (Platform.isMacOS) {
+      return launchUrl(
+        Uri.parse(
+          'x-apple.systempreferences:com.apple.Notifications-Settings.extension',
+        ),
+      );
+    }
+    if (Platform.isWindows) {
+      return launchUrl(Uri.parse('ms-settings:notifications'));
+    }
+    return false;
+  }
+
   @override
-  Future<bool> openAppSettings() async => isAndroid
-      ? await channel.invokeMethod<bool>('openAppSettings') ?? false
-      : Platform.isWindows &&
-            await launchUrl(Uri.parse('ms-settings:startupapps'));
+  Future<bool> openAppSettings() async {
+    if (isAndroid) {
+      return await channel.invokeMethod<bool>('openAppSettings') ?? false;
+    }
+    if (Platform.isMacOS) {
+      return launchUrl(
+        Uri.parse(
+          'x-apple.systempreferences:com.apple.LoginItems-Settings.extension',
+        ),
+      );
+    }
+    if (Platform.isWindows) {
+      return launchUrl(Uri.parse('ms-settings:startupapps'));
+    }
+    return false;
+  }
   @override
   Future<bool> shareProject() async {
     if (isAndroid) {

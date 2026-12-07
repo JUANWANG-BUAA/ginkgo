@@ -5,6 +5,7 @@ import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:ginkgo_mirror/widgets/long_page_scroll.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
@@ -237,8 +238,10 @@ class _GraduatePageState extends State<GraduatePage> {
 
   @override
   Widget build(BuildContext context) {
-    final horizontalInset = ((MediaQuery.sizeOf(context).width - 900) / 2)
-        .clamp(0.0, double.infinity);
+    final horizontalInset = DesktopContentScope.desktopInsetFor(
+      context,
+      maxWidth: 900.0,
+    );
     return PageRefreshShortcut(
       onRefresh: busy ? null : () => load(force: true),
       child: CupertinoPageScaffold(

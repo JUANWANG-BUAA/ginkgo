@@ -4,7 +4,10 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
+import 'package:ginkgo_mirror/widgets/desktop_split_pane.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
@@ -51,6 +54,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
   List<HomeworkItem> visible = [];
   bool includeTeaching = false;
   CourseVisibility? range;
+  HomeworkItem? _selectedItem;
 
   DateTime get _clock => widget.now ?? todaySchoolNow(DateTime.now());
 
@@ -209,69 +213,109 @@ class _HomeworkPageState extends State<HomeworkPage> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-      context,
-    ),
-    child: SafeArea(
-      child: CustomScrollView(
-        key: const Key('homework-scroll'),
-        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        slivers: [
-          ApplePageHeader(
-            largeTitle: const Text('作业'),
-            section: '学业',
-            subtitle: '区分个人作业状态与助教课程',
-            icon: CupertinoIcons.doc_text,
-            border: null,
-            trailing: AppleToolbarButton(
-              label: '刷新作业',
-              busy: busy,
-              onPressed: busy ? null : () => load(force: true),
-              child: busy
-                  ? const GinkgoActivity(size: 17)
-                  : const Icon(CupertinoIcons.refresh, size: 24),
-            ),
+  Widget build(BuildContext context) {
+    final splitDesktop = DesktopContentScope.canSplit(context);
+    final items = data?.items;
+    final activeSelected = _selectedItem != null && items != null
+        ? items.where((i) => i.id == _selectedItem!.id).firstOrNull
+        : null;
+    final master = CustomScrollView(
+      key: const Key('homework-scroll'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      slivers: [
+        ApplePageHeader(
+          largeTitle: const Text('作业'),
+          section: '学业',
+          subtitle: '区分个人作业状态与助教课程',
+          icon: CupertinoIcons.doc_text,
+          border: null,
+          trailing: AppleToolbarButton(
+            label: '刷新作业',
+            busy: busy,
+            onPressed: busy ? null : () => load(force: true),
+            child: busy
+                ? const GinkgoActivity(size: 17)
+                : const Icon(CupertinoIcons.refresh, size: 24),
           ),
-          CupertinoSliverRefreshControl(onRefresh: () => load(force: true)),
-          if (notice != null)
-            SliverToBoxAdapter(
-              child: AppleSection(
-                children: [
-                  Padding(
-                    padding: GinkgoSpacing.edgeInsetsCard,
-                    child: Text(
-                      notice!,
-                      style: TextStyle(
-                        fontSize: GinkgoTypography.subheadline.fontSize,
-                        color: AppleDesign.statusPending.resolveFrom(context),
-                      ),
+        ),
+        CupertinoSliverRefreshControl(onRefresh: () => load(force: true)),
+        if (notice != null)
+          SliverToBoxAdapter(
+            child: AppleSection(
+              children: [
+                Padding(
+                  padding: GinkgoSpacing.edgeInsetsCard,
+                  child: Text(
+                    notice!,
+                    style: TextStyle(
+                      fontSize: GinkgoTypography.subheadline.fontSize,
+                      color: AppleDesign.statusPending.resolveFrom(context),
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          if (error != null)
-            SliverToBoxAdapter(
-              child: AppleEmptyState(
-                title: error!,
-                description: '',
-                error: true,
-                action: '重试',
-                onAction: () => load(force: true),
-              ),
-            )
-          else if (data == null)
-            const SliverToBoxAdapter(child: GinkgoLoadingView(label: '正在读取作业…'))
-          else
-            ..._content(data!),
-          const SliverToBoxAdapter(child: SizedBox(height: GinkgoSpacing.bottomScrollClearance)),
-        ],
+          ),
+        if (error != null)
+          SliverToBoxAdapter(
+            child: AppleEmptyState(
+              title: error!,
+              description: '',
+              error: true,
+              action: '重试',
+              onAction: () => load(force: true),
+            ),
+          )
+        else if (data == null)
+          const SliverToBoxAdapter(child: GinkgoLoadingView(label: '正在读取作业…'))
+        else
+          ..._content(
+            data!,
+            selectedId: splitDesktop ? activeSelected?.id : null,
+            onSelectItem: splitDesktop
+                ? (item) => setState(() => _selectedItem = item)
+                : null,
+          ),
+        const SliverToBoxAdapter(
+          child: SizedBox(height: GinkgoSpacing.bottomScrollClearance),
+        ),
+      ],
+    );
+    final child = splitDesktop
+        ? DesktopSplitPane(
+            onEscape: activeSelected != null
+                ? () => setState(() => _selectedItem = null)
+                : null,
+            master: master,
+            detail: activeSelected != null
+                ? HomeworkDetailPage(
+                    key: ValueKey('hw-detail-${activeSelected.id}'),
+                    item: activeSelected,
+                    service: widget.service,
+                    fileActions: widget.fileActions,
+                    embedded: true,
+                    onClose: () => setState(() => _selectedItem = null),
+                  )
+                : const DesktopDetailEmptyState(
+                    icon: CupertinoIcons.doc_text,
+                    title: '选择一项作业',
+                    description: '在左侧列表中点击任意作业，在此查看正文说明与提交附件。',
+                  ),
+          )
+        : master;
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+        context,
       ),
-    ),
-  );
+      child: SafeArea(child: child),
+    );
+  }
 
-  List<Widget> _content(HomeworkResponse data) => [
+  List<Widget> _content(
+    HomeworkResponse data, {
+    String? selectedId,
+    ValueChanged<HomeworkItem>? onSelectItem,
+  }) => [
     if (data.items.isNotEmpty)
       SliverToBoxAdapter(
         child: HomeworkTelemetryCard(
@@ -477,6 +521,8 @@ class _HomeworkPageState extends State<HomeworkPage> {
       service: widget.service,
       fileActions: widget.fileActions,
       onToggleFilter: _toggleFilter,
+      selectedId: selectedId,
+      onSelectItem: onSelectItem,
       onShowAll: () => setState(() {
         filter = 3;
         search = '';

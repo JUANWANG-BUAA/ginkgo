@@ -57,12 +57,33 @@ abstract final class GinkgoTypography {
   );
 
   static const focusTitleSize = 20.0;
+  static const desktopHeadingSize = 20.0;
+  static const desktopBodySize = 14.0;
+  static const desktopSubtitleSize = 12.0;
 
   static const bodyCondensedSize = 16.0;
   static const calloutSize = 15.0;
   static const metricSize = 24.0;
   static const heroTitleSize = 28.0;
   static const metricProminentSize = 32.0;
+
+  static const desktopBody = TextStyle(
+    inherit: false,
+    fontFamily: font,
+    fontFamilyFallback: fallback,
+    fontSize: desktopBodySize,
+    letterSpacing: -0.1,
+    color: GinkgoColors.label,
+  );
+
+  static const desktopSubtitle = TextStyle(
+    inherit: false,
+    fontFamily: font,
+    fontFamilyFallback: fallback,
+    fontSize: desktopSubtitleSize,
+    letterSpacing: 0.0,
+    color: GinkgoColors.secondaryLabel,
+  );
 
   /// Dense rows and sidebars. 16 and 15 are the two most used sizes in the
   /// app after body/footnote; leaving them out of the scale is what pushed

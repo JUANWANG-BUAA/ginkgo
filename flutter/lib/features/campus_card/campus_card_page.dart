@@ -192,10 +192,163 @@ class _CampusCardPageState extends State<CampusCardPage> {
 
   static const Size _toolbarTapSize = Size(48, 48);
 
+  Widget? _buildTrailing({required bool desktop}) {
+    if (widget.gateway == null) return null;
+    final data = _data;
+    Widget button({
+      required Key key,
+      required String label,
+      required VoidCallback? onPressed,
+      required Widget icon,
+      bool busy = false,
+    }) => desktop
+        ? AppleToolbarButton(
+            key: key,
+            label: label,
+            busy: busy,
+            onPressed: onPressed,
+            child: icon,
+          )
+        : CupertinoButton(
+            key: key,
+            padding: EdgeInsets.zero,
+            minimumSize: _toolbarTapSize,
+            onPressed: onPressed,
+            child: icon,
+          );
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        if (data != null) ...[
+          button(
+            key: const Key('campus-card-toggle'),
+            label: _showBalance ? '隐藏校园卡余额' : '显示校园卡余额',
+            onPressed: () {
+              HapticFeedback.selectionClick();
+              final next = !_showBalance;
+              setState(() => _showBalance = next);
+              unawaited(
+                AppPreferencesScope.of(
+                  context,
+                ).setRevealSensitiveAmounts(next),
+              );
+            },
+            icon: Icon(
+              _showBalance ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
+              semanticLabel: _showBalance ? '隐藏校园卡余额' : '显示校园卡余额',
+            ),
+          ),
+          if (desktop) const SizedBox(width: GinkgoSpacing.xs),
+        ],
+        button(
+          key: const Key('campus-card-read'),
+          label: '查询余额',
+          busy: _busy,
+          onPressed: _busy ? null : _read,
+          icon: _busy
+              ? const CupertinoActivityIndicator(radius: 9)
+              : const Icon(CupertinoIcons.refresh, semanticLabel: '查询余额'),
+        ),
+      ],
+    );
+  }
+
+  List<Widget> _buildBody(
+    CampusCardBalanceResponse? data,
+    FailureCode? failure,
+  ) => [
+    _buildInstrument(data, failure),
+    AppleSection(
+      header: const Text('校园卡余额'),
+      footer: data == null
+          ? null
+          : Text(
+              failure != null
+                  ? '上次读取 ${schoolClockLabel(data.fetchedAt)}；当前余额可能过期。'
+                  : '更新于 ${schoolClockLabel(data.fetchedAt)}',
+            ),
+      children: [
+        if (_busy)
+          SectionFeedback(
+            key: const Key('campus-card-feedback'),
+            loading: true,
+            label: '正在查询校园卡余额',
+            hasData: data != null,
+          )
+        else if (failure != null)
+          SectionFeedback(
+            key: const Key('campus-card-feedback'),
+            loading: false,
+            label: '校园卡余额',
+            hasData: data != null,
+            error: failureMessage(failure),
+            onRetry: _read,
+          ),
+        if (widget.gateway == null)
+          const AppleEmptyState(
+            title: '暂不支持查询',
+            description: '当前模式未提供校园卡余额查询。',
+            icon: CupertinoIcons.creditcard,
+          )
+        else if (data == null && !_busy && failure == null)
+          AppleEmptyState(
+            key: const Key('campus-card-unqueried'),
+            title: '查询后在此显示',
+            description: '点击下方按钮读取当前余额。',
+            icon: CupertinoIcons.creditcard,
+            action: '读取当前余额',
+            onAction: _read,
+          )
+        else if (data != null)
+          Semantics(
+            container: true,
+            excludeSemantics: true,
+            label: _showBalance ? '当前校园卡余额 $_amount' : '当前校园卡余额已遮挡',
+            child: Padding(
+              padding: GinkgoSpacing.edgeInsetsBalanceHero,
+              child: Text(
+                _showBalance ? _amount : '¥ ••••',
+                key: const Key('campus-card-balance'),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: GinkgoTypography.metricProminentSize,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: GinkgoTypography.tabularDigits,
+                ),
+              ),
+            ),
+          ),
+      ],
+    ),
+    const SizedBox(height: GinkgoSpacing.xxl),
+  ];
+
   @override
   Widget build(BuildContext context) {
     final data = _data;
     final failure = _failure;
+    final desktop = AppleDesign.desktop(context);
+    final body = _buildBody(data, failure);
+
+    if (desktop) {
+      return CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+          context,
+        ),
+        child: CustomScrollView(
+          slivers: [
+            ApplePageHeader(
+              largeTitle: const Text('校园卡'),
+              section: '校园',
+              subtitle: '校园一卡通实时余额查询',
+              icon: CupertinoIcons.creditcard,
+              trailing: _buildTrailing(desktop: true),
+            ),
+            SliverList.list(children: body),
+          ],
+        ),
+      );
+    }
 
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
@@ -203,118 +356,9 @@ class _CampusCardPageState extends State<CampusCardPage> {
       ),
       navigationBar: CupertinoNavigationBar(
         middle: const Text('校园卡'),
-        trailing: widget.gateway == null
-            ? null
-            : Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (data != null)
-                    CupertinoButton(
-                      key: const Key('campus-card-toggle'),
-                      padding: EdgeInsets.zero,
-                      minimumSize: _toolbarTapSize,
-                      onPressed: () {
-                        HapticFeedback.selectionClick();
-                        final next = !_showBalance;
-                        setState(() => _showBalance = next);
-                        unawaited(
-                          AppPreferencesScope.of(
-                            context,
-                          ).setRevealSensitiveAmounts(next),
-                        );
-                      },
-                      child: Icon(
-                        _showBalance
-                            ? CupertinoIcons.eye_slash
-                            : CupertinoIcons.eye,
-                        semanticLabel: _showBalance ? '隐藏校园卡余额' : '显示校园卡余额',
-                      ),
-                    ),
-                  CupertinoButton(
-                    key: const Key('campus-card-read'),
-                    padding: EdgeInsets.zero,
-                    minimumSize: _toolbarTapSize,
-                    onPressed: _busy ? null : _read,
-                    child: _busy
-                        ? const CupertinoActivityIndicator(radius: 9)
-                        : const Icon(
-                            CupertinoIcons.refresh,
-                            semanticLabel: '查询余额',
-                          ),
-                  ),
-                ],
-              ),
+        trailing: _buildTrailing(desktop: false),
       ),
-      child: SafeArea(
-        child: ListView(
-          children: [
-            _buildInstrument(data, failure),
-            AppleSection(
-              header: const Text('校园卡余额'),
-              footer: data == null
-                  ? null
-                  : Text(
-                      failure != null
-                          ? '上次读取 ${schoolClockLabel(data.fetchedAt)}；当前余额可能过期。'
-                          : '更新于 ${schoolClockLabel(data.fetchedAt)}',
-                    ),
-              children: [
-                if (_busy)
-                  SectionFeedback(
-                    key: const Key('campus-card-feedback'),
-                    loading: true,
-                    label: '正在查询校园卡余额',
-                    hasData: data != null,
-                  )
-                else if (failure != null)
-                  SectionFeedback(
-                    key: const Key('campus-card-feedback'),
-                    loading: false,
-                    label: '校园卡余额',
-                    hasData: data != null,
-                    error: failureMessage(failure),
-                    onRetry: _read,
-                  ),
-                if (widget.gateway == null)
-                  const AppleEmptyState(
-                    title: '暂不支持查询',
-                    description: '当前模式未提供校园卡余额查询。',
-                    icon: CupertinoIcons.creditcard,
-                  )
-                else if (data == null && !_busy && failure == null)
-                  AppleEmptyState(
-                    key: const Key('campus-card-unqueried'),
-                    title: '查询后在此显示',
-                    description: '点击下方按钮读取当前余额。',
-                    icon: CupertinoIcons.creditcard,
-                    action: '读取当前余额',
-                    onAction: _read,
-                  )
-                else if (data != null)
-                  Semantics(
-                    container: true,
-                    excludeSemantics: true,
-                    label: _showBalance ? '当前校园卡余额 $_amount' : '当前校园卡余额已遮挡',
-                    child: Padding(
-                      padding: GinkgoSpacing.edgeInsetsBalanceHero,
-                      child: Text(
-                        _showBalance ? _amount : '¥ ••••',
-                        key: const Key('campus-card-balance'),
-                        textAlign: TextAlign.center,
-                        style: const TextStyle(
-                          fontSize: GinkgoTypography.metricProminentSize,
-                          fontWeight: FontWeight.w700,
-                          fontFeatures: GinkgoTypography.tabularDigits,
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: GinkgoSpacing.xxl),
-          ],
-        ),
-      ),
+      child: SafeArea(child: ListView(children: body)),
     );
   }
 }

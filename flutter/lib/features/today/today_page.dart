@@ -18,10 +18,12 @@ import 'package:ginkgo_mirror/shared/reminders.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'today_checkin_section.dart';
 import 'today_course_section.dart';
+import 'today_desktop_board.dart';
 import 'today_grade_notice_banner.dart';
 import 'today_homework_section.dart';
 import 'today_page_actions.dart';
@@ -385,11 +387,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.sizeOf(context).width;
-    final maxContentWidth = 820.0;
-    final horizontalInset = screenWidth > maxContentWidth
-        ? (screenWidth - maxContentWidth) / 2
-        : 0.0;
+    final horizontalInset = DesktopContentScope.desktopInsetFor(
+      context,
+      maxWidth: 820.0,
+    );
     final bottomClearance =
         GinkgoSpacing.bottomScrollClearance +
         MediaQuery.paddingOf(context).bottom;
@@ -414,6 +415,110 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           }
         : const <String>{};
 
+    final splitDesktop = DesktopContentScope.canSplit(context);
+    final dateContext = TodayDateContext(label: _headerDateLabel);
+    final statusStrip = TodayStatusStrip(
+      demo: widget.service.isDemo,
+      accountId: widget.accountId,
+      loadingLabels: _loadingLabels,
+      readySections: _readySections,
+      errorSections: _errorSections,
+      routeRevision: routeRevision,
+      captivePortal: _captivePortal,
+      onOpenWifiSettings: widget.fileActions.openWifiSettings,
+      verifiedRoute:
+          widget.verifiedRoute ??
+          ServiceCapabilities.resolve(widget.service).verifiedRoute,
+      onOpenDiagnostics: _openDiagnostics,
+    );
+    final courseSection = data == null
+        ? TodayCoursePlaceholder(
+            loading: courses.loading,
+            error: error,
+            onRetry: () => _loadCourses(force: true),
+          )
+        : SectionReveal(
+            key: const Key('today-course-content'),
+            child: TodayCourseSection(
+              data: data!,
+              now: _now,
+              loading: courses.loading,
+              error: error,
+              expanded: _coursesExpanded,
+              onToggleExpanded: () =>
+                  setState(() => _coursesExpanded = !_coursesExpanded),
+              onRetry: () => _loadCourses(force: true),
+              onOpenSchedule: widget.onOpenFeature == null
+                  ? null
+                  : () => widget.onOpenFeature!('schedule'),
+              demo: widget.service.isDemo,
+              checkinSection: checkin,
+              checkinCourses: personalCheckIns,
+              onCheckInRetry: () => _loadCheckIn(force: true),
+              onOpenCheckIn: () => widget.onOpenFeature?.call('checkin'),
+            ),
+          );
+    final gradeNoticeBanner = TodayGradeNoticeBanner(
+      accountId: widget.accountId,
+      localStore: widget.service.isDemo
+          ? null
+          : widget.fileActions.localFeatureStore,
+      refreshToken: _gradeNoticeToken,
+      onOpenGrades: widget.onOpenFeature == null
+          ? null
+          : () => widget.onOpenFeature!('grades'),
+    );
+    final checkInSection = TodayCheckInSection(
+      section: checkin,
+      now: _now,
+      hasCoursesToday: hasCoursesToday,
+      todaySchedule: data,
+      homework: homework.value,
+      handledByCourses: hasCoursesToday,
+      fusedCourseIds: fusedCheckInIds,
+      onRetry: () => _loadCheckIn(force: true),
+      onOpen: () => widget.onOpenFeature?.call('checkin'),
+    );
+    final examSection = TodayExamSection(
+      key: ValueKey((widget.accountId, widget.accountName, widget.storageRoot)),
+      service: widget.service,
+      now: _now,
+      refreshToken: examRefreshToken,
+      onOpen: widget.onOpenFeature,
+      onVisibilityChanged: (visible) {
+        if (_examsVisible != visible && mounted) {
+          setState(() => _examsVisible = visible);
+        }
+      },
+      onWeekNumberChanged: (week) {
+        if (_weekNumber != week && mounted) {
+          setState(() => _weekNumber = week);
+        }
+      },
+    );
+    final homeworkSection = TodayHomeworkSection(
+      section: homework,
+      now: _now,
+      onOpenItem: _openHomework,
+      onRetry: () => _loadHomework(force: true),
+      onOpen: widget.onOpenFeature == null
+          ? null
+          : () => widget.onOpenFeature!('homework'),
+    );
+    final tasksSection = TodayTasksSection(
+      section: tasks,
+      now: _now,
+      visibleHomeworkIds: todayVisibleHomework(
+        homework.value,
+        CourseVisibilityScope.of(context),
+        _now,
+      ).map((item) => item.id).toSet(),
+      onRetry: _loadTasks,
+      onOpen: _openTasks,
+    );
+    final allQuiet = _isAllQuietToday(context);
+    final allQuietView = TodayAllQuietView(now: _now);
+
     return PageRefreshShortcut(
       onRefresh: busy ? null : () => load(force: true),
       child: CupertinoPageScaffold(
@@ -435,116 +540,31 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
               padding: EdgeInsets.symmetric(horizontal: horizontalInset),
               sliver: SliverList.list(
                 children: [
-                  TodayDateContext(label: _headerDateLabel),
-                  TodayStatusStrip(
-                    demo: widget.service.isDemo,
-                    accountId: widget.accountId,
-                    loadingLabels: _loadingLabels,
-                    readySections: _readySections,
-                    errorSections: _errorSections,
-                    routeRevision: routeRevision,
-                    captivePortal: _captivePortal,
-                    onOpenWifiSettings: widget.fileActions.openWifiSettings,
-                    verifiedRoute:
-                        widget.verifiedRoute ??
-                        ServiceCapabilities.resolve(
-                          widget.service,
-                        ).verifiedRoute,
-                    onOpenDiagnostics: _openDiagnostics,
-                  ),
-                  if (data == null)
-                    TodayCoursePlaceholder(
-                      loading: courses.loading,
-                      error: error,
-                      onRetry: () => _loadCourses(force: true),
+                  if (splitDesktop)
+                    TodayDesktopBoard(
+                      dateContext: dateContext,
+                      statusStrip: statusStrip,
+                      gradeNoticeBanner: gradeNoticeBanner,
+                      courseSection: courseSection,
+                      homeworkSection: homeworkSection,
+                      checkInSection: checkInSection,
+                      examSection: examSection,
+                      tasksSection: tasksSection,
+                      allQuiet: allQuiet,
+                      allQuietView: allQuietView,
+                      onOpenFeature: widget.onOpenFeature,
                     )
-                  else
-                    SectionReveal(
-                      key: const Key('today-course-content'),
-                      child: TodayCourseSection(
-                        data: data!,
-                        now: _now,
-                        loading: courses.loading,
-                        error: error,
-                        expanded: _coursesExpanded,
-                        onToggleExpanded: () => setState(
-                          () => _coursesExpanded = !_coursesExpanded,
-                        ),
-                        onRetry: () => _loadCourses(force: true),
-                        onOpenSchedule: widget.onOpenFeature == null
-                            ? null
-                            : () => widget.onOpenFeature!('schedule'),
-                        demo: widget.service.isDemo,
-                        checkinSection: checkin,
-                        checkinCourses: personalCheckIns,
-                        onCheckInRetry: () => _loadCheckIn(force: true),
-                        onOpenCheckIn: () =>
-                            widget.onOpenFeature?.call('checkin'),
-                      ),
-                    ),
-                  TodayGradeNoticeBanner(
-                    accountId: widget.accountId,
-                    localStore: widget.service.isDemo
-                        ? null
-                        : widget.fileActions.localFeatureStore,
-                    refreshToken: _gradeNoticeToken,
-                    onOpenGrades: widget.onOpenFeature == null
-                        ? null
-                        : () => widget.onOpenFeature!('grades'),
-                  ),
-                  TodayCheckInSection(
-                    section: checkin,
-                    now: _now,
-                    hasCoursesToday: hasCoursesToday,
-                    todaySchedule: data,
-                    homework: homework.value,
-                    handledByCourses: hasCoursesToday,
-                    fusedCourseIds: fusedCheckInIds,
-                    onRetry: () => _loadCheckIn(force: true),
-                    onOpen: () => widget.onOpenFeature?.call('checkin'),
-                  ),
-                  TodayExamSection(
-                    key: ValueKey((
-                      widget.accountId,
-                      widget.accountName,
-                      widget.storageRoot,
-                    )),
-                    service: widget.service,
-                    now: _now,
-                    refreshToken: examRefreshToken,
-                    onOpen: widget.onOpenFeature,
-                    onVisibilityChanged: (visible) {
-                      if (_examsVisible != visible && mounted) {
-                        setState(() => _examsVisible = visible);
-                      }
-                    },
-                    onWeekNumberChanged: (week) {
-                      if (_weekNumber != week && mounted) {
-                        setState(() => _weekNumber = week);
-                      }
-                    },
-                  ),
-                  TodayHomeworkSection(
-                    section: homework,
-                    now: _now,
-                    onOpenItem: _openHomework,
-                    onRetry: () => _loadHomework(force: true),
-                    onOpen: widget.onOpenFeature == null
-                        ? null
-                        : () => widget.onOpenFeature!('homework'),
-                  ),
-                  TodayTasksSection(
-                    section: tasks,
-                    now: _now,
-                    visibleHomeworkIds: todayVisibleHomework(
-                      homework.value,
-                      CourseVisibilityScope.of(context),
-                      _now,
-                    ).map((item) => item.id).toSet(),
-                    onRetry: _loadTasks,
-                    onOpen: _openTasks,
-                  ),
-                  if (_isAllQuietToday(context)) TodayAllQuietView(now: _now),
+                  else ...[
+                    dateContext,
+                    statusStrip,
+                    courseSection,
+                    gradeNoticeBanner,
+                    checkInSection,
+                    examSection,
+                    homeworkSection,
+                    tasksSection,
+                    if (allQuiet) allQuietView,
+                  ],
                   SizedBox(height: bottomClearance),
                 ],
               ),

@@ -81,6 +81,8 @@ token 层与视觉常量。
     - `static const resourceTeal = CupertinoDynamicColor.withBrightness( color: Color(0xff08777c), darkColor: Color(0xff66d9df), );`  <sub>:66</sub>
     - `static const connectionOnline = Color(0xff34c759);`  <sub>:71</sub>
     - `static const connectionOffline = CupertinoColors.systemOrange;`  <sub>:72</sub>
+    - `static const brandSurface = CupertinoDynamicColor.withBrightness( color: Color(0xffe5e4d8), darkColor: Color(0xff1e2d22), );`  <sub>:75</sub>
+    - `static const brandBorder = CupertinoDynamicColor.withBrightness( color: Color(0xff7d8d76), darkColor: Color(0xff44604a), );`  <sub>:79</sub>
 
 ## design/tokens/components.dart
 
@@ -138,13 +140,40 @@ token 层与视觉常量。
 ## design/tokens/layout.dart
 
 - `abstract final class GinkgoLayout` — Layout breakpoints and structural dimensions.
-  <sub>class · design/tokens/layout.dart:6</sub>
-    - `static const double desktopBreakpoint = 760.0;`  <sub>:8</sub>
-    - `static const double desktopSidebarWidth = 248.0;`  <sub>:11</sub>
-    - `static const double rowHeight = 52.0;`  <sub>:14</sub>
-    - `static const double formMaxWidth = 420.0;`  <sub>:15</sub>
-    - `static bool isDesktop(BuildContext context) => …`  <sub>:18</sub>
-    - `static double panelRadius(BuildContext context) => …`  <sub>:21</sub>
+  <sub>class · design/tokens/layout.dart:7</sub>
+    - `static const double desktopBreakpoint = 760.0;`  <sub>:9</sub>
+    - `static const double desktopSidebarWidth = 228.0;`  <sub>:12</sub>
+    - `static const double desktopSidebarCollapsedWidth = 0.0;`  <sub>:13</sub>
+    - `static const double desktopBrandBadgeSize = 34.0;`  <sub>:14</sub>
+    - `static const double desktopAboutBadgeSize = 30.0;`  <sub>:15</sub>
+    - `static const double desktopLoginCompactBadgeSize = 64.0;`  <sub>:16</sub>
+    - `static const double rowHeight = 52.0;`  <sub>:19</sub>
+    - `static const double desktopRowHeight = 40.0;`  <sub>:20</sub>
+    - `static const double formMaxWidth = 420.0;`  <sub>:21</sub>
+    - `static const double desktopContentMaxWidth = 960.0;`  <sub>:22</sub>
+    - `static const double desktopWideContentMaxWidth = 1180.0;`  <sub>:23</sub>
+    - `static const double desktopSplitBreakpoint = 840.0;`  <sub>:24</sub>
+    - `static const double desktopMasterPaneWidth = 360.0;`  <sub>:25</sub>
+    - `static const double desktopScheduleInspectorWidth = 320.0;`  <sub>:26</sub>
+    - `static const double desktopTodaySideColumnWidth = 340.0;`  <sub>:27</sub>
+    - `static const double desktopGradeScoreColWidth = 84.0;`  <sub>:28</sub>
+    - `static const double desktopGradeCreditColWidth = 72.0;`  <sub>:29</sub>
+    - `static const double desktopGradeTypeColWidth = 110.0;`  <sub>:30</sub>
+    - `static const double desktopGradeCodeColWidth = 110.0;`  <sub>:31</sub>
+    - `static const double desktopTableRowMinHeight = 44.0;`  <sub>:32</sub>
+    - `static const double desktopPickerMaxWidth = 360.0;`  <sub>:33</sub>
+    - `static const double desktopPickerMaxHeight = 440.0;`  <sub>:34</sub>
+    - `static const double desktopCommandPaletteMaxWidth = 480.0;`  <sub>:35</sub>
+    - `static const double desktopCommandPaletteMaxHeight = 420.0;`  <sub>:36</sub>
+    - `static const double desktopIconTileSize = 36.0;`  <sub>:37</sub>
+    - `static const double desktopToolbarButtonWidth = 32.0;`  <sub>:38</sub>
+    - `static const double desktopToolbarButtonHeight = 30.0;`  <sub>:39</sub>
+    - `static const double desktopSidebarIndicatorWidth = 3.0;`  <sub>:40</sub>
+    - `static const double desktopSidebarIndicatorHeight = 14.0;`  <sub>:41</sub>
+    - `static const double desktopScrollbarThickness = 4.0;`  <sub>:42</sub>
+    - `static bool isDesktop(BuildContext context) => …`  <sub>:45</sub>
+    - `static bool isDesktopPlatform(BuildContext context) => …`  <sub>:48</sub>
+    - `static double panelRadius(BuildContext context) => …`  <sub>:54</sub>
 
 ## design/tokens/motion.dart
 
@@ -181,12 +210,13 @@ token 层与视觉常量。
     - `static const double badge = 7.0;`  <sub>:7</sub>
     - `static const double button = 8.0;`  <sub>:8</sub>
     - `static const double compact = 10.0;`  <sub>:9</sub>
-    - `static const double panel = 12.0;`  <sub>:10</sub>
-    - `static const double dialog = 18.0;`  <sub>:11</sub>
-    - `static const double sheet = 24.0;`  <sub>:12</sub>
-    - `static const double group = 16.0;` — Inset list groups stay softly rounded without making each section read as  <sub>:16</sub>
-    - `static const double pill = 999.0;`  <sub>:17</sub>
-    - `static final borderRadiusDialog = BorderRadius.circular(dialog);`  <sub>:19</sub>
+    - `static const double desktopCard = 10.0;`  <sub>:10</sub>
+    - `static const double panel = 12.0;`  <sub>:11</sub>
+    - `static const double dialog = 18.0;`  <sub>:12</sub>
+    - `static const double sheet = 24.0;`  <sub>:13</sub>
+    - `static const double group = 16.0;` — Inset list groups stay softly rounded without making each section read as  <sub>:17</sub>
+    - `static const double pill = 999.0;`  <sub>:18</sub>
+    - `static final borderRadiusDialog = BorderRadius.circular(dialog);`  <sub>:20</sub>
 
 ## design/tokens/spacing.dart
 
@@ -203,36 +233,51 @@ token 层与视觉常量。
     - `static const desktopPageInset = 24.0;`  <sub>:22</sub>
     - `static const edgeInsetsPage = EdgeInsets.symmetric(horizontal: pageInset);`  <sub>:24</sub>
     - `static const edgeInsetsDesktopPage = EdgeInsets.fromLTRB( desktopPageInset, 22, desktopPageInset, 6, );`  <sub>:25</sub>
-    - `static const edgeInsetsCard = EdgeInsets.all(base);`  <sub>:31</sub>
-    - `static const edgeInsetsListTile = EdgeInsets.symmetric( horizontal: base, vertical: 10, );`  <sub>:32</sub>
-    - `static const edgeInsetsBadge = EdgeInsets.symmetric( horizontal: 8, vertical: 5, );`  <sub>:36</sub>
-    - `static const edgeInsetsPickerAction = EdgeInsets.symmetric(horizontal: 12);`  <sub>:40</sub>
-    - `static const edgeInsetsPickerCompactAction = EdgeInsets.symmetric( horizontal: 8, );`  <sub>:41</sub>
-    - `static const edgeInsetsPickerTitle = EdgeInsets.only(top: 6);`  <sub>:44</sub>
-    - `static const edgeInsetsSectionStart = EdgeInsets.only(top: 20);`  <sub>:45</sub>
-    - `static const edgeInsetsStatusGlyphAlignment = EdgeInsets.only(top: 2);`  <sub>:46</sub>
-    - `static const edgeInsetsBalanceHero = EdgeInsets.symmetric( horizontal: pageInset, vertical: 20, );`  <sub>:47</sub>
-    - `static const edgeInsetsFact = EdgeInsets.symmetric( horizontal: 16, vertical: 13, );`  <sub>:51</sub>
-    - `static EdgeInsets summaryStart({ required bool single, required bool desktop, }) => …`  <sub>:56</sub>
-    - `static const double xxs = 2.0;`  <sub>:61</sub>
-    - `static const double xs = 4.0;`  <sub>:62</sub>
-    - `static const double compact = 5.0;`  <sub>:63</sub>
-    - `static const double small = 6.0;`  <sub>:64</sub>
-    - `static const double medium = 10.0;`  <sub>:65</sub>
-    - `static const double inset = 14.0;`  <sub>:66</sub>
-    - `static const double lg = 20.0;`  <sub>:67</sub>
-    - `static const double spacious = 28.0;`  <sub>:68</sub>
-    - `static const double touchTarget = 48.0;`  <sub>:69</sub>
-    - `static const double hairline = 0.5;`  <sub>:70</sub>
-    - `static const double opticalIconInset = 1.0;`  <sub>:71</sub>
-    - `static const double meterBarHeight = 3.0;`  <sub>:72</sub>
-    - `static const double factLabelWidth = 124.0;`  <sub>:73</sub>
-    - `static const double metricColumnWidth = 108.0;`  <sub>:74</sub>
-    - `static const double metricGridSpacing = 18.0;`  <sub>:75</sub>
-    - `static const double bottomScrollClearance = 96.0;`  <sub>:76</sub>
-    - `static const double wheelPickerHeight = 216.0;`  <sub>:77</sub>
-    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:79</sub>
-    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:83</sub>
+    - `static const edgeInsetsDesktopHeader = EdgeInsets.fromLTRB( desktopPageInset, 14, desktopPageInset, 12, );`  <sub>:31</sub>
+    - `static const edgeInsetsCard = EdgeInsets.all(base);`  <sub>:37</sub>
+    - `static const edgeInsetsListTile = EdgeInsets.symmetric( horizontal: base, vertical: 10, );`  <sub>:38</sub>
+    - `static const edgeInsetsDesktopListTile = EdgeInsets.symmetric( horizontal: 14, vertical: 7, );`  <sub>:42</sub>
+    - `static const edgeInsetsDesktopSidebarItem = EdgeInsets.symmetric( horizontal: 10, vertical: 5, );`  <sub>:46</sub>
+    - `static const edgeInsetsDesktopSidebarSearch = EdgeInsets.symmetric( horizontal: 10, vertical: 6, );`  <sub>:50</sub>
+    - `static const edgeInsetsDesktopBrand = EdgeInsets.fromLTRB(12, 10, 12, 10);`  <sub>:54</sub>
+    - `static const edgeInsetsDesktopPickerHeader = EdgeInsets.fromLTRB( 16, 12, 12, 10, );`  <sub>:55</sub>
+    - `static const edgeInsetsDesktopPickerRow = EdgeInsets.symmetric( horizontal: 14, vertical: 8, );`  <sub>:61</sub>
+    - `static const edgeInsetsDesktopBento = EdgeInsets.symmetric( horizontal: xl, vertical: md, );`  <sub>:65</sub>
+    - `static const edgeInsetsDesktopTableHeader = EdgeInsets.symmetric( horizontal: base, vertical: sm, );`  <sub>:69</sub>
+    - `static const edgeInsetsDesktopTableRow = EdgeInsets.symmetric( horizontal: base, vertical: md, );`  <sub>:73</sub>
+    - `static const edgeInsetsDesktopInspector = EdgeInsets.all(base);`  <sub>:77</sub>
+    - `static const edgeInsetsBadge = EdgeInsets.symmetric( horizontal: 8, vertical: 5, );`  <sub>:78</sub>
+    - `static const edgeInsetsPickerAction = EdgeInsets.symmetric(horizontal: 12);`  <sub>:82</sub>
+    - `static const edgeInsetsPickerCompactAction = EdgeInsets.symmetric( horizontal: 8, );`  <sub>:83</sub>
+    - `static const edgeInsetsPickerTitle = EdgeInsets.only(top: 6);`  <sub>:86</sub>
+    - `static const edgeInsetsSectionStart = EdgeInsets.only(top: 20);`  <sub>:87</sub>
+    - `static const edgeInsetsDesktopSectionStart = EdgeInsets.only(top: 14);`  <sub>:88</sub>
+    - `static const desktopTrafficLightInset = 32.0;`  <sub>:89</sub>
+    - `static const desktopLoginTopGap = 16.0;`  <sub>:90</sub>
+    - `static const desktopLoginViewportThreshold = 820.0;`  <sub>:91</sub>
+    - `static const edgeInsetsStatusGlyphAlignment = EdgeInsets.only(top: 2);`  <sub>:92</sub>
+    - `static const edgeInsetsBalanceHero = EdgeInsets.symmetric( horizontal: pageInset, vertical: 20, );`  <sub>:93</sub>
+    - `static const edgeInsetsFact = EdgeInsets.symmetric( horizontal: 16, vertical: 13, );`  <sub>:97</sub>
+    - `static EdgeInsets summaryStart({ required bool single, required bool desktop, }) => …`  <sub>:102</sub>
+    - `static const double xxs = 2.0;`  <sub>:107</sub>
+    - `static const double xs = 4.0;`  <sub>:108</sub>
+    - `static const double compact = 5.0;`  <sub>:109</sub>
+    - `static const double small = 6.0;`  <sub>:110</sub>
+    - `static const double medium = 10.0;`  <sub>:111</sub>
+    - `static const double inset = 14.0;`  <sub>:112</sub>
+    - `static const double lg = 20.0;`  <sub>:113</sub>
+    - `static const double spacious = 28.0;`  <sub>:114</sub>
+    - `static const double touchTarget = 48.0;`  <sub>:115</sub>
+    - `static const double hairline = 0.5;`  <sub>:116</sub>
+    - `static const double opticalIconInset = 1.0;`  <sub>:117</sub>
+    - `static const double meterBarHeight = 3.0;`  <sub>:118</sub>
+    - `static const double factLabelWidth = 124.0;`  <sub>:119</sub>
+    - `static const double metricColumnWidth = 108.0;`  <sub>:120</sub>
+    - `static const double metricGridSpacing = 18.0;`  <sub>:121</sub>
+    - `static const double bottomScrollClearance = 96.0;`  <sub>:122</sub>
+    - `static const double wheelPickerHeight = 216.0;`  <sub>:123</sub>
+    - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:125</sub>
+    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:129</sub>
 
 ## design/tokens/typography.dart
 
@@ -246,16 +291,21 @@ token 层与视觉常量。
     - `static const headline = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 17, fontWeight: FontWeight.w600, letterSpacing: -0.4, color: GinkgoColors.label, );`  <sub>:40</sub>
     - `static const body = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 17, letterSpacing: -0.25, color: GinkgoColors.label, );`  <sub>:50</sub>
     - `static const focusTitleSize = 20.0;`  <sub>:59</sub>
-    - `static const bodyCondensedSize = 16.0;`  <sub>:61</sub>
-    - `static const calloutSize = 15.0;`  <sub>:62</sub>
-    - `static const metricSize = 24.0;`  <sub>:63</sub>
-    - `static const heroTitleSize = 28.0;`  <sub>:64</sub>
-    - `static const metricProminentSize = 32.0;`  <sub>:65</sub>
-    - `static const bodyCondensed = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: bodyCondensedSize, letterSpacing: -0.2, color: GinkgoColors.label, );` — Dense rows and sidebars. 16 and 15 are the two most used sizes in the  <sub>:70</sub>
-    - `static const callout = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: calloutSize, letterSpacing: -0.18, color: GinkgoColors.label, );`  <sub>:79</sub>
-    - `static const subheadline = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 14, letterSpacing: -0.15, color: GinkgoColors.label, );`  <sub>:88</sub>
-    - `static const footnote = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 13, letterSpacing: -0.08, color: GinkgoColors.secondaryLabel, );`  <sub>:97</sub>
-    - `static const caption = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 12, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:106</sub>
-    - `static const caption2 = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 11, letterSpacing: 0.06, color: GinkgoColors.tertiaryLabel, );`  <sub>:115</sub>
-    - `static const tabLabel = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: -0.24, color: GinkgoColors.tertiaryLabel, );` — Keeps Cupertino tab labels on the app's bundled typefaces while retaining  <sub>:126</sub>
-    - `static const tabularDigits = [FontFeature.tabularFigures()];`  <sub>:136</sub>
+    - `static const desktopHeadingSize = 20.0;`  <sub>:60</sub>
+    - `static const desktopBodySize = 14.0;`  <sub>:61</sub>
+    - `static const desktopSubtitleSize = 12.0;`  <sub>:62</sub>
+    - `static const bodyCondensedSize = 16.0;`  <sub>:64</sub>
+    - `static const calloutSize = 15.0;`  <sub>:65</sub>
+    - `static const metricSize = 24.0;`  <sub>:66</sub>
+    - `static const heroTitleSize = 28.0;`  <sub>:67</sub>
+    - `static const metricProminentSize = 32.0;`  <sub>:68</sub>
+    - `static const desktopBody = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: desktopBodySize, letterSpacing: -0.1, color: GinkgoColors.label, );`  <sub>:70</sub>
+    - `static const desktopSubtitle = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: desktopSubtitleSize, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:79</sub>
+    - `static const bodyCondensed = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: bodyCondensedSize, letterSpacing: -0.2, color: GinkgoColors.label, );` — Dense rows and sidebars. 16 and 15 are the two most used sizes in the  <sub>:91</sub>
+    - `static const callout = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: calloutSize, letterSpacing: -0.18, color: GinkgoColors.label, );`  <sub>:100</sub>
+    - `static const subheadline = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 14, letterSpacing: -0.15, color: GinkgoColors.label, );`  <sub>:109</sub>
+    - `static const footnote = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 13, letterSpacing: -0.08, color: GinkgoColors.secondaryLabel, );`  <sub>:118</sub>
+    - `static const caption = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 12, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:127</sub>
+    - `static const caption2 = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 11, letterSpacing: 0.06, color: GinkgoColors.tertiaryLabel, );`  <sub>:136</sub>
+    - `static const tabLabel = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: -0.24, color: GinkgoColors.tertiaryLabel, );` — Keeps Cupertino tab labels on the app's bundled typefaces while retaining  <sub>:147</sub>
+    - `static const tabularDigits = [FontFeature.tabularFigures()];`  <sub>:157</sub>

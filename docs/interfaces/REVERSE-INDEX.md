@@ -136,6 +136,7 @@
 | `features/finance/finance_visuals.dart` | formatCompactYuan → dart-feature-finance.md<br>formatVialScaleYuan → dart-feature-finance.md<br>FinanceInstrumentPanel → dart-feature-finance.md |
 | `features/grades/grade_simulator_panel.dart` | GradeSimulatorPanel → dart-feature-grades.md |
 | `features/grades/grades_course_widgets.dart` | GradeCourseRow → dart-feature-grades.md |
+| `features/grades/grades_desktop_table.dart` | GradesSortMode → dart-feature-grades.md<br>GradesDesktopTable → dart-feature-grades.md |
 | `features/grades/grades_page.dart` | GradesPage → dart-feature-grades.md |
 | `features/grades/grades_visuals.dart` | GradesInstrumentCard → dart-feature-grades.md |
 | `features/graduate/graduate_course_controls.dart` | GraduateCourseControls → dart-feature-graduate.md |
@@ -180,6 +181,7 @@
 | `features/schedule/schedule_controls.dart` | ScheduleControls → dart-feature-schedule.md |
 | `features/schedule/schedule_course_detail.dart` | ScheduleCourseDetailPage → dart-feature-schedule.md |
 | `features/schedule/schedule_day_strip.dart` | ScheduleDayStrip → dart-feature-schedule.md |
+| `features/schedule/schedule_desktop_inspector.dart` | ScheduleDesktopInspector → dart-feature-schedule.md |
 | `features/schedule/schedule_export_and_custom_sheets.dart` | ScheduleExportFormat → dart-feature-schedule.md<br>ScheduleExportChoice → dart-feature-schedule.md<br>CustomCourseEditorOutcome → dart-feature-schedule.md<br>showScheduleExportSheet → dart-feature-schedule.md<br>showCustomCourseEditorSheet → dart-feature-schedule.md<br>buildScheduleExportDownload → dart-feature-schedule.md<br>showScheduleConflictSheet → dart-feature-schedule.md |
 | `features/schedule/schedule_grid.dart` | ScheduleGrid → dart-feature-schedule.md |
 | `features/schedule/schedule_grid_course_block.dart` | ScheduleGridCourseBlock → dart-feature-schedule.md |
@@ -207,6 +209,7 @@
 | `features/today/today_course_focus.dart` | TodayCourseWindow → dart-feature-today.md<br>TodayCourseFocus → dart-feature-today.md |
 | `features/today/today_course_list.dart` | TodayCourseRow → dart-feature-today.md<br>TodayCourseEmpty → dart-feature-today.md<br>TodayCourseEmptyBadge → dart-feature-today.md |
 | `features/today/today_course_section.dart` | TodayCoursePlaceholder → dart-feature-today.md<br>TodayCourseSection → dart-feature-today.md |
+| `features/today/today_desktop_board.dart` | TodayDesktopBoard → dart-feature-today.md |
 | `features/today/today_exam_section.dart` | TodayExamSection → dart-feature-today.md |
 | `features/today/today_grade_notice_banner.dart` | TodayGradeNoticeBanner → dart-feature-today.md |
 | `features/today/today_homework_section.dart` | todayVisibleHomework → dart-feature-today.md<br>TodayHomeworkSection → dart-feature-today.md |
@@ -511,9 +514,11 @@
 | `widgets/course_range_page.dart` | CourseRangePage → dart-widgets.md |
 | `widgets/date_tile.dart` | DateTile → dart-widgets.md |
 | `widgets/day_scroll_physics.dart` | DayScrollPhysics → dart-widgets.md |
+| `widgets/desktop_content_frame.dart` | DesktopContentScope → dart-widgets.md |
+| `widgets/desktop_split_pane.dart` | DesktopSplitPane → dart-widgets.md<br>DesktopDetailEmptyState → dart-widgets.md |
 | `widgets/diagnostic_hints.dart` | DiagnosticHintOverlay → dart-widgets.md |
 | `widgets/feature_intro.dart` | FeatureIntro → dart-widgets.md<br>FeatureSectionTitle → dart-widgets.md |
-| `widgets/ginkgo_mark.dart` | GinkgoMark → dart-widgets.md |
+| `widgets/ginkgo_mark.dart` | GinkgoBrandBadge → dart-widgets.md<br>GinkgoMark → dart-widgets.md |
 | `widgets/ginkgo_primitives.dart` | GinkgoCard → dart-widgets.md<br>GinkgoButtonVariant → dart-widgets.md<br>GinkgoActionButton → dart-widgets.md<br>GinkgoProgressiveRow → dart-widgets.md |
 | `widgets/ginkgo_visuals.dart` | GinkgoIconTile → dart-widgets.md<br>GinkgoBadge → dart-widgets.md |
 | `widgets/liquid_vial_gauge.dart` | LiquidPalette → dart-widgets.md<br>LiquidVialWell → dart-widgets.md |
@@ -535,8 +540,9 @@
 | `widgets/top_bounce_scroll_physics.dart` | TopBounceScrollPhysics → dart-widgets.md |
 | `widgets/verified_route_label.dart` | VerifiedRouteLabel → dart-widgets.md |
 | `widgets/visual_section.dart` | TodayVisualDivider → dart-widgets.md<br>TodayVisualSection → dart-widgets.md<br>TodaySectionHeader → dart-widgets.md |
+| `workspace/desktop_command_palette.dart` | showDesktopCommandPalette → dart-workspace.md |
 | `workspace/desktop_workspace_shell.dart` | DesktopWorkspaceShell → dart-workspace.md |
-| `workspace/desktop_workspace_sidebar.dart` | workspaceBrandIdentity → dart-workspace.md<br>workspaceSidebarItem → dart-workspace.md<br>workspaceSidebarFooter → dart-workspace.md |
+| `workspace/desktop_workspace_sidebar.dart` | workspaceBrandIdentity → dart-workspace.md<br>workspaceSidebarSearchTrigger → dart-workspace.md<br>workspaceSidebarSectionHeader → dart-workspace.md<br>workspaceSidebarItem → dart-workspace.md<br>workspaceSidebarFooter → dart-workspace.md |
 | `workspace/mobile_workspace_shell.dart` | MobileWorkspaceShell → dart-workspace.md |
 | `workspace/more_hub_cards.dart` | MoreControlHub → dart-workspace.md |
 | `workspace/more_page.dart` | MorePage → dart-workspace.md |

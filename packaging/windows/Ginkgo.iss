@@ -53,7 +53,7 @@ UninstallDisplayIcon={app}\{#AppExeName}
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription=Ginkgo Windows installer
 VersionInfoProductName={#AppName}
-VersionInfoProductVersion={#AppVersion}
+VersionInfoProductVersion={#NumericVersion}.0
 VersionInfoVersion={#NumericVersion}.0
 
 [Languages]

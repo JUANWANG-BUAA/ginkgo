@@ -6,6 +6,7 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'undergraduate_sections.dart';
@@ -133,8 +134,10 @@ class _UndergraduatePageState extends State<UndergraduatePage> {
 
   @override
   Widget build(BuildContext context) {
-    final horizontalInset = ((MediaQuery.sizeOf(context).width - 900) / 2)
-        .clamp(0.0, double.infinity);
+    final horizontalInset = DesktopContentScope.desktopInsetFor(
+      context,
+      maxWidth: 900.0,
+    );
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
         context,

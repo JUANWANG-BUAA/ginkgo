@@ -10,7 +10,7 @@
 - `class LoginBrandHeader extends StatelessWidget` — Branded hero mark, title, and tagline shown at the top of the sign-in form.
   <sub>class · features/auth/login_brand_header.dart:7</sub>
     - `const LoginBrandHeader({super.key, required this.tallViewport});`  <sub>:8</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:16</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:17</sub>
 
 ## features/auth/login_challenge_row.dart
 
@@ -51,10 +51,10 @@
 ## features/auth/login_page.dart
 
 - `class LoginPage extends StatefulWidget`
-  <sub>class · features/auth/login_page.dart:24</sub>
-    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.initialAccountHint, this.initialRoute, this.onRetryPreferences, this.challengeGateway, this.savedCredential, this.beforeSessionAction, });`  <sub>:25</sub>
-    - `final Future<void> Function()? beforeSessionAction;`  <sub>:50</sub>
-    - `State<LoginPage> createState() => …`  <sub>:53</sub>
+  <sub>class · features/auth/login_page.dart:25</sub>
+    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.initialAccountHint, this.initialRoute, this.onRetryPreferences, this.challengeGateway, this.savedCredential, this.beforeSessionAction, });`  <sub>:26</sub>
+    - `final Future<void> Function()? beforeSessionAction;`  <sub>:51</sub>
+    - `State<LoginPage> createState() => …`  <sub>:54</sub>
 
 ## features/auth/login_retry_pause.dart
 

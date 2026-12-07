@@ -78,10 +78,10 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
             children: [
               if (widget.selected)
                 Positioned(
-                  left: 3,
+                  left: GinkgoSpacing.xs,
                   child: Container(
-                    width: 3,
-                    height: 16,
+                    width: GinkgoLayout.desktopSidebarIndicatorWidth,
+                    height: GinkgoLayout.desktopSidebarIndicatorHeight,
                     decoration: BoxDecoration(
                       color: accent,
                       borderRadius: BorderRadius.circular(GinkgoRadii.micro),
@@ -89,9 +89,10 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                   ),
                 ),
               CupertinoButton(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 11,
-                  vertical: 8,
+                padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
+                minimumSize: const Size(
+                  GinkgoLayout.desktopToolbarButtonWidth,
+                  GinkgoLayout.desktopToolbarButtonHeight,
                 ),
                 onPressed: widget.onPressed,
                 onFocusChange: (value) => setState(() => focused = value),
@@ -102,7 +103,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                       count: widget.unreadCount,
                       child: Icon(
                         widget.icon,
-                        size: 16,
+                        size: GinkgoIconTokens.glyphMd,
                         color: widget.selected
                             ? accent
                             : CupertinoColors.secondaryLabel.resolveFrom(

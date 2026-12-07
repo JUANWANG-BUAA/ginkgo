@@ -62,11 +62,11 @@
     - `Future<BackgroundReminderStatus> backgroundReminderStatus() async {…}`  <sub>:40</sub>
     - `Future<String> notificationPermission() async => …`  <sub>:62</sub>
     - `Future<String> requestNotifications() async => …`  <sub>:67</sub>
-    - `Future<bool> openNotifications() async => …`  <sub>:71</sub>
-    - `Future<bool> openAppSettings() async => …`  <sub>:76</sub>
-    - `Future<bool> shareProject() async {…}`  <sub>:81</sub>
-    - `Future<String> networkStatus() async => …`  <sub>:92</sub>
-    - `Future<bool> openWifiSettings() async => …`  <sub>:97</sub>
+    - `Future<bool> openNotifications() async {…}`  <sub>:71</sub>
+    - `Future<bool> openAppSettings() async {…}`  <sub>:89</sub>
+    - `Future<bool> shareProject() async {…}`  <sub>:106</sub>
+    - `Future<String> networkStatus() async => …`  <sub>:117</sub>
+    - `Future<bool> openWifiSettings() async => …`  <sub>:122</sub>
 
 ## platform/update_download_section.dart
 

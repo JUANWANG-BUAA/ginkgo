@@ -1,7 +1,10 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Tooltip;
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
@@ -65,86 +68,135 @@ class ApplePageHeader extends StatelessWidget {
     final resolvedIcon = icon;
     final canPop = Navigator.of(context).canPop();
     final accent = CupertinoTheme.of(context).primaryColor;
+    final scope = DesktopContentScope.maybeOf(context);
+    final sidebarCollapsed = scope?.sidebarCollapsed ?? false;
+    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
     return PinnedHeaderSliver(
-      child: ColoredBox(
-        color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
+          border: Border(
+            bottom: BorderSide(
+              color: GinkgoSurfaceTokens.dividerColor(context),
+              width: GinkgoSpacing.hairline,
+            ),
+          ),
+        ),
         child: SafeArea(
           bottom: false,
           child: Padding(
-            key: const Key('desktop-page-heading'),
-            padding: GinkgoSpacing.edgeInsetsDesktopPage,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (leading != null) ...[
-                  leading!,
-                  const SizedBox(width: GinkgoSpacing.sm),
-                ] else if (canPop) ...[
-                  CupertinoButton(
-                    key: const Key('desktop-page-back'),
-                    padding: const EdgeInsets.all(GinkgoSpacing.sm),
-                    minimumSize: const Size(48, 48),
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    child: Semantics(
-                      label: '返回上一页',
-                      child: const Icon(CupertinoIcons.chevron_left, size: 20),
+            padding: sidebarCollapsed && isMac && !canPop
+                ? const EdgeInsets.only(
+                    top: GinkgoSpacing.desktopTrafficLightInset,
+                  )
+                : EdgeInsets.zero,
+            child: Padding(
+              key: const Key('desktop-page-heading'),
+              padding: GinkgoSpacing.edgeInsetsDesktopHeader,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(width: GinkgoSpacing.sm),
+                  ] else if (canPop) ...[
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: CupertinoButton(
+                        key: const Key('desktop-page-back'),
+                        padding: const EdgeInsets.all(GinkgoSpacing.sm),
+                        minimumSize: const Size(48, 48),
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        child: Semantics(
+                          label: '返回上一页',
+                          child: const Icon(
+                            CupertinoIcons.chevron_left,
+                            size: 20,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                  const SizedBox(width: GinkgoSpacing.sm),
-                ],
-                if (resolvedIcon != null) ...[
-                  GinkgoIconTile(
-                    icon: resolvedIcon,
-                    size: 44,
-                    iconSize: 22,
-                    color: accent,
-                  ),
-                  const SizedBox(width: GinkgoSpacing.md),
-                ],
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        resolvedSection,
-                        style: GinkgoTypography.caption.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: CupertinoColors.secondaryLabel.resolveFrom(
-                            context,
+                    const SizedBox(width: GinkgoSpacing.sm),
+                  ] else if (sidebarCollapsed &&
+                      scope?.onExpandSidebar != null) ...[
+                    Tooltip(
+                      message: isMac ? '显示侧栏 (⌘\\)' : '显示侧栏 (Ctrl+\\)',
+                      child: MouseRegion(
+                        cursor: SystemMouseCursors.click,
+                        child: CupertinoButton(
+                          key: const Key('desktop-sidebar-expand'),
+                          padding: const EdgeInsets.all(GinkgoSpacing.small),
+                          minimumSize: const Size(
+                            GinkgoLayout.desktopToolbarButtonWidth,
+                            GinkgoLayout.desktopToolbarButtonHeight,
                           ),
-                        ),
-                      ),
-                      const SizedBox(height: GinkgoSpacing.xs),
-                      Semantics(
-                        header: true,
-                        child: DefaultTextStyle.merge(
-                          style: const TextStyle(
-                            fontSize: GinkgoTypography.metricSize,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: -0.5,
-                          ),
-                          child: largeTitle,
-                        ),
-                      ),
-                      if (resolvedSubtitle != null) ...[
-                        const SizedBox(height: GinkgoSpacing.xs),
-                        Text(
-                          resolvedSubtitle,
-                          style: GinkgoTypography.footnote.copyWith(
+                          onPressed: scope!.onExpandSidebar,
+                          child: Icon(
+                            CupertinoIcons.sidebar_left,
+                            size: GinkgoIconTokens.glyphMd,
                             color: CupertinoColors.secondaryLabel.resolveFrom(
                               context,
                             ),
                           ),
                         ),
+                      ),
+                    ),
+                    const SizedBox(width: GinkgoSpacing.sm),
+                  ],
+                  if (resolvedIcon != null) ...[
+                    GinkgoIconTile(
+                      icon: resolvedIcon,
+                      size: GinkgoLayout.desktopIconTileSize,
+                      iconSize: GinkgoIconTokens.glyphMd,
+                      color: accent,
+                    ),
+                    const SizedBox(width: GinkgoSpacing.md),
+                  ],
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          resolvedSection,
+                          style: GinkgoTypography.caption.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: CupertinoColors.secondaryLabel.resolveFrom(
+                              context,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: GinkgoSpacing.xxs),
+                        Semantics(
+                          header: true,
+                          child: DefaultTextStyle.merge(
+                            style: const TextStyle(
+                              fontSize: GinkgoTypography.desktopHeadingSize,
+                              fontWeight: FontWeight.w600,
+                              letterSpacing: -0.4,
+                            ),
+                            child: largeTitle,
+                          ),
+                        ),
+                        if (resolvedSubtitle != null) ...[
+                          const SizedBox(height: GinkgoSpacing.xxs),
+                          Text(
+                            resolvedSubtitle,
+                            style: GinkgoTypography.desktopSubtitle.copyWith(
+                              color: CupertinoColors.secondaryLabel.resolveFrom(
+                                context,
+                              ),
+                            ),
+                          ),
+                        ],
                       ],
-                    ],
+                    ),
                   ),
-                ),
-                if (trailing != null) ...[
-                  const SizedBox(width: GinkgoSpacing.base),
-                  trailing!,
+                  if (trailing != null) ...[
+                    const SizedBox(width: GinkgoSpacing.base),
+                    trailing!,
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
         ),
@@ -226,7 +278,9 @@ class AppleSection extends StatelessWidget {
   final bool animateSize;
   @override
   Widget build(BuildContext context) => Padding(
-    padding: GinkgoSpacing.edgeInsetsSectionStart,
+    padding: GinkgoLayout.isDesktopPlatform(context)
+        ? GinkgoSpacing.edgeInsetsDesktopSectionStart
+        : GinkgoSpacing.edgeInsetsSectionStart,
     // The section is a semantic boundary with explicit children. Without it
     // Flutter folds every row, header and footer of the section into one
     // node whose label is their concatenated text and whose bounds cover the
@@ -330,13 +384,14 @@ class AppleListTile extends StatelessWidget {
   final double minimumHeight;
   final double leadingSize;
   @override
-  Widget build(BuildContext context) => Semantics(
-    // One node per row: the title and subtitle read together and the row's own
-    // tap action stays on it. A trailing control keeps its own node, so it
-    // cannot replace the row's action in the merged row.
-    container: true,
-    child: ConstrainedBox(
-      constraints: BoxConstraints(minHeight: minimumHeight),
+  Widget build(BuildContext context) {
+    final desktopPlatform = GinkgoLayout.isDesktopPlatform(context);
+    final effectiveMinHeight =
+        desktopPlatform && minimumHeight == AppleDesign.rowHeight
+        ? GinkgoLayout.desktopRowHeight
+        : minimumHeight;
+    final tile = ConstrainedBox(
+      constraints: BoxConstraints(minHeight: effectiveMinHeight),
       child: LayoutBuilder(
         builder: (context, constraints) {
           // Reserve full text width on narrow screens and at large system text
@@ -346,16 +401,34 @@ class AppleListTile extends StatelessWidget {
               constraints.maxWidth /
                       (MediaQuery.textScalerOf(context).scale(17) / 17) <
                   360;
+          final titleWidget = desktopPlatform
+              ? DefaultTextStyle.merge(
+                  style: const TextStyle(
+                    fontSize: GinkgoTypography.desktopBodySize,
+                  ),
+                  child: _wrapText(title),
+                )
+              : _wrapText(title);
+          final subtitleWidget = subtitle == null
+              ? null
+              : (desktopPlatform
+                    ? DefaultTextStyle.merge(
+                        style: const TextStyle(
+                          fontSize: GinkgoTypography.desktopSubtitleSize,
+                        ),
+                        child: _wrapText(subtitle!),
+                      )
+                    : _wrapText(subtitle!));
           return PressFeedback(
             enabled: onTap != null,
             child: CupertinoListTile(
-              title: _wrapText(title),
+              title: titleWidget,
               subtitle: stackInfo
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (subtitle != null) _wrapText(subtitle!),
-                        if (subtitle != null)
+                        ?subtitleWidget,
+                        if (subtitleWidget != null)
                           const SizedBox(height: GinkgoSpacing.xs),
                         DefaultTextStyle(
                           style: CupertinoTheme.of(context).textTheme.textStyle
@@ -369,9 +442,7 @@ class AppleListTile extends StatelessWidget {
                         ),
                       ],
                     )
-                  : subtitle == null
-                  ? null
-                  : _wrapText(subtitle!),
+                  : subtitleWidget,
               additionalInfo: stackInfo ? null : additionalInfo,
               leading: leading,
               trailing: trailing == null
@@ -383,21 +454,64 @@ class AppleListTile extends StatelessWidget {
                       horizontal: GinkgoSpacing.base,
                       vertical: GinkgoSpacing.small,
                     )
-                  : GinkgoSpacing.edgeInsetsListTile,
+                  : (desktopPlatform
+                        ? GinkgoSpacing.edgeInsetsDesktopListTile
+                        : GinkgoSpacing.edgeInsetsListTile),
               leadingToTitle: 12,
               leadingSize: leadingSize,
             ),
           );
         },
       ),
-    ),
-  );
+    );
+    return Semantics(
+      // One node per row: the title and subtitle read together and the row's own
+      // tap action stays on it. A trailing control keeps its own node, so it
+      // cannot replace the row's action in the merged row.
+      container: true,
+      child: desktopPlatform && onTap != null
+          ? _DesktopHoverTile(child: tile)
+          : tile,
+    );
+  }
   Widget _wrapText(Widget child) => Builder(
     builder: (context) => DefaultTextStyle(
       style: DefaultTextStyle.of(context).style,
       softWrap: true,
       overflow: TextOverflow.visible,
       child: child,
+    ),
+  );
+}
+
+class _DesktopHoverTile extends StatefulWidget {
+  const _DesktopHoverTile({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_DesktopHoverTile> createState() => _DesktopHoverTileState();
+}
+
+class _DesktopHoverTileState extends State<_DesktopHoverTile> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) => MouseRegion(
+    cursor: SystemMouseCursors.click,
+    onEnter: (_) => setState(() => _hovered = true),
+    onExit: (_) => setState(() => _hovered = false),
+    child: DecoratedBox(
+      decoration: BoxDecoration(
+        color: _hovered
+            ? CupertinoColors.tertiarySystemFill
+                  .resolveFrom(context)
+                  .withValues(alpha: 0.4)
+            : CupertinoColors.systemBackground
+                  .resolveFrom(context)
+                  .withValues(alpha: 0),
+      ),
+      child: widget.child,
     ),
   );
 }

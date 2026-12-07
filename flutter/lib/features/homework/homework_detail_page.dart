@@ -27,6 +27,8 @@ class HomeworkDetailPage extends StatefulWidget {
     this.taskService,
     this.storageRoot,
     this.openTaskOnLinked = true,
+    this.embedded = false,
+    this.onClose,
   });
   final HomeworkItem item;
 
@@ -36,6 +38,8 @@ class HomeworkDetailPage extends StatefulWidget {
   final LocalTaskGateway? taskService;
   final String? storageRoot;
   final bool openTaskOnLinked;
+  final bool embedded;
+  final VoidCallback? onClose;
   @override
   State<HomeworkDetailPage> createState() => _HomeworkDetailPageState();
 }
@@ -108,23 +112,17 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-      context,
-    ),
-    navigationBar: CupertinoNavigationBar(
-      middle: const Text('作业详情'),
-      previousPageTitle: '作业',
-      trailing: AppleToolbarButton(
-        label: '刷新作业详情',
-        busy: busy,
-        onPressed: busy ? null : () => load(force: true),
-        child: busy
-            ? const GinkgoActivity(size: 17)
-            : const Icon(CupertinoIcons.refresh),
-      ),
-    ),
-    child: SafeArea(
+  Widget build(BuildContext context) {
+    final refreshButton = AppleToolbarButton(
+      label: '刷新作业详情',
+      busy: busy,
+      onPressed: busy ? null : () => load(force: true),
+      child: busy
+          ? const GinkgoActivity(size: 17)
+          : const Icon(CupertinoIcons.refresh),
+    );
+    final body = SafeArea(
+      top: !widget.embedded,
       child: ListView(
         padding: const EdgeInsets.only(bottom: GinkgoSpacing.xl),
         children: [
@@ -348,8 +346,58 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
           const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
         ],
       ),
-    ),
-  );
+    );
+    if (widget.embedded) {
+      return ColoredBox(
+        color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
+        child: Column(
+          children: [
+            Padding(
+              padding: GinkgoSpacing.edgeInsetsDesktopPickerHeader,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      '作业详情',
+                      style: GinkgoTypography.headline.copyWith(
+                        color: CupertinoColors.label.resolveFrom(context),
+                      ),
+                    ),
+                  ),
+                  refreshButton,
+                  if (widget.onClose != null) ...[
+                    const SizedBox(width: GinkgoSpacing.xs),
+                    AppleToolbarButton(
+                      key: const Key('homework-detail-close'),
+                      label: '关闭详情',
+                      onPressed: widget.onClose,
+                      child: const Icon(CupertinoIcons.xmark),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            Container(
+              height: GinkgoSpacing.hairline,
+              color: GinkgoSurfaceTokens.dividerColor(context),
+            ),
+            Expanded(child: body),
+          ],
+        ),
+      );
+    }
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+        context,
+      ),
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('作业详情'),
+        previousPageTitle: '作业',
+        trailing: refreshButton,
+      ),
+      child: body,
+    );
+  }
   Widget _field(String label, String value) => Padding(
     padding: GinkgoSpacing.edgeInsetsCard,
     child: Align(

@@ -55,11 +55,11 @@
 ## features/graduate/graduate_page.dart
 
 - `typedef GraduateLoader = Future<GraduateRead> Function(`
-  <sub>typedef · features/graduate/graduate_page.dart:22</sub>
+  <sub>typedef · features/graduate/graduate_page.dart:23</sub>
 - `class GraduatePage extends StatefulWidget`
-  <sub>class · features/graduate/graduate_page.dart:27</sub>
-    - `const GraduatePage({ super.key, this.loader, this.service, this.creditMapGateway, this.initialView = GraduateView.credits, this.onOpenFeature, });`  <sub>:28</sub>
-    - `State<GraduatePage> createState() => …`  <sub>:44</sub>
+  <sub>class · features/graduate/graduate_page.dart:28</sub>
+    - `const GraduatePage({ super.key, this.loader, this.service, this.creditMapGateway, this.initialView = GraduateView.credits, this.onOpenFeature, });`  <sub>:29</sub>
+    - `State<GraduatePage> createState() => …`  <sub>:45</sub>
 
 ## features/graduate/graduate_sections.dart
 

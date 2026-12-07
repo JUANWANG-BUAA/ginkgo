@@ -9,8 +9,10 @@ import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/grades/grade_simulator_panel.dart';
 import 'package:ginkgo_mirror/features/grades/grades_course_widgets.dart';
+import 'package:ginkgo_mirror/features/grades/grades_desktop_table.dart';
 import 'package:ginkgo_mirror/features/grades/grades_visuals.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -252,8 +254,10 @@ class _GradesPageState extends State<GradesPage> {
 
   @override
   Widget build(BuildContext context) {
-    final horizontalInset = ((MediaQuery.sizeOf(context).width - 900) / 2)
-        .clamp(0.0, double.infinity);
+    final horizontalInset = DesktopContentScope.desktopInsetFor(
+      context,
+      maxWidth: 900.0,
+    );
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
         context,
@@ -436,6 +440,11 @@ class _GradesPageState extends State<GradesPage> {
               description: '成绩尚未发布，或当前学期没有课程。',
             ),
           ],
+        )
+      else if (DesktopContentScope.canSplit(context))
+        GradesDesktopTable(
+          courses: data.courses,
+          termName: _termName(data.termId),
         )
       else
         AppleSection(

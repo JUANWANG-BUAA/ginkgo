@@ -28,6 +28,8 @@ List<Widget> buildHomeworkListSlivers({
   required ValueChanged<int> onToggleFilter,
   required VoidCallback onShowAll,
   required VoidCallback onClearFilters,
+  String? selectedId,
+  ValueChanged<HomeworkItem>? onSelectItem,
 }) {
   final hasSearch = search.trim().isNotEmpty;
   final dividerColor = GinkgoSurfaceTokens.dividerColor(context);
@@ -118,6 +120,7 @@ List<Widget> buildHomeworkListSlivers({
           final item = visible[index];
           final isFirst = index == 0;
           final isLast = index == visible.length - 1;
+          final selected = selectedId != null && selectedId == item.id;
           final borderColor = GinkgoSurfaceTokens.borderColor(context);
           final bw = GinkgoSurfaceTokens.borderWidth;
           return Padding(
@@ -129,9 +132,13 @@ List<Widget> buildHomeworkListSlivers({
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: GinkgoColors.secondaryGroupedBackground.resolveFrom(
-                    context,
-                  ),
+                  color: selected
+                      ? CupertinoTheme.of(
+                          context,
+                        ).primaryColor.withValues(alpha: 0.10)
+                      : GinkgoColors.secondaryGroupedBackground.resolveFrom(
+                          context,
+                        ),
                   border: Border(
                     top: isFirst
                         ? BorderSide(color: borderColor, width: bw)
@@ -148,15 +155,17 @@ List<Widget> buildHomeworkListSlivers({
                     HomeworkItemTile(
                       item: item,
                       clock: clock,
-                      onTap: () => Navigator.of(context).push(
-                        CupertinoPageRoute<void>(
-                          builder: (_) => HomeworkDetailPage(
-                            fileActions: fileActions,
-                            item: item,
-                            service: service,
-                          ),
-                        ),
-                      ),
+                      onTap: onSelectItem != null
+                          ? () => onSelectItem(item)
+                          : () => Navigator.of(context).push(
+                              CupertinoPageRoute<void>(
+                                builder: (_) => HomeworkDetailPage(
+                                  fileActions: fileActions,
+                                  item: item,
+                                  service: service,
+                                ),
+                              ),
+                            ),
                     ),
                     if (!isLast)
                       Padding(

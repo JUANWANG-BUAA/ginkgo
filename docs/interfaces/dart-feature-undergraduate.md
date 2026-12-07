@@ -8,9 +8,9 @@
 ## features/undergraduate/undergraduate_page.dart
 
 - `class UndergraduatePage extends StatefulWidget` — 本科生教务中心（BYXT 课表、本科考试安排、学分成绩总览与教务快捷入口）。
-  <sub>class · features/undergraduate/undergraduate_page.dart:17</sub>
-    - `const UndergraduatePage({ super.key, required this.service, this.onOpenFeature, });`  <sub>:18</sub>
-    - `State<UndergraduatePage> createState() => …`  <sub>:28</sub>
+  <sub>class · features/undergraduate/undergraduate_page.dart:18</sub>
+    - `const UndergraduatePage({ super.key, required this.service, this.onOpenFeature, });`  <sub>:19</sub>
+    - `State<UndergraduatePage> createState() => …`  <sub>:29</sub>
 
 ## features/undergraduate/undergraduate_sections.dart
 

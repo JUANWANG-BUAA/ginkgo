@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_mark.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/release_notes_view.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
@@ -112,9 +113,8 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
         ),
         children: [
           AppleListTile(
-            leading: const Icon(
-              CupertinoIcons.leaf_arrow_circlepath,
-              color: AppleDesign.accent,
+            leading: const GinkgoBrandBadge(
+              size: GinkgoLayout.desktopAboutBadgeSize,
             ),
             title: const Text('当前安装版本'),
             subtitle: Text(installed?.label ?? '读取中…'),

@@ -124,7 +124,11 @@ async function updateReleaseLinks() {
           (Date.parse(b.published_at) || 0) - (Date.parse(a.published_at) || 0),
       );
     const mac = releases.find(
-      (item) => /^v\d/.test(item.tag_name) && releaseAsset(item, ".dmg"),
+      (item) =>
+        (/^(?:desktop|macos)-v\d/.test(item.tag_name) ||
+          /^v\d/.test(item.tag_name)) &&
+        releaseAsset(item, ".dmg") &&
+        trustedReleaseURL(item.html_url, "tag/"),
     );
     const android = releases.find(
       (item) =>
@@ -135,20 +139,33 @@ async function updateReleaseLinks() {
     );
     const windows = releases.find(
       (item) =>
-        /^windows-v\d/.test(item.tag_name) &&
+        /^(?:desktop|windows)-v\d/.test(item.tag_name) &&
         (releaseAsset(item, "-windows-x64-setup.exe") ||
-          releaseAsset(item, "-windows-x64.zip")),
+          releaseAsset(item, "-windows-x64.zip")) &&
+        trustedReleaseURL(item.html_url, "tag/"),
     );
     if (mac) {
+      const dmg = releaseAsset(mac, ".dmg");
+      const dmgUrl = dmg.browser_download_url;
+      updateLinks("[data-download-dmg]", dmgUrl);
       updateLinks(
-        "[data-download-dmg]",
-        releaseAsset(mac, ".dmg").browser_download_url,
+        "[data-download-dmg-proxy]",
+        "https://gh-proxy.com/" + dmgUrl,
       );
       updateText("[data-latest-version]", mac.tag_name);
-      const zip = releaseAsset(mac, ".zip");
+      updateText(
+        "[data-macos-version]",
+        mac.tag_name.replace(/^(?:desktop|macos)-v|^v/, ""),
+      );
+      if (trustedReleaseURL(mac.html_url, "tag/"))
+        updateLinks("[data-macos-release]", mac.html_url);
+      const macZip = releaseAsset(mac, "-macos-universal.zip");
       const sums = releaseAsset(mac, "checksums.txt");
-      if (zip) updateLinks("[data-download-zip]", zip.browser_download_url);
-      if (sums) updateLinks("[data-checksums]", sums.browser_download_url);
+      if (macZip) updateLinks("[data-download-zip]", macZip.browser_download_url);
+      if (sums) {
+        updateLinks("[data-checksums]", sums.browser_download_url);
+        updateLinks("[data-macos-checksums]", sums.browser_download_url);
+      }
     }
     if (android) {
       const apk = releaseAsset(
@@ -182,13 +199,18 @@ async function updateReleaseLinks() {
         "[data-download-windows-proxy]",
         "https://gh-proxy.com/" + primary,
       );
-      if (zip)
+      if (zip) {
         updateLinks("[data-download-windows-zip]", zip.browser_download_url);
+        updateLinks(
+          "[data-download-windows-zip-proxy]",
+          "https://gh-proxy.com/" + zip.browser_download_url,
+        );
+      }
       updateText(
         "[data-windows-version]",
-        windows.tag_name.slice("windows-v".length),
+        windows.tag_name.replace(/^(?:desktop|windows)-v/, ""),
       );
-      if (trustedReleaseURL(windows.html_url, "tag/windows-v"))
+      if (trustedReleaseURL(windows.html_url, "tag/"))
         updateLinks("[data-windows-release]", windows.html_url);
       const sums = releaseAsset(windows, "checksums.txt");
       if (sums)

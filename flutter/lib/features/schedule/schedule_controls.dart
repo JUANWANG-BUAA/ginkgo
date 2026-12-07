@@ -1,8 +1,10 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'schedule_style.dart';
@@ -26,6 +28,7 @@ class ScheduleControls extends StatelessWidget {
     this.onExportIcs,
     this.onAddCustomCourse,
     this.examMode = false,
+    this.desktopViewModeBar,
   });
   final ScheduleResponse snapshot;
   final Map<String, ScheduleTerm> terms;
@@ -42,6 +45,7 @@ class ScheduleControls extends StatelessWidget {
   final VoidCallback? onExportIcs;
   final VoidCallback? onAddCustomCourse;
   final bool examMode;
+  final Widget? desktopViewModeBar;
 
   @override
   Widget build(BuildContext context) {
@@ -249,6 +253,143 @@ class ScheduleControls extends StatelessWidget {
         ),
       ),
     );
+    final weekNumbers = [for (final week in snapshot.weeks) week.number];
+    final weekIdx = weekNumbers.indexOf(selectedWeek);
+    final prevWeek = weekIdx > 0 ? weekNumbers[weekIdx - 1] : null;
+    final nextWeek =
+        weekIdx >= 0 && weekIdx < weekNumbers.length - 1
+        ? weekNumbers[weekIdx + 1]
+        : null;
+
+    if (GinkgoLayout.isDesktopPlatform(context)) {
+      final scope = DesktopContentScope.maybeOf(context);
+      final showExpand =
+          scope != null && scope.sidebarCollapsed && scope.onExpandSidebar != null;
+      final actions = [
+        if (!examMode)
+          AppleToolbarButton(
+            key: const Key('schedule-search-toggle'),
+            label: searchActive ? '收起搜索' : '搜索课程',
+            onPressed: onToggleSearch,
+            child: Icon(
+              CupertinoIcons.search,
+              color: searchActive
+                  ? primary
+                  : CupertinoColors.label.resolveFrom(context),
+            ),
+          ),
+        if (!examMode && onAddCustomCourse != null)
+          AppleToolbarButton(
+            key: const Key('schedule-add-custom'),
+            label: '新增自建课程',
+            onPressed: busy ? null : onAddCustomCourse,
+            child: const Icon(CupertinoIcons.add),
+          ),
+        if (!examMode &&
+            onExportIcs != null &&
+            (canExport ?? snapshot.courses.isNotEmpty))
+          AppleToolbarButton(
+            key: const Key('schedule-export-ics'),
+            label: '导出日历',
+            onPressed: busy ? null : onExportIcs,
+            child: const Icon(CupertinoIcons.share),
+          ),
+        AppleToolbarButton(
+          key: const Key('schedule-refresh-button'),
+          label: examMode ? '刷新考试安排' : '刷新课表',
+          busy: busy,
+          onPressed: busy ? null : onRefresh,
+          child: busy
+              ? const GinkgoActivity(size: 17)
+              : const Icon(CupertinoIcons.refresh),
+        ),
+      ];
+      final navigationGroup = Wrap(
+        spacing: GinkgoSpacing.xs,
+        runSpacing: GinkgoSpacing.xs,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          if (showExpand) ...[
+            if (defaultTargetPlatform == TargetPlatform.macOS)
+              const SizedBox(width: GinkgoSpacing.xxl),
+            AppleToolbarButton(
+              key: const Key('desktop-sidebar-expand'),
+              label: '展开侧栏',
+              onPressed: scope.onExpandSidebar,
+              child: const Icon(CupertinoIcons.sidebar_left),
+            ),
+          ],
+          if (canPop)
+            CupertinoButton(
+              key: const Key('schedule-back-button'),
+              padding: EdgeInsets.zero,
+              minimumSize: GinkgoButtonTokens.minTarget,
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Icon(CupertinoIcons.back, color: primary),
+            ),
+          termButton,
+          if (examMode)
+            examTitle
+          else ...[
+            AppleToolbarButton(
+              key: const Key('schedule-prev-week'),
+              label: '上一周',
+              onPressed: prevWeek == null ? null : () => onSelectWeek(prevWeek),
+              child: const Icon(CupertinoIcons.chevron_left),
+            ),
+            weekButton,
+            AppleToolbarButton(
+              key: const Key('schedule-next-week'),
+              label: '下一周',
+              onPressed: nextWeek == null ? null : () => onSelectWeek(nextWeek),
+              child: const Icon(CupertinoIcons.chevron_right),
+            ),
+            currentWeekButton,
+          ],
+        ],
+      );
+      return Container(
+        padding: GinkgoSpacing.edgeInsetsDesktopHeader,
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: GinkgoSurfaceTokens.dividerColor(context),
+              width: GinkgoSpacing.hairline,
+            ),
+          ),
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final singleRow =
+                desktopViewModeBar == null || constraints.maxWidth >= 980;
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Row(
+                  children: [
+                    Expanded(child: navigationGroup),
+                    if (singleRow && desktopViewModeBar != null) ...[
+                      const SizedBox(width: GinkgoSpacing.md),
+                      desktopViewModeBar!,
+                    ],
+                    const SizedBox(width: GinkgoSpacing.sm),
+                    Row(mainAxisSize: MainAxisSize.min, children: actions),
+                  ],
+                ),
+                if (!singleRow && desktopViewModeBar != null) ...[
+                  const SizedBox(height: GinkgoSpacing.xs),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: desktopViewModeBar!,
+                  ),
+                ],
+              ],
+            );
+          },
+        ),
+      );
+    }
+
     return Padding(
       padding: EdgeInsets.only(left: canPop ? GinkgoSpacing.xs : GinkgoSpacing.pageInset, top: GinkgoSpacing.xs, right: GinkgoSpacing.sm),
       child: Column(

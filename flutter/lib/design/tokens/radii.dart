@@ -7,6 +7,7 @@ abstract final class GinkgoRadii {
   static const double badge = 7.0;
   static const double button = 8.0;
   static const double compact = 10.0;
+  static const double desktopCard = 10.0;
   static const double panel = 12.0;
   static const double dialog = 18.0;
   static const double sheet = 24.0;

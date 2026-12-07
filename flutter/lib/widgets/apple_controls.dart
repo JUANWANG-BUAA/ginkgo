@@ -1,7 +1,9 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart' show Tooltip;
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_surfaces.dart';
+import 'package:ginkgo_mirror/widgets/desktop_picker_dialog.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_modal_sheet.dart';
 
 /// Presents a discrete choice with the system action sheet.
@@ -16,6 +18,15 @@ Future<T?> choose<T>(
   T? selected,
 }) {
   if (values.isEmpty) return Future<T?>.value();
+  if (GinkgoLayout.isDesktopPlatform(context)) {
+    return showDesktopPickerDialog<T>(
+      context,
+      title: title,
+      values: values,
+      label: label,
+      selected: selected,
+    );
+  }
   return showCupertinoModalPopup<T>(
     context: context,
     builder: (sheetContext) => CupertinoActionSheet(
@@ -48,6 +59,15 @@ Future<T?> chooseWheel<T>(
   T? selected,
 }) {
   if (values.isEmpty) return Future<T?>.value();
+  if (GinkgoLayout.isDesktopPlatform(context)) {
+    return showDesktopPickerDialog<T>(
+      context,
+      title: title,
+      values: values,
+      label: label,
+      selected: selected,
+    );
+  }
   final found = selected == null ? -1 : values.indexOf(selected);
   var index = found < 0 ? 0 : found;
   return showGinkgoModalSheet<T>(
@@ -170,32 +190,11 @@ class AppleToolbarButton extends StatelessWidget {
         enabled: onPressed != null,
         onTap: onPressed,
         excludeSemantics: true,
-        child: CupertinoButton(
-          padding: const EdgeInsets.all(GinkgoSpacing.sm),
-          minimumSize: const Size(48, 48),
-          onPressed: onPressed,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              color: CupertinoColors.secondarySystemGroupedBackground
-                  .resolveFrom(context),
-              borderRadius: BorderRadius.circular(GinkgoRadii.button),
-              border: Border.all(
-                color: CupertinoColors.separator
-                    .resolveFrom(context)
-                    .withValues(alpha: 0.35),
-                width: 0.5,
-              ),
-            ),
-            child: SizedBox(
-              width: 34,
-              height: 32,
-              child: Center(
-                child: IconTheme.merge(
-                  data: const IconThemeData(size: 19),
-                  child: child,
-                ),
-              ),
-            ),
+        child: Tooltip(
+          message: label,
+          child: _DesktopToolbarHoverButton(
+            onPressed: onPressed,
+            child: child,
           ),
         ),
       );
@@ -293,4 +292,66 @@ class ApplePickerTile<T> extends StatelessWidget {
             },
     ),
   );
+}
+
+class _DesktopToolbarHoverButton extends StatefulWidget {
+  const _DesktopToolbarHoverButton({
+    required this.onPressed,
+    required this.child,
+  });
+
+  final VoidCallback? onPressed;
+  final Widget child;
+
+  @override
+  State<_DesktopToolbarHoverButton> createState() =>
+      _DesktopToolbarHoverButtonState();
+}
+
+class _DesktopToolbarHoverButtonState
+    extends State<_DesktopToolbarHoverButton> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final activeHover = _hovered && widget.onPressed != null;
+    return MouseRegion(
+      cursor: widget.onPressed != null
+          ? SystemMouseCursors.click
+          : SystemMouseCursors.basic,
+      onEnter: (_) => setState(() => _hovered = true),
+      onExit: (_) => setState(() => _hovered = false),
+      child: CupertinoButton(
+        padding: const EdgeInsets.all(GinkgoSpacing.sm),
+        minimumSize: const Size(48, 48),
+        onPressed: widget.onPressed,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: activeHover
+                ? CupertinoColors.tertiarySystemFill.resolveFrom(context)
+                : CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+                    context,
+                  ),
+            borderRadius: BorderRadius.circular(GinkgoRadii.button),
+            border: Border.all(
+              color: CupertinoColors.separator
+                  .resolveFrom(context)
+                  .withValues(alpha: activeHover ? 0.55 : 0.35),
+              width: 0.5,
+            ),
+          ),
+          child: SizedBox(
+            width: GinkgoLayout.desktopToolbarButtonWidth,
+            height: GinkgoLayout.desktopToolbarButtonHeight,
+            child: Center(
+              child: IconTheme.merge(
+                data: const IconThemeData(size: 19),
+                child: widget.child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
 }

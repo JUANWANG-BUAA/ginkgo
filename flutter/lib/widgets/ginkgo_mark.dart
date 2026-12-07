@@ -2,6 +2,33 @@ import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/design/apple_design.dart';
+
+/// Squircle-framed Ginkgo brand badge matching `docs/images/ginkgo-mark.svg`.
+class GinkgoBrandBadge extends StatelessWidget {
+  const GinkgoBrandBadge({
+    super.key,
+    this.size = GinkgoLayout.desktopBrandBadgeSize,
+  });
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: size,
+    height: size,
+    decoration: BoxDecoration(
+      color: GinkgoColors.brandSurface.resolveFrom(context),
+      borderRadius: BorderRadius.circular(GinkgoRadii.compact),
+      border: Border.all(
+        color: GinkgoColors.brandBorder.resolveFrom(context),
+        width: GinkgoSpacing.hairline,
+      ),
+    ),
+    child: Center(child: GinkgoMark(size: size * 0.74)),
+  );
+}
+
 /// Ginkgo 品牌标记：银杏叶的矢量绘制，与 Android 启动图标、主页 logo 同源。
 ///
 /// 用矢量而不是位图有三个理由：任意尺寸清晰、可以按进度“画出来”，并且不新增

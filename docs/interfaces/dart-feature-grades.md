@@ -19,12 +19,21 @@
     - `const GradeCourseRow({super.key, required this.course, required this.term});`  <sub>:10</sub>
     - `Widget build(BuildContext context) => …`  <sub>:15</sub>
 
+## features/grades/grades_desktop_table.dart
+
+- `enum GradesSortMode { original, scoreDesc, creditDesc }`
+  <sub>enum · features/grades/grades_desktop_table.dart:9</sub>
+- `class GradesDesktopTable extends StatefulWidget` — Compact desktop course-grades table with instant sorting and an inline
+  <sub>class · features/grades/grades_desktop_table.dart:13</sub>
+    - `const GradesDesktopTable({ super.key, required this.courses, required this.termName, });`  <sub>:14</sub>
+    - `State<GradesDesktopTable> createState() => …`  <sub>:24</sub>
+
 ## features/grades/grades_page.dart
 
 - `class GradesPage extends StatefulWidget`
-  <sub>class · features/grades/grades_page.dart:17</sub>
-    - `const GradesPage({ super.key, required this.service, this.accountId, this.localStore, });`  <sub>:18</sub>
-    - `State<GradesPage> createState() => …`  <sub>:28</sub>
+  <sub>class · features/grades/grades_page.dart:19</sub>
+    - `const GradesPage({ super.key, required this.service, this.accountId, this.localStore, });`  <sub>:20</sub>
+    - `State<GradesPage> createState() => …`  <sub>:30</sub>
 
 ## features/grades/grades_visuals.dart
 

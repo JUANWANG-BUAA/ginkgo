@@ -12,6 +12,7 @@
 - [features/today/today_course_focus.dart](#featurestodaytodaycoursefocusdart) (2)
 - [features/today/today_course_list.dart](#featurestodaytodaycourselistdart) (3)
 - [features/today/today_course_section.dart](#featurestodaytodaycoursesectiondart) (2)
+- [features/today/today_desktop_board.dart](#featurestodaytodaydesktopboarddart) (1)
 - [features/today/today_exam_section.dart](#featurestodaytodayexamsectiondart) (1)
 - [features/today/today_grade_notice_banner.dart](#featurestodaytodaygradenoticebannerdart) (1)
 - [features/today/today_homework_section.dart](#featurestodaytodayhomeworksectiondart) (2)
@@ -77,6 +78,13 @@
     - `const TodayCourseSection({ super.key, required this.data, required this.now, required this.loading, required this.error, required this.expanded, required this.onToggleExpanded, required this.onRetry, this.onOpenSchedule, this.demo = false, this.checkinSection, this.checkinCourses = const [], this.onCheckInRetry, this.onOpenCheckIn, });`  <sub>:48</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:82</sub>
 
+## features/today/today_desktop_board.dart
+
+- `class TodayDesktopBoard extends StatelessWidget` — Two-column desktop Bento dashboard for [TodayPage].
+  <sub>class · features/today/today_desktop_board.dart:8</sub>
+    - `const TodayDesktopBoard({ super.key, required this.dateContext, required this.statusStrip, required this.gradeNoticeBanner, required this.courseSection, required this.homeworkSection, required this.checkInSection, required this.examSection, required this.tasksSection, required this.allQuiet, required this.allQuietView, this.onOpenFeature, });`  <sub>:9</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:44</sub>
+
 ## features/today/today_exam_section.dart
 
 - `class TodayExamSection extends StatefulWidget`
@@ -103,10 +111,10 @@
 ## features/today/today_page.dart
 
 - `class TodayPage extends StatefulWidget`
-  <sub>class · features/today/today_page.dart:33</sub>
-    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:34</sub>
-    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:58</sub>
-    - `State<TodayPage> createState() => …`  <sub>:60</sub>
+  <sub>class · features/today/today_page.dart:35</sub>
+    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:36</sub>
+    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:60</sub>
+    - `State<TodayPage> createState() => …`  <sub>:62</sub>
 
 ## features/today/today_page_actions.dart
 

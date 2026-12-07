@@ -1,19 +1,20 @@
 # 宣传文案与关键词
 
 > 用途：GitHub 仓库信息、社区发帖、社交分享的统一口径。发布时直接复制，避免各文档说法不一致。
-> **Android 是当前唯一主推平台**：公开版本 Ginkgo 0.1.0-beta.12（build 22）。Windows 0.1.0-alpha.6（build 7，共用工程、不再排期）；macOS / iOS 已冻结（macOS 停在 0.1.0-alpha.7）。下方所有对外文案都以 Android 为主角，冻结平台只在"其它平台"一句带过。
+> **三端统一（Android + macOS + Windows）**：桌面端公开版本 `desktop-v0.1.0-beta.12`（macOS Universal DMG + Windows x64 EXE/ZIP），Android 公开版本 `android-v0.1.0-beta.12`（ARM64 APK）；早期 SwiftUI macOS / iOS 源码已冻结归档（停在 `0.1.0-alpha.7`）。
 
-## 当前口径（Android 主推）
+## 当前口径（三端统一工作台）
 
-**核心介绍**：手机上的北航校园工作台。打开就知道今天要关注什么——课表、作业、签到、图书馆座位、研讨室与校园账户，收进一个 Android 应用；免费开源，学校请求不经过项目自建中转服务器。
+**核心介绍**：三端统一的北航校园工作台（Android + macOS + Windows）。打开就知道今天要关注什么——课表、作业、签到、图书馆座位、研讨室与校园账户收进一套应用；免费开源，Flutter + Rust 本地直连学校系统，不经过项目自建中转服务器。
 
 | 平台 | 状态与入口 |
 |------|----------------|
-| **Android** | **主推**。公开版本 0.1.0-beta.12（build 22），Android 7.0+ / arm64 APK；覆盖工作台、课表与考试、SPOC 作业与学习、实时签到码、图书馆选座与本人借阅、研讨室与门锁码、空教室、博雅、研究生教务与学分地图、校园卡余额、网费流量、财务收入只读、课程评教状态检查、校车时刻表、就业宣讲、学术文化、校园通知与本机待办；应用内更新支持断点续传与安装包校验。真实学校写入与新增只读模块仍按待办推进真机验收 |
-| Windows | 与 Android 共用同一 Flutter 工程，只保证可编译、不再排期。0.1.0-alpha.6（build 7），单文件安装器 + 便携 ZIP；安装器未签名，SmartScreen 可能拦截 |
-| macOS / iOS | 已冻结。保留 Swift/SwiftUI 源码与归档文档，不再功能开发、不再排期；对外只说明"历史版本" |
+| **Android** | **公开试用（Beta）**。公开版本 `0.1.0-beta.12`（build 22），Android 7.0+ / ARM64 APK；覆盖工作台、课表与考试、SPOC 作业与学习、实时签到码、图书馆选座与借阅、研讨室与门锁码、空教室、博雅、研究生与本科生教务、校园卡、网费流量、财务收入只读、评教状态检查、校车、宣讲、校园通知、`.ics` 导出与桌面小组件 |
+| **macOS（Flutter + Rust）** | **公开试用（Beta）**。公开版本 `desktop-v0.1.0-beta.12`，Apple Silicon + Intel 通用 DMG；搭载银杏新图标、透明标题栏、`⌘K` 全局命令面板、今日 7:5 Bento 看板、课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏与成绩排序表格 |
+| **Windows（Flutter + Rust）** | **公开试用（Beta）**。公开版本 `desktop-v0.1.0-beta.12`，x64 Inno Setup 安装器 + 便携 ZIP；与 macOS 共享全套桌面大屏交互 |
+| SwiftUI macOS / iOS | **历史归档（已冻结）**。保留早期的原生 SwiftUI 源码与 `v0.1.0-alpha.7` 归档，不再排期新功能 |
 
-下载链接指向 `android-v0.1.0-beta.12` 与 `windows-v0.1.0-alpha.6`；页面上的版本号与下载地址会在发布新 `android-v*` 标签后自动指向最新包。国内下载速度仍取决于 GitHub 连通性，页面提供第三方代理备用入口并提示核对 SHA-256。避免用“四端功能完全一致”“全平台已稳定”概括当前状态，也避免把尚未验收的学校写入说成可用。对外致谢开源项目（`BUAASubnet/UBAA`、`fontlos/buaa-api`、`CoolwindHF/Auto-BUAA-icw`）时仅表达致谢，不展开说明具体参考内容。主页与 README 的界面素材全部来自 **Android 离线演示模式**（合成数据，无真实账号与个人课程），另有 20 秒演示录屏。
+下载链接分别指向 `desktop-v0.1.0-beta.12`（macOS / Windows）与 `android-v0.1.0-beta.12`（Android）；官网宣传页会根据 GitHub Release API 自动更新三端链接与版本号。国内下载速度取决于 GitHub 连通性，页面提供第三方代理备用入口并提示核对 SHA-256。**不夸大未验收能力**：所有尚未完成真实学校账号核对的写入或新模块仍标注为按待办推进验收；对外致谢开源项目（`BUAASubnet/UBAA`、`fontlos/buaa-api`、`CoolwindHF/Auto-BUAA-icw`）时仅表达致谢。主页与 README 素材均来自**离线演示模式**的合成数据，不含真实账号信息。
 
 ## 命名与品牌
 
@@ -28,10 +29,10 @@
 
 - **仓库名**：`ginkgo`（完整地址 `github.com/JUANWANG-BUAA/ginkgo`，"BUAA"在账号名里）
 - **Description（≤ 120 字符）**：
-  `北航校园工作台 · Android 主推（课表/作业/签到/图书馆/研讨室）· Flutter + Rust · 直连校内系统，无项目自建中转`
+  `北航校园工作台 · Android / macOS / Windows（课表/作业/签到/图书馆/研讨室）· Flutter + Rust · 本机直连无自建中转`
 - **Website**：`https://juanwang-buaa.github.io/ginkgo/`
 - **Topics**：
-  `buaa` `beihang` `android` `flutter` `rust` `campus` `schedule` `checkin` `library-booking` `graduate` `student-tools` `open-source` `windows` `macos` `ios`
+  `buaa` `beihang` `android` `macos` `windows` `flutter` `rust` `campus` `schedule` `checkin` `library-booking` `graduate` `student-tools` `open-source` `ios`
 
 ## 关键词
 
@@ -89,19 +90,20 @@ Flutter + Rust 本地直连学校系统，不经过自建中转服务器；开�
 
 ## 视觉素材
 
+- **桌面端高清截图**（1920 × 1200 PNG + `*-1280.webp`，离线演示合成数据）：
+  `docs/images/desktop-today.png`（今日 Bento 浅色）、`desktop-today-dark.png`（今日 Bento 深色）、`desktop-schedule.png`（周课表双栏与右侧详情）、`desktop-homework.png`（作业 Master-Detail 分栏）、`desktop-grades.png`（成绩多列排序表格）。
 - **Android 原始截图**（1080 × 2400，离线演示合成数据，无个人信息）：
   `docs/images/android-today.png`（工作台）、`android-schedule.png`（课表）、`android-homework.png`（作业）、`android-checkin.png`（签到）、`android-reservations.png`（预约）、`android-cgyy.png`（研讨室）、`android-library.png`（图书馆）
-- **页面优化图**：对应的 `android-*-640.webp` 用于页面展示，原始 PNG 保留作放大预览与下载。
+- **页面优化图**：对应的 `desktop-*-1280.webp` 与 `android-*-640.webp` 用于页面首屏加载，原始高分辨率 PNG 保留用于灯箱放大预览。
 - **演示录屏**：`docs/media/ginkgo-android-demo.mp4`（约 20 秒，真实 Android 构建的离线演示模式）与 `docs/media/ginkgo-cold-start.mp4`（冷启动品牌动画）。
-- **应用图标**：Android 启动图标为银杏叶（自适应图标 + 旧版位图），应用名统一为 “Ginkgo”。
-- **生成方式**：`flutter/integration_test/promo_capture_test.dart` + `scripts/capture-android-module-visual.py`（仅隔离模拟器、仅离线数据）。
-- **社交预览图**：`docs/images/ginkgo-android-social.png`（1200 × 630）；首页 OG 与 Twitter 大图均指向该素材，GitHub Social Preview 也可复用。
-- **项目主页**：`docs/index.html`（GitHub Pages：main 分支 /docs 目录）；主打 Android 下载与三步安装，含 Beta 边界、脱敏反馈、演示录屏和截图灯箱。
-- 冻结平台的旧截图仍留在 `docs/images/`，仅作历史对照，不用于对外宣传
+- **应用图标**：统一使用银杏叶品牌标识；`scripts/generate-desktop-icons.sh` 负责生成 macOS `.icns` 与 Windows `.ico`。
+- **生成方式**：Android 素材由 `flutter/integration_test/promo_capture_test.dart` 生成，桌面端素材由无头 `flutter test` 高分屏渲染导出（仅合成样例数据）。
+- **社交预览图**：`docs/images/ginkgo-android-social.png`（1200 × 630）；首页 OG 与 Twitter 大图指向该素材。
+- **项目主页**：`docs/index.html`（GitHub Pages：main 分支 /docs 目录）；展示桌面端 + 移动端双设备首屏、三端安装卡、Beta 边界、脱敏反馈、演示录屏和截图灯箱。
 
 ## 发布节奏建议
 
-1. 先发校内渠道（班级/实验室群、北航开源社区），收集第一批试用反馈；
+1. 先发校内渠道（班级/实验室群、北航开源社区），收集 Android 与桌面端的第一批试用反馈；
 2. 真实写操作（签到/预约/提交）验收完成后再发 V2EX、少数派等公开渠道；
-3. 每个渠道都带 **项目主页 + GitHub** 两个链接；README 首屏保留演示录屏与 Android 截图，降低理解成本；
-4. 每次 Android 发布后同步更新：仓库 Description、README 顶部下载链接、主页版本号（自动）、[docs/RELEASE-NOTES.md](RELEASE-NOTES.md) 与 [docs/releases/](releases/)。
+3. 每个渠道都带 **项目主页 + GitHub** 两个链接；README 首屏同步展示桌面端工作台与移动端截图/录屏，降低理解成本；
+4. 每次发布 `android-v*` 或 `desktop-v*` 后同步更新：仓库 Description、README 顶部下载链接、主页版本号（自动）、[docs/RELEASE-NOTES.md](RELEASE-NOTES.md) 与 [docs/releases/](releases/)。

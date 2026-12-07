@@ -16,9 +16,11 @@
 - [widgets/course_range_page.dart](#widgetscourserangepagedart) (1)
 - [widgets/date_tile.dart](#widgetsdatetiledart) (1)
 - [widgets/day_scroll_physics.dart](#widgetsdayscrollphysicsdart) (1)
+- [widgets/desktop_content_frame.dart](#widgetsdesktopcontentframedart) (1)
+- [widgets/desktop_split_pane.dart](#widgetsdesktopsplitpanedart) (2)
 - [widgets/diagnostic_hints.dart](#widgetsdiagnostichintsdart) (1)
 - [widgets/feature_intro.dart](#widgetsfeatureintrodart) (2)
-- [widgets/ginkgo_mark.dart](#widgetsginkgomarkdart) (1)
+- [widgets/ginkgo_mark.dart](#widgetsginkgomarkdart) (2)
 - [widgets/ginkgo_primitives.dart](#widgetsginkgoprimitivesdart) (4)
 - [widgets/ginkgo_visuals.dart](#widgetsginkgovisualsdart) (2)
 - [widgets/liquid_vial_gauge.dart](#widgetsliquidvialgaugedart) (2)
@@ -65,15 +67,15 @@
 ## widgets/apple_controls.dart
 
 - `class AppleToolbarButton extends StatelessWidget`
-  <sub>class · widgets/apple_controls.dart:150</sub>
-    - `const AppleToolbarButton({ super.key, required this.child, required this.onPressed, required this.label, this.busy = false, });`  <sub>:151</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:163</sub>
+  <sub>class · widgets/apple_controls.dart:170</sub>
+    - `const AppleToolbarButton({ super.key, required this.child, required this.onPressed, required this.label, this.busy = false, });`  <sub>:171</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:183</sub>
 - `class ApplePickerTile<T> extends StatelessWidget`
-  <sub>class · widgets/apple_controls.dart:235</sub>
-    - `const ApplePickerTile({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, this.enabled = true, this.useWheel = false, });`  <sub>:236</sub>
-    - `final String Function(T) label;`  <sub>:249</sub>
-    - `final void Function(T) onSelected;`  <sub>:250</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:254</sub>
+  <sub>class · widgets/apple_controls.dart:234</sub>
+    - `const ApplePickerTile({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, this.enabled = true, this.useWheel = false, });`  <sub>:235</sub>
+    - `final String Function(T) label;`  <sub>:248</sub>
+    - `final void Function(T) onSelected;`  <sub>:249</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:253</sub>
 
 ## widgets/apple_navigation.dart
 
@@ -101,21 +103,21 @@
 ## widgets/apple_surfaces.dart
 
 - `class ApplePageHeader extends StatelessWidget` — Phone pages keep the native collapsing title. Wide windows use the same
-  <sub>class · widgets/apple_surfaces.dart:10</sub>
-    - `const ApplePageHeader({ super.key, required this.largeTitle, this.trailing, this.leading, this.previousPageTitle, this.border, this.section, this.subtitle, this.icon, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:35</sub>
+  <sub>class · widgets/apple_surfaces.dart:13</sub>
+    - `const ApplePageHeader({ super.key, required this.largeTitle, this.trailing, this.leading, this.previousPageTitle, this.border, this.section, this.subtitle, this.icon, });`  <sub>:14</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:38</sub>
 - `class AppleEmptyState extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:156</sub>
-    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:157</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:172</sub>
+  <sub>class · widgets/apple_surfaces.dart:208</sub>
+    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:209</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:224</sub>
 - `class AppleSection extends StatelessWidget` — Modern inset groups use a continuous corner, a quiet content surface and
-  <sub>class · widgets/apple_surfaces.dart:216</sub>
-    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, });`  <sub>:217</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:228</sub>
+  <sub>class · widgets/apple_surfaces.dart:268</sub>
+    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, });`  <sub>:269</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:280</sub>
 - `class AppleListTile extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:315</sub>
-    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:316</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:333</sub>
+  <sub>class · widgets/apple_surfaces.dart:369</sub>
+    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:370</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:387</sub>
 
 ## widgets/collection_toolbar.dart
 
@@ -155,6 +157,28 @@
     - `DayScrollPhysics applyTo(ScrollPhysics? ancestor) => …`  <sub>:10</sub>
     - `Simulation? createBallisticSimulation( ScrollMetrics position, double velocity, ) {…}`  <sub>:14</sub>
 
+## widgets/desktop_content_frame.dart
+
+- `class DesktopContentScope extends InheritedWidget` — Publishes the desktop content pane's available width and sidebar state so
+  <sub>class · widgets/desktop_content_frame.dart:8</sub>
+    - `const DesktopContentScope({ super.key, required this.paneWidth, required this.sidebarCollapsed, this.onExpandSidebar, required super.child, });`  <sub>:9</sub>
+    - `static DesktopContentScope? maybeOf(BuildContext context) => …`  <sub>:21</sub>
+    - `static double availableWidth(BuildContext context) => …`  <sub>:24</sub>
+    - `static bool canSplit(BuildContext context) => …`  <sub>:27</sub>
+    - `static double desktopInsetFor( BuildContext context, { double maxWidth = GinkgoLayout.desktopContentMaxWidth, }) {…}`  <sub>:31</sub>
+    - `bool updateShouldNotify(DesktopContentScope oldWidget) => …`  <sub>:42</sub>
+
+## widgets/desktop_split_pane.dart
+
+- `class DesktopSplitPane extends StatelessWidget` — Shared two-pane desktop Master-Detail shell with hairline divider and
+  <sub>class · widgets/desktop_split_pane.dart:8</sub>
+    - `const DesktopSplitPane({ super.key, required this.master, required this.detail, this.masterWidth = GinkgoLayout.desktopMasterPaneWidth, this.onEscape, });`  <sub>:9</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:23</sub>
+- `class DesktopDetailEmptyState extends StatelessWidget` — Calm empty state displayed in the detail pane before an item is selected.
+  <sub>class · widgets/desktop_split_pane.dart:47</sub>
+    - `const DesktopDetailEmptyState({ super.key, required this.icon, required this.title, required this.description, });`  <sub>:48</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:60</sub>
+
 ## widgets/diagnostic_hints.dart
 
 - `class DiagnosticHintOverlay extends StatelessWidget`
@@ -175,10 +199,14 @@
 
 ## widgets/ginkgo_mark.dart
 
+- `class GinkgoBrandBadge extends StatelessWidget` — Squircle-framed Ginkgo brand badge matching `docs/images/ginkgo-mark.svg`.
+  <sub>class · widgets/ginkgo_mark.dart:8</sub>
+    - `const GinkgoBrandBadge({ super.key, this.size = GinkgoLayout.desktopBrandBadgeSize, });`  <sub>:9</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:17</sub>
 - `class GinkgoMark extends StatelessWidget` — Ginkgo 品牌标记：银杏叶的矢量绘制，与 Android 启动图标、主页 logo 同源。
-  <sub>class · widgets/ginkgo_mark.dart:9</sub>
-    - `const GinkgoMark({ super.key, this.size = 96, this.color, this.progress = 1, this.veinColor, });`  <sub>:10</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:31</sub>
+  <sub>class · widgets/ginkgo_mark.dart:36</sub>
+    - `const GinkgoMark({ super.key, this.size = 96, this.color, this.progress = 1, this.veinColor, });`  <sub>:37</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:58</sub>
 
 ## widgets/ginkgo_primitives.dart
 

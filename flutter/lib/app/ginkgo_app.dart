@@ -51,7 +51,10 @@ Widget ginkgoApp({
             scrollBehavior: const GinkgoScrollBehavior(),
             locale: const Locale('zh', 'CN'),
             supportedLocales: const [Locale('zh', 'CN')],
-            localizationsDelegates: GlobalCupertinoLocalizations.delegates,
+            localizationsDelegates: [
+              ...GlobalCupertinoLocalizations.delegates,
+              GlobalMaterialLocalizations.delegate,
+            ],
             theme: ginkgoTheme(
               brightness ?? settings.appearance.brightness,
               settings.accent.color,

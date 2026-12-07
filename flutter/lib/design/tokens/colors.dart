@@ -70,4 +70,14 @@ abstract final class GinkgoColors {
 
   static const connectionOnline = Color(0xff34c759);
   static const connectionOffline = CupertinoColors.systemOrange;
+
+  // Brand Badge Surfaces (matching docs/images/ginkgo-mark.svg)
+  static const brandSurface = CupertinoDynamicColor.withBrightness(
+    color: Color(0xffe5e4d8),
+    darkColor: Color(0xff1e2d22),
+  );
+  static const brandBorder = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff7d8d76),
+    darkColor: Color(0xff44604a),
+  );
 }

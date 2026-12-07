@@ -3,16 +3,16 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Ginkgo · 北航校园工作台 Android 版</title>
-    <meta name="description" content="Ginkgo 把北航课表、作业、签到码、图书馆座位、研讨室与校园账户查询收进一个 Android 应用。免费开源，Flutter + Rust 本地直连学校系统，无自建中转服务器。" />
-    <meta name="keywords" content="北航,BUAA,Ginkgo,Android,课表,作业,签到,图书馆,研讨室,校园卡,网费流量,评教,校园助手,开源" />
+    <title>Ginkgo · 北航校园工作台（Android / macOS / Windows）</title>
+    <meta name="description" content="Ginkgo 把北航课表、作业、签到码、图书馆座位、研讨室与校园账户查询收进 Android、macOS 与 Windows 三端工作台。免费开源，Flutter + Rust 本地直连学校系统，无自建中转服务器。" />
+    <meta name="keywords" content="北航,BUAA,Ginkgo,Android,macOS,Windows,课表,作业,签到,图书馆,研讨室,校园卡,网费流量,评教,校园助手,开源" />
     <meta name="theme-color" content="#ece8e0" />
     <meta name="color-scheme" content="light" />
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; media-src 'self'; connect-src 'self' https://api.github.com; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; require-trusted-types-for 'script'; trusted-types default" />
     <meta http-equiv="Permissions-Policy" content="geolocation=(), camera=(), microphone=()" />
-    <meta property="og:title" content="Ginkgo · 北航校园工作台 Android 版" />
-    <meta property="og:description" content="课表、作业、签到、图书馆、研讨室与校园账户查询，免费开源，直连学校系统，无自建中转服务器。" />
+    <meta property="og:title" content="Ginkgo · 北航校园工作台（Android / macOS / Windows）" />
+    <meta property="og:description" content="课表、作业、签到、图书馆、研讨室与校园账户查询，macOS / Windows / Android 三端统一工作台，免费开源，本机直连学校系统。" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://juanwang-buaa.github.io/ginkgo/" />
     <meta property="og:image" content="https://juanwang-buaa.github.io/ginkgo/images/ginkgo-android-social.png" />
@@ -42,14 +42,14 @@
           <a href="#beta">试用说明</a>
           <a href="https://github.com/JUANWANG-BUAA/ginkgo">GitHub ↗</a>
         </nav>
-        <a class="button button-small header-download" data-download-apk href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/android-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-android-arm64.apk">下载 <span data-android-channel>Beta</span> 版</a>
+        <a class="button button-small header-download" href="#install">下载三端</a>
         <details class="mobile-nav">
           <summary aria-label="展开导航">菜单 <span aria-hidden="true">＋</span></summary>
           <nav aria-label="移动导航">
             <a href="#features">功能</a>
             <a href="#screenshots">界面预览</a>
             <a href="#architecture">本地与隐私</a>
-            <a href="#install">安装 Android</a>
+            <a href="#install">安装三端</a>
             <a href="#beta">试用说明</a>
             <a href="#acknowledgments">开源致谢</a>
             <a href="https://github.com/JUANWANG-BUAA/ginkgo">GitHub ↗</a>
@@ -59,36 +59,40 @@
     </header>
 
     <main id="main">
-      <section class="hero wrap" aria-labelledby="hero-title">
+      <section class="hero hero-tri wrap" aria-labelledby="hero-title">
         <div class="hero-copy">
-          <div class="eyebrow"><span class="release-dot" aria-hidden="true"></span>ANDROID · <span data-android-channel>BETA</span> 公开试用 · FLUTTER + RUST</div>
-          <h1 id="hero-title">把北航的一天，<br />装进<span class="accent">手机。</span></h1>
-          <p class="hero-lead">从早八课表、课堂实时签到码、SPOC 作业截止，到图书馆座位、研讨室与校园账户余量——打开 Ginkgo，眼前要忙的事一目了然。</p>
-          <div class="actions">
-            <a class="button button-primary" data-download-apk href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/android-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-android-arm64.apk">下载 Android <span data-android-channel>Beta</span> 版 <span aria-hidden="true">↓</span></a>
-            <a class="button" href="#screenshots">观看 20 秒演示</a>
+          <div class="eyebrow"><span class="release-dot" aria-hidden="true"></span>三端统一 · ANDROID / MACOS / WINDOWS · FLUTTER + RUST</div>
+          <h1 id="hero-title">把北航的一天，<br />收进<span class="accent">三端工作台。</span></h1>
+          <p class="hero-lead">从早八课表、课堂实时签到码、SPOC 作业截止，到图书馆选座、研讨室与校园账户查询——现在不仅可在 Android 随身查看，在 macOS 与 Windows 上也拥有完整的双栏工作台、命令面板与可排序成绩表格。</p>
+          <div class="actions hero-actions">
+            <a class="button button-primary" href="#install">下载三端公开试用版 <span aria-hidden="true">↓</span></a>
+            <a class="button" data-download-apk href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/android-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-android-arm64.apk">Android APK</a>
+            <a class="button" data-download-dmg href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-macos-universal.dmg">macOS DMG</a>
+            <a class="button" data-download-windows href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64-setup.exe">Windows EXE</a>
           </div>
-          <dl class="hero-facts" aria-label="下载信息">
-            <div><dt>当前公开版本</dt><dd data-android-version>0.1.0-beta.12</dd></div>
-            <div><dt>运行环境</dt><dd>Android 7.0+ · ARM64</dd></div>
-            <div><dt>连接与许可</dt><dd>本机直连 · MIT 开源</dd></div>
+          <dl class="hero-facts" aria-label="版本信息">
+            <div><dt>桌面公开版本</dt><dd data-macos-version>0.1.0-beta.12</dd></div>
+            <div><dt>Android 公开版</dt><dd data-android-version>0.1.0-beta.12</dd></div>
+            <div><dt>运行支持</dt><dd>macOS / Win x64 / ARM64</dd></div>
           </dl>
           <p class="hero-disclaimer">非官方个人开源项目。公开试用中，重要学业与预约记录请以学校官方系统为准。</p>
         </div>
-        <div class="hero-visual" aria-label="Android 应用界面预览">
-          <div class="phone-stage">
-            <figure class="phone-shot phone-shot-lead">
-              <a href="images/android-today.png" data-preview aria-label="放大 Android 工作台截图">
-                <picture><source srcset="images/android-today-640.webp" type="image/webp" /><img src="images/android-today.png" width="1080" height="2400" fetchpriority="high" alt="Ginkgo Android 工作台：今日课程、学校作业与个人待办" /></picture>
+        <div class="hero-visual" aria-label="三端工作台界面预览">
+          <div class="device-stage">
+            <figure class="desktop-frame">
+              <div class="desktop-chrome" aria-hidden="true"><span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-dot"></span><span class="chrome-title">Ginkgo — 今日工作台 · macOS / Windows</span></div>
+              <a href="images/desktop-today.png" data-preview aria-label="放大桌面端今日工作台截图">
+                <picture><source srcset="images/desktop-today-1280.webp" type="image/webp" /><img src="images/desktop-today.png" width="1280" height="800" fetchpriority="high" alt="Ginkgo 桌面端今日工作台：双栏 Bento 布局、今日课程、近期截止作业与个人待办" /></picture>
               </a>
-              <figcaption>01 · 今日工作台</figcaption>
             </figure>
-            <figure class="phone-shot phone-shot-second" aria-hidden="true">
-              <picture><source srcset="images/android-schedule-640.webp" type="image/webp" /><img src="images/android-schedule.png" width="1080" height="2400" alt="" /></picture>
-              <figcaption>02 · 周课表与清单</figcaption>
+            <figure class="phone-inset">
+              <a href="images/android-today.png" data-preview aria-label="放大 Android 工作台截图">
+                <picture><source srcset="images/android-today-640.webp" type="image/webp" /><img src="images/android-today.png" width="1080" height="2400" fetchpriority="high" alt="Ginkgo Android 工作台：今日课程与待办" /></picture>
+              </a>
+              <figcaption>Android 移动端</figcaption>
             </figure>
           </div>
-          <div class="visual-note"><span>真实 Android 渲染界面</span><span>100% 离线合成演示数据</span></div>
+          <div class="visual-note"><span>macOS / Windows / Android 真实构建渲染</span><span>100% 离线合成演示数据</span></div>
         </div>
       </section>
 
@@ -140,6 +144,14 @@
               <div class="pill-row"><span>校园卡余额</span><span>网费与流量</span><span>财务收入只读</span><span>就业与讲座</span></div>
             </div>
           </article>
+          <article class="feature-story feature-story-wide">
+            <span class="story-number">05 / 桌面工作台</span>
+            <div>
+              <h3>为键鼠与大屏重新设计的桌面交互</h3>
+              <p>macOS 与 Windows 采用统一左栏导航、<code>⌘K / Ctrl+K</code> 全局命令面板与紧凑工具栏；今日采用 7:5 双栏 Bento 看板，课表内置右侧滑出详情与空教室面板，作业与通知提供左侧列表 + 右侧正文与附件 Master-Detail 分栏，成绩页支持可排序、可搜索多列表格。</p>
+              <div class="pill-row"><span>⌘K / Ctrl+K 命令面板</span><span>Bento 双栏今日</span><span>Master-Detail 分栏</span><span>可排序成绩表格</span></div>
+            </div>
+          </article>
         </div>
         <a class="text-link" href="https://github.com/JUANWANG-BUAA/ginkgo/blob/main/docs/FEATURES-AND-PROTOCOLS.md">查看完整功能清单与读写边界 <span aria-hidden="true">↗</span></a>
       </section>
@@ -147,8 +159,38 @@
       <section class="section screenshot-section" id="screenshots" aria-labelledby="screenshots-title">
         <div class="wrap">
           <div class="section-heading">
-            <div><div class="eyebrow">界面预览</div><h2 id="screenshots-title">真实 Android 构建截图与离线演示。</h2></div>
-            <p>以下截图均来自隔离模拟器的离线演示模式，使用合成样例数据，不包含任何真实账号或个人课程信息。</p>
+            <div><div class="eyebrow">界面预览</div><h2 id="screenshots-title">三端真实构建截图与离线演示。</h2></div>
+            <p>以下桌面端（1920×1200）与移动端截图均在离线演示模式下拍摄，使用合成样例数据，不包含任何真实账号或个人课程信息；点击任意截图可放大查看。</p>
+          </div>
+          <div class="gallery-subhead">
+            <h3>桌面端 · macOS / Windows 工作台</h3>
+            <span>Stage 2 多栏布局 · 浅色与深色双主题</span>
+          </div>
+          <div class="desktop-grid">
+            <figure class="desktop-tile panel">
+              <a href="images/desktop-today.png" data-preview aria-label="放大桌面端今日工作台浅色截图"><picture><source srcset="images/desktop-today-1280.webp" type="image/webp" /><img src="images/desktop-today.png" width="1280" height="800" loading="lazy" alt="桌面端今日工作台（浅色）：左侧边栏导航、双栏 Bento 课程节奏与作业汇总" /></picture></a>
+              <figcaption><b>今日工作台 · 浅色</b><span>7:5 双栏 Bento 看板</span></figcaption>
+            </figure>
+            <figure class="desktop-tile panel">
+              <a href="images/desktop-today-dark.png" data-preview aria-label="放大桌面端今日工作台深色截图"><picture><source srcset="images/desktop-today-dark-1280.webp" type="image/webp" /><img src="images/desktop-today-dark.png" width="1280" height="800" loading="lazy" alt="桌面端今日工作台（深色）：银杏暗夜主题与透明标题栏" /></picture></a>
+              <figcaption><b>今日工作台 · 深色</b><span>自动跟随系统浅/深色外观</span></figcaption>
+            </figure>
+            <figure class="desktop-tile panel">
+              <a href="images/desktop-schedule.png" data-preview aria-label="放大桌面端课表双栏截图"><picture><source srcset="images/desktop-schedule-1280.webp" type="image/webp" /><img src="images/desktop-schedule.png" width="1280" height="800" loading="lazy" alt="桌面端周课表：顶部工具栏切换周次与教学楼空教室，右侧展示课程与考试详情" /></picture></a>
+              <figcaption><b>周课表与右侧详情</b><span>内嵌周次切换、空教室与课程检验面</span></figcaption>
+            </figure>
+            <figure class="desktop-tile panel">
+              <a href="images/desktop-homework.png" data-preview aria-label="放大桌面端作业与通知分栏截图"><picture><source srcset="images/desktop-homework-1280.webp" type="image/webp" /><img src="images/desktop-homework.png" width="1280" height="800" loading="lazy" alt="桌面端作业与通知：左侧课程作业清单与筛选栏，右侧实时展示题目正文与附件" /></picture></a>
+              <figcaption><b>作业与通知分栏</b><span>Master-Detail 阅读正文与附件下载</span></figcaption>
+            </figure>
+            <figure class="desktop-tile panel desktop-tile-wide">
+              <a href="images/desktop-grades.png" data-preview aria-label="放大桌面端成绩表格截图"><picture><source srcset="images/desktop-grades-1280.webp" type="image/webp" /><img src="images/desktop-grades.png" width="1280" height="800" loading="lazy" alt="桌面端成绩与培养方案：多列可排序成绩表格、实时筛选与学分完成度" /></picture></a>
+              <figcaption><b>学业成绩多列表格</b><span>支持按学期/分数/学分排序、关键词检索与学分条统计</span></figcaption>
+            </figure>
+          </div>
+          <div class="gallery-subhead">
+            <h3>Android 移动端 · 核心视图与 20 秒演示</h3>
+            <span>Material 3 单手流式卡片与动态录屏</span>
           </div>
           <div class="gallery-layout">
             <div class="phone-grid">
@@ -183,11 +225,11 @@
 
       <section class="section wrap privacy-section" id="architecture" aria-labelledby="privacy-title">
         <div class="section-heading">
-          <div><div class="eyebrow">本地直连与数据边界</div><h2 id="privacy-title">请求在手机本机发出，<br />没有自建中转服务器。</h2></div>
-          <p>所有学校请求均在应用进程内由本地 Rust 模块直连北航系统，或经北航官方 WebVPN 访问，账号密码与 Cookie 不经过第三方服务器。</p>
+          <div><div class="eyebrow">本地直连与数据边界</div><h2 id="privacy-title">请求在本机或手机直接发出，<br />没有自建中转服务器。</h2></div>
+          <p>Android、macOS 与 Windows 共用同一份 Rust 协议核心；所有学校请求均由本机直连北航系统或经官方 WebVPN 访问，账号密码与 Cookie 不经过第三方服务器。</p>
         </div>
         <dl class="privacy-details">
-          <div><dt>凭据与匿名会话分离</dt><dd>仅在主动勾选“记住密码”后写入系统 Android Keystore；校车、宣讲与新闻等公开信息使用无 Cookie 匿名会话读取。</dd></div>
+          <div><dt>凭据与匿名会话分离</dt><dd>仅在主动勾选“记住密码”后写入系统安全存储（Keystore / Keychain / Credential Manager）；校车与新闻等公开信息使用无 Cookie 匿名会话读取。</dd></div>
           <div><dt>账户数据仅存内存</dt><dd>校园卡、网费、财务收入与本人借阅默认遮挡金额，并在 Rust 层剔除银行卡号与证件号，离开页面或退到后台立即清空内存，不写入磁盘。</dd></div>
           <div><dt>写操作不自动重发</dt><dd>预约、取消与作业提交均需本人确认后单次发送；若网络超时或返回状态不明，只允许只读回查，不自动重发。</dd></div>
         </dl>
@@ -196,15 +238,40 @@
 
       <section class="section wrap" id="install" aria-labelledby="install-title">
         <div class="section-heading">
-          <div><div class="eyebrow">带到你的 Android 手机上</div><h2 id="install-title">三步，开始安排今天。</h2></div>
-          <p>支持 Android 7.0 及以上的 64 位 ARM 设备，安装包内置应用更新校验能力。</p>
+          <div><div class="eyebrow">三端分发 · MACOS / WINDOWS / ANDROID</div><h2 id="install-title">选一个适合你的终端，三步开始今天。</h2></div>
+          <p>macOS、Windows 与 Android 共用统一 Flutter UI 与 Rust 核心，公开安装包均附带官方 SHA-256 校验。</p>
         </div>
-        <div class="install-layout">
-          <ol class="install-steps">
-            <li><span>01</span><div><h3>下载官方签名 APK</h3><p>从本页或 GitHub Release 获取安装包；使用第三方镜像加速下载后请核对官方 SHA-256 摘要。</p></div></li>
-            <li><span>02</span><div><h3>系统确认安装</h3><p>按 Android 系统引导允许本次安装。升级新版可直接覆盖安装以保留本机个人待办。</p></div></li>
-            <li><span>03</span><div><h3>校内直连、WebVPN 或离线预览</h3><p>登录本人北航统一身份认证即可使用；校园网内外可按需切换直连或官方 WebVPN，也可先体验离线演示。</p></div></li>
-          </ol>
+        <ol class="install-steps-grid">
+          <li><span>01 / 下载与校验</span><h3>获取对应平台安装包</h3><p>直接通过 GitHub Release 下载 DMG、EXE / 便携 ZIP 或 ARM64 APK；使用镜像加速后请核对官方 SHA-256 摘要。</p></li>
+          <li><span>02 / 安装确认</span><h3>按系统安全提示完成放行</h3><p>macOS（开源未签名）首次打开可右键点击“打开”或执行 xattr 清理；Windows SmartScreen 点击“仍要运行”；Android 允许应用安装。</p></li>
+          <li><span>03 / 直连或演示</span><h3>登录后立即进入三端工作台</h3><p>支持校园网直连、官方 WebVPN 远程切换与全功能离线演示模式，个人待办可本地保留。</p></li>
+        </ol>
+        <div class="download-grid">
+          <article class="download-card panel" id="macos">
+            <div class="download-card-top"><span class="tag">Desktop Beta</span><span lang="en">MACOS · UNIVERSAL</span></div>
+            <h3>Ginkgo for macOS</h3>
+            <div class="download-version"><span data-macos-version>0.1.0-beta.12</span><span>Apple Silicon + Intel DMG</span></div>
+            <a class="button button-primary" data-download-dmg href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-macos-universal.dmg">下载通用 DMG <span aria-hidden="true">↓</span></a>
+            <div class="download-links">
+              <a data-macos-checksums href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/checksums.txt">SHA-256 校验</a>
+              <a data-macos-release href="https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.12">发布说明 ↗</a>
+              <a data-download-dmg-proxy href="https://gh-proxy.com/https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-macos-universal.dmg" title="第三方代理，下载后请核对 SHA-256">国内加速备用 ↗</a>
+            </div>
+            <p class="download-note">未购 Apple 开发者签名；首次拖入应用程序后若提示“无法验证/已损坏”，可在终端运行 <code>xattr -dr com.apple.quarantine /Applications/Ginkgo.app</code>。</p>
+          </article>
+          <article class="download-card panel" id="windows">
+            <div class="download-card-top"><span class="tag">Desktop Beta</span><span lang="en">WINDOWS · X64</span></div>
+            <h3>Ginkgo for Windows</h3>
+            <div class="download-version"><span data-windows-version>0.1.0-beta.12</span><span>Inno Setup / Portable ZIP</span></div>
+            <a class="button button-primary" data-download-windows href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64-setup.exe">下载安装器 EXE <span aria-hidden="true">↓</span></a>
+            <div class="download-links">
+              <a data-download-windows-zip href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64.zip">便携 ZIP</a>
+              <a data-windows-checksums href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/checksums.txt">SHA-256 校验</a>
+              <a data-windows-release href="https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.12">发布说明 ↗</a>
+              <a data-download-windows-proxy href="https://gh-proxy.com/https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64-setup.exe" title="第三方代理，下载后请核对 SHA-256">国内加速备用 ↗</a>
+            </div>
+            <p class="download-note">适用 Windows 10 / 11 (x64)，内置 WebView2 运行时与自动迁移支持；未附带商业代码签名，若触发 SmartScreen 提示点击“更多信息 → 仍要运行”。</p>
+          </article>
           <article class="download-card panel" id="android">
             <div class="download-card-top"><span class="tag"><span data-android-channel>Beta</span> 公开试用</span><span lang="en">ANDROID · ARM64</span></div>
             <h3>Ginkgo for Android</h3>
@@ -242,11 +309,11 @@
       </section>
 
       <section class="wrap other-platforms" aria-labelledby="other-title">
-        <h2 id="other-title">其它平台状态</h2>
+        <h2 id="other-title">历史与其它平台源码归档</h2>
         <div class="other-grid">
-          <article id="windows"><span class="tag">共用工程 · 不再排期</span><h3>Windows</h3><p><span data-windows-version>0.1.0-alpha.6</span> · x64。与 Android 共用底层工程保持可编译，历史安装包未签名。</p><a data-download-windows href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/windows-v0.1.0-alpha.6/Ginkgo-0.1.0-alpha.6-windows-x64-setup.exe">下载安装器 ↗</a><a data-download-windows-zip href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/windows-v0.1.0-alpha.6/Ginkgo-0.1.0-alpha.6-windows-x64.zip">便携 ZIP</a></article>
-          <article id="macos"><span class="tag">历史归档 · 已冻结</span><h3>macOS</h3><p><span data-latest-version>v0.1.0-alpha.7</span>。保留原生 SwiftUI 源码与归档包，不再排期开发。</p><a data-download-dmg href="https://github.com/JUANWANG-BUAA/ginkgo/releases/download/v0.1.0-alpha.7/Ginkgo-v0.1.0-alpha.7.dmg">下载历史 DMG ↗</a></article>
-          <article id="ios"><span class="tag">源码归档 · 已冻结</span><h3>iOS &amp; iPadOS</h3><p>不提供公开分发包，保留原生源码供自行编译学习。</p><a href="https://github.com/JUANWANG-BUAA/ginkgo/blob/main/docs/IOS.md">查看构建说明 ↗</a></article>
+          <article id="swift-macos"><span class="tag">历史源码归档 · 已冻结</span><h3>macOS（原生 SwiftUI）</h3><p>早期的 SwiftUI 原生 macOS 客户端源码保留在 <code>BUAA-Assistant/</code>（v0.1.0-alpha.7），新功能已全面迁移至上方 Flutter + Rust 通用版。</p><a href="https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/v0.1.0-alpha.7">查看历史归档 ↗</a></article>
+          <article id="ios"><span class="tag">源码归档 · 暂不分发</span><h3>iOS &amp; iPadOS</h3><p>不提供公开签名分发包，保留 SwiftUI / Flutter 工程供有 Apple 开发者证书的同学自行编译体验。</p><a href="https://github.com/JUANWANG-BUAA/ginkgo/blob/main/docs/IOS.md">查看构建说明 ↗</a></article>
+          <article id="linux-source"><span class="tag">开源自行构建</span><h3>Linux / 从源码构建</h3><p>基于 Flutter 3 + Rust Workspace，克隆仓库后可按开发者文档在本地编译桌面或移动端产物。</p><a href="https://github.com/JUANWANG-BUAA/ginkgo#快速开始开发者">查看构建指引 ↗</a></article>
         </div>
       </section>
 
@@ -266,7 +333,7 @@
 
     <footer class="site-footer">
       <div class="wrap footer-inner">
-        <div><a class="brand" href="#top"><img src="images/ginkgo-mark.svg" width="28" height="28" alt="" /><span lang="en">Ginkgo</span></a><p>把北航常用的校园服务收进一个干净好用的 Android 应用。</p><div class="footer-note">北航校园工作台 · Flutter + Rust · 非官方开源项目</div></div>
+        <div><a class="brand" href="#top"><img src="images/ginkgo-mark.svg" width="28" height="28" alt="" /><span lang="en">Ginkgo</span></a><p>把北航常用的校园服务收进干净好用的 Android、macOS 与 Windows 三端工作台。</p><div class="footer-note">北航校园工作台 · Flutter + Rust · 非官方开源项目</div></div>
         <nav aria-label="页脚导航"><a href="https://github.com/JUANWANG-BUAA/ginkgo">GitHub 仓库</a><a href="https://github.com/JUANWANG-BUAA/ginkgo/issues/new?template=android-beta.md">问题反馈</a><a href="https://github.com/JUANWANG-BUAA/ginkgo/blob/main/docs/ARCHITECTURE-TOPOLOGY.md">架构文档</a><a href="https://github.com/JUANWANG-BUAA/ginkgo/blob/main/docs/PRIVACY.md">隐私边界</a><a href="#acknowledgments">致谢与声明</a></nav>
       </div>
       <div class="wrap footer-credit"><span>MIT License · Ginkgo Contributors · 致谢 <a href="https://github.com/BUAASubnet/UBAA">UBAA</a>、<a href="https://github.com/fontlos/buaa-api">buaa-api</a>、<a href="https://github.com/CoolwindHF/Auto-BUAA-icw">Auto-BUAA-icw</a></span><a href="#top">回到顶部 ↑</a></div>

@@ -1,20 +1,23 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart' show Tooltip;
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_mark.dart';
 import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
 
-/// 品牌区与侧栏条目：桌面壳的静态装饰部分，不持有任何状态。
+/// 品牌区与侧栏条目：桌面壳的静态与轻交互部分，不持有导航状态。
 Widget workspaceBrandIdentity(
   BuildContext context, {
   required String? accountName,
   required bool isDemo,
+  VoidCallback? onCollapseSidebar,
 }) {
-  final accent = CupertinoTheme.of(context).primaryColor;
   final accountText = accountName ?? (isDemo ? '离线演示' : '校园工作台');
   return Container(
-    padding: GinkgoSpacing.edgeInsetsFocusRow,
+    padding: GinkgoSpacing.edgeInsetsDesktopBrand,
     decoration: BoxDecoration(
       border: Border(
         bottom: BorderSide(
@@ -27,26 +30,8 @@ Widget workspaceBrandIdentity(
     ),
     child: Row(
       children: [
-        Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(GinkgoRadii.compact),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [accent, accent.withValues(alpha: 0.72)],
-            ),
-          ),
-          child: Center(
-            child: Icon(
-              CupertinoIcons.leaf_arrow_circlepath,
-              size: 20,
-              color: CupertinoColors.systemBackground.resolveFrom(context),
-            ),
-          ),
-        ),
-        const SizedBox(width: GinkgoSpacing.md),
+        const GinkgoBrandBadge(size: GinkgoLayout.desktopBrandBadgeSize),
+        const SizedBox(width: GinkgoSpacing.medium),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,10 +85,130 @@ Widget workspaceBrandIdentity(
             ],
           ),
         ),
+        if (onCollapseSidebar != null)
+          Tooltip(
+            message: defaultTargetPlatform == TargetPlatform.macOS
+                ? '收起侧栏 (⌘\\)'
+                : '收起侧栏 (Ctrl+\\)',
+            child: MouseRegion(
+              cursor: SystemMouseCursors.click,
+              child: CupertinoButton(
+                key: const Key('desktop-sidebar-collapse'),
+                padding: const EdgeInsets.all(GinkgoSpacing.small),
+                minimumSize: const Size(
+                  GinkgoLayout.desktopToolbarButtonWidth,
+                  GinkgoLayout.desktopToolbarButtonHeight,
+                ),
+                onPressed: onCollapseSidebar,
+                child: Icon(
+                  CupertinoIcons.sidebar_left,
+                  size: GinkgoIconTokens.glyphMd,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
+              ),
+            ),
+          ),
       ],
     ),
   );
 }
+
+Widget workspaceSidebarSearchTrigger(
+  BuildContext context, {
+  required VoidCallback onPressed,
+}) {
+  final shortcut = defaultTargetPlatform == TargetPlatform.macOS
+      ? '⌘K'
+      : 'Ctrl+K';
+  return Padding(
+    padding: GinkgoSpacing.edgeInsetsDesktopSidebarSearch,
+    child: MouseRegion(
+      cursor: SystemMouseCursors.click,
+      child: CupertinoButton(
+        key: const Key('desktop-sidebar-command-trigger'),
+        padding: EdgeInsets.zero,
+        onPressed: onPressed,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
+            borderRadius: BorderRadius.circular(GinkgoRadii.button),
+            border: Border.all(
+              color: GinkgoSurfaceTokens.borderColor(context),
+              width: GinkgoSpacing.hairline,
+            ),
+          ),
+          child: Padding(
+            padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
+            child: Row(
+              children: [
+                Icon(
+                  CupertinoIcons.search,
+                  size: GinkgoIconTokens.glyphSm,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
+                const SizedBox(width: GinkgoSpacing.sm),
+                Expanded(
+                  child: Text(
+                    '快速跳转…',
+                    style: GinkgoTypography.caption.copyWith(
+                      color: CupertinoColors.secondaryLabel.resolveFrom(
+                        context,
+                      ),
+                    ),
+                  ),
+                ),
+                Text(
+                  shortcut,
+                  style: GinkgoTypography.caption2.copyWith(
+                    color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+Widget workspaceSidebarSectionHeader(
+  BuildContext context, {
+  required WorkspaceSection section,
+  required bool collapsed,
+  required VoidCallback onToggle,
+}) => MouseRegion(
+  cursor: SystemMouseCursors.click,
+  child: CupertinoButton(
+    key: ValueKey('desktop-sidebar-section-${section.name}'),
+    padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
+    minimumSize: const Size(
+      GinkgoLayout.desktopToolbarButtonWidth,
+      GinkgoLayout.desktopToolbarButtonHeight,
+    ),
+    onPressed: onToggle,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            section.title,
+            style: TextStyle(
+              fontSize: GinkgoTypography.caption2.fontSize,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.6,
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+            ),
+          ),
+        ),
+        Icon(
+          collapsed ? CupertinoIcons.chevron_right : CupertinoIcons.chevron_down,
+          size: GinkgoIconTokens.glyphXs,
+          color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+        ),
+      ],
+    ),
+  ),
+);
 
 Widget workspaceSidebarItem(
   BuildContext context, {

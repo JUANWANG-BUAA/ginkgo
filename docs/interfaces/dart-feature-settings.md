@@ -26,9 +26,9 @@
 ## features/settings/maintenance_pages.dart
 
 - `class SoftwareUpdatePage extends StatefulWidget`
-  <sub>class · features/settings/maintenance_pages.dart:18</sub>
-    - `const SoftwareUpdatePage({ super.key, required this.service, this.downloader, this.initialVersion, this.initialResult, this.initialCheckedAt, });`  <sub>:19</sub>
-    - `State<SoftwareUpdatePage> createState() => …`  <sub>:33</sub>
+  <sub>class · features/settings/maintenance_pages.dart:19</sub>
+    - `const SoftwareUpdatePage({ super.key, required this.service, this.downloader, this.initialVersion, this.initialResult, this.initialCheckedAt, });`  <sub>:20</sub>
+    - `State<SoftwareUpdatePage> createState() => …`  <sub>:34</sub>
 - `class DiagnosticsPage extends StatefulWidget`
   <sub>class · features/settings/maintenance_pages.dart:192</sub>
     - `const DiagnosticsPage({ super.key, required this.service, required this.mirror, });`  <sub>:193</sub>
@@ -66,21 +66,21 @@
 ## features/settings/preferences_pages.dart
 
 - `class AppearancePage extends StatelessWidget`
-  <sub>class · features/settings/preferences_pages.dart:13</sub>
-    - `const AppearancePage({super.key});`  <sub>:14</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:16</sub>
+  <sub>class · features/settings/preferences_pages.dart:15</sub>
+    - `const AppearancePage({super.key});`  <sub>:16</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:18</sub>
 - `class SystemPreferencesPage extends StatefulWidget`
-  <sub>class · features/settings/preferences_pages.dart:97</sub>
-    - `const SystemPreferencesPage({ super.key, this.service = const NativeSystemSettingsService(), });`  <sub>:98</sub>
-    - `State<SystemPreferencesPage> createState() => …`  <sub>:104</sub>
+  <sub>class · features/settings/preferences_pages.dart:99</sub>
+    - `const SystemPreferencesPage({ super.key, this.service = const NativeSystemSettingsService(), });`  <sub>:100</sub>
+    - `State<SystemPreferencesPage> createState() => …`  <sub>:106</sub>
 - `class PrivacyPage extends StatelessWidget`
-  <sub>class · features/settings/preferences_pages.dart:361</sub>
-    - `const PrivacyPage({super.key});`  <sub>:362</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:364</sub>
+  <sub>class · features/settings/preferences_pages.dart:365</sub>
+    - `const PrivacyPage({super.key});`  <sub>:366</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:368</sub>
 - `class AboutPage extends StatefulWidget`
-  <sub>class · features/settings/preferences_pages.dart:410</sub>
-    - `const AboutPage({ super.key, this.system = const NativeSystemSettingsService(), });`  <sub>:411</sub>
-    - `State<AboutPage> createState() => …`  <sub>:417</sub>
+  <sub>class · features/settings/preferences_pages.dart:414</sub>
+    - `const AboutPage({ super.key, this.system = const NativeSystemSettingsService(), });`  <sub>:415</sub>
+    - `State<AboutPage> createState() => …`  <sub>:421</sub>
 
 ## features/settings/settings_page.dart
 

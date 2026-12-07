@@ -320,7 +320,11 @@ class _SettingsPageState extends State<SettingsPage> {
                       color: AppleDesign.resourceBlue,
                     ),
                     title: const Text('通知与后台'),
-                    subtitle: const Text('通知权限、系统启动与电池管理'),
+                    subtitle: Text(
+                      defaultTargetPlatform == TargetPlatform.android
+                          ? '通知权限、系统启动与电池管理'
+                          : '通知偏好与系统设置',
+                    ),
                     trailing: const CupertinoListTileChevron(),
                     onTap: () => _open(const SystemPreferencesPage()),
                   ),

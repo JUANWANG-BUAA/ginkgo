@@ -10,10 +10,12 @@ import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/long_page_scroll.dart';
 
 import 'schedule_controls.dart';
 import 'schedule_course_detail.dart';
+import 'schedule_desktop_inspector.dart';
 import 'schedule_export_and_custom_sheets.dart';
 import 'schedule_style.dart';
 import 'schedule_views.dart';
@@ -63,6 +65,7 @@ class _SchedulePageState extends State<SchedulePage> {
   List<ScheduleCourse> sorted = [];
   List<ScheduleCourse> filtered = [];
   List<CustomScheduleCourse> _customCourses = const [];
+  ScheduleCourse? _inspectedCourse;
   Future<void>? _customCoursesRestore;
   bool _customCoursesLoadFailed = false;
   Map<int, List<ScheduleCourse>> days = {};
@@ -215,6 +218,7 @@ class _SchedulePageState extends State<SchedulePage> {
         weeks = {for (final item in result.weeks) item.number: item};
         _rebuildMergedCourses(result);
         if (replaceSnapshot) {
+          _inspectedCourse = null;
           selectedDay =
               scheduleTodayColumn(weeks[result.weekNumber]?.startDate) ??
               (days.keys.isEmpty ? 1 : days.keys.first);
@@ -328,54 +332,89 @@ class _SchedulePageState extends State<SchedulePage> {
   }
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-      context,
-    ),
-    child: SafeArea(
-      child: LongPageScroll(
+  Widget build(BuildContext context) {
+    final splitDesktop = DesktopContentScope.canSplit(context);
+    final snapshot = data;
+    final inspected = _inspectedCourse;
+    final scrollView = LongPageScroll(
+      controller: scrollController,
+      child: CustomScrollView(
         controller: scrollController,
-        child: CustomScrollView(
-          controller: scrollController,
-          key: const Key('schedule-scroll'),
-          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
-            CupertinoSliverRefreshControl(onRefresh: () => load(force: true)),
-            SliverList.list(
-              children: [
-                if (data != null)
-                  ..._content(data!)
-                else ...[
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
-                    child: Text(
-                      '课表',
-                      style: GinkgoTypography.title.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: CupertinoColors.label.resolveFrom(context),
-                      ),
+        key: const Key('schedule-scroll'),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        slivers: [
+          CupertinoSliverRefreshControl(onRefresh: () => load(force: true)),
+          SliverList.list(
+            children: [
+              if (data != null)
+                ..._content(data!, inlineViewMode: splitDesktop)
+              else ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
+                  child: Text(
+                    '课表',
+                    style: GinkgoTypography.title.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: CupertinoColors.label.resolveFrom(context),
                     ),
                   ),
-                  if (error != null)
-                    AppleStatusSection(
-                      title: error!,
-                      description: '请检查网络连接后重试。',
-                      error: true,
-                      action: '重试',
-                      onAction: () => load(force: true),
-                    )
-                  else
-                    const ScheduleLoadingSection(),
-                ],
-                if (notice != null && data == null) _noticeBanner(),
-                const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
+                ),
+                if (error != null)
+                  AppleStatusSection(
+                    title: error!,
+                    description: '请检查网络连接后重试。',
+                    error: true,
+                    action: '重试',
+                    onAction: () => load(force: true),
+                  )
+                else
+                  const ScheduleLoadingSection(),
               ],
-            ),
-          ],
-        ),
+              if (notice != null && data == null) _noticeBanner(),
+              const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
+            ],
+          ),
+        ],
       ),
-    ),
-  );
+    );
+    final body = splitDesktop
+        ? Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: scrollView),
+              if (inspected != null && snapshot != null)
+                CallbackShortcuts(
+                  key: ValueKey('schedule-inspector-${inspected.id}'),
+                  bindings: {
+                    const SingleActivator(LogicalKeyboardKey.escape): () =>
+                        setState(() => _inspectedCourse = null),
+                  },
+                  child: Focus(
+                    autofocus: true,
+                    child: ScheduleDesktopInspector(
+                      course: inspected,
+                      termName: terms[snapshot.termId]?.name ?? snapshot.termId,
+                      weekNumber: snapshot.weekNumber,
+                      week: weeks[snapshot.weekNumber],
+                      dayTitle: scheduleDayTitle(
+                        inspected.day,
+                        weeks[snapshot.weekNumber]?.startDate,
+                      ),
+                      onOpenCheckIn: widget.onOpenCheckIn,
+                      onClose: () => setState(() => _inspectedCourse = null),
+                    ),
+                  ),
+                ),
+            ],
+          )
+        : scrollView;
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+        context,
+      ),
+      child: SafeArea(child: body),
+    );
+  }
 
   Widget _noticeBanner() => ScheduleSection(
     children: [
@@ -401,7 +440,10 @@ class _SchedulePageState extends State<SchedulePage> {
     ],
   );
 
-  List<Widget> _content(ScheduleResponse snapshot) {
+  List<Widget> _content(
+    ScheduleResponse snapshot, {
+    bool inlineViewMode = false,
+  }) {
     final isExam = viewMode == ScheduleViewMode.exam;
     final syncNote = snapshot.fetchedAt == null && widget.service.isDemo
         ? '离线合成样例'
@@ -441,6 +483,7 @@ class _SchedulePageState extends State<SchedulePage> {
             ? null
             : _exportSchedule,
         examMode: isExam,
+        desktopViewModeBar: inlineViewMode ? _viewModeSwitch(compact: true) : null,
       ),
       if (snapshot.weeks.isNotEmpty && !isExam)
         ScheduleWeekStrip(
@@ -449,7 +492,7 @@ class _SchedulePageState extends State<SchedulePage> {
           onSelected: selectWeek,
         ),
       if (notice != null) _noticeBanner(),
-      _viewModeSwitch(),
+      if (!inlineViewMode) _viewModeSwitch(),
       if (viewMode == ScheduleViewMode.weekGrid ||
           viewMode == ScheduleViewMode.dayList)
         ScheduleCourseBrowser(
@@ -485,9 +528,9 @@ class _SchedulePageState extends State<SchedulePage> {
     ];
   }
 
-  Widget _viewModeSwitch() {
+  Widget _viewModeSwitch({bool compact = false}) {
     const modes = ScheduleViewMode.values;
-    if (MediaQuery.textScalerOf(context).scale(1) > 1.4) {
+    if (!compact && MediaQuery.textScalerOf(context).scale(1) > 1.4) {
       return ScheduleSection(
         children: [
           ApplePickerTile<ScheduleViewMode>(
@@ -495,28 +538,32 @@ class _SchedulePageState extends State<SchedulePage> {
             value: viewMode,
             values: modes,
             label: scheduleViewModeDescription,
-            onSelected: (value) => setState(() => viewMode = value),
+            onSelected: (value) => setState(() {
+              viewMode = value;
+              _inspectedCourse = null;
+            }),
           ),
         ],
       );
     }
+    final control = CupertinoSlidingSegmentedControl<ScheduleViewMode>(
+      groupValue: viewMode,
+      onValueChanged: (value) => setState(() {
+        viewMode = value ?? ScheduleViewMode.weekGrid;
+        _inspectedCourse = null;
+      }),
+      children: {
+        for (final mode in modes)
+          mode: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(scheduleViewModeLabel(mode)),
+          ),
+      },
+    );
+    if (compact) return control;
     return Padding(
       padding: const EdgeInsets.only(left: GinkgoSpacing.md, right: GinkgoSpacing.md, bottom: GinkgoSpacing.xs),
-      child: SizedBox(
-        width: double.infinity,
-        child: CupertinoSlidingSegmentedControl<ScheduleViewMode>(
-          groupValue: viewMode,
-          onValueChanged: (value) =>
-              setState(() => viewMode = value ?? ScheduleViewMode.weekGrid),
-          children: {
-            for (final mode in modes)
-              mode: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(scheduleViewModeLabel(mode)),
-              ),
-          },
-        ),
-      ),
+      child: SizedBox(width: double.infinity, child: control),
     );
   }
 
@@ -529,6 +576,10 @@ class _SchedulePageState extends State<SchedulePage> {
         unawaited(_openCustomCourseEditor(existing: existing));
         return;
       }
+    }
+    if (DesktopContentScope.canSplit(context)) {
+      setState(() => _inspectedCourse = course);
+      return;
     }
     final snapshot = data!;
     final week = weeks[snapshot.weekNumber];

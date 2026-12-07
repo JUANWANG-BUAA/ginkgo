@@ -11,51 +11,67 @@ class LoginBrandHeader extends StatelessWidget {
 
   static const double _badgeSize = 84.0;
   static const double _markSize = 52.0;
+  static const double _compactMarkSize = 40.0;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      SizedBox(
-        height: tallViewport ? GinkgoSpacing.touchTarget : GinkgoSpacing.sm,
-      ),
-      Center(
-        child: Container(
-          width: _badgeSize,
-          height: _badgeSize,
-          decoration: BoxDecoration(
-            color: GinkgoColors.accent.withValues(alpha: .1),
-            borderRadius: BorderRadius.circular(GinkgoRadii.sheet),
-          ),
-          child: const Center(
-            child: GinkgoMark(
-              key: Key('login-mark'),
-              size: _markSize,
-              color: GinkgoColors.accent,
-              veinColor: GinkgoColors.accentSubtle,
+  Widget build(BuildContext context) {
+    final desktopCompact = AppleDesign.desktop(context) && !tallViewport;
+    final badgeSize = desktopCompact
+        ? GinkgoLayout.desktopLoginCompactBadgeSize
+        : _badgeSize;
+    final markSize = desktopCompact ? _compactMarkSize : _markSize;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: tallViewport
+              ? GinkgoSpacing.touchTarget
+              : (desktopCompact
+                    ? GinkgoSpacing.xs
+                    : GinkgoSpacing.sm),
+        ),
+        Center(
+          child: Container(
+            width: badgeSize,
+            height: badgeSize,
+            decoration: BoxDecoration(
+              color: GinkgoColors.accent.withValues(alpha: .1),
+              borderRadius: BorderRadius.circular(GinkgoRadii.sheet),
+            ),
+            child: Center(
+              child: GinkgoMark(
+                key: const Key('login-mark'),
+                size: markSize,
+                color: GinkgoColors.accent,
+                veinColor: GinkgoColors.accentSubtle,
+              ),
             ),
           ),
         ),
-      ),
-      const SizedBox(height: GinkgoSpacing.xl),
-      const Text(
-        'Ginkgo',
-        textAlign: TextAlign.center,
-        style: TextStyle(
-          fontSize: GinkgoTypography.metricProminentSize,
-          fontWeight: FontWeight.w700,
-          letterSpacing: -.7,
+        SizedBox(
+          height: desktopCompact ? GinkgoSpacing.md : GinkgoSpacing.xl,
         ),
-      ),
-      const SizedBox(height: GinkgoSpacing.sm),
-      Text(
-        '让校园生活井然有序',
-        textAlign: TextAlign.center,
-        style: GinkgoTypography.bodyCondensed.copyWith(
-          color: CupertinoColors.secondaryLabel.resolveFrom(context),
+        const Text(
+          'Ginkgo',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: GinkgoTypography.metricProminentSize,
+            fontWeight: FontWeight.w700,
+            letterSpacing: -.7,
+          ),
         ),
-      ),
-      const SizedBox(height: GinkgoSpacing.xxl),
-    ],
-  );
+        const SizedBox(height: GinkgoSpacing.sm),
+        Text(
+          '让校园生活井然有序',
+          textAlign: TextAlign.center,
+          style: GinkgoTypography.bodyCondensed.copyWith(
+            color: CupertinoColors.secondaryLabel.resolveFrom(context),
+          ),
+        ),
+        SizedBox(
+          height: desktopCompact ? GinkgoSpacing.lg : GinkgoSpacing.xxl,
+        ),
+      ],
+    );
+  }
 }

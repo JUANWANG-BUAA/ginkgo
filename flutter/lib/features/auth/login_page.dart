@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/cupertino.dart';
 
@@ -350,6 +351,12 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  double _verticalPadding(BuildContext context, BoxConstraints c) =>
+      AppleDesign.desktop(context) &&
+          c.maxHeight <= GinkgoSpacing.desktopLoginViewportThreshold
+      ? GinkgoSpacing.md
+      : GinkgoSpacing.spacious;
+
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
     backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
@@ -359,19 +366,29 @@ class _LoginPageState extends State<LoginPage> {
       child: LayoutBuilder(
         builder: (context, constraints) => SingleChildScrollView(
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          padding: const EdgeInsets.all(GinkgoSpacing.spacious),
-          child: Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(
-                maxWidth: GinkgoLayout.formMaxWidth,
-              ),
-              child: AutofillGroup(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    LoginBrandHeader(
-                      tallViewport: constraints.maxHeight > 650,
-                    ),
+          padding: EdgeInsets.symmetric(
+            horizontal: GinkgoSpacing.spacious,
+            vertical: _verticalPadding(context, constraints),
+          ),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: math.max(0, constraints.maxHeight - _verticalPadding(context, constraints) * 2),
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  maxWidth: GinkgoLayout.formMaxWidth,
+                ),
+                child: AutofillGroup(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      LoginBrandHeader(
+                        tallViewport:
+                            constraints.maxHeight >
+                            GinkgoSpacing.desktopLoginViewportThreshold,
+                      ),
                     Padding(
                       padding: const EdgeInsets.only(left: GinkgoSpacing.xs, bottom: GinkgoSpacing.md),
                       child: Text(
@@ -532,17 +549,18 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     const SizedBox(height: GinkgoSpacing.sm),
                     const LoginNetworkNote(),
-                    CupertinoButton(
-                      onPressed: busy ? null : widget.onDemo,
-                      minimumSize: const Size(48, 48),
-                      child: Text(
-                        '先看看离线演示',
-                        style: GinkgoTypography.footnote.copyWith(
-                          color: CupertinoTheme.of(context).primaryColor,
+                      CupertinoButton(
+                        onPressed: busy ? null : widget.onDemo,
+                        minimumSize: const Size(48, 48),
+                        child: Text(
+                          '先看看离线演示',
+                          style: GinkgoTypography.footnote.copyWith(
+                            color: CupertinoTheme.of(context).primaryColor,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),

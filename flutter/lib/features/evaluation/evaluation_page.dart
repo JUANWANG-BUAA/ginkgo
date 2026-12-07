@@ -248,30 +248,35 @@ class _EvaluationPageState extends State<EvaluationPage> {
       'official-evaluation',
     );
 
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-        context,
-      ),
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('课程评教'),
-        trailing: widget.gateway == null
-            ? null
-            : CupertinoButton(
-                key: const Key('evaluation-refresh'),
-                padding: EdgeInsets.zero,
-                minimumSize: _toolbarTapSize,
-                onPressed: _busy ? null : () => _load(forceRefresh: true),
-                child: _busy
-                    ? const CupertinoActivityIndicator(radius: 9)
-                    : const Icon(
-                        CupertinoIcons.refresh,
-                        semanticLabel: '刷新评教状态',
-                      ),
-              ),
-      ),
-      child: SafeArea(
-        child: ListView(
-          children: [
+    final desktop = AppleDesign.desktop(context);
+    final trailing = widget.gateway == null
+        ? null
+        : (desktop
+              ? AppleToolbarButton(
+                  key: const Key('evaluation-refresh'),
+                  label: '刷新评教状态',
+                  busy: _busy,
+                  onPressed: _busy ? null : () => _load(forceRefresh: true),
+                  child: _busy
+                      ? const CupertinoActivityIndicator(radius: 9)
+                      : const Icon(
+                          CupertinoIcons.refresh,
+                          semanticLabel: '刷新评教状态',
+                        ),
+                )
+              : CupertinoButton(
+                  key: const Key('evaluation-refresh'),
+                  padding: EdgeInsets.zero,
+                  minimumSize: _toolbarTapSize,
+                  onPressed: _busy ? null : () => _load(forceRefresh: true),
+                  child: _busy
+                      ? const CupertinoActivityIndicator(radius: 9)
+                      : const Icon(
+                          CupertinoIcons.refresh,
+                          semanticLabel: '刷新评教状态',
+                        ),
+                ));
+    final children = [
             _buildInstrument(data, failure),
             AppleSection(
               header: const Text('评教任务'),
@@ -376,9 +381,37 @@ class _EvaluationPageState extends State<EvaluationPage> {
                 ],
               ),
             const SizedBox(height: GinkgoSpacing.xxl),
+    ];
+
+    if (desktop) {
+      return CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+          context,
+        ),
+        child: CustomScrollView(
+          slivers: [
+            ApplePageHeader(
+              largeTitle: const Text('课程评教'),
+              section: '学业',
+              subtitle: '学期教学评价进度与待评课程',
+              icon: CupertinoIcons.checkmark_seal,
+              trailing: trailing,
+            ),
+            SliverList.list(children: children),
           ],
         ),
+      );
+    }
+
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+        context,
       ),
+      navigationBar: CupertinoNavigationBar(
+        middle: const Text('课程评教'),
+        trailing: trailing,
+      ),
+      child: SafeArea(child: ListView(children: children)),
     );
   }
 }

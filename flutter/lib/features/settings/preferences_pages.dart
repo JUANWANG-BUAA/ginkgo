@@ -1,11 +1,13 @@
 import 'package:ginkgo_mirror/widgets/maintenance_scaffold.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/features/settings/accent_theme_preview.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_mark.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/platform/system_settings_service.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
@@ -215,7 +217,7 @@ class _SystemPreferencesPageState extends State<SystemPreferencesPage>
   Widget build(BuildContext context) => MaintenanceScaffold(
     title: '通知与后台',
     section: '设置',
-    subtitle: '通知权限、系统启动与电池管理',
+    subtitle: widget.service.isAndroid ? '通知权限、系统启动与电池管理' : '通知偏好与系统设置',
     icon: CupertinoIcons.bell,
     children: [
       AppleSection(
@@ -341,7 +343,9 @@ class _SystemPreferencesPageState extends State<SystemPreferencesPage>
         footer: Text(
           widget.service.isAndroid
               ? 'Android 的自启动和电池管理因手机品牌而异，请在应用信息中的“电池”或“自启动”查看。Ginkgo 不常驻后台，由系统按周期唤醒；重启后恢复已有提醒计划，不会自动打开界面。'
-              : '启动权限由系统管理；Windows 登录启动尚未注册。',
+              : (defaultTargetPlatform == TargetPlatform.macOS
+                    ? '可在系统设置中管理登录项与通知。'
+                    : 'Windows 登录启动尚未注册。'),
         ),
         children: [
           AppleListTile(
@@ -458,11 +462,7 @@ class _AboutPageState extends State<AboutPage> {
       const AppleSection(
         children: [
           AppleListTile(
-            leading: Icon(
-              CupertinoIcons.leaf_arrow_circlepath,
-              color: AppleDesign.accent,
-              size: 30,
-            ),
+            leading: GinkgoBrandBadge(size: GinkgoLayout.desktopAboutBadgeSize),
             title: Text('Ginkgo · 北航校园工作台'),
             subtitle: Text('校园日常，从容有序。\n以 MIT License 开源。'),
           ),
