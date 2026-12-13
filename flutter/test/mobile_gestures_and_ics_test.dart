@@ -91,6 +91,11 @@ void main() {
 
       expect(find.byKey(const Key('schedule-grid-overlap-a')), findsOneWidget);
       expect(find.text('+1'), findsOneWidget);
+      final badge = tester.getRect(
+        find.byKey(const Key('schedule-grid-overlap-a')),
+      );
+      final title = tester.getRect(find.text('离散数学'));
+      expect(title.overlaps(badge), isFalse);
 
       await tester.tap(find.byKey(const Key('schedule-grid-course-a')));
       await tester.pump();
@@ -104,6 +109,47 @@ void main() {
       expect(swipedDelta, 1);
     },
   );
+
+  testWidgets('single-period conflict keeps the room in the accessible label', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    const course = ScheduleCourse(
+      id: 'short',
+      name: '实验室组会',
+      day: 1,
+      startSection: 1,
+      endSection: 1,
+      place: '主楼101',
+    );
+    await tester.pumpWidget(
+      CupertinoApp(
+        home: ScheduleGrid(
+          weekStart: '2026-10-19',
+          courses: const [
+            course,
+            ScheduleCourse(
+              id: 'other',
+              name: '离散数学',
+              day: 1,
+              startSection: 1,
+              endSection: 1,
+            ),
+          ],
+          onCourseTap: (_) {},
+        ),
+      ),
+    );
+    final badge = tester.getRect(
+      find.byKey(const Key('schedule-grid-overlap-short')),
+    );
+    final title = tester.getRect(find.text(course.name));
+    expect(title.height, greaterThan(0));
+    expect(title.overlaps(badge), isFalse);
+    expect(find.bySemanticsLabel(RegExp('主楼101，另有 1 门重叠课程')), findsOneWidget);
+  });
 
   testWidgets('showGinkgoModalSheet dismisses on downward drag', (
     tester,

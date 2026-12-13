@@ -1,6 +1,6 @@
 {
-  "revision": "e2a0537c0d0ad92e8a2d5c8996a1943b3d48d741",
-  "sourceFingerprint": "6e01dc1cd89b5fb7c9d2168e2b7c9d841fb770cd5bbec9552bd65515f9d81645",
+  "revision": "508a366bc6fdc9423d897ca847bea854d6976b79",
+  "sourceFingerprint": "9ef4c999f7baba4940e3d327a0d227273b6f85fa7ff504ebb2cc161e5907ec37",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.100.1 (20ddd0171 2026-11-25)",
@@ -142,10 +142,10 @@
   "ffiPairs": 107,
   "counts": {
     "syntax-call": 1023,
-    "contains": 3003,
-    "reference": 23919,
-    "call": 23301,
-    "construct": 8276,
+    "contains": 3004,
+    "reference": 23920,
+    "call": 23302,
+    "construct": 8278,
     "invoke": 318,
     "await": 658,
     "implementation": 335,

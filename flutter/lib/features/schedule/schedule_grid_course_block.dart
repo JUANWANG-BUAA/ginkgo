@@ -50,111 +50,112 @@ class ScheduleGridCourseBlock extends StatelessWidget {
         child: SizedBox.expand(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(GinkgoRadii.button),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: color.withValues(alpha: dark ? 0.26 : 0.14),
-                    borderRadius: BorderRadius.circular(GinkgoRadii.button),
-                    border: Border.all(
-                      color: color.withValues(alpha: dark ? 0.42 : 0.25),
-                      width: GinkgoSpacing.hairline,
-                    ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: dark ? 0.26 : 0.14),
+                borderRadius: BorderRadius.circular(GinkgoRadii.button),
+                border: Border.all(
+                  color: color.withValues(alpha: dark ? 0.42 : 0.25),
+                  width: GinkgoSpacing.hairline,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    height: GinkgoSpacing.opticalIconInset + 1,
+                    color: color,
                   ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Container(
-                        height: GinkgoSpacing.opticalIconInset + 1,
-                        color: color,
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.all(GinkgoSpacing.xs),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  course.name,
-                                  maxLines: span >= 3 ? 5 : (span == 2 ? 4 : 2),
-                                  overflow: TextOverflow.ellipsis,
-                                  style: GinkgoTypography.caption.copyWith(
-                                    height: 1.18,
-                                    fontWeight: FontWeight.w700,
-                                    color: CupertinoColors.label.resolveFrom(
-                                      context,
-                                    ),
-                                  ),
+                  Expanded(
+                    child: Padding(
+                      padding: const EdgeInsets.all(GinkgoSpacing.xs),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              course.name,
+                              maxLines: span >= 3 ? 5 : (span == 2 ? 4 : 2),
+                              overflow: TextOverflow.ellipsis,
+                              style: GinkgoTypography.caption.copyWith(
+                                height: 1.18,
+                                fontWeight: FontWeight.w700,
+                                color: CupertinoColors.label.resolveFrom(
+                                  context,
                                 ),
                               ),
-                              if (place.isNotEmpty)
-                                (room.contains('\n') || place.length <= 7)
-                                    ? FittedBox(
-                                        fit: BoxFit.scaleDown,
-                                        alignment: Alignment.centerLeft,
-                                        child: Text(
-                                          room,
-                                          maxLines: span > 1 ? 2 : 1,
-                                          softWrap: false,
-                                          style: GinkgoTypography.caption2
-                                              .copyWith(
-                                                height: 1.12,
-                                                fontWeight: FontWeight.w600,
-                                                color: roomColor,
-                                              ),
-                                        ),
-                                      )
-                                    : Text(
-                                        place,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: GinkgoTypography.caption2
-                                            .copyWith(
-                                              height: 1.12,
-                                              fontWeight: FontWeight.w600,
-                                              color: roomColor,
-                                            ),
+                            ),
+                          ),
+                          if (overlapCount > 1) _overlapBadge(color),
+                          // A single period has room for a title and one detail.
+                          if (place.isNotEmpty &&
+                              (span > 1 || overlapCount == 1))
+                            (room.contains('\n') || place.length <= 7)
+                                ? FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.centerLeft,
+                                    child: Text(
+                                      room,
+                                      maxLines: span > 1 ? 2 : 1,
+                                      softWrap: false,
+                                      style: GinkgoTypography.caption2.copyWith(
+                                        height: 1.12,
+                                        fontWeight: FontWeight.w600,
+                                        color: roomColor,
                                       ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (overlapCount > 1)
-                  Positioned(
-                    right: GinkgoSpacing.opticalIconInset,
-                    top: GinkgoSpacing.xs,
-                    child: DecoratedBox(
-                      key: Key('schedule-grid-overlap-${course.id}'),
-                      decoration: BoxDecoration(
-                        color: color,
-                        borderRadius: BorderRadius.circular(GinkgoRadii.pill),
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: GinkgoSpacing.xs,
-                          vertical: GinkgoSpacing.hairline,
-                        ),
-                        child: Text(
-                          '+${overlapCount - 1}',
-                          style: GinkgoTypography.caption2.copyWith(
-                            color: CupertinoColors.white,
-                            fontWeight: FontWeight.w700,
-                            height: 1.0,
-                          ),
-                        ),
+                                    ),
+                                  )
+                                : Text(
+                                    place,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: GinkgoTypography.caption2.copyWith(
+                                      height: 1.12,
+                                      fontWeight: FontWeight.w600,
+                                      color: roomColor,
+                                    ),
+                                  ),
+                        ],
                       ),
                     ),
                   ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
     );
   }
+
+  Widget _overlapBadge(Color color) => Align(
+    alignment: Alignment.centerRight,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxHeight: GinkgoSpacing.base),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: DecoratedBox(
+          key: Key('schedule-grid-overlap-${course.id}'),
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(GinkgoRadii.pill),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              horizontal: GinkgoSpacing.xs,
+              vertical: GinkgoSpacing.hairline,
+            ),
+            child: Text(
+              '+${overlapCount - 1}',
+              style: GinkgoTypography.caption2.copyWith(
+                color: CupertinoColors.white,
+                fontWeight: FontWeight.w700,
+                height: 1.0,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

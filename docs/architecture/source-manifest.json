@@ -202,7 +202,7 @@
   "flutter/lib/features/schedule/schedule_desktop_inspector.dart": "c5b7748035748f13486b0a8977f93f8a0e04a3b4563fc7abb6c7f44fa2007008",
   "flutter/lib/features/schedule/schedule_export_and_custom_sheets.dart": "059b6e6f7fe64b02e27574d70e95a7e8b0f11d7ee0d09550d3e6b30b9493d57c",
   "flutter/lib/features/schedule/schedule_grid.dart": "15de1d04253300d78ad7da9a81e7a5dd862b9f3d7cc66fa9a7696b8ef2175ce7",
-  "flutter/lib/features/schedule/schedule_grid_course_block.dart": "86f2c0f6952d507f0102638f777bd8201c630e1cda4bbba2dd7ef32932a747d0",
+  "flutter/lib/features/schedule/schedule_grid_course_block.dart": "660ff8626eee247083a81990497d576d3737ef218848db54f92eafcbe0ef2cb9",
   "flutter/lib/features/schedule/schedule_grid_layout.dart": "8a73d5c4b965510ff163886e6eb690cd9beb274450b861cf6522e64786ca43bd",
   "flutter/lib/features/schedule/schedule_page.dart": "0c1de70416349618970d490848d0635f6c4a9c6030bf9667985b77906febee24",
   "flutter/lib/features/schedule/schedule_style.dart": "6bf1e1d67031f84a3c7980255ae5da797f81afed50a279ab0b869c5fffe81e20",
