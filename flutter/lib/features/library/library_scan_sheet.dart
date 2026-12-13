@@ -3,14 +3,12 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/failure_message.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
-import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/library/library_controller.dart';
+import 'package:ginkgo_mirror/features/library/library_scan_widgets.dart';
 import 'package:ginkgo_mirror/features/library/library_widgets.dart';
-import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
-import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/mutation_dialog.dart';
-import 'package:ginkgo_mirror/widgets/reservation_widgets.dart';
 
 /// Modal sheet displaying scanned library seat state, matched booking actions,
 /// or single-attempt slot selection and reservation confirmation.
@@ -95,28 +93,17 @@ class _LibraryScanSheetState extends State<LibraryScanSheet> {
     }
   }
 
-  bool _isBookingEnded(LibraryBooking booking) => const {
-    '取消',
-    '已取消',
-    '结束',
-    '已结束',
-    '已完成',
-    '过期',
-    '已过期',
-    '失效',
-    '已失效',
-  }.contains(booking.statusName.trim());
+  static const _endedStatuses = {
+    '取消', '已取消', '结束', '已结束', '已完成', '过期', '已过期', '失效', '已失效',
+  };
+  static const _activeStatuses = {'使用中', '进行中', '已签到', '暂离中', '已预约'};
+  static const _activeActions = {'leave', 'checkout', 'signin', 'cancel'};
 
   bool _isBookingActive(LibraryBooking booking) {
-    if (_isBookingEnded(booking)) return false;
     final raw = booking.statusName.trim();
-    if (const {'使用中', '进行中', '已签到', '暂离中', '已预约'}.contains(raw)) {
-      return true;
-    }
-    final actions = booking.actions ?? const <String>[];
-    return actions.any(
-      (a) => a == 'leave' || a == 'checkout' || a == 'signin' || a == 'cancel',
-    );
+    if (_endedStatuses.contains(raw)) return false;
+    if (_activeStatuses.contains(raw)) return true;
+    return (booking.actions ?? const <String>[]).any(_activeActions.contains);
   }
 
   bool _matchesAreaFallback(LibraryBooking booking) {
@@ -132,7 +119,8 @@ class _LibraryScanSheetState extends State<LibraryScanSheet> {
 
   LibraryBooking? _matchedBooking() {
     if (!_useControllerBookings) return widget.resolution.matchedBooking;
-    final source = widget.controller.bookings?.bookings ?? const <LibraryBooking>[];
+    final source =
+        widget.controller.bookings?.bookings ?? const <LibraryBooking>[];
     final initialId = widget.resolution.matchedBooking?.id;
     for (final booking in source) {
       if (!_isBookingActive(booking)) continue;
@@ -263,7 +251,8 @@ class _LibraryScanSheetState extends State<LibraryScanSheet> {
           controller.bookings?.stale == true) {
         return;
       }
-      final stillAllowed = controller.bookings?.bookings.any(
+      final stillAllowed =
+          controller.bookings?.bookings.any(
             (b) => b.id == booking.id && (b.actions?.contains(action) ?? false),
           ) ??
           false;
@@ -294,7 +283,8 @@ class _LibraryScanSheetState extends State<LibraryScanSheet> {
       confirmed = await confirmMutation(
         context,
         title: '确认预约？',
-        detail: '$_areaLabel · $_seatLabel\n${slot.day} ${slot.start}–${slot.end}',
+        detail:
+            '$_areaLabel · $_seatLabel\n${slot.day} ${slot.start}–${slot.end}',
         action: '确认预约',
       );
     } finally {
@@ -340,255 +330,35 @@ class _LibraryScanSheetState extends State<LibraryScanSheet> {
     ]);
   }
 
-  StatusChip _statusChip(LibraryBooking? matched) {
-    if (matched != null) {
-      final label = matched.statusName.trim().isNotEmpty
-          ? matched.statusName.trim()
-          : '本人预约';
-      return StatusChip.done(label, compact: true);
-    }
-    if (_loadingSeat) {
-      return const StatusChip.unknown('正在核对…', compact: true);
-    }
-    if (_seatError != null) {
-      return const StatusChip.failed('读取失败', compact: true);
-    }
-    if (widget.resolution.slots.isEmpty) {
-      return const StatusChip.unknown('暂无时段', compact: true);
-    }
-    final seat = _seat;
-    if (seat == null) {
-      return const StatusChip.unknown('未找到座位', compact: true);
-    }
-    if (seat.available) {
-      return StatusChip.done(
-        seat.statusName.isEmpty ? '空闲可约' : seat.statusName,
-        compact: true,
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: widget.controller,
+    builder: (context, _) {
+      final controller = widget.controller;
+      final matched = _matchedBooking();
+      return LibraryScanSheetBody(
+        areaLabel: _areaLabel,
+        seatLabel: _seatLabel,
+        slots: widget.resolution.slots,
+        matchedBooking: matched,
+        otherActiveBookings: _otherActiveBookings(matched),
+        selectedSlot: _selectedSlot,
+        seat: _seat,
+        loadingSeat: _loadingSeat,
+        seatError: _seatError,
+        notice: _sheetNotice,
+        busy: controller.submitting || _reserving,
+        awaitingVerification: _awaitingVerification,
+        uncertainActions: controller.uncertainActions,
+        onSelectSlot: _selectSlot,
+        onBookingAction: _performBookingAction,
+        onReserveSeat: _reserveSeat,
+        onOpenAreaSeats: (slot) {
+          Navigator.of(context).pop();
+          widget.onOpenAreaSeats(slot);
+        },
+        onClose: () => Navigator.of(context).pop(),
       );
-    }
-    return StatusChip.pending(
-      seat.statusName.isEmpty ? '当前不可约' : seat.statusName,
-      compact: true,
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final maxHeight = MediaQuery.sizeOf(context).height * 0.85;
-    return ListenableBuilder(
-      listenable: widget.controller,
-      builder: (context, _) {
-        final controller = widget.controller;
-        final matched = _matchedBooking();
-        final others = _otherActiveBookings(matched);
-        final notice = _sheetNotice;
-        final busy = controller.submitting || _reserving;
-        final slots = widget.resolution.slots;
-        return ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: maxHeight),
-          child: SingleChildScrollView(
-            padding: GinkgoSpacing.edgeInsetsCard,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            _areaLabel,
-                            style: GinkgoTypography.footnote.copyWith(
-                              color: CupertinoColors.secondaryLabel.resolveFrom(
-                                context,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: GinkgoSpacing.xs),
-                          Text(
-                            _seatLabel,
-                            style: GinkgoTypography.title2.copyWith(
-                              color: CupertinoColors.label.resolveFrom(context),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: GinkgoSpacing.sm),
-                    _statusChip(matched),
-                  ],
-                ),
-                if (notice != null && notice.isNotEmpty) ...[
-                  const SizedBox(height: GinkgoSpacing.md),
-                  AppleSection(
-                    children: [AppleListTile(title: Text(notice))],
-                  ),
-                ],
-                if (others.isNotEmpty) ...[
-                  const SizedBox(height: GinkgoSpacing.md),
-                  AppleSection(
-                    children: [
-                      AppleListTile(
-                        leading: Icon(
-                          CupertinoIcons.info_circle,
-                          color: AppleDesign.statusPending.resolveFrom(context),
-                        ),
-                        title: const Text('当前已有其他座位预约'),
-                        subtitle: Text(
-                          '${others.first.title} · ${others.first.day} ${others.first.startTime}–${others.first.endTime}',
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-                if (matched != null) ...[
-                  const SizedBox(height: GinkgoSpacing.md),
-                  AppleSection(
-                    header: const Text('当前座位预约'),
-                    children: [
-                      LibraryBookingCard(
-                        booking: matched,
-                        statusLabel: matched.statusName.trim().isNotEmpty
-                            ? matched.statusName.trim()
-                            : '已预约',
-                        statusTone: StatusTone.success,
-                        timeDetail:
-                            '${matched.day} · ${matched.startTime}–${matched.endTime}',
-                        actionsDisabled: busy,
-                        uncertainActions: controller.uncertainActions,
-                        onAction: (action) =>
-                            _performBookingAction(matched, action),
-                      ),
-                    ],
-                  ),
-                ] else ...[
-                  const SizedBox(height: GinkgoSpacing.md),
-                  if (slots.isEmpty)
-                    const AppleStatusSection(
-                      title: '该区域当前暂无可预约时段',
-                      description: '可能已过今日开放时段或尚未开放次日预约。',
-                    )
-                  else ...[
-                    Text(
-                      '选择预约时段',
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: CupertinoColors.secondaryLabel.resolveFrom(
-                          context,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: GinkgoSpacing.sm),
-                    Wrap(
-                      spacing: GinkgoSpacing.sm,
-                      runSpacing: GinkgoSpacing.sm,
-                      children: [
-                        for (final slot in slots)
-                          _SlotPill(
-                            key: Key('scan-slot-${slot.id}'),
-                            slot: slot,
-                            selected: _selectedSlot?.id == slot.id,
-                            disabled: busy,
-                            onTap: () => _selectSlot(slot),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: GinkgoSpacing.base),
-                    if (_loadingSeat)
-                      const GinkgoLoadingView(label: '正在核对座位状态…', compact: true)
-                    else if (_seatError != null)
-                      AppleStatusSection(
-                        title: _seatError!,
-                        description: '请切换时段或稍后再试。',
-                        error: true,
-                      )
-                    else if (_seat?.available == true)
-                      SizedBox(
-                        width: double.infinity,
-                        child: CupertinoButton.filled(
-                          key: const Key('scan-reserve-button'),
-                          onPressed:
-                              (busy || _awaitingVerification) ? null : _reserveSeat,
-                          child: busy
-                              ? const CupertinoActivityIndicator(
-                                  color: CupertinoColors.white,
-                                )
-                              : const Text('预约此座位'),
-                        ),
-                      )
-                    else if (_selectedSlot != null) ...[
-                      AppleStatusSection(
-                        title: _seat == null ? '未在当前时段找到该座位' : '该座位当前已被占用',
-                        description: '可查看同区域其他可用座位。',
-                      ),
-                      const SizedBox(height: GinkgoSpacing.sm),
-                      ReservationActionButton(
-                        buttonKey: const Key('scan-open-area-seats'),
-                        label: '查看同区域其他空座',
-                        icon: CupertinoIcons.square_grid_2x2,
-                        onPressed: busy
-                            ? null
-                            : () {
-                                Navigator.of(context).pop();
-                                widget.onOpenAreaSeats(_selectedSlot!);
-                              },
-                      ),
-                    ],
-                  ],
-                ],
-                const SizedBox(height: GinkgoSpacing.sm),
-                CupertinoButton(
-                  onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('关闭'),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-}
-
-class _SlotPill extends StatelessWidget {
-  const _SlotPill({
-    super.key,
-    required this.slot,
-    required this.selected,
-    required this.disabled,
-    required this.onTap,
-  });
-
-  final LibrarySlot slot;
-  final bool selected;
-  final bool disabled;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final accent = CupertinoTheme.of(context).primaryColor;
-    final dayLabel = slot.day.length > 5 ? slot.day.substring(5) : slot.day;
-    final label = '$dayLabel ${slot.start}–${slot.end}';
-    return CupertinoButton(
-      padding: GinkgoSpacing.edgeInsetsBadge,
-      minimumSize: const Size(
-        GinkgoSpacing.touchTarget,
-        GinkgoSpacing.touchTarget,
-      ),
-      color: selected
-          ? accent.withValues(alpha: 0.14)
-          : CupertinoColors.tertiarySystemFill.resolveFrom(context),
-      borderRadius: BorderRadius.circular(GinkgoRadii.button),
-      onPressed: disabled ? null : onTap,
-      child: Text(
-        label,
-        style: GinkgoTypography.footnote.copyWith(
-          color: selected ? accent : CupertinoColors.label.resolveFrom(context),
-          fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-        ),
-      ),
-    );
-  }
+    },
+  );
 }
