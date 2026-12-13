@@ -41,6 +41,12 @@ impl<U: LibrarySource> Workspace<U> {
     ) -> Result<LibraryBookingsOutcome, AppError> {
         self.upstream.load_library_bookings(force_refresh).await
     }
+    pub async fn resolve_library_qr(
+        &self,
+        raw: &str,
+    ) -> Result<crate::features::library::LibraryQrResolution, AppError> {
+        self.upstream.resolve_library_qr(raw).await
+    }
 }
 
 impl<U: LibraryMutationSource> Workspace<U> {

@@ -1,7 +1,10 @@
 //! booking.lib v4 HTTP. Read recovery and single-attempt mutations are separate (API.md §5).
 use crate::{
     auth::{cas, session::Session},
-    codecs::library::{self, LibraryArea, LibraryBooking, LibrarySeat, LibrarySlot, LibraryVenue},
+    codecs::{
+        library::{self, LibraryArea, LibraryBooking, LibrarySeat, LibrarySlot, LibraryVenue},
+        library_qr,
+    },
     foundation::{
         http::{HttpMethod, HttpRequest, HttpResponse, HttpTransport},
         webvpn,
@@ -125,12 +128,61 @@ pub async fn slots<T: HttpTransport>(
     token: &str,
     area_id: &str,
 ) -> Result<Vec<LibrarySlot>, AppError> {
+    let (_, slots) = area_map(session, token, area_id).await?;
+    Ok(slots)
+}
+
+pub async fn area_map<T: HttpTransport>(
+    session: &Session<T>,
+    token: &str,
+    area_id: &str,
+) -> Result<(Option<String>, Vec<LibrarySlot>), AppError> {
     if area_id.trim().is_empty() {
         return Err(AppError::invalid());
     }
     let data = post(session, token, "Space/map", &json!({ "id": area_id })).await?;
-    library::parse_slots(&data)
+    library::parse_area_map(&data)
 }
+
+/// Resolves a `/reserve/s/<code>` short QR link via a single no-redirect GET.
+pub async fn resolve_short_seat_code<T: HttpTransport>(
+    session: &Session<T>,
+    code: &str,
+) -> Result<(String, String), AppError> {
+    if !library_qr::is_valid_short_code(code) {
+        return Err(AppError::invalid());
+    }
+    let url = format!("{BASE}/reserve/s/{code}");
+    let request = HttpRequest::get(&url)
+        .header(
+            "Accept",
+            "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        )
+        .header("User-Agent", USER_AGENT);
+    let response = session.send_with_fallback(request).await?;
+    if is_gateway_login(&response) {
+        return Err(webvpn_required());
+    }
+    if matches!(response.status, 401 | 403)
+        || cas::is_login_redirect(&response.final_url, &response.body)
+    {
+        return Err(library_auth_error());
+    }
+    if (300..400).contains(&response.status) {
+        let Some(location) = response.header("location") else {
+            return Err(AppError::changed());
+        };
+        return library_qr::parse_short_redirect_location(location, &response.final_url);
+    }
+    if matches!(response.status, 200 | 404) {
+        return Err(AppError::with_detail(
+            ErrorCode::BusinessRejected,
+            "library_qr_invalid",
+        ));
+    }
+    Err(AppError::unavailable())
+}
+
 
 pub async fn seats<T: HttpTransport>(
     session: &Session<T>,
@@ -492,5 +544,64 @@ mod tests {
             Some("token-1")
         );
         assert_eq!(cas_token("https://x/?next=1"), None);
+    }
+    #[tokio::test]
+    async fn short_seat_code_resolves_fragment_and_webvpn_redirects_safely() {
+        let transport = MockTransport::with_responses(vec![HttpResponse::new(
+            302,
+            "https://booking.lib.buaa.edu.cn/reserve/s/8irDuP",
+            "",
+        )
+        .with_header(
+            "Location",
+            "https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081&t=52111687924&m=1440",
+        )]);
+        let session = Session::new(transport.clone());
+        assert_eq!(
+            resolve_short_seat_code(&session, "8irDuP")
+                .await
+                .expect("resolved"),
+            ("23".into(), "5081".into())
+        );
+        assert!(transport.requests()[0]
+            .header_value("X-Requested-With")
+            .is_none());
+
+        let gateway_transport = MockTransport::with_responses(vec![HttpResponse::new(
+            302,
+            "https://booking.lib.buaa.edu.cn/reserve/s/8irDuP",
+            "",
+        )
+        .with_header("Location", "https://d.buaa.edu.cn/login")]);
+        let gateway_session = Session::new(gateway_transport);
+        assert_eq!(
+            resolve_short_seat_code(&gateway_session, "8irDuP")
+                .await
+                .expect_err("gateway")
+                .detail
+                .as_deref(),
+            Some("webvpn_login_required")
+        );
+
+        let not_found = MockTransport::with_responses(vec![HttpResponse::new(
+            404,
+            "https://booking.lib.buaa.edu.cn/reserve/s/missing",
+            "",
+        )]);
+        assert_eq!(
+            resolve_short_seat_code(&Session::new(not_found), "missing")
+                .await
+                .expect_err("404")
+                .code,
+            ErrorCode::BusinessRejected
+        );
+
+        assert_eq!(
+            resolve_short_seat_code(&Session::new(MockTransport::default()), "../bad")
+                .await
+                .expect_err("invalid code")
+                .code,
+            ErrorCode::InvalidRequest
+        );
     }
 }

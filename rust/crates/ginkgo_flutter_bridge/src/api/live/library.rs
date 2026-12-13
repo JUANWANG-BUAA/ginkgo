@@ -254,6 +254,86 @@ pub(super) fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {
     }
 }
 
+pub(super) fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionResponse {
+    match ginkgo_runtime::demo::demo_library::resolve_qr(&raw) {
+        Ok(res) => library_qr_response(res),
+        Err(error) => {
+            let (code, detail) = failure(&error);
+            library_qr_failure(code, detail)
+        }
+    }
+}
+
+pub(super) async fn resolve_library_qr(raw: String) -> LibraryQrResolutionResponse {
+    if let Some(isbn) = ginkgo_core::features::library::parse_isbn13(&raw) {
+        return library_qr_response(ginkgo_core::features::library::LibraryQrResolution::isbn(
+            isbn,
+        ));
+    }
+    let Ok(service) = service() else {
+        return library_qr_failure(Some(FailureCode::CredentialStore), None);
+    };
+    let result =
+        with_module_read(ModuleAccess::Library, || service.resolve_library_qr(&raw)).await;
+    match result {
+        Ok(res) => library_qr_response(res),
+        Err(error) => {
+            let (code, detail) = failure(&error);
+            library_qr_failure(code, detail)
+        }
+    }
+}
+
+fn library_qr_response(
+    value: ginkgo_core::features::library::LibraryQrResolution,
+) -> LibraryQrResolutionResponse {
+    use ginkgo_core::features::library::LibraryQrKind as DomainKind;
+    LibraryQrResolutionResponse {
+        kind: match value.kind {
+            DomainKind::LibrarySeat => LibraryQrKind::LibrarySeat,
+            DomainKind::BookIsbn => LibraryQrKind::BookIsbn,
+            DomainKind::Unsupported => LibraryQrKind::Unsupported,
+        },
+        isbn: value.isbn,
+        area_id: value.area_id,
+        area_name: value.area_name,
+        seat_id: value.seat_id,
+        seat: value.seat.map(library_seat),
+        slots: value.slots.into_iter().map(library_slot).collect(),
+        default_slot_id: value.default_slot_id,
+        matched_booking: value.matched_booking.map(library_booking),
+        active_bookings: value
+            .active_bookings
+            .into_iter()
+            .map(library_booking)
+            .collect(),
+        message: value.message,
+        failure: None,
+        failure_detail: None,
+    }
+}
+
+fn library_qr_failure(
+    failure: Option<FailureCode>,
+    failure_detail: Option<String>,
+) -> LibraryQrResolutionResponse {
+    LibraryQrResolutionResponse {
+        kind: LibraryQrKind::Unsupported,
+        isbn: None,
+        area_id: None,
+        area_name: None,
+        seat_id: None,
+        seat: None,
+        slots: vec![],
+        default_slot_id: None,
+        matched_booking: None,
+        active_bookings: vec![],
+        message: String::new(),
+        failure,
+        failure_detail,
+    }
+}
+
 pub(super) async fn load_library_stats(force_refresh: bool) -> LibraryStatsResponse {
     let result = match service() {
         Ok(service) => with_session_read(|| service.load_library_stats(force_refresh)).await,

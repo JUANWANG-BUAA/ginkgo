@@ -73,7 +73,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => 1506079183;
+  int get rustContentHash => -1828647243;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -520,6 +520,14 @@ abstract class RustLibApi extends BaseApi {
     required String areaId,
     required String seatId,
     required LibrarySlot slot,
+  });
+
+  Future<LibraryQrResolutionResponse> crateApiLiveResolveDemoLibraryQr({
+    required String raw,
+  });
+
+  Future<LibraryQrResolutionResponse> crateApiLiveResolveLibraryQr({
+    required String raw,
   });
 
   Future<SessionResponse> crateApiLiveRestoreSession();
@@ -3783,6 +3791,69 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<LibraryQrResolutionResponse> crateApiLiveResolveDemoLibraryQr({
+    required String raw,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(raw, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 98,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_library_qr_resolution_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveResolveDemoLibraryQrConstMeta,
+        argValues: [raw],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveResolveDemoLibraryQrConstMeta =>
+      const TaskConstMeta(
+        debugName: "resolve_demo_library_qr",
+        argNames: ["raw"],
+      );
+
+  @override
+  Future<LibraryQrResolutionResponse> crateApiLiveResolveLibraryQr({
+    required String raw,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(raw, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 99,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_library_qr_resolution_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveResolveLibraryQrConstMeta,
+        argValues: [raw],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveResolveLibraryQrConstMeta =>
+      const TaskConstMeta(debugName: "resolve_library_qr", argNames: ["raw"]);
+
+  @override
   Future<SessionResponse> crateApiLiveRestoreSession() {
     return handler.executeNormal(
       NormalTask(
@@ -3791,7 +3862,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 98,
+            funcId: 100,
             port: port_,
           );
         },
@@ -3826,7 +3897,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 99,
+            funcId: 101,
             port: port_,
           );
         },
@@ -3857,7 +3928,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 100,
+            funcId: 102,
             port: port_,
           );
         },
@@ -3884,7 +3955,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 101,
+            funcId: 103,
             port: port_,
           );
         },
@@ -3912,7 +3983,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 102,
+            funcId: 104,
           )!;
         },
         codec: SseCodec(
@@ -3945,7 +4016,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 103,
+            funcId: 105,
             port: port_,
           );
         },
@@ -3980,7 +4051,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 104,
+            funcId: 106,
             port: port_,
           );
         },
@@ -4019,7 +4090,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 105,
+            funcId: 107,
             port: port_,
           );
         },
@@ -4054,7 +4125,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 106,
+            funcId: 108,
             port: port_,
           );
         },
@@ -4463,9 +4534,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LibraryBooking dco_decode_box_autoadd_library_booking(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_library_booking(raw);
+  }
+
+  @protected
   LibraryLoanPageDto dco_decode_box_autoadd_library_loan_page_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_library_loan_page_dto(raw);
+  }
+
+  @protected
+  LibrarySeat dco_decode_box_autoadd_library_seat(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_library_seat(raw);
   }
 
   @protected
@@ -6036,18 +6119,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LibraryBooking dco_decode_library_booking(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 9)
-      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    if (arr.length != 11)
+      throw Exception('unexpected arr length: expect 11 but see ${arr.length}');
     return LibraryBooking(
       id: dco_decode_String(arr[0]),
       title: dco_decode_String(arr[1]),
       areaName: dco_decode_String(arr[2]),
       seatNumber: dco_decode_String(arr[3]),
-      day: dco_decode_String(arr[4]),
-      startTime: dco_decode_String(arr[5]),
-      endTime: dco_decode_String(arr[6]),
-      statusName: dco_decode_String(arr[7]),
-      actions: dco_decode_opt_list_String(arr[8]),
+      seatId: dco_decode_opt_String(arr[4]),
+      areaId: dco_decode_opt_String(arr[5]),
+      day: dco_decode_String(arr[6]),
+      startTime: dco_decode_String(arr[7]),
+      endTime: dco_decode_String(arr[8]),
+      statusName: dco_decode_String(arr[9]),
+      actions: dco_decode_opt_list_String(arr[10]),
     );
   }
 
@@ -6158,6 +6243,37 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return LibraryLoansResponse(
       data: dco_decode_opt_box_autoadd_library_loan_page_dto(arr[0]),
       failure: dco_decode_opt_box_autoadd_failure_code(arr[1]),
+    );
+  }
+
+  @protected
+  LibraryQrKind dco_decode_library_qr_kind(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LibraryQrKind.values[raw as int];
+  }
+
+  @protected
+  LibraryQrResolutionResponse dco_decode_library_qr_resolution_response(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 13)
+      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    return LibraryQrResolutionResponse(
+      kind: dco_decode_library_qr_kind(arr[0]),
+      isbn: dco_decode_opt_String(arr[1]),
+      areaId: dco_decode_opt_String(arr[2]),
+      areaName: dco_decode_opt_String(arr[3]),
+      seatId: dco_decode_opt_String(arr[4]),
+      seat: dco_decode_opt_box_autoadd_library_seat(arr[5]),
+      slots: dco_decode_list_library_slot(arr[6]),
+      defaultSlotId: dco_decode_opt_String(arr[7]),
+      matchedBooking: dco_decode_opt_box_autoadd_library_booking(arr[8]),
+      activeBookings: dco_decode_list_library_booking(arr[9]),
+      message: dco_decode_String(arr[10]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[11]),
+      failureDetail: dco_decode_opt_String(arr[12]),
     );
   }
 
@@ -7145,6 +7261,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LibraryBooking? dco_decode_opt_box_autoadd_library_booking(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_library_booking(raw);
+  }
+
+  @protected
   LibraryLoanPageDto? dco_decode_opt_box_autoadd_library_loan_page_dto(
     dynamic raw,
   ) {
@@ -7152,6 +7274,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return raw == null
         ? null
         : dco_decode_box_autoadd_library_loan_page_dto(raw);
+  }
+
+  @protected
+  LibrarySeat? dco_decode_opt_box_autoadd_library_seat(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_library_seat(raw);
   }
 
   @protected
@@ -8169,11 +8297,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LibraryBooking sse_decode_box_autoadd_library_booking(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_library_booking(deserializer));
+  }
+
+  @protected
   LibraryLoanPageDto sse_decode_box_autoadd_library_loan_page_dto(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_library_loan_page_dto(deserializer));
+  }
+
+  @protected
+  LibrarySeat sse_decode_box_autoadd_library_seat(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_library_seat(deserializer));
   }
 
   @protected
@@ -9959,6 +10103,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_title = sse_decode_String(deserializer);
     var var_areaName = sse_decode_String(deserializer);
     var var_seatNumber = sse_decode_String(deserializer);
+    var var_seatId = sse_decode_opt_String(deserializer);
+    var var_areaId = sse_decode_opt_String(deserializer);
     var var_day = sse_decode_String(deserializer);
     var var_startTime = sse_decode_String(deserializer);
     var var_endTime = sse_decode_String(deserializer);
@@ -9969,6 +10115,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       title: var_title,
       areaName: var_areaName,
       seatNumber: var_seatNumber,
+      seatId: var_seatId,
+      areaId: var_areaId,
       day: var_day,
       startTime: var_startTime,
       endTime: var_endTime,
@@ -10117,6 +10265,50 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
     var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
     return LibraryLoansResponse(data: var_data, failure: var_failure);
+  }
+
+  @protected
+  LibraryQrKind sse_decode_library_qr_kind(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return LibraryQrKind.values[inner];
+  }
+
+  @protected
+  LibraryQrResolutionResponse sse_decode_library_qr_resolution_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_kind = sse_decode_library_qr_kind(deserializer);
+    var var_isbn = sse_decode_opt_String(deserializer);
+    var var_areaId = sse_decode_opt_String(deserializer);
+    var var_areaName = sse_decode_opt_String(deserializer);
+    var var_seatId = sse_decode_opt_String(deserializer);
+    var var_seat = sse_decode_opt_box_autoadd_library_seat(deserializer);
+    var var_slots = sse_decode_list_library_slot(deserializer);
+    var var_defaultSlotId = sse_decode_opt_String(deserializer);
+    var var_matchedBooking = sse_decode_opt_box_autoadd_library_booking(
+      deserializer,
+    );
+    var var_activeBookings = sse_decode_list_library_booking(deserializer);
+    var var_message = sse_decode_String(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return LibraryQrResolutionResponse(
+      kind: var_kind,
+      isbn: var_isbn,
+      areaId: var_areaId,
+      areaName: var_areaName,
+      seatId: var_seatId,
+      seat: var_seat,
+      slots: var_slots,
+      defaultSlotId: var_defaultSlotId,
+      matchedBooking: var_matchedBooking,
+      activeBookings: var_activeBookings,
+      message: var_message,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
   }
 
   @protected
@@ -11734,6 +11926,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LibraryBooking? sse_decode_opt_box_autoadd_library_booking(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_library_booking(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   LibraryLoanPageDto? sse_decode_opt_box_autoadd_library_loan_page_dto(
     SseDeserializer deserializer,
   ) {
@@ -11741,6 +11946,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_library_loan_page_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  LibrarySeat? sse_decode_opt_box_autoadd_library_seat(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_library_seat(deserializer));
     } else {
       return null;
     }
@@ -12919,12 +13137,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_library_booking(
+    LibraryBooking self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_library_booking(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_library_loan_page_dto(
     LibraryLoanPageDto self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_library_loan_page_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_library_seat(
+    LibrarySeat self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_library_seat(self, serializer);
   }
 
   @protected
@@ -14301,6 +14537,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.title, serializer);
     sse_encode_String(self.areaName, serializer);
     sse_encode_String(self.seatNumber, serializer);
+    sse_encode_opt_String(self.seatId, serializer);
+    sse_encode_opt_String(self.areaId, serializer);
     sse_encode_String(self.day, serializer);
     sse_encode_String(self.startTime, serializer);
     sse_encode_String(self.endTime, serializer);
@@ -14402,6 +14640,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_opt_box_autoadd_library_loan_page_dto(self.data, serializer);
     sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+  }
+
+  @protected
+  void sse_encode_library_qr_kind(
+    LibraryQrKind self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_library_qr_resolution_response(
+    LibraryQrResolutionResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_library_qr_kind(self.kind, serializer);
+    sse_encode_opt_String(self.isbn, serializer);
+    sse_encode_opt_String(self.areaId, serializer);
+    sse_encode_opt_String(self.areaName, serializer);
+    sse_encode_opt_String(self.seatId, serializer);
+    sse_encode_opt_box_autoadd_library_seat(self.seat, serializer);
+    sse_encode_list_library_slot(self.slots, serializer);
+    sse_encode_opt_String(self.defaultSlotId, serializer);
+    sse_encode_opt_box_autoadd_library_booking(self.matchedBooking, serializer);
+    sse_encode_list_library_booking(self.activeBookings, serializer);
+    sse_encode_String(self.message, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
   }
 
   @protected
@@ -15835,6 +16103,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_library_booking(
+    LibraryBooking? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_library_booking(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_library_loan_page_dto(
     LibraryLoanPageDto? self,
     SseSerializer serializer,
@@ -15844,6 +16125,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_library_loan_page_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_library_seat(
+    LibrarySeat? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_library_seat(self, serializer);
     }
   }
 

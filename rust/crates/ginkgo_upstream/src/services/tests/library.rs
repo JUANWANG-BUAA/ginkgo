@@ -877,3 +877,316 @@ async fn library_mutations_succeed_after_silent_login_bumps_generation_and_still
         0
     );
 }
+
+#[tokio::test]
+async fn resolve_library_qr_handles_isbn_unsupported_short_link_booking_match_and_switch() {
+    // 1. ISBN-13 and unsupported strings never touch the network or require auth.
+    let (idle_service, idle_transport) = build_service(vec![], MemoryVault::default());
+    let isbn_res = idle_service
+        .resolve_library_qr("978-7-111-42190-0")
+        .await
+        .expect("isbn");
+    assert_eq!(
+        isbn_res.kind,
+        ginkgo_domain::features::library::LibraryQrKind::BookIsbn
+    );
+    assert_eq!(isbn_res.isbn.as_deref(), Some("9787111421900"));
+    let unsupported_res = idle_service
+        .resolve_library_qr("https://example.com/unknown")
+        .await
+        .expect("unsupported");
+    assert_eq!(
+        unsupported_res.kind,
+        ginkgo_domain::features::library::LibraryQrKind::Unsupported
+    );
+    assert_eq!(idle_transport.request_count(), 0);
+
+    // 2. Short link -> 302 -> Space/map + index/subscribe + Space/seat -> matches booking by `space` ID.
+    let mut responses = login_chain("sy2501001", "fixture");
+    responses.extend([
+        HttpResponse::new(
+            302,
+            "https://booking.lib.buaa.edu.cn/reserve/s/8irDuP",
+            "",
+        )
+        .with_header(
+            "Location",
+            "https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081&t=52111687924&m=1440",
+        ),
+        library_login_redirect(),
+        library_token_response(),
+        HttpResponse::new(
+            200,
+            "https://booking.lib.buaa.edu.cn/v4/Space/map",
+            serde_json::json!({
+                "code": 0,
+                "data": {
+                    "area": {"id": "23", "name": "四层中文借阅室东区"},
+                    "date": {"list": [{"day": "2099-10-20", "times": [{"id": "t1", "start": "08:00", "end": "23:00"}]}]}
+                }
+            })
+            .to_string(),
+        ),
+        HttpResponse::new(
+            200,
+            "https://booking.lib.buaa.edu.cn/v4/index/subscribe",
+            serde_json::json!({
+                "code": 0,
+                "data": [{
+                    "id": "b501",
+                    "area_id": "23",
+                    "space": "5081",
+                    "areaName": "四层中文借阅室东区",
+                    "no": "501",
+                    "day": "2099-10-20",
+                    "beginTime": "2099-10-20 08:00:00",
+                    "endTime": "2099-10-20 23:00:00",
+                    "type": 1,
+                    "status": 1,
+                    "status_name": "已预约",
+                    "flag_in": 1,
+                    "oksign": 1
+                }]
+            })
+            .to_string(),
+        ),
+        HttpResponse::new(
+            200,
+            "https://booking.lib.buaa.edu.cn/v4/Space/seat",
+            serde_json::json!({
+                "code": 0,
+                "data": {"list": [{"id": "5081", "name": "501", "status": "0", "status_name": "正在使用"}]}
+            })
+            .to_string(),
+        ),
+    ]);
+    let (service, _) = build_service(responses, MemoryVault::default());
+    service
+        .sign_in("sy2501001", "pa+ss/word", None, true)
+        .await
+        .expect("signed in");
+    let resolved = service
+        .resolve_library_qr("https://booking.lib.buaa.edu.cn/reserve/s/8irDuP")
+        .await
+        .expect("resolved");
+    assert_eq!(
+        resolved.kind,
+        ginkgo_domain::features::library::LibraryQrKind::LibrarySeat
+    );
+    assert_eq!(resolved.area_id.as_deref(), Some("23"));
+    assert_eq!(resolved.area_name.as_deref(), Some("四层中文借阅室东区"));
+    assert_eq!(resolved.seat_id.as_deref(), Some("5081"));
+    assert_eq!(resolved.seat.as_ref().map(|s| s.name.as_str()), Some("501"));
+    assert_eq!(
+        resolved.matched_booking.as_ref().map(|b| b.id.as_str()),
+        Some("b501")
+    );
+
+    // 3. Zero slots still succeeds without calling Space/seat, and surfaces active booking on another seat.
+    let responses_zero_slots = vec![
+        HttpResponse::new(
+            200,
+            "https://booking.lib.buaa.edu.cn/v4/Space/map",
+            serde_json::json!({
+                "code": 0,
+                "data": {"area": {"id": "23", "name": "四层中文借阅室东区"}, "date": {"list": []}}
+            })
+            .to_string(),
+        ),
+        HttpResponse::new(
+            200,
+            "https://booking.lib.buaa.edu.cn/v4/index/subscribe",
+            serde_json::json!({
+                "code": 0,
+                "data": [{
+                    "id": "b999",
+                    "area_id": "24",
+                    "space": "9999",
+                    "areaName": "三层西区",
+                    "no": "102",
+                    "day": "2099-10-20",
+                    "beginTime": "2099-10-20 08:00:00",
+                    "endTime": "2099-10-20 22:00:00",
+                    "type": 1,
+                    "status": 1
+                }]
+            })
+            .to_string(),
+        ),
+    ];
+    let (zero_service, zero_transport) =
+        build_service(responses_zero_slots, MemoryVault::default());
+    zero_service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "李文".into(),
+        },
+    );
+    zero_service.identity.lock().library_token = Some("tok".into());
+    let zero_res = zero_service
+        .resolve_library_qr("https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081")
+        .await
+        .expect("zero slots");
+    assert!(zero_res.slots.is_empty());
+    assert!(zero_res.matched_booking.is_none());
+    assert_eq!(zero_res.active_bookings.len(), 1);
+    assert_eq!(zero_transport.request_count(), 2);
+
+    // 4. Account switch mid-resolution rejects late result with SessionExpired.
+    struct SwitchingShortTransport {
+        entered: std::sync::Arc<tokio::sync::Notify>,
+        resume: std::sync::Arc<tokio::sync::Notify>,
+    }
+    impl crate::foundation::http::HttpTransport for SwitchingShortTransport {
+        async fn send(&self, _: HttpRequest) -> Result<HttpResponse, TransportError> {
+            self.entered.notify_one();
+            self.resume.notified().await;
+            Ok(
+                HttpResponse::new(302, "https://booking.lib.buaa.edu.cn/reserve/s/8irDuP", "")
+                    .with_header(
+                        "Location",
+                        "https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081",
+                    ),
+            )
+        }
+    }
+    let entered = std::sync::Arc::new(tokio::sync::Notify::new());
+    let resume = std::sync::Arc::new(tokio::sync::Notify::new());
+    let switch_service = SchoolClient::new(
+        crate::auth::session::Session::new(SwitchingShortTransport {
+            entered: entered.clone(),
+            resume: resume.clone(),
+        }),
+        MemoryVault::default(),
+    );
+    switch_service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "李文".into(),
+        },
+    );
+    let (err, ()) = tokio::join!(
+        switch_service.resolve_library_qr("https://booking.lib.buaa.edu.cn/reserve/s/8irDuP"),
+        async {
+            entered.notified().await;
+            switch_service.set_authenticated(
+                "sy2501002".into(),
+                UserProfile {
+                    school_id: "sy2501002".into(),
+                    name: "张三".into(),
+                },
+            );
+            resume.notify_one();
+        }
+    );
+    assert_eq!(
+        err.expect_err("account switched").code,
+        ErrorCode::SessionExpired
+    );
+
+    // 5. WebVPN mode recovers via WebVPN session when short link redirects to sso.buaa.edu.cn.
+    use super::session_protocol::{status_request, wire};
+    use crate::auth::session::RouteMode;
+    let mut vpn_responses =
+        vec![
+        HttpResponse::new(
+            302,
+            wire("https://booking.lib.buaa.edu.cn/reserve/s/8irDuP", RouteMode::WebVpn),
+            "",
+        )
+        .with_header("Location", "https://sso.buaa.edu.cn/login"),
+        uc_ok("sy2501001", "fixture"),
+        HttpResponse::new(
+            302,
+            wire("https://booking.lib.buaa.edu.cn/reserve/s/8irDuP", RouteMode::WebVpn),
+            "",
+        )
+        .with_header(
+            "Location",
+            "https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081",
+        ),
+        HttpResponse::new(
+            200,
+            wire("https://booking.lib.buaa.edu.cn/v4/Space/map", RouteMode::WebVpn),
+            serde_json::json!({
+                "code": 0,
+                "data": {"area": {"id": "23", "name": "四层中文借阅室东区"}, "date": {"list": []}}
+            })
+            .to_string(),
+        ),
+        HttpResponse::new(
+            200,
+            wire("https://booking.lib.buaa.edu.cn/v4/index/subscribe", RouteMode::WebVpn),
+            serde_json::json!({"code": 0, "data": []}).to_string(),
+        ),
+    ];
+    let (vpn_service, vpn_transport) =
+        build_service(std::mem::take(&mut vpn_responses), seeded("sy2501001"));
+    vpn_service.set_route(RoutePreference::WebVpn);
+    vpn_service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "李文".into(),
+        },
+    );
+    vpn_service.identity.lock().library_token = Some("tok".into());
+    let vpn_res = vpn_service
+        .resolve_library_qr("https://booking.lib.buaa.edu.cn/reserve/s/8irDuP")
+        .await
+        .expect("webvpn cas redirect recovers");
+    assert_eq!(vpn_res.seat_id.as_deref(), Some("5081"));
+    assert!(vpn_transport
+        .requests()
+        .iter()
+        .any(|r| r.url == status_request(RouteMode::WebVpn, None).url));
+
+    // 6. Exact booking on scanned seat survives transient Space/map 500 error.
+    let (resilient_service, _) = build_service(
+        vec![
+            HttpResponse::new(500, "https://booking.lib.buaa.edu.cn/v4/Space/map", "err"),
+            HttpResponse::new(
+                200,
+                "https://booking.lib.buaa.edu.cn/v4/index/subscribe",
+                serde_json::json!({
+                    "code": 0,
+                    "data": [{
+                        "id": "b501",
+                        "area_id": "23",
+                        "space": "5081",
+                        "areaName": "四层中文借阅室东区",
+                        "no": "501",
+                        "day": "2099-10-20",
+                        "beginTime": "2099-10-20 08:00:00",
+                        "endTime": "2099-10-20 23:00:00",
+                        "type": 1,
+                        "status": 1,
+                        "flag_in": 1,
+                        "oksign": 1
+                    }]
+                })
+                .to_string(),
+            ),
+        ],
+        MemoryVault::default(),
+    );
+    resilient_service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "李文".into(),
+        },
+    );
+    resilient_service.identity.lock().library_token = Some("tok".into());
+    let resilient = resilient_service
+        .resolve_library_qr("https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081")
+        .await
+        .expect("exact booking degrades Space/map failure");
+    assert_eq!(
+        resilient.matched_booking.as_ref().map(|b| b.id.as_str()),
+        Some("b501")
+    );
+    assert!(resilient.slots.is_empty());
+}

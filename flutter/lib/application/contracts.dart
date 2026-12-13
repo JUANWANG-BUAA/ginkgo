@@ -20,6 +20,8 @@ export '../src/rust/api/live.dart'
         GradeTermsResponse,
         HomeworkDetailResponse,
         LibraryHistoryResponse,
+        LibraryQrKind,
+        LibraryQrResolutionResponse,
         LiveScope,
         MutationResponse,
         RouteChoice,

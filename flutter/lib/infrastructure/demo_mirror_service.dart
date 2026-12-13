@@ -377,6 +377,9 @@ final class DemoMirrorService
     bool forceRefresh = false,
   }) async => live.loadDemoLibraryHistory(page: page);
   @override
+  Future<live.LibraryQrResolutionResponse> resolveLibraryQr(String raw) async =>
+      live.resolveDemoLibraryQr(raw: raw);
+  @override
   Future<HomeworkResponse> homework({bool forceRefresh = false}) =>
       rust.loadDemoHomework();
   @override

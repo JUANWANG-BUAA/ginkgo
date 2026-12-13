@@ -1,7 +1,10 @@
 //! Stable library business capability and values.
 use crate::{
     features::{
-        library::{LibraryArea, LibraryBooking, LibrarySeat, LibrarySlot, LibraryVenue},
+        library::{
+            LibraryArea, LibraryBooking, LibraryQrResolution, LibrarySeat, LibrarySlot,
+            LibraryVenue,
+        },
         mutation::MutationOutcome,
     },
     AppError,
@@ -56,6 +59,10 @@ pub trait LibrarySource: Send + Sync {
         &self,
         force_refresh: bool,
     ) -> impl std::future::Future<Output = Result<LibraryBookingsOutcome, AppError>> + Send;
+    fn resolve_library_qr(
+        &self,
+        raw: &str,
+    ) -> impl std::future::Future<Output = Result<LibraryQrResolution, AppError>> + Send;
 }
 
 pub trait LibraryMutationSource: Send + Sync {

@@ -61,6 +61,15 @@ pub fn parse_areas(data: &Value) -> Result<Vec<LibraryArea>, AppError> {
     unique(&areas)
 }
 
+pub fn parse_area_map(data: &Value) -> Result<(Option<String>, Vec<LibrarySlot>), AppError> {
+    let area_name = data
+        .get("area")
+        .and_then(|area| area.get("name"))
+        .and_then(text);
+    let slots = parse_slots(data)?;
+    Ok((area_name, slots))
+}
+
 pub fn parse_slots(data: &Value) -> Result<Vec<LibrarySlot>, AppError> {
     let rows = data
         .get("date")
@@ -150,6 +159,8 @@ pub fn parse_bookings(data: &Value) -> Result<Vec<LibraryBooking>, AppError> {
             .unwrap_or_default();
             let area_name = first_text(row, &["areaName", "area_name", "name"]).unwrap_or_default();
             let seat_number = first_text(row, &["no", "seat_no", "seatNo"]).unwrap_or_default();
+            let seat_id = first_text(row, &["space", "seat_id", "seatId", "space_id", "spaceId"]);
+            let area_id = first_text(row, &["area_id", "areaId"]);
             let space_name = first_text(row, &["spaceName", "space_name"]).unwrap_or_default();
             let title = first_text(row, &["title", "theme"]).unwrap_or_default();
             let raw_day = first_text(row, &["day", "date", "start_date"]).unwrap_or_default();
@@ -189,6 +200,8 @@ pub fn parse_bookings(data: &Value) -> Result<Vec<LibraryBooking>, AppError> {
                 title: display,
                 area_name,
                 seat_number,
+                seat_id,
+                area_id,
                 day,
                 start_time,
                 end_time,

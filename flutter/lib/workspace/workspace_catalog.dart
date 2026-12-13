@@ -227,6 +227,7 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     section: WorkspaceSection.spaces,
     build: (context) => LibraryPage(
       service: context.service,
+      platformActions: context.platformActions,
       onOpenLoans: () => context.openFeature('library-loans'),
     ),
     mobileTab: 3,

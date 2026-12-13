@@ -4,7 +4,7 @@ import 'package:ginkgo_mirror/application/notices.dart';
 import 'package:ginkgo_mirror/application/shuttle.dart';
 import 'package:ginkgo_mirror/src/rust/api/live.dart' show MutationResponse;
 import 'package:ginkgo_mirror/src/rust/api/live.dart'
-    show LibraryHistoryResponse;
+    show LibraryHistoryResponse, LibraryQrResolutionResponse;
 
 import 'dart:io';
 
@@ -217,6 +217,9 @@ class FailOnceNativeService implements MirrorService {
     int page, {
     bool forceRefresh = false,
   }) => native.libraryHistory(page, forceRefresh: forceRefresh);
+  @override
+  Future<LibraryQrResolutionResponse> resolveLibraryQr(String raw) =>
+      native.resolveLibraryQr(raw);
   @override
   Future<HomeworkResponse> homework({bool forceRefresh = false}) =>
       native.homework();

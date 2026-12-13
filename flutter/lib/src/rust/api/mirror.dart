@@ -7,7 +7,6 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checkin_course`, `library_area`, `library_booking`, `library_seat`, `library_slot`, `library_venue`
 // These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `from`
 
 Future<ClassroomResponse> loadDemoClassrooms({required ClassroomQuery query}) =>
@@ -672,6 +671,8 @@ class LibraryBooking {
   final String title;
   final String areaName;
   final String seatNumber;
+  final String? seatId;
+  final String? areaId;
   final String day;
   final String startTime;
   final String endTime;
@@ -683,6 +684,8 @@ class LibraryBooking {
     required this.title,
     required this.areaName,
     required this.seatNumber,
+    this.seatId,
+    this.areaId,
     required this.day,
     required this.startTime,
     required this.endTime,
@@ -696,6 +699,8 @@ class LibraryBooking {
       title.hashCode ^
       areaName.hashCode ^
       seatNumber.hashCode ^
+      seatId.hashCode ^
+      areaId.hashCode ^
       day.hashCode ^
       startTime.hashCode ^
       endTime.hashCode ^
@@ -711,6 +716,8 @@ class LibraryBooking {
           title == other.title &&
           areaName == other.areaName &&
           seatNumber == other.seatNumber &&
+          seatId == other.seatId &&
+          areaId == other.areaId &&
           day == other.day &&
           startTime == other.startTime &&
           endTime == other.endTime &&

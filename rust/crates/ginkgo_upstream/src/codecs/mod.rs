@@ -5,6 +5,7 @@ pub mod classroom;
 pub mod grades;
 pub mod homework;
 pub mod library;
+pub mod library_qr;
 pub mod schedule;
 pub mod today;
 

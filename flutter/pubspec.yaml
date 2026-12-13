@@ -26,6 +26,7 @@ dependencies:
   # The file picker port names the chosen file; the application layer stays
   # free of plugins.
   cross_file: ^0.3.5+4
+  mobile_scanner: ^7.5.0
 
 dev_dependencies:
   flutter_test:

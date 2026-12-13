@@ -98,6 +98,9 @@ mixin NativeLibrary {
     () => live.loadLibraryHistory(page: page, forceRefresh: forceRefresh),
   );
 
+  Future<live.LibraryQrResolutionResponse> resolveLibraryQr(String raw) =>
+      boundedNativeRead(() => live.resolveLibraryQr(raw: raw));
+
   Future<live.MutationResponse> reserveLibrarySeat({
     required String areaId,
     required String seatId,

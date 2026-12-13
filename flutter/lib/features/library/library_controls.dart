@@ -17,6 +17,8 @@ class LibrarySearchField extends StatelessWidget {
     this.searchKey,
     this.submitKey,
     this.submitLabel = '检索',
+    this.onScan,
+    this.scanKey,
   });
 
   final TextEditingController controller;
@@ -27,6 +29,8 @@ class LibrarySearchField extends StatelessWidget {
   final Key? searchKey;
   final Key? submitKey;
   final String submitLabel;
+  final VoidCallback? onScan;
+  final Key? scanKey;
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +66,24 @@ class LibrarySearchField extends StatelessWidget {
               ),
             ),
           ),
+          if (onScan != null)
+            Semantics(
+              button: true,
+              label: '扫描图书 ISBN 条码',
+              child: CupertinoButton(
+                key: scanKey,
+                padding: EdgeInsets.zero,
+                minimumSize: const Size(
+                  GinkgoSpacing.touchTarget,
+                  GinkgoSpacing.touchTarget,
+                ),
+                onPressed: busy ? null : onScan,
+                child: const Icon(
+                  CupertinoIcons.barcode_viewfinder,
+                  size: GinkgoIconTokens.glyphLg,
+                ),
+              ),
+            ),
           CupertinoButton(
             key: submitKey,
             padding: const EdgeInsets.symmetric(

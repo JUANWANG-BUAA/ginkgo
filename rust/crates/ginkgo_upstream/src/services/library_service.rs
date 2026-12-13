@@ -10,11 +10,19 @@ use super::{
 use crate::{
     adapters::library_http,
     auth::{session::RouteMode, CredentialVault},
-    codecs::library::{LibraryArea, LibrarySeat, LibrarySlot},
+    codecs::{
+        library::{LibraryArea, LibraryBooking, LibrarySeat, LibrarySlot},
+        library_qr::{self, ParsedQrInput},
+    },
     foundation::{http::HttpTransport, school_time},
     AppError,
 };
-use ginkgo_domain::ports::*;
+use ginkgo_domain::{
+    features::library::{
+        match_booking_for_seat, pick_default_slot, LibraryQrKind, LibraryQrResolution,
+    },
+    ports::*,
+};
 
 const VENUES_KEY: &str = "venues";
 const BOOKINGS_KEY: &str = "bookings";
@@ -93,6 +101,37 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             other => return other,
         }
         call(self.library_token().await?).await
+    }
+
+    async fn resolve_short_seat_code_with_recovery(
+        &self,
+        account: &str,
+        code: &str,
+    ) -> Result<(String, String), AppError> {
+        let first = match library_http::resolve_short_seat_code(&self.session, code).await {
+            Ok(ids) => return Ok(ids),
+            Err(error) => error,
+        };
+        if self.current_account()? != account {
+            return Err(AppError::session_expired());
+        }
+        let routed_cas_expired =
+            is_library_login_error(&first) && self.session.route() == RouteMode::WebVpn;
+        if is_library_login_error(&first) && !routed_cas_expired {
+            self.silent_login().await?;
+            if self.current_account()? != account {
+                return Err(AppError::session_expired());
+            }
+            return library_http::resolve_short_seat_code(&self.session, code).await;
+        }
+        if first.detail.as_deref() == Some("webvpn_login_required") || routed_cas_expired {
+            self.ensure_webvpn_session().await?;
+            if self.current_account()? != account {
+                return Err(AppError::session_expired());
+            }
+            return library_http::resolve_short_seat_code(&self.session, code).await;
+        }
+        Err(first)
     }
 }
 
@@ -253,6 +292,131 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibrarySource for Schoo
             from_cache: snapshot.from_cache,
             stale: snapshot.stale,
             failure: snapshot.failure,
+        })
+    }
+
+    async fn resolve_library_qr(&self, raw: &str) -> Result<LibraryQrResolution, AppError> {
+        let (area_id, seat_id, account) = match library_qr::parse_qr_input(raw) {
+            ParsedQrInput::BookIsbn(isbn) => return Ok(LibraryQrResolution::isbn(isbn)),
+            ParsedQrInput::Unsupported => return Ok(LibraryQrResolution::unsupported()),
+            ParsedQrInput::ShortSeatCode(code) => {
+                let account = self.current_account()?;
+                let resolved = self
+                    .resolve_short_seat_code_with_recovery(&account, &code)
+                    .await;
+                if self.current_account()? != account {
+                    return Err(AppError::session_expired());
+                }
+                let (area_id, seat_id) = resolved?;
+                (area_id, seat_id, account)
+            }
+            ParsedQrInput::DirectSeat { area_id, seat_id } => {
+                (area_id, seat_id, self.current_account()?)
+            }
+        };
+
+        let (map_result, bookings_result) = tokio::join!(
+            self.library_retry(|token| {
+                let area_id = area_id.clone();
+                async move { library_http::area_map(&self.session, &token, &area_id).await }
+            }),
+            self.library_retry(|token| async move {
+                library_http::bookings(&self.session, &token).await
+            }),
+        );
+        if self.current_account()? != account {
+            return Err(AppError::session_expired());
+        }
+        let bookings = bookings_result?;
+
+        let now = chrono::DateTime::parse_from_rfc3339(&now_shanghai())
+            .map(|dt| dt.naive_local())
+            .map_err(|_| AppError::changed())?;
+        let active_bookings: Vec<LibraryBooking> = bookings
+            .into_iter()
+            .filter(|booking| booking.active_at(now))
+            .collect();
+        let has_exact_booking = active_bookings.iter().any(|booking| {
+            booking.seat_id.as_deref() == Some(seat_id.as_str())
+                && booking
+                    .area_id
+                    .as_deref()
+                    .is_none_or(|aid| aid == area_id.as_str())
+        });
+        let (area_name, slots) = match map_result {
+            Ok(map) => map,
+            Err(err)
+                if has_exact_booking
+                    && !matches!(
+                        err.code,
+                        crate::ErrorCode::SessionExpired | crate::ErrorCode::AccessPolicyDenied
+                    ) =>
+            {
+                (None, Vec::new())
+            }
+            Err(err) => return Err(err),
+        };
+        let default_slot = pick_default_slot(&slots, now).cloned();
+        let seat = if let Some(ref slot) = default_slot {
+            let seats = self
+                .library_retry(|token| {
+                    let area_id = area_id.clone();
+                    let slot = slot.clone();
+                    async move { library_http::seats(&self.session, &token, &area_id, &slot).await }
+                })
+                .await;
+            if self.current_account()? != account {
+                return Err(AppError::session_expired());
+            }
+            match seats {
+                Ok(items) => items.into_iter().find(|item| item.id == seat_id),
+                Err(err)
+                    if has_exact_booking
+                        && !matches!(
+                            err.code,
+                            crate::ErrorCode::SessionExpired | crate::ErrorCode::AccessPolicyDenied
+                        ) =>
+                {
+                    None
+                }
+                Err(err) => return Err(err),
+            }
+        } else {
+            None
+        };
+        let matched_booking = match_booking_for_seat(
+            &active_bookings,
+            &area_id,
+            area_name.as_deref(),
+            &seat_id,
+            seat.as_ref(),
+            now,
+        );
+        let message = if matched_booking.is_some() {
+            "已匹配当前座位预约"
+        } else if slots.is_empty() {
+            "该区域当前暂无可预约时段"
+        } else if seat.as_ref().is_some_and(|item| item.available) {
+            "该座位当前可预约"
+        } else if seat.is_some() {
+            "该座位当前不可预约"
+        } else {
+            "未在当前区域找到该座位信息"
+        }
+        .to_owned();
+
+        Ok(LibraryQrResolution {
+            kind: LibraryQrKind::LibrarySeat,
+            isbn: None,
+            area_id: Some(area_id),
+            area_name,
+            seat_id: Some(seat_id),
+            seat,
+            slots,
+            default_slot_id: default_slot.map(|slot| slot.id),
+            matched_booking,
+            active_bookings,
+            message,
         })
     }
 }

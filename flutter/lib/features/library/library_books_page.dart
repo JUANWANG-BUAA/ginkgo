@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/application/qr_scanner.dart';
+import 'package:ginkgo_mirror/shared/isbn.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -15,8 +17,15 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 /// Public OPAC search. Anonymous, read-only and never personal: holdings are
 /// fetched on demand and the school's nested JSON is decoded in Rust.
 class LibraryBooksPage extends StatefulWidget {
-  const LibraryBooksPage({super.key, required this.service});
+  const LibraryBooksPage({
+    super.key,
+    required this.service,
+    this.initialQuery,
+    this.qrScanner,
+  });
   final LibraryCatalogGateway service;
+  final String? initialQuery;
+  final QrScanner? qrScanner;
   @override
   State<LibraryBooksPage> createState() => _LibraryBooksPageState();
 }
@@ -25,7 +34,9 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
   final query = TextEditingController();
   BookPage? page;
   String? error;
+  String? scanNotice;
   bool busy = false;
+  bool _scanning = false;
   int requested = 1;
 
   /// The page number of the most recent attempt, successful or not, so the
@@ -37,13 +48,27 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
   int _generation = 0;
 
   @override
+  void initState() {
+    super.initState();
+    final initial = widget.initialQuery?.trim();
+    if (initial != null && initial.isNotEmpty) {
+      query.text = initial;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) search(page: 1);
+      });
+    }
+  }
+
+  @override
   void didUpdateWidget(covariant LibraryBooksPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.service, widget.service)) {
       _generation++;
       page = null;
       error = null;
+      scanNotice = null;
       busy = false;
+      _scanning = false;
       requested = 1;
       attemptedPage = 1;
       sort = 'relevance';
@@ -67,6 +92,7 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
     setState(() {
       busy = true;
       error = null;
+      scanNotice = null;
       attemptedPage = page;
     });
     try {
@@ -95,6 +121,29 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
         setState(() => busy = false);
       }
     }
+  }
+
+  Future<void> _scanIsbn() async {
+    final scanner = widget.qrScanner;
+    if (_scanning || busy || scanner == null) return;
+    FocusScope.of(context).unfocus();
+    final generation = _generation;
+    _scanning = true;
+    String? raw;
+    try {
+      raw = await scanner(context, mode: QrScanMode.isbn);
+    } finally {
+      _scanning = false;
+    }
+    if (!mounted || generation != _generation || raw == null) return;
+    final isbn = normalizeIsbn13(raw);
+    if (isbn == null) {
+      setState(() => scanNotice = '未识别到有效的 13 位 ISBN 条码');
+      return;
+    }
+    setState(() => scanNotice = null);
+    query.text = isbn;
+    await search(page: 1);
   }
 
   Future<void> openHoldings(BookHit hit) async {
@@ -142,6 +191,8 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
                         boxKey: const Key('library-books-search-box'),
                         searchKey: const Key('library-books-query'),
                         submitKey: const Key('library-books-submit'),
+                        scanKey: const Key('library-books-scan'),
+                        onScan: widget.qrScanner == null ? null : _scanIsbn,
                         onSubmit: () => search(),
                       ),
                     ),
@@ -193,6 +244,14 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
                       ),
                     ],
                   ),
+                if (scanNotice != null)
+                  AppleStatusSection(
+                    title: scanNotice!,
+                    description: '请对准图书背面的 13 位 ISBN 条码重试。',
+                    action: '重新扫码',
+                    onAction: _scanIsbn,
+                    error: true,
+                  ),
                 if (error != null)
                   AppleStatusSection(
                     title: error!,
@@ -235,7 +294,10 @@ class _LibraryBooksPageState extends State<LibraryBooksPage> {
                       ),
                     ],
                   ),
-                if (items == null && !busy && error == null)
+                if (items == null &&
+                    !busy &&
+                    error == null &&
+                    scanNotice == null)
                   const AppleStatusSection(
                     title: '输入关键词开始检索',
                     description: '例如书名、作者或 ISBN；结果按学校默认相关度排序。',

@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1506079183;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1828647243;
 
 // Section: executor
 
@@ -3888,6 +3888,78 @@ fn wire__crate__api__live__reserve_library_seat_impl(
         },
     )
 }
+fn wire__crate__api__live__resolve_demo_library_qr_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "resolve_demo_library_qr",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_raw = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let output_ok =
+                        Result::<_, ()>::Ok(crate::api::live::resolve_demo_library_qr(api_raw))?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__live__resolve_library_qr_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "resolve_library_qr",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_raw = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::resolve_library_qr(api_raw).await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__restore_session_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -6233,6 +6305,8 @@ impl SseDecode for crate::api::mirror::LibraryBooking {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_areaName = <String>::sse_decode(deserializer);
         let mut var_seatNumber = <String>::sse_decode(deserializer);
+        let mut var_seatId = <Option<String>>::sse_decode(deserializer);
+        let mut var_areaId = <Option<String>>::sse_decode(deserializer);
         let mut var_day = <String>::sse_decode(deserializer);
         let mut var_startTime = <String>::sse_decode(deserializer);
         let mut var_endTime = <String>::sse_decode(deserializer);
@@ -6243,6 +6317,8 @@ impl SseDecode for crate::api::mirror::LibraryBooking {
             title: var_title,
             area_name: var_areaName,
             seat_number: var_seatNumber,
+            seat_id: var_seatId,
+            area_id: var_areaId,
             day: var_day,
             start_time: var_startTime,
             end_time: var_endTime,
@@ -6385,6 +6461,55 @@ impl SseDecode for crate::api::live::LibraryLoansResponse {
         return crate::api::live::LibraryLoansResponse {
             data: var_data,
             failure: var_failure,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::LibraryQrKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::LibraryQrKind::LibrarySeat,
+            1 => crate::api::live::LibraryQrKind::BookIsbn,
+            2 => crate::api::live::LibraryQrKind::Unsupported,
+            _ => unreachable!("Invalid variant for LibraryQrKind: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::LibraryQrResolutionResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_kind = <crate::api::live::LibraryQrKind>::sse_decode(deserializer);
+        let mut var_isbn = <Option<String>>::sse_decode(deserializer);
+        let mut var_areaId = <Option<String>>::sse_decode(deserializer);
+        let mut var_areaName = <Option<String>>::sse_decode(deserializer);
+        let mut var_seatId = <Option<String>>::sse_decode(deserializer);
+        let mut var_seat = <Option<crate::api::mirror::LibrarySeat>>::sse_decode(deserializer);
+        let mut var_slots = <Vec<crate::api::mirror::LibrarySlot>>::sse_decode(deserializer);
+        let mut var_defaultSlotId = <Option<String>>::sse_decode(deserializer);
+        let mut var_matchedBooking =
+            <Option<crate::api::mirror::LibraryBooking>>::sse_decode(deserializer);
+        let mut var_activeBookings =
+            <Vec<crate::api::mirror::LibraryBooking>>::sse_decode(deserializer);
+        let mut var_message = <String>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::LibraryQrResolutionResponse {
+            kind: var_kind,
+            isbn: var_isbn,
+            area_id: var_areaId,
+            area_name: var_areaName,
+            seat_id: var_seatId,
+            seat: var_seat,
+            slots: var_slots,
+            default_slot_id: var_defaultSlotId,
+            matched_booking: var_matchedBooking,
+            active_bookings: var_activeBookings,
+            message: var_message,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
         };
     }
 }
@@ -7946,6 +8071,19 @@ impl SseDecode for Option<crate::api::live::LearningCapabilitiesDto> {
     }
 }
 
+impl SseDecode for Option<crate::api::mirror::LibraryBooking> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::mirror::LibraryBooking>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::live::LibraryLoanPageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -7953,6 +8091,17 @@ impl SseDecode for Option<crate::api::live::LibraryLoanPageDto> {
             return Some(<crate::api::live::LibraryLoanPageDto>::sse_decode(
                 deserializer,
             ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::mirror::LibrarySeat> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::mirror::LibrarySeat>::sse_decode(deserializer));
         } else {
             return None;
         }
@@ -8957,21 +9106,25 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__api__live__reconcile_homework_file_impl(port, ptr, rust_vec_len, data_len)
         }
         97 => wire__crate__api__live__reserve_library_seat_impl(port, ptr, rust_vec_len, data_len),
-        98 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
-        99 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
+        98 => {
+            wire__crate__api__live__resolve_demo_library_qr_impl(port, ptr, rust_vec_len, data_len)
+        }
+        99 => wire__crate__api__live__resolve_library_qr_impl(port, ptr, rust_vec_len, data_len),
+        100 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
+        101 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        100 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
-        101 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
-        103 => wire__crate__api__live__submit_homework_file_impl(port, ptr, rust_vec_len, data_len),
-        104 => {
+        102 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
+        103 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
+        105 => wire__crate__api__live__submit_homework_file_impl(port, ptr, rust_vec_len, data_len),
+        106 => {
             wire__crate__api__live__switch_verified_route_impl(port, ptr, rust_vec_len, data_len)
         }
-        105 => wire__crate__api__live__upload_homework_file_impl(port, ptr, rust_vec_len, data_len),
-        106 => wire__crate__api__live__verify_credential_storage_impl(
+        107 => wire__crate__api__live__upload_homework_file_impl(port, ptr, rust_vec_len, data_len),
+        108 => wire__crate__api__live__verify_credential_storage_impl(
             port,
             ptr,
             rust_vec_len,
@@ -9002,7 +9155,7 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        102 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
+        104 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -11691,6 +11844,8 @@ impl flutter_rust_bridge::IntoDart for crate::api::mirror::LibraryBooking {
             self.title.into_into_dart().into_dart(),
             self.area_name.into_into_dart().into_dart(),
             self.seat_number.into_into_dart().into_dart(),
+            self.seat_id.into_into_dart().into_dart(),
+            self.area_id.into_into_dart().into_dart(),
             self.day.into_into_dart().into_dart(),
             self.start_time.into_into_dart().into_dart(),
             self.end_time.into_into_dart().into_dart(),
@@ -11881,6 +12036,60 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryLoansResponse>
     for crate::api::live::LibraryLoansResponse
 {
     fn into_into_dart(self) -> crate::api::live::LibraryLoansResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryQrKind {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::LibrarySeat => 0.into_dart(),
+            Self::BookIsbn => 1.into_dart(),
+            Self::Unsupported => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::LibraryQrKind
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryQrKind>
+    for crate::api::live::LibraryQrKind
+{
+    fn into_into_dart(self) -> crate::api::live::LibraryQrKind {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryQrResolutionResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.kind.into_into_dart().into_dart(),
+            self.isbn.into_into_dart().into_dart(),
+            self.area_id.into_into_dart().into_dart(),
+            self.area_name.into_into_dart().into_dart(),
+            self.seat_id.into_into_dart().into_dart(),
+            self.seat.into_into_dart().into_dart(),
+            self.slots.into_into_dart().into_dart(),
+            self.default_slot_id.into_into_dart().into_dart(),
+            self.matched_booking.into_into_dart().into_dart(),
+            self.active_bookings.into_into_dart().into_dart(),
+            self.message.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::LibraryQrResolutionResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryQrResolutionResponse>
+    for crate::api::live::LibraryQrResolutionResponse
+{
+    fn into_into_dart(self) -> crate::api::live::LibraryQrResolutionResponse {
         self
     }
 }
@@ -14286,6 +14495,8 @@ impl SseEncode for crate::api::mirror::LibraryBooking {
         <String>::sse_encode(self.title, serializer);
         <String>::sse_encode(self.area_name, serializer);
         <String>::sse_encode(self.seat_number, serializer);
+        <Option<String>>::sse_encode(self.seat_id, serializer);
+        <Option<String>>::sse_encode(self.area_id, serializer);
         <String>::sse_encode(self.day, serializer);
         <String>::sse_encode(self.start_time, serializer);
         <String>::sse_encode(self.end_time, serializer);
@@ -14373,6 +14584,42 @@ impl SseEncode for crate::api::live::LibraryLoansResponse {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<crate::api::live::LibraryLoanPageDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::LibraryQrKind {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::LibraryQrKind::LibrarySeat => 0,
+                crate::api::live::LibraryQrKind::BookIsbn => 1,
+                crate::api::live::LibraryQrKind::Unsupported => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::LibraryQrResolutionResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::live::LibraryQrKind>::sse_encode(self.kind, serializer);
+        <Option<String>>::sse_encode(self.isbn, serializer);
+        <Option<String>>::sse_encode(self.area_id, serializer);
+        <Option<String>>::sse_encode(self.area_name, serializer);
+        <Option<String>>::sse_encode(self.seat_id, serializer);
+        <Option<crate::api::mirror::LibrarySeat>>::sse_encode(self.seat, serializer);
+        <Vec<crate::api::mirror::LibrarySlot>>::sse_encode(self.slots, serializer);
+        <Option<String>>::sse_encode(self.default_slot_id, serializer);
+        <Option<crate::api::mirror::LibraryBooking>>::sse_encode(self.matched_booking, serializer);
+        <Vec<crate::api::mirror::LibraryBooking>>::sse_encode(self.active_bookings, serializer);
+        <String>::sse_encode(self.message, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
     }
 }
 
@@ -15555,12 +15802,32 @@ impl SseEncode for Option<crate::api::live::LearningCapabilitiesDto> {
     }
 }
 
+impl SseEncode for Option<crate::api::mirror::LibraryBooking> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::mirror::LibraryBooking>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::live::LibraryLoanPageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::live::LibraryLoanPageDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::mirror::LibrarySeat> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::mirror::LibrarySeat>::sse_encode(value, serializer);
         }
     }
 }

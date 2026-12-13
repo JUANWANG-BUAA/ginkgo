@@ -278,6 +278,37 @@ pub fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {
     library::load_demo_library_history(page)
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LibraryQrKind {
+    LibrarySeat,
+    BookIsbn,
+    Unsupported,
+}
+
+pub struct LibraryQrResolutionResponse {
+    pub kind: LibraryQrKind,
+    pub isbn: Option<String>,
+    pub area_id: Option<String>,
+    pub area_name: Option<String>,
+    pub seat_id: Option<String>,
+    pub seat: Option<super::mirror::LibrarySeat>,
+    pub slots: Vec<super::mirror::LibrarySlot>,
+    pub default_slot_id: Option<String>,
+    pub matched_booking: Option<super::mirror::LibraryBooking>,
+    pub active_bookings: Vec<super::mirror::LibraryBooking>,
+    pub message: String,
+    pub failure: Option<FailureCode>,
+    pub failure_detail: Option<String>,
+}
+
+pub async fn resolve_library_qr(raw: String) -> LibraryQrResolutionResponse {
+    library::resolve_library_qr(raw).await
+}
+
+pub fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionResponse {
+    library::resolve_demo_library_qr(raw)
+}
+
 /// Real SPOC list, API.md §7.1. Demo remains an explicit separate command.
 pub async fn load_homework(force_refresh: bool) -> super::mirror::HomeworkResponse {
     homework::load_homework(force_refresh).await

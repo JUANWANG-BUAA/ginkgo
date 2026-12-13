@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:package_info_plus/package_info_plus.dart';
 
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
@@ -29,6 +30,7 @@ import 'package:ginkgo_mirror/infrastructure/homework_file_io.dart';
 import 'package:ginkgo_mirror/infrastructure/learning_file_actions.dart';
 import 'package:ginkgo_mirror/infrastructure/local_feature_file_store.dart';
 import 'package:ginkgo_mirror/infrastructure/maintenance_service.dart';
+import 'package:ginkgo_mirror/platform/android_qr_scanner.dart';
 import 'package:ginkgo_mirror/platform/system_settings_service.dart';
 import 'package:ginkgo_mirror/platform/update_gate.dart';
 import 'package:ginkgo_mirror/workspace/workspace_shell.dart';
@@ -106,6 +108,9 @@ final _platformActions = PlatformActions(
   networkStatus: _systemSettings.networkStatus,
   openWifiSettings: _systemSettings.openWifiSettings,
   localFeatureStore: LocalFeatureFileStore.shared,
+  qrScanner: defaultTargetPlatform == TargetPlatform.android
+      ? scanAndroidQrCode
+      : null,
 );
 
 class GinkgoRoot extends StatefulWidget {

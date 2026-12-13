@@ -29,6 +29,7 @@
 
 | # | 条目 | 旧版内容 | 本版内容 | 证据 |
 |---|------|----------|----------|------|
+| 121 | §5.2 / §5.6 图书馆桌贴二维码短链与 `index/subscribe` 座位 ID 字段（工作树） | 未记录桌贴二维码短链及 `index/subscribe` 的 `space`/`area_id` 字段 | 记录公开桌贴短链 `GET /reserve/s/<code>` 返回 `302 Location: /h5/#/booking?area_id=...&seat_id=...&t=...&m=...`，并从 `AppointmentItem` 静态取证 `index/subscribe` 携带 `space`（座位 ID）与 `area_id`；Ginkgo 仅白名单只读解析短链后复用 `Space/map`（含 `data.area.name`）/`Space/seat`/`index/subscribe` 核对并二次确认预约或状态操作，不自动调用 `/v4/space/qr_scan` | 2026-12-11 匿名 302 取证、`booking.*.js` / `AppointmentItem.*.js` 静态检查与 `library_qr.rs`、`library_http.rs`、`library_service.rs` 合成回归；实机扫码与真实写入仍待验收 |
 | 120 | §6H / §6I / §6J 模块化只读扩展（工作树） | 缺财务收入协议；网费仅留入口候选；评教候选误记旧 `buaapj` | 新增 §6H 网上财务学生收入只读查询（`icw` → `chaxun.icw`）、§6I 门户指标与网费流量只读查询（`it.buaa` + `zfw.buaa`）、§6J 课程评教完成状态只读查询（`spoc.buaa.edu.cn/pjxt`）；全部采用窄端口隔离，不接资金或评教提交写操作 | `Auto-BUAA-icw`、`fontlos/buaa-api` 交叉核对及 `finance_http.rs`、`network_account_http.rs`、`evaluation_http.rs` 合成回归；真实账号仍待验收 |
 | 119 | §7.2 iClass 二维码实测路径保护与旧写端点停用说明 | 未注明无 `/eschool` 扫码基准路径已真机验证及旧写提交停用 | 明确锁定 `http://iclass.buaa.edu.cn:8081/app/course/stu_scan_sign.action` 为维护者真机扫码实测可用格式，禁止凭外部参考库追加 `/eschool`；注明直接 POST `stu_scan_sign` 已停用（上游直接提交改走 `8181` `stu_auto_sign`），本端仅保留二维码展示与只读回查 | 2026-11-23 维护者真机扫码确认与多源对照 |
 | 118 | §7.2 iClass 签到码接口与状态回查 | 客户端保存历史写端点说明 | 记录 `GET /app/common/get_timestamp.action` 时间戳字段、签到码参数格式与课程列表 `signStatus` 只读回查语义 | `checkin_http.rs`、`checkin_service.rs` 合成测试与 [本轮记录](_audit/2026-11-23-session-scroll-and-health-repair.md) |
@@ -715,6 +716,8 @@ xq=1&year=2025-2026
 - 字段名大量存在 `snake_case`/`camelCase` 双写变体（表中用 `|` 列出），解析层两种都要接受。
 
 > 镜像实现（2026-10-21）：上述只读链路已接入。按用户本轮授权，`space/confirm`、`space/signin`、`space/leave`、`space/checkout` 及类型匹配的取消已贯通 Rust/Flutter；逐次确认、单次提交、未知结果不重发、提交后回查。只读历史与新写入仍待真实账号复验，合成测试不替代上游验收。
+>
+> 2026-12-11 工作树补充（扫码短链与座位匹配）：实拍水墨屏二维码为 `https://booking.lib.buaa.edu.cn/reserve/s/<code>`，匿名不跟随重定向 `GET` 返回 `302 Location: https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=<区域ID>&seat_id=<座位ID>&t=...&m=...`（参数位于 fragment 中）。公开 H5（`booking.1780450282721.js` / `seat.1780450282721.js`）在加载后直接加密调用 `/v4/space/qr_scan`（可能直接落单），而 `AppointmentItem.1780450282721.js` 显示 `index/subscribe` 记录使用 `space`（对应 `Space/seat` 的 `id`）与 `area_id`。镜像端**不调用**自动落单的 `qr_scan`：Rust 侧仅白名单校验 `<code>` 后发起单次不跟随重定向 GET，解包出 `(area_id, seat_id)` 再并发只读拉取 `Space/map`（含 `data.area.name`）与 `index/subscribe` 及对应时段 `Space/seat`，弹出底部面板经用户显式二次确认后复用既有 `space/confirm` 或 `space/signin`/`leave`/`checkout`/`cancel`；⚠️ 实机扫码与真实写入待验收。
 
 ### 5.3 预约请求加密（AES-CBC）
 

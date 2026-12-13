@@ -8,7 +8,7 @@ import 'mirror.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `clone`, `clone`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `eq`, `fmt`
 
 Future<SessionResponse> login({
   required String account,
@@ -162,6 +162,13 @@ Future<LibraryHistoryResponse> loadLibraryHistory({
 /// Synthetic page runs the same domain parser as live history.
 Future<LibraryHistoryResponse> loadDemoLibraryHistory({required int page}) =>
     RustLib.instance.api.crateApiLiveLoadDemoLibraryHistory(page: page);
+
+Future<LibraryQrResolutionResponse> resolveLibraryQr({required String raw}) =>
+    RustLib.instance.api.crateApiLiveResolveLibraryQr(raw: raw);
+
+Future<LibraryQrResolutionResponse> resolveDemoLibraryQr({
+  required String raw,
+}) => RustLib.instance.api.crateApiLiveResolveDemoLibraryQr(raw: raw);
 
 /// Real SPOC list, API.md §7.1. Demo remains an explicit separate command.
 Future<HomeworkResponse> loadHomework({required bool forceRefresh}) =>
@@ -3295,6 +3302,75 @@ class LibraryLoansResponse {
           runtimeType == other.runtimeType &&
           data == other.data &&
           failure == other.failure;
+}
+
+enum LibraryQrKind { librarySeat, bookIsbn, unsupported }
+
+class LibraryQrResolutionResponse {
+  final LibraryQrKind kind;
+  final String? isbn;
+  final String? areaId;
+  final String? areaName;
+  final String? seatId;
+  final LibrarySeat? seat;
+  final List<LibrarySlot> slots;
+  final String? defaultSlotId;
+  final LibraryBooking? matchedBooking;
+  final List<LibraryBooking> activeBookings;
+  final String message;
+  final FailureCode? failure;
+  final String? failureDetail;
+
+  const LibraryQrResolutionResponse({
+    required this.kind,
+    this.isbn,
+    this.areaId,
+    this.areaName,
+    this.seatId,
+    this.seat,
+    required this.slots,
+    this.defaultSlotId,
+    this.matchedBooking,
+    required this.activeBookings,
+    required this.message,
+    this.failure,
+    this.failureDetail,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      isbn.hashCode ^
+      areaId.hashCode ^
+      areaName.hashCode ^
+      seatId.hashCode ^
+      seat.hashCode ^
+      slots.hashCode ^
+      defaultSlotId.hashCode ^
+      matchedBooking.hashCode ^
+      activeBookings.hashCode ^
+      message.hashCode ^
+      failure.hashCode ^
+      failureDetail.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryQrResolutionResponse &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          isbn == other.isbn &&
+          areaId == other.areaId &&
+          areaName == other.areaName &&
+          seatId == other.seatId &&
+          seat == other.seat &&
+          slots == other.slots &&
+          defaultSlotId == other.defaultSlotId &&
+          matchedBooking == other.matchedBooking &&
+          activeBookings == other.activeBookings &&
+          message == other.message &&
+          failure == other.failure &&
+          failureDetail == other.failureDetail;
 }
 
 class LibraryStatsDto {

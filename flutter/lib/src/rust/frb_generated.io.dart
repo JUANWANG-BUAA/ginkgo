@@ -197,7 +197,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibraryBooking dco_decode_box_autoadd_library_booking(dynamic raw);
+
+  @protected
   LibraryLoanPageDto dco_decode_box_autoadd_library_loan_page_dto(dynamic raw);
+
+  @protected
+  LibrarySeat dco_decode_box_autoadd_library_seat(dynamic raw);
 
   @protected
   LibrarySlot dco_decode_box_autoadd_library_slot(dynamic raw);
@@ -619,6 +625,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LibraryLoansResponse dco_decode_library_loans_response(dynamic raw);
 
   @protected
+  LibraryQrKind dco_decode_library_qr_kind(dynamic raw);
+
+  @protected
+  LibraryQrResolutionResponse dco_decode_library_qr_resolution_response(
+    dynamic raw,
+  );
+
+  @protected
   LibrarySeat dco_decode_library_seat(dynamic raw);
 
   @protected
@@ -1033,9 +1047,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibraryBooking? dco_decode_opt_box_autoadd_library_booking(dynamic raw);
+
+  @protected
   LibraryLoanPageDto? dco_decode_opt_box_autoadd_library_loan_page_dto(
     dynamic raw,
   );
+
+  @protected
+  LibrarySeat? dco_decode_opt_box_autoadd_library_seat(dynamic raw);
 
   @protected
   LibraryStatsDto? dco_decode_opt_box_autoadd_library_stats_dto(dynamic raw);
@@ -1429,9 +1449,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibraryBooking sse_decode_box_autoadd_library_booking(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LibraryLoanPageDto sse_decode_box_autoadd_library_loan_page_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  LibrarySeat sse_decode_box_autoadd_library_seat(SseDeserializer deserializer);
 
   @protected
   LibrarySlot sse_decode_box_autoadd_library_slot(SseDeserializer deserializer);
@@ -1985,6 +2013,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibraryQrKind sse_decode_library_qr_kind(SseDeserializer deserializer);
+
+  @protected
+  LibraryQrResolutionResponse sse_decode_library_qr_resolution_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LibrarySeat sse_decode_library_seat(SseDeserializer deserializer);
 
   @protected
@@ -2527,7 +2563,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LibraryBooking? sse_decode_opt_box_autoadd_library_booking(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   LibraryLoanPageDto? sse_decode_opt_box_autoadd_library_loan_page_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LibrarySeat? sse_decode_opt_box_autoadd_library_seat(
     SseDeserializer deserializer,
   );
 
@@ -3015,8 +3061,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_library_booking(
+    LibraryBooking self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_library_loan_page_dto(
     LibraryLoanPageDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_library_seat(
+    LibrarySeat self,
     SseSerializer serializer,
   );
 
@@ -3720,6 +3778,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_library_qr_kind(LibraryQrKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_library_qr_resolution_response(
+    LibraryQrResolutionResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_library_seat(LibrarySeat self, SseSerializer serializer);
 
   @protected
@@ -4395,8 +4462,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_library_booking(
+    LibraryBooking? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_library_loan_page_dto(
     LibraryLoanPageDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_library_seat(
+    LibrarySeat? self,
     SseSerializer serializer,
   );
 

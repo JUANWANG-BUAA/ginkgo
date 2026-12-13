@@ -3,6 +3,7 @@ import 'package:ginkgo_mirror/application/file_actions.dart';
 import 'package:ginkgo_mirror/application/learning_file_actions.dart';
 import 'package:ginkgo_mirror/application/local_feature_store.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
+import 'package:ginkgo_mirror/application/qr_scanner.dart';
 
 /// The platform actions the presentation layer needs.
 ///
@@ -22,6 +23,7 @@ class PlatformActions {
     this.networkStatus,
     this.openWifiSettings,
     this.localFeatureStore,
+    this.qrScanner,
   });
 
   /// Saves a learning resource locally and offers to open it.
@@ -55,4 +57,7 @@ class PlatformActions {
   /// Account-isolated local store for non-credential client features (BYKC
   /// filters, grade simulation presets, custom courses, grade baselines).
   final LocalFeatureStore? localFeatureStore;
+
+  /// Optional camera QR/barcode scanner for Android.
+  final QrScanner? qrScanner;
 }

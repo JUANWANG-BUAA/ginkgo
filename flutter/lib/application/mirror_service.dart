@@ -138,6 +138,8 @@ abstract interface class LibrarySeatingGateway implements LibraryStatsGateway {
     int page, {
     bool forceRefresh = false,
   });
+
+  Future<LibraryQrResolutionResponse> resolveLibraryQr(String raw);
 }
 
 abstract interface class LibraryCatalogGateway implements MirrorEnvironment {

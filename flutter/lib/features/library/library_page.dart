@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
@@ -14,6 +15,7 @@ import 'library_area_page.dart';
 import 'library_books_page.dart';
 import 'library_controller.dart';
 import 'library_history_page.dart';
+import 'library_scan_flow.dart';
 import 'library_slot_page.dart';
 import 'library_stats_page.dart';
 import 'library_venue_selection_page.dart';
@@ -21,8 +23,14 @@ import 'library_widgets.dart';
 
 /// Library hierarchy and explicit, single-attempt booking actions.
 class LibraryPage extends StatefulWidget {
-  const LibraryPage({super.key, required this.service, this.onOpenLoans});
+  const LibraryPage({
+    super.key,
+    required this.service,
+    this.platformActions = const PlatformActions(),
+    this.onOpenLoans,
+  });
   final LibraryGateway service;
+  final PlatformActions platformActions;
   final VoidCallback? onOpenLoans;
   @override
   State<LibraryPage> createState() => _LibraryPageState();
@@ -31,6 +39,7 @@ class LibraryPage extends StatefulWidget {
 class _LibraryPageState extends State<LibraryPage> {
   late LibraryController controller;
   bool confirming = false;
+  bool _scanning = false;
 
   @override
   void initState() {
@@ -152,10 +161,46 @@ class _LibraryPageState extends State<LibraryPage> {
           ),
           SliverList.list(
             children: [
+              if (widget.platformActions.qrScanner != null)
+                AppleSection(
+                  children: [
+                    AppleListTile(
+                      key: const Key('library-qr-scan'),
+                      leading: const GinkgoIconTile(
+                        icon: CupertinoIcons.qrcode_viewfinder,
+                        size: GinkgoIconTokens.md,
+                        iconSize: GinkgoIconTokens.glyphMd,
+                        color: GinkgoColors.accent,
+                      ),
+                      title: const Text('扫一扫座位 / 图书条码'),
+                      subtitle: const Text('扫码快速预约、落座签到或查书目'),
+                      trailing: const CupertinoListTileChevron(),
+                      onTap: () async {
+                        if (_scanning) return;
+                        _scanning = true;
+                        try {
+                          await startLibraryScanFlow(
+                            context: context,
+                            service: widget.service,
+                            controller: controller,
+                            currentController: () => controller,
+                            qrScanner: widget.platformActions.qrScanner,
+                          );
+                        } finally {
+                          _scanning = false;
+                        }
+                      },
+                    ),
+                  ],
+                ),
               LibraryBentoGrid(
                 onFindSeats: _openVenueSelection,
-                onOpenBooks: () =>
-                    _push(LibraryBooksPage(service: widget.service)),
+                onOpenBooks: () => _push(
+                  LibraryBooksPage(
+                    service: widget.service,
+                    qrScanner: widget.platformActions.qrScanner,
+                  ),
+                ),
                 onOpenStats: () =>
                     _push(LibraryStatsPage(service: widget.service)),
                 onOpenLoans: widget.onOpenLoans,
