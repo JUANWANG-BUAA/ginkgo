@@ -50,20 +50,23 @@
 - [application/network_account.dart](#applicationnetworkaccountdart) (5)
 - [application/notices.dart](#applicationnoticesdart) (2)
 - [application/platform_actions.dart](#applicationplatformactionsdart) (1)
+- [application/qr_scanner.dart](#applicationqrscannerdart) (2)
 - [application/query_snapshots.dart](#applicationquerysnapshotsdart) (2)
 - [application/read_deadline.dart](#applicationreaddeadlinedart) (1)
 - [application/refresh_section.dart](#applicationrefreshsectiondart) (2)
 - [application/reminder_planning.dart](#applicationreminderplanningdart) (11)
 - [application/reminder_platform.dart](#applicationreminderplatformdart) (2)
 - [application/reminder_store.dart](#applicationreminderstoredart) (1)
+- [application/safe_change_notifier.dart](#applicationsafechangenotifierdart) (1)
 - [application/saved_credential.dart](#applicationsavedcredentialdart) (2)
 - [application/schedule_ics.dart](#applicationscheduleicsdart) (6)
 - [application/school_rules.dart](#applicationschoolrulesdart) (1)
 - [application/school_schedule_clock.dart](#applicationschoolscheduleclockdart) (4)
 - [application/school_timestamp.dart](#applicationschooltimestampdart) (1)
+- [application/serial_queue.dart](#applicationserialqueuedart) (2)
 - [application/service_capabilities.dart](#applicationservicecapabilitiesdart) (1)
 - [application/service_health.dart](#applicationservicehealthdart) (4)
-- [application/session_memory_cache.dart](#applicationsessionmemorycachedart) (1)
+- [application/session_memory_cache.dart](#applicationsessionmemorycachedart) (2)
 - [application/session_reauth.dart](#applicationsessionreauthdart) (3)
 - [application/shuttle.dart](#applicationshuttledart) (7)
 - [application/startup_update_controller.dart](#applicationstartupupdatecontrollerdart) (1)
@@ -374,16 +377,16 @@
 ## application/diagnostic_log.dart
 
 - `class DiagnosticEntry` — Allowlisted diagnostics only: no exception text, URLs, account or payloads.
-  <sub>class · application/diagnostic_log.dart:8</sub>
-    - `const DiagnosticEntry(this.code, this.at);`  <sub>:9</sub>
-    - `String get hint => …`  <sub>:12</sub>
-    - `String get summary => …`  <sub>:23</sub>
-- `class DiagnosticLog extends ChangeNotifier`
-  <sub>class · application/diagnostic_log.dart:26</sub>
-    - `static final shared = DiagnosticLog();`  <sub>:27</sub>
-    - `final List<DiagnosticEntry> entries = [];`  <sub>:28</sub>
-    - `void record(FailureCode? failure, {bool showHint = true}) {…}`  <sub>:30</sub>
-    - `void dismiss() {…}`  <sub>:52</sub>
+  <sub>class · application/diagnostic_log.dart:7</sub>
+    - `const DiagnosticEntry(this.code, this.at);`  <sub>:8</sub>
+    - `String get hint => …`  <sub>:11</sub>
+    - `String get summary => …`  <sub>:22</sub>
+- `class DiagnosticLog extends SafeChangeNotifier`
+  <sub>class · application/diagnostic_log.dart:25</sub>
+    - `static final shared = DiagnosticLog();`  <sub>:26</sub>
+    - `final List<DiagnosticEntry> entries = [];`  <sub>:27</sub>
+    - `void record(FailureCode? failure, {bool showHint = true}) {…}`  <sub>:29</sub>
+    - `void dismiss() {…}`  <sub>:51</sub>
 
 ## application/environment.dart
 
@@ -842,33 +845,34 @@
     - `Future<LibrarySeatsResponse> librarySeats({ required String areaId, required LibrarySlot slot, });`  <sub>:130</sub>
     - `Future<LibraryBookingsResponse> libraryBookings({bool forceRefresh = false});`  <sub>:135</sub>
     - `Future<LibraryHistoryResponse> libraryHistory( int page, { bool forceRefresh = false, });`  <sub>:137</sub>
+    - `Future<LibraryQrResolutionResponse> resolveLibraryQr(String raw);`  <sub>:142</sub>
 - `abstract interface class LibraryCatalogGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:143</sub>
-    - `Future<BookPageRead> libraryBooks({ required String query, required int page, String sort, bool descending, });` — Public OPAC search. Anonymous and read-only; never personal records.  <sub>:146</sub>
-    - `Future<BookHoldingsRead> libraryHoldings(String bibId);` — Public holdings for one bib id; the school's nested JSON stays in Rust.  <sub>:154</sub>
+  <sub>class · application/mirror_service.dart:145</sub>
+    - `Future<BookPageRead> libraryBooks({ required String query, required int page, String sort, bool descending, });` — Public OPAC search. Anonymous and read-only; never personal records.  <sub>:148</sub>
+    - `Future<BookHoldingsRead> libraryHoldings(String bibId);` — Public holdings for one bib id; the school's nested JSON stays in Rust.  <sub>:156</sub>
 - `abstract interface class LibraryGateway`
-  <sub>class · application/mirror_service.dart:157</sub>
+  <sub>class · application/mirror_service.dart:159</sub>
 - `abstract interface class BykcGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:160</sub>
-    - `Future<BykcPartRead> bykcPart(BykcPart part, {bool forceRefresh = false});`  <sub>:161</sub>
+  <sub>class · application/mirror_service.dart:162</sub>
+    - `Future<BykcPartRead> bykcPart(BykcPart part, {bool forceRefresh = false});`  <sub>:163</sub>
 - `abstract interface class GraduateGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:164</sub>
-    - `Future<GraduateRead> graduatePart({ required bool report, required bool forceRefresh, });`  <sub>:165</sub>
+  <sub>class · application/mirror_service.dart:166</sub>
+    - `Future<GraduateRead> graduatePart({ required bool report, required bool forceRefresh, });`  <sub>:167</sub>
 - `abstract interface class AcademicPortalGateway`
-  <sub>class · application/mirror_service.dart:171</sub>
+  <sub>class · application/mirror_service.dart:173</sub>
 - `abstract interface class NoticeGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:174</sub>
-    - `Future<NoticesRead> notices({bool forceRefresh = false});`  <sub>:175</sub>
+  <sub>class · application/mirror_service.dart:176</sub>
+    - `Future<NoticesRead> notices({bool forceRefresh = false});`  <sub>:177</sub>
 - `abstract interface class CgyyGateway implements MirrorEnvironment`
-  <sub>class · application/mirror_service.dart:178</sub>
-    - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, });`  <sub>:179</sub>
+  <sub>class · application/mirror_service.dart:180</sub>
+    - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, });`  <sub>:181</sub>
 - `abstract interface class CampusGateway`
-  <sub>class · application/mirror_service.dart:187</sub>
+  <sub>class · application/mirror_service.dart:189</sub>
 - `abstract interface class CgyyBookingGateway` — Separate capability: read-only adapters never gain writes implicitly.
-  <sub>class · application/mirror_service.dart:191</sub>
-    - `Future<CgyyActionResult> executeCgyy(CgyyCommand command);`  <sub>:192</sub>
+  <sub>class · application/mirror_service.dart:193</sub>
+    - `Future<CgyyActionResult> executeCgyy(CgyyCommand command);`  <sub>:194</sub>
 - `enum BykcPart { catalog, chosen, statistics }`
-  <sub>enum · application/mirror_service.dart:195</sub>
+  <sub>enum · application/mirror_service.dart:197</sub>
 
 ## application/network_account.dart
 
@@ -901,10 +905,17 @@
 ## application/platform_actions.dart
 
 - `class PlatformActions` — The platform actions the presentation layer needs.
-  <sub>class · application/platform_actions.dart:13</sub>
-    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.homeworkFileSave, this.checkinQrSaver, this.galleryImageSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, this.localFeatureStore, });`  <sub>:14</sub>
-    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:50</sub>
-    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:53</sub>
+  <sub>class · application/platform_actions.dart:14</sub>
+    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.homeworkFileSave, this.checkinQrSaver, this.galleryImageSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, this.localFeatureStore, this.qrScanner, });`  <sub>:15</sub>
+    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:52</sub>
+    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:55</sub>
+
+## application/qr_scanner.dart
+
+- `enum QrScanMode { library, isbn }` — Camera barcode/QR scanning mode requested by a feature page.
+  <sub>enum · application/qr_scanner.dart:4</sub>
+- `typedef QrScanner = Future<String?> Function(` — Platform-bound QR/barcode prompt port; null on platforms without camera UI.
+  <sub>typedef · application/qr_scanner.dart:7</sub>
 
 ## application/query_snapshots.dart
 
@@ -929,12 +940,12 @@
 - `class SectionResult<T>` — A presentation result, including a usable stale value when refresh failed.
   <sub>class · application/refresh_section.dart:9</sub>
     - `const SectionResult({this.value, this.error, this.failure});`  <sub>:10</sub>
-- `class RefreshSection<T> extends ChangeNotifier` — Independent section refreshes preserve content and join overlapping reads.
+- `class RefreshSection<T> extends SafeChangeNotifier` — Independent section refreshes preserve content and join overlapping reads.
   <sub>class · application/refresh_section.dart:22</sub>
     - `bool loading = false;`  <sub>:38</sub>
-    - `void invalidate() {…}` — Drops every in-flight read at its next await: call when the account or  <sub>:48</sub>
-    - `Future<void> refresh( Future<SectionResult<T>> Function() read, { required String fallbackError, bool force = false, }) {…}` — A plain refresh joins the in-flight read. A forced refresh is never  <sub>:56</sub>
-    - `void dispose() {…}`  <sub>:144</sub>
+    - `void invalidate() {…}` — Drops every in-flight read at its next await: call when the account or  <sub>:47</sub>
+    - `Future<void> refresh( Future<SectionResult<T>> Function() read, { required String fallbackError, bool force = false, }) {…}` — A plain refresh joins the in-flight read. A forced refresh is never  <sub>:55</sub>
+    - `void dispose() {…}`  <sub>:143</sub>
 
 ## application/reminder_planning.dart
 
@@ -985,6 +996,14 @@
     - `Future<String?> read();`  <sub>:5</sub>
     - `Future<void> write(String data);`  <sub>:6</sub>
 
+## application/safe_change_notifier.dart
+
+- `abstract class SafeChangeNotifier extends ChangeNotifier` — A [ChangeNotifier] that tracks disposal so late async callbacks and
+  <sub>class · application/safe_change_notifier.dart:5</sub>
+    - `bool get isDisposed => …` — Whether [dispose] has already been called on this notifier.  <sub>:9</sub>
+    - `void notifyListeners() {…}` — Notifies listeners only when this notifier has not been disposed.  <sub>:14</sub>
+    - `void dispose() {…}`  <sub>:22</sub>
+
 ## application/saved_credential.dart
 
 - `class SavedCredential` — Remembered account and password read back from the platform secure vault.
@@ -1032,56 +1051,72 @@
 - `DateTime? parseSchoolTimestamp(String? value) {…}` — School wall-clock value for local validation and presentation.
   <sub>function · application/school_timestamp.dart:9</sub>
 
+## application/serial_queue.dart
+
+- `class SerialTaskQueue` — Serializes async operations so each step waits for the previous one to
+  <sub>class · application/serial_queue.dart:5</sub>
+- `class KeyedSerialTaskQueue` — Manages per-key [SerialTaskQueue] chains and evicts keys once their queue
+  <sub>class · application/serial_queue.dart:28</sub>
+    - `int get activeKeyCount => …` — Number of keys currently with pending or in-flight work.  <sub>:54</sub>
+
 ## application/service_capabilities.dart
 
 - `class ServiceCapabilities` — Optional capabilities of the injected service, resolved once.
   <sub>class · application/service_capabilities.dart:20</sub>
     - `const ServiceCapabilities({ this.academic, this.gatewayVerification, this.verifiedRoute, this.savedCredential, this.careerEvents, this.campusActivities, this.courseAnnouncement, this.courseAssessment, this.courseLearningContext, this.courseResource, this.cgyyBooking, this.graduateCreditMap, this.learningCourse, this.learningSnapshots, this.libraryLoans, this.libraryLoansOfficial, this.campusCard, this.financeIncome, this.networkAccount, this.teachingEvaluation, this.reminderPlanning, this.studentServiceLinks, });`  <sub>:21</sub>
-    - `static ServiceCapabilities resolve(Object service) => …` — The composition root resolves every optional capability exactly once, so  <sub>:77</sub>
+    - `static ServiceCapabilities resolve(Object service) => …` — The composition root resolves every optional capability once per service  <sub>:79</sub>
+    - `bool operator ==(Object other) => …`  <sub>:106</sub>
+    - `int get hashCode => …`  <sub>:133</sub>
 
 ## application/service_health.dart
 
 - `enum ServiceEndpointId`
-  <sub>enum · application/service_health.dart:5</sub>
-    - `const ServiceEndpointId(this.title, this.system, {this.isPublic = false});`  <sub>:29</sub>
+  <sub>enum · application/service_health.dart:6</sub>
+    - `const ServiceEndpointId(this.title, this.system, {this.isPublic = false});`  <sub>:30</sub>
 - `enum EndpointHealthState`
-  <sub>enum · application/service_health.dart:36</sub>
+  <sub>enum · application/service_health.dart:37</sub>
 - `class EndpointHealthSnapshot`
-  <sub>class · application/service_health.dart:46</sub>
-    - `const EndpointHealthSnapshot({ required this.endpoint, this.state = EndpointHealthState.idle, this.latencyMs, this.failure, this.updatedAt, this.inFlight = 0, });`  <sub>:47</sub>
-    - `bool get isHealthy => …`  <sub>:63</sub>
-    - `bool get hasIssue => …`  <sub>:67</sub>
-- `class ServiceHealthTracker extends ChangeNotifier` — Passive, privacy-preserving in-memory telemetry of upstream endpoint status.
-  <sub>class · application/service_health.dart:77</sub>
-    - `static final shared = ServiceHealthTracker();`  <sub>:81</sub>
-    - `final DateTime Function() _clock;`  <sub>:83</sub>
-    - `EndpointHealthSnapshot snapshotOf(ServiceEndpointId id) => …`  <sub>:90</sub>
-    - `List<EndpointHealthSnapshot> get snapshots => …`  <sub>:93</sub>
-    - `List<EndpointHealthSnapshot> get loadingSnapshots => …`  <sub>:97</sub>
-    - `int get loadingCount => …`  <sub>:103</sub>
-    - `int get healthyCount => …`  <sub>:105</sub>
-    - `int get degradedCount => …`  <sub>:107</sub>
-    - `bool get hasSessionExpired => …`  <sub>:109</sub>
-    - `int get observedCount => …`  <sub>:112</sub>
-    - `DateTime? get lastUpdatedAt {…}`  <sub>:116</sub>
-    - `void clear() {…}`  <sub>:127</sub>
+  <sub>class · application/service_health.dart:47</sub>
+    - `const EndpointHealthSnapshot({ required this.endpoint, this.state = EndpointHealthState.idle, this.latencyMs, this.failure, this.updatedAt, this.inFlight = 0, });`  <sub>:48</sub>
+    - `bool get isHealthy => …`  <sub>:64</sub>
+    - `bool get hasIssue => …`  <sub>:68</sub>
+- `class ServiceHealthTracker extends SafeChangeNotifier` — Passive, privacy-preserving in-memory telemetry of upstream endpoint status.
+  <sub>class · application/service_health.dart:78</sub>
+    - `static final shared = ServiceHealthTracker();`  <sub>:82</sub>
+    - `final DateTime Function() _clock;`  <sub>:84</sub>
+    - `EndpointHealthSnapshot snapshotOf(ServiceEndpointId id) => …`  <sub>:91</sub>
+    - `List<EndpointHealthSnapshot> get snapshots => …`  <sub>:94</sub>
+    - `List<EndpointHealthSnapshot> get loadingSnapshots => …`  <sub>:98</sub>
+    - `int get loadingCount => …`  <sub>:104</sub>
+    - `int get healthyCount => …`  <sub>:106</sub>
+    - `int get degradedCount => …`  <sub>:108</sub>
+    - `bool get hasSessionExpired => …`  <sub>:110</sub>
+    - `int get observedCount => …`  <sub>:113</sub>
+    - `DateTime? get lastUpdatedAt {…}`  <sub>:117</sub>
+    - `void clear() {…}`  <sub>:151</sub>
 
 ## application/session_memory_cache.dart
 
+- `final class CgyyDraftSnapshot` — Memory-only CGYY booking form draft bound to one gateway session.
+  <sub>class · application/session_memory_cache.dart:21</sub>
+    - `const CgyyDraftSnapshot({ required this.phone, required this.theme, required this.count, required this.content, required this.joiners, });`  <sub>:22</sub>
 - `final class SessionMemoryCache` — Process-local, memory-only session cache for secondary account views
-  <sub>class · application/session_memory_cache.dart:24</sub>
-    - `static final shared = SessionMemoryCache._();`  <sub>:27</sub>
-    - `static const Duration ttl = Duration(minutes: 5);`  <sub>:28</sub>
-    - `CampusCardBalanceResponse? readCampusCard(Object gateway) => …`  <sub>:35</sub>
-    - `void writeCampusCard(Object gateway, CampusCardBalanceResponse value) {…}`  <sub>:38</sub>
-    - `NetworkAccountReport? readNetworkAccount(Object gateway) => …`  <sub>:42</sub>
-    - `void writeNetworkAccount(Object gateway, NetworkAccountReport value) {…}`  <sub>:45</sub>
-    - `FinanceIncomeReport? readFinance(Object gateway) => …`  <sub>:49</sub>
-    - `void writeFinance(Object gateway, FinanceIncomeReport value) {…}`  <sub>:51</sub>
-    - `LibraryLoanPage? readLibraryLoans(Object gateway, int page) {…}`  <sub>:55</sub>
-    - `void writeLibraryLoans(Object gateway, int page, LibraryLoanPage value) {…}`  <sub>:61</sub>
-    - `void clearLibraryLoans(Object gateway) {…}`  <sub>:66</sub>
-    - `void clearAll() {…}`  <sub>:70</sub>
+  <sub>class · application/session_memory_cache.dart:43</sub>
+    - `static final shared = SessionMemoryCache._();`  <sub>:46</sub>
+    - `static const Duration ttl = Duration(minutes: 5);`  <sub>:47</sub>
+    - `CampusCardBalanceResponse? readCampusCard(Object gateway) => …`  <sub>:55</sub>
+    - `void writeCampusCard(Object gateway, CampusCardBalanceResponse value) {…}`  <sub>:58</sub>
+    - `NetworkAccountReport? readNetworkAccount(Object gateway) => …`  <sub>:62</sub>
+    - `void writeNetworkAccount(Object gateway, NetworkAccountReport value) {…}`  <sub>:65</sub>
+    - `FinanceIncomeReport? readFinance(Object gateway) => …`  <sub>:69</sub>
+    - `void writeFinance(Object gateway, FinanceIncomeReport value) {…}`  <sub>:71</sub>
+    - `LibraryLoanPage? readLibraryLoans(Object gateway, int page) {…}`  <sub>:75</sub>
+    - `void writeLibraryLoans(Object gateway, int page, LibraryLoanPage value) {…}`  <sub>:81</sub>
+    - `void clearLibraryLoans(Object gateway) {…}`  <sub>:86</sub>
+    - `CgyyDraftSnapshot? readCgyyDraft(Object gateway, String key) => …`  <sub>:90</sub>
+    - `void writeCgyyDraft(Object gateway, String key, CgyyDraftSnapshot draft) {…}`  <sub>:93</sub>
+    - `void clearCgyyDraft(Object gateway, String key) {…}`  <sub>:98</sub>
+    - `void clearAll() {…}`  <sub>:102</sub>
 
 ## application/session_reauth.dart
 
@@ -1094,8 +1129,9 @@
     - `const SessionReauthScope({ super.key, required this.onReauthenticate, this.offlineState = WorkspaceOfflineState.online, this.offlineMessage, this.onRetryRestore, required super.child, });`  <sub>:20</sub>
     - `final Future<void> Function()? onRetryRestore;`  <sub>:32</sub>
     - `static SessionReauthCallback? of(BuildContext context) => …`  <sub>:34</sub>
-    - `static SessionReauthScope? scopeOf(BuildContext context) => …`  <sub>:38</sub>
-    - `bool updateShouldNotify(SessionReauthScope oldWidget) => …`  <sub>:42</sub>
+    - `static SessionReauthCallback? read(BuildContext context) => …` — Non-subscribing lookup safe inside event callbacks and async handlers.  <sub>:39</sub>
+    - `static SessionReauthScope? scopeOf(BuildContext context) => …`  <sub>:43</sub>
+    - `bool updateShouldNotify(SessionReauthScope oldWidget) => …`  <sub>:47</sub>
 
 ## application/shuttle.dart
 
@@ -1126,12 +1162,11 @@
 
 ## application/startup_update_controller.dart
 
-- `class StartupUpdateController extends ChangeNotifier` — One best-effort check per root lifetime. No timers, downloads or installation.
-  <sub>class · application/startup_update_controller.dart:8</sub>
-    - `bool get visible => …`  <sub>:21</sub>
-    - `Future<void> checkOnce() async {…}`  <sub>:23</sub>
-    - `void dismiss() {…}`  <sub>:60</sub>
-    - `void dispose() {…}`  <sub>:67</sub>
+- `class StartupUpdateController extends SafeChangeNotifier` — One best-effort check per root lifetime. No timers, downloads or installation.
+  <sub>class · application/startup_update_controller.dart:9</sub>
+    - `bool get visible => …`  <sub>:22</sub>
+    - `Future<void> checkOnce() async {…}`  <sub>:24</sub>
+    - `void dismiss() {…}`  <sub>:61</sub>
 
 ## application/student_service_links.dart
 

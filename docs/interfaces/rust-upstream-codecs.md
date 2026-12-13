@@ -17,16 +17,21 @@
 - [grades](#grades) (1)
 - [graduate](#graduate) (3)
 - [homework](#homework) (5)
+- [html](#html) (10)
+- [json](#json) (9)
 - [announcements](#announcements) (2)
 - [assessments](#assessments) (1)
 - [mod](#mod) (7)
 - [resources](#resources) (1)
-- [library](#library) (7)
+- [library](#library) (8)
 - [library_books](#librarybooks) (6)
 - [library_loans](#libraryloans) (2)
 - [library_mutation](#librarymutation) (2)
+- [library_qr](#libraryqr) (4)
 - [library_stats](#librarystats) (1)
-- [network_account](#networkaccount) (11)
+- [portal](#portal) (10)
+- [quantity](#quantity) (3)
+- [traffic](#traffic) (1)
 - [notices](#notices) (1)
 - [graduate](#graduate) (4)
 - [schedule](#schedule) (4)
@@ -69,13 +74,13 @@
 - `pub(crate) fn can_cancel(row: &Value) -> bool {…}` — Conservative local cancellation gate; the mutation service rechecks fresh data.
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:165</sub>
 - `pub fn orders(value: &Value) -> Result<Vec<Order>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:177</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:176</sub>
 - `pub fn order(value: &Value) -> Result<Order, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:206</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:205</sub>
 - `pub fn lock_code(value: &Value) -> Result<CgyyLockCode, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:218</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:217</sub>
 - `pub fn order_page(value: &Value) -> Result<(Vec<Order>, Option<i64>), AppError> {…}` — One official orders page: the `content` rows plus `totalElements` when the
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:239</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cgyy.rs:238</sub>
 
 ## checkin
 
@@ -90,7 +95,7 @@
 - `pub struct DayInput`
   <sub>struct · rust/crates/ginkgo_upstream/src/codecs/checkin.rs:320</sub>
     - `body: Value`  <sub>:321</sub>
-- `pub fn parse_sign_in(value: &Value) -> super::mutation::MutationOutcome {…}` — Match Apple STATUS + result.stuSignStatus confirmation, never assume HTTP 200.
+- `pub fn parse_sign_in(value: &Value) -> ginkgo_domain::features::mutation::MutationOutcome {…}` — Match Apple STATUS + result.stuSignStatus confirmation, never assume HTTP 200.
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/checkin.rs:449</sub>
 
 ## classroom
@@ -135,11 +140,11 @@
 ## graduate
 
 - `pub fn parse_execution(envelope: &Value) -> Result<Vec<ReadSection>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/graduate.rs:74</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/graduate.rs:70</sub>
 - `pub fn parse_status(value: &Value) -> Result<ReadSection, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/graduate.rs:189</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/graduate.rs:185</sub>
 - `pub fn parse_plan(header: &Value, pool: &Value) -> Result<Vec<ReadSection>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/graduate.rs:224</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/graduate.rs:220</sub>
 
 ## homework
 
@@ -150,9 +155,61 @@
 - `pub fn apply_course_context(items: &mut [HomeworkItem], courses: &Value) -> Result<(), AppError> {…}` — Course context uses kcid/kcmc/skjs (and optional juese from /jxkj/queryKclb:
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/homework.rs:105</sub>
 - `pub fn content(value: &Value) -> Result<&Value, AppError> {…}` — SPOC envelope success is 200 (API.md §7.1), independent of other portals.
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/homework.rs:194</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/homework.rs:190</sub>
 - `pub fn parse_detail(value: &Value) -> Result<HomeworkDetail, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/homework.rs:210</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/homework.rs:206</sub>
+
+## html
+
+- `pub(crate) fn decode_entities(raw: &str) -> String {…}` — Single-pass O(N) HTML entity decoder.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:13</sub>
+- `pub(crate) fn strip_tags_and_decode(raw: &str, tag_replacement: &str) -> String {…}` — Strip HTML tags, decode entities in a single pass, and trim surrounding whitespace.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:62</sub>
+- `pub(crate) fn collapse_whitespace(raw: &str) -> String {…}` — Collapse all ASCII/Unicode whitespace runs into single spaces.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:68</sub>
+- `pub(crate) fn strip_ignored_blocks(html: &str) -> String {…}` — Strip HTML comments (`<!-- ... -->`) and raw `<script>` / `<style>` blocks.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:80</sub>
+- `pub(crate) struct ParsedCell`
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:146</sub>
+    - `is_th: bool`  <sub>:147</sub>
+    - `col_seq: Option<String>`  <sub>:148</sub>
+    - `text: String`  <sub>:149</sub>
+    - `buttons: Vec<String>`  <sub>:150</sub>
+    - `nested_tables: Vec<ParsedTable>`  <sub>:151</sub>
+- `pub(crate) struct ParsedRow`
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:155</sub>
+    - `in_thead: bool`  <sub>:156</sub>
+    - `cells: Vec<ParsedCell>`  <sub>:157</sub>
+- `pub(crate) struct ParsedTable`
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:161</sub>
+    - `rows: Vec<ParsedRow>`  <sub>:162</sub>
+- `pub(crate) fn parse_tables(html: &str) -> Vec<ParsedTable> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:232</sub>
+- `pub(crate) fn collect_tables<'a>(table: &'a ParsedTable, out: &mut Vec<&'a ParsedTable>) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:377</sub>
+- `pub(crate) fn extract_attr(attrs: &str, target: &str) -> Option<String> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:410</sub>
+
+## json
+
+- `pub(crate) fn scalar_string(value: &Value) -> Option<String> {…}` — Extract a JSON string or number as an untrimmed string.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:6</sub>
+- `pub(crate) fn trimmed_scalar(value: &Value) -> Option<String> {…}` — Extract a non-blank trimmed string or number as a string.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:15</sub>
+- `pub(crate) fn optional_string(row: &Value, key: &str) -> Option<String> {…}` — Extract an optional scalar string field from an object (`row[key]`).
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:27</sub>
+- `pub(crate) fn required_string(row: &Value, key: &str) -> Result<String, AppError> {…}` — Extract a required non-blank scalar string field from an object.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:32</sub>
+- `pub(crate) fn strict_optional_scalar(row: &Value, key: &str) -> Result<Option<String>, AppError> {…}` — Strictly extract an optional scalar string field (`null`/absent => `None`,
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:40</sub>
+- `pub(crate) fn strict_required_scalar(row: &Value, key: &str) -> Result<String, AppError> {…}` — Strictly extract a required non-blank scalar string field.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:50</sub>
+- `pub(crate) fn i64_value(value: &Value) -> Option<i64> {…}` — Extract an integer from either a JSON integer or a trimmed decimal string.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:55</sub>
+- `pub(crate) fn optional_i64(row: &Value, key: &str) -> Option<i64> {…}` — Extract an optional integer field from an object.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:62</sub>
+- `pub(crate) fn required_i64(row: &Value, key: &str) -> Result<i64, AppError> {…}` — Extract a required integer field from an object.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/json.rs:67</sub>
 
 ## announcements
 
@@ -171,17 +228,17 @@
 - `pub fn optional(v: &Value, k: &str) -> Result<Option<String>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:7</sub>
 - `pub fn required(v: &Value, k: &str) -> Result<String, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:15</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:10</sub>
 - `pub fn rows(v: &Value) -> Result<&Vec<Value>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:18</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:13</sub>
 - `pub fn columns(v: &Value) -> Result<Vec<ginkgo_domain::ports::LearningColumn>, AppError> {…}` — Verified student kinds only; titles never determine dispatch.
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:26</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:21</sub>
 - `pub fn column(v: &Value, parent_kind: &str, child_kind: &str) -> Result<String, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:83</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:78</sub>
 - `pub fn course_url(_id: &str) -> String {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:100</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:95</sub>
 - `pub fn courses(v: &Value) -> Result<Vec<ginkgo_domain::ports::LearningCourse>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:104</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/learning/mod.rs:99</sub>
 
 ## resources
 
@@ -196,14 +253,16 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:16</sub>
 - `pub fn parse_areas(data: &Value) -> Result<Vec<LibraryArea>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:40</sub>
-- `pub fn parse_slots(data: &Value) -> Result<Vec<LibrarySlot>, AppError> {…}`
+- `pub fn parse_area_map(data: &Value) -> Result<(Option<String>, Vec<LibrarySlot>), AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:64</sub>
+- `pub fn parse_slots(data: &Value) -> Result<Vec<LibrarySlot>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:73</sub>
 - `pub fn parse_seats(data: &Value) -> Result<Vec<LibrarySeat>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:96</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:105</sub>
 - `pub fn parse_bookings(data: &Value) -> Result<Vec<LibraryBooking>, AppError> {…}` — The current-booking endpoint answers data as an array; older bodies wrap it
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:129</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:138</sub>
 - `pub fn parse_history( data: &Value, requested_page: i32, limit: i32, ) -> Result<LibraryHistoryPage, AppError> {…}` — member/seat pagination, matching LibraryClient.swift:392–453.
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:323</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library.rs:326</sub>
 
 ## library_books
 
@@ -234,40 +293,63 @@
 - `pub fn parse_result(value: &Value) -> MutationOutcome {…}` — Classify one library write answer.
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library_mutation.rs:79</sub>
 
+## library_qr
+
+- `pub enum ParsedQrInput`
+  <sub>enum · rust/crates/ginkgo_upstream/src/codecs/library_qr.rs:8</sub>
+- `pub fn is_valid_short_code(code: &str) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library_qr.rs:15</sub>
+- `pub fn parse_qr_input(raw: &str) -> ParsedQrInput {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library_qr.rs:69</sub>
+- `pub fn parse_short_redirect_location( location: &str, base: &str, ) -> Result<(String, String), AppError> {…}` — Validates and extracts `(area_id, seat_id)` from the `Location` header
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library_qr.rs:98</sub>
+
 ## library_stats
 
-- `pub fn parse(html: &str) -> Result<Vec<CampusStats>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library_stats.rs:33</sub>
+- `pub fn parse(html_doc: &str) -> Result<Vec<CampusStats>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/library_stats.rs:49</sub>
 
-## network_account
+## portal
 
 - `pub const KEY_NET_FEE: &str = "net.netFee";`
-  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:8</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:10</sub>
 - `pub const KEY_BOOK_NUM: &str = "book.bookNum";`
-  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:9</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:11</sub>
 - `pub const KEY_MAIL_UNREAD: &str = "mail.unread";`
-  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:10</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:12</sub>
 - `pub const KEY_CLOUD_DRIVE: &str = "wangPan.wangPan";`
-  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:11</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:13</sub>
 - `pub const TARGET_PORTAL_KEYS: [&str; 4] =`
-  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:13</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:15</sub>
 - `pub fn parse_portal_info(value: &Value) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:35</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:34</sub>
 - `pub fn parse_portal_items( value: &Value, ) -> Result<BTreeMap<String, Result<String, AppError>>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:43</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:42</sub>
 - `pub fn parse_portal_detail(value: &Value) -> Result<PortalMetricValue, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:91</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:89</sub>
 - `pub fn parse_net_fee_minor(metric: &PortalMetricValue) -> Result<i64, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:119</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:116</sub>
 - `pub fn parse_non_negative_count(metric: &PortalMetricValue) -> Result<u64, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:127</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/portal.rs:124</sub>
+
+## quantity
+
+- `pub(super) struct TrafficQuantity`
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/network_account/quantity.rs:5</sub>
+- `pub(super) fn parse_traffic_quantity(raw: &str) -> Result<TrafficQuantity, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/quantity.rs:10</sub>
+- `pub(super) fn sum_and_format_quantities(items: &[TrafficQuantity]) -> Result<String, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/quantity.rs:71</sub>
+
+## traffic
+
 - `pub fn parse_traffic_html(html: &str) -> Result<Vec<NetworkTrafficProduct>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account.rs:210</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/network_account/traffic.rs:10</sub>
 
 ## notices
 
 - `pub fn parse(html: &str) -> Result<Vec<Notice>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/notices.rs:40</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/notices.rs:31</sub>
 
 ## graduate
 
@@ -296,7 +378,7 @@
 - `pub const SOURCE_URL: &str = "https://www.buaa.edu.cn/info/1065/1762.htm";`
   <sub>const · rust/crates/ginkgo_upstream/src/codecs/shuttle.rs:12</sub>
 - `pub fn parse(html: &str) -> Result<ShuttleTimetable, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/shuttle.rs:86</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/shuttle.rs:66</sub>
 
 ## today
 

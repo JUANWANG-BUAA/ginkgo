@@ -5,6 +5,11 @@
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 错误分类、序列化信封与共享值。
 
+## qr
+
+- `pub fn encode_qr_matrix(text: &str) -> Result<(u16, Vec<bool>), AppError> {…}` — Encode an arbitrary byte payload (up to 213 bytes) into a standard QR matrix.
+  <sub>fn · rust/crates/ginkgo_domain/src/foundation/qr.rs:145</sub>
+
 ## school_time
 
 - `pub struct DayRequest`

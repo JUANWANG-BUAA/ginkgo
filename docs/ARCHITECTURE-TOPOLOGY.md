@@ -1,6 +1,6 @@
 # Ginkgo 架构拓扑与数据流
 
-更新：2026-11-05。**工程现状从 [工具生成的架构浏览器](architecture/index.html) 阅读**：函数调用、回调引用、实现候选、模块依赖、并发调用点与源码证据均可逐级展开。提取方式、覆盖缺口和重新生成命令见 [分析说明](architecture/README.md)。
+更新：2026-12-11。**工程现状从 [工具生成的架构浏览器](architecture/index.html) 阅读**：函数调用、回调引用、实现候选、模块依赖、并发调用点与源码证据均可逐级展开。提取方式、覆盖缺口和重新生成命令见 [分析说明](architecture/README.md)。
 
 本文保留分层约束、读写语义与状态机的设计说明。下方人工维护的 Mermaid 是概念示意，不是完整函数调用图，也不能替代解析结果。具体签名与源码位置见 [接口索引](INTERFACE-INDEX.md)。
 
@@ -47,8 +47,8 @@ flowchart TB
 三条硬规则在此图中固化：
 
 1. **页面只碰 ②**：页面拿到的是 `application/` 的接口，不 import 生成绑定。
-2. **端口是唯一收口**：`core` 依赖 `traits`，学校实现从外部注入，因此换实现不影响业务规则。
-3. **协议只在 ⑦**：URL、Cookie、token、成功码不出 `ginkgo_upstream`。
+2. **端口是唯一收口**：`core` 依赖 `traits`（含无 `tokio` 依赖的异步 `CgyyPendingStore` 端口，由桥接层以 `TokioCgyyPendingStore` + `spawn_blocking` 注入），学校实现从外部注入，因此换实现不影响业务规则。
+3. **协议只在 ⑦**：URL、Cookie、token、成功码不出 `ginkgo_upstream`。其中冻结的 `SchoolClient` 核心（认证、Cookie、路由与 `identity`）与非冻结业务运行态（`services/module_state.rs` 的 `ModuleRuntimeState` + `GenerationScoped<ModuleTokens>`）解耦，严格遵守 `Session` → `SchoolClient.identity` → `SchoolClient.route` → `ModuleRuntimeState` 锁序；匿名公开读取通过独立的 `PublicClient<T>` / `ginkgo_runtime::PublicService` 复用进程级 `SharedReqwestTransport`，不触发账号主服务初始化，也不接触账号 Cookie。
 
 ### 1.1 Android 后台提醒旁路（已随 Beta.10 发布）
 
@@ -170,10 +170,10 @@ python3 scripts/check-mirror-architecture.py
 | `app/` | 应用外壳：`CupertinoApp`、主题、locale、文本缩放 | 业务判断、网络 |
 | `workspace/` | 导航壳：标签/侧栏、目的地登记、跨断点状态提升、聚合入口页 | 学校协议、本机持久化 |
 | `features/<域>/` | 单域页面、域内组件、域内模型解码（`*_models.dart`） | 直接 import `src/rust`、自建服务实例 |
-| `application/` | 页面契约：gateway 接口、值类型、呈现状态机（`refresh_section`、`busy_gate`）、失败文案 | 平台插件、文件 IO、具体 adapter |
-| `shared/` | 跨域状态模型与纯规则：日期时间、业务规则、共享偏好 | import `features/`、`infrastructure/`；自行访问文件或系统平台 API |
-| `widgets/` · `design/` | 无业务语义的组件与设计 token | 应用状态、持久化、网络 |
-| `infrastructure/` | 真实/演示 adapter、FRB 调用、本机存储、平台通道 | 页面语义、导航 |
+| `application/` | 页面契约：gateway 接口、值类型、呈现状态机（`refresh_section`、`busy_gate`、`safe_change_notifier`、`serial_queue`）、网关作用域内存缓存（`session_memory_cache`）、失败文案 | 平台插件、文件 IO、具体 adapter |
+| `shared/` | 跨域状态模型与纯规则：日期时间、金额格式、业务规则、共享偏好 | import `features/`、`infrastructure/`；自行访问文件或系统平台 API |
+| `widgets/` · `design/` | 无业务语义的组件（含敏感金额共享页框）与设计 token | 应用状态、持久化、网络 |
+| `infrastructure/` | 真实/演示 adapter、FRB 调用、本机存储与跨平台原子写（`atomic_file`）、平台动作装配与通道 | 页面语义、导航 |
 | `platform/` | 平台端口与系统交互（通知、更新、系统设置） | 页面组件、学校协议 |
 
 ### 4.3.2 依赖方向
@@ -325,29 +325,35 @@ Android 工作树另将两份隔离 CookieJar 交平台 Keystore AES-GCM 加密�
 ```mermaid
 flowchart TB
   subgraph rust["Rust 进程内"]
-    identity["SchoolClient.identity<br/>account + generation"]
+    identity["SchoolClient.identity（冻结核心）<br/>account + generation"]
     cookies["Cookie 罐<br/>直连 / WebVPN 隔离"]
-    tokens["业务 token<br/>SPOC / iClass / booking"]
+    modstate["ModuleRuntimeState（非冻结）<br/>GenerationScoped&lt;ModuleTokens&gt; + 业务闸门"]
     snaps["查询快照<br/>TTL 300s / 每缓存 32 键"]
-    marker["CGYY pending marker<br/>无自动过期"]
+    public["PublicService / PublicClient<br/>匿名公开读 + SharedReqwestTransport"]
+    marker["CGYY pending marker<br/>异步 CgyyPendingStore，无自动过期"]
+  end
+  subgraph flutter["Flutter 进程内"]
+    memcache["SessionMemoryCache<br/>按 gateway Expando 隔离（含 CGYY 草稿）"]
   end
   subgraph platform["平台"]
     vault["系统保险库<br/>Android Keystore / Win CredMan"]
   end
   subgraph disk["本机文件"]
     tasks["tasks-hash.json<br/>按账号摘要命名"]
-    prefs["显示 / 提醒 / 常用入口"]
+    prefs["显示 / 提醒 / 常用入口（atomic_file）"]
   end
 
   identity -->|绑定| cookies
-  cookies --> tokens
+  identity -->|代次绑定| modstate
+  cookies --> modstate
   identity -->|切换账号<br/>generation++| snaps
+  identity -.signOut / reauthenticate 清空.-> memcache
   vault -.仅勾选记住时.-> identity
   snaps -.清缓存不动.-> tasks
   marker -.清缓存不动.-> marker
 ```
 
-要点：**清查询缓存不删个人待办，也不解锁 CGYY 保护**。这三类数据生命周期不同，不能一起清。
+要点：**清查询缓存不删个人待办，也不解锁 CGYY 保护**；匿名公开读取经 `PublicService` 与账号会话物理隔离；Flutter 侧 `SessionMemoryCache` 按当前网关实例隔离并在退出/重登时统一清除。这几类数据生命周期不同，不能混为一谈。
 
 ## 8. 如何保持这些图准确
 

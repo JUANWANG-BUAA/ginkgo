@@ -5,6 +5,18 @@
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 `flutter/lib/features/auth/` 的页面、域内组件与模型。
 
+## 目录
+
+- [features/auth/login_brand_header.dart](#featuresauthloginbrandheaderdart) (1)
+- [features/auth/login_challenge_row.dart](#featuresauthloginchallengerowdart) (2)
+- [features/auth/login_credential_field.dart](#featuresauthlogincredentialfielddart) (1)
+- [features/auth/login_feedback.dart](#featuresauthloginfeedbackdart) (4)
+- [features/auth/login_form_section.dart](#featuresauthloginformsectiondart) (1)
+- [features/auth/login_page.dart](#featuresauthloginpagedart) (1)
+- [features/auth/login_retry_pause.dart](#featuresauthloginretrypausedart) (1)
+- [features/auth/login_route_selector.dart](#featuresauthloginrouteselectordart) (1)
+- [features/auth/session_recovery_page.dart](#featuresauthsessionrecoverypagedart) (1)
+
 ## features/auth/login_brand_header.dart
 
 - `class LoginBrandHeader extends StatelessWidget` — Branded hero mark, title, and tagline shown at the top of the sign-in form.
@@ -48,13 +60,20 @@
     - `const LoginPreferencesSaveFailure({super.key, required this.enabled});`  <sub>:66</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:70</sub>
 
+## features/auth/login_form_section.dart
+
+- `class LoginFormSection extends StatelessWidget` — Grouped unified-auth credential form card (route, student ID, password,
+  <sub>class · features/auth/login_form_section.dart:15</sub>
+    - `const LoginFormSection({ super.key, required this.route, required this.account, required this.password, required this.captcha, required this.remember, required this.prefilledFromVault, required this.busy, required this.challengeBusy, required this.showPassword, required this.needCaptcha, required this.challenge, required this.error, required this.retryPauseActive, required this.onChangeRoute, required this.onTogglePassword, required this.onToggleRemember, required this.onRefreshChallenge, required this.onSubmit, required this.onDemo, this.onRetryPreferences, });`  <sub>:16</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:88</sub>
+
 ## features/auth/login_page.dart
 
 - `class LoginPage extends StatefulWidget`
-  <sub>class · features/auth/login_page.dart:25</sub>
-    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.initialAccountHint, this.initialRoute, this.onRetryPreferences, this.challengeGateway, this.savedCredential, this.beforeSessionAction, });`  <sub>:26</sub>
-    - `final Future<void> Function()? beforeSessionAction;`  <sub>:51</sub>
-    - `State<LoginPage> createState() => …`  <sub>:54</sub>
+  <sub>class · features/auth/login_page.dart:21</sub>
+    - `const LoginPage({ super.key, required this.service, required this.onSignedIn, required this.onDemo, this.initialMessage, this.initialCaptcha = false, this.initialAccountHint, this.initialRoute, this.onRetryPreferences, this.challengeGateway, this.savedCredential, this.beforeSessionAction, });`  <sub>:22</sub>
+    - `final Future<void> Function()? beforeSessionAction;`  <sub>:47</sub>
+    - `State<LoginPage> createState() => …`  <sub>:50</sub>
 
 ## features/auth/login_retry_pause.dart
 

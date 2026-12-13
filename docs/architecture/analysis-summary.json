@@ -1,14 +1,14 @@
 {
-  "revision": "61f2a35f93796db1482b187c6e6398a12440560e",
-  "sourceFingerprint": "23a912f497c95d46cddcf90e2291bf8f60b1de10570fa8994af2cbe9abd2b6b1",
+  "revision": "d752a5ebea870fc30c8f221cc7d19b68cf01d1d3",
+  "sourceFingerprint": "c97b171810ab95dbccfe41c7a3a857641db884eea9d354d15d4be7b108b9cee8",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
-    "rust": "rust-analyzer 1.99.1 (58cf8f9c 2026-10-13)",
+    "rust": "rust-analyzer 1.100.1 (20ddd0171 2026-11-25)",
     "kotlin": "ast-grep 0.51.3"
   },
   "files": {
-    "dart": 345,
-    "rust": 250,
+    "dart": 365,
+    "rust": 274,
     "kotlin": 14
   },
   "rustConfiguration": {
@@ -29,6 +29,11 @@
       {
         "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
         "name": "new",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "validate_account",
         "reason": "prepareCallHierarchy returned no item"
       },
       {
@@ -102,6 +107,31 @@
         "reason": "prepareCallHierarchy returned no item"
       },
       {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/mod.rs",
+        "name": "save_session",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/mod.rs",
+        "name": "load_session",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/mod.rs",
+        "name": "delete_session",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/mod.rs",
+        "name": "has_session",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/mod.rs",
+        "name": "supports_session_persistence",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
         "file": "rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs",
         "name": "encrypt_blocks",
         "reason": "prepareCallHierarchy returned no item"
@@ -109,17 +139,17 @@
     ],
     "ffiUnpaired": []
   },
-  "ffiPairs": 105,
+  "ffiPairs": 107,
   "counts": {
-    "syntax-call": 1022,
-    "contains": 2781,
-    "reference": 21989,
-    "call": 22568,
-    "construct": 7656,
-    "implementation": 306,
-    "await": 634,
-    "invoke": 290,
-    "ffi-pair": 105
+    "syntax-call": 1023,
+    "contains": 2992,
+    "reference": 23646,
+    "call": 23267,
+    "construct": 8242,
+    "implementation": 335,
+    "await": 653,
+    "invoke": 319,
+    "ffi-pair": 107
   },
   "fileCycles": [],
   "directoryCycles": [

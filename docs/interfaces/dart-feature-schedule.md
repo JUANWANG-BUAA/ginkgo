@@ -19,7 +19,7 @@
 - [features/schedule/schedule_style.dart](#featuresscheduleschedulestyledart) (6)
 - [features/schedule/schedule_views.dart](#featuresschedulescheduleviewsdart) (3)
 - [features/schedule/schedule_week_strip.dart](#featuresschedulescheduleweekstripdart) (1)
-- [features/schedule/schedule_widgets.dart](#featuresscheduleschedulewidgetsdart) (8)
+- [features/schedule/schedule_widgets.dart](#featuresscheduleschedulewidgetsdart) (10)
 
 ## features/schedule/schedule_controls.dart
 
@@ -162,3 +162,11 @@
   <sub>class · features/schedule/schedule_widgets.dart:281</sub>
     - `const ScheduleLoadingSection({super.key, this.label = '正在读取课表…'});`  <sub>:282</sub>
     - `Widget build(BuildContext context) => …`  <sub>:286</sub>
+- `class ScheduleNoticeBanner extends StatelessWidget` — Non-fatal schedule status/stale notice banner with retry action.
+  <sub>class · features/schedule/schedule_widgets.dart:291</sub>
+    - `const ScheduleNoticeBanner({ super.key, required this.message, required this.busy, required this.onRetry, });`  <sub>:292</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:304</sub>
+- `class ScheduleViewModeSwitch extends StatelessWidget` — Switches between week grid, day list, semester overview, and exam list,
+  <sub>class · features/schedule/schedule_widgets.dart:331</sub>
+    - `const ScheduleViewModeSwitch({ super.key, required this.viewMode, required this.onChanged, this.compact = false, });`  <sub>:332</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:344</sub>

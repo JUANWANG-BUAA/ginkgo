@@ -16,8 +16,9 @@
   <sub>class · features/learning/learning_announcement_page.dart:34</sub>
     - `final detail = RefreshSection<CourseAnnouncementDetail>();`  <sub>:35</sub>
     - `void initState() {…}`  <sub>:37</sub>
-    - `void dispose() {…}`  <sub>:83</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:89</sub>
+    - `void didUpdateWidget(covariant LearningAnnouncementPage oldWidget) {…}`  <sub>:44</sub>
+    - `void dispose() {…}`  <sub>:107</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:113</sub>
 
 ## features/learning/learning_cards.dart
 

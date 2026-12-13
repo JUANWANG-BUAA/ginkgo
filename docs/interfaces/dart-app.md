@@ -13,16 +13,18 @@ CupertinoApp 组合与主题桥接。
     - `ScrollPhysics getScrollPhysics(BuildContext context) {…}`  <sub>:22</sub>
 - `Widget ginkgoApp({ required Widget home, Brightness? brightness, AppPreferences? preferences, StartupUpdateController? startupUpdate, ExternalLinkLauncher externalLinkLauncher = launchExternalLink, }) {…}`
   <sub>function · app/ginkgo_app.dart:32</sub>
+- `Widget ginkgoStartupFailureApp({required VoidCallback onRetry}) => …` — Minimal fallback UI shown if native runtime initialization throws during
+  <sub>function · app/ginkgo_app.dart:89</sub>
 
 ## main.dart
 
 - `Future<void> main() async {…}`
-  <sub>function · main.dart:44</sub>
-- `class GinkgoRoot extends StatefulWidget`
-  <sub>class · main.dart:111</sub>
-    - `const GinkgoRoot({ super.key, this.liveService = const NativeMirrorService(), this.demoService = const DemoMirrorService(), this.preferences, this.initialSessionHint, this.loadUpdateGate, this.startupUpdates, this.challengeGateway, });`  <sub>:112</sub>
-    - `final Future<UpdateGate?> Function()? loadUpdateGate;` — 启动时读取最低版本清单；测试与离线场景传 null 即跳过门禁。  <sub>:132</sub>
-    - `State<GinkgoRoot> createState() => …`  <sub>:134</sub>
+  <sub>function · main.dart:42</sub>
+- `class GinkgoRoot extends StatefulWidget` — Chooses between the real-account session and the explicit offline demo.
+  <sub>class · main.dart:79</sub>
+    - `const GinkgoRoot({ super.key, this.liveService = const NativeMirrorService(), this.demoService = const DemoMirrorService(), this.preferences, this.initialSessionHint, this.loadUpdateGate, this.startupUpdates, this.challengeGateway, });`  <sub>:80</sub>
+    - `final Future<UpdateGate?> Function()? loadUpdateGate;` — 启动时读取最低版本清单；测试与离线场景传 null 即跳过门禁。  <sub>:100</sub>
+    - `State<GinkgoRoot> createState() => …`  <sub>:102</sub>
 
 ## startup_page.dart
 

@@ -35,6 +35,7 @@
 - [widgets/reservation_widgets.dart](#widgetsreservationwidgetsdart) (1)
 - [widgets/resource_meter.dart](#widgetsresourcemeterdart) (1)
 - [widgets/school_links.dart](#widgetsschoollinksdart) (3)
+- [widgets/sensitive_balance_chrome.dart](#widgetssensitivebalancechromedart) (2)
 - [widgets/status_chip.dart](#widgetsstatuschipdart) (3)
 - [widgets/summary_strip.dart](#widgetssummarystripdart) (5)
 - [widgets/telemetry_instrument_card.dart](#widgetstelemetryinstrumentcarddart) (1)
@@ -372,6 +373,18 @@
   <sub>function · widgets/school_links.dart:25</sub>
 - `Future<void> showSchoolLinkError(BuildContext context) => …`
   <sub>function · widgets/school_links.dart:31</sub>
+
+## widgets/sensitive_balance_chrome.dart
+
+- `class SensitiveBalanceToolbar extends StatelessWidget` — Shared desktop/mobile trailing toolbar for read-only balance & amount pages
+  <sub>class · widgets/sensitive_balance_chrome.dart:9</sub>
+    - `const SensitiveBalanceToolbar({ super.key, required this.desktop, required this.busy, required this.refreshKey, required this.refreshLabel, required this.onRefresh, this.showToggle = false, this.revealed = true, this.toggleKey, this.hideLabel = '隐藏金额', this.showLabel = '显示金额', this.onToggleVisibility, });`  <sub>:10</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:62</sub>
+- `class AdaptiveGroupedPageScaffold extends StatelessWidget` — Adaptive grouped Cupertino scaffold shared by secondary account pages:
+  <sub>class · widgets/sensitive_balance_chrome.dart:96</sub>
+    - `const AdaptiveGroupedPageScaffold({ super.key, required this.title, required this.section, required this.subtitle, required this.icon, required this.children, this.trailingBuilder, });`  <sub>:97</sub>
+    - `final Widget? Function(bool desktop)? trailingBuilder;`  <sub>:112</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:115</sub>
 
 ## widgets/status_chip.dart
 

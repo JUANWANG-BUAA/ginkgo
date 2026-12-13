@@ -108,26 +108,26 @@
 
 ## workspace/workspace_back_guard.dart
 
-- `class WorkspaceBackController extends ChangeNotifier` — Attached to each tab's first route, so detail routes and dialogs retain
-  <sub>class · workspace/workspace_back_guard.dart:10</sub>
-    - `bool get exitArmed => …`  <sub>:17</sub>
-    - `void disarm() {…}`  <sub>:19</sub>
-    - `void back({required bool atWorkspace, required VoidCallback goToWorkspace}) {…}`  <sub>:26</sub>
-    - `void didChangeAppLifecycleState(AppLifecycleState state) {…}`  <sub>:42</sub>
-    - `void dispose() {…}`  <sub>:47</sub>
+- `class WorkspaceBackController extends SafeChangeNotifier` — Attached to each tab's first route, so detail routes and dialogs retain
+  <sub>class · workspace/workspace_back_guard.dart:11</sub>
+    - `bool get exitArmed => …`  <sub>:18</sub>
+    - `void disarm() {…}`  <sub>:20</sub>
+    - `void back({required bool atWorkspace, required VoidCallback goToWorkspace}) {…}`  <sub>:27</sub>
+    - `void didChangeAppLifecycleState(AppLifecycleState state) {…}`  <sub>:43</sub>
+    - `void dispose() {…}`  <sub>:48</sub>
 - `class WorkspaceBackHint extends StatelessWidget`
-  <sub>class · workspace/workspace_back_guard.dart:54</sub>
-    - `const WorkspaceBackHint({super.key, required this.controller});`  <sub>:55</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:59</sub>
+  <sub>class · workspace/workspace_back_guard.dart:55</sub>
+    - `const WorkspaceBackHint({super.key, required this.controller});`  <sub>:56</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:60</sub>
 - `Widget guardWorkspaceBack({ required Widget child, required VoidCallback onBack, }) => …`
-  <sub>function · workspace/workspace_back_guard.dart:95</sub>
+  <sub>function · workspace/workspace_back_guard.dart:96</sub>
 
 ## workspace/workspace_catalog.dart
 
 - `WorkspaceDestination? destinationById(String id) {…}` — 按 id 查找；壳层与今日快捷入口只使用字符串标识。
-  <sub>function · workspace/workspace_catalog.dart:352</sub>
+  <sub>function · workspace/workspace_catalog.dart:353</sub>
 - `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
-  <sub>function · workspace/workspace_catalog.dart:370</sub>
+  <sub>function · workspace/workspace_catalog.dart:371</sub>
 
 ## workspace/workspace_shell.dart
 
@@ -161,22 +161,21 @@
 
 ## workspace/workspace_shortcut_preferences.dart
 
-- `class WorkspaceShortcutPreferences extends ChangeNotifier` — Local-only, account-bound preferences. A null selection means defaults;
-  <sub>class · workspace/workspace_shortcut_preferences.dart:11</sub>
-    - `static const defaultIds = ['checkin', 'schedule', 'homework', 'library'];`  <sub>:20</sub>
-    - `static const maxItems = 4;`  <sub>:21</sub>
-    - `final Future<String?> Function()? read;` — Test seams; the widget uses the file backend, not school services.  <sub>:27</sub>
-    - `final Future<void> Function(String)? write;`  <sub>:28</sub>
-    - `List<String>? get ids => …`  <sub>:30</sub>
-    - `bool ready = false;`  <sub>:31</sub>
-    - `bool loading = false;`  <sub>:32</sub>
-    - `bool saving = false;`  <sub>:33</sub>
-    - `bool get memoryOnly => …`  <sub>:62</sub>
-    - `void dispose() {…}`  <sub>:65</sub>
-    - `static bool validIds(List<String> ids) => …`  <sub>:74</sub>
-    - `static List<String> decode(String source) {…}`  <sub>:85</sub>
-    - `Future<void> restore() async {…}`  <sub>:140</sub>
-    - `Future<bool> save(List<String> ids) async {…}`  <sub>:160</sub>
+- `class WorkspaceShortcutPreferences extends SafeChangeNotifier` — Local-only, account-bound preferences. A null selection means defaults;
+  <sub>class · workspace/workspace_shortcut_preferences.dart:13</sub>
+    - `static const defaultIds = ['checkin', 'schedule', 'homework', 'library'];`  <sub>:22</sub>
+    - `static const maxItems = 4;`  <sub>:23</sub>
+    - `final Future<String?> Function()? read;` — Test seams; the widget uses the file backend, not school services.  <sub>:29</sub>
+    - `final Future<void> Function(String)? write;`  <sub>:30</sub>
+    - `List<String>? get ids => …`  <sub>:32</sub>
+    - `bool ready = false;`  <sub>:33</sub>
+    - `bool loading = false;`  <sub>:34</sub>
+    - `bool saving = false;`  <sub>:35</sub>
+    - `bool get memoryOnly => …`  <sub>:51</sub>
+    - `static bool validIds(List<String> ids) => …`  <sub>:55</sub>
+    - `static List<String> decode(String source) {…}`  <sub>:66</sub>
+    - `Future<void> restore() async {…}`  <sub>:150</sub>
+    - `Future<bool> save(List<String> ids) async {…}`  <sub>:170</sub>
 
 ## workspace/workspace_shortcuts.dart
 

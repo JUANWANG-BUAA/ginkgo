@@ -1,6 +1,6 @@
 # Ginkgo 接口索引
 
-更新：2026-11-03。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-11。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
 
@@ -172,9 +172,10 @@ Flutter 页面
 
 | 目录 | 职责 | 禁止 |
 | --- | --- | --- |
-| `adapters/*_http.rs` | 请求构造、认证会话 Header/Cookie 注入、响应分类；公开只读请求走 `Session::send_anonymous`，不发送认证头/Cookie、不保存响应 Cookie，也不改共享路由 | 不放业务规则，不写日志落盘 |
-| `codecs/*.rs` | 响应结构解析为 domain 值 | 不推断缺失字段，不改成功码语义 |
-| `auth/` | 登录页解析、表单提交、凭据、会话验证 | 不接触业务端点 |
+| `adapters/*_http.rs`、`adapters/{gateway,redirect_chain,headers,spoc_auth}.rs` | 请求构造、认证会话 Header/Cookie 注入、通用网关/跳转/请求头辅助与响应分类；公开只读请求经 `PublicClient<T>`（`ginkgo_runtime::PublicService` 共享 `SharedReqwestTransport`）走 `Session::send_anonymous`，不发送认证头/Cookie、不保存响应 Cookie，也不改共享路由或初始化账号主服务 | 不放业务规则，不写日志落盘 |
+| `codecs/*.rs`、`codecs/{html,json}.rs` | 响应结构解析与单遍 HTML/JSON 公共解码，投影为 domain 值 | 不推断缺失字段，不改成功码语义 |
+| `auth/`、`services/session_service/` | 冻结认证核心：登录页解析、表单提交、凭据、重定向白名单与会话生命周期治理 | 不接触业务端点 |
+| `services/module_state.rs`、`services/recovery.rs` | 非冻结业务运行态（`ModuleRuntimeState` + `GenerationScoped<ModuleTokens>`）与跨服务账号代次恢复（`TrackedOwner`、`RecoveryPolicy`） | 不越过三级锁序或绕开冻结认证入口 |
 | `endpoints.rs` | 官方浏览器目标地址 | 不含 token 或会话状态 |
 
 ## 4. Rust 业务端口层
@@ -191,7 +192,7 @@ pub struct DataOutcome<T> {
 }
 ```
 
-读取类结果通常还带 `fetched_at`、`from_cache`、`stale`，用来区分「本次成功」「旧快照」「失败但保留旧值」。**失败不会清空旧数据，也不延长原成功时间。**
+读取类结果通常还带 `fetched_at`、`from_cache`、`stale`，并在领域层通过 `ReadSnapshot<T>` 统一建模（`TodayOutcome`、`GradeOutcome`、`LibraryVenuesOutcome`、`LibraryBookingsOutcome`、`CheckInOutcome`、`ClassroomOutcome`、`LibraryStatsOutcome` 均为 `ReadSnapshot<T>` 别名；`GraduateCreditMapOutcome` 为 `DataOutcome<GraduateCreditMap>`），用来区分「本次成功」「旧快照」「失败但保留旧值」。**失败不会清空旧数据，也不延长原成功时间。**
 
 ### 4.2 错误语义
 
@@ -241,7 +242,7 @@ pub struct DataOutcome<T> {
 | `CourseLearningContextSource` | `course_learning_columns`、`course_announcements_in`、`course_announcement_detail_in`、`course_announcement_attachment_in`、`course_assessments_in`、`course_resources_at`、`course_resource_download_at`、`course_learning_capabilities` | `ports/learning.rs` |
 | `CheckInSource` | `checkin_load_progress`、`load_checkin`、`load_checkin_on_date` | `ports/checkin.rs` |
 | `CheckInQrSource` | `prepare_checkin_qr` | `ports/checkin.rs` |
-| `LibrarySource` | `load_library_history`、`load_library_venues`、`load_library_areas`、`load_library_slots`、`load_library_seats`、`load_library_bookings` | `ports/library.rs` |
+| `LibrarySource` | `load_library_history`、`load_library_venues`、`load_library_areas`、`load_library_slots`、`load_library_seats`、`load_library_bookings`、`resolve_library_qr` | `ports/library.rs` |
 | `LibraryMutationSource` | `reserve_library_seat`、`perform_library_action` | `ports/library.rs` |
 | `LibraryCatalogSource` | `search_books`、`book_holdings` | `ports/library_books.rs` |
 | `LibraryLoansSource` | `library_loans` | `ports/library_loans.rs` |
@@ -267,9 +268,9 @@ pub struct DataOutcome<T> {
 | --- | --- | --- |
 | `ScheduleQueryInput` | `term_id: Option<String>`、`week: Option<i32>`、`force_refresh: bool` | 空值表示沿用当前学期/当前周 |
 | `ScheduleData` | `terms`、`weeks`、`term_id`、`week_number`、`courses`、`exams` | 研究生的 `exams` 为空是既定事实，不伪造 |
-| `TodayOutcome` | `date`、`courses`、`fetched_at`、`from_cache`、`stale`、`failure` | 日期为学校当地日期 |
-| `GradeOutcome` | `term_id`、`courses`、`summary`、`fetched_at`、`from_cache`、`stale`、`failure` | `summary` 为本地汇总，不是学校学业结论 |
-| `CheckInOutcome` | `date`、`courses`、`fetched_at`、`from_cache`、`stale`、`failure` | `date` 为 `yyyy-MM-dd` |
+| `TodayOutcome` | `ReadSnapshot<TodayData>`（`data{date, courses}` + `fetched_at`、`from_cache`、`stale`、`failure`） | 日期为学校当地日期 |
+| `GradeOutcome` | `ReadSnapshot<GradeData>`（`data{term_id, courses, summary}` + `fetched_at`、`from_cache`、`stale`、`failure`） | `summary` 为本地汇总，不是学校学业结论 |
+| `CheckInOutcome` | `ReadSnapshot<CheckInData>`（`data{date, courses}` + `fetched_at`、`from_cache`、`stale`、`failure`） | `date` 为 `yyyy-MM-dd` |
 | `CheckInLoadProgress` | `phase`、`elapsed_ms`、`stages[]` | 阶段进度，未知阶段不伪造完成 |
 | `SessionStatus` | `account`、`profile`、`route` | `account` 与 `profile` 同时有值才算已登录 |
 | `SessionOutcome` | `SignedIn{profile, remembered}` / `CaptchaRequired(challenge)` / `SignedOut` | 三态互斥 |
@@ -284,14 +285,14 @@ pub struct DataOutcome<T> {
 | 关注点 | 实现位置 | 接口影响 |
 | --- | --- | --- |
 | 账号隔离 | `Workspace<U>` 应用命令 | 旧响应不写回新账号；切换账号后丢弃代次不匹配的结果 |
-| 本机待办 | `ginkgo_core/src/tasks_store.rs` | 按 `tasks-<SHA-1(account)>.json` 保存；v1 只读，有效修改升级 v2，损坏拒绝覆盖 |
-| CGYY 写保护 | `cgyy_pending_store.rs` | marker 只存版本+布尔值，无自动过期；不确定状态必须先核对再解锁 |
+| 本机待办 | `ginkgo_core/src/tasks_store.rs`、`application/tasks_service.rs` | `TaskCommand` 收敛写入命令；按 `tasks-<SHA-1(account)>.json` 保存（校验绝对路径、非空账号、2 MiB 上限与符号链接/常规文件）；v1 只读，有效修改升级 v2，损坏拒绝覆盖 |
+| CGYY 写保护 | `cgyy_pending_store.rs`、`application/cgyy.rs` | 定义无 `tokio` 依赖的异步 `CgyyPendingStore` 端口（桥接层注入 `TokioCgyyPendingStore` 经 `spawn_blocking` 执行）；marker 只存版本+布尔值，无自动过期；不确定状态必须先核对再解锁 |
 
 CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与持久保护）已在 [FEATURES-AND-PROTOCOLS §4](FEATURES-AND-PROTOCOLS.md#4-cgyy-本地-json-契约) 完整定义，本文不再复制。
 
 ## 6. FFI 命令层
 
-`ginkgo_flutter_bridge` 导出 **97 个命令**，是 Dart 唯一可见的 Rust 面。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
+`ginkgo_flutter_bridge` 导出 **99 个命令**，是 Dart 唯一可见的 Rust 面。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
 
 命令计数口径：`flutter/lib/src/rust/api/**` 生成的 Dart 命令函数；以生成门禁统计为准。改命令后同步本行与 [§6.10](#610-返回形态与载荷契约)。
 
@@ -329,7 +330,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ### 6.6 图书馆
 
-只读：`load_library_stats`、`load_library_venues`、`load_library_areas`、`load_library_slots`、`load_library_seats`、`load_library_bookings`、`load_library_history`、`load_library_books`、`load_library_holdings`、`load_library_loans`、`library_loans_portal_url`、`load_shuttle_timetable`。
+只读：`load_library_stats`、`load_library_venues`、`load_library_areas`、`load_library_slots`、`load_library_seats`、`load_library_bookings`、`load_library_history`、`resolve_library_qr`、`load_library_books`、`load_library_holdings`、`load_library_loans`、`library_loans_portal_url`、`load_shuttle_timetable`。
 
 写：`reserve_library_seat`、`perform_library_action`（签到、暂离、返回、离馆、取消）。
 
@@ -339,7 +340,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ### 6.8 演示数据
 
-`load_demo_*` 系列返回合成数据，与真实适配器共享返回类型，保证页面在演示模式下不接触真实账号。
+`load_demo_*` 与 `resolve_demo_library_qr` 系列返回合成数据，与真实适配器共享返回类型，保证页面在演示模式下不接触真实账号。
 
 ### 6.9 返回值约定
 
@@ -352,11 +353,11 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ### 6.10 返回形态与载荷契约
 
-97 个命令按返回形态分为两类：
+99 个命令按返回形态分为两类：
 
 | 形态 | 数量 | 含义 | 解码位置 |
 | --- | --- | --- | --- |
-| 类型化 DTO | 97 | 命令直接返回结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
+| 类型化 DTO | 99 | 命令直接返回结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
 | `ReadOnlyResponse` 载荷 | 0 | —— | —— |
 
 使用载荷信封的 0 个命令：
@@ -397,7 +398,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ### 7.4 LibrarySeatingGateway / LibraryCatalogGateway / ShuttleGateway
 
-`LibrarySeatingGateway`：`libraryStats`、`libraryVenues`、`libraryAreas`、`librarySlots`、`librarySeats`、`libraryBookings`、`libraryHistory`、`reserveLibrarySeat`、`performLibraryAction`。
+`LibrarySeatingGateway`：`libraryStats`、`libraryVenues`、`libraryAreas`、`librarySlots`、`librarySeats`、`libraryBookings`、`libraryHistory`、`resolveLibraryQr`、`reserveLibrarySeat`、`performLibraryAction`。
 
 `LibraryCatalogGateway`：`libraryBooks`、`libraryHoldings`。`ShuttleGateway`：`shuttleTimetable`。`LibraryGateway` 仅作为座位与书目能力的兼容聚合，不再包含校车。
 
@@ -446,6 +447,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 | `BackgroundReminderStatusService` | `backgroundReminders()` | 读取本机后台任务状态，不登录或请求学校 |
 | `CheckinQrSaver` | `saveCheckinQrPng(bytes)` | 将实时签到码 PNG 覆写保存至系统相册 `Pictures/Ginkgo/ginkgo_checkin_qr.png`（桌面端文件保存对话框） |
 | `CheckinQrQuickHelper` | `probeScannerApp()`、`launchScannerApp()`、`showQuickNotification()`、`dismissQuickNotification()` | Android 单机扫码提速：拉起智慧北航/企业微信及静默通知栏「刷新码到相册」动作 |
+| `QrScanner` | `(context, {mode})` | Android 相机扫码端口（`mobile_scanner` 离线解码）；Windows 为 `null` 并隐藏扫码入口 |
 
 `SerialReminderPlatform` 对全量/分组/清理共享串行队列，入队复制标量计划映射和分组集合；本项失败不阻断后继。`CourseVisibility` 仅持有本机状态，`CourseVisibilityScope.controllerFactory` 显式注入实例；工作区及后台入口使用 `CourseVisibilityFileStore` 注入读写，文件格式保持兼容。文件恢复失败或对象销毁不开始新的排队写入。
 
@@ -495,9 +497,15 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 | 设施 | 文件 | 契约 |
 | --- | --- | --- |
+| `SafeChangeNotifier` | `application/safe_change_notifier.dart` | 统一释放状态守卫，防止 `dispose()` 后异步完成继续 `notifyListeners()` |
+| `SerialTaskQueue` / `KeyedSerialTaskQueue` | `application/serial_queue.dart` | 串行化本机存储与平台排程读写，单任务错误隔离，按键队列排空自动回收 |
+| `SessionMemoryCache` | `application/session_memory_cache.dart` | 按网关实例 `Expando` 隔离的内存暂存（含 `CgyyDraftSnapshot`），随 `signOut`/`reauthenticate` 统一清空 |
+| `ServiceCapabilities` | `application/service_capabilities.dart` | 基于 `Expando` 缓存解析结果并提供值相等语义，避免无关重建触发子页重复重置 |
 | `RefreshSection<T>` | `application/refresh_section.dart` | 重叠读取合流、刷新保留旧值、失败带错误、dispose 后丢弃迟到结果 |
 | `LibraryController` | `features/library/library_controller.dart` | 分页与分区快照、账号/服务代次变化后丢弃旧状态 |
 | `CollectionWindow` | `application/collection_window.dart` | 本机分页；页码随结果变化重置，不代表上游分页 |
+| `atomic_file` | `infrastructure/atomic_file.dart` | 跨 Android/Windows 原子写文件与缺失文件判别（统一识别 POSIX `ENOENT` 与 Windows 错误码 2/3） |
+| `SensitiveBalanceToolbar` / `AdaptiveGroupedPageScaffold` | `widgets/sensitive_balance_chrome.dart` | 校园卡、财务收入、网费与流量共享的敏感金额遮挡工具栏与自适应分组骨架 |
 
 就业活动使用 `CareerEventsResponse`、学术文化使用 `CampusActivitiesResponse` 类型化 DTO，不再跨 FFI 传 JSON 信封。缺少必需上游字段或类型错误归为结构变化；两者均可同时返回有效旧快照与失败码，页面切换月份或页码后不复用上一查询的可见数据。
 
@@ -576,7 +584,7 @@ features/schedule/schedule_page.dart          页面持有 RefreshSection<Schedu
   → load_schedule                              bridge/api/live/academic.rs
   → Workspace 命令编排                         core/src/application/
   → ScheduleSource::load_schedule               domain/src/ports/academic.rs
-  → schedule_service                           upstream/src/services/schedule_service.rs
+  → schedule_service                           upstream/src/services/schedule_service/
   → ScheduleOutcome{data, fetched_at, stale}   ← 向上逐层收窄到 Dart DTO
 ```
 
@@ -601,10 +609,10 @@ features/auth/login_page.dart                 提交账号密码或验证码
 ```text
 features/cgyy/cgyy_booking_page.dart          用户填写并确认
   → CgyyBookingGateway.executeCgyy()           application/mirror_service.dart
-  → execute_cgyy                               bridge/api/live/utilities.rs
+  → execute_cgyy                               bridge/api/live/cgyy.rs
   → core/src/application/cgyy.rs               校验 action、写 pending marker
   → CgyyMutationSource::execute_cgyy           ports/cgyy.rs
-  → cgyy_booking_service.rs                    prepare / submit / cancel 时序
+  → cgyy_booking_service/mod.rs                prepare / submit / cancel 时序
   → cgyy_booking_service/protocol.rs           表单、加密、验证码坐标
   → adapters/cgyy_http.rs                      实际 HTTP
 ```
@@ -616,7 +624,7 @@ features/cgyy/cgyy_booking_page.dart          用户填写并确认
 ```text
 features/tasks/tasks_page.dart
   → LocalTaskGateway.editTasks()               application/mirror_service.dart
-  → edit_tasks                                 bridge/api/live.rs
+  → edit_tasks                                 bridge/api/live/tasks.rs
   → core/src/tasks_store.rs                    按账号命名、v1→v2 原子升级
 ```
 

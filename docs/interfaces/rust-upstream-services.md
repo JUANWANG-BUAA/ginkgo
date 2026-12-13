@@ -8,33 +8,38 @@
 ## 目录
 
 - [background_session](#backgroundsession) (2)
-- [cache](#cache) (15)
+- [cache](#cache) (16)
 - [campus_activities_service](#campusactivitiesservice) (1)
 - [career_service](#careerservice) (1)
+- [booking_flow](#bookingflow) (4)
+- [mod](#mod) (1)
 - [protocol](#protocol) (12)
-- [cgyy_booking_service](#cgyybookingservice) (4)
+- [safety](#safety) (9)
 - [cgyy_service](#cgyyservice) (1)
-- [checkin_service](#checkinservice) (2)
-- [contracts](#contracts) (1)
-- [demo_campus](#democampus) (9)
+- [checkin_service](#checkinservice) (3)
+- [demo_campus](#democampus) (10)
 - [demo_checkin](#democheckin) (3)
 - [demo_grades](#demogrades) (2)
 - [demo_homework](#demohomework) (2)
-- [demo_library](#demolibrary) (2)
+- [demo_library](#demolibrary) (3)
 - [demo_repository](#demorepository) (4)
 - [demo_schedule](#demoschedule) (2)
 - [demo_today](#demotoday) (2)
 - [homework_service](#homeworkservice) (2)
 - [capabilities](#capabilities) (1)
-- [journal](#journal) (11)
+- [journal](#journal) (13)
 - [homework_submission_service](#homeworksubmissionservice) (1)
-- [learning_service](#learningservice) (2)
-- [library_service](#libraryservice) (1)
+- [learning_service](#learningservice) (7)
+- [library_service](#libraryservice) (2)
 - [library_stats_service](#librarystatsservice) (1)
 - [mod](#mod) (2)
-- [schedule_service](#scheduleservice) (1)
+- [module_state](#modulestate) (7)
+- [public_client](#publicclient) (13)
+- [recovery](#recovery) (15)
+- [mod](#mod) (4)
+- [schedule](#schedule) (4)
 - [gateway](#gateway) (3)
-- [session_service](#sessionservice) (28)
+- [session_service](#sessionservice) (37)
 - [snapshots](#snapshots) (10)
 - [updates_service](#updatesservice) (1)
 
@@ -65,22 +70,24 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:65</sub>
 - `pub fn begin(&mut self, key: &K) -> u64 {…}` — Issue the writer ticket for a new request on this key. Call it before
   <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:71</sub>
+- `pub(crate) fn release_ticket(&mut self, key: &K, ticket: u64) {…}` — Explicitly release a writer ticket when a caller abandons or migrates
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:89</sub>
 - `pub fn insert_if_current(&mut self, key: K, ticket: u64, value: V) -> String {…}` — Insert only when no newer request for the same key has started. The
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:90</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:101</sub>
 - `pub(super) fn entries(&self) -> impl Iterator<Item = (&K, &Timed<V>)> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:131</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:142</sub>
 - `pub(super) fn restore(&mut self, key: K, value: V, timestamp: String, age: Duration) {…}` — Rebind only after archive validation and current authenticated-owner checks.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:137</sub>
-- `pub fn clear(&mut self) {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:148</sub>
+- `pub fn clear(&mut self) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:159</sub>
 - `pub fn resolve_current( &mut self, key: K, ticket: u64, result: Result<V, crate::AppError>, ) -> Result<super::DataOutcome<V>, crate::AppError> {…}` — Replace on success, including an empty value, unless a newer request
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:158</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:169</sub>
 - `pub(crate) async fn read_with_snapshot<K, V, F>( cache: &crate::foundation::mutex::Mutex<SnapshotCache<K, V>>, key: K, force: bool, read: F, ) -> Result<ginkgo_domain::ports::ReadSnapshot<V>, crate::AppError>`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:192</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:203</sub>
 - `pub(crate) async fn read_with_snapshot_checked<K, V, F, G>( cache: &crate::foundation::mutex::Mutex<SnapshotCache<K, V>>, key: K, force: bool, read: F, check: G, ) -> Result<ginkgo_domain::ports::ReadSnapshot<V>, crate::AppError>`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:206</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:217</sub>
 - `pub(crate) fn now_shanghai() -> String {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:267</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cache.rs:276</sub>
 
 ## campus_activities_service
 
@@ -91,6 +98,32 @@
 
 - `pub(crate) type CareerEventsCache = SnapshotCache<String, CareerEvents>;`
   <sub>type · rust/crates/ginkgo_upstream/src/services/career_service.rs:9</sub>
+
+## booking_flow
+
+- `pub(super) async fn booking_options( &self, owner: &AccountOwner, site_id: i64, date: &str, ) -> Result<CgyyActionResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/booking_flow.rs:23</sub>
+- `pub(super) async fn prepare_booking( &self, owner: &AccountOwner, booking: BookingRequest, ) -> Result<CgyyActionResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/booking_flow.rs:68</sub>
+- `pub(super) async fn submit_booking( &self, owner: &AccountOwner, id: &str, x: f64, width: Option<f64>, ) -> Result<CgyyActionResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/booking_flow.rs:166</sub>
+- `pub(super) async fn cancel_booking( &self, owner: &AccountOwner, order_id: i64, ) -> Result<CgyyActionResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/booking_flow.rs:322</sub>
+
+## mod
+
+- `pub(crate) struct BookingContext`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/mod.rs:14</sub>
+    - `id: String`  <sub>:15</sub>
+    - `owner: AccountOwner`  <sub>:16</sub>
+    - `booking: BookingRequest`  <sub>:17</sub>
+    - `selections: String` — Signed `reservationOrderJson` produced from the prepare-day response.  <sub>:19</sub>
+    - `reservation_token: String` — Day `token` (order token) that the draft and captcha were built with.  <sub>:21</sub>
+    - `week_start: String` — Draft `weekStartDate` taken from the day response; empty means omit.  <sub>:23</sub>
+    - `trade_no: String` — Draft trade number, kept only to compare the submit response.  <sub>:25</sub>
+    - `captcha_token: String`  <sub>:26</sub>
+    - `secret: String`  <sub>:27</sub>
+    - `created: Instant`  <sub>:28</sub>
 
 ## protocol
 
@@ -109,30 +142,40 @@
 - `pub(super) fn purposes(value: &Value) -> Vec<Purpose> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:109</sub>
 - `pub(super) fn fallback_purposes() -> Vec<Purpose> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:141</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:140</sub>
 - `pub(super) fn base_form(context: &BookingContext) -> BTreeMap<String, String> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:163</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:162</sub>
 - `pub(super) fn encrypt(text: &str, secret: &str) -> Result<String, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:178</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:177</sub>
 - `pub(super) fn protocol_point(offset: f64, width: Option<f64>) -> Result<String, AppError> {…}` — Upstream captcha coordinate: `310 * offset / width` (§6B.1). Raw device or
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:206</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:205</sub>
 - `pub(super) fn trade_matches(draft: &str, response: &str, row: &Value) -> bool {…}` — A trade number only narrows the match when both sides report one; an absent
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:226</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/protocol.rs:225</sub>
 
-## cgyy_booking_service
+## safety
 
 - `pub(crate) struct BookingSafety`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service.rs:24</sub>
-    - `pending: bool`  <sub>:25</sub>
-    - `review: Option<ReviewCredential>`  <sub>:26</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:14</sub>
+    - `pending: bool`  <sub>:15</sub>
+    - `review: Option<ReviewCredential>`  <sub>:16</sub>
 - `pub(crate) struct ReviewCredential`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service.rs:28</sub>
-    - `id: String`  <sub>:29</sub>
-    - `created: Instant`  <sub>:30</sub>
-- `pub(crate) struct BookingContext`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service.rs:33</sub>
-- `pub(super) async fn load_booking_read( &self, owner: &AccountOwner, kind: &str, site: i64, date: &str, ) -> Result<(Value, String), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service.rs:79</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:19</sub>
+    - `id: String`  <sub>:20</sub>
+    - `created: Instant`  <sub>:21</sub>
+- `pub(super) fn booking_pending(&self, owner: &AccountOwner) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:26</sub>
+- `pub(super) fn clear_cgyy_snapshots_for_owner( &self, owner: &AccountOwner, ) -> Result<(), AppError> {…}` — Atomically verify `owner` under Level 2 (`identity`) before clearing
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:36</sub>
+- `pub(super) fn set_booking_pending( &self, owner: &AccountOwner, pending: bool, ) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:53</sub>
+- `pub(super) fn booking_failure( &self, owner: &AccountOwner, error: AppError, ) -> CgyyActionResult {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:78</sub>
+- `pub(crate) async fn load_booking_read( &self, owner: &AccountOwner, kind: &str, site: i64, date: &str, ) -> Result<(Value, String), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:99</sub>
+- `pub(super) async fn review_booking( &self, owner: &AccountOwner, ) -> Result<CgyyActionResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:137</sub>
+- `pub(super) fn acknowledge_booking( &self, owner: &AccountOwner, id: &str, ) -> Result<CgyyActionResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/safety.rs:179</sub>
 
 ## cgyy_service
 
@@ -142,14 +185,11 @@
 ## checkin_service
 
 - `pub(crate) struct CheckInProgress` — Local timing only: no account, URLs, cookies, course names or session IDs.
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/checkin_service.rs:20</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/checkin_service.rs:25</sub>
+- `pub(crate) fn checkin_day_gate(&self, date: &str) -> std::sync::Arc<tokio::sync::Mutex<()>> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/checkin_service.rs:33</sub>
 - `pub async fn fetch_checkin_timestamp(&self) -> Result<String, AppError> {…}` — Read-only upstream server timestamp for building QR check-in payloads.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/checkin_service.rs:118</sub>
-
-## contracts
-
-- `pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Value, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/contracts.rs:17</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/checkin_service.rs:146</sub>
 
 ## demo_campus
 
@@ -171,6 +211,8 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/services/demo_campus.rs:103</sub>
 - `pub fn library_stats() -> Result<Vec<crate::codecs::library_stats::CampusStats>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/demo_campus.rs:118</sub>
+- `pub fn campus_card_balance() -> ginkgo_domain::features::campus_card::CampusCardBalance {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/demo_campus.rs:130</sub>
 
 ## demo_checkin
 
@@ -206,14 +248,16 @@
 ## demo_library
 
 - `pub struct DemoLibrary`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/demo_library.rs:8</sub>
-    - `venues: Vec<LibraryVenue>`  <sub>:9</sub>
-    - `areas: Vec<LibraryArea>`  <sub>:10</sub>
-    - `slots: Vec<LibrarySlot>`  <sub>:11</sub>
-    - `seats: Vec<LibrarySeat>`  <sub>:12</sub>
-    - `bookings: Vec<LibraryBooking>`  <sub>:13</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/demo_library.rs:12</sub>
+    - `venues: Vec<LibraryVenue>`  <sub>:13</sub>
+    - `areas: Vec<LibraryArea>`  <sub>:14</sub>
+    - `slots: Vec<LibrarySlot>`  <sub>:15</sub>
+    - `seats: Vec<LibrarySeat>`  <sub>:16</sub>
+    - `bookings: Vec<LibraryBooking>`  <sub>:17</sub>
 - `pub fn load() -> Result<DemoLibrary, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/demo_library.rs:42</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/demo_library.rs:46</sub>
+- `pub fn resolve_qr(raw: &str) -> Result<LibraryQrResolution, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/demo_library.rs:56</sub>
 
 ## demo_repository
 
@@ -253,9 +297,9 @@
 ## homework_service
 
 - `pub(crate) type HomeworkCache = SnapshotCache<String, HomeworkData>;`
-  <sub>type · rust/crates/ginkgo_upstream/src/services/homework_service.rs:12</sub>
+  <sub>type · rust/crates/ginkgo_upstream/src/services/homework_service.rs:16</sub>
 - `pub(crate) type HomeworkDetailCache = SnapshotCache<String, HomeworkDetail>;`
-  <sub>type · rust/crates/ginkgo_upstream/src/services/homework_service.rs:13</sub>
+  <sub>type · rust/crates/ginkgo_upstream/src/services/homework_service.rs:17</sub>
 
 ## capabilities
 
@@ -281,18 +325,26 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:91</sub>
 - `pub(super) fn root_of(files: &HomeworkFiles) -> Result<PathBuf, AppError> {…}` — The configured journal root, copied so callers can do disk work unlocked.
   <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:101</sub>
+- `pub(super) fn record_path( root: &Path, account: &str, assignment: &str, ) -> Result<PathBuf, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:112</sub>
 - `pub(super) fn read_records(root: &Path, owner: &(String, u64)) -> Result<Vec<Recovered>, AppError> {…}` — Rehydrate only Sent records. Ready receipts deliberately expire with process/identity.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:123</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:130</sub>
 - `pub(super) fn apply_restore( files: &mut HomeworkFiles, owner: &(String, u64), recovered: Vec<Recovered>, ) -> Result<(), AppError> {…}` — Merge journal records into memory. **Memory only**: callers hold the lock
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:172</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:179</sub>
 - `pub(super) fn record( files: &HomeworkFiles, handle: &str, baseline: u32, ) -> Result<Record, AppError> {…}` — Snapshot one upload into a durable record. **Memory only**, cheap.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:207</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:214</sub>
 - `pub(super) fn write_record(root: &Path, account: &str, record: &Record) -> Result<(), AppError> {…}` — Persist before sending. A partial write remains as a fail-closed guard.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:228</sub>
-- `pub(super) fn clear_target( files: &HomeworkFiles, handle: &str, ) -> Result<(PathBuf, String, String), AppError> {…}` — The facts `clear` needs, snapshotted under the lock so the deletion itself
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:246</sub>
-- `pub(super) fn clear_record( path: &Path, handle: &str, file: &str, assignment: &str, ) -> Result<(), AppError> {…}` — Delete only the exact positive-verified record, never acknowledge a negative/unknown read.
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:235</sub>
+- `pub(super) struct ClearTarget` — The facts `clear` needs, snapshotted under the lock with zero filesystem I/O
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:253</sub>
+    - `root: PathBuf`  <sub>:254</sub>
+    - `account: String`  <sub>:255</sub>
+    - `assignment: String`  <sub>:256</sub>
+    - `file: String`  <sub>:257</sub>
+- `pub(super) fn clear_target(files: &HomeworkFiles, handle: &str) -> Result<ClearTarget, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:260</sub>
+- `pub(super) fn clear_record( path: &Path, handle: &str, file: &str, assignment: &str, ) -> Result<(), AppError> {…}` — Delete only the exact positive-verified record, never acknowledge a negative/unknown read.
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/homework_submission_service/journal.rs:272</sub>
 
 ## homework_submission_service
 
@@ -301,15 +353,30 @@
 
 ## learning_service
 
+- `pub(super) struct ScopedKey<Q>`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/learning_service.rs:21</sub>
+    - `account: String`  <sub>:22</sub>
+    - `generation: u64`  <sub>:23</sub>
+    - `query: Q`  <sub>:24</sub>
+- `pub(super) type CourseKey = String;`
+  <sub>type · rust/crates/ginkgo_upstream/src/services/learning_service.rs:35</sub>
+- `pub(super) type ColumnScopedKey = (String, Option<String>);`
+  <sub>type · rust/crates/ginkgo_upstream/src/services/learning_service.rs:36</sub>
+- `pub(super) type ResourceQueryKey = (String, Vec<String>, u32);`
+  <sub>type · rust/crates/ginkgo_upstream/src/services/learning_service.rs:37</sub>
 - `pub(crate) struct LearningSnapshots`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/learning_service.rs:11</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/learning_service.rs:40</sub>
 - `pub fn clear(&self) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/learning_service.rs:21</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/learning_service.rs:51</sub>
+- `pub fn poison_events(&self) -> u64 {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/learning_service.rs:61</sub>
 
 ## library_service
 
+- `pub(crate) fn is_library_login_error(error: &AppError) -> bool {…}` — booking.lib answers 200 with its own login-expired message; that only means
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/library_service.rs:35</sub>
 - `pub(crate) async fn library_token(&self) -> Result<String, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/library_service.rs:29</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/library_service.rs:40</sub>
 
 ## library_stats_service
 
@@ -319,23 +386,140 @@
 ## mod
 
 - `pub fn demo_classrooms( search: String, section: i32, minimum_free_sections: i32, minimum_consecutive_sections: i32, building: Option<String>, sort: classroom::Sort, ) -> Result<classroom::FilterResult, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:43</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:42</sub>
 - `pub fn demo_rules() -> Result<(school_time::SchoolDay, schedule::Snapshot), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:64</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:63</sub>
 
-## schedule_service
+## module_state
 
+- `pub(crate) struct ModuleTokens` — Ephemeral per-module tokens bound to a single authenticated `(generation, route)`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:18</sub>
+    - `iclass: Option<IClassSession>`  <sub>:19</sub>
+    - `library_token: Option<String>`  <sub>:20</sub>
+    - `cgyy_token: Option<String>`  <sub>:21</sub>
+    - `cgyy_booking: Option<BookingContext>`  <sub>:22</sub>
+    - `graduate_schedule: bool` — UBAA remembers a successful GSMIS source for this authenticated lifetime.  <sub>:24</sub>
+- `pub(crate) struct GenerationScoped<T: Default>`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:28</sub>
+- `pub(crate) fn for_scope(&mut self, generation: u64, route: Option<RouteMode>) -> &mut T {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:35</sub>
+- `pub(crate) struct ModuleRuntimeState`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:46</sub>
+    - `snapshots: ReadSnapshots`  <sub>:47</sub>
+    - `tokens: Mutex<GenerationScoped<ModuleTokens>>`  <sub>:48</sub>
+    - `learning_gate: tokio::sync::Mutex<()>`  <sub>:49</sub>
+    - `homework_files: Mutex<HomeworkFiles>`  <sub>:50</sub>
+    - `homework_file_gate: tokio::sync::Mutex<()>`  <sub>:51</sub>
+    - `bykc_access: tokio::sync::Mutex<()>`  <sub>:52</sub>
+    - `checkin_request_gates: Mutex<BTreeMap<String, Arc<tokio::sync::Mutex<()>>>>`  <sub>:53</sub>
+    - `checkin_progress: Mutex<CheckInProgress>`  <sub>:54</sub>
+    - `graduate_request_gate: tokio::sync::Mutex<()>`  <sub>:55</sub>
+    - `library_login_gate: tokio::sync::Mutex<()>`  <sub>:56</sub>
+    - `cgyy_token_gate: tokio::sync::Mutex<()>` — Serializes CGYY token acquisition across concurrent module reads/actions.  <sub>:58</sub>
+    - `cgyy_safety: Mutex<BTreeMap<String, BookingSafety>>`  <sub>:60</sub>
+    - `cgyy_mutation_gate: tokio::sync::Mutex<()>`  <sub>:61</sub>
+- `pub(crate) fn clear_caches(&self) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:65</sub>
+- `pub(crate) fn clear_checkin_progress(&self) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:75</sub>
+- `pub(crate) fn poison_events(&self) -> u64 {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:79</sub>
+
+## public_client
+
+- `pub struct PublicClient<T: HttpTransport>` — Anonymous public campus client with zero credential vault or account state.
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/public_client.rs:66</sub>
+- `pub fn new(transport: T) -> Self {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:79</sub>
+- `pub fn preference(&self) -> RoutePreference {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:89</sub>
+- `pub fn set_route(&self, preference: RoutePreference) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:93</sub>
+- `pub fn clear_caches(&self) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:99</sub>
+- `pub fn lock_poison_events(&self) -> u64 {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:103</sub>
+- `pub(super) async fn load_notices_on<T: HttpTransport + Send + Sync>( session: &Session<T>, cache: &Mutex<SnapshotCache<String, Vec<Notice>>>, force: bool, ) -> Result<NoticesOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:110</sub>
+- `pub(super) async fn load_career_events_on<T: HttpTransport + Send + Sync>( session: &Session<T>, cache: &Mutex<CareerEventsCache>, month: &str, force: bool, ) -> Result<CareerEventsOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:124</sub>
+- `pub(super) async fn load_campus_activities_on<T: HttpTransport + Send + Sync>( session: &Session<T>, cache: &Mutex<CampusActivitiesCache>, page: i32, force: bool, ) -> Result<CampusActivitiesOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:141</sub>
+- `pub(super) async fn load_library_stats_on<T: HttpTransport + Send + Sync>( session: &Session<T>, cache: &Mutex<LibraryStatsCache>, route: RouteMode, force: bool, ) -> Result<LibraryStatsOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:158</sub>
+- `pub(super) async fn search_books_on<T: HttpTransport + Send + Sync>( session: &Session<T>, route: RouteMode, query: String, page: i64, sort: String, descending: bool, ) -> Result<BookPage, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:173</sub>
+- `pub(super) async fn book_holdings_on<T: HttpTransport + Send + Sync>( session: &Session<T>, route: RouteMode, bib_id: String, ) -> Result<Vec<BookHolding>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:201</sub>
+- `pub(super) async fn load_shuttle_timetable_on<T: HttpTransport + Send + Sync>( session: &Session<T>, route: RouteMode, ) -> Result<ShuttleTimetable, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/public_client.rs:214</sub>
+
+## recovery
+
+- `pub(crate) struct TrackedOwner` — Generation-aware account ownership guard that tolerates an authorized
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/recovery.rs:22</sub>
+- `pub(crate) fn capture<T: HttpTransport + Send + Sync, V: CredentialVault>( client: &SchoolClient<T, V>, ) -> Result<Self, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:28</sub>
+- `pub(crate) fn account(&self) -> &str {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:38</sub>
+- `pub(crate) fn generation(&self) -> u64 {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:42</sub>
+- `pub(crate) fn current(&self) -> AccountOwner {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:46</sub>
+- `pub(crate) fn check<T: HttpTransport + Send + Sync, V: CredentialVault>( &self, client: &SchoolClient<T, V>, ) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:53</sub>
+- `pub(crate) fn with_module_tokens<T: HttpTransport + Send + Sync, V: CredentialVault, R>( &self, client: &SchoolClient<T, V>, f: impl FnOnce(&mut ModuleTokens) -> R, ) -> Result<R, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:60</sub>
+- `pub(crate) fn advance_after_silent_login<T: HttpTransport + Send + Sync, V: CredentialVault>( &self, client: &SchoolClient<T, V>, ) -> Result<(), AppError> {…}` — Advance expected generation by one after a successful `silent_login()`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:70</sub>
+- `pub(crate) struct RecoveryPolicy` — Controls which authentication errors trigger automatic recovery.
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/recovery.rs:87</sub>
+    - `webvpn: bool` — Retry after `ensure_webvpn_session()` on `detail == "webvpn_login_required"`.  <sub>:89</sub>
+    - `session_expired: bool` — Retry after `silent_login()` on `ErrorCode::SessionExpired`.  <sub>:91</sub>
+    - `require_bare_session_expired: bool` — When true, only `detail.is_none()` `SessionExpired` triggers `silent_login()`.  <sub>:93</sub>
+- `pub(crate) const WEBVPN_AND_BARE_SESSION: Self = Self { webvpn: true, session_expired: true, require_bare_session_expired: true, };` — Recover on `webvpn_login_required` or bare `SessionExpired` (no detail tag).
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:98</sub>
+- `pub(crate) const WEBVPN_AND_ANY_SESSION: Self = Self { webvpn: true, session_expired: true, require_bare_session_expired: false, };` — Recover on `webvpn_login_required` or any `SessionExpired`.
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:105</sub>
+- `pub(crate) const SESSION_ONLY: Self = Self { webvpn: false, session_expired: true, require_bare_session_expired: false, };` — Recover on any `SessionExpired` via `silent_login()`.
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:112</sub>
+- `pub(crate) const WEBVPN_ONLY: Self = Self { webvpn: true, session_expired: false, require_bare_session_expired: true, };` — Recover on `webvpn_login_required` only (explicit private reads).
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:119</sub>
+- `pub(crate) async fn run_with_recovery<R, F, Fut>( &self, owner: &TrackedOwner, policy: RecoveryPolicy, mut op: F, ) -> Result<R, AppError>` — Run `op` with owner checks and at most one authentication recovery retry
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:129</sub>
+- `pub(crate) async fn read_snapshot_with_recovery<K, R, F, Fut>( &self, cache: &Mutex<SnapshotCache<K, R>>, key: K, force: bool, owner: &TrackedOwner, policy: RecoveryPolicy, op: F, ) -> Result<ReadSnapshot<R>, AppError>` — Cached snapshot read with owner generation guard and auth recovery.
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:161</sub>
+
+## mod
+
+- `pub(super) fn beijing_today() -> Option<NaiveDate> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/mod.rs:19</sub>
 - `pub(crate) fn preferred_academic_term(today: NaiveDate) -> (i32, u8) {…}` — Active BUAA academic `(start_year, semester_index)` inferred from a Beijing
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service.rs:537</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/mod.rs:27</sub>
+- `pub(super) fn preferred_graduate_term_id(today: NaiveDate) -> String {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/mod.rs:37</sub>
+- `pub(super) fn preferred_undergraduate_term_id(today: NaiveDate) -> String {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/mod.rs:42</sub>
+
+## schedule
+
+- `pub(super) async fn fetch_schedule( &self, owner: &TrackedOwner, term_id: Option<&str>, week: Option<i32>, ) -> Result<ScheduleData, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/schedule.rs:22</sub>
+- `pub(super) fn remember_graduate_source(&self, owner: &TrackedOwner) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/schedule.rs:46</sub>
+- `pub(super) async fn fetch_graduate_schedule( &self, term_id: Option<&str>, week: Option<i32>, ) -> Result<ScheduleData, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/schedule.rs:127</sub>
+- `pub(super) async fn load_schedule_owned( &self, owner: &TrackedOwner, input: &ScheduleQueryInput, ) -> Result<ScheduleOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/schedule_service/schedule.rs:226</sub>
 
 ## gateway
 
 - `pub(super) fn finish_gateway_login( &self, outcome: Result<LoginResult, AppError>, owner: &AccountOwner, ) -> Result<(), AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service/gateway.rs:6</sub>
 - `pub(super) async fn read_gateway_challenge( &self, expected_id: Option<&str>, refresh: bool, ) -> Result<Option<LoginChallengeData>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service/gateway.rs:48</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service/gateway.rs:57</sub>
 - `pub(super) async fn answer_gateway_challenge( &self, expected_id: &str, answer: &str, ) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service/gateway.rs:141</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service/gateway.rs:124</sub>
 
 ## session_service
 
@@ -349,87 +533,92 @@
     - `generation: u64`  <sub>:65</sub>
 - `pub(crate) struct PendingLogin`
   <sub>struct · rust/crates/ginkgo_upstream/src/services/session_service.rs:68</sub>
+- `pub(crate) fn new(page: LoginPage, route: RouteMode, account: String, generation: u64) -> Self {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:79</sub>
+- `pub(crate) fn challenge(&self) -> Option<&auth::cas::CaptchaChallenge> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:91</sub>
 - `pub(crate) fn belongs_to(&self, account: &str, generation: u64) -> bool {…}` — Same sign-in attempt, regardless of age. A challenge that belongs to
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:81</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:103</sub>
+- `pub(crate) fn valid(&self, account: &str, generation: u64) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:107</sub>
+- `pub(crate) fn same_slot( &self, account: &str, generation: u64, created: Instant, refresh_nonce: u64, ) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:114</sub>
+- `pub(crate) fn begin_refresh(&mut self) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:126</sub>
+- `pub(crate) fn validate_request( &self, account: &str, generation: u64, expected_id: Option<&str>, refresh: bool, missing_challenge_error: AppError, ) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:131</sub>
+- `pub(crate) fn refreshed( page: LoginPage, route: RouteMode, account: String, generation: u64, previous_created: Instant, refresh: bool, ) -> Self {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:149</sub>
 - `pub(crate) struct PendingPurge`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/session_service.rs:93</sub>
-    - `generation: u64`  <sub>:94</sub>
-    - `account: Option<String>`  <sub>:95</sub>
-- `pub(crate) struct Identity` — All account-scoped authentication state has one lifetime and one reset.
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/session_service.rs:101</sub>
-    - `authenticated: Option<AuthenticatedIdentity>`  <sub>:102</sub>
-    - `active_route: Option<RouteMode>` — Route of the verified identity; temporary gateway transactions cannot  <sub>:105</sub>
-    - `pending_login: Option<PendingLogin>`  <sub>:106</sub>
-    - `gateway_pending: Option<PendingLogin>`  <sub>:107</sub>
-    - `iclass: Option<IClassSession>`  <sub>:108</sub>
-    - `library_token: Option<String>`  <sub>:109</sub>
-    - `cgyy_token: Option<String>`  <sub>:110</sub>
-    - `cgyy_booking: Option<super::cgyy_booking_service::BookingContext>`  <sub>:111</sub>
-    - `graduate_schedule: bool` — UBAA remembers a successful GSMIS source for this authenticated lifetime.  <sub>:113</sub>
-    - `session_credentials: Option<crate::auth::Credentials>` — The credential this session was opened with, kept in memory only so a  <sub>:117</sub>
-    - `generation: u64`  <sub>:118</sub>
-    - `persisted_started_at_ms: i64` — Fixed start of this authenticated lifetime; cookie rotation cannot extend it.  <sub>:120</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/session_service.rs:174</sub>
+    - `generation: u64`  <sub>:175</sub>
+    - `account: Option<String>`  <sub>:176</sub>
+- `pub(crate) struct Identity` — Core account-scoped authentication state. Business module tokens live in
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/session_service.rs:188</sub>
+    - `authenticated: Option<AuthenticatedIdentity>`  <sub>:189</sub>
+    - `active_route: Option<RouteMode>` — Route of the verified identity; temporary gateway transactions cannot  <sub>:192</sub>
+    - `pending_login: Option<PendingLogin>`  <sub>:193</sub>
+    - `gateway_pending: Option<PendingLogin>`  <sub>:194</sub>
+    - `session_credentials: Option<crate::auth::Credentials>` — The credential this session was opened with, kept in memory only so a  <sub>:198</sub>
+    - `generation: u64`  <sub>:199</sub>
+    - `persisted_started_at_ms: i64` — Fixed start of this authenticated lifetime; cookie rotation cannot extend it.  <sub>:201</sub>
 - `pub struct SchoolClient<T: HttpTransport, V: CredentialVault>`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/session_service.rs:123</sub>
-    - `session: Session<T>`  <sub>:124</sub>
-    - `learning_gate: tokio::sync::Mutex<()>`  <sub>:125</sub>
-    - `homework_files: Mutex<super::homework_submission_service::HomeworkFiles>`  <sub>:126</sub>
-    - `homework_file_gate: tokio::sync::Mutex<()>`  <sub>:127</sub>
-    - `vault: Arc<V>`  <sub>:128</sub>
-    - `identity: Arc<Mutex<Identity>>`  <sub>:129</sub>
-    - `route: Arc<StdMutex<RoutePreference>>`  <sub>:130</sub>
-    - `snapshots: ReadSnapshots`  <sub>:132</sub>
-    - `bykc_access: tokio::sync::Mutex<()>`  <sub>:133</sub>
-    - `checkin_progress: Mutex<super::checkin_service::CheckInProgress>`  <sub>:136</sub>
-    - `school_recovery_gate: tokio::sync::Mutex<()>`  <sub>:137</sub>
-    - `automatic_login_failure: Mutex<Option<(Instant, AppError)>>`  <sub>:139</sub>
-    - `graduate_request_gate: tokio::sync::Mutex<()>`  <sub>:143</sub>
-    - `library_login_gate: tokio::sync::Mutex<()>`  <sub>:144</sub>
-    - `cgyy_mutation_gate: tokio::sync::Mutex<()>`  <sub>:148</sub>
-    - `pending_purge: Mutex<Option<PendingPurge>>` — Generation and account revoked by the last sign-out, handed from the  <sub>:151</sub>
-    - `credential_vault_gate: tokio::sync::Mutex<()>`  <sub>:152</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/session_service.rs:204</sub>
+    - `session: Session<T>`  <sub>:205</sub>
+    - `vault: Arc<V>`  <sub>:206</sub>
+    - `identity: Arc<Mutex<Identity>>`  <sub>:207</sub>
+    - `route: Arc<StdMutex<RoutePreference>>`  <sub>:208</sub>
+    - `school_recovery_gate: tokio::sync::Mutex<()>`  <sub>:210</sub>
+    - `automatic_login_failure: Mutex<Option<(Instant, AppError)>>`  <sub>:212</sub>
+    - `pending_purge: Mutex<Option<PendingPurge>>` — Generation and account revoked by the last sign-out, handed from the  <sub>:218</sub>
+    - `credential_vault_gate: tokio::sync::Mutex<()>`  <sub>:219</sub>
+    - `modules: ModuleRuntimeState` — Non-frozen business module caches, gates, and generation-scoped tokens.  <sub>:221</sub>
+- `pub(super) async fn load_challenge_data<T: HttpTransport>( session: &Session<T>, page: &LoginPage, ) -> Result<LoginChallengeData, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:249</sub>
 - `pub fn new(session: Session<T>, vault: V) -> Self {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:156</sub>
-- `pub(crate) fn checkin_day_gate(&self, date: &str) -> std::sync::Arc<tokio::sync::Mutex<()>> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:239</sub>
-- `pub(crate) fn set_authenticated(&self, account: String, profile: UserProfile) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:247</sub>
-- `pub fn verify_vault_round_trip(&self, account: &str, secret: &str) -> bool {…}` — Diagnostic used by device acceptance: write, read back and remove one
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:297</sub>
-- `pub fn lock_poison_events(&self) -> u64 {…}` — How often one of this client's in-memory locks was recovered from a
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:308</sub>
-- `pub(crate) fn preference(&self) -> RoutePreference {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:318</sub>
-- `pub(crate) fn remember_session_credentials(&self, credentials: &crate::auth::Credentials) {…}` — Keep the credential this sign-in used so a gateway that needs its own
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:324</sub>
-- `pub(crate) fn session_credentials(&self) -> Option<crate::auth::Credentials> {…}` — The credential used to open this session, in memory only.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:331</sub>
-- `pub(crate) async fn persist_active_session(&self) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:275</sub>
+- `pub(crate) fn with_module_tokens<R>(&self, f: impl FnOnce(&mut ModuleTokens) -> R) -> R {…}` — Access generation/route-scoped business module tokens atomically under
   <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:335</sub>
+- `pub(crate) fn with_owner_module_tokens<R>( &self, owner: &AccountOwner, f: impl FnOnce(&mut ModuleTokens) -> R, ) -> Result<R, AppError> {…}` — Owner-checked access to generation/route-scoped business module tokens.
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:342</sub>
+- `pub(crate) fn set_authenticated(&self, account: String, profile: UserProfile) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:362</sub>
+- `pub fn verify_vault_round_trip(&self, account: &str, secret: &str) -> bool {…}` — Diagnostic used by device acceptance: write, read back and remove one
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:412</sub>
+- `pub fn lock_poison_events(&self) -> u64 {…}` — How often one of this client's in-memory locks was recovered from a
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:423</sub>
+- `pub(crate) fn preference(&self) -> RoutePreference {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:431</sub>
+- `pub(crate) fn remember_session_credentials(&self, credentials: &crate::auth::Credentials) {…}` — Keep the credential this sign-in used so a gateway that needs its own
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:437</sub>
+- `pub(crate) fn session_credentials(&self) -> Option<crate::auth::Credentials> {…}` — The credential used to open this session, in memory only.
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:444</sub>
+- `pub(crate) async fn persist_active_session(&self) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:448</sub>
+- `pub(crate) async fn is_account_remembered(&self, account: &str) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:462</sub>
 - `pub(crate) async fn load_persisted_session( &self, ) -> Result<Option<PersistedSession>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:369</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:471</sub>
 - `pub(crate) async fn delete_persisted_session(&self) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:381</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:483</sub>
 - `pub(crate) fn current_account(&self) -> Result<String, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:391</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:493</sub>
 - `pub(crate) fn account_owner(&self) -> Result<AccountOwner, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:400</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:502</sub>
 - `pub(crate) fn check_account_owner(&self, owner: &AccountOwner) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:413</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:515</sub>
 - `pub(crate) async fn silent_login(&self) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:426</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:528</sub>
 - `pub(crate) async fn ensure_webvpn_session(&self) -> Result<(), AppError> {…}` — Establish a gateway session on an isolated, fixed-route transaction.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:520</sub>
-- `pub(crate) fn recovery_credentials( &self, account: &str, ) -> Result<crate::auth::Credentials, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:576</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:650</sub>
 - `pub(crate) async fn load_recovery_credentials( &self, account: &str, ) -> Result<crate::auth::Credentials, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:591</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:718</sub>
 - `pub(crate) fn check_automatic_login_failure(&self) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:609</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:737</sub>
+- `pub(super) fn clear_captcha_cooldown(slot: &Mutex<Option<(Instant, AppError)>>) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:756</sub>
 - `pub(crate) fn clear_caches(&self) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:631</sub>
-- `pub(crate) fn is_library_login_error(error: &AppError) -> bool {…}` — booking.lib answers 200 with its own login-expired message; that only means
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:657</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/session_service.rs:771</sub>
 
 ## snapshots
 

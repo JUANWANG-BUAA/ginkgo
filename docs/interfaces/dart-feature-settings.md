@@ -5,6 +5,18 @@
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 `flutter/lib/features/settings/` 的页面、域内组件与模型。
 
+## 目录
+
+- [features/settings/accent_theme_preview.dart](#featuressettingsaccentthemepreviewdart) (2)
+- [features/settings/gateway_challenge_page.dart](#featuressettingsgatewaychallengepagedart) (1)
+- [features/settings/maintenance_pages.dart](#featuressettingsmaintenancepagesdart) (2)
+- [features/settings/network_diagnostics_live_section.dart](#featuressettingsnetworkdiagnosticslivesectiondart) (1)
+- [features/settings/network_diagnostics_page.dart](#featuressettingsnetworkdiagnosticspagedart) (6)
+- [features/settings/preferences_pages.dart](#featuressettingspreferencespagesdart) (4)
+- [features/settings/settings_page.dart](#featuressettingssettingspagedart) (1)
+- [features/settings/settings_route_section.dart](#featuressettingssettingsroutesectiondart) (1)
+- [features/settings/startup_update_hint.dart](#featuressettingsstartupupdatehintdart) (1)
+
 ## features/settings/accent_theme_preview.dart
 
 - `class AccentThemePicker extends StatelessWidget` — Device-level palette selection. Preview content is synthetic, never a course
@@ -30,9 +42,9 @@
     - `const SoftwareUpdatePage({ super.key, required this.service, this.downloader, this.initialVersion, this.initialResult, this.initialCheckedAt, });`  <sub>:20</sub>
     - `State<SoftwareUpdatePage> createState() => …`  <sub>:34</sub>
 - `class DiagnosticsPage extends StatefulWidget`
-  <sub>class · features/settings/maintenance_pages.dart:192</sub>
-    - `const DiagnosticsPage({ super.key, required this.service, required this.mirror, });`  <sub>:193</sub>
-    - `State<DiagnosticsPage> createState() => …`  <sub>:201</sub>
+  <sub>class · features/settings/maintenance_pages.dart:215</sub>
+    - `const DiagnosticsPage({ super.key, required this.service, required this.mirror, });`  <sub>:216</sub>
+    - `State<DiagnosticsPage> createState() => …`  <sub>:224</sub>
 
 ## features/settings/network_diagnostics_live_section.dart
 
@@ -89,6 +101,15 @@
     - `const SettingsPage({ super.key, required this.service, required this.onSignOut, this.capabilities, this.accountName, this.accountId, this.route, required this.maintenance, });`  <sub>:27</sub>
     - `final Future<void> Function() onSignOut;`  <sub>:44</sub>
     - `State<SettingsPage> createState() => …`  <sub>:49</sub>
+
+## features/settings/settings_route_section.dart
+
+- `class SettingsRouteSection extends StatelessWidget` — Displays verified school route status, WebVPN challenge entry, route
+  <sub>class · features/settings/settings_route_section.dart:15</sub>
+    - `const SettingsRouteSection({ super.key, required this.route, required this.routeRevision, required this.busy, required this.changingRoute, required this.routeNotice, required this.pendingReauthRoute, required this.accountId, required this.verifiedRoute, required this.gatewayVerification, required this.onChangeRoute, required this.onOpenGatewayChallenge, });`  <sub>:16</sub>
+    - `static String routeLabel(RouteChoice route) => …`  <sub>:43</sub>
+    - `static String shortRouteLabel(RouteChoice route) => …`  <sub>:49</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:56</sub>
 
 ## features/settings/startup_update_hint.dart
 

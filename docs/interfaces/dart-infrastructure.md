@@ -7,6 +7,7 @@ native/demo 适配器、运行时与持久化实现。
 
 ## 目录
 
+- [infrastructure/atomic_file.dart](#infrastructureatomicfiledart) (2)
 - [infrastructure/background_reminders.dart](#infrastructurebackgroundremindersdart) (1)
 - [infrastructure/bykc_decode.dart](#infrastructurebykcdecodedart) (3)
 - [infrastructure/cgyy_decode.dart](#infrastructurecgyydecodedart) (2)
@@ -44,7 +45,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/native_finance.dart](#infrastructurenativefinancedart) (2)
 - [infrastructure/native_graduate.dart](#infrastructurenativegraduatedart) (1)
 - [infrastructure/native_homework_files.dart](#infrastructurenativehomeworkfilesdart) (1)
-- [infrastructure/native_learning.dart](#infrastructurenativelearningdart) (1)
+- [infrastructure/native_learning.dart](#infrastructurenativelearningdart) (3)
 - [infrastructure/native_library.dart](#infrastructurenativelibrarydart) (1)
 - [infrastructure/native_library_loans.dart](#infrastructurenativelibraryloansdart) (2)
 - [infrastructure/native_mirror_service.dart](#infrastructurenativemirrorservicedart) (1)
@@ -61,6 +62,13 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/shuttle_decode.dart](#infrastructureshuttledecodedart) (1)
 - [infrastructure/task_storage.dart](#infrastructuretaskstoragedart) (1)
 - [infrastructure/widget_sync.dart](#infrastructurewidgetsyncdart) (3)
+
+## infrastructure/atomic_file.dart
+
+- `bool isFileNotFoundError(FileSystemException error) {…}` — Returns whether [error] represents a missing file or parent directory on
+  <sub>function · infrastructure/atomic_file.dart:8</sub>
+- `Future<void> writeFileAtomically(File target, String content) async {…}` — Atomically writes [content] to [target] using a unique same-directory temp
+  <sub>function · infrastructure/atomic_file.dart:17</sub>
 
 ## infrastructure/background_reminders.dart
 
@@ -102,11 +110,11 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/course_visibility_file_store.dart
 
 - `class CourseVisibilityFileStore` — Keeps the existing account-scoped digest list and atomic replacement format.
-  <sub>class · infrastructure/course_visibility_file_store.dart:10</sub>
-    - `final Future<Directory> Function() _supportDirectory;`  <sub>:17</sub>
-    - `Future<Set<String>> read() async {…}`  <sub>:25</sub>
-    - `Future<void> write(Set<String> value) async {…}`  <sub>:38</sub>
-    - `CourseVisibility createController() => …`  <sub>:46</sub>
+  <sub>class · infrastructure/course_visibility_file_store.dart:11</sub>
+    - `final Future<Directory> Function() _supportDirectory;`  <sub>:18</sub>
+    - `Future<Set<String>> read() async {…}`  <sub>:28</sub>
+    - `Future<void> write(Set<String> value) async {…}`  <sub>:41</sub>
+    - `CourseVisibility createController() => …`  <sub>:45</sub>
 
 ## infrastructure/demo_evaluation.dart
 
@@ -163,9 +171,9 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/display_preferences_file_store.dart
 
 - `class DisplayPreferencesFileStore` — Persists the app-wide display and session-flow preferences.
-  <sub>class · infrastructure/display_preferences_file_store.dart:9</sub>
-    - `final Future<Directory> Function() _supportDirectory;`  <sub>:13</sub>
-    - `Future<void> write(Map<String, Object> value) async {…}`  <sub>:20</sub>
+  <sub>class · infrastructure/display_preferences_file_store.dart:11</sub>
+    - `final Future<Directory> Function() _supportDirectory;`  <sub>:15</sub>
+    - `Future<void> write(Map<String, Object> value) async {…}`  <sub>:24</sub>
     - `Future<Map<String, Object?>?> read() async {…}`  <sub>:28</sub>
 
 ## infrastructure/graduate_credit_map_payload.dart
@@ -207,32 +215,32 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/learning_snapshot_store.dart
 
 - `abstract interface class LearningSnapshotStore` — The only disk adapter is Android Keystore AES-GCM. No plaintext fallback.
-  <sub>class · infrastructure/learning_snapshot_store.dart:14</sub>
-    - `Future<bool> enabled();`  <sub>:16</sub>
-    - `Future<void> enable();`  <sub>:17</sub>
-    - `Future<Uint8List?> load();`  <sub>:18</sub>
-    - `Future<void> save(Uint8List bytes);`  <sub>:19</sub>
-    - `Future<void> clear();`  <sub>:20</sub>
+  <sub>class · infrastructure/learning_snapshot_store.dart:15</sub>
+    - `Future<bool> enabled();`  <sub>:17</sub>
+    - `Future<void> enable();`  <sub>:18</sub>
+    - `Future<Uint8List?> load();`  <sub>:19</sub>
+    - `Future<void> save(Uint8List bytes);`  <sub>:20</sub>
+    - `Future<void> clear();`  <sub>:21</sub>
 - `class AndroidLearningSnapshotStore implements LearningSnapshotStore`
-  <sub>class · infrastructure/learning_snapshot_store.dart:23</sub>
-    - `static const channel = MethodChannel('cn.edu.buaa.ginkgo/learning-snapshots');`  <sub>:24</sub>
-    - `bool get supported => …`  <sub>:27</sub>
-    - `Future<bool> enabled() async => …`  <sub>:29</sub>
-    - `Future<void> enable() => …`  <sub>:32</sub>
-    - `Future<Uint8List?> load() => …`  <sub>:34</sub>
-    - `Future<void> save(Uint8List bytes) => …`  <sub>:36</sub>
-    - `Future<void> clear() => …`  <sub>:39</sub>
+  <sub>class · infrastructure/learning_snapshot_store.dart:24</sub>
+    - `static const channel = MethodChannel('cn.edu.buaa.ginkgo/learning-snapshots');`  <sub>:25</sub>
+    - `bool get supported => …`  <sub>:28</sub>
+    - `Future<bool> enabled() async => …`  <sub>:30</sub>
+    - `Future<void> enable() => …`  <sub>:33</sub>
+    - `Future<Uint8List?> load() => …`  <sub>:35</sub>
+    - `Future<void> save(Uint8List bytes) => …`  <sub>:37</sub>
+    - `Future<void> clear() => …`  <sub>:40</sub>
 - `class LearningSnapshotCoordinator` — Serializes disk read/commit with clear and account changes. Native commands
-  <sub>class · infrastructure/learning_snapshot_store.dart:44</sub>
-    - `final Future<Uint8List> Function(String account) export;`  <sub>:51</sub>
-    - `final Future<void> Function(String account, Uint8List bytes) restore;`  <sub>:52</sub>
-    - `Future<LearningSnapshotStatus> status() => …`  <sub>:63</sub>
-    - `Future<LearningSnapshotStatus> setEnabled( String account, bool enabled, ) => …`  <sub>:77</sub>
-    - `Future<void> clear() => …`  <sub>:111</sub>
+  <sub>class · infrastructure/learning_snapshot_store.dart:45</sub>
+    - `final Future<Uint8List> Function(String account) export;`  <sub>:52</sub>
+    - `final Future<void> Function(String account, Uint8List bytes) restore;`  <sub>:53</sub>
+    - `Future<LearningSnapshotStatus> status() => …`  <sub>:60</sub>
+    - `Future<LearningSnapshotStatus> setEnabled( String account, bool enabled, ) => …`  <sub>:74</sub>
+    - `Future<void> clear() => …`  <sub>:108</sub>
 - `mixin NativeLearningSnapshots implements LearningSnapshotGateway`
-  <sub>mixin · infrastructure/learning_snapshot_store.dart:181</sub>
-    - `Future<LearningSnapshotStatus> learningSnapshotStatus() => …`  <sub>:184</sub>
-    - `Future<LearningSnapshotStatus> setLearningSnapshotsEnabled(bool enabled) => …`  <sub>:187</sub>
+  <sub>mixin · infrastructure/learning_snapshot_store.dart:178</sub>
+    - `Future<LearningSnapshotStatus> learningSnapshotStatus() => …`  <sub>:181</sub>
+    - `Future<LearningSnapshotStatus> setLearningSnapshotsEnabled(bool enabled) => …`  <sub>:184</sub>
 
 ## infrastructure/library_books_decode.dart
 
@@ -252,11 +260,12 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/local_feature_file_store.dart
 
 - `class LocalFeatureFileStore implements LocalFeatureStore` — File-backed [LocalFeatureStore] using atomic temp-file replacement and
-  <sub>class · infrastructure/local_feature_file_store.dart:12</sub>
-    - `static final LocalFeatureFileStore shared = LocalFeatureFileStore();`  <sub>:15</sub>
-    - `Future<String?> read(String account, String namespace) {…}`  <sub>:61</sub>
-    - `Future<void> write(String account, String namespace, String content) {…}`  <sub>:73</sub>
-    - `Future<void> delete(String account, String namespace) {…}`  <sub>:115</sub>
+  <sub>class · infrastructure/local_feature_file_store.dart:15</sub>
+    - `static final LocalFeatureFileStore shared = LocalFeatureFileStore();`  <sub>:18</sub>
+    - `static int get activeQueueCount => …`  <sub>:24</sub>
+    - `Future<String?> read(String account, String namespace) {…}`  <sub>:54</sub>
+    - `Future<void> write(String account, String namespace, String content) {…}`  <sub>:66</sub>
+    - `Future<void> delete(String account, String namespace) {…}`  <sub>:75</sub>
 
 ## infrastructure/local_tasks_decode.dart
 
@@ -387,12 +396,16 @@ native/demo 适配器、运行时与持久化实现。
     - `Future<HomeworkFileReceipt> uploadHomeworkFile( String assignmentId, String name, Uint8List bytes, ) async {…}`  <sub>:174</sub>
     - `Future<MutationResponse> submitHomeworkFile(String handle) async {…}`  <sub>:199</sub>
     - `Future<MutationResponse> reconcileHomeworkFile(String handle) => …`  <sub>:211</sub>
-    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, ) async {…}`  <sub>:215</sub>
+    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, ) async {…}`  <sub>:220</sub>
 
 ## infrastructure/native_learning.dart
 
+- `CourseAnnouncementDetail decodeAnnouncementDetail( live.CourseAnnouncementDetailResponse r, ) {…}`
+  <sub>function · infrastructure/native_learning.dart:41</sub>
+- `LearningCapabilities decodeLearningCapabilities( live.LearningCapabilitiesResponse r, ) {…}`
+  <sub>function · infrastructure/native_learning.dart:111</sub>
 - `mixin NativeLearning`
-  <sub>mixin · infrastructure/native_learning.dart:123</sub>
+  <sub>mixin · infrastructure/native_learning.dart:137</sub>
 
 ## infrastructure/native_library.dart
 
@@ -407,8 +420,9 @@ native/demo 适配器、运行时与持久化实现。
     - `Future<LibrarySeatsResponse> librarySeats({ required String areaId, required LibrarySlot slot, }) => …`  <sub>:69</sub>
     - `Future<LibraryBookingsResponse> libraryBookings({ bool forceRefresh = false, }) => …`  <sub>:82</sub>
     - `Future<live.LibraryHistoryResponse> libraryHistory( int page, { bool forceRefresh = false, }) => …`  <sub>:94</sub>
-    - `Future<live.MutationResponse> reserveLibrarySeat({ required String areaId, required String seatId, required LibrarySlot slot, }) => …`  <sub>:101</sub>
-    - `Future<live.MutationResponse> performLibraryAction( String bookingId, String action, ) => …`  <sub>:109</sub>
+    - `Future<live.LibraryQrResolutionResponse> resolveLibraryQr(String raw) => …`  <sub>:101</sub>
+    - `Future<live.MutationResponse> reserveLibrarySeat({ required String areaId, required String seatId, required LibrarySlot slot, }) => …`  <sub>:104</sub>
+    - `Future<live.MutationResponse> performLibraryAction( String bookingId, String action, ) => …`  <sub>:112</sub>
 
 ## infrastructure/native_library_loans.dart
 
@@ -479,39 +493,39 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/offline_cache_store.dart
 
 - `class OfflineSessionHint` — Lightweight pointer to the last signed-in account for 0ms offline-first
-  <sub>class · infrastructure/offline_cache_store.dart:12</sub>
-    - `const OfflineSessionHint({ required this.account, this.name, this.route, });`  <sub>:13</sub>
-    - `SessionResponse toPlaceholderSession() => …`  <sub>:23</sub>
+  <sub>class · infrastructure/offline_cache_store.dart:14</sub>
+    - `const OfflineSessionHint({ required this.account, this.name, this.route, });`  <sub>:15</sub>
+    - `SessionResponse toPlaceholderSession() => …`  <sub>:25</sub>
 - `class OfflineCacheStore` — Account-isolated read-only disk cache for core daily snapshots (schedule,
-  <sub>class · infrastructure/offline_cache_store.dart:35</sub>
-    - `static final shared = OfflineCacheStore();`  <sub>:39</sub>
-    - `final Future<Directory> Function() _supportDirectory;`  <sub>:43</sub>
-    - `Future<OfflineSessionHint?> readSessionHint() async {…}`  <sub>:105</sub>
-    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:129</sub>
-    - `Future<void> clearSessionHint() => …`  <sub>:141</sub>
-    - `Future<void> clearAccount(String? account) => …`  <sub>:148</sub>
-    - `Future<void> saveToday(String account, TodayResponse value) => …`  <sub>:162</sub>
-    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) async {…}`  <sub>:177</sub>
-    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) => …`  <sub>:192</sub>
-    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) async {…}`  <sub>:226</sub>
-    - `Future<void> saveHomework(String account, HomeworkResponse value) => …`  <sub>:263</sub>
-    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) async {…}`  <sub>:281</sub>
+  <sub>class · infrastructure/offline_cache_store.dart:37</sub>
+    - `static final shared = OfflineCacheStore();`  <sub>:41</sub>
+    - `final Future<Directory> Function() _supportDirectory;`  <sub>:45</sub>
+    - `Future<OfflineSessionHint?> readSessionHint() => …`  <sub>:112</sub>
+    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:136</sub>
+    - `Future<void> clearSessionHint() => …`  <sub>:148</sub>
+    - `Future<void> clearAccount(String? account) => …`  <sub>:155</sub>
+    - `Future<void> saveToday(String account, TodayResponse value) => …`  <sub>:169</sub>
+    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) => …`  <sub>:184</sub>
+    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) => …`  <sub>:199</sub>
+    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) => …`  <sub>:233</sub>
+    - `Future<void> saveHomework(String account, HomeworkResponse value) => …`  <sub>:270</sub>
+    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) => …`  <sub>:288</sub>
 
 ## infrastructure/reminder_store.dart
 
 - `class FileReminderStore implements ReminderStore` — Stores the existing account-digest-named reminder document atomically.
-  <sub>class · infrastructure/reminder_store.dart:10</sub>
-    - `final Future<Directory> Function() _directory;`  <sub>:18</sub>
-    - `Future<String?> read() => …`  <sub>:43</sub>
-    - `Future<void> write(String data) => …`  <sub>:49</sub>
+  <sub>class · infrastructure/reminder_store.dart:12</sub>
+    - `final Future<Directory> Function() _directory;`  <sub>:20</sub>
+    - `Future<String?> read() => …`  <sub>:31</sub>
+    - `Future<void> write(String data) => …`  <sub>:37</sub>
 
 ## infrastructure/serial_reminder_platform.dart
 
 - `class SerialReminderPlatform` — Orders replacements across controller generations sharing one scheduler.
-  <sub>class · infrastructure/serial_reminder_platform.dart:4</sub>
-    - `Future<void> replace(List<Map<String, Object>> plans) {…}`  <sub>:22</sub>
-    - `Future<void> synchronize({ required String owner, required bool checkin, required bool homework, required Set<String> groups, required List<Map<String, Object>> plans, }) {…}`  <sub>:28</sub>
-    - `Future<void> clearOwner(String owner) {…}`  <sub>:52</sub>
+  <sub>class · infrastructure/serial_reminder_platform.dart:5</sub>
+    - `Future<void> replace(List<Map<String, Object>> plans) {…}`  <sub>:19</sub>
+    - `Future<void> synchronize({ required String owner, required bool checkin, required bool homework, required Set<String> groups, required List<Map<String, Object>> plans, }) {…}`  <sub>:25</sub>
+    - `Future<void> clearOwner(String owner) {…}`  <sub>:49</sub>
 
 ## infrastructure/shuttle_decode.dart
 

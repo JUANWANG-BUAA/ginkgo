@@ -16,44 +16,48 @@
 - [classroom_http](#classroomhttp) (3)
 - [evaluation_http](#evaluationhttp) (8)
 - [finance_http](#financehttp) (7)
+- [gateway](#gateway) (7)
 - [grades_http](#gradeshttp) (2)
 - [graduate_http](#graduatehttp) (3)
 - [graduate_schedule_http](#graduateschedulehttp) (7)
+- [headers](#headers) (1)
 - [homework_files_http](#homeworkfileshttp) (9)
-- [homework_http](#homeworkhttp) (9)
+- [homework_http](#homeworkhttp) (6)
 - [announcements](#announcements) (4)
 - [assessments](#assessments) (2)
 - [mod](#mod) (9)
 - [resources](#resources) (3)
 - [library_books_http](#librarybookshttp) (4)
-- [library_http](#libraryhttp) (13)
+- [library_http](#libraryhttp) (15)
 - [library_loans_http](#libraryloanshttp) (3)
 - [library_stats_http](#librarystatshttp) (3)
 - [network_account_http](#networkaccounthttp) (13)
 - [notices_http](#noticeshttp) (1)
+- [redirect_chain](#redirectchain) (4)
 - [reqwest_transport](#reqwesttransport) (2)
 - [schedule_http](#schedulehttp) (15)
 - [shuttle_http](#shuttlehttp) (2)
+- [spoc_auth](#spocauth) (9)
 - [student_services](#studentservices) (1)
 - [updates_http](#updateshttp) (2)
 
 ## bykc_http
 
 - `pub fn decode_envelope(envelope: &Value) -> Result<Value, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:109</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:113</sub>
 - `pub async fn load<T: HttpTransport>(session: &Session<T>) -> Result<Catalog, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:144</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:148</sub>
 - `pub async fn load_chosen<T: HttpTransport>( session: &Session<T>, ) -> Result<ChosenCourses, AppError> {…}` — Native BykcClient.load, queryChosenCourse; EDUCATION-DATA-MAP §2.3.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:171</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:175</sub>
 - `pub async fn load_statistics<T: HttpTransport>( session: &Session<T>, ) -> Result<LearningStatistics, AppError> {…}` — Native BykcClient.statistics; independent of catalog or chosen-course errors.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:205</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bykc_http.rs:209</sub>
 
 ## campus_activities_http
 
 - `pub fn validate_page(page: i32) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/campus_activities_http.rs:49</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/campus_activities_http.rs:40</sub>
 - `pub async fn load<T: HttpTransport + Sync>( session: &Session<T>, page: i32, ) -> Result<CampusActivities, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/campus_activities_http.rs:69</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/campus_activities_http.rs:60</sub>
 
 ## campus_card_http
 
@@ -82,21 +86,21 @@
 ## cgyy_http
 
 - `pub fn sign(path: &str, params: &BTreeMap<String, String>, timestamp: i64) -> String {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:13</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:14</sub>
 - `pub async fn login<T: HttpTransport>( session: &Session<T>, credentials: Option<&Credentials>, ) -> Result<String, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:146</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:129</sub>
 - `pub const ORDERS_PAGE_SIZE: i64 = 5;` — Official mobile page size for `/api/orders/mine` (§6B.1).
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:199</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:185</sub>
 - `pub const ORDERS_MAX_PAGES: i64 = 4;` — Hard bound on the pages one read may walk. This is deliberately small: a
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:202</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:188</sub>
 - `pub async fn load<T: HttpTransport + Sync>( session: &Session<T>, kind: &str, site: i64, date: &str, token: Option<&str>, ) -> Result<Value, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:204</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:190</sub>
 - `pub async fn load_orders<T: HttpTransport>( session: &Session<T>, page: i64, size: i64, token: &str, ) -> Result<Value, AppError> {…}` — One explicit `page`/`size` orders read. Callers own the bounded paging loop.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:267</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:253</sub>
 - `pub async fn read_orders<T: HttpTransport>( session: &Session<T>, token: &str, ) -> Result<Value, AppError> {…}` — Bounded orders read. Starts at the official page 0 / size 5 and merges at
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:296</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:282</sub>
 - `pub async fn business<T: HttpTransport>( session: &Session<T>, path: &str, params: BTreeMap<String, String>, token: &str, ) -> Result<Value, AppError> {…}` — Signed business request; caller owns mutation confirmation and retry policy.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:340</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cgyy_http.rs:326</sub>
 
 ## checkin_http
 
@@ -109,25 +113,25 @@
 - `pub async fn resolve_login_name<T: HttpTransport>( session: &Session<T>, ) -> Result<String, AppError> {…}` — Follow the SSO entry manually (at most eight hops) and return only the
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:23</sub>
 - `pub async fn app_login<T: HttpTransport>( session: &Session<T>, login_name: &str, ) -> Result<IClassSession, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:80</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:77</sub>
 - `pub async fn course_schedule<T: HttpTransport>( session: &Session<T>, iclass: &IClassSession, date: &str, ) -> Result<Vec<CheckInCourse>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:92</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:89</sub>
 - `pub const TIMESTAMP_URL: &str = "https://iclass.buaa.edu.cn:8347/app/common/get_timestamp.action";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:251</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:202</sub>
 - `pub const SCAN_SIGN_URL: &str = "https://iclass.buaa.edu.cn:8347/app/course/stu_scan_sign.action";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:252</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:203</sub>
 - `pub const CLASSROOM_QR_BASE_URL: &str = "http://iclass.buaa.edu.cn:8081/app/course/stu_scan_sign.action";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:253</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:204</sub>
 - `pub async fn fetch_timestamp<T: HttpTransport>(session: &Session<T>) -> Result<String, AppError> {…}` — Fetch the upstream server timestamp used by the iClass QR check-in payload.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:257</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:208</sub>
 - `pub fn scan_sign_url(course_id: &str, timestamp: &str) -> Result<String, AppError> {…}` — Build the `stu_scan_sign.action` URL used for direct POST submission.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:283</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:234</sub>
 - `pub const MAX_QR_TIMESTAMP_OFFSET_MS: u32 = 15_000;` — Maximum forward buffer (in milliseconds) allowed when saving a QR code for
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:290</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:241</sub>
 - `pub fn apply_timestamp_offset(timestamp: &str, offset_ms: u32) -> Result<String, AppError> {…}` — Apply a bounded non-negative millisecond offset to an upstream timestamp.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:293</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:244</sub>
 - `pub fn classroom_qr_url(course_id: &str, timestamp: &str) -> Result<String, AppError> {…}` — Build the classroom QR payload scanned by WeCom / 智慧北航 `wx.scanQRCode`.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:312</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs:263</sub>
 
 ## classroom_http
 
@@ -135,46 +139,63 @@
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:14</sub>
 - `pub async fn query_classrooms<T: HttpTransport>( session: &Session<T>, campus: i32, date: &str, ) -> Result<BTreeMap<String, Vec<Room>>, AppError> {…}` — Run the two documented classroom requests with the caller-owned session.
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:21</sub>
-- `pub async fn query_classrooms_with_recovery<T: HttpTransport, C: CredentialSource>( session: &Session<T>, store: &C, account: &str, campus: i32, date: &str, ) -> Result<BTreeMap<String, Vec<Room>>, AppError> {…}` — Retry a classroom read exactly once after a confirmed expired session.
+- `pub async fn query_classrooms_with_recovery<T: HttpTransport, C: CredentialSource + 'static>( session: &Session<T>, store: std::sync::Arc<C>, account: &str, campus: i32, date: &str, ) -> Result<BTreeMap<String, Vec<Room>>, AppError> {…}` — Retry a classroom read exactly once after a confirmed expired session.
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:59</sub>
 
 ## evaluation_http
 
 - `pub const PJXT_ROOT: &str = "https://spoc.buaa.edu.cn/pjxt/";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:17</sub>
-- `pub const CAS_START: &str = "https://spoc.buaa.edu.cn/pjxt/cas";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:18</sub>
-- `pub const TASKS_URL: &str = "https://spoc.buaa.edu.cn/pjxt/personnelEvaluation/listObtainPersonnelEvaluationTasks";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:19</sub>
-- `pub const QUESTIONNAIRES_URL: &str = "https://spoc.buaa.edu.cn/pjxt/evaluationMethodSix/getQuestionnaireListToTask";`
+- `pub const CAS_START: &str = "https://spoc.buaa.edu.cn/pjxt/cas";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:20</sub>
+- `pub const TASKS_URL: &str = "https://spoc.buaa.edu.cn/pjxt/personnelEvaluation/listObtainPersonnelEvaluationTasks";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:21</sub>
-- `pub const REVIEWS_URL: &str = "https://spoc.buaa.edu.cn/pjxt/evaluationMethodSix/getRequiredReviewsData";`
+- `pub const QUESTIONNAIRES_URL: &str = "https://spoc.buaa.edu.cn/pjxt/evaluationMethodSix/getQuestionnaireListToTask";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:23</sub>
+- `pub const REVIEWS_URL: &str = "https://spoc.buaa.edu.cn/pjxt/evaluationMethodSix/getRequiredReviewsData";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:25</sub>
 - `pub(crate) enum BootstrapOutcome`
-  <sub>enum · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:101</sub>
+  <sub>enum · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:65</sub>
 - `pub(crate) async fn bootstrap<T: HttpTransport>( session: &Session<T>, ) -> Result<BootstrapOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:106</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:70</sub>
 - `pub(crate) async fn load<T: HttpTransport>( session: &Session<T>, account: &str, check_owner: impl Fn() -> Result<(), AppError>, ) -> Result<TeachingEvaluationReport, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:202</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:171</sub>
 
 ## finance_http
 
 - `pub const PORTAL_START: &str = "https://sso.buaa.edu.cn/login?service=http%3A%2F%2Ficw.buaa.edu.cn%2Fcheckbuaa.aspx";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:19</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:20</sub>
 - `pub const JUMP_URL: &str = "https://icw.buaa.edu.cn/jump.aspx?sysid=wscx";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:21</sub>
-- `pub const API_LOGIN_URL: &str = "https://chaxun.icw.buaa.edu.cn/api-zhcx/login";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:22</sub>
-- `pub const API_SRCX_URL: &str = "https://chaxun.icw.buaa.edu.cn/api-zhcx/getStudentSRCX";`
+- `pub const API_LOGIN_URL: &str = "https://chaxun.icw.buaa.edu.cn/api-zhcx/login";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:23</sub>
+- `pub const API_SRCX_URL: &str = "https://chaxun.icw.buaa.edu.cn/api-zhcx/getStudentSRCX";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:24</sub>
 - `pub(crate) struct FinanceToken`
-  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:29</sub>
-    - `user_id: String`  <sub>:30</sub>
-    - `token: String`  <sub>:31</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:30</sub>
+    - `user_id: String`  <sub>:31</sub>
+    - `token: String`  <sub>:32</sub>
 - `pub(crate) async fn authenticate<T: HttpTransport>( session: &Session<T>, expected_account: &str, ) -> Result<FinanceToken, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:148</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:120</sub>
 - `pub(crate) async fn fetch_all_pages<T: HttpTransport>( session: &Session<T>, credential: &FinanceToken, check_owner: impl Fn() -> Result<(), AppError>, ) -> Result<(Vec<FinanceIncomeEntry>, u32), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:217</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/finance_http.rs:189</sub>
+
+## gateway
+
+- `pub(crate) fn webvpn_login_required() -> AppError {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/gateway.rs:8</sub>
+- `pub(crate) fn is_gateway_login_url(raw: &str) -> bool {…}` — True when `raw` points to the WebVPN gateway login endpoint (case-insensitive host).
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/gateway.rs:13</sub>
+- `pub(crate) fn is_gateway_login(response: &HttpResponse) -> bool {…}` — True when `response` landed on the WebVPN gateway login page or redirected
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/gateway.rs:23</sub>
+- `pub(crate) fn check_gateway_response(response: &HttpResponse) -> Result<(), AppError> {…}` — Reject responses that landed on or redirected to the WebVPN gateway login page.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/gateway.rs:43</sub>
+- `pub(crate) fn has_userinfo(raw: &str, parsed: &url::Url) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/gateway.rs:50</sub>
+- `pub(crate) fn resolve_gateway_aware_redirect( location: &str, base: &str, resolve_error: impl FnOnce() -> AppError, parse_error: impl FnOnce() -> AppError, userinfo_error: impl FnOnce() -> AppError, ) -> Result<url::Url, AppError> {…}` — Resolve a redirect `Location` against `base` (unwrapping WebVPN proxying),
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/gateway.rs:61</sub>
+- `pub(crate) fn upgrade_http_to_https(parsed: &mut url::Url) -> Result<(), AppError> {…}` — Upgrade an allowlisted HTTP campus callback URL to HTTPS, dropping explicit port 80.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/gateway.rs:81</sub>
 
 ## grades_http
 
@@ -211,6 +232,11 @@
 - `pub async fn load_schedule<T: HttpTransport>( session: &Session<T>, term_id: &str, ) -> Result<GraduateSchedule, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/graduate_schedule_http.rs:51</sub>
 
+## headers
+
+- `pub(crate) const DESKTOP_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/headers.rs:3</sub>
+
 ## homework_files_http
 
 - `pub(crate) struct Context`
@@ -238,26 +264,18 @@
 
 ## homework_http
 
-- `pub const SPOC_BASE: &str = "https://spoc.buaa.edu.cn/spocnewht";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:9</sub>
 - `pub const ASSIGNMENT_SQL_ID: &str = "1713252980496efac7d5d9985e81693116d3e8a52ebf2b";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:10</sub>
-- `pub struct SpocAuth`
-  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:14</sub>
-    - `token: String`  <sub>:15</sub>
-    - `role: String`  <sub>:16</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:20</sub>
 - `pub async fn load_page<T: HttpTransport>( session: &Session<T>, auth: &SpocAuth, term_code: &str, page: i32, ) -> Result<HomeworkPage, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:19</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:22</sub>
 - `pub fn page_payload(term_code: &str, page: i32) -> String {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:51</sub>
-- `pub async fn authenticate<T: HttpTransport>(session: &Session<T>) -> Result<SpocAuth, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:80</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:54</sub>
 - `pub async fn load<T: HttpTransport>( session: &Session<T>, ) -> Result<homework::HomeworkData, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:199</sub>
-- `pub(crate) async fn course_ids<T: HttpTransport>( session: &Session<T>, auth: &SpocAuth, path: &str, ) -> Result<std::collections::BTreeSet<String>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:424</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:77</sub>
+- `pub(crate) async fn course_ids<T: HttpTransport>( session: &Session<T>, auth: &SpocAuth, path: &str, ) -> Result<BTreeSet<String>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:289</sub>
 - `pub async fn load_detail<T: HttpTransport>( session: &Session<T>, id: &str, ) -> Result<homework::HomeworkDetail, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:463</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/homework_http.rs:328</sub>
 
 ## announcements
 
@@ -321,40 +339,44 @@
 ## library_http
 
 - `pub const BASE: &str = "https://booking.lib.buaa.edu.cn";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:13</sub>
-- `pub const LOGIN_START: &str = "https://sso.buaa.edu.cn/login?service=https%3A%2F%2Fbooking.lib.buaa.edu.cn%2Fv4%2Flogin%2Fcas";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:14</sub>
-- `pub const LOGIN_USER: &str = "https://booking.lib.buaa.edu.cn/v4/login/user";`
+- `pub const LOGIN_START: &str = "https://sso.buaa.edu.cn/login?service=https%3A%2F%2Fbooking.lib.buaa.edu.cn%2Fv4%2Flogin%2Fcas";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:15</sub>
+- `pub const LOGIN_USER: &str = "https://booking.lib.buaa.edu.cn/v4/login/user";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:16</sub>
 - `pub async fn login<T: HttpTransport>(session: &Session<T>) -> Result<String, AppError> {…}` — Walk the library CAS chain manually (API.md §5.1: at most eight hops, the
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:30</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:27</sub>
 - `pub async fn venues<T: HttpTransport>( session: &Session<T>, token: &str, day: &str, ) -> Result<Vec<LibraryVenue>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:86</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:91</sub>
 - `pub async fn areas<T: HttpTransport>( session: &Session<T>, token: &str, library_id: &str, day: &str, ) -> Result<Vec<LibraryArea>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:98</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:103</sub>
 - `pub async fn slots<T: HttpTransport>( session: &Session<T>, token: &str, area_id: &str, ) -> Result<Vec<LibrarySlot>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:123</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:128</sub>
+- `pub async fn area_map<T: HttpTransport>( session: &Session<T>, token: &str, area_id: &str, ) -> Result<(Option<String>, Vec<LibrarySlot>), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:137</sub>
+- `pub async fn resolve_short_seat_code<T: HttpTransport>( session: &Session<T>, code: &str, ) -> Result<(String, String), AppError> {…}` — Resolves a `/reserve/s/<code>` short QR link via a single no-redirect GET.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:150</sub>
 - `pub async fn seats<T: HttpTransport>( session: &Session<T>, token: &str, area_id: &str, slot: &LibrarySlot, ) -> Result<Vec<LibrarySeat>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:135</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:188</sub>
 - `pub async fn bookings<T: HttpTransport>( session: &Session<T>, token: &str, ) -> Result<Vec<LibraryBooking>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:162</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:215</sub>
 - `pub async fn history<T: HttpTransport>( session: &Session<T>, token: &str, page: i32, limit: i32, ) -> Result<library::LibraryHistoryPage, AppError> {…}` — Read-only history, same bearer token and envelope as current bookings.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:171</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:224</sub>
 - `pub fn parse_envelope(response: &HttpResponse) -> Result<Value, AppError> {…}` — The envelope is shared by every business endpoint: HTTP auth, a login
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:228</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:281</sub>
 - `pub fn cas_token(raw: &str) -> Option<String> {…}` — API.md §5.1: the cas parameter may follow ?, & or # and must be
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:285</sub>
-- `pub async fn mutate<T: HttpTransport>( session: &Session<T>, token: &str, path: &str, body: &Value, ) -> crate::codecs::mutation::MutationOutcome {…}` — Single attempt: never route-fallback, replay on auth failure, or follow a redirect.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:317</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:330</sub>
+- `pub async fn mutate<T: HttpTransport>( session: &Session<T>, token: &str, path: &str, body: &Value, ) -> ginkgo_domain::features::mutation::MutationOutcome {…}` — Single attempt: never route-fallback, replay on auth failure, or follow a redirect.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_http.rs:362</sub>
 
 ## library_loans_http
 
 - `pub fn portal_url() -> String {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_loans_http.rs:12</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_loans_http.rs:13</sub>
 - `pub async fn establish<T: HttpTransport + Sync>(session: &Session<T>) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_loans_http.rs:85</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_loans_http.rs:79</sub>
 - `pub async fn load<T: HttpTransport + Sync>( session: &Session<T>, page: u32, ) -> Result<LibraryLoanPage, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_loans_http.rs:93</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/library_loans_http.rs:87</sub>
 
 ## library_stats_http
 
@@ -368,41 +390,52 @@
 ## network_account_http
 
 - `pub const PORTAL_LOGIN_START: &str = "https://it.buaa.edu.cn/manage/common/login/index?redirect=https%3A%2F%2Fit.buaa.edu.cn%2Fhome%2F";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:15</sub>
-- `pub const PORTAL_HOME: &str = "https://it.buaa.edu.cn/home/";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:17</sub>
-- `pub const PORTAL_INFO: &str = "https://it.buaa.edu.cn/personal/frontend/data/info";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:18</sub>
-- `pub const PORTAL_ITEMS: &str = "https://it.buaa.edu.cn/personal/frontend/data/items?type=personal_data";`
+- `pub const PORTAL_HOME: &str = "https://it.buaa.edu.cn/home/";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:19</sub>
-- `pub const PORTAL_DETAIL_BASE: &str = "https://it.buaa.edu.cn/personal/frontend/data/detail";`
+- `pub const PORTAL_INFO: &str = "https://it.buaa.edu.cn/personal/frontend/data/info";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:20</sub>
+- `pub const PORTAL_ITEMS: &str = "https://it.buaa.edu.cn/personal/frontend/data/items?type=personal_data";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:21</sub>
-- `pub const ZFW_CAS_START: &str = "https://zfw.buaa.edu.cn/sso/cas/index";`
+- `pub const PORTAL_DETAIL_BASE: &str = "https://it.buaa.edu.cn/personal/frontend/data/detail";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:23</sub>
-- `pub const ZFW_PAY_CARD: &str = "https://zfw.buaa.edu.cn/pay/card";`
-  <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:24</sub>
-- `pub const ZFW_HOME: &str = "https://zfw.buaa.edu.cn/home";`
+- `pub const ZFW_CAS_START: &str = "https://zfw.buaa.edu.cn/sso/cas/index";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:25</sub>
+- `pub const ZFW_PAY_CARD: &str = "https://zfw.buaa.edu.cn/pay/card";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:26</sub>
+- `pub const ZFW_HOME: &str = "https://zfw.buaa.edu.cn/home";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:27</sub>
 - `pub(crate) struct PortalMetricsSnapshot`
-  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:31</sub>
-    - `net_fee_minor: Option<i64>`  <sub>:32</sub>
-    - `net_fee_failure: Option<ErrorCode>`  <sub>:33</sub>
-    - `unreturned_books: Option<PortalMetricValue>`  <sub>:34</sub>
-    - `unread_mail: Option<PortalMetricValue>`  <sub>:35</sub>
-    - `cloud_drive_free: Option<PortalMetricValue>`  <sub>:36</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:32</sub>
+    - `net_fee_minor: Option<i64>`  <sub>:33</sub>
+    - `net_fee_failure: Option<ErrorCode>`  <sub>:34</sub>
+    - `unreturned_books: Option<PortalMetricValue>`  <sub>:35</sub>
+    - `unread_mail: Option<PortalMetricValue>`  <sub>:36</sub>
+    - `cloud_drive_free: Option<PortalMetricValue>`  <sub>:37</sub>
 - `pub(crate) async fn bootstrap_portal<T: HttpTransport>( session: &Session<T>, ) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:154</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:112</sub>
 - `pub(crate) async fn fetch_portal_metrics<T: HttpTransport>( session: &Session<T>, check_owner: impl Fn() -> Result<(), AppError>, ) -> Result<PortalMetricsSnapshot, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:212</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:171</sub>
 - `pub(crate) async fn bootstrap_zfw<T: HttpTransport>(session: &Session<T>) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:293</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:252</sub>
 - `pub(crate) async fn fetch_traffic<T: HttpTransport>( session: &Session<T>, check_owner: impl Fn() -> Result<(), AppError>, ) -> Result<Vec<NetworkTrafficProduct>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:367</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/network_account_http.rs:332</sub>
 
 ## notices_http
 
 - `pub async fn load<T: HttpTransport + Sync>(session: &Session<T>) -> Result<Vec<Notice>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/notices_http.rs:7</sub>
+
+## redirect_chain
+
+- `pub(crate) enum RedirectStep<T>`
+  <sub>enum · rust/crates/ginkgo_upstream/src/adapters/redirect_chain.rs:9</sub>
+- `pub(crate) enum RedirectOutcome<T>`
+  <sub>enum · rust/crates/ginkgo_upstream/src/adapters/redirect_chain.rs:14</sub>
+- `pub(crate) async fn follow_get_redirects<T: HttpTransport, R>( session: &Session<T>, initial_url: String, max_hops: usize, mut build_request: impl FnMut(&str) -> HttpRequest, mut on_redirect: impl FnMut(&str, &str) -> Result<RedirectStep<R>, AppError>, ) -> Result<RedirectOutcome<R>, AppError> {…}` — Follow up to `max_hops` GET redirects using `Session::send_with_fallback`,
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/redirect_chain.rs:21</sub>
+- `pub(crate) async fn follow_direct_campus_redirects<T: HttpTransport>( session: &Session<T>, mut response: HttpResponse, max_hops: usize, ) -> Result<HttpResponse, AppError> {…}` — Follow up to `max_hops` direct HTTPS campus redirects (`buaa.edu.cn` /
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/redirect_chain.rs:49</sub>
 
 ## reqwest_transport
 
@@ -450,6 +483,29 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/shuttle_http.rs:11</sub>
 - `pub async fn load<T: HttpTransport + Sync>( shared: &Session<T>, preference: RouteMode, ) -> Result<ShuttleTimetable, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/shuttle_http.rs:25</sub>
+
+## spoc_auth
+
+- `pub const SPOC_BASE: &str = "https://spoc.buaa.edu.cn/spocnewht";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:13</sub>
+- `pub struct SpocAuth`
+  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:16</sub>
+    - `token: String`  <sub>:17</sub>
+    - `role: String`  <sub>:18</sub>
+- `pub(super) fn classify_refusal(response: &HttpResponse) -> AppError {…}` — Classify a SPOC answer that is not the expected JSON.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:22</sub>
+- `pub(super) fn decode(response: &HttpResponse) -> Result<serde_json::Value, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:26</sub>
+- `pub(super) fn headers(request: HttpRequest, auth: &SpocAuth) -> HttpRequest {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:38</sub>
+- `pub(super) async fn get<T: HttpTransport>( session: &Session<T>, auth: &SpocAuth, path: &str, ) -> Result<serde_json::Value, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:47</sub>
+- `pub async fn authenticate<T: HttpTransport>(session: &Session<T>) -> Result<SpocAuth, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:62</sub>
+- `pub(super) fn resolve_spoc_redirect(location: &str, base: &str) -> Result<String, AppError> {…}` — Resolve a SPOC/SSO GET redirect. Like `evaluation_http` on the same
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:149</sub>
+- `pub(super) async fn follow_spoc_redirects<T: HttpTransport>( session: &Session<T>, initial: HttpRequest, ) -> Result<(HttpResponse, Option<String>), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/spoc_auth.rs:187</sub>
 
 ## student_services
 

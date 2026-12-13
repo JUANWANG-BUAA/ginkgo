@@ -11,17 +11,18 @@
 - [campus_activities](#campusactivities) (2)
 - [campus_card](#campuscard) (1)
 - [career](#career) (2)
-- [cgyy](#cgyy) (6)
+- [cgyy](#cgyy) (8)
 - [cgyy_booking](#cgyybooking) (9)
 - [checkin](#checkin) (4)
-- [checkin_qr](#checkinqr) (2)
+- [checkin_qr](#checkinqr) (1)
 - [classroom](#classroom) (11)
 - [evaluation](#evaluation) (3)
 - [finance](#finance) (2)
 - [grades](#grades) (4)
 - [graduate](#graduate) (4)
-- [homework](#homework) (9)
-- [library](#library) (9)
+- [homework](#homework) (18)
+- [learning](#learning) (12)
+- [library](#library) (16)
 - [library_books](#librarybooks) (3)
 - [library_loans](#libraryloans) (2)
 - [library_stats](#librarystats) (3)
@@ -208,6 +209,10 @@
     - `reservation_date_detail: Option<String>`  <sub>:64</sub>
     - `reservation_start_date: Option<String>`  <sub>:66</sub>
     - `reservation_end_date: Option<String>`  <sub>:68</sub>
+- `pub const CANCEL_CUTOFF_HOURS: i64 = 4;` — Hours before `reservationStartDate` when local cancellation closes.
+  <sub>const · rust/crates/ginkgo_domain/src/features/cgyy.rs:72</sub>
+- `pub fn can_cancel_order( order_status: Option<i64>, check_status: Option<i64>, reservation_start: Option<&str>, now_beijing: chrono::NaiveDateTime, ) -> bool {…}` — Conservative local cancellation gate: only orders with `orderStatus` in {1, 3},
+  <sub>fn · rust/crates/ginkgo_domain/src/features/cgyy.rs:77</sub>
 
 ## cgyy_booking
 
@@ -287,14 +292,12 @@
 ## checkin_qr
 
 - `pub struct CheckInQrTicket`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/checkin_qr.rs:5</sub>
-    - `course_id: String`  <sub>:6</sub>
-    - `fetched_at: String`  <sub>:7</sub>
-    - `refresh_seconds: u16`  <sub>:8</sub>
-    - `matrix_size: u16`  <sub>:9</sub>
-    - `modules: Vec<bool>` — Row-major dark/light modules of length `matrix_size * matrix_size` (excluding quiet zone).  <sub>:11</sub>
-- `pub fn encode_qr_matrix(text: &str) -> Result<(u16, Vec<bool>), ()> {…}` — Encode an arbitrary byte payload (up to 213 bytes) into a standard QR matrix.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/checkin_qr.rs:154</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/checkin_qr.rs:6</sub>
+    - `course_id: String`  <sub>:7</sub>
+    - `fetched_at: String`  <sub>:8</sub>
+    - `refresh_seconds: u16`  <sub>:9</sub>
+    - `matrix_size: u16`  <sub>:10</sub>
+    - `modules: Vec<bool>` — Row-major dark/light modules of length `matrix_size * matrix_size` (excluding quiet zone).  <sub>:12</sub>
 
 ## classroom
 
@@ -430,50 +433,163 @@
 ## homework
 
 - `pub enum HomeworkStatus`
-  <sub>enum · rust/crates/ginkgo_domain/src/features/homework.rs:6</sub>
+  <sub>enum · rust/crates/ginkgo_domain/src/features/homework.rs:7</sub>
 - `pub enum HomeworkDeadlineStatus`
-  <sub>enum · rust/crates/ginkgo_domain/src/features/homework.rs:14</sub>
+  <sub>enum · rust/crates/ginkgo_domain/src/features/homework.rs:15</sub>
 - `pub fn parse_school_deadline(text: &str) -> Option<DateTime<chrono_tz::Tz>> {…}` — Parse a school deadline string into Asia/Shanghai wall instant.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:24</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:25</sub>
 - `pub fn classify_deadline( due_at: Option<&str>, beijing_now: DateTime<chrono_tz::Tz>, ) -> HomeworkDeadlineStatus {…}` — Classify a homework deadline against Beijing wall clock time.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:71</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:70</sub>
 - `pub fn is_homework_overdue(due_at: Option<&str>, beijing_now: DateTime<chrono_tz::Tz>) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:122</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:118</sub>
 - `pub struct HomeworkItem`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:128</sub>
-    - `course_role: Option<String>`  <sub>:130</sub>
-    - `id: String`  <sub>:131</sub>
-    - `course_id: Option<String>`  <sub>:132</sub>
-    - `course_name: String`  <sub>:133</sub>
-    - `teacher_name: Option<String>`  <sub>:135</sub>
-    - `title: String`  <sub>:136</sub>
-    - `published_at: Option<String>`  <sub>:137</sub>
-    - `due_at: Option<String>`  <sub>:138</sub>
-    - `status: HomeworkStatus`  <sub>:139</sub>
-    - `status_detail: Option<String>`  <sub>:140</sub>
-    - `score: Option<String>`  <sub>:141</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:124</sub>
+    - `course_role: Option<String>`  <sub>:126</sub>
+    - `id: String`  <sub>:127</sub>
+    - `course_id: Option<String>`  <sub>:128</sub>
+    - `course_name: String`  <sub>:129</sub>
+    - `teacher_name: Option<String>`  <sub>:131</sub>
+    - `title: String`  <sub>:132</sub>
+    - `published_at: Option<String>`  <sub>:133</sub>
+    - `due_at: Option<String>`  <sub>:134</sub>
+    - `status: HomeworkStatus`  <sub>:135</sub>
+    - `status_detail: Option<String>`  <sub>:136</sub>
+    - `score: Option<String>`  <sub>:137</sub>
 - `pub struct HomeworkPage`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:146</sub>
-    - `page_num: i32`  <sub>:147</sub>
-    - `pages: Option<i32>`  <sub>:148</sub>
-    - `has_next: Option<bool>`  <sub>:149</sub>
-    - `items: Vec<HomeworkItem>`  <sub>:150</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:142</sub>
+    - `page_num: i32`  <sub>:143</sub>
+    - `pages: Option<i32>`  <sub>:144</sub>
+    - `has_next: Option<bool>`  <sub>:145</sub>
+    - `items: Vec<HomeworkItem>`  <sub>:146</sub>
 - `pub struct HomeworkData`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:154</sub>
-    - `term_code: String`  <sub>:155</sub>
-    - `term_name: String`  <sub>:156</sub>
-    - `items: Vec<HomeworkItem>`  <sub>:157</sub>
-    - `roles_complete: bool`  <sub>:158</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:150</sub>
+    - `term_code: String`  <sub>:151</sub>
+    - `term_name: String`  <sub>:152</sub>
+    - `items: Vec<HomeworkItem>`  <sub>:153</sub>
+    - `roles_complete: bool`  <sub>:154</sub>
 - `pub struct HomeworkDetail`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:163</sub>
-    - `source_url: Option<String>` — Validated browser destination supplied by the provider, independent of the UI.  <sub>:166</sub>
-    - `content: Option<String>`  <sub>:167</sub>
-    - `published_at: Option<String>`  <sub>:168</sub>
-    - `due_at: Option<String>`  <sub>:169</sub>
-    - `score: Option<String>`  <sub>:170</sub>
-    - `status: HomeworkStatus`  <sub>:171</sub>
-    - `status_detail: Option<String>`  <sub>:172</sub>
-    - `submitted_at: Option<String>`  <sub>:173</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:159</sub>
+    - `source_url: Option<String>` — Validated browser destination supplied by the provider, independent of the UI.  <sub>:162</sub>
+    - `content: Option<String>`  <sub>:163</sub>
+    - `published_at: Option<String>`  <sub>:164</sub>
+    - `due_at: Option<String>`  <sub>:165</sub>
+    - `score: Option<String>`  <sub>:166</sub>
+    - `status: HomeworkStatus`  <sub>:167</sub>
+    - `status_detail: Option<String>`  <sub>:168</sub>
+    - `submitted_at: Option<String>`  <sub>:169</sub>
+- `pub const HOMEWORK_FILE_LIMIT: usize = 20 * 1024 * 1024;`
+  <sub>const · rust/crates/ginkgo_domain/src/features/homework.rs:172</sub>
+- `pub struct HomeworkAttachment`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:176</sub>
+    - `id: String`  <sub>:177</sub>
+    - `name: String`  <sub>:178</sub>
+    - `kind: String`  <sub>:179</sub>
+- `pub struct HomeworkWorkspace`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:184</sub>
+    - `assignment_id: String`  <sub>:185</sub>
+    - `allowed_methods: Vec<String>`  <sub>:186</sub>
+    - `allowed_extensions: Vec<String>`  <sub>:187</sub>
+    - `submission_limit: Option<u32>`  <sub>:188</sub>
+    - `submitted_count: Option<u32>`  <sub>:189</sub>
+    - `returned: bool`  <sub>:190</sub>
+    - `submitted_text: Option<String>`  <sub>:191</sub>
+    - `feedback: Option<String>`  <sub>:192</sub>
+    - `attachments: Vec<HomeworkAttachment>`  <sub>:193</sub>
+    - `can_submit_file: bool`  <sub>:194</sub>
+    - `blocked_reason: Option<String>`  <sub>:195</sub>
+    - `file_limit_bytes: u64`  <sub>:196</sub>
+- `pub struct HomeworkUploadReceipt`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:201</sub>
+    - `handle: String`  <sub>:202</sub>
+    - `file_name: String`  <sub>:203</sub>
+    - `size: u64`  <sub>:204</sub>
+- `pub struct HomeworkDownload`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:207</sub>
+    - `name: String`  <sub>:208</sub>
+    - `bytes: Vec<u8>`  <sub>:209</sub>
+- `pub fn validate_homework_file(name: &str, size: usize) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:212</sub>
+- `pub enum HomeworkCapabilityState` — Evidence about one homework capability, not a claim of a real submitted write.
+  <sub>enum · rust/crates/ginkgo_domain/src/features/homework.rs:229</sub>
+- `pub struct HomeworkCapabilityEvidence`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:240</sub>
+    - `capability: String`  <sub>:241</sub>
+    - `state: HomeworkCapabilityState`  <sub>:242</sub>
+    - `reason: String`  <sub>:243</sub>
+    - `evidence: String`  <sub>:244</sub>
+- `pub struct HomeworkPendingSubmission`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:249</sub>
+    - `handle: String`  <sub>:250</sub>
+    - `assignment_id: String`  <sub>:251</sub>
+    - `file_name: String`  <sub>:252</sub>
+    - `size: u64`  <sub>:253</sub>
+
+## learning
+
+- `pub struct LearningCourse`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:7</sub>
+    - `id: String`  <sub>:8</sub>
+    - `name: String`  <sub>:9</sub>
+    - `teacher: Option<String>`  <sub>:10</sub>
+    - `term: Option<String>`  <sub>:11</sub>
+    - `source_url: String`  <sub>:12</sub>
+- `pub struct CourseAnnouncement`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:17</sub>
+    - `id: String`  <sub>:18</sub>
+    - `title: String`  <sub>:19</sub>
+    - `published_at: Option<String>`  <sub>:20</sub>
+- `pub struct LearningAttachment`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:25</sub>
+    - `id: String`  <sub>:26</sub>
+    - `name: String`  <sub>:27</sub>
+- `pub struct CourseAnnouncementDetail`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:32</sub>
+    - `id: String`  <sub>:33</sub>
+    - `title: String`  <sub>:34</sub>
+    - `content: Option<String>`  <sub>:35</sub>
+    - `attachments: Vec<LearningAttachment>`  <sub>:36</sub>
+- `pub struct CourseResource`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:41</sub>
+    - `id: String`  <sub>:42</sub>
+    - `name: String`  <sub>:43</sub>
+    - `folder: bool`  <sub>:44</sub>
+    - `downloadable: bool`  <sub>:45</sub>
+    - `updated_at: Option<String>`  <sub>:46</sub>
+    - `extension: Option<String>`  <sub>:47</sub>
+- `pub struct CourseResourcePage`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:52</sub>
+    - `items: Vec<CourseResource>`  <sub>:53</sub>
+    - `page: u32`  <sub>:54</sub>
+    - `has_next: bool`  <sub>:55</sub>
+- `pub struct CourseAssessment`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:60</sub>
+    - `id: String`  <sub>:61</sub>
+    - `title: String`  <sub>:62</sub>
+    - `starts_at: Option<String>`  <sub>:63</sub>
+    - `due_at: Option<String>`  <sub>:64</sub>
+    - `score: Option<String>`  <sub>:65</sub>
+    - `source_url: String`  <sub>:66</sub>
+- `pub struct LearningDownload`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:69</sub>
+    - `name: String`  <sub>:70</sub>
+    - `bytes: Vec<u8>`  <sub>:71</sub>
+- `pub enum LearningColumnKind` — Opaque course-owned context, never a school endpoint or editable type code.
+  <sub>enum · rust/crates/ginkgo_domain/src/features/learning.rs:77</sub>
+- `pub struct LearningColumn`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:84</sub>
+    - `id: String`  <sub>:85</sub>
+    - `name: String`  <sub>:86</sub>
+    - `kind: LearningColumnKind`  <sub>:87</sub>
+- `pub enum LearningCapabilityState`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/learning.rs:92</sub>
+- `pub struct LearningCapabilities` — Last actual authorized read result in the current identity/cache epoch.
+  <sub>struct · rust/crates/ginkgo_domain/src/features/learning.rs:106</sub>
+    - `columns: LearningCapabilityState`  <sub>:107</sub>
+    - `announcements: LearningCapabilityState`  <sub>:108</sub>
+    - `resources: LearningCapabilityState`  <sub>:109</sub>
+    - `assessments: LearningCapabilityState`  <sub>:110</sub>
+    - `resource_download: LearningCapabilityState`  <sub>:111</sub>
+    - `announcement_download: LearningCapabilityState`  <sub>:112</sub>
 
 ## library
 
@@ -507,29 +623,56 @@
     - `title: String` — Pre-composed display title (space/area/seat), never a member identity.  <sub>:45</sub>
     - `area_name: String`  <sub>:46</sub>
     - `seat_number: String`  <sub>:47</sub>
-    - `day: String`  <sub>:48</sub>
-    - `start_time: String`  <sub>:49</sub>
-    - `end_time: String`  <sub>:50</sub>
-    - `status: String`  <sub>:51</sub>
-    - `status_name: String`  <sub>:52</sub>
-    - `booking_type: Option<i32>`  <sub>:54</sub>
-    - `can_cancel: Option<bool>`  <sub>:56</sub>
-    - `flag_in: Option<bool>`  <sub>:58</sub>
-    - `flag_out: Option<bool>`  <sub>:60</sub>
-    - `flag_leave: Option<bool>`  <sub>:62</sub>
+    - `seat_id: Option<String>`  <sub>:49</sub>
+    - `area_id: Option<String>`  <sub>:51</sub>
+    - `day: String`  <sub>:52</sub>
+    - `start_time: String`  <sub>:53</sub>
+    - `end_time: String`  <sub>:54</sub>
+    - `status: String`  <sub>:55</sub>
+    - `status_name: String`  <sub>:56</sub>
+    - `booking_type: Option<i32>`  <sub>:58</sub>
+    - `can_cancel: Option<bool>`  <sub>:60</sub>
+    - `flag_in: Option<bool>`  <sub>:62</sub>
+    - `flag_out: Option<bool>`  <sub>:64</sub>
+    - `flag_leave: Option<bool>`  <sub>:66</sub>
+- `pub enum LibraryQrKind`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/library.rs:71</sub>
+- `pub struct LibraryQrResolution`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/library.rs:79</sub>
+    - `kind: LibraryQrKind`  <sub>:80</sub>
+    - `isbn: Option<String>`  <sub>:82</sub>
+    - `area_id: Option<String>`  <sub>:84</sub>
+    - `area_name: Option<String>`  <sub>:86</sub>
+    - `seat_id: Option<String>`  <sub>:88</sub>
+    - `seat: Option<LibrarySeat>`  <sub>:90</sub>
+    - `slots: Vec<LibrarySlot>`  <sub>:91</sub>
+    - `default_slot_id: Option<String>`  <sub>:93</sub>
+    - `matched_booking: Option<LibraryBooking>`  <sub>:95</sub>
+    - `active_bookings: Vec<LibraryBooking>`  <sub>:96</sub>
+    - `message: String`  <sub>:97</sub>
+- `pub fn isbn(isbn: String) -> Self {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:101</sub>
+- `pub fn unsupported() -> Self {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:117</sub>
+- `pub fn parse_isbn13(raw: &str) -> Option<String> {…}` — Validates and normalizes an ISBN-13 string (`978`/`979` + valid EAN-13 check digit).
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:135</sub>
+- `pub fn pick_default_slot( slots: &[LibrarySlot], now: chrono::NaiveDateTime, ) -> Option<&LibrarySlot> {…}` — Selects the most relevant default booking slot in Beijing time.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:170</sub>
+- `pub fn match_booking_for_seat( bookings: &[LibraryBooking], area_id: &str, area_name: Option<&str>, seat_id: &str, seat: Option<&LibrarySeat>, now: chrono::NaiveDateTime, ) -> Option<LibraryBooking> {…}` — Matches the user's active booking for a scanned seat strictly by seat ID,
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:217</sub>
 - `pub struct LibraryHistoryPage`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/library.rs:67</sub>
-    - `bookings: Vec<LibraryBooking>`  <sub>:68</sub>
-    - `page: i32`  <sub>:69</sub>
-    - `page_size: i32`  <sub>:70</sub>
-    - `total: Option<i64>`  <sub>:71</sub>
-    - `has_next: bool`  <sub>:72</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/library.rs:354</sub>
+    - `bookings: Vec<LibraryBooking>`  <sub>:355</sub>
+    - `page: i32`  <sub>:356</sub>
+    - `page_size: i32`  <sub>:357</sub>
+    - `total: Option<i64>`  <sub>:358</sub>
+    - `has_next: bool`  <sub>:359</sub>
 - `pub fn current_actions(booking: &LibraryBooking) -> Vec<String> {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:75</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:362</sub>
 - `pub fn active_at(&self, now: chrono::NaiveDateTime) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:86</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:373</sub>
 - `pub fn allows(&self, action: &str, now: chrono::NaiveDateTime) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:100</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/library.rs:387</sub>
 
 ## library_books
 

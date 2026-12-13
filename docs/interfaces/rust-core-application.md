@@ -12,7 +12,7 @@
 - [bykc_projection](#bykcprojection) (2)
 - [campus_card](#campuscard) (1)
 - [campus_info](#campusinfo) (2)
-- [cgyy](#cgyy) (3)
+- [cgyy](#cgyy) (4)
 - [checkin](#checkin) (4)
 - [classroom](#classroom) (1)
 - [evaluation](#evaluation) (1)
@@ -21,7 +21,7 @@
 - [graduate_credit_map](#graduatecreditmap) (7)
 - [homework](#homework) (10)
 - [learning](#learning) (15)
-- [library](#library) (8)
+- [library](#library) (9)
 - [library_books](#librarybooks) (2)
 - [library_loans](#libraryloans) (1)
 - [library_stats](#librarystats) (1)
@@ -29,11 +29,11 @@
 - [network_account](#networkaccount) (1)
 - [notices](#notices) (1)
 - [query_snapshots](#querysnapshots) (2)
-- [session](#session) (13)
+- [session](#session) (14)
 - [shuttle](#shuttle) (1)
-- [tasks_service](#tasksservice) (2)
-- [cgyy_pending_store](#cgyypendingstore) (6)
-- [tasks_store](#tasksstore) (1)
+- [tasks_service](#tasksservice) (4)
+- [cgyy_pending_store](#cgyypendingstore) (8)
+- [tasks_store](#tasksstore) (2)
 
 ## academic
 
@@ -79,11 +79,13 @@
 ## cgyy
 
 - `pub async fn execute_cgyy_json(&self, envelope: &str) -> Result<CgyyActionResult, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:8</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:34</sub>
+- `pub async fn execute_cgyy_json_with_store<S: CgyyPendingStore>( &self, envelope: &str, store: &S, ) -> Result<CgyyActionResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:39</sub>
 - `pub async fn execute_cgyy(&self, command: CgyyCommand) -> Result<CgyyActionResult, AppError> {…}` — Legacy typed entry: only reads are allowed without an application-support root.
-  <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:33</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:58</sub>
 - `pub async fn load_cgyy(&self, query: CgyyQuery, force: bool) -> Result<CgyyOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:138</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:173</sub>
 
 ## checkin
 
@@ -143,12 +145,10 @@
   <sub>enum · rust/crates/ginkgo_core/src/application/graduate_credit_map.rs:39</sub>
 - `pub fn project_graduate_credit_map(data: &AcademicData) -> GraduateCreditMap {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/graduate_credit_map.rs:76</sub>
-- `pub struct GraduateCreditMapOutcome`
-  <sub>struct · rust/crates/ginkgo_core/src/application/graduate_credit_map.rs:97</sub>
-    - `data: GraduateCreditMap`  <sub>:98</sub>
-    - `failure: Option<AppError>`  <sub>:99</sub>
-- `pub async fn load_graduate_credit_map( &self, force: bool, ) -> Result<GraduateCreditMapOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/graduate_credit_map.rs:102</sub>
+- `pub type GraduateCreditMapOutcome = DataOutcome<GraduateCreditMap>;`
+  <sub>type · rust/crates/ginkgo_core/src/application/graduate_credit_map.rs:95</sub>
+- `pub async fn load_graduate_credit_map( &self, force: bool, ) -> Result<DataOutcome<GraduateCreditMap>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/graduate_credit_map.rs:98</sub>
 
 ## homework
 
@@ -220,10 +220,12 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:26</sub>
 - `pub async fn load_library_bookings( &self, force_refresh: bool, ) -> Result<LibraryBookingsOutcome, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:38</sub>
+- `pub async fn resolve_library_qr( &self, raw: &str, ) -> Result<crate::features::library::LibraryQrResolution, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:44</sub>
 - `pub async fn reserve_library_seat( &self, area_id: &str, seat_id: &str, slot: LibrarySlot, ) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:47</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:53</sub>
 - `pub async fn perform_library_action(&self, booking_id: &str, action: &str) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:57</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:63</sub>
 
 ## library_books
 
@@ -245,9 +247,9 @@
 ## mod
 
 - `pub struct Workspace<U>`
-  <sub>struct · rust/crates/ginkgo_core/src/application/mod.rs:15</sub>
+  <sub>struct · rust/crates/ginkgo_core/src/application/mod.rs:18</sub>
 - `pub fn new(upstream: U) -> Self {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/mod.rs:19</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/mod.rs:22</sub>
 
 ## network_account
 
@@ -292,8 +294,10 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/session.rs:59</sub>
 - `pub async fn purge_credentials(&self) {…}` — Second sign-out step: delete saved passwords. Deliberately separate so
   <sub>fn · rust/crates/ginkgo_core/src/application/session.rs:64</sub>
-- `pub fn clear_snapshots(&self) {…}`
+- `pub async fn saved_credential(&self) -> Result<Option<(String, String)>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/session.rs:67</sub>
+- `pub fn clear_snapshots(&self) {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/session.rs:70</sub>
 
 ## shuttle
 
@@ -302,27 +306,40 @@
 
 ## tasks_service
 
-- `pub fn edit( root: &Path, account: &str, action: &str, id: Option<&str>, title: Option<&str>, due: Option<&str>, completed: Option<bool>, ) -> Result<Vec<Task>, AppError> {…}` — Account is derived by the bridge from the authenticated Rust session.
-  <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:12</sub>
-- `pub fn edit_tasks( &self, root: &Path, action: &str, id: Option<&str>, title: Option<&str>, due: Option<&str>, completed: Option<bool>, ) -> Result<Vec<Task>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:76</sub>
+- `pub enum TaskCommand<'a>` — Typed local task CRUD command.
+  <sub>enum · rust/crates/ginkgo_core/src/application/tasks_service.rs:12</sub>
+- `pub fn parse( action: &str, id: Option<&'a str>, title: Option<&'a str>, due: Option<&'a str>, completed: Option<bool>, ) -> Result<Self, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:38</sub>
+- `pub fn execute( root: &Path, account: &str, command: TaskCommand<'_>, ) -> Result<Vec<Task>, AppError> {…}` — Account is derived by the bridge from the authenticated Rust session.
+  <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:75</sub>
+- `pub fn edit_tasks(&self, root: &Path, command: TaskCommand<'_>) -> Result<Vec<Task>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:144</sub>
 
 ## cgyy_pending_store
 
-- `pub(crate) enum Pending`
-  <sub>enum · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:19</sub>
-- `pub(crate) struct PendingStore`
-  <sub>struct · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:33</sub>
-- `pub(crate) fn new(root: &Path, account: &str) -> Result<Self, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:38</sub>
-- `pub(crate) fn inspect(&self) -> Result<Pending, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:50</sub>
-- `pub(crate) fn create(&self) -> Result<bool, AppError> {…}` — Returns true only for the caller that created AND flushed the initial marker.
-  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:76</sub>
-- `pub(crate) fn clear(&self) -> Result<(), AppError> {…}` — Only after a proven terminal mutation or upstream-validated acknowledgment.
-  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:110</sub>
+- `pub enum Pending`
+  <sub>enum · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:20</sub>
+- `pub trait CgyyPendingStore: Send + Sync` — Async port for persisting the CGYY restart guard off async executor worker threads.
+  <sub>trait · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:28</sub>
+    - `fn inspect( &self, root: &Path, account: &str, ) -> Future<Result<Pending, AppError>>;`  <sub>:29</sub>
+    - `fn create( &self, root: &Path, account: &str, ) -> Future<Result<bool, AppError>>;`  <sub>:35</sub>
+    - `fn clear( &self, root: &Path, account: &str, ) -> Future<Result<(), AppError>>;`  <sub>:41</sub>
+- `pub struct SyncFileCgyyPendingStore;` — Synchronous filesystem implementation for direct callers and core unit tests.
+  <sub>struct · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:52</sub>
+- `pub struct PendingStore`
+  <sub>struct · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:75</sub>
+- `pub fn new(root: &Path, account: &str) -> Result<Self, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:80</sub>
+- `pub fn inspect(&self) -> Result<Pending, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:92</sub>
+- `pub fn create(&self) -> Result<bool, AppError> {…}` — Returns true only for the caller that created AND flushed the initial marker.
+  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:118</sub>
+- `pub fn clear(&self) -> Result<(), AppError> {…}` — Only after a proven terminal mutation or upstream-validated acknowledgment.
+  <sub>fn · rust/crates/ginkgo_core/src/cgyy_pending_store.rs:152</sub>
 
 ## tasks_store
 
+- `pub(crate) const MAX_TASKS_FILE_BYTES: u64 = 2 * 1024 * 1024;` — Upper bound on a single account's local task document (2 MiB).
+  <sub>const · rust/crates/ginkgo_core/src/tasks_store.rs:14</sub>
 - `pub fn transact( root: &Path, account: &str, change: impl FnOnce(&mut Vec<Task>) -> Result<(), AppError>, ) -> Result<Vec<Task>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/tasks_store.rs:15</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/tasks_store.rs:22</sub>

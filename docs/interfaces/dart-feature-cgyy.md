@@ -64,9 +64,9 @@
 ## features/cgyy/cgyy_booking_page.dart
 
 - `class CgyyBookingPage extends StatefulWidget` — Mirrors IOSCgyyView's grouped native form and explicit confirmation flow.
-  <sub>class · features/cgyy/cgyy_booking_page.dart:17</sub>
-    - `const CgyyBookingPage({ super.key, required this.gateway, required this.siteId, required this.siteName, required this.date, });`  <sub>:18</sub>
-    - `State<CgyyBookingPage> createState() => …`  <sub>:29</sub>
+  <sub>class · features/cgyy/cgyy_booking_page.dart:18</sub>
+    - `const CgyyBookingPage({ super.key, required this.gateway, required this.siteId, required this.siteName, required this.date, });`  <sub>:19</sub>
+    - `State<CgyyBookingPage> createState() => …`  <sub>:30</sub>
 
 ## features/cgyy/cgyy_booking_slots.dart
 

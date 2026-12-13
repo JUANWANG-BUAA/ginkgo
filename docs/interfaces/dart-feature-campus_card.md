@@ -8,6 +8,6 @@
 ## features/campus_card/campus_card_page.dart
 
 - `class CampusCardPage extends StatefulWidget`
-  <sub>class · features/campus_card/campus_card_page.dart:18</sub>
-    - `const CampusCardPage({super.key, this.gateway});`  <sub>:19</sub>
-    - `State<CampusCardPage> createState() => …`  <sub>:23</sub>
+  <sub>class · features/campus_card/campus_card_page.dart:20</sub>
+    - `const CampusCardPage({super.key, this.gateway});`  <sub>:21</sub>
+    - `State<CampusCardPage> createState() => …`  <sub>:25</sub>

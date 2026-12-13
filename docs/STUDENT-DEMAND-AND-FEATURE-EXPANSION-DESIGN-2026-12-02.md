@@ -27,7 +27,7 @@
 | `#59` `#109` | 早期不支持研究生账号；研究生课表遇 `JCFADM=null` 整页崩溃 | Ginkgo 原生支持本科/研究生双教务，且 [graduate.rs](../rust/crates/ginkgo_upstream/src/codecs/schedule/graduate.rs) 已用 `optional_string` 安全容错（仅可补一条 fixture 锁回归） |
 | `#110` `#137` | 无法自动适配直连/WebVPN；未勾选“保存密码”导致登录后功能全挂 | Ginkgo 已有自动路线与单次内存会话，不依赖勾选保存密码 |
 | `#132` | 首页混排待办列表所有标签全用同一主色，分不清 SPOC/考试/博雅 | Ginkgo 「今天」页采用结构化独立分区（课程/签到/考试/作业/个人待办各有独立区头与语义图标），不存在 UBAA 的单列混排同色标签问题 |
-| `#164` | 首页精简日课表接口漏掉后选实验课，误切明日课表 | Ginkgo 的 [schedule_service.rs](../rust/crates/ginkgo_upstream/src/services/schedule_service.rs) 直接复用周课表拉取，无此接口分叉 |
+| `#164` | 首页精简日课表接口漏掉后选实验课，误切明日课表 | Ginkgo 的 [schedule_service/mod.rs](../rust/crates/ginkgo_upstream/src/services/schedule_service/mod.rs) 直接复用周课表拉取，无此接口分叉 |
 | `#141` `#142` `#145` | 2026-11-19 学校关闭 `:8347`/`:8081` 直签提交导致签到报 `ERRCODE=101` | Ginkgo 主路径已采用实时签到二维码展示与相册保存（[checkin_http.rs](../rust/crates/ginkgo_upstream/src/adapters/checkin_http.rs)），未走失效直签提交 |
 | `#91` | 缺少把课表导入手机系统日历的 `.ics` 导出 | Ginkgo 批次 B4 已实现 [schedule_ics.dart](../flutter/lib/application/schedule_ics.dart) 标准 `.ics` 导出 |
 | PR `#157` (`cookie`) | `cookie` crate 存在 `RUSTSEC-2026-0594` 需升级至 `0.18.3` | 已查 `rust/Cargo.lock`，Ginkgo 未依赖 `cookie` crate，不受影响 |

@@ -47,7 +47,7 @@
 | 课程签到：当天/历史、重复冲突合并、阶段反馈、签到码展示与保存、前台只读刷新、单课提醒 | 签到入口 | 学校只读查询、课前 10 分钟签到码准备与状态回查；iClass | [§7.2 签到状态](API.md#72-iclass-签到状态与手动提交写协议尚待真实验收) | 日期隔离快照；课程隐藏偏好与提醒已读摘要按账号保存。通过 `prepare_checkin_qr` 获取领域层编码的二维码矩阵（原始 URL 不跨 FFI），支持单张覆写保存至相册与状态只读回查，见 [本轮记录](_audit/2026-11-23-session-scroll-and-health-repair.md)。真机闭环及后台覆盖仍待验收。 |
 | 图书馆：馆→区→时段→座位、当前/历史预约、公开人数、Android 扫码选座/签到；预约及入座状态管理 | 预约→图书馆座位（Android 含「扫一扫座位 / 图书条码」） | 学校只读 + 用户确认后单次预约/签到/返回入座/暂离/离馆/类型匹配取消；booking.lib 与图书馆公开网站 | [§5.2 查询与预约](API.md#52-业务端点全部-post-json)、[§5.3 加密](API.md#53-预约请求加密aes-cbc)、[§5.5 人数](API.md#55-官网实时空间数据公开只读)、[§5.6 状态操作](API.md#56-当前预约与座位状态操作前端静态取证写入未验收) | 分区/按页进程快照，历史每页 40 条；公共人数 Cookie 隔离，镜像未迁移 Apple 的 60 天趋势。Android 经 `PlatformActions.qrScanner` 扫码后由 Rust 白名单解析短链并只读核对状态，不直接调用自动落单接口；Windows 隐藏扫码入口。动作依明确资格提示、确认、单次提交和回查；真实写入与实机扫码未验收。本人借阅为下述独立只读模块，不复用选座 token；教学楼 CGYY 不是图书馆研讨室。 |
 | 本人借阅（工作树，待真实验收） | 服务目录→本人借阅；宽屏空间资源侧栏 | 用户主动只读；OPAC 私人 Cookie 会话 | [§6.2 本人借阅](API.md#62-本人借阅与隐私) | 独立 gateway，按需查询、逐页读取，失败与确认空分别呈现；离开栏目/后台/换账号清除页面记录，不持久化、不提醒、不续借。认证入口为公开配置与静态证据，App 实际认证、非空字段与多页仍待验收。见 [记录](_audit/2026-10-26-library-loans-integration.md)。 |
-| 公开查书与馆藏：关键词、相关度/出版年/题名排序及升降序、按需查看复本 | 图书馆→查书目与馆藏 | 匿名公开只读；OPAC，与预约会话隔离 | [§6 目录与馆藏](API.md#6-图书目录馆藏与本人借阅2026-10-23-部分只读验证) | 只消费领域投影；馆藏原文状态，不将计划馆藏或未知状态伪造成可借；不含本人借阅、续借、预约。 |
+| 公开查书与馆藏：关键词、相关度/出版年/题名排序及升降序、Android 扫 ISBN 条码、按需查看复本 | 图书馆→查书目与馆藏 | 匿名公开只读；OPAC，与预约会话隔离 | [§6 目录与馆藏](API.md#6-图书目录馆藏与本人借阅2026-10-23-部分只读验证) | 只消费领域投影；Android 仅当 `qrScanner` 可用时展示扫条码按钮并校验 13 位 `978`/`979` ISBN 后填入检索（Windows 自动隐藏）；馆藏原文状态，不将计划馆藏或未知状态伪造成可借；不含本人借阅、续借、预约。 |
 | 校园卡余额（工作树，待真实验收） | 服务目录→校园卡；宽屏校园侧栏 | 用户主动只读；航财通与北航统一认证 | [§6E 校园卡余额](API.md#6e-校园卡余额官方前端与脱敏结构真实-app-验收中) | 独立 `CampusCardGateway`，点击才读取；金额默认遮挡，失败仅在本页保留旧值；离页/后台/换账号清除，不持久化、不轮询；不含银行卡、消费明细、充值或挂失。真实回跳与金额一致性未验收。 |
 | 财务收入（工作树，待真实验收） | 服务目录→财务收入；宽屏校园侧栏 | 用户主动只读；网上财务综合信息系统 | [§6H 财务收入查询](API.md#6h-财务收入查询网上财务综合信息系统工作树只读待真机验收) | 独立 `FinanceIncomeGateway`，按需读取助研津贴、助学金与劳务费记录；金额默认遮挡，白名单剥离证件号与银行卡号；离页/后台/切账号立即清除内存，不持久化、无资金写操作。 |
 | 网费与流量（工作树，待真实验收） | 服务目录→网费与流量；宽屏校园侧栏 | 用户主动只读；统一信息门户与网络自助服务 | [§6I 门户个人指标与网费流量](API.md#6i-门户个人指标与网费流量统一门户与网络自助工作树只读待真机验收) | 独立 `NetworkAccountGateway`，按需读取网费余额、门户个人统计指标与校园网流量（含套餐可用流量 1024 进制折算）；金额默认遮挡、支持局部成功提示，离页/后台/切账号清除内存，不接入充值写操作。 |
@@ -76,11 +76,11 @@
 
 CGYY 写能力单列为 `CgyyBookingGateway.executeCgyy(Map<String, Object?>)`，不因具备 `CgyyGateway.cgyy(...)` 的只读能力就自动获得写权限。只读接口的 `kind` 为 `venues` / `day` / `orders` / `order` / `lockCode`，与下列命令的 `action` 不混用；`order` 的 `siteId` 传订单 ID，订单详情和门锁码不走查询快照。
 
-R-19 迁移后桥接全部返回类型化 DTO：只读命令返回 `CgyyLoadResponse`（五个 `kind` 各占一个可空形状字段，互斥），写命令返回 `CgyyActionResultResponse`。**返回类型不代表调用没有副作用**；`executeCgyy` 同样可能写学校系统。学校响应到 DTO 的净化投影在 Rust 端完成，Dart `infrastructure/cgyy_decode.dart` 只做 DTO → 呈现模型投影；错误通过 DTO 的 `failure` 字段表达，不能只按 `state` 处理错误。参见 [bridge DTO](../rust/crates/ginkgo_flutter_bridge/src/api/live.rs)、[命令入口](../rust/crates/ginkgo_flutter_bridge/src/api/live/utilities.rs)与[Dart 解码](../flutter/lib/infrastructure/cgyy_decode.dart)。
+R-19 迁移后桥接全部返回类型化 DTO：只读命令返回 `CgyyLoadResponse`（五个 `kind` 各占一个可空形状字段，互斥），写命令返回 `CgyyActionResultResponse`。**返回类型不代表调用没有副作用**；`executeCgyy` 同样可能写学校系统。学校响应到 DTO 的净化投影在 Rust 端完成，Dart `infrastructure/cgyy_decode.dart` 只做 DTO → 呈现模型投影；错误通过 DTO 的 `failure` 字段表达，不能只按 `state` 处理错误。参见 [bridge DTO](../rust/crates/ginkgo_flutter_bridge/src/api/live.rs)、[命令入口](../rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs)与[Dart 解码](../flutter/lib/infrastructure/cgyy_decode.dart)。
 
 ## 4. CGYY 本地 JSON 契约
 
-以下为当前源码契约，不是另起一套学校端点。依据为领域 [cgyy_booking.rs](../rust/crates/ginkgo_domain/src/features/cgyy_booking.rs)、[cgyy.rs](../rust/crates/ginkgo_domain/src/features/cgyy.rs)、core [命令编排](../rust/crates/ginkgo_core/src/application/cgyy.rs)、upstream [写流程](../rust/crates/ginkgo_upstream/src/services/cgyy_booking_service.rs)。
+以下为当前源码契约，不是另起一套学校端点。依据为领域 [cgyy_booking.rs](../rust/crates/ginkgo_domain/src/features/cgyy_booking.rs)、[cgyy.rs](../rust/crates/ginkgo_domain/src/features/cgyy.rs)、core [命令编排](../rust/crates/ginkgo_core/src/application/cgyy.rs)、upstream [写流程](../rust/crates/ginkgo_upstream/src/services/cgyy_booking_service/mod.rs)。
 
 ### 4.1 信封与账号绑定
 

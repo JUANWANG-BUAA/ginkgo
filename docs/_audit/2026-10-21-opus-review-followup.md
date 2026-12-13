@@ -10,7 +10,7 @@
 
 ### 1. 共享 fixture 仍不足以约束双端解析
 
-**定位**：[Rust runner](../../rust/crates/ginkgo_upstream/tests/contracts.rs)、[契约路由](../../rust/crates/ginkgo_upstream/src/services/contracts.rs)、[Swift 新 runner](../../BUAA-AssistantTests/SharedParserContractTests.swift)。原有 Swift 测试已共享规则样例，但多数上游解析样例只在 Rust 执行；原评审提出的漂移风险成立，不能据“都在 fixtures/”推断双端已经一致。
+**定位**：[Rust runner](../../rust/crates/ginkgo_upstream/tests/contracts.rs)、[契约路由](../../rust/crates/ginkgo_upstream/tests/contracts/router.rs)、[Swift 新 runner](../../BUAA-AssistantTests/SharedParserContractTests.swift)。原有 Swift 测试已共享规则样例，但多数上游解析样例只在 Rust 执行；原评审提出的漂移风险成立，不能据“都在 fixtures/”推断双端已经一致。
 
 **改进**：Swift 递归读取 Rust 同一目录的版本化 JSON，调用生产 CasPageParser、ScheduleParser、GradeParser 和 SPOC 加密实现，对同一 `expected` 断言。只转换属性命名、缺值 null、稳定错误码；没有复制响应、重写解析算法或修改期望来消除差异。首批覆盖 CAS、学期 / 周次 / 本科课程 / 考试、成绩 / 学期码、SPOC 加密。iOS 工程通过 XcodeGen 再生成以纳入测试，未手改工程。
 

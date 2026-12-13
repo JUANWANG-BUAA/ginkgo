@@ -17,6 +17,8 @@
 - [features/library/library_holdings_page.dart](#featureslibrarylibraryholdingspagedart) (1)
 - [features/library/library_loans_page.dart](#featureslibrarylibraryloanspagedart) (1)
 - [features/library/library_page.dart](#featureslibrarylibrarypagedart) (1)
+- [features/library/library_scan_flow.dart](#featureslibrarylibraryscanflowdart) (1)
+- [features/library/library_scan_sheet.dart](#featureslibrarylibraryscansheetdart) (1)
 - [features/library/library_seat_page.dart](#featureslibrarylibraryseatpagedart) (1)
 - [features/library/library_slot_page.dart](#featureslibrarylibraryslotpagedart) (1)
 - [features/library/library_stats_page.dart](#featureslibrarylibrarystatspagedart) (1)
@@ -41,9 +43,9 @@
 ## features/library/library_books_page.dart
 
 - `class LibraryBooksPage extends StatefulWidget` — Public OPAC search. Anonymous, read-only and never personal: holdings are
-  <sub>class · features/library/library_books_page.dart:17</sub>
-    - `const LibraryBooksPage({super.key, required this.service});`  <sub>:18</sub>
-    - `State<LibraryBooksPage> createState() => …`  <sub>:21</sub>
+  <sub>class · features/library/library_books_page.dart:19</sub>
+    - `const LibraryBooksPage({ super.key, required this.service, this.initialQuery, this.qrScanner, });`  <sub>:20</sub>
+    - `State<LibraryBooksPage> createState() => …`  <sub>:30</sub>
 
 ## features/library/library_cards.dart
 
@@ -64,42 +66,42 @@
 
 ## features/library/library_controller.dart
 
-- `class LibraryController extends ChangeNotifier` — One library page owns its read snapshots and post-write readback queue.
-  <sub>class · features/library/library_controller.dart:12</sub>
-    - `bool loadingBookings = false, loadingVenues = false, submitting = false;`  <sub>:27</sub>
-    - `final Set<String> uncertainActions = {…}`  <sub>:28</sub>
-    - `int get bookingRevision => …` — Every booking read invalidates confirmations from its previous snapshot.  <sub>:36</sub>
-    - `bool get busy => …`  <sub>:38</sub>
-    - `void invalidate() {…}` — Drops every in-flight read at its next await: call when the account or  <sub>:43</sub>
-    - `Future<void> load({bool force = false}) => …`  <sub>:63</sub>
-    - `Future<void> loadVenues({bool force = false}) => …`  <sub>:129</sub>
-    - `Future<void> loadBookings({bool force = false}) => …`  <sub>:177</sub>
-    - `Future<void> reservationChanged() async {…}` — A pre-write read must finish before the forced read can be published.  <sub>:215</sub>
-    - `Future<void> perform(LibraryBooking booking, String action) async {…}` — The page has already obtained explicit confirmation for this action.  <sub>:225</sub>
-    - `void dispose() {…}`  <sub>:267</sub>
+- `class LibraryController extends SafeChangeNotifier` — One library page owns its read snapshots and post-write readback queue.
+  <sub>class · features/library/library_controller.dart:11</sub>
+    - `bool loadingBookings = false, loadingVenues = false, submitting = false;`  <sub>:26</sub>
+    - `final Set<String> uncertainActions = {…}`  <sub>:27</sub>
+    - `int get bookingRevision => …` — Every booking read invalidates confirmations from its previous snapshot.  <sub>:34</sub>
+    - `bool get busy => …`  <sub>:36</sub>
+    - `void invalidate() {…}` — Drops every in-flight read at its next await: call when the account or  <sub>:41</sub>
+    - `Future<void> load({bool force = false}) => …`  <sub>:59</sub>
+    - `Future<void> loadVenues({bool force = false}) => …`  <sub>:125</sub>
+    - `Future<void> loadBookings({bool force = false}) => …`  <sub>:173</sub>
+    - `Future<void> reservationChanged() async {…}` — A pre-write read must finish before the forced read can be published.  <sub>:211</sub>
+    - `Future<void> perform(LibraryBooking booking, String action) async {…}` — The page has already obtained explicit confirmation for this action.  <sub>:221</sub>
+    - `void dispose() {…}`  <sub>:263</sub>
 
 ## features/library/library_controls.dart
 
 - `class LibrarySearchField extends StatelessWidget` — The catalogue search field: one magnifier row with a submit button. The
   <sub>class · features/library/library_controls.dart:9</sub>
-    - `const LibrarySearchField({ super.key, required this.controller, required this.placeholder, required this.onSubmit, required this.busy, this.boxKey, this.searchKey, this.submitKey, this.submitLabel = '检索', });`  <sub>:10</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:32</sub>
+    - `const LibrarySearchField({ super.key, required this.controller, required this.placeholder, required this.onSubmit, required this.busy, this.boxKey, this.searchKey, this.submitKey, this.submitLabel = '检索', this.onScan, this.scanKey, });`  <sub>:10</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:36</sub>
 - `class LibraryFilterField extends StatelessWidget` — A free-text filter over a list that is already on screen. It filters
-  <sub>class · features/library/library_controls.dart:91</sub>
-    - `const LibraryFilterField({ super.key, required this.placeholder, required this.onChanged, this.filterKey, });`  <sub>:92</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:104</sub>
-- `class LibrarySortControl extends StatelessWidget` — The sort selector of the public catalogue: one segmented control plus a
   <sub>class · features/library/library_controls.dart:113</sub>
-    - `const LibrarySortControl({ super.key, required this.sort, required this.descending, required this.busy, required this.onSortChanged, required this.onDirectionToggled, this.rowKey, this.sortKey, this.directionKey, this.options = const {'relevance': '相关度', 'pub_year': '出版年', 'title': '题名'}, });`  <sub>:114</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:138</sub>
+    - `const LibraryFilterField({ super.key, required this.placeholder, required this.onChanged, this.filterKey, });`  <sub>:114</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:126</sub>
+- `class LibrarySortControl extends StatelessWidget` — The sort selector of the public catalogue: one segmented control plus a
+  <sub>class · features/library/library_controls.dart:135</sub>
+    - `const LibrarySortControl({ super.key, required this.sort, required this.descending, required this.busy, required this.onSortChanged, required this.onDirectionToggled, this.rowKey, this.sortKey, this.directionKey, this.options = const {'relevance': '相关度', 'pub_year': '出版年', 'title': '题名'}, });`  <sub>:136</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:160</sub>
 - `class LibraryPager extends StatelessWidget` — The pager of a school-paged list. The current page is always stated in
-  <sub>class · features/library/library_controls.dart:180</sub>
-    - `const LibraryPager({ super.key, required this.page, required this.hasMore, required this.busy, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.labelKey, });`  <sub>:181</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:203</sub>
+  <sub>class · features/library/library_controls.dart:202</sub>
+    - `const LibraryPager({ super.key, required this.page, required this.hasMore, required this.busy, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.labelKey, });`  <sub>:203</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:225</sub>
 - `class LibraryPageButtons extends StatelessWidget` — The plain previous / next controls of a list that the school pages. The
-  <sub>class · features/library/library_controls.dart:266</sub>
-    - `const LibraryPageButtons({ super.key, required this.canGoPrevious, required this.canGoNext, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.spread = true, });`  <sub>:267</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:290</sub>
+  <sub>class · features/library/library_controls.dart:288</sub>
+    - `const LibraryPageButtons({ super.key, required this.canGoPrevious, required this.canGoNext, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.spread = true, });`  <sub>:289</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:312</sub>
 
 ## features/library/library_history_page.dart
 
@@ -125,9 +127,22 @@
 ## features/library/library_page.dart
 
 - `class LibraryPage extends StatefulWidget` — Library hierarchy and explicit, single-attempt booking actions.
-  <sub>class · features/library/library_page.dart:23</sub>
-    - `const LibraryPage({super.key, required this.service, this.onOpenLoans});`  <sub>:24</sub>
-    - `State<LibraryPage> createState() => …`  <sub>:28</sub>
+  <sub>class · features/library/library_page.dart:25</sub>
+    - `const LibraryPage({ super.key, required this.service, this.platformActions = const PlatformActions(), this.onOpenLoans, });`  <sub>:26</sub>
+    - `State<LibraryPage> createState() => …`  <sub>:36</sub>
+
+## features/library/library_scan_flow.dart
+
+- `Future<void> startLibraryScanFlow({ required BuildContext context, required LibraryGateway service, required LibraryController controller, required LibraryController Function() currentController, required QrScanner? qrScanner, }) async {…}` — Orchestrates scanning a library QR or ISBN barcode, resolving it via Rust,
+  <sub>function · features/library/library_scan_flow.dart:18</sub>
+
+## features/library/library_scan_sheet.dart
+
+- `class LibraryScanSheet extends StatefulWidget` — Modal sheet displaying scanned library seat state, matched booking actions,
+  <sub>class · features/library/library_scan_sheet.dart:17</sub>
+    - `const LibraryScanSheet({ super.key, required this.service, required this.controller, required this.currentController, required this.resolution, required this.onOpenAreaSeats, });`  <sub>:18</sub>
+    - `final LibraryController Function() currentController;`  <sub>:29</sub>
+    - `State<LibraryScanSheet> createState() => …`  <sub>:34</sub>
 
 ## features/library/library_seat_page.dart
 

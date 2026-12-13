@@ -5,32 +5,38 @@
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 系统设置、更新门禁与启动更新。
 
+## platform/android_qr_scanner.dart
+
+- `Future<String?> scanAndroidQrCode( BuildContext context, { QrScanMode mode = QrScanMode.library, }) => …` — Launches the Android Cupertino QR/barcode scanner route and returns the
+  <sub>function · platform/android_qr_scanner.dart:13</sub>
+
 ## platform/android_update_controller.dart
 
 - `enum UpdateDownloadSource`
-  <sub>enum · platform/android_update_controller.dart:12</sub>
-    - `const UpdateDownloadSource(this.label);`  <sub>:18</sub>
+  <sub>enum · platform/android_update_controller.dart:13</sub>
+    - `const UpdateDownloadSource(this.label);`  <sub>:19</sub>
 - `enum UpdateDownloadPhase { idle, downloading, paused, verifying, ready, failed }`
-  <sub>enum · platform/android_update_controller.dart:22</sub>
+  <sub>enum · platform/android_update_controller.dart:23</sub>
 - `typedef UpdateRoot = Future<Directory> Function();`
-  <sub>typedef · platform/android_update_controller.dart:24</sub>
-- `typedef ApkInstaller = Future<String> Function(AndroidDownload asset);`
   <sub>typedef · platform/android_update_controller.dart:25</sub>
-- `class AndroidUpdateController extends ChangeNotifier`
-  <sub>class · platform/android_update_controller.dart:30</sub>
-    - `static final shared = AndroidUpdateController();`  <sub>:39</sub>
-    - `final HttpClient Function() _newClient;`  <sub>:41</sub>
-    - `UpdateDownloadPhase phase = UpdateDownloadPhase.idle;`  <sub>:54</sub>
-    - `UpdateDownloadSource source = UpdateDownloadSource.automatic;`  <sub>:55</sub>
-    - `int received = 0;`  <sub>:57</sub>
-    - `bool installing = false;`  <sub>:61</sub>
-    - `bool get busy => …`  <sub>:62</sub>
-    - `double get progress => …`  <sub>:63</sub>
-    - `void selectSource(UpdateDownloadSource value) {…}`  <sub>:65</sub>
-    - `String get sizeLabel => …`  <sub>:71</sub>
-    - `void pause() {…}`  <sub>:80</sub>
-    - `Future<void> download(AndroidDownload next) async {…}`  <sub>:86</sub>
-    - `Future<void> install() async {…}`  <sub>:283</sub>
+- `typedef ApkInstaller = Future<String> Function(AndroidDownload asset);`
+  <sub>typedef · platform/android_update_controller.dart:26</sub>
+- `class AndroidUpdateController extends SafeChangeNotifier`
+  <sub>class · platform/android_update_controller.dart:31</sub>
+    - `static final shared = AndroidUpdateController();`  <sub>:40</sub>
+    - `final HttpClient Function() _newClient;`  <sub>:42</sub>
+    - `UpdateDownloadPhase phase = UpdateDownloadPhase.idle;`  <sub>:55</sub>
+    - `UpdateDownloadSource source = UpdateDownloadSource.automatic;`  <sub>:56</sub>
+    - `int received = 0;`  <sub>:58</sub>
+    - `bool installing = false;`  <sub>:62</sub>
+    - `bool get busy => …`  <sub>:63</sub>
+    - `double get progress {…}`  <sub>:64</sub>
+    - `void dispose() {…}`  <sub>:71</sub>
+    - `void selectSource(UpdateDownloadSource value) {…}`  <sub>:77</sub>
+    - `String get sizeLabel => …`  <sub>:83</sub>
+    - `void pause() {…}`  <sub>:94</sub>
+    - `Future<void> download(AndroidDownload next) async {…}`  <sub>:100</sub>
+    - `Future<void> install() async {…}`  <sub>:302</sub>
 
 ## platform/external_links.dart
 

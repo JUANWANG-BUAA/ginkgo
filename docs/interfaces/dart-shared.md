@@ -11,8 +11,10 @@
 - [shared/checkin_sessions.dart](#sharedcheckinsessionsdart) (2)
 - [shared/checkin_visibility.dart](#sharedcheckinvisibilitydart) (5)
 - [shared/course_visibility.dart](#sharedcoursevisibilitydart) (2)
+- [shared/currency_format.dart](#sharedcurrencyformatdart) (1)
 - [shared/homework_projection.dart](#sharedhomeworkprojectiondart) (7)
 - [shared/homework_visibility.dart](#sharedhomeworkvisibilitydart) (3)
+- [shared/isbn.dart](#sharedisbndart) (1)
 - [shared/query_cache_scope.dart](#sharedquerycachescopedart) (1)
 - [shared/reminder_controller.dart](#sharedremindercontrollerdart) (1)
 - [shared/reminder_rules.dart](#sharedreminderrulesdart) (2)
@@ -24,18 +26,18 @@
 ## shared/app_preferences.dart
 
 - `enum AppAppearance`
-  <sub>enum · shared/app_preferences.dart:5</sub>
-    - `const AppAppearance(this.label, this.brightness);`  <sub>:10</sub>
+  <sub>enum · shared/app_preferences.dart:6</sub>
+    - `const AppAppearance(this.label, this.brightness);`  <sub>:11</sub>
 - `enum AppAccent`
-  <sub>enum · shared/app_preferences.dart:17</sub>
-    - `const AppAccent(this.label, this.color);`  <sub>:44</sub>
+  <sub>enum · shared/app_preferences.dart:18</sub>
+    - `const AppAccent(this.label, this.color);`  <sub>:45</sub>
 - `typedef PreferencesWriter = Future<void> Function(Map<String, Object> value);`
-  <sub>typedef · shared/app_preferences.dart:49</sub>
-- `typedef PreferencesReader = Future<Map<String, Object?>?> Function();`
   <sub>typedef · shared/app_preferences.dart:50</sub>
-- `class AppPreferences extends ChangeNotifier` — Device-wide display choices and the session-flow marker only. Credentials
-  <sub>class · shared/app_preferences.dart:55</sub>
-    - `static final shared = AppPreferences();`  <sub>:62</sub>
+- `typedef PreferencesReader = Future<Map<String, Object?>?> Function();`
+  <sub>typedef · shared/app_preferences.dart:51</sub>
+- `class AppPreferences extends SafeChangeNotifier` — Device-wide display choices and the session-flow marker only. Credentials
+  <sub>class · shared/app_preferences.dart:56</sub>
+    - `static final shared = AppPreferences();`  <sub>:63</sub>
     - `bool get readFailed => …` — An unreadable settings file cannot establish the saved sign-out choice.  <sub>:73</sub>
     - `AppAppearance appearance = AppAppearance.system;`  <sub>:74</sub>
     - `AppAccent accent = AppAccent.green;`  <sub>:75</sub>
@@ -48,22 +50,22 @@
     - `String routeMode = 'automatic';` — Chosen network route, kept so the login page and the next start use the  <sub>:96</sub>
     - `bool revealSensitiveAmounts = true;` — Remembers whether the user prefers revealing sensitive balance amounts  <sub>:101</sub>
     - `int loginRejectedCount = 0;` — Local client-side login rejection pacing persisted across app restarts.  <sub>:113</sub>
-    - `Future<void> restore() async {…}`  <sub>:124</sub>
-    - `Future<void> retrySave() => …` — Retries the current local snapshot without changing any setting.  <sub>:250</sub>
-    - `void dispose() {…}`  <sub>:253</sub>
-    - `Future<void> update({ AppAppearance? appearance, AppAccent? accent, bool? compactLists, bool? reduceMotion, double? textSize, }) {…}`  <sub>:258</sub>
-    - `Future<void> setRouteMode(String value) {…}` — Persists the network route chosen on the login page.  <sub>:274</sub>
-    - `Future<void> setRememberPassword(bool value) {…}` — Persists the user's remember-password switch preference (boolean only).  <sub>:280</sub>
-    - `Future<void> setExplicitSignOut(bool value) {…}` — Records or clears the explicit sign-out marker with the same serialized  <sub>:288</sub>
-    - `Future<void> setRevealSensitiveAmounts(bool value) {…}`  <sub>:295</sub>
-    - `Future<void> setLastMobileTab(String id) {…}`  <sub>:301</sub>
-    - `Future<void> setFavoriteLibraryArea(String id, String name) {…}`  <sub>:307</sub>
-    - `Future<void> setLoginRetryBackoff({ required int rejectedCount, int? retryUntilEpochMs, }) {…}` — Persists client-side login rejection pacing so restarting the app does not  <sub>:318</sub>
-    - `Future<void> clearLoginRetryBackoff() => …` — Clears persisted login pacing after a verified sign-in.  <sub>:337</sub>
+    - `Future<void> restore() async {…}`  <sub>:122</sub>
+    - `Future<void> retrySave() => …` — Retries the current local snapshot without changing any setting.  <sub>:248</sub>
+    - `Future<void> update({ AppAppearance? appearance, AppAccent? accent, bool? compactLists, bool? reduceMotion, double? textSize, }) {…}`  <sub>:250</sub>
+    - `Future<void> setRouteMode(String value) {…}` — Persists the network route chosen on the login page.  <sub>:266</sub>
+    - `Future<void> setRememberPassword(bool value) {…}` — Persists the user's remember-password switch preference (boolean only).  <sub>:272</sub>
+    - `Future<void> setExplicitSignOut(bool value) {…}` — Records or clears the explicit sign-out marker with the same serialized  <sub>:280</sub>
+    - `Future<void> setRevealSensitiveAmounts(bool value) {…}`  <sub>:287</sub>
+    - `Future<void> setLastMobileTab(String id) {…}`  <sub>:293</sub>
+    - `Future<void> setFavoriteLibraryArea(String id, String name) {…}`  <sub>:299</sub>
+    - `Future<void> setLoginRetryBackoff({ required int rejectedCount, int? retryUntilEpochMs, }) {…}` — Persists client-side login rejection pacing so restarting the app does not  <sub>:310</sub>
+    - `Future<void> clearLoginRetryBackoff() => …` — Clears persisted login pacing after a verified sign-in.  <sub>:329</sub>
 - `class AppPreferencesScope extends InheritedNotifier<AppPreferences>`
-  <sub>class · shared/app_preferences.dart:341</sub>
-    - `const AppPreferencesScope({ super.key, required AppPreferences preferences, required super.child, }) : super(notifier: preferences);`  <sub>:342</sub>
-    - `static AppPreferences of(BuildContext context) => …`  <sub>:348</sub>
+  <sub>class · shared/app_preferences.dart:333</sub>
+    - `const AppPreferencesScope({ super.key, required AppPreferences preferences, required super.child, }) : super(notifier: preferences);`  <sub>:334</sub>
+    - `static AppPreferences of(BuildContext context) => …`  <sub>:340</sub>
+    - `static AppPreferences read(BuildContext context) => …` — Non-subscribing lookup safe inside event callbacks and async handlers.  <sub>:347</sub>
 
 ## shared/checkin_sessions.dart
 
@@ -87,24 +89,28 @@
 
 ## shared/course_visibility.dart
 
-- `class CourseVisibility extends ChangeNotifier` — User classification, isolated by account and upstream system. SPOC and
-  <sub>class · shared/course_visibility.dart:8</sub>
-    - `final Future<void> Function(Set<String>)? save;`  <sub>:12</sub>
-    - `final Future<Set<String>> Function()? load;`  <sub>:13</sub>
-    - `bool ready = false;`  <sub>:15</sub>
-    - `bool loadFailed = false;` — A failed read locks editing until an explicit retry succeeds, so a  <sub>:19</sub>
-    - `void dispose() {…}`  <sub>:26</sub>
-    - `void notifyListeners() {…}`  <sub>:32</sub>
-    - `bool hidden(String system, String id) => …`  <sub>:39</sub>
-    - `Future<void> restore() => …`  <sub>:41</sub>
-    - `Future<void> retryRestore() {…}` — Explicit retry after a failed read. Re-opens the restore path and applies  <sub>:45</sub>
-    - `Future<void> setHidden(String system, String id, bool hidden) {…}`  <sub>:82</sub>
+- `class CourseVisibility extends SafeChangeNotifier` — User classification, isolated by account and upstream system. SPOC and
+  <sub>class · shared/course_visibility.dart:10</sub>
+    - `final Future<void> Function(Set<String>)? save;`  <sub>:14</sub>
+    - `final Future<Set<String>> Function()? load;`  <sub>:15</sub>
+    - `bool ready = false;`  <sub>:17</sub>
+    - `bool loadFailed = false;` — A failed read locks editing until an explicit retry succeeds, so a  <sub>:21</sub>
+    - `bool hidden(String system, String id) => …`  <sub>:30</sub>
+    - `Future<void> restore() => …`  <sub>:32</sub>
+    - `Future<void> retryRestore() {…}` — Explicit retry after a failed read. Re-opens the restore path and applies  <sub>:36</sub>
+    - `Future<void> setHidden(String system, String id, bool hidden) {…}`  <sub>:74</sub>
 - `class CourseVisibilityScope extends StatefulWidget`
-  <sub>class · shared/course_visibility.dart:120</sub>
-    - `const CourseVisibilityScope({ super.key, required this.account, required this.controllerFactory, required this.child, });`  <sub>:121</sub>
-    - `final CourseVisibility Function(String account) controllerFactory;`  <sub>:128</sub>
-    - `static CourseVisibility? of(BuildContext context) => …`  <sub>:130</sub>
-    - `State<CourseVisibilityScope> createState() => …`  <sub>:134</sub>
+  <sub>class · shared/course_visibility.dart:113</sub>
+    - `const CourseVisibilityScope({ super.key, required this.account, required this.controllerFactory, required this.child, });`  <sub>:114</sub>
+    - `final CourseVisibility Function(String account) controllerFactory;`  <sub>:121</sub>
+    - `static CourseVisibility? of(BuildContext context) => …`  <sub>:123</sub>
+    - `static CourseVisibility? read(BuildContext context) => …` — Non-subscribing lookup safe inside callbacks, async handlers, and  <sub>:129</sub>
+    - `State<CourseVisibilityScope> createState() => …`  <sub>:133</sub>
+
+## shared/currency_format.dart
+
+- `String formatCnyMinor( int? minor, { bool visible = true, String empty = '--', bool spaced = true, }) {…}` — Formats a CNY amount stored in minor units (fen, 1/100 yuan) for display.
+  <sub>function · shared/currency_format.dart:6</sub>
 
 ## shared/homework_projection.dart
 
@@ -132,6 +138,11 @@
 - `List<HomeworkItem> personalHomeworkItems( Iterable<HomeworkItem> items, CourseVisibility? visibility, ) => …` — The dashboard, the full list and the reminder planner share one policy for
   <sub>function · shared/homework_visibility.dart:19</sub>
 
+## shared/isbn.dart
+
+- `String? normalizeIsbn13(String raw) {…}` — Validates and normalizes a 13-digit ISBN (`978`/`979` + valid EAN-13
+  <sub>function · shared/isbn.dart:3</sub>
+
 ## shared/query_cache_scope.dart
 
 - `class QueryCacheScope extends StatefulWidget` — Reset retained pages only after Rust has finished clearing its snapshots.
@@ -142,33 +153,33 @@
 
 ## shared/reminder_controller.dart
 
-- `class ReminderController extends ChangeNotifier` — Account-scoped read receipts contain only digests, not school content.
+- `class ReminderController extends SafeChangeNotifier` — Account-scoped read receipts contain only digests, not school content.
   <sub>class · shared/reminder_controller.dart:23</sub>
     - `final Future<String> Function() tasksRoot;`  <sub>:44</sub>
     - `final DateTime Function() clock;`  <sub>:46</sub>
     - `bool checkinEnabled = true, homeworkEnabled = true;`  <sub>:57</sub>
     - `bool courseEnabled = false, taskEnabled = false;`  <sub>:59</sub>
-    - `bool get busy => …`  <sub>:66</sub>
-    - `bool get settingsReady => …`  <sub>:69</sub>
-    - `bool get canRetryRestore => …`  <sub>:70</sub>
-    - `int scheduled = 0;`  <sub>:71</sub>
-    - `String digest(String key) => …`  <sub>:73</sub>
-    - `Future<void> restore() async {…}`  <sub>:78</sub>
-    - `void reportRestoreTimeout() {…}`  <sub>:123</sub>
-    - `List<ReminderPlan> get plans => …`  <sub>:151</sub>
-    - `int unread(String group) => …`  <sub>:163</sub>
-    - `void markRead(String group) {…}`  <sub>:172</sub>
-    - `void setActive(String group) {…}`  <sub>:190</sub>
-    - `Future<void> setEnabled(String group, bool value) async {…}`  <sub>:195</sub>
-    - `Future<void> updateSchedule(ScheduleResponse data) async {…}` — Failed or stale school reads never replace a previously accepted plan.  <sub>:225</sub>
-    - `Future<void> updateTasks(List<LocalTaskRecord> tasks) async {…}`  <sub>:241</sub>
-    - `void updateCheckin(CheckInResponse data) {…}`  <sub>:283</sub>
-    - `void updateHomework(HomeworkResponse data) {…}`  <sub>:307</sub>
-    - `Future<void> refresh({bool includeHomework = true}) async {…}`  <sub>:330</sub>
-    - `Future<void> reconcile() {…}`  <sub>:434</sub>
-    - `Future<void> reschedule() async {…}`  <sub>:516</sub>
-    - `Future<void> stop() async {…}`  <sub>:521</sub>
-    - `void dispose() {…}`  <sub>:536</sub>
+    - `bool get busy => …`  <sub>:67</sub>
+    - `bool get settingsReady => …`  <sub>:70</sub>
+    - `bool get canRetryRestore => …`  <sub>:71</sub>
+    - `int scheduled = 0;`  <sub>:72</sub>
+    - `String digest(String key) => …`  <sub>:74</sub>
+    - `Future<void> restore() async {…}`  <sub>:79</sub>
+    - `void reportRestoreTimeout() {…}`  <sub>:124</sub>
+    - `List<ReminderPlan> get plans => …`  <sub>:152</sub>
+    - `int unread(String group) => …`  <sub>:164</sub>
+    - `void markRead(String group) {…}`  <sub>:173</sub>
+    - `void setActive(String group) {…}`  <sub>:191</sub>
+    - `Future<void> setEnabled(String group, bool value) async {…}`  <sub>:196</sub>
+    - `Future<void> updateSchedule(ScheduleResponse data) async {…}` — Failed or stale school reads never replace a previously accepted plan.  <sub>:226</sub>
+    - `Future<void> updateTasks(List<LocalTaskRecord> tasks) async {…}`  <sub>:242</sub>
+    - `void updateCheckin(CheckInResponse data) {…}`  <sub>:284</sub>
+    - `void updateHomework(HomeworkResponse data) {…}`  <sub>:308</sub>
+    - `Future<void> refresh({bool includeHomework = true}) async {…}`  <sub>:358</sub>
+    - `Future<void> reconcile() {…}`  <sub>:444</sub>
+    - `Future<void> reschedule() async {…}`  <sub>:532</sub>
+    - `Future<void> stop() async {…}`  <sub>:537</sub>
+    - `void dispose() {…}`  <sub>:552</sub>
 
 ## shared/reminder_rules.dart
 
