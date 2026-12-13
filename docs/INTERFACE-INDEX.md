@@ -1,6 +1,6 @@
 # Ginkgo 接口索引
 
-更新：2026-12-11。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-13。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
 
@@ -175,7 +175,7 @@ Flutter 页面
 | `adapters/*_http.rs`、`adapters/{gateway,redirect_chain,headers,spoc_auth}.rs` | 请求构造、认证会话 Header/Cookie 注入、通用网关/跳转/请求头辅助与响应分类；公开只读请求经 `PublicClient<T>`（`ginkgo_runtime::PublicService` 共享 `SharedReqwestTransport`）走 `Session::send_anonymous`，不发送认证头/Cookie、不保存响应 Cookie，也不改共享路由或初始化账号主服务 | 不放业务规则，不写日志落盘 |
 | `codecs/*.rs`、`codecs/{html,json}.rs` | 响应结构解析与单遍 HTML/JSON 公共解码，投影为 domain 值 | 不推断缺失字段，不改成功码语义 |
 | `auth/`、`services/session_service/` | 冻结认证核心：登录页解析、表单提交、凭据、重定向白名单与会话生命周期治理 | 不接触业务端点 |
-| `services/module_state.rs`、`services/recovery.rs` | 非冻结业务运行态（`ModuleRuntimeState` + `GenerationScoped<ModuleTokens>`）与跨服务账号代次恢复（`TrackedOwner`、`RecoveryPolicy`） | 不越过三级锁序或绕开冻结认证入口 |
+| `services/module_state.rs`、`services/recovery.rs` | 非冻结业务运行态（`ModuleRuntimeState` + `GenerationScoped<ModuleTokens>` + 有界 64 条同会话续期账本 `SilentLoginLedger` / `InFlightSilentLoginGuard` / `silent_login_gate`）与并发无感续期合流及跨服务账号代次恢复（`TrackedOwner::reconcile`、`SchoolClient::recover_silent_login`、`RecoveryPolicy`；退出、换账号、换线或 `A -> B -> A` 严格闭失败） | 不越过三级锁序或绕开冻结认证入口 |
 | `endpoints.rs` | 官方浏览器目标地址 | 不含 token 或会话状态 |
 
 ## 4. Rust 业务端口层
@@ -284,7 +284,7 @@ pub struct DataOutcome<T> {
 
 | 关注点 | 实现位置 | 接口影响 |
 | --- | --- | --- |
-| 账号隔离 | `Workspace<U>` 应用命令 | 旧响应不写回新账号；切换账号后丢弃代次不匹配的结果 |
+| 账号隔离 | `Workspace<U>` 应用命令（`ginkgo_core/src/application/` 已收口为 5 个域门面模块 `academic.rs` / `campus.rs` / `library.rs` / `learning.rs` / `session.rs` 与核心规则模块 `cgyy.rs` / `tasks_service.rs` / `bykc_projection.rs` / `graduate_credit_map.rs` / `homework.rs`，全部命令签名不变） | 旧响应不写回新账号；切换账号后丢弃代次不匹配的结果 |
 | 本机待办 | `ginkgo_core/src/tasks_store.rs`、`application/tasks_service.rs` | `TaskCommand` 收敛写入命令；按 `tasks-<SHA-1(account)>.json` 保存（校验绝对路径、非空账号、2 MiB 上限与符号链接/常规文件）；v1 只读，有效修改升级 v2，损坏拒绝覆盖 |
 | CGYY 写保护 | `cgyy_pending_store.rs`、`application/cgyy.rs` | 定义无 `tokio` 依赖的异步 `CgyyPendingStore` 端口（桥接层注入 `TokioCgyyPendingStore` 经 `spawn_blocking` 执行）；marker 只存版本+布尔值，无自动过期；不确定状态必须先核对再解锁 |
 
@@ -292,7 +292,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ## 6. FFI 命令层
 
-`ginkgo_flutter_bridge` 导出 **99 个命令**，是 Dart 唯一可见的 Rust 面。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
+`ginkgo_flutter_bridge` 导出 **99 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 18 个公开业务子模块（`academic`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`evaluation`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
 
 命令计数口径：`flutter/lib/src/rust/api/**` 生成的 Dart 命令函数；以生成门禁统计为准。改命令后同步本行与 [§6.10](#610-返回形态与载荷契约)。
 
@@ -505,6 +505,8 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 | `LibraryController` | `features/library/library_controller.dart` | 分页与分区快照、账号/服务代次变化后丢弃旧状态 |
 | `CollectionWindow` | `application/collection_window.dart` | 本机分页；页码随结果变化重置，不代表上游分页 |
 | `atomic_file` | `infrastructure/atomic_file.dart` | 跨 Android/Windows 原子写文件与缺失文件判别（统一识别 POSIX `ENOENT` 与 Windows 错误码 2/3） |
+| `GinkgoSessionController` / `GinkgoSessionShell` | `app/ginkgo_session_controller.dart`、`app/ginkgo_session_shell.dart` | 从 `main.dart` 抽离的根会话状态机（启动恢复、代次守卫、账号绑定服务记忆化、退出串行化与无损重登）与壳层视图连接；`main.dart` 仅保留薄入口与基础设施装配 |
+| `LibraryScanSheetBody` 等扫码展示组件 | `features/library/library_scan_widgets.dart` | 从 `features/library/library_scan_sheet.dart` 抽离的扫码弹窗纯展示组件，与预约匹配/单次写入回查逻辑分离 |
 | `SensitiveBalanceToolbar` / `AdaptiveGroupedPageScaffold` | `widgets/sensitive_balance_chrome.dart` | 校园卡、财务收入、网费与流量共享的敏感金额遮挡工具栏与自适应分组骨架 |
 
 就业活动使用 `CareerEventsResponse`、学术文化使用 `CampusActivitiesResponse` 类型化 DTO，不再跨 FFI 传 JSON 信封。缺少必需上游字段或类型错误归为结构变化；两者均可同时返回有效旧快照与失败码，页面切换月份或页码后不复用上一查询的可见数据。

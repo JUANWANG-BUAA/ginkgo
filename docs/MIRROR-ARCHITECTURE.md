@@ -1,6 +1,8 @@
 # Rust / Flutter 工程与上游隔离边界
 
-更新：2026-12-11。本文描述当前源码的工程边界；学校协议事实仍以 [API.md](API.md) 为准，公开安装包与真实学校业务验收仍以 [MIRROR-IMPLEMENTATION.md](MIRROR-IMPLEMENTATION.md) 为准。末尾的“后续演进方向”是策略，不代表事项已实现。网络/认证实现受 [冻结规则](NETWORK-FREEZE.md) 约束，未经明确授权不作为工程债重构范围。
+更新：2026-12-13。本文描述当前源码的工程边界；学校协议事实仍以 [API.md](API.md) 为准，公开安装包与真实学校业务验收仍以 [MIRROR-IMPLEMENTATION.md](MIRROR-IMPLEMENTATION.md) 为准。末尾的“后续演进方向”是策略，不代表事项已实现。网络/认证实现受 [冻结规则](NETWORK-FREEZE.md) 约束，未经明确授权不作为工程债重构范围。
+
+2026-12-13 工作树深度拆分更新（零冻结文件改动）：`ginkgo_upstream` 在非冻结 `services/module_state.rs` 新增有界 `SilentLoginLedger`（64 条上限与 RAII `InFlightSilentLoginGuard`）及 `silent_login_gate`，在 `services/recovery.rs` 实现 `TrackedOwner::reconcile` 与 `SchoolClient::recover_silent_login`，使同会话并发无感续期安全合流并在退出/换账号/换线/`A -> B -> A` 时闭失败；`ginkgo_core/src/application/` 将 19 个薄转发文件收口为 `academic.rs`、`campus.rs`、`library.rs`、`learning.rs`、`session.rs` 五个域门面模块，保留全部 `Workspace<U>` 命令签名与独立核心逻辑模块；`ginkgo_flutter_bridge` 将 `api/live.rs` 精简为会话与公共 DTO 入口，按域公开 18 个 `api/live/<domain>.rs` 子模块并生成对应的 `flutter/lib/src/rust/api/live/*.dart` 绑定。Flutter 侧将 `main.dart` 的会话状态机与壳层装配拆出至 `app/ginkgo_session_controller.dart` 与 `app/ginkgo_session_shell.dart`，并将 `features/library/library_scan_sheet.dart` 的纯展示组件拆出至 `features/library/library_scan_widgets.dart`。
 
 2026-12-11 工作树架构更新：Rust workspace 已升级至 Edition 2024 与 `resolver = "3"`，集中管理 `[workspace.dependencies]` 与 `[workspace.lints]`（`cfg(frb_expand)`、`await_holding_invalid_type`、`unwrap_used`），新增 `rust/clippy.toml`（约束同步 `Guard` 不跨 `.await` 与 future 体积阈值）与 `rust/rustfmt.toml`，release 构建启用 `strip = "symbols"`，`ginkgo_flutter_bridge` 收敛为 `cdylib`/`rlib`。`ginkgo_upstream` 将 11 项业务模块状态从冻结的 `SchoolClient` 抽离至非冻结 `services/module_state.rs`（`ModuleRuntimeState` + `GenerationScoped<ModuleTokens>`），新增 `services/public_client.rs`（由 `ginkgo_runtime::PublicService` 复用进程级 `SharedReqwestTransport` 处理匿名公开读）、`services/recovery.rs`（`TrackedOwner`）、`adapters/{gateway,redirect_chain,headers,spoc_auth}.rs` 与 `codecs/{html,json}.rs`；`ginkgo_core` 新增无 `tokio` 的异步 `CgyyPendingStore` 端口；`ginkgo_flutter_bridge` 抽离共享 `api/dto_mappers.rs` 并将原 `api/live/utilities.rs` 按业务域拆分。Flutter 侧新增 `SafeChangeNotifier`、`SerialTaskQueue`/`KeyedSerialTaskQueue`、`infrastructure/atomic_file.dart`、`infrastructure/native_platform_actions.dart`、`shared/currency_format.dart` 与 `widgets/sensitive_balance_chrome.dart`，并在 `flutter/analysis_options.yaml` 启用 `cancel_subscriptions`、`close_sinks` 与 `literal_only_boolean_expressions`。详见 [2026-12-11 审计记录](_audit/2026-12-11-rust-flutter-decoupling-and-network-hardening.md)。
 
@@ -43,7 +45,7 @@ core 与 upstream 的依赖方向是分别指向 domain。`ginkgo_core::auth`、
 
 ### 会话与缓存
 
-`SchoolClient` 冻结核心拥有学校 Cookie 会话、凭据保险库、待续 CAS 表单、账号身份与自动恢复状态；业务模块 token 与模块级状态/闸门已抽离至非冻结 `services/module_state.rs`（`ModuleRuntimeState` + `GenerationScoped<ModuleTokens>`），严格按 `Session` → `SchoolClient.identity` → `SchoolClient.route` → `ModuleRuntimeState` 锁序访问。`services/snapshots.rs` 拥有学校查询快照，`services/public_client.rs` 承担匿名公开查询；core 不读取或操作其中的锁、token、时间戳和缓存键。
+`SchoolClient` 冻结核心拥有学校 Cookie 会话、凭据保险库、待续 CAS 表单、账号身份与自动恢复状态；业务模块 token 与模块级状态/闸门（含并发无感续期账本 `SilentLoginLedger` 与 `silent_login_gate`）已抽离至非冻结 `services/module_state.rs`（`ModuleRuntimeState` + `GenerationScoped<ModuleTokens>`），严格按 `Session` → `SchoolClient.identity` → `SchoolClient.route` → `ModuleRuntimeState` 锁序访问，由 `services/recovery.rs` 的 `TrackedOwner::reconcile` 与 `SchoolClient::recover_silent_login` 统一合流同会话无感续期并在退出、换账号或换线时闭失败。`services/snapshots.rs` 拥有学校查询快照，`services/public_client.rs` 承担匿名公开查询；core 不读取或操作其中的锁、token、时间戳和缓存键。
 
 `SessionSource` 只提供登录、恢复、退出、路线偏好、清理查询快照、当前身份等业务操作。公开结果为 `UserProfile`、`SessionStatus`、`SessionOutcome` 和验证码展示信息。`LoginPage`、execution、`Credentials`、`IClassSession`、HTTP 请求与 Cookie 不进入业务端口。
 
@@ -91,7 +93,7 @@ Android 后台提醒由 `ScopedReminderPlatform` 配置账号摘要/开关，经
 
 提醒偏好文件按账号序列化读写，包括同账号控制器替换时已经提交的写入；读取完成前禁止修改，读取失败或损坏时保留文件并提供重试。队列仅协调当前进程，不能据此推断跨进程或设备级持久化验收。
 
-FFI API 只处理应用参数与 DTO 映射（经共享 `api/dto_mappers.rs` 统一转换，并按域拆分为 `api/live/{tasks,cgyy,campus_info,public_catalog,snapshots,updates,library_loans,...}.rs`）。演示中的学校响应构造、fixture 选择和解析也已移入 upstream，通过 runtime 的演示入口访问。全部 FFI 命令返回类型化 DTO，通用 `ReadOnlyResponse` 已删除，学校原始信封不得跨桥。CGYY 的 Dart 写调用使用 `application/cgyy_commands.dart` 的 sealed command；native 仅在附加账号与存储元数据后生成既有 JSON 契约，页面不组装裸 Map。
+FFI API 只处理应用参数与 DTO 映射（经共享 `api/dto_mappers.rs` 统一转换；`api/live.rs` 仅保留会话/公共 DTO 与冻结会话委派入口，其余按域公开拆分为 `api/live/` 下 18 个子模块：`academic`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`evaluation`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`，并生成同名 Dart 绑定）。演示中的学校响应构造、fixture 选择和解析也已移入 upstream，通过 runtime 的演示入口访问。全部 FFI 命令返回类型化 DTO，通用 `ReadOnlyResponse` 已删除，学校原始信封不得跨桥。CGYY 的 Dart 写调用使用 `application/cgyy_commands.dart` 的 sealed command；native 仅在附加账号与存储元数据后生成既有 JSON 契约，页面不组装裸 Map。
 
 Flutter 中的学校网址常量和新闻域名白名单已收回上游；作业详情通过可空 `sourceUrl` 元数据提供官网入口，通知链接由上游验证后返回。页面只做通用 HTTPS URI 检查，功能导航继续传递同一个注入服务。作业详情 DTO 新增了可空字段，Rust/Dart 绑定需要同步使用；现有页面构造调用无需提供该可选字段。
 
@@ -109,7 +111,7 @@ Flutter 中的学校网址常量和新闻域名白名单已收回上游；作业
 
 ### 工作区功能登记表
 
-壳层与功能页之间以 `flutter/lib/workspace/workspace_catalog.dart` 为唯一登记点：每个功能登记稳定 id、标题、图标、桌面分组、移动端标签位置与页面构建器。移动端标签、桌面侧栏、今日快捷入口与返回栈都从该表派生，`main.dart` 只保留启动与登录状态机，`workspace_shell.dart` 只负责组合，移动/桌面实现由构建器注入。目录与搜索显式共享 destinations，不通过全局循环引用获取。
+壳层与功能页之间以 `flutter/lib/workspace/workspace_catalog.dart` 为唯一登记点：每个功能登记稳定 id、标题、图标、桌面分组、移动端标签位置与页面构建器。移动端标签、桌面侧栏、今日快捷入口与返回栈都从该表派生，`main.dart` 只保留薄组合入口与基础设施装配，根会话状态机与壳层连接分别位于 `app/ginkgo_session_controller.dart` 与 `app/ginkgo_session_shell.dart`，`workspace_shell.dart` 只负责工作区布局组合，移动/桌面实现由构建器注入。目录与搜索显式共享 destinations，不通过全局循环引用获取。
 
 登记是编译期静态表：没有运行时插件加载、远程下发或动态符号查找；新增功能仍需显式登记、接入 gateway 并重新构建。桌面侧栏与目的地 key 使用功能 id（如 `desktop-sidebar-grades`），列表顺序调整不再影响测试与深链。`workspace_catalog_test.dart` 固定 id 唯一、移动端标签连续、分组非空与每个功能都有可达入口。
 

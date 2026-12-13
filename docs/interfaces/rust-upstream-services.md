@@ -33,9 +33,9 @@
 - [library_service](#libraryservice) (2)
 - [library_stats_service](#librarystatsservice) (1)
 - [mod](#mod) (2)
-- [module_state](#modulestate) (7)
+- [module_state](#modulestate) (14)
 - [public_client](#publicclient) (13)
-- [recovery](#recovery) (15)
+- [recovery](#recovery) (16)
 - [mod](#mod) (4)
 - [schedule](#schedule) (4)
 - [gateway](#gateway) (3)
@@ -392,38 +392,54 @@
 
 ## module_state
 
-- `pub(crate) struct ModuleTokens` — Ephemeral per-module tokens bound to a single authenticated `(generation, route)`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:18</sub>
-    - `iclass: Option<IClassSession>`  <sub>:19</sub>
-    - `library_token: Option<String>`  <sub>:20</sub>
-    - `cgyy_token: Option<String>`  <sub>:21</sub>
-    - `cgyy_booking: Option<BookingContext>`  <sub>:22</sub>
-    - `graduate_schedule: bool` — UBAA remembers a successful GSMIS source for this authenticated lifetime.  <sub>:24</sub>
-- `pub(crate) struct GenerationScoped<T: Default>`
+- `pub(crate) struct SilentLoginLedger`
   <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:28</sub>
+- `pub(crate) struct InFlightSilentLoginGuard<'a>` — Clears `in_flight` on drop if an in-flight `silent_login()` fails or is
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:75</sub>
+- `pub(crate) fn commit(mut self, account: &str, from_gen: u64, to_gen: u64) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:81</sub>
+- `pub(crate) struct ModuleTokens` — Ephemeral per-module tokens bound to a single authenticated `(generation, route)`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:101</sub>
+    - `iclass: Option<IClassSession>`  <sub>:102</sub>
+    - `library_token: Option<String>`  <sub>:103</sub>
+    - `cgyy_token: Option<String>`  <sub>:104</sub>
+    - `cgyy_booking: Option<BookingContext>`  <sub>:105</sub>
+    - `graduate_schedule: bool` — UBAA remembers a successful GSMIS source for this authenticated lifetime.  <sub>:107</sub>
+- `pub(crate) struct GenerationScoped<T: Default>`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:111</sub>
 - `pub(crate) fn for_scope(&mut self, generation: u64, route: Option<RouteMode>) -> &mut T {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:35</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:118</sub>
 - `pub(crate) struct ModuleRuntimeState`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:46</sub>
-    - `snapshots: ReadSnapshots`  <sub>:47</sub>
-    - `tokens: Mutex<GenerationScoped<ModuleTokens>>`  <sub>:48</sub>
-    - `learning_gate: tokio::sync::Mutex<()>`  <sub>:49</sub>
-    - `homework_files: Mutex<HomeworkFiles>`  <sub>:50</sub>
-    - `homework_file_gate: tokio::sync::Mutex<()>`  <sub>:51</sub>
-    - `bykc_access: tokio::sync::Mutex<()>`  <sub>:52</sub>
-    - `checkin_request_gates: Mutex<BTreeMap<String, Arc<tokio::sync::Mutex<()>>>>`  <sub>:53</sub>
-    - `checkin_progress: Mutex<CheckInProgress>`  <sub>:54</sub>
-    - `graduate_request_gate: tokio::sync::Mutex<()>`  <sub>:55</sub>
-    - `library_login_gate: tokio::sync::Mutex<()>`  <sub>:56</sub>
-    - `cgyy_token_gate: tokio::sync::Mutex<()>` — Serializes CGYY token acquisition across concurrent module reads/actions.  <sub>:58</sub>
-    - `cgyy_safety: Mutex<BTreeMap<String, BookingSafety>>`  <sub>:60</sub>
-    - `cgyy_mutation_gate: tokio::sync::Mutex<()>`  <sub>:61</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:129</sub>
+    - `snapshots: ReadSnapshots`  <sub>:130</sub>
+    - `tokens: Mutex<GenerationScoped<ModuleTokens>>`  <sub>:131</sub>
+    - `learning_gate: tokio::sync::Mutex<()>`  <sub>:132</sub>
+    - `homework_files: Mutex<HomeworkFiles>`  <sub>:133</sub>
+    - `homework_file_gate: tokio::sync::Mutex<()>`  <sub>:134</sub>
+    - `bykc_access: tokio::sync::Mutex<()>`  <sub>:135</sub>
+    - `checkin_request_gates: Mutex<BTreeMap<String, Arc<tokio::sync::Mutex<()>>>>`  <sub>:136</sub>
+    - `checkin_progress: Mutex<CheckInProgress>`  <sub>:137</sub>
+    - `graduate_request_gate: tokio::sync::Mutex<()>`  <sub>:138</sub>
+    - `library_login_gate: tokio::sync::Mutex<()>`  <sub>:139</sub>
+    - `cgyy_token_gate: tokio::sync::Mutex<()>` — Serializes CGYY token acquisition across concurrent module reads/actions.  <sub>:141</sub>
+    - `cgyy_safety: Mutex<BTreeMap<String, BookingSafety>>`  <sub>:143</sub>
+    - `cgyy_mutation_gate: tokio::sync::Mutex<()>`  <sub>:144</sub>
+    - `silent_login_links: Mutex<SilentLoginLedger>` — Bounded ledger of authorized same-account `silent_login()` generation  <sub>:148</sub>
+    - `silent_login_gate: tokio::sync::Mutex<()>` — Serializes non-frozen `silent_login()` callers so sibling reads observe  <sub>:151</sub>
 - `pub(crate) fn clear_caches(&self) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:65</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:155</sub>
 - `pub(crate) fn clear_checkin_progress(&self) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:75</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:165</sub>
+- `pub(crate) fn record_silent_login_transition(&self, account: &str, from_gen: u64, to_gen: u64) {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:170</sub>
+- `pub(crate) fn is_silent_login_chain(&self, account: &str, from_gen: u64, to_gen: u64) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:177</sub>
+- `pub(crate) fn begin_in_flight_silent_login( &self, account: &str, from_gen: u64, active_route: Option<RouteMode>, started_at_ms: i64, ) -> InFlightSilentLoginGuard<'_> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:183</sub>
+- `pub(crate) fn is_silent_login_chain_with_identity( &self, account: &str, from_gen: u64, to_gen: u64, active_route: Option<RouteMode>, started_at_ms: i64, ) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:202</sub>
 - `pub(crate) fn poison_events(&self) -> u64 {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:79</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:226</sub>
 
 ## public_client
 
@@ -456,7 +472,7 @@
 
 ## recovery
 
-- `pub(crate) struct TrackedOwner` — Generation-aware account ownership guard that tolerates an authorized
+- `pub(crate) struct TrackedOwner` — Generation-aware account ownership guard that tolerates authorized
   <sub>struct · rust/crates/ginkgo_upstream/src/services/recovery.rs:22</sub>
 - `pub(crate) fn capture<T: HttpTransport + Send + Sync, V: CredentialVault>( client: &SchoolClient<T, V>, ) -> Result<Self, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:28</sub>
@@ -464,31 +480,33 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:38</sub>
 - `pub(crate) fn generation(&self) -> u64 {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:42</sub>
-- `pub(crate) fn current(&self) -> AccountOwner {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:46</sub>
+- `pub(crate) fn reconcile_locked( &self, identity: &Identity, modules: &ModuleRuntimeState, ) -> Result<bool, AppError> {…}` — Reconcile against an already-locked `Identity` (strict Level 2 -> Level 3 order).
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:50</sub>
+- `pub(crate) fn reconcile<T: HttpTransport + Send + Sync, V: CredentialVault>( &self, client: &SchoolClient<T, V>, ) -> Result<bool, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:80</sub>
 - `pub(crate) fn check<T: HttpTransport + Send + Sync, V: CredentialVault>( &self, client: &SchoolClient<T, V>, ) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:53</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:88</sub>
 - `pub(crate) fn with_module_tokens<T: HttpTransport + Send + Sync, V: CredentialVault, R>( &self, client: &SchoolClient<T, V>, f: impl FnOnce(&mut ModuleTokens) -> R, ) -> Result<R, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:60</sub>
-- `pub(crate) fn advance_after_silent_login<T: HttpTransport + Send + Sync, V: CredentialVault>( &self, client: &SchoolClient<T, V>, ) -> Result<(), AppError> {…}` — Advance expected generation by one after a successful `silent_login()`.
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:70</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:95</sub>
 - `pub(crate) struct RecoveryPolicy` — Controls which authentication errors trigger automatic recovery.
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/recovery.rs:87</sub>
-    - `webvpn: bool` — Retry after `ensure_webvpn_session()` on `detail == "webvpn_login_required"`.  <sub>:89</sub>
-    - `session_expired: bool` — Retry after `silent_login()` on `ErrorCode::SessionExpired`.  <sub>:91</sub>
-    - `require_bare_session_expired: bool` — When true, only `detail.is_none()` `SessionExpired` triggers `silent_login()`.  <sub>:93</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/recovery.rs:111</sub>
+    - `webvpn: bool` — Retry after `ensure_webvpn_session()` on `detail == "webvpn_login_required"`.  <sub>:113</sub>
+    - `session_expired: bool` — Retry after `silent_login()` on `ErrorCode::SessionExpired`.  <sub>:115</sub>
+    - `require_bare_session_expired: bool` — When true, only `detail.is_none()` `SessionExpired` triggers `silent_login()`.  <sub>:117</sub>
 - `pub(crate) const WEBVPN_AND_BARE_SESSION: Self = Self { webvpn: true, session_expired: true, require_bare_session_expired: true, };` — Recover on `webvpn_login_required` or bare `SessionExpired` (no detail tag).
-  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:98</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:122</sub>
 - `pub(crate) const WEBVPN_AND_ANY_SESSION: Self = Self { webvpn: true, session_expired: true, require_bare_session_expired: false, };` — Recover on `webvpn_login_required` or any `SessionExpired`.
-  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:105</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:129</sub>
 - `pub(crate) const SESSION_ONLY: Self = Self { webvpn: false, session_expired: true, require_bare_session_expired: false, };` — Recover on any `SessionExpired` via `silent_login()`.
-  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:112</sub>
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:136</sub>
 - `pub(crate) const WEBVPN_ONLY: Self = Self { webvpn: true, session_expired: false, require_bare_session_expired: true, };` — Recover on `webvpn_login_required` only (explicit private reads).
-  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:119</sub>
-- `pub(crate) async fn run_with_recovery<R, F, Fut>( &self, owner: &TrackedOwner, policy: RecoveryPolicy, mut op: F, ) -> Result<R, AppError>` — Run `op` with owner checks and at most one authentication recovery retry
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:129</sub>
-- `pub(crate) async fn read_snapshot_with_recovery<K, R, F, Fut>( &self, cache: &Mutex<SnapshotCache<K, R>>, key: K, force: bool, owner: &TrackedOwner, policy: RecoveryPolicy, op: F, ) -> Result<ReadSnapshot<R>, AppError>` — Cached snapshot read with owner generation guard and auth recovery.
+  <sub>const · rust/crates/ginkgo_upstream/src/services/recovery.rs:143</sub>
+- `pub(crate) async fn recover_silent_login( &self, owner: &TrackedOwner, attempt_gen: u64, ) -> Result<(), AppError> {…}` — Recover an expired CAS session for `owner`, serializing concurrent
   <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:161</sub>
+- `pub(crate) async fn run_with_recovery<R, F, Fut>( &self, owner: &TrackedOwner, policy: RecoveryPolicy, mut op: F, ) -> Result<R, AppError>` — Run `op` with owner checks and at most one authentication recovery retry
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:217</sub>
+- `pub(crate) async fn read_snapshot_with_recovery<K, R, F, Fut>( &self, cache: &Mutex<SnapshotCache<K, R>>, key: K, force: bool, owner: &TrackedOwner, policy: RecoveryPolicy, op: F, ) -> Result<ReadSnapshot<R>, AppError>` — Cached snapshot read with owner generation guard and auth recovery.
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/recovery.rs:248</sub>
 
 ## mod
 

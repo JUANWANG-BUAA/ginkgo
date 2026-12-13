@@ -44,7 +44,7 @@
         "AUTH-06"
       ],
       "source_sha256": "234f1f4c557fc59a2ec5d05fac9450f12bb3339ecf7085beb56be23812201070",
-      "document_sha256": "4720c9d228557ba2c3964333547787e449e346206d99f19af8a556fb7b15ae3a"
+      "document_sha256": "75474bdc901c230fc9c178a86ecd2ab46718aea584ffd1297dab223822f74bfe"
     },
     {
       "id": "school-protocols",
@@ -81,8 +81,8 @@
         "WRITE-01",
         "WRITE-02"
       ],
-      "source_sha256": "72884a1433f3d5960345c958b1a7628575265ff9e96ab583e2f05313b0161e15",
-      "document_sha256": "5474a3dfb327e71044b8d36bcc86b6555a1161fcd962ec33ff2d3b54e9c54410"
+      "source_sha256": "4d2972d2c11e0c8e8146bb0c1b3eab6f0a34e3075c719479cb97d64bc5de9835",
+      "document_sha256": "055f49c76385d62499324228a6a3f46ddf5f1215bcf23d3158b532faa66a91d7"
     },
     {
       "id": "client-contracts",
@@ -139,8 +139,8 @@
         "PREF-01",
         "READ-01"
       ],
-      "source_sha256": "73c6370c3aba3f8cbb4a5fb9240ab3f0ea2d11cd5c4350cf95be7fe71b9b535f",
-      "document_sha256": "5377204e8d7b6303581871654ddcf2cc0e8eb7a27db97123129c5dc88f66f65a"
+      "source_sha256": "a6dd344881a37449cc6a3ea91c792db9900a72a971a9490aa014a1499850af50",
+      "document_sha256": "10b9836e185b69c2808a90a8250928b59dd137ec5f1db1cb576f0b273fdc8837"
     }
   ]
 }

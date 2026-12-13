@@ -4,7 +4,7 @@
 > 修改接口后运行 `python3 scripts/generate-interface-index.py` 重新生成；
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 
-按目录分组统计：34 个分组节点（其中 32 个有出向依赖）、158 条跨组依赖。箭头方向为「依赖方 → 被依赖方」。
+按目录分组统计：34 个分组节点（其中 32 个有出向依赖）、160 条跨组依赖。箭头方向为「依赖方 → 被依赖方」。
 
 ## 依赖图
 
@@ -46,11 +46,14 @@ flowchart LR
   n_workspace["workspace"]
   n_app --> n_application
   n_app --> n_design
+  n_app --> n_features_auth
   n_app --> n_features_settings
   n_app --> n_infrastructure
   n_app --> n_platform
+  n_app --> n_root
   n_app --> n_shared
   n_app --> n_widgets
+  n_app --> n_workspace
   n_application --> n_src
   n_features_academic --> n_application
   n_features_academic --> n_features_graduate
@@ -161,7 +164,6 @@ flowchart LR
   n_root --> n_app
   n_root --> n_application
   n_root --> n_design
-  n_root --> n_features_auth
   n_root --> n_infrastructure
   n_root --> n_platform
   n_root --> n_shared
@@ -208,11 +210,15 @@ flowchart LR
 
 以下分组互相依赖，构成强连通分量。Dart 门禁已约束部分分层方向，但并不禁止所有目录循环；改动前先确认是否真的需要双向引用。
 
-- **2 个分组**：`root`、`workspace`
+- **3 个分组**：`app`、`root`、`workspace`
 
 ```mermaid
 flowchart LR
+  n_app --> n_root
+  n_app --> n_workspace
+  n_root --> n_app
   n_root --> n_workspace
+  n_workspace --> n_app
   n_workspace --> n_root
 ```
 
@@ -239,8 +245,32 @@ flowchart LR
 | `flutter/lib/app/ginkgo_app.dart:7` | `flutter/lib/shared/app_preferences.dart` |
 | `flutter/lib/app/ginkgo_app.dart:6` | `flutter/lib/widgets/school_links.dart` |
 | `flutter/lib/app/ginkgo_app.dart:10` | `flutter/lib/widgets/top_bounce_scroll_physics.dart` |
+| `flutter/lib/app/ginkgo_session_controller.dart:5` | `flutter/lib/application/contracts.dart` |
+| `flutter/lib/app/ginkgo_session_controller.dart:7` | `flutter/lib/application/failure_message.dart` |
+| `flutter/lib/app/ginkgo_session_controller.dart:8` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/app/ginkgo_session_controller.dart:9` | `flutter/lib/application/service_health.dart` |
+| `flutter/lib/app/ginkgo_session_controller.dart:10` | `flutter/lib/application/session_memory_cache.dart` |
+| `flutter/lib/app/ginkgo_session_controller.dart:11` | `flutter/lib/application/session_reauth.dart` |
+| `flutter/lib/app/ginkgo_session_controller.dart:12` | `flutter/lib/shared/app_preferences.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:8` | `flutter/lib/application/auth_challenge.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:9` | `flutter/lib/application/contracts.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:10` | `flutter/lib/application/maintenance.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:11` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:12` | `flutter/lib/application/platform_actions.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:13` | `flutter/lib/application/service_capabilities.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:14` | `flutter/lib/application/startup_update_controller.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:15` | `flutter/lib/features/auth/login_page.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:16` | `flutter/lib/features/auth/session_recovery_page.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:17` | `flutter/lib/platform/update_gate.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:18` | `flutter/lib/shared/app_preferences.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:19` | `flutter/lib/startup_page.dart` |
+| `flutter/lib/app/ginkgo_session_shell.dart:20` | `flutter/lib/workspace/workspace_shell.dart` |
 | `flutter/lib/application/contracts.dart:17` | `flutter/lib/src/rust/api/live.dart` |
-| `flutter/lib/application/contracts.dart:30` | `flutter/lib/src/rust/api/mirror.dart` |
+| `flutter/lib/application/contracts.dart:24` | `flutter/lib/src/rust/api/live/academic.dart` |
+| `flutter/lib/application/contracts.dart:25` | `flutter/lib/src/rust/api/live/campus_info.dart` |
+| `flutter/lib/application/contracts.dart:26` | `flutter/lib/src/rust/api/live/homework.dart` |
+| `flutter/lib/application/contracts.dart:27` | `flutter/lib/src/rust/api/live/library.dart` |
+| `flutter/lib/application/contracts.dart:29` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/application/failures.dart:1` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/application/failures.dart:2` | `flutter/lib/src/rust/api/rules.dart` |
 | `flutter/lib/features/academic/academic_hub_page.dart:3` | `flutter/lib/application/graduate_credit_map.dart` |
@@ -707,12 +737,14 @@ flowchart LR
 | `flutter/lib/features/library/library_scan_flow.dart:13` | `flutter/lib/widgets/ginkgo_modal_sheet.dart` |
 | `flutter/lib/features/library/library_scan_flow.dart:14` | `flutter/lib/widgets/loading_widgets.dart` |
 | `flutter/lib/features/library/library_scan_sheet.dart:5` | `flutter/lib/application/contracts.dart` |
-| `flutter/lib/features/library/library_scan_sheet.dart:6` | `flutter/lib/application/mirror_service.dart` |
-| `flutter/lib/features/library/library_scan_sheet.dart:7` | `flutter/lib/design/apple_design.dart` |
-| `flutter/lib/features/library/library_scan_sheet.dart:10` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/library/library_scan_sheet.dart:11` | `flutter/lib/widgets/loading_widgets.dart` |
-| `flutter/lib/features/library/library_scan_sheet.dart:12` | `flutter/lib/widgets/mutation_dialog.dart` |
-| `flutter/lib/features/library/library_scan_sheet.dart:13` | `flutter/lib/widgets/reservation_widgets.dart` |
+| `flutter/lib/features/library/library_scan_sheet.dart:6` | `flutter/lib/application/failure_message.dart` |
+| `flutter/lib/features/library/library_scan_sheet.dart:7` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/features/library/library_scan_sheet.dart:11` | `flutter/lib/widgets/mutation_dialog.dart` |
+| `flutter/lib/features/library/library_scan_widgets.dart:3` | `flutter/lib/application/contracts.dart` |
+| `flutter/lib/features/library/library_scan_widgets.dart:4` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/library/library_scan_widgets.dart:6` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/library/library_scan_widgets.dart:7` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/library/library_scan_widgets.dart:8` | `flutter/lib/widgets/reservation_widgets.dart` |
 | `flutter/lib/features/library/library_seat_page.dart:6` | `flutter/lib/application/collection_window.dart` |
 | `flutter/lib/features/library/library_seat_page.dart:11` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/features/library/library_seat_page.dart:9` | `flutter/lib/application/mirror_service.dart` |
@@ -1032,9 +1064,9 @@ flowchart LR
 | `flutter/lib/infrastructure/background_reminders.dart:11` | `flutter/lib/src/rust/api/live.dart` |
 | `flutter/lib/infrastructure/bykc_decode.dart:1` | `flutter/lib/application/bykc.dart` |
 | `flutter/lib/infrastructure/bykc_decode.dart:2` | `flutter/lib/application/contracts.dart` |
-| `flutter/lib/infrastructure/bykc_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/bykc_decode.dart:3` | `flutter/lib/src/rust/api/live/bykc.dart` |
 | `flutter/lib/infrastructure/cgyy_decode.dart:1` | `flutter/lib/application/cgyy_models.dart` |
-| `flutter/lib/infrastructure/cgyy_decode.dart:2` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/cgyy_decode.dart:2` | `flutter/lib/src/rust/api/live/cgyy.dart` |
 | `flutter/lib/infrastructure/checkin_qr_saver.dart:6` | `flutter/lib/application/checkin_qr.dart` |
 | `flutter/lib/infrastructure/checkin_qr_saver.dart:7` | `flutter/lib/application/file_actions.dart` |
 | `flutter/lib/infrastructure/checkin_qr_saver.dart:8` | `flutter/lib/application/homework_files.dart` |
@@ -1064,14 +1096,21 @@ flowchart LR
 | `flutter/lib/infrastructure/demo_mirror_service.dart:7` | `flutter/lib/application/notices.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:8` | `flutter/lib/application/shuttle.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:35` | `flutter/lib/src/rust/api/live.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:36` | `flutter/lib/src/rust/api/mirror.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:36` | `flutter/lib/src/rust/api/live/bykc.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:37` | `flutter/lib/src/rust/api/live/campus_info.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:38` | `flutter/lib/src/rust/api/live/cgyy.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:39` | `flutter/lib/src/rust/api/live/graduate.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:40` | `flutter/lib/src/rust/api/live/homework.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:41` | `flutter/lib/src/rust/api/live/library.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:42` | `flutter/lib/src/rust/api/live/tasks.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:43` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/infrastructure/demo_network_account.dart:1` | `flutter/lib/application/network_account.dart` |
 | `flutter/lib/infrastructure/graduate_credit_map_payload.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/graduate_credit_map_payload.dart:2` | `flutter/lib/application/graduate_credit_map.dart` |
-| `flutter/lib/infrastructure/graduate_credit_map_payload.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/graduate_credit_map_payload.dart:3` | `flutter/lib/src/rust/api/live/graduate.dart` |
 | `flutter/lib/infrastructure/graduate_decode.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/graduate_decode.dart:2` | `flutter/lib/application/graduate.dart` |
-| `flutter/lib/infrastructure/graduate_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/graduate_decode.dart:3` | `flutter/lib/src/rust/api/live/graduate.dart` |
 | `flutter/lib/infrastructure/homework_file_io.dart:6` | `flutter/lib/application/file_actions.dart` |
 | `flutter/lib/infrastructure/homework_file_io.dart:7` | `flutter/lib/application/homework_files.dart` |
 | `flutter/lib/infrastructure/learning_file_actions.dart:1` | `flutter/lib/application/file_actions.dart` |
@@ -1081,85 +1120,95 @@ flowchart LR
 | `flutter/lib/infrastructure/learning_snapshot_store.dart:7` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/learning_snapshot_store.dart:8` | `flutter/lib/application/query_snapshots.dart` |
 | `flutter/lib/infrastructure/learning_snapshot_store.dart:9` | `flutter/lib/application/serial_queue.dart` |
-| `flutter/lib/infrastructure/learning_snapshot_store.dart:10` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/learning_snapshot_store.dart:10` | `flutter/lib/src/rust/api/live/snapshots.dart` |
 | `flutter/lib/infrastructure/library_books_decode.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/library_books_decode.dart:2` | `flutter/lib/application/library_books.dart` |
-| `flutter/lib/infrastructure/library_books_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/library_books_decode.dart:3` | `flutter/lib/src/rust/api/live/public_catalog.dart` |
 | `flutter/lib/infrastructure/library_holdings_decode.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/library_holdings_decode.dart:2` | `flutter/lib/application/library_holdings.dart` |
-| `flutter/lib/infrastructure/library_holdings_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/library_holdings_decode.dart:3` | `flutter/lib/src/rust/api/live/public_catalog.dart` |
 | `flutter/lib/infrastructure/library_stats_decode.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/library_stats_decode.dart:2` | `flutter/lib/application/library_stats.dart` |
-| `flutter/lib/infrastructure/library_stats_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/library_stats_decode.dart:3` | `flutter/lib/src/rust/api/live/library.dart` |
 | `flutter/lib/infrastructure/local_feature_file_store.dart:9` | `flutter/lib/application/local_feature_store.dart` |
 | `flutter/lib/infrastructure/local_feature_file_store.dart:10` | `flutter/lib/application/serial_queue.dart` |
 | `flutter/lib/infrastructure/local_tasks_decode.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/local_tasks_decode.dart:2` | `flutter/lib/application/local_tasks.dart` |
-| `flutter/lib/infrastructure/local_tasks_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/local_tasks_decode.dart:3` | `flutter/lib/src/rust/api/live/tasks.dart` |
 | `flutter/lib/infrastructure/maintenance_service.dart:7` | `flutter/lib/application/library_stats.dart` |
 | `flutter/lib/infrastructure/maintenance_service.dart:9` | `flutter/lib/application/maintenance.dart` |
 | `flutter/lib/infrastructure/maintenance_service.dart:11` | `flutter/lib/src/rust/api/live.dart` |
-| `flutter/lib/infrastructure/maintenance_service.dart:12` | `flutter/lib/src/rust/api/mirror.dart` |
+| `flutter/lib/infrastructure/maintenance_service.dart:12` | `flutter/lib/src/rust/api/live/updates.dart` |
+| `flutter/lib/infrastructure/maintenance_service.dart:13` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/infrastructure/mirror_runtime.dart:1` | `flutter/lib/src/rust/frb_generated.dart` |
 | `flutter/lib/infrastructure/native_academic.dart:3` | `flutter/lib/application/checkin_progress.dart` |
 | `flutter/lib/infrastructure/native_academic.dart:4` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_academic.dart:5` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_academic.dart:6` | `flutter/lib/src/rust/api/live.dart` |
-| `flutter/lib/infrastructure/native_academic.dart:7` | `flutter/lib/src/rust/api/mirror.dart` |
+| `flutter/lib/infrastructure/native_academic.dart:6` | `flutter/lib/src/rust/api/live/academic.dart` |
+| `flutter/lib/infrastructure/native_academic.dart:7` | `flutter/lib/src/rust/api/live/checkin.dart` |
+| `flutter/lib/infrastructure/native_academic.dart:8` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/infrastructure/native_auth_challenge.dart:5` | `flutter/lib/application/auth_challenge.dart` |
 | `flutter/lib/infrastructure/native_auth_challenge.dart:1` | `flutter/lib/application/gateway_verification_failure.dart` |
 | `flutter/lib/infrastructure/native_auth_challenge.dart:6` | `flutter/lib/src/rust/api/live/auth_challenge.dart` |
 | `flutter/lib/infrastructure/native_campus_activities.dart:1` | `flutter/lib/application/campus_activities.dart` |
 | `flutter/lib/infrastructure/native_campus_activities.dart:2` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_campus_activities.dart:3` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_campus_activities.dart:4` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_campus_activities.dart:4` | `flutter/lib/src/rust/api/live/campus_info.dart` |
 | `flutter/lib/infrastructure/native_campus_info.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_campus_info.dart:2` | `flutter/lib/application/local_tasks_read.dart` |
 | `flutter/lib/infrastructure/native_campus_info.dart:3` | `flutter/lib/application/notices.dart` |
 | `flutter/lib/infrastructure/native_campus_info.dart:4` | `flutter/lib/application/service_health.dart` |
 | `flutter/lib/infrastructure/native_campus_info.dart:5` | `flutter/lib/application/shuttle.dart` |
 | `flutter/lib/infrastructure/native_campus_info.dart:6` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_campus_info.dart:7` | `flutter/lib/src/rust/api/live/campus_info.dart` |
+| `flutter/lib/infrastructure/native_campus_info.dart:8` | `flutter/lib/src/rust/api/live/classroom.dart` |
+| `flutter/lib/infrastructure/native_campus_info.dart:9` | `flutter/lib/src/rust/api/live/public_catalog.dart` |
+| `flutter/lib/infrastructure/native_campus_info.dart:10` | `flutter/lib/src/rust/api/live/tasks.dart` |
 | `flutter/lib/infrastructure/native_career.dart:1` | `flutter/lib/application/career.dart` |
 | `flutter/lib/infrastructure/native_career.dart:3` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_career.dart:2` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/infrastructure/native_career.dart:4` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_career.dart:5` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_career.dart:5` | `flutter/lib/src/rust/api/live/campus_info.dart` |
 | `flutter/lib/infrastructure/native_cgyy_bykc.dart:5` | `flutter/lib/application/bykc.dart` |
 | `flutter/lib/infrastructure/native_cgyy_bykc.dart:6` | `flutter/lib/application/cgyy_commands.dart` |
 | `flutter/lib/infrastructure/native_cgyy_bykc.dart:7` | `flutter/lib/application/cgyy_models.dart` |
 | `flutter/lib/infrastructure/native_cgyy_bykc.dart:8` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/infrastructure/native_cgyy_bykc.dart:9` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_cgyy_bykc.dart:10` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_cgyy_bykc.dart:10` | `flutter/lib/src/rust/api/live/bykc.dart` |
+| `flutter/lib/infrastructure/native_cgyy_bykc.dart:11` | `flutter/lib/src/rust/api/live/cgyy.dart` |
 | `flutter/lib/infrastructure/native_evaluation.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_evaluation.dart:2` | `flutter/lib/application/evaluation.dart` |
 | `flutter/lib/infrastructure/native_evaluation.dart:3` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_evaluation.dart:5` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_evaluation.dart:5` | `flutter/lib/src/rust/api/live/evaluation.dart` |
 | `flutter/lib/infrastructure/native_finance.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_finance.dart:2` | `flutter/lib/application/finance.dart` |
 | `flutter/lib/infrastructure/native_finance.dart:3` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_finance.dart:5` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_finance.dart:5` | `flutter/lib/src/rust/api/live/finance.dart` |
 | `flutter/lib/infrastructure/native_graduate.dart:1` | `flutter/lib/application/graduate.dart` |
 | `flutter/lib/infrastructure/native_graduate.dart:2` | `flutter/lib/application/graduate_credit_map.dart` |
 | `flutter/lib/infrastructure/native_graduate.dart:3` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_graduate.dart:4` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_graduate.dart:4` | `flutter/lib/src/rust/api/live/graduate.dart` |
 | `flutter/lib/infrastructure/native_homework_files.dart:6` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_homework_files.dart:7` | `flutter/lib/application/homework_files.dart` |
 | `flutter/lib/infrastructure/native_homework_files.dart:8` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_homework_files.dart:11` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_homework_files.dart:11` | `flutter/lib/src/rust/api/live/homework.dart` |
 | `flutter/lib/infrastructure/native_learning.dart:5` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_learning.dart:6` | `flutter/lib/application/learning.dart` |
 | `flutter/lib/infrastructure/native_learning.dart:7` | `flutter/lib/application/learning_context.dart` |
-| `flutter/lib/infrastructure/native_learning.dart:8` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_learning.dart:8` | `flutter/lib/src/rust/api/live/homework.dart` |
+| `flutter/lib/infrastructure/native_learning.dart:9` | `flutter/lib/src/rust/api/live/learning.dart` |
 | `flutter/lib/infrastructure/native_library.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_library.dart:2` | `flutter/lib/application/library_books.dart` |
 | `flutter/lib/infrastructure/native_library.dart:3` | `flutter/lib/application/library_holdings.dart` |
 | `flutter/lib/infrastructure/native_library.dart:4` | `flutter/lib/application/library_stats.dart` |
 | `flutter/lib/infrastructure/native_library.dart:5` | `flutter/lib/application/service_health.dart` |
 | `flutter/lib/infrastructure/native_library.dart:6` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_library.dart:7` | `flutter/lib/src/rust/api/live/library.dart` |
+| `flutter/lib/infrastructure/native_library.dart:8` | `flutter/lib/src/rust/api/live/public_catalog.dart` |
 | `flutter/lib/infrastructure/native_library_loans.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_library_loans.dart:2` | `flutter/lib/application/library_loans.dart` |
 | `flutter/lib/infrastructure/native_library_loans.dart:3` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_library_loans.dart:4` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_library_loans.dart:4` | `flutter/lib/src/rust/api/live/library_loans.dart` |
 | `flutter/lib/infrastructure/native_mirror_service.dart:1` | `flutter/lib/application/campus_activities.dart` |
 | `flutter/lib/infrastructure/native_mirror_service.dart:2` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_mirror_service.dart:3` | `flutter/lib/application/grade_baseline.dart` |
@@ -1172,7 +1221,7 @@ flowchart LR
 | `flutter/lib/infrastructure/native_network_account.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_network_account.dart:2` | `flutter/lib/application/network_account.dart` |
 | `flutter/lib/infrastructure/native_network_account.dart:3` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/infrastructure/native_network_account.dart:5` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/native_network_account.dart:5` | `flutter/lib/src/rust/api/live/network_account.dart` |
 | `flutter/lib/infrastructure/native_platform_actions.dart:4` | `flutter/lib/application/platform_actions.dart` |
 | `flutter/lib/infrastructure/native_platform_actions.dart:10` | `flutter/lib/platform/android_qr_scanner.dart` |
 | `flutter/lib/infrastructure/native_platform_actions.dart:11` | `flutter/lib/platform/system_settings_service.dart` |
@@ -1186,7 +1235,7 @@ flowchart LR
 | `flutter/lib/infrastructure/native_school_rules.dart:4` | `flutter/lib/src/rust/api/rules.dart` |
 | `flutter/lib/infrastructure/notices_decode.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/notices_decode.dart:2` | `flutter/lib/application/notices.dart` |
-| `flutter/lib/infrastructure/notices_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/notices_decode.dart:3` | `flutter/lib/src/rust/api/live/campus_info.dart` |
 | `flutter/lib/infrastructure/offline_cache_store.dart:8` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/offline_cache_store.dart:9` | `flutter/lib/application/serial_queue.dart` |
 | `flutter/lib/infrastructure/reminder_store.dart:6` | `flutter/lib/application/reminder_store.dart` |
@@ -1195,34 +1244,26 @@ flowchart LR
 | `flutter/lib/infrastructure/serial_reminder_platform.dart:2` | `flutter/lib/application/serial_queue.dart` |
 | `flutter/lib/infrastructure/shuttle_decode.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/shuttle_decode.dart:2` | `flutter/lib/application/shuttle.dart` |
-| `flutter/lib/infrastructure/shuttle_decode.dart:3` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/shuttle_decode.dart:3` | `flutter/lib/src/rust/api/live/public_catalog.dart` |
 | `flutter/lib/infrastructure/widget_sync.dart:6` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/widget_sync.dart:7` | `flutter/lib/application/widget_payload.dart` |
-| `flutter/lib/main.dart:6` | `flutter/lib/app/ginkgo_app.dart` |
-| `flutter/lib/main.dart:20` | `flutter/lib/application/auth_challenge.dart` |
-| `flutter/lib/main.dart:10` | `flutter/lib/application/contracts.dart` |
-| `flutter/lib/main.dart:24` | `flutter/lib/application/maintenance.dart` |
-| `flutter/lib/main.dart:25` | `flutter/lib/application/school_rules.dart` |
-| `flutter/lib/main.dart:26` | `flutter/lib/application/service_capabilities.dart` |
-| `flutter/lib/main.dart:27` | `flutter/lib/application/service_health.dart` |
-| `flutter/lib/main.dart:12` | `flutter/lib/application/session_memory_cache.dart` |
-| `flutter/lib/main.dart:13` | `flutter/lib/application/session_reauth.dart` |
-| `flutter/lib/main.dart:23` | `flutter/lib/application/startup_update_controller.dart` |
-| `flutter/lib/main.dart:17` | `flutter/lib/features/auth/login_page.dart` |
-| `flutter/lib/main.dart:18` | `flutter/lib/features/auth/session_recovery_page.dart` |
-| `flutter/lib/main.dart:35` | `flutter/lib/infrastructure/background_reminders.dart` |
-| `flutter/lib/main.dart:14` | `flutter/lib/infrastructure/display_preferences_file_store.dart` |
-| `flutter/lib/main.dart:30` | `flutter/lib/infrastructure/maintenance_service.dart` |
-| `flutter/lib/main.dart:15` | `flutter/lib/infrastructure/mirror_runtime.dart` |
-| `flutter/lib/main.dart:19` | `flutter/lib/infrastructure/native_auth_challenge.dart` |
-| `flutter/lib/main.dart:28` | `flutter/lib/infrastructure/native_platform_actions.dart` |
-| `flutter/lib/main.dart:29` | `flutter/lib/infrastructure/native_school_rules.dart` |
-| `flutter/lib/main.dart:16` | `flutter/lib/infrastructure/offline_cache_store.dart` |
-| `flutter/lib/main.dart:31` | `flutter/lib/platform/update_gate.dart` |
-| `flutter/lib/main.dart:9` | `flutter/lib/shared/app_preferences.dart` |
-| `flutter/lib/main.dart:8` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/main.dart:32` | `flutter/lib/workspace/workspace_shell.dart` |
-| `flutter/lib/main.dart:39` | `flutter/lib/workspace/workspace_shell.dart` |
+| `flutter/lib/main.dart:5` | `flutter/lib/app/ginkgo_app.dart` |
+| `flutter/lib/main.dart:7` | `flutter/lib/app/ginkgo_session_shell.dart` |
+| `flutter/lib/main.dart:8` | `flutter/lib/application/auth_challenge.dart` |
+| `flutter/lib/main.dart:9` | `flutter/lib/application/contracts.dart` |
+| `flutter/lib/main.dart:10` | `flutter/lib/application/maintenance.dart` |
+| `flutter/lib/main.dart:11` | `flutter/lib/application/school_rules.dart` |
+| `flutter/lib/main.dart:24` | `flutter/lib/infrastructure/background_reminders.dart` |
+| `flutter/lib/main.dart:12` | `flutter/lib/infrastructure/display_preferences_file_store.dart` |
+| `flutter/lib/main.dart:13` | `flutter/lib/infrastructure/maintenance_service.dart` |
+| `flutter/lib/main.dart:14` | `flutter/lib/infrastructure/mirror_runtime.dart` |
+| `flutter/lib/main.dart:15` | `flutter/lib/infrastructure/native_auth_challenge.dart` |
+| `flutter/lib/main.dart:16` | `flutter/lib/infrastructure/native_platform_actions.dart` |
+| `flutter/lib/main.dart:17` | `flutter/lib/infrastructure/native_school_rules.dart` |
+| `flutter/lib/main.dart:18` | `flutter/lib/infrastructure/offline_cache_store.dart` |
+| `flutter/lib/main.dart:20` | `flutter/lib/platform/update_gate.dart` |
+| `flutter/lib/main.dart:21` | `flutter/lib/shared/app_preferences.dart` |
+| `flutter/lib/main.dart:28` | `flutter/lib/workspace/workspace_shell.dart` |
 | `flutter/lib/mirror_service.dart:9` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/mirror_service.dart:11` | `flutter/lib/infrastructure/demo_mirror_service.dart` |
 | `flutter/lib/mirror_service.dart:10` | `flutter/lib/infrastructure/native_mirror_service.dart` |

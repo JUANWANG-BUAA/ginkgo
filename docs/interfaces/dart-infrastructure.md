@@ -160,7 +160,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/demo_mirror_service.dart
 
 - `final class DemoMirrorService`
-  <sub>class · infrastructure/demo_mirror_service.dart:38</sub>
+  <sub>class · infrastructure/demo_mirror_service.dart:45</sub>
 
 ## infrastructure/demo_network_account.dart
 
@@ -275,17 +275,17 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/maintenance_service.dart
 
 - `class NativeMaintenanceService implements MaintenanceService`
-  <sub>class · infrastructure/maintenance_service.dart:16</sub>
-    - `const NativeMaintenanceService();`  <sub>:17</sub>
-    - `static const repository = 'https://github.com/JUANWANG-BUAA/ginkgo';`  <sub>:18</sub>
-    - `bool get supportsUpdates => …`  <sub>:20</sub>
-    - `Future<InstalledVersion> version() async {…}`  <sub>:22</sub>
-    - `Future<UpdateResult> checkUpdate(String current) async {…}`  <sub>:28</sub>
-    - `Future<bool> openReleases(String? page) async {…}`  <sub>:55</sub>
-    - `Future<bool> checkBridge() async {…}`  <sub>:71</sub>
-    - `Future<bool> checkStorage() async {…}`  <sub>:77</sub>
-    - `Future<bool> checkPublicService(LibraryStatsGateway service) async {…}`  <sub>:97</sub>
-    - `Future<bool> checkVault() => …`  <sub>:106</sub>
+  <sub>class · infrastructure/maintenance_service.dart:17</sub>
+    - `const NativeMaintenanceService();`  <sub>:18</sub>
+    - `static const repository = 'https://github.com/JUANWANG-BUAA/ginkgo';`  <sub>:19</sub>
+    - `bool get supportsUpdates => …`  <sub>:21</sub>
+    - `Future<InstalledVersion> version() async {…}`  <sub>:23</sub>
+    - `Future<UpdateResult> checkUpdate(String current) async {…}`  <sub>:29</sub>
+    - `Future<bool> openReleases(String? page) async {…}`  <sub>:56</sub>
+    - `Future<bool> checkBridge() async {…}`  <sub>:72</sub>
+    - `Future<bool> checkStorage() async {…}`  <sub>:78</sub>
+    - `Future<bool> checkPublicService(LibraryStatsGateway service) async {…}`  <sub>:98</sub>
+    - `Future<bool> checkVault() => …`  <sub>:107</sub>
 
 ## infrastructure/mirror_runtime.dart
 
@@ -295,17 +295,17 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_academic.dart
 
 - `mixin NativeAcademic` — Academic reads & check-in telemetry: schedule, grades, today, check-in, and rules.
-  <sub>mixin · infrastructure/native_academic.dart:13</sub>
-    - `Future<QueryDates> dates(String instant) => …`  <sub>:17</sub>
-    - `Future<RuleExamples> rules() => …`  <sub>:20</sub>
-    - `Future<ScheduleResponse> schedule({ String? termId, int? week, bool forceRefresh = false, }) async {…}`  <sub>:23</sub>
-    - `Future<GradeTermsResponse> gradeTerms() => …`  <sub>:78</sub>
-    - `Future<GradeResponse> grades({String? termCode, bool forceRefresh = false}) => …`  <sub>:81</sub>
-    - `Future<TodayResponse> today({bool forceRefresh = false}) async {…}`  <sub>:91</sub>
-    - `Future<CheckInResponse> checkin({bool forceRefresh = false}) => …`  <sub>:125</sub>
-    - `Future<CheckInResponse> checkinOnDate( String date, { bool forceRefresh = false, }) => …`  <sub>:141</sub>
-    - `Future<CheckinProgressRead> checkinProgress() async {…}`  <sub>:154</sub>
-    - `Future<CheckInQrResponse> prepareCheckinQr( String courseId, { bool revalidateCourse = true, int offsetMs = 0, }) => …`  <sub>:168</sub>
+  <sub>mixin · infrastructure/native_academic.dart:14</sub>
+    - `Future<QueryDates> dates(String instant) => …`  <sub>:18</sub>
+    - `Future<RuleExamples> rules() => …`  <sub>:21</sub>
+    - `Future<ScheduleResponse> schedule({ String? termId, int? week, bool forceRefresh = false, }) async {…}`  <sub>:24</sub>
+    - `Future<GradeTermsResponse> gradeTerms() => …`  <sub>:79</sub>
+    - `Future<GradeResponse> grades({String? termCode, bool forceRefresh = false}) => …`  <sub>:82</sub>
+    - `Future<TodayResponse> today({bool forceRefresh = false}) async {…}`  <sub>:92</sub>
+    - `Future<CheckInResponse> checkin({bool forceRefresh = false}) => …`  <sub>:126</sub>
+    - `Future<CheckInResponse> checkinOnDate( String date, { bool forceRefresh = false, }) => …`  <sub>:142</sub>
+    - `Future<CheckinProgressRead> checkinProgress() async {…}`  <sub>:155</sub>
+    - `Future<CheckInQrResponse> prepareCheckinQr( String courseId, { bool revalidateCourse = true, int offsetMs = 0, }) => …`  <sub>:169</sub>
 
 ## infrastructure/native_auth_challenge.dart
 
@@ -331,13 +331,13 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_campus_info.dart
 
 - `mixin NativeCampusInfo` — Campus card, public notices, shuttle timetable, empty classrooms, and local tasks.
-  <sub>mixin · infrastructure/native_campus_info.dart:13</sub>
-    - `String? studentServiceUrl(String id) => …`  <sub>:14</sub>
-    - `Future<live.CampusCardBalanceResponse> campusCardBalance() => …`  <sub>:16</sub>
-    - `Future<NoticesRead> notices({bool forceRefresh = false}) => …`  <sub>:23</sub>
-    - `Future<ShuttleTimetableRead> shuttleTimetable() => …`  <sub>:35</sub>
-    - `Future<ClassroomResponse> classrooms(DemoScope scope, ClassroomQuery query) => …`  <sub>:45</sub>
-    - `Future<LocalTasksRead> editTasks({ required String root, required String action, String? id, String? title, String? due, bool? completed, }) async => …`  <sub>:63</sub>
+  <sub>mixin · infrastructure/native_campus_info.dart:17</sub>
+    - `String? studentServiceUrl(String id) => …`  <sub>:18</sub>
+    - `Future<live.CampusCardBalanceResponse> campusCardBalance() => …`  <sub>:20</sub>
+    - `Future<NoticesRead> notices({bool forceRefresh = false}) => …`  <sub>:27</sub>
+    - `Future<ShuttleTimetableRead> shuttleTimetable() => …`  <sub>:39</sub>
+    - `Future<ClassroomResponse> classrooms(DemoScope scope, ClassroomQuery query) => …`  <sub>:49</sub>
+    - `Future<LocalTasksRead> editTasks({ required String root, required String action, String? id, String? title, String? due, bool? completed, }) async => …`  <sub>:67</sub>
 
 ## infrastructure/native_career.dart
 
@@ -350,10 +350,10 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_cgyy_bykc.dart
 
 - `mixin NativeCgyyBykc` — BYKC course reads and CGYY seminar-room reads & confirmed bookings.
-  <sub>mixin · infrastructure/native_cgyy_bykc.dart:16</sub>
-    - `Future<BykcPartRead> bykcPart(BykcPart part, {bool forceRefresh = false}) => …`  <sub>:19</sub>
-    - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, }) => …`  <sub>:49</sub>
-    - `Future<CgyyActionResult> executeCgyy(CgyyCommand command) async {…}`  <sub>:76</sub>
+  <sub>mixin · infrastructure/native_cgyy_bykc.dart:17</sub>
+    - `Future<BykcPartRead> bykcPart(BykcPart part, {bool forceRefresh = false}) => …`  <sub>:20</sub>
+    - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, }) => …`  <sub>:50</sub>
+    - `Future<CgyyActionResult> executeCgyy(CgyyCommand command) async {…}`  <sub>:77</sub>
 
 ## infrastructure/native_command.dart
 
@@ -401,28 +401,28 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_learning.dart
 
 - `CourseAnnouncementDetail decodeAnnouncementDetail( live.CourseAnnouncementDetailResponse r, ) {…}`
-  <sub>function · infrastructure/native_learning.dart:41</sub>
+  <sub>function · infrastructure/native_learning.dart:42</sub>
 - `LearningCapabilities decodeLearningCapabilities( live.LearningCapabilitiesResponse r, ) {…}`
-  <sub>function · infrastructure/native_learning.dart:111</sub>
+  <sub>function · infrastructure/native_learning.dart:112</sub>
 - `mixin NativeLearning`
-  <sub>mixin · infrastructure/native_learning.dart:137</sub>
+  <sub>mixin · infrastructure/native_learning.dart:138</sub>
 
 ## infrastructure/native_library.dart
 
 - `mixin NativeLibrary` — Library catalog, holdings, real-time occupancy, and seat-booking reads.
-  <sub>mixin · infrastructure/native_library.dart:13</sub>
-    - `Future<LibraryStatsRead> libraryStats({bool forceRefresh = false}) => …`  <sub>:14</sub>
-    - `Future<BookPageRead> libraryBooks({ required String query, required int page, String sort = 'relevance', bool descending = true, }) => …`  <sub>:26</sub>
-    - `Future<BookHoldingsRead> libraryHoldings(String bibId) async => …`  <sub>:47</sub>
-    - `Future<LibraryVenuesResponse> libraryVenues({bool forceRefresh = false}) => …`  <sub>:52</sub>
-    - `Future<LibraryAreasResponse> libraryAreas(String libraryId) => …`  <sub>:63</sub>
-    - `Future<LibrarySlotsResponse> librarySlots(String areaId) => …`  <sub>:66</sub>
-    - `Future<LibrarySeatsResponse> librarySeats({ required String areaId, required LibrarySlot slot, }) => …`  <sub>:69</sub>
-    - `Future<LibraryBookingsResponse> libraryBookings({ bool forceRefresh = false, }) => …`  <sub>:82</sub>
-    - `Future<live.LibraryHistoryResponse> libraryHistory( int page, { bool forceRefresh = false, }) => …`  <sub>:94</sub>
-    - `Future<live.LibraryQrResolutionResponse> resolveLibraryQr(String raw) => …`  <sub>:101</sub>
-    - `Future<live.MutationResponse> reserveLibrarySeat({ required String areaId, required String seatId, required LibrarySlot slot, }) => …`  <sub>:104</sub>
-    - `Future<live.MutationResponse> performLibraryAction( String bookingId, String action, ) => …`  <sub>:112</sub>
+  <sub>mixin · infrastructure/native_library.dart:15</sub>
+    - `Future<LibraryStatsRead> libraryStats({bool forceRefresh = false}) => …`  <sub>:16</sub>
+    - `Future<BookPageRead> libraryBooks({ required String query, required int page, String sort = 'relevance', bool descending = true, }) => …`  <sub>:28</sub>
+    - `Future<BookHoldingsRead> libraryHoldings(String bibId) async => …`  <sub>:49</sub>
+    - `Future<LibraryVenuesResponse> libraryVenues({bool forceRefresh = false}) => …`  <sub>:54</sub>
+    - `Future<LibraryAreasResponse> libraryAreas(String libraryId) => …`  <sub>:65</sub>
+    - `Future<LibrarySlotsResponse> librarySlots(String areaId) => …`  <sub>:68</sub>
+    - `Future<LibrarySeatsResponse> librarySeats({ required String areaId, required LibrarySlot slot, }) => …`  <sub>:71</sub>
+    - `Future<LibraryBookingsResponse> libraryBookings({ bool forceRefresh = false, }) => …`  <sub>:84</sub>
+    - `Future<live.LibraryHistoryResponse> libraryHistory( int page, { bool forceRefresh = false, }) => …`  <sub>:96</sub>
+    - `Future<live.LibraryQrResolutionResponse> resolveLibraryQr(String raw) => …`  <sub>:103</sub>
+    - `Future<live.MutationResponse> reserveLibrarySeat({ required String areaId, required String seatId, required LibrarySlot slot, }) => …`  <sub>:106</sub>
+    - `Future<live.MutationResponse> performLibraryAction( String bookingId, String action, ) => …`  <sub>:114</sub>
 
 ## infrastructure/native_library_loans.dart
 

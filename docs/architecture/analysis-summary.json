@@ -1,14 +1,14 @@
 {
-  "revision": "d752a5ebea870fc30c8f221cc7d19b68cf01d1d3",
-  "sourceFingerprint": "c97b171810ab95dbccfe41c7a3a857641db884eea9d354d15d4be7b108b9cee8",
+  "revision": "dbf21dcea11bfe898eb64d02c1682dd98ca87021",
+  "sourceFingerprint": "7d50eb735a47b877e22a07895c7e5908e969a99906523bfe60508be781ef0a60",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.100.1 (20ddd0171 2026-11-25)",
     "kotlin": "ast-grep 0.51.3"
   },
   "files": {
-    "dart": 365,
-    "rust": 274,
+    "dart": 386,
+    "rust": 260,
     "kotlin": 14
   },
   "rustConfiguration": {
@@ -142,18 +142,19 @@
   "ffiPairs": 107,
   "counts": {
     "syntax-call": 1023,
-    "contains": 2992,
-    "reference": 23646,
-    "call": 23267,
-    "construct": 8242,
-    "implementation": 335,
+    "contains": 2989,
+    "reference": 23750,
+    "call": 23254,
+    "construct": 8251,
+    "invoke": 323,
     "await": 653,
-    "invoke": 319,
+    "implementation": 335,
     "ffi-pair": 107
   },
   "fileCycles": [],
   "directoryCycles": [
     [
+      "app",
       "root",
       "workspace"
     ]

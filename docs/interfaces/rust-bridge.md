@@ -11,27 +11,27 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 - [academic](#academic) (5)
 - [auth_challenge](#authchallenge) (5)
 - [background_reminders](#backgroundreminders) (1)
-- [bykc](#bykc) (6)
-- [campus_info](#campusinfo) (6)
-- [cgyy](#cgyy) (3)
-- [checkin](#checkin) (3)
+- [bykc](#bykc) (17)
+- [campus_info](#campusinfo) (15)
+- [cgyy](#cgyy) (17)
+- [checkin](#checkin) (6)
 - [classroom](#classroom) (1)
-- [evaluation](#evaluation) (1)
-- [finance](#finance) (1)
-- [graduate](#graduate) (4)
-- [homework](#homework) (10)
-- [learning](#learning) (15)
-- [library](#library) (13)
-- [library_loans](#libraryloans) (1)
+- [evaluation](#evaluation) (5)
+- [finance](#finance) (4)
+- [graduate](#graduate) (15)
+- [homework](#homework) (24)
+- [learning](#learning) (33)
+- [library](#library) (21)
+- [library_loans](#libraryloans) (5)
 - [mapping](#mapping) (15)
-- [network_account](#networkaccount) (1)
-- [public_catalog](#publiccatalog) (3)
+- [network_account](#networkaccount) (5)
+- [public_catalog](#publiccatalog) (13)
 - [runtime](#runtime) (32)
 - [session](#session) (6)
-- [snapshots](#snapshots) (2)
-- [tasks](#tasks) (1)
-- [updates](#updates) (1)
-- [live](#live) (214)
+- [snapshots](#snapshots) (4)
+- [tasks](#tasks) (3)
+- [updates](#updates) (4)
+- [live](#live) (18)
 - [academic](#academic) (7)
 - [classroom](#classroom) (3)
 - [library](#library) (1)
@@ -96,16 +96,19 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 
 ## academic
 
-- `pub(super) async fn load_schedule( term_id: Option<String>, week: Option<i32>, force_refresh: bool, ) -> ScheduleResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:6</sub>
-- `pub(super) async fn load_today(force_refresh: bool) -> TodayResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:32</sub>
-- `pub(super) async fn load_checkin_today(force_refresh: bool) -> CheckInResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:48</sub>
-- `pub(super) async fn load_grade_terms() -> GradeTermsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:59</sub>
-- `pub(super) async fn load_grades(term_code: Option<String>, force_refresh: bool) -> GradeResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:80</sub>
+- `pub struct GradeTermsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:6</sub>
+    - `terms: Vec<ScheduleTerm>`  <sub>:7</sub>
+    - `failure: Option<FailureCode>`  <sub>:8</sub>
+    - `failure_detail: Option<String>`  <sub>:9</sub>
+- `pub async fn load_schedule( term_id: Option<String>, week: Option<i32>, force_refresh: bool, ) -> ScheduleResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:12</sub>
+- `pub async fn load_today(force_refresh: bool) -> TodayResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:38</sub>
+- `pub async fn load_grade_terms() -> GradeTermsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:54</sub>
+- `pub async fn load_grades(term_code: Option<String>, force_refresh: bool) -> GradeResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/academic.rs:75</sub>
 
 ## auth_challenge
 
@@ -134,167 +137,730 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 
 ## bykc
 
-- `pub(super) async fn load_bykc(force_refresh: bool) -> BykcCatalogResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:4</sub>
-- `pub(super) fn load_demo_bykc() -> BykcCatalogResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:15</sub>
-- `pub(super) async fn load_bykc_chosen(force_refresh: bool) -> BykcChosenResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:23</sub>
-- `pub(super) async fn load_bykc_statistics(force_refresh: bool) -> BykcStatisticsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:28</sub>
-- `pub(super) fn load_demo_bykc_chosen() -> BykcChosenResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:34</sub>
-- `pub(super) fn load_demo_bykc_statistics() -> BykcStatisticsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:38</sub>
+- `pub struct BykcSemesterDto` — Sanitized domain JSON, never raw upstream data, credentials or tokens.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:5</sub>
+    - `id: String`  <sub>:6</sub>
+    - `name: String`  <sub>:7</sub>
+    - `start: Option<String>`  <sub>:8</sub>
+    - `end: Option<String>`  <sub>:9</sub>
+- `pub struct BykcCourseDetailsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:12</sub>
+    - `start: Option<String>`  <sub>:13</sub>
+    - `end: Option<String>`  <sub>:14</sub>
+    - `select_start: Option<String>`  <sub>:15</sub>
+    - `select_end: Option<String>`  <sub>:16</sub>
+    - `cancel_end: Option<String>`  <sub>:17</sub>
+    - `capacity: Option<i64>`  <sub>:18</sub>
+    - `enrolled: Option<i64>`  <sub>:19</sub>
+    - `campuses: Vec<String>`  <sub>:20</sub>
+    - `summary: Option<String>`  <sub>:21</sub>
+    - `summary_images: Vec<String>`  <sub>:22</sub>
+    - `selected: Option<bool>`  <sub>:23</sub>
+    - `has_sign_config: Option<bool>`  <sub>:24</sub>
+- `pub struct BykcCourseDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:27</sub>
+    - `id: i64`  <sub>:28</sub>
+    - `name: String`  <sub>:29</sub>
+    - `teacher: Option<String>`  <sub>:30</sub>
+    - `position: Option<String>`  <sub>:31</sub>
+    - `category: Option<String>`  <sub>:32</sub>
+    - `subcategory: Option<String>`  <sub>:33</sub>
+    - `details: Option<BykcCourseDetailsDto>`  <sub>:34</sub>
+- `pub struct BykcCatalogDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:37</sub>
+    - `terms: Vec<BykcSemesterDto>`  <sub>:38</sub>
+    - `courses: Vec<BykcCourseDto>`  <sub>:39</sub>
+    - `current_term: Option<BykcSemesterDto>` — Chosen by the shared Beijing semester policy, not by the device clock.  <sub>:41</sub>
+- `pub struct BykcChosenRecordDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:44</sub>
+    - `id: i64`  <sub>:45</sub>
+    - `course: BykcCourseDto`  <sub>:46</sub>
+    - `selected_at: Option<String>`  <sub>:47</sub>
+    - `checkin: Option<i64>`  <sub>:48</sub>
+    - `passed: Option<i64>`  <sub>:49</sub>
+    - `score: Option<i64>`  <sub>:50</sub>
+- `pub struct BykcChosenCoursesDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:53</sub>
+    - `term: Option<BykcSemesterDto>`  <sub>:54</sub>
+    - `courses: Option<Vec<BykcChosenRecordDto>>` — `None` means no valid semester range was available, not zero selections.  <sub>:56</sub>
+- `pub struct BykcStatisticsEntryDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:59</sub>
+    - `category: String`  <sub>:60</sub>
+    - `subcategory: String`  <sub>:61</sub>
+    - `required: i64`  <sub>:62</sub>
+    - `completed: i64`  <sub>:63</sub>
+- `pub struct BykcStatisticsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:66</sub>
+    - `valid_course_count: Option<i64>`  <sub>:67</sub>
+    - `entries: Vec<BykcStatisticsEntryDto>`  <sub>:68</sub>
+- `pub struct BykcCatalogResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:71</sub>
+    - `data: Option<BykcCatalogDto>`  <sub>:72</sub>
+    - `failure: Option<FailureCode>`  <sub>:73</sub>
+- `pub struct BykcChosenResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:76</sub>
+    - `data: Option<BykcChosenCoursesDto>`  <sub>:77</sub>
+    - `failure: Option<FailureCode>`  <sub>:78</sub>
+- `pub struct BykcStatisticsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:81</sub>
+    - `data: Option<BykcStatisticsDto>`  <sub>:82</sub>
+    - `failure: Option<FailureCode>`  <sub>:83</sub>
+- `pub async fn load_bykc(force_refresh: bool) -> BykcCatalogResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:86</sub>
+- `pub fn load_demo_bykc() -> BykcCatalogResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:97</sub>
+- `pub async fn load_bykc_chosen(force_refresh: bool) -> BykcChosenResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:105</sub>
+- `pub async fn load_bykc_statistics(force_refresh: bool) -> BykcStatisticsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:110</sub>
+- `pub fn load_demo_bykc_chosen() -> BykcChosenResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:116</sub>
+- `pub fn load_demo_bykc_statistics() -> BykcStatisticsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bykc.rs:120</sub>
 
 ## campus_info
 
-- `pub(super) async fn load_notices(force_refresh: bool) -> NoticesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:4</sub>
-- `pub(super) fn load_demo_notices() -> NoticesResponse {…}` — The demo campus data is the same typed value the native adapter produces,
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:35</sub>
-- `pub(super) async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:48</sub>
-- `pub(super) async fn load_campus_activities( page: i32, force_refresh: bool, ) -> CampusActivitiesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:97</sub>
-- `pub(super) async fn load_campus_card_balance() -> CampusCardBalanceResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:146</sub>
-- `pub(super) fn load_demo_campus_card_balance() -> CampusCardBalanceResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:167</sub>
+- `pub struct NoticeDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:4</sub>
+    - `title: String`  <sub>:5</sub>
+    - `summary: String`  <sub>:6</sub>
+    - `published_at: String`  <sub>:7</sub>
+    - `url: String`  <sub>:8</sub>
+- `pub struct NoticesResponse` — A failure may accompany data only when it is a previous successful snapshot.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:12</sub>
+    - `data: Option<Vec<NoticeDto>>`  <sub>:13</sub>
+    - `failure: Option<FailureCode>`  <sub>:14</sub>
+- `pub struct CampusCardBalanceResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:17</sub>
+    - `balance_minor: Option<i64>`  <sub>:18</sub>
+    - `fetched_at: Option<String>`  <sub>:19</sub>
+    - `failure: Option<FailureCode>`  <sub>:20</sub>
+    - `failure_detail: Option<String>`  <sub>:21</sub>
+- `pub struct CareerEventDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:24</sub>
+    - `id: String`  <sub>:25</sub>
+    - `title: String`  <sub>:26</sub>
+    - `campus: String`  <sub>:27</sub>
+    - `place: String`  <sub>:28</sub>
+    - `begins_at: String`  <sub>:29</sub>
+    - `ends_at: String`  <sub>:30</sub>
+    - `fair_type: String`  <sub>:31</sub>
+    - `status: String`  <sub>:32</sub>
+    - `url: String`  <sub>:33</sub>
+- `pub struct CareerEventsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:36</sub>
+    - `month: String`  <sub>:37</sub>
+    - `events: Vec<CareerEventDto>`  <sub>:38</sub>
+    - `fetched_at: String`  <sub>:39</sub>
+- `pub struct CareerEventsResponse` — A failure may accompany data only when it is a previous successful snapshot.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:43</sub>
+    - `data: Option<CareerEventsDto>`  <sub>:44</sub>
+    - `failure: Option<FailureCode>`  <sub>:45</sub>
+- `pub struct CampusActivityDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:48</sub>
+    - `id: String`  <sub>:49</sub>
+    - `title: String`  <sub>:50</sub>
+    - `category: String`  <sub>:51</sub>
+    - `published_at: String`  <sub>:52</sub>
+    - `activity_time: String`  <sub>:53</sub>
+    - `place: String`  <sub>:54</sub>
+    - `url: String`  <sub>:55</sub>
+- `pub struct CampusActivitiesDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:58</sub>
+    - `page: i32`  <sub>:59</sub>
+    - `activities: Vec<CampusActivityDto>`  <sub>:60</sub>
+    - `fetched_at: String`  <sub>:61</sub>
+- `pub struct CampusActivitiesResponse` — Published and displayed dates stay separate fields; neither is a deadline.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:65</sub>
+    - `data: Option<CampusActivitiesDto>`  <sub>:66</sub>
+    - `failure: Option<FailureCode>`  <sub>:67</sub>
+- `pub async fn load_notices(force_refresh: bool) -> NoticesResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:70</sub>
+- `pub fn load_demo_notices() -> NoticesResponse {…}` — The demo campus data is the same typed value the native adapter produces,
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:101</sub>
+- `pub async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {…}` — Public career-calendar events for a school month (YYYY-MM). Read-only.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:115</sub>
+- `pub async fn load_campus_activities(page: i32, force_refresh: bool) -> CampusActivitiesResponse {…}` — Public campus cultural activities (page 1-based). Read-only.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:165</sub>
+- `pub async fn load_campus_card_balance() -> CampusCardBalanceResponse {…}` — Explicit, user-triggered campus-card balance read. No disk cache or bank data.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:212</sub>
+- `pub fn load_demo_campus_card_balance() -> CampusCardBalanceResponse {…}` — Synthetic balance for the isolated demo workspace.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:234</sub>
 
 ## cgyy
 
-- `pub(super) async fn load_cgyy( kind: String, site_id: i64, date: String, force_refresh: bool, ) -> CgyyLoadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:144</sub>
-- `pub(super) async fn execute_cgyy(command: String) -> CgyyActionResultResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:229</sub>
-- `pub(super) fn load_demo_cgyy(kind: String) -> CgyyLoadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:253</sub>
+- `pub struct CgyySiteDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:4</sub>
+    - `id: i64`  <sub>:5</sub>
+    - `name: String`  <sub>:6</sub>
+    - `venue: String`  <sub>:7</sub>
+    - `campus: String`  <sub>:8</sub>
+    - `seats: Option<i64>`  <sub>:9</sub>
+    - `open_start: String`  <sub>:10</sub>
+    - `open_end: String`  <sub>:11</sub>
+- `pub struct CgyySlotDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:14</sub>
+    - `time: String`  <sub>:15</sub>
+    - `status: String`  <sub>:16</sub>
+- `pub struct CgyySpaceDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:19</sub>
+    - `name: String`  <sub>:20</sub>
+    - `slots: Vec<CgyySlotDto>`  <sub>:21</sub>
+- `pub struct CgyyDayDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:24</sub>
+    - `site_id: i64`  <sub>:25</sub>
+    - `date: String`  <sub>:26</sub>
+    - `dates: Vec<String>`  <sub>:27</sub>
+    - `spaces: Vec<CgyySpaceDto>`  <sub>:28</sub>
+- `pub struct CgyyOrderDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:31</sub>
+    - `order_status: Option<i64>`  <sub>:32</sub>
+    - `check_status: Option<i64>`  <sub>:33</sub>
+    - `can_cancel: bool`  <sub>:34</sub>
+    - `id: i64`  <sub>:35</sub>
+    - `place: String`  <sub>:36</sub>
+    - `date: String`  <sub>:37</sub>
+    - `time: String`  <sub>:38</sub>
+    - `status: String`  <sub>:39</sub>
+- `pub struct CgyyLockCodeDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:42</sub>
+    - `qr_code: Option<String>`  <sub>:43</sub>
+    - `due_date: Option<String>`  <sub>:44</sub>
+    - `trade_no: Option<String>`  <sub>:45</sub>
+    - `venue_name: Option<String>`  <sub>:46</sub>
+    - `site_name: Option<String>`  <sub>:47</sub>
+    - `space_name: Option<String>`  <sub>:48</sub>
+    - `order_name: Option<String>`  <sub>:49</sub>
+    - `reservation_date: Option<String>`  <sub>:50</sub>
+    - `reservation_date_detail: Option<String>`  <sub>:51</sub>
+    - `reservation_start_date: Option<String>`  <sub>:52</sub>
+    - `reservation_end_date: Option<String>`  <sub>:53</sub>
+- `pub struct CgyyLoadResponse` — Exactly one shape field is `Some`; the rest stay `None` so Dart can switch
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:58</sub>
+    - `venues: Option<Vec<CgyySiteDto>>`  <sub>:59</sub>
+    - `day: Option<CgyyDayDto>`  <sub>:60</sub>
+    - `orders: Option<Vec<CgyyOrderDto>>`  <sub>:61</sub>
+    - `order: Option<CgyyOrderDto>`  <sub>:62</sub>
+    - `lock_code: Option<CgyyLockCodeDto>`  <sub>:63</sub>
+    - `failure: Option<FailureCode>`  <sub>:64</sub>
+- `pub struct CgyyBookingChoiceDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:67</sub>
+    - `space_id: i64`  <sub>:68</sub>
+    - `space_name: String`  <sub>:69</sub>
+    - `time_id: i64`  <sub>:70</sub>
+    - `time: String`  <sub>:71</sub>
+- `pub struct CgyyPurposeDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:74</sub>
+    - `id: i64`  <sub>:75</sub>
+    - `name: String`  <sub>:76</sub>
+- `pub struct CgyyBookingOptionsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:79</sub>
+    - `choices: Vec<CgyyBookingChoiceDto>`  <sub>:80</sub>
+    - `purposes: Vec<CgyyPurposeDto>`  <sub>:81</sub>
+    - `uses_fallback_purposes: bool`  <sub>:82</sub>
+- `pub struct CgyyChallengeDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:85</sub>
+    - `id: String`  <sub>:86</sub>
+    - `background: String`  <sub>:87</sub>
+    - `jigsaw: String`  <sub>:88</sub>
+- `pub struct CgyyReviewDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:91</sub>
+    - `id: String`  <sub>:92</sub>
+    - `orders: Vec<CgyyOrderDto>`  <sub>:93</sub>
+- `pub struct CgyyActionResultDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:96</sub>
+    - `state: String`  <sub>:97</sub>
+    - `message: String`  <sub>:98</sub>
+    - `options: Option<CgyyBookingOptionsDto>`  <sub>:99</sub>
+    - `challenge: Option<CgyyChallengeDto>`  <sub>:100</sub>
+    - `review: Option<CgyyReviewDto>`  <sub>:101</sub>
+- `pub struct CgyyActionResultResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:104</sub>
+    - `data: Option<CgyyActionResultDto>`  <sub>:105</sub>
+    - `failure: Option<FailureCode>`  <sub>:106</sub>
+- `pub async fn load_cgyy( kind: String, site_id: i64, date: String, force_refresh: bool, ) -> CgyyLoadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:249</sub>
+- `pub async fn execute_cgyy(command: String) -> CgyyActionResultResponse {…}` — User-confirmed CGYY commands; payload contains no upstream credentials.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:335</sub>
+- `pub fn load_demo_cgyy(kind: String) -> CgyyLoadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs:359</sub>
 
 ## checkin
 
-- `pub(super) async fn checkin_load_progress() -> CheckinLoadProgressResponse {…}` — Local observation only: never initialize the live runtime or credential vault.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:5</sub>
-- `pub(super) async fn load_checkin_on_date(date: String, force_refresh: bool) -> CheckInResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:32</sub>
-- `pub(super) async fn prepare_checkin_qr( course_id: String, revalidate_course: bool, offset_ms: u32, ) -> CheckInQrResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:43</sub>
+- `pub struct CheckinLoadProgressDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:4</sub>
+    - `phase: String`  <sub>:5</sub>
+    - `elapsed_ms: Option<i64>`  <sub>:6</sub>
+- `pub struct CheckinLoadProgressResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:9</sub>
+    - `data: Option<CheckinLoadProgressDto>`  <sub>:10</sub>
+    - `failure: Option<FailureCode>`  <sub>:11</sub>
+- `pub async fn load_checkin_today(force_refresh: bool) -> CheckInResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:14</sub>
+- `pub async fn checkin_load_progress() -> CheckinLoadProgressResponse {…}` — Observe the current read without issuing any school request.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:26</sub>
+- `pub async fn load_checkin_on_date(date: String, force_refresh: bool) -> CheckInResponse {…}` — Historical day in Asia/Shanghai, yyyy-MM-dd; no sign-in submission.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:54</sub>
+- `pub async fn prepare_checkin_qr( course_id: String, revalidate_course: bool, offset_ms: u32, ) -> CheckInQrResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/checkin.rs:65</sub>
 
 ## classroom
 
-- `pub(super) async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {…}`
+- `pub async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {…}`
   <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/classroom.rs:4</sub>
 
 ## evaluation
 
-- `pub(super) async fn load( expected_account: String, force_refresh: bool, ) -> TeachingEvaluationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/evaluation.rs:4</sub>
+- `pub enum EvaluationCourseStatusDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/evaluation.rs:4</sub>
+- `pub struct EvaluationCourseDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/evaluation.rs:10</sub>
+    - `id: String`  <sub>:11</sub>
+    - `course_name: String`  <sub>:12</sub>
+    - `teacher_name: Option<String>`  <sub>:13</sub>
+    - `questionnaire_name: Option<String>`  <sub>:14</sub>
+    - `category: Option<String>`  <sub>:15</sub>
+    - `status: EvaluationCourseStatusDto`  <sub>:16</sub>
+- `pub struct TeachingEvaluationDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/evaluation.rs:19</sub>
+    - `task_id: Option<String>`  <sub>:20</sub>
+    - `task_name: Option<String>`  <sub>:21</sub>
+    - `term: Option<String>`  <sub>:22</sub>
+    - `courses: Vec<EvaluationCourseDto>`  <sub>:23</sub>
+    - `fetched_at: String`  <sub>:24</sub>
+    - `from_cache: bool`  <sub>:25</sub>
+    - `stale: bool`  <sub>:26</sub>
+- `pub struct TeachingEvaluationResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/evaluation.rs:29</sub>
+    - `data: Option<TeachingEvaluationDto>`  <sub>:30</sub>
+    - `failure: Option<FailureCode>`  <sub>:31</sub>
+- `pub async fn load_teaching_evaluation( expected_account: String, force_refresh: bool, ) -> TeachingEvaluationResponse {…}` — Read-only teaching evaluation status check. Never submits evaluations.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/evaluation.rs:35</sub>
 
 ## finance
 
-- `pub(super) async fn load(expected_account: String) -> FinanceIncomeResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/finance.rs:4</sub>
+- `pub struct FinanceIncomeEntryDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/finance.rs:4</sub>
+    - `id: String`  <sub>:5</sub>
+    - `project: Option<String>`  <sub>:6</sub>
+    - `description: Option<String>`  <sub>:7</sub>
+    - `gross_minor: Option<i64>`  <sub>:8</sub>
+    - `tax_minor: Option<i64>`  <sub>:9</sub>
+    - `net_minor: Option<i64>`  <sub>:10</sub>
+    - `tax_rate: Option<String>`  <sub>:11</sub>
+    - `recorded_date: Option<String>`  <sub>:12</sub>
+    - `year: Option<String>`  <sub>:13</sub>
+    - `month: Option<String>`  <sub>:14</sub>
+- `pub struct FinanceIncomeReportDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/finance.rs:17</sub>
+    - `entries: Vec<FinanceIncomeEntryDto>`  <sub>:18</sub>
+    - `total: u32`  <sub>:19</sub>
+    - `fetched_at: String`  <sub>:20</sub>
+- `pub struct FinanceIncomeResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/finance.rs:23</sub>
+    - `data: Option<FinanceIncomeReportDto>`  <sub>:24</sub>
+    - `failure: Option<FailureCode>`  <sub>:25</sub>
+- `pub async fn load_finance_incomes(expected_account: String) -> FinanceIncomeResponse {…}` — Explicit on-demand student finance income read. No disk cache or bank numbers.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/finance.rs:29</sub>
 
 ## graduate
 
-- `pub(super) async fn load_graduate_part(report: bool, force_refresh: bool) -> GraduateResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:4</sub>
-- `pub(super) fn load_demo_graduate_status() -> GraduateResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:20</sub>
-- `pub(super) fn load_demo_graduate() -> GraduateResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:31</sub>
-- `pub(super) async fn credit_map(expected: String, force: bool) -> GraduateCreditMapResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:84</sub>
+- `pub struct GraduateRowDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:4</sub>
+    - `title: String`  <sub>:5</sub>
+    - `detail: String`  <sub>:6</sub>
+    - `is_course: bool` — Explicitly distinguishes a course with an unknown result from metadata.  <sub>:8</sub>
+    - `completed: Option<bool>`  <sub>:9</sub>
+    - `credit: Option<f64>`  <sub>:10</sub>
+    - `semester: Option<String>`  <sub>:11</sub>
+- `pub struct GraduateProgressDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:14</sub>
+    - `required: Option<f64>`  <sub>:15</sub>
+    - `earned: Option<f64>`  <sub>:16</sub>
+    - `pending: Option<f64>`  <sub>:17</sub>
+- `pub struct GraduateSectionDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:20</sub>
+    - `title: String`  <sub>:21</sub>
+    - `rows: Vec<GraduateRowDto>`  <sub>:22</sub>
+    - `progress: Option<GraduateProgressDto>`  <sub>:23</sub>
+- `pub struct AcademicDataDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:26</sub>
+    - `sections: Vec<GraduateSectionDto>`  <sub>:27</sub>
+    - `notice: Option<String>`  <sub>:28</sub>
+- `pub struct GraduateResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:31</sub>
+    - `data: Option<AcademicDataDto>`  <sub>:32</sub>
+    - `failure: Option<FailureCode>`  <sub>:33</sub>
+- `pub enum GraduateCreditStateDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:36</sub>
+- `pub struct GraduateCreditMetricsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:43</sub>
+    - `state: GraduateCreditStateDto`  <sub>:44</sub>
+    - `required: Option<f64>`  <sub>:45</sub>
+    - `earned: Option<f64>`  <sub>:46</sub>
+    - `pending: Option<f64>`  <sub>:47</sub>
+    - `remaining: Option<f64>` — Derived only from this node's official requirement and earned credits.  <sub>:49</sub>
+    - `ratio: Option<f64>`  <sub>:50</sub>
+- `pub struct GraduateCreditRowDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:53</sub>
+    - `title: String`  <sub>:54</sub>
+    - `detail: String`  <sub>:55</sub>
+    - `is_course: bool`  <sub>:56</sub>
+    - `completed: Option<bool>`  <sub>:57</sub>
+    - `credit: Option<f64>`  <sub>:58</sub>
+    - `semester: Option<String>`  <sub>:59</sub>
+- `pub struct GraduateCreditNodeDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:62</sub>
+    - `source_index: u32` — Source ordinal, not an inferred category/group relationship.  <sub>:64</sub>
+    - `title: String`  <sub>:65</sub>
+    - `progress: Option<GraduateCreditMetricsDto>`  <sub>:66</sub>
+    - `rows: Vec<GraduateCreditRowDto>`  <sub>:67</sub>
+- `pub struct GraduateCreditMapDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:70</sub>
+    - `summary: Option<GraduateCreditNodeDto>`  <sub>:71</sub>
+    - `nodes: Vec<GraduateCreditNodeDto>`  <sub>:72</sub>
+    - `notice: Option<String>`  <sub>:73</sub>
+- `pub struct GraduateCreditMapResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:76</sub>
+    - `data: Option<GraduateCreditMapDto>`  <sub>:77</sub>
+    - `failure: Option<FailureCode>`  <sub>:78</sub>
+- `pub async fn load_graduate_part(report: bool, force_refresh: bool) -> GraduateResponse {…}` — Independently cached sections, allowing Flutter to render the first response
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:83</sub>
+- `pub fn load_demo_graduate_status() -> GraduateResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:99</sub>
+- `pub fn load_demo_graduate() -> GraduateResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:110</sub>
+- `pub async fn load_graduate_credit_map( expected_account: String, force_refresh: bool, ) -> GraduateCreditMapResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/graduate.rs:163</sub>
 
 ## homework
 
-- `pub(super) async fn load_homework(force_refresh: bool) -> crate::api::mirror::HomeworkResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:6</sub>
+- `pub struct HomeworkDetailResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:4</sub>
+    - `source_url: Option<String>`  <sub>:5</sub>
+    - `content: Option<String>`  <sub>:6</sub>
+    - `published_at: Option<String>`  <sub>:7</sub>
+    - `due_at: Option<String>`  <sub>:8</sub>
+    - `score: Option<String>`  <sub>:9</sub>
+    - `status: String`  <sub>:10</sub>
+    - `submitted_at: Option<String>`  <sub>:11</sub>
+    - `stale: bool`  <sub>:12</sub>
+    - `failure: Option<FailureCode>`  <sub>:13</sub>
+- `pub struct HomeworkAttachmentDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:16</sub>
+    - `id: String`  <sub>:17</sub>
+    - `name: String`  <sub>:18</sub>
+    - `kind: String`  <sub>:19</sub>
+- `pub struct HomeworkWorkspaceDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:22</sub>
+    - `assignment_id: String`  <sub>:23</sub>
+    - `allowed_methods: Vec<String>`  <sub>:24</sub>
+    - `allowed_extensions: Vec<String>`  <sub>:25</sub>
+    - `submission_limit: Option<u32>`  <sub>:26</sub>
+    - `submitted_count: Option<u32>`  <sub>:27</sub>
+    - `returned: bool`  <sub>:28</sub>
+    - `submitted_text: Option<String>`  <sub>:29</sub>
+    - `feedback: Option<String>`  <sub>:30</sub>
+    - `attachments: Vec<HomeworkAttachmentDto>`  <sub>:31</sub>
+    - `can_submit_file: bool`  <sub>:32</sub>
+    - `blocked_reason: Option<String>`  <sub>:33</sub>
+    - `file_limit_bytes: i64` — Widened from `u64`; the 20 MB upload cap keeps this lossless.  <sub>:35</sub>
+- `pub struct HomeworkFileWorkspaceResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:38</sub>
+    - `data: Option<HomeworkWorkspaceDto>`  <sub>:39</sub>
+    - `failure: Option<FailureCode>`  <sub>:40</sub>
+- `pub struct HomeworkUploadReceiptDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:43</sub>
+    - `handle: String`  <sub>:44</sub>
+    - `file_name: String`  <sub>:45</sub>
+    - `size: i64` — Widened from `u64`; the 20 MB upload cap keeps this lossless.  <sub>:47</sub>
+- `pub struct HomeworkUploadResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:50</sub>
+    - `data: Option<HomeworkUploadReceiptDto>`  <sub>:51</sub>
+    - `failure: Option<FailureCode>`  <sub>:52</sub>
+- `pub struct HomeworkFileDownloadResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:55</sub>
+    - `name: Option<String>`  <sub>:56</sub>
+    - `bytes: Option<Vec<u8>>`  <sub>:57</sub>
+    - `failure: Option<FailureCode>`  <sub>:58</sub>
+- `pub struct HomeworkPendingSubmissionDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:61</sub>
+    - `handle: String`  <sub>:62</sub>
+    - `assignment_id: String`  <sub>:63</sub>
+    - `file_name: String`  <sub>:64</sub>
+    - `size: i64` — Widened from `u64`; the 20 MB upload cap keeps this lossless.  <sub>:66</sub>
+- `pub struct HomeworkPendingResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:69</sub>
+    - `data: Option<Vec<HomeworkPendingSubmissionDto>>`  <sub>:70</sub>
+    - `failure: Option<FailureCode>`  <sub>:71</sub>
+- `pub enum HomeworkCapabilityStateDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:74</sub>
+- `pub struct HomeworkCapabilityEvidenceDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:83</sub>
+    - `capability: String`  <sub>:84</sub>
+    - `state: HomeworkCapabilityStateDto`  <sub>:85</sub>
+    - `reason: String`  <sub>:86</sub>
+    - `evidence: String`  <sub>:87</sub>
+- `pub struct HomeworkCapabilitiesResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:90</sub>
+    - `data: Option<Vec<HomeworkCapabilityEvidenceDto>>`  <sub>:91</sub>
+    - `failure: Option<FailureCode>`  <sub>:92</sub>
+- `pub struct HomeworkRecoveryResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:95</sub>
+    - `configured: Option<bool>` — `Some(true)` only after the store accepted the private directory.  <sub>:97</sub>
+    - `failure: Option<FailureCode>`  <sub>:98</sub>
+- `pub async fn load_homework(force_refresh: bool) -> crate::api::mirror::HomeworkResponse {…}` — Real SPOC list, API.md §7.1. Demo remains an explicit separate command.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:104</sub>
 - `pub(super) fn homework_response( result: Result<ginkgo_core::application::HomeworkOutcome, AppError>, ) -> crate::api::mirror::HomeworkResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:19</sub>
-- `pub(super) async fn load_homework_detail( assignment_id: String, force_refresh: bool, ) -> HomeworkDetailResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:42</sub>
-- `pub(super) async fn file_workspace(expected: String, id: String) -> HomeworkFileWorkspaceResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:143</sub>
-- `pub(super) async fn upload_file( expected: String, id: String, name: String, bytes: Vec<u8>, ) -> HomeworkUploadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:162</sub>
-- `pub(super) async fn submit_file( expected: String, handle: String, confirmed: bool, reconcile: bool, ) -> MutationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:212</sub>
-- `pub(super) async fn download_file( expected: String, id: String, attachment: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:241</sub>
-- `pub(super) async fn configure_recovery(expected: String, root: String) -> HomeworkRecoveryResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:265</sub>
-- `pub(super) async fn pending_submissions( expected: String, assignment: Option<String>, ) -> HomeworkPendingResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:286</sub>
-- `pub(super) async fn capabilities(expected: String, id: String) -> HomeworkCapabilitiesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:316</sub>
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:117</sub>
+- `pub async fn load_homework_detail( assignment_id: String, force_refresh: bool, ) -> HomeworkDetailResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:140</sub>
+- `pub async fn homework_file_workspace( expected_account: String, assignment_id: String, ) -> HomeworkFileWorkspaceResponse {…}` — Homework business JSON only; raw SPOC payloads never leave upstream.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:242</sub>
+- `pub async fn upload_homework_file( expected_account: String, assignment_id: String, name: String, bytes: Vec<u8>, ) -> HomeworkUploadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:264</sub>
+- `pub async fn submit_homework_file( expected_account: String, handle: String, confirmed: bool, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:314</sub>
+- `pub async fn reconcile_homework_file(expected_account: String, handle: String) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:322</sub>
+- `pub async fn download_homework_file( expected_account: String, assignment_id: String, attachment_id: String, ) -> HomeworkFileDownloadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:355</sub>
+- `pub async fn configure_homework_recovery( expected_account: String, storage_root: String, ) -> HomeworkRecoveryResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:380</sub>
+- `pub async fn pending_homework_submissions( expected_account: String, assignment_id: Option<String>, ) -> HomeworkPendingResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:405</sub>
+- `pub async fn homework_capabilities( expected_account: String, assignment_id: String, ) -> HomeworkCapabilitiesResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/homework.rs:436</sub>
 
 ## learning
 
-- `pub(super) async fn courses(expected: String, force: bool) -> LearningCoursesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:4</sub>
-- `pub(super) async fn announcements( expected: String, course: String, force: bool, ) -> CourseAnnouncementsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:26</sub>
-- `pub(super) async fn resources( expected: String, course: String, folder: Option<String>, page: u32, force: bool, ) -> CourseResourcePageResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:53</sub>
-- `pub(super) async fn assessments( expected: String, course: String, force: bool, ) -> CourseAssessmentsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:83</sub>
-- `pub(super) async fn announcement_detail( expected: String, course: String, id: String, ) -> CourseAnnouncementDetailResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:113</sub>
-- `pub(super) async fn resource_download( expected: String, course: String, folder: Option<String>, page: u32, id: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:153</sub>
-- `pub(super) async fn announcement_attachment( expected: String, course: String, id: String, file: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:170</sub>
-- `pub(super) async fn columns( expected: String, course: String, force: bool, ) -> LearningColumnsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:186</sub>
-- `pub(super) async fn capabilities(expected: String, course: String) -> LearningCapabilitiesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:220</sub>
-- `pub(super) async fn announcements_in( expected: String, course: String, column: String, force: bool, ) -> CourseAnnouncementsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:239</sub>
-- `pub(super) async fn assessments_in( expected: String, course: String, column: String, force: bool, ) -> CourseAssessmentsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:267</sub>
-- `pub(super) async fn detail_in( expected: String, course: String, column: String, id: String, ) -> CourseAnnouncementDetailResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:298</sub>
-- `pub(super) async fn attachment_in( expected: String, course: String, column: String, id: String, file: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:322</sub>
-- `pub(super) async fn resources_at( expected: String, course: String, path: Vec<String>, page: u32, force: bool, ) -> CourseResourcePageResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:339</sub>
-- `pub(super) async fn download_at( expected: String, course: String, path: Vec<String>, page: u32, id: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:360</sub>
+- `pub struct LearningCourseDto` — Learning queries return business DTO JSON, never school response envelopes.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:6</sub>
+    - `id: String`  <sub>:7</sub>
+    - `name: String`  <sub>:8</sub>
+    - `teacher: Option<String>`  <sub>:9</sub>
+    - `term: Option<String>`  <sub>:10</sub>
+    - `source_url: String`  <sub>:11</sub>
+- `pub struct LearningCoursesResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:14</sub>
+    - `data: Option<Vec<LearningCourseDto>>`  <sub>:15</sub>
+    - `failure: Option<FailureCode>`  <sub>:16</sub>
+- `pub struct CourseAnnouncementDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:19</sub>
+    - `id: String`  <sub>:20</sub>
+    - `title: String`  <sub>:21</sub>
+    - `published_at: Option<String>`  <sub>:22</sub>
+- `pub struct CourseAnnouncementsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:25</sub>
+    - `data: Option<Vec<CourseAnnouncementDto>>`  <sub>:26</sub>
+    - `failure: Option<FailureCode>`  <sub>:27</sub>
+- `pub struct LearningAttachmentDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:30</sub>
+    - `id: String`  <sub>:31</sub>
+    - `name: String`  <sub>:32</sub>
+- `pub struct CourseAnnouncementDetailDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:35</sub>
+    - `id: String`  <sub>:36</sub>
+    - `title: String`  <sub>:37</sub>
+    - `content: Option<String>`  <sub>:38</sub>
+    - `attachments: Vec<LearningAttachmentDto>`  <sub>:39</sub>
+- `pub struct CourseAnnouncementDetailResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:42</sub>
+    - `data: Option<CourseAnnouncementDetailDto>`  <sub>:43</sub>
+    - `failure: Option<FailureCode>`  <sub>:44</sub>
+- `pub struct CourseResourceDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:47</sub>
+    - `id: String`  <sub>:48</sub>
+    - `name: String`  <sub>:49</sub>
+    - `folder: bool`  <sub>:50</sub>
+    - `downloadable: bool`  <sub>:51</sub>
+    - `updated_at: Option<String>`  <sub>:52</sub>
+    - `extension: Option<String>`  <sub>:53</sub>
+- `pub struct CourseResourcePageDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:56</sub>
+    - `items: Vec<CourseResourceDto>`  <sub>:57</sub>
+    - `page: u32`  <sub>:58</sub>
+    - `has_next: bool`  <sub>:59</sub>
+- `pub struct CourseResourcePageResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:62</sub>
+    - `data: Option<CourseResourcePageDto>`  <sub>:63</sub>
+    - `failure: Option<FailureCode>`  <sub>:64</sub>
+- `pub struct CourseAssessmentDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:67</sub>
+    - `id: String`  <sub>:68</sub>
+    - `title: String`  <sub>:69</sub>
+    - `starts_at: Option<String>`  <sub>:70</sub>
+    - `due_at: Option<String>`  <sub>:71</sub>
+    - `score: Option<String>`  <sub>:72</sub>
+    - `source_url: String`  <sub>:73</sub>
+- `pub struct CourseAssessmentsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:76</sub>
+    - `data: Option<Vec<CourseAssessmentDto>>`  <sub>:77</sub>
+    - `failure: Option<FailureCode>`  <sub>:78</sub>
+- `pub enum LearningColumnKindDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:81</sub>
+- `pub struct LearningColumnDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:86</sub>
+    - `id: String`  <sub>:87</sub>
+    - `name: String`  <sub>:88</sub>
+    - `kind: LearningColumnKindDto`  <sub>:89</sub>
+- `pub struct LearningColumnsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:92</sub>
+    - `data: Option<Vec<LearningColumnDto>>`  <sub>:93</sub>
+    - `failure: Option<FailureCode>`  <sub>:94</sub>
+- `pub enum LearningCapabilityStateDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:97</sub>
+- `pub struct LearningCapabilitiesDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:106</sub>
+    - `columns: LearningCapabilityStateDto`  <sub>:107</sub>
+    - `announcements: LearningCapabilityStateDto`  <sub>:108</sub>
+    - `resources: LearningCapabilityStateDto`  <sub>:109</sub>
+    - `assessments: LearningCapabilityStateDto`  <sub>:110</sub>
+    - `resource_download: LearningCapabilityStateDto`  <sub>:111</sub>
+    - `announcement_download: LearningCapabilityStateDto`  <sub>:112</sub>
+- `pub struct LearningCapabilitiesResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:115</sub>
+    - `data: Option<LearningCapabilitiesDto>`  <sub>:116</sub>
+    - `failure: Option<FailureCode>`  <sub>:117</sub>
+- `pub async fn learning_courses(expected_account: String, force: bool) -> LearningCoursesResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:120</sub>
+- `pub async fn course_announcements( expected_account: String, course: String, force: bool, ) -> CourseAnnouncementsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:146</sub>
+- `pub async fn course_resources( expected_account: String, course: String, folder: Option<String>, page: u32, force: bool, ) -> CourseResourcePageResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:173</sub>
+- `pub async fn course_assessments( expected_account: String, course: String, force: bool, ) -> CourseAssessmentsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:203</sub>
+- `pub async fn course_announcement_detail( expected_account: String, course: String, id: String, ) -> CourseAnnouncementDetailResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:233</sub>
+- `pub async fn course_resource_download( expected_account: String, course: String, folder: Option<String>, page: u32, id: String, ) -> HomeworkFileDownloadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:273</sub>
+- `pub async fn course_announcement_attachment( expected_account: String, course: String, id: String, file: String, ) -> HomeworkFileDownloadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:290</sub>
+- `pub async fn course_learning_columns( expected_account: String, course: String, force: bool, ) -> LearningColumnsResponse {…}` — Explicit module context; all identifiers are revalidated by the source.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:307</sub>
+- `pub async fn course_learning_capabilities( expected_account: String, course: String, ) -> LearningCapabilitiesResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:341</sub>
+- `pub async fn course_announcements_in( expected_account: String, course: String, column: String, force: bool, ) -> CourseAnnouncementsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:363</sub>
+- `pub async fn course_assessments_in( expected_account: String, course: String, column: String, force: bool, ) -> CourseAssessmentsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:391</sub>
+- `pub async fn course_announcement_detail_in( expected_account: String, course: String, column: String, id: String, ) -> CourseAnnouncementDetailResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:422</sub>
+- `pub async fn course_announcement_attachment_in( expected_account: String, course: String, column: String, id: String, file: String, ) -> HomeworkFileDownloadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:446</sub>
+- `pub async fn course_resources_at( expected_account: String, course: String, path: Vec<String>, page: u32, force: bool, ) -> CourseResourcePageResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:463</sub>
+- `pub async fn course_resource_download_at( expected_account: String, course: String, path: Vec<String>, page: u32, id: String, ) -> HomeworkFileDownloadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/learning.rs:484</sub>
 
 ## library
 
-- `pub(super) async fn load_library_venues(force_refresh: bool) -> LibraryVenuesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:4</sub>
-- `pub(super) async fn load_library_areas(library_id: String) -> LibraryAreasResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:36</sub>
-- `pub(super) async fn load_library_slots(area_id: String) -> LibrarySlotsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:55</sub>
-- `pub(super) async fn load_library_seats( area_id: String, slot_id: String, day: String, start: String, end: String, ) -> LibrarySeatsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:74</sub>
-- `pub(super) async fn load_library_bookings(force_refresh: bool) -> LibraryBookingsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:101</sub>
-- `pub(super) async fn load_library_history(page: i32, force_refresh: bool) -> LibraryHistoryResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:133</sub>
-- `pub(super) fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:178</sub>
-- `pub(super) fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:208</sub>
-- `pub(super) async fn resolve_library_qr(raw: String) -> LibraryQrResolutionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:218</sub>
-- `pub(super) async fn load_library_stats(force_refresh: bool) -> LibraryStatsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:287</sub>
-- `pub(super) fn load_demo_library_stats() -> LibraryStatsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:334</sub>
-- `pub(super) async fn reserve_library_seat( area_id: String, seat_id: String, slot: crate::api::mirror::LibrarySlot, ) -> MutationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:351</sub>
-- `pub(super) async fn perform_library_action(booking_id: String, action: String) -> MutationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:393</sub>
+- `pub struct LibraryHistoryResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:4</sub>
+    - `bookings: Vec<crate::api::mirror::LibraryBooking>`  <sub>:5</sub>
+    - `page: i32`  <sub>:6</sub>
+    - `page_size: i32`  <sub>:7</sub>
+    - `total: Option<i32>`  <sub>:8</sub>
+    - `has_next: bool`  <sub>:9</sub>
+    - `fetched_at: Option<String>`  <sub>:10</sub>
+    - `from_cache: bool`  <sub>:11</sub>
+    - `stale: bool`  <sub>:12</sub>
+    - `failure: Option<FailureCode>`  <sub>:13</sub>
+    - `failure_detail: Option<String>`  <sub>:14</sub>
+- `pub enum LibraryQrKind`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:18</sub>
+- `pub struct LibraryQrResolutionResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:24</sub>
+    - `kind: LibraryQrKind`  <sub>:25</sub>
+    - `isbn: Option<String>`  <sub>:26</sub>
+    - `area_id: Option<String>`  <sub>:27</sub>
+    - `area_name: Option<String>`  <sub>:28</sub>
+    - `seat_id: Option<String>`  <sub>:29</sub>
+    - `seat: Option<crate::api::mirror::LibrarySeat>`  <sub>:30</sub>
+    - `slots: Vec<crate::api::mirror::LibrarySlot>`  <sub>:31</sub>
+    - `default_slot_id: Option<String>`  <sub>:32</sub>
+    - `matched_booking: Option<crate::api::mirror::LibraryBooking>`  <sub>:33</sub>
+    - `active_bookings: Vec<crate::api::mirror::LibraryBooking>`  <sub>:34</sub>
+    - `message: String`  <sub>:35</sub>
+    - `failure: Option<FailureCode>`  <sub>:36</sub>
+    - `failure_detail: Option<String>`  <sub>:37</sub>
+- `pub struct CountPairDto` — Public counts only. No school identity or library token is serialized.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:41</sub>
+    - `available: i32`  <sub>:42</sub>
+    - `total: i32`  <sub>:43</sub>
+- `pub struct ReadingRoomDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:46</sub>
+    - `name: String`  <sub>:47</sub>
+    - `people: i32`  <sub>:48</sub>
+- `pub struct LibraryCampusStatsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:51</sub>
+    - `id: String`  <sub>:52</sub>
+    - `name: String`  <sub>:53</sub>
+    - `people: i32`  <sub>:54</sub>
+    - `reading_rooms: Vec<ReadingRoomDto>`  <sub>:55</sub>
+    - `seats: Option<CountPairDto>` — Absent means the school did not publish that resource, not zero.  <sub>:57</sub>
+    - `study_rooms: Option<CountPairDto>`  <sub>:58</sub>
+    - `lockers: Option<CountPairDto>`  <sub>:59</sub>
+- `pub struct LibraryStatsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:62</sub>
+    - `campuses: Vec<LibraryCampusStatsDto>`  <sub>:63</sub>
+    - `fetched_at: Option<String>`  <sub>:64</sub>
+    - `from_cache: bool`  <sub>:65</sub>
+- `pub struct LibraryStatsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:68</sub>
+    - `data: Option<LibraryStatsDto>`  <sub>:69</sub>
+    - `failure: Option<FailureCode>`  <sub>:70</sub>
+- `pub async fn load_library_venues(force_refresh: bool) -> LibraryVenuesResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:73</sub>
+- `pub async fn load_library_areas(library_id: String) -> LibraryAreasResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:105</sub>
+- `pub async fn load_library_slots(area_id: String) -> LibrarySlotsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:124</sub>
+- `pub async fn load_library_seats( area_id: String, slot_id: String, day: String, start: String, end: String, ) -> LibrarySeatsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:143</sub>
+- `pub async fn load_library_bookings(force_refresh: bool) -> LibraryBookingsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:170</sub>
+- `pub async fn load_library_history(page: i32, force_refresh: bool) -> LibraryHistoryResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:202</sub>
+- `pub fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {…}` — Synthetic page runs the same domain parser as live history.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:248</sub>
+- `pub fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:278</sub>
+- `pub async fn resolve_library_qr(raw: String) -> LibraryQrResolutionResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:288</sub>
+- `pub async fn load_library_stats(force_refresh: bool) -> LibraryStatsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:357</sub>
+- `pub fn load_demo_library_stats() -> LibraryStatsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:404</sub>
+- `pub async fn reserve_library_seat( area_id: String, seat_id: String, slot: crate::api::mirror::LibrarySlot, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:421</sub>
+- `pub async fn perform_library_action(booking_id: String, action: String) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library.rs:463</sub>
 
 ## library_loans
 
-- `pub(super) async fn load_library_loans(expected: String, page: u32) -> LibraryLoansResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library_loans.rs:4</sub>
+- `pub fn library_loans_portal_url() -> String {…}` — Public website metadata only. Does not initialize an authenticated session.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library_loans.rs:6</sub>
+- `pub struct LibraryLoanDto` — Explicit private read, scoped to the caller's account. No disk cache or writes.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library_loans.rs:11</sub>
+    - `id: String`  <sub>:12</sub>
+    - `title: Option<String>`  <sub>:13</sub>
+    - `author: Option<String>`  <sub>:14</sub>
+    - `call_number: Option<String>`  <sub>:15</sub>
+    - `borrowed_at: Option<String>`  <sub>:16</sub>
+    - `due_at: Option<String>`  <sub>:17</sub>
+- `pub struct LibraryLoanPageDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library_loans.rs:20</sub>
+    - `items: Vec<LibraryLoanDto>`  <sub>:21</sub>
+    - `page: u32`  <sub>:22</sub>
+    - `total: u32`  <sub>:23</sub>
+    - `has_more: bool`  <sub>:24</sub>
+- `pub struct LibraryLoansResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/library_loans.rs:27</sub>
+    - `data: Option<LibraryLoanPageDto>`  <sub>:28</sub>
+    - `failure: Option<FailureCode>`  <sub>:29</sub>
+- `pub async fn load_library_loans(expected_account: String, page: u32) -> LibraryLoansResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/library_loans.rs:32</sub>
 
 ## mapping
 
@@ -331,17 +897,101 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 
 ## network_account
 
-- `pub(super) async fn load(expected_account: String) -> NetworkAccountResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/network_account.rs:4</sub>
+- `pub struct PortalMetricDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/network_account.rs:4</sub>
+    - `value: String`  <sub>:5</sub>
+    - `unit: Option<String>`  <sub>:6</sub>
+- `pub struct NetworkTrafficProductDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/network_account.rs:9</sub>
+    - `product_name: Option<String>`  <sub>:10</sub>
+    - `used_text: String`  <sub>:11</sub>
+    - `free_remaining_text: String`  <sub>:12</sub>
+    - `paid_remaining_text: String`  <sub>:13</sub>
+    - `package_count: u32`  <sub>:14</sub>
+- `pub struct NetworkAccountDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/network_account.rs:17</sub>
+    - `net_fee_minor: Option<i64>`  <sub>:18</sub>
+    - `net_fee_failure: Option<FailureCode>`  <sub>:19</sub>
+    - `unreturned_books: Option<PortalMetricDto>`  <sub>:20</sub>
+    - `unread_mail: Option<PortalMetricDto>`  <sub>:21</sub>
+    - `cloud_drive_free: Option<PortalMetricDto>`  <sub>:22</sub>
+    - `portal_failure: Option<FailureCode>`  <sub>:23</sub>
+    - `traffic_products: Vec<NetworkTrafficProductDto>`  <sub>:24</sub>
+    - `traffic_failure: Option<FailureCode>`  <sub>:25</sub>
+    - `fetched_at: String`  <sub>:26</sub>
+- `pub struct NetworkAccountResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/network_account.rs:29</sub>
+    - `data: Option<NetworkAccountDto>`  <sub>:30</sub>
+    - `failure: Option<FailureCode>`  <sub>:31</sub>
+- `pub async fn load_network_account(expected_account: String) -> NetworkAccountResponse {…}` — Explicit on-demand portal metrics & campus network traffic read. No recharge writes.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/network_account.rs:35</sub>
 
 ## public_catalog
 
-- `pub(super) async fn load_library_books( query: String, page: i64, sort: String, descending: bool, ) -> BookPageResponse {…}` — Public OPAC search. Read-only, anonymous and bounded by the public service.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:5</sub>
-- `pub(super) async fn load_shuttle_timetable() -> ShuttleTimetableResponse {…}` — Published shuttle timetable. Public page, no identity, no ticketing.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:53</sub>
-- `pub(super) async fn load_library_holdings(bib_id: String) -> BookHoldingsResponse {…}` — Public holdings for one bib id. The nested JSON string is decoded in Rust.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:102</sub>
+- `pub struct BookHitDto` — Public OPAC search (read-only, anonymous). Payload is the projected page.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:5</sub>
+    - `bib_id: String`  <sub>:6</sub>
+    - `title: String`  <sub>:7</sub>
+    - `author: String`  <sub>:8</sub>
+    - `publisher: String`  <sub>:9</sub>
+    - `year: String`  <sub>:10</sub>
+    - `callno: String`  <sub>:11</sub>
+    - `isbn: String`  <sub>:12</sub>
+    - `items_available: Option<i64>` — Reported copy availability, or `None` when the source stays silent.  <sub>:14</sub>
+    - `item_count: Option<i64>`  <sub>:15</sub>
+- `pub struct BookPageDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:18</sub>
+    - `page: i64`  <sub>:19</sub>
+    - `page_size: i64`  <sub>:20</sub>
+    - `total: i64`  <sub>:21</sub>
+    - `actual_total: i64`  <sub>:22</sub>
+    - `items: Vec<BookHitDto>`  <sub>:23</sub>
+    - `has_more: bool` — True when the school reported more matches than this page returned.  <sub>:25</sub>
+- `pub struct BookPageResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:28</sub>
+    - `data: Option<BookPageDto>`  <sub>:29</sub>
+    - `failure: Option<FailureCode>`  <sub>:30</sub>
+- `pub struct ShuttleRunDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:33</sub>
+    - `index: String`  <sub>:34</sub>
+    - `time: String`  <sub>:35</sub>
+    - `capacity: String`  <sub>:36</sub>
+- `pub struct ShuttleSectionDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:39</sub>
+    - `label: String`  <sub>:40</sub>
+    - `left: Vec<ShuttleRunDto>`  <sub>:41</sub>
+    - `right: Vec<ShuttleRunDto>`  <sub>:42</sub>
+- `pub struct ShuttleTableDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:45</sub>
+    - `left: String`  <sub>:46</sub>
+    - `right: String`  <sub>:47</sub>
+    - `sections: Vec<ShuttleSectionDto>`  <sub>:48</sub>
+- `pub struct ShuttleTimetableDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:51</sub>
+    - `tables: Vec<ShuttleTableDto>`  <sub>:52</sub>
+    - `source: String`  <sub>:53</sub>
+    - `live_source: String`  <sub>:54</sub>
+- `pub struct ShuttleTimetableResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:57</sub>
+    - `data: Option<ShuttleTimetableDto>`  <sub>:58</sub>
+    - `failure: Option<FailureCode>`  <sub>:59</sub>
+- `pub struct BookHoldingDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:62</sub>
+    - `call_no: String`  <sub>:63</sub>
+    - `bar_code: String`  <sub>:64</sub>
+    - `library: String`  <sub>:65</sub>
+    - `location: String`  <sub>:66</sub>
+    - `status: String` — The school's own status text; never a local available/unavailable flag.  <sub>:68</sub>
+- `pub struct BookHoldingsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:71</sub>
+    - `data: Option<Vec<BookHoldingDto>>`  <sub>:72</sub>
+    - `failure: Option<FailureCode>`  <sub>:73</sub>
+- `pub async fn load_library_books( query: String, page: i64, sort: String, descending: bool, ) -> BookPageResponse {…}` — Public OPAC search. Read-only, anonymous and bounded by the public service.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:77</sub>
+- `pub async fn load_shuttle_timetable() -> ShuttleTimetableResponse {…}` — Published shuttle timetable. Public page, no identity, no ticketing.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:125</sub>
+- `pub async fn load_library_holdings(bib_id: String) -> BookHoldingsResponse {…}` — Public holdings for one bib id. The nested JSON string is decoded in Rust.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/public_catalog.rs:174</sub>
 
 ## runtime
 
@@ -427,922 +1077,120 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 
 ## snapshots
 
-- `pub(super) async fn export_learning_snapshots(expected: String) -> LearningSnapshotResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/snapshots.rs:4</sub>
-- `pub(super) async fn import_learning_snapshots( expected: String, bytes: Vec<u8>, ) -> SnapshotImportResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/snapshots.rs:22</sub>
+- `pub struct LearningSnapshotResponse` — Transient archive bytes. Hosts must use explicitly opted-in encrypted storage.
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/snapshots.rs:5</sub>
+    - `bytes: Option<Vec<u8>>`  <sub>:6</sub>
+    - `failure: Option<FailureCode>`  <sub>:7</sub>
+- `pub struct SnapshotImportResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/snapshots.rs:10</sub>
+    - `imported: Option<u32>` — Count of snapshots actually merged, not the number offered.  <sub>:12</sub>
+    - `failure: Option<FailureCode>`  <sub>:13</sub>
+- `pub async fn export_learning_snapshots(expected_account: String) -> LearningSnapshotResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/snapshots.rs:16</sub>
+- `pub async fn import_learning_snapshots( expected_account: String, bytes: Vec<u8>, ) -> SnapshotImportResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/snapshots.rs:34</sub>
 
 ## tasks
 
-- `pub(super) async fn edit_tasks( root: String, demo: bool, action: String, id: Option<String>, title: Option<String>, due: Option<String>, completed: Option<bool>, ) -> LocalTasksResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/tasks.rs:4</sub>
+- `pub struct LocalTaskDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/tasks.rs:4</sub>
+    - `id: String`  <sub>:5</sub>
+    - `title: String`  <sub>:6</sub>
+    - `due: String` — Empty means no deadline; a calendar date stays a date.  <sub>:8</sub>
+    - `completed: bool`  <sub>:9</sub>
+    - `source_assignment_id: Option<String>` — Set only for a historical record linked to a school assignment.  <sub>:11</sub>
+- `pub struct LocalTasksResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/tasks.rs:14</sub>
+    - `data: Option<Vec<LocalTaskDto>>`  <sub>:15</sub>
+    - `failure: Option<FailureCode>`  <sub>:16</sub>
+- `pub async fn edit_tasks( root: String, demo: bool, action: String, id: Option<String>, title: Option<String>, due: Option<String>, completed: Option<bool>, ) -> LocalTasksResponse {…}` — Local CRUD only. Account identity comes from Rust, never a Dart-supplied identifier.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/tasks.rs:20</sub>
 
 ## updates
 
-- `pub(super) async fn check_android_update(current: String) -> UpdateResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:4</sub>
+- `pub struct AndroidDownloadDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:4</sub>
+    - `version: String`  <sub>:5</sub>
+    - `name: String`  <sub>:6</sub>
+    - `url: String`  <sub>:7</sub>
+    - `api_url: String`  <sub>:8</sub>
+    - `size: i64` — Upstream only ever publishes a verified asset inside  <sub>:11</sub>
+    - `sha256: String`  <sub>:12</sub>
+- `pub struct UpdateSummaryDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:15</sub>
+    - `current: String`  <sub>:16</sub>
+    - `latest: Option<String>`  <sub>:17</sub>
+    - `available: bool`  <sub>:18</sub>
+    - `page_url: Option<String>`  <sub>:19</sub>
+    - `notes: Option<String>`  <sub>:20</sub>
+    - `apk_available: bool`  <sub>:21</sub>
+    - `download: Option<AndroidDownloadDto>`  <sub>:22</sub>
+- `pub struct UpdateResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:25</sub>
+    - `data: Option<UpdateSummaryDto>`  <sub>:26</sub>
+    - `failure: Option<FailureCode>`  <sub>:27</sub>
+- `pub async fn check_android_update(current: String) -> UpdateResponse {…}` — Deliberately independent from login, school routes and account caches.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:31</sub>
 
 ## live
 
 - `pub enum RouteChoice`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:26</sub>
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:27</sub>
 - `pub enum SessionState`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:33</sub>
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:34</sub>
 - `pub struct SessionResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:39</sub>
-    - `state: SessionState`  <sub>:40</sub>
-    - `account: Option<String>`  <sub>:41</sub>
-    - `name: Option<String>`  <sub>:42</sub>
-    - `captcha_id: Option<String>`  <sub>:43</sub>
-    - `captcha_image_url: Option<String>`  <sub>:44</sub>
-    - `remembered: bool`  <sub>:45</sub>
-    - `route: Option<RouteChoice>`  <sub>:46</sub>
-    - `failure: Option<FailureCode>`  <sub>:47</sub>
-    - `failure_detail: Option<String>`  <sub>:48</sub>
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:40</sub>
+    - `state: SessionState`  <sub>:41</sub>
+    - `account: Option<String>`  <sub>:42</sub>
+    - `name: Option<String>`  <sub>:43</sub>
+    - `captcha_id: Option<String>`  <sub>:44</sub>
+    - `captcha_image_url: Option<String>`  <sub>:45</sub>
+    - `remembered: bool`  <sub>:46</sub>
+    - `route: Option<RouteChoice>`  <sub>:47</sub>
+    - `failure: Option<FailureCode>`  <sub>:48</sub>
+    - `failure_detail: Option<String>`  <sub>:49</sub>
 - `pub struct LiveScope`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:51</sub>
-    - `campus: i32`  <sub>:52</sub>
-    - `date: String`  <sub>:53</sub>
-    - `force_refresh: bool`  <sub>:54</sub>
-- `pub async fn login( account: String, password: String, captcha: Option<String>, remember: bool, ) -> SessionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:57</sub>
-- `pub async fn restore_session() -> SessionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:66</sub>
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:52</sub>
+    - `campus: i32`  <sub>:53</sub>
+    - `date: String`  <sub>:54</sub>
+    - `force_refresh: bool`  <sub>:55</sub>
 - `pub struct SavedCredentialResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:70</sub>
-    - `account: Option<String>`  <sub>:71</sub>
-    - `password: Option<String>`  <sub>:72</sub>
-    - `failure: Option<FailureCode>`  <sub>:73</sub>
-- `pub async fn load_saved_credential() -> SavedCredentialResponse {…}` — Reads the single saved credential from the platform secure vault on a
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:79</sub>
-- `pub async fn last_verified_route() -> Option<RouteChoice> {…}` — Local observation only: never initialize a client or probe the school.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:110</sub>
-- `pub async fn switch_verified_route( expected_account: String, route: RouteChoice, ) -> Option<FailureCode> {…}` — Explicit workspace action. Unlike login setup, never discards a valid session.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:120</sub>
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:58</sub>
+    - `account: Option<String>`  <sub>:59</sub>
+    - `password: Option<String>`  <sub>:60</sub>
+    - `failure: Option<FailureCode>`  <sub>:61</sub>
 - `pub struct BackgroundReminderRead`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:135</sub>
-    - `account: Option<String>`  <sub>:136</sub>
-    - `checkin: Option<CheckInResponse>`  <sub>:137</sub>
-    - `homework: Option<super::mirror::HomeworkResponse>`  <sub>:138</sub>
-    - `failure: Option<FailureCode>`  <sub>:139</sub>
-- `pub async fn read_background_reminders( owner: String, checkin: bool, homework: bool, ) -> BackgroundReminderRead {…}` — Cookie-only reads; never calls the interactive/saved-password restore API.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:143</sub>
-- `pub async fn sign_out() -> SessionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:151</sub>
-- `pub async fn set_route(route: RouteChoice) -> SessionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:157</sub>
-- `pub async fn clear_cache() -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:165</sub>
-- `pub async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:173</sub>
-- `pub async fn load_schedule( term_id: Option<String>, week: Option<i32>, force_refresh: bool, ) -> ScheduleResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:177</sub>
-- `pub async fn load_today(force_refresh: bool) -> TodayResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:185</sub>
-- `pub async fn load_checkin_today(force_refresh: bool) -> CheckInResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:189</sub>
-- `pub struct CheckinLoadProgressDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:193</sub>
-    - `phase: String`  <sub>:194</sub>
-    - `elapsed_ms: Option<i64>`  <sub>:195</sub>
-- `pub struct CheckinLoadProgressResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:198</sub>
-    - `data: Option<CheckinLoadProgressDto>`  <sub>:199</sub>
-    - `failure: Option<FailureCode>`  <sub>:200</sub>
-- `pub async fn checkin_load_progress() -> CheckinLoadProgressResponse {…}` — Observe the current read without issuing any school request.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:204</sub>
-- `pub async fn load_checkin_on_date(date: String, force_refresh: bool) -> CheckInResponse {…}` — Historical day in Asia/Shanghai, yyyy-MM-dd; no sign-in submission.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:209</sub>
-- `pub struct GradeTermsResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:213</sub>
-    - `terms: Vec<ScheduleTerm>`  <sub>:214</sub>
-    - `failure: Option<FailureCode>`  <sub>:215</sub>
-    - `failure_detail: Option<String>`  <sub>:216</sub>
-- `pub async fn load_grade_terms() -> GradeTermsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:219</sub>
-- `pub async fn load_grades(term_code: Option<String>, force_refresh: bool) -> GradeResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:223</sub>
-- `pub fn verify_credential_storage(account: String, secret: String) -> bool {…}` — Device-acceptance diagnostic: write, read and delete one synthetic secret.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:229</sub>
-- `pub async fn load_library_venues(force_refresh: bool) -> LibraryVenuesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:233</sub>
-- `pub async fn load_library_areas(library_id: String) -> LibraryAreasResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:237</sub>
-- `pub async fn load_library_slots(area_id: String) -> LibrarySlotsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:241</sub>
-- `pub async fn load_library_seats( area_id: String, slot_id: String, day: String, start: String, end: String, ) -> LibrarySeatsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:245</sub>
-- `pub async fn load_library_bookings(force_refresh: bool) -> LibraryBookingsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:255</sub>
-- `pub struct LibraryHistoryResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:259</sub>
-    - `bookings: Vec<super::mirror::LibraryBooking>`  <sub>:260</sub>
-    - `page: i32`  <sub>:261</sub>
-    - `page_size: i32`  <sub>:262</sub>
-    - `total: Option<i32>`  <sub>:263</sub>
-    - `has_next: bool`  <sub>:264</sub>
-    - `fetched_at: Option<String>`  <sub>:265</sub>
-    - `from_cache: bool`  <sub>:266</sub>
-    - `stale: bool`  <sub>:267</sub>
-    - `failure: Option<FailureCode>`  <sub>:268</sub>
-    - `failure_detail: Option<String>`  <sub>:269</sub>
-- `pub async fn load_library_history(page: i32, force_refresh: bool) -> LibraryHistoryResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:272</sub>
-- `pub fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {…}` — Synthetic page runs the same domain parser as live history.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:277</sub>
-- `pub enum LibraryQrKind`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:282</sub>
-- `pub struct LibraryQrResolutionResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:288</sub>
-    - `kind: LibraryQrKind`  <sub>:289</sub>
-    - `isbn: Option<String>`  <sub>:290</sub>
-    - `area_id: Option<String>`  <sub>:291</sub>
-    - `area_name: Option<String>`  <sub>:292</sub>
-    - `seat_id: Option<String>`  <sub>:293</sub>
-    - `seat: Option<super::mirror::LibrarySeat>`  <sub>:294</sub>
-    - `slots: Vec<super::mirror::LibrarySlot>`  <sub>:295</sub>
-    - `default_slot_id: Option<String>`  <sub>:296</sub>
-    - `matched_booking: Option<super::mirror::LibraryBooking>`  <sub>:297</sub>
-    - `active_bookings: Vec<super::mirror::LibraryBooking>`  <sub>:298</sub>
-    - `message: String`  <sub>:299</sub>
-    - `failure: Option<FailureCode>`  <sub>:300</sub>
-    - `failure_detail: Option<String>`  <sub>:301</sub>
-- `pub async fn resolve_library_qr(raw: String) -> LibraryQrResolutionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:304</sub>
-- `pub fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:308</sub>
-- `pub async fn load_homework(force_refresh: bool) -> super::mirror::HomeworkResponse {…}` — Real SPOC list, API.md §7.1. Demo remains an explicit separate command.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:313</sub>
-- `pub struct HomeworkDetailResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:317</sub>
-    - `source_url: Option<String>`  <sub>:318</sub>
-    - `content: Option<String>`  <sub>:319</sub>
-    - `published_at: Option<String>`  <sub>:320</sub>
-    - `due_at: Option<String>`  <sub>:321</sub>
-    - `score: Option<String>`  <sub>:322</sub>
-    - `status: String`  <sub>:323</sub>
-    - `submitted_at: Option<String>`  <sub>:324</sub>
-    - `stale: bool`  <sub>:325</sub>
-    - `failure: Option<FailureCode>`  <sub>:326</sub>
-- `pub async fn load_homework_detail( assignment_id: String, force_refresh: bool, ) -> HomeworkDetailResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:329</sub>
-- `pub struct BykcSemesterDto` — Sanitized domain JSON, never raw upstream data, credentials or tokens.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:337</sub>
-    - `id: String`  <sub>:338</sub>
-    - `name: String`  <sub>:339</sub>
-    - `start: Option<String>`  <sub>:340</sub>
-    - `end: Option<String>`  <sub>:341</sub>
-- `pub struct BykcCourseDetailsDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:344</sub>
-    - `start: Option<String>`  <sub>:345</sub>
-    - `end: Option<String>`  <sub>:346</sub>
-    - `select_start: Option<String>`  <sub>:347</sub>
-    - `select_end: Option<String>`  <sub>:348</sub>
-    - `cancel_end: Option<String>`  <sub>:349</sub>
-    - `capacity: Option<i64>`  <sub>:350</sub>
-    - `enrolled: Option<i64>`  <sub>:351</sub>
-    - `campuses: Vec<String>`  <sub>:352</sub>
-    - `summary: Option<String>`  <sub>:353</sub>
-    - `summary_images: Vec<String>`  <sub>:354</sub>
-    - `selected: Option<bool>`  <sub>:355</sub>
-    - `has_sign_config: Option<bool>`  <sub>:356</sub>
-- `pub struct BykcCourseDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:359</sub>
-    - `id: i64`  <sub>:360</sub>
-    - `name: String`  <sub>:361</sub>
-    - `teacher: Option<String>`  <sub>:362</sub>
-    - `position: Option<String>`  <sub>:363</sub>
-    - `category: Option<String>`  <sub>:364</sub>
-    - `subcategory: Option<String>`  <sub>:365</sub>
-    - `details: Option<BykcCourseDetailsDto>`  <sub>:366</sub>
-- `pub struct BykcCatalogDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:369</sub>
-    - `terms: Vec<BykcSemesterDto>`  <sub>:370</sub>
-    - `courses: Vec<BykcCourseDto>`  <sub>:371</sub>
-    - `current_term: Option<BykcSemesterDto>` — Chosen by the shared Beijing semester policy, not by the device clock.  <sub>:373</sub>
-- `pub struct BykcChosenRecordDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:376</sub>
-    - `id: i64`  <sub>:377</sub>
-    - `course: BykcCourseDto`  <sub>:378</sub>
-    - `selected_at: Option<String>`  <sub>:379</sub>
-    - `checkin: Option<i64>`  <sub>:380</sub>
-    - `passed: Option<i64>`  <sub>:381</sub>
-    - `score: Option<i64>`  <sub>:382</sub>
-- `pub struct BykcChosenCoursesDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:385</sub>
-    - `term: Option<BykcSemesterDto>`  <sub>:386</sub>
-    - `courses: Option<Vec<BykcChosenRecordDto>>` — `None` means no valid semester range was available, not zero selections.  <sub>:388</sub>
-- `pub struct BykcStatisticsEntryDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:391</sub>
-    - `category: String`  <sub>:392</sub>
-    - `subcategory: String`  <sub>:393</sub>
-    - `required: i64`  <sub>:394</sub>
-    - `completed: i64`  <sub>:395</sub>
-- `pub struct BykcStatisticsDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:398</sub>
-    - `valid_course_count: Option<i64>`  <sub>:399</sub>
-    - `entries: Vec<BykcStatisticsEntryDto>`  <sub>:400</sub>
-- `pub struct BykcCatalogResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:403</sub>
-    - `data: Option<BykcCatalogDto>`  <sub>:404</sub>
-    - `failure: Option<FailureCode>`  <sub>:405</sub>
-- `pub struct BykcChosenResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:408</sub>
-    - `data: Option<BykcChosenCoursesDto>`  <sub>:409</sub>
-    - `failure: Option<FailureCode>`  <sub>:410</sub>
-- `pub struct BykcStatisticsResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:413</sub>
-    - `data: Option<BykcStatisticsDto>`  <sub>:414</sub>
-    - `failure: Option<FailureCode>`  <sub>:415</sub>
-- `pub async fn load_bykc(force_refresh: bool) -> BykcCatalogResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:418</sub>
-- `pub fn load_demo_bykc() -> BykcCatalogResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:422</sub>
-- `pub async fn load_bykc_chosen(force_refresh: bool) -> BykcChosenResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:426</sub>
-- `pub async fn load_bykc_statistics(force_refresh: bool) -> BykcStatisticsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:430</sub>
-- `pub fn load_demo_bykc_chosen() -> BykcChosenResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:434</sub>
-- `pub fn load_demo_bykc_statistics() -> BykcStatisticsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:438</sub>
-- `pub struct GraduateRowDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:442</sub>
-    - `title: String`  <sub>:443</sub>
-    - `detail: String`  <sub>:444</sub>
-    - `is_course: bool` — Explicitly distinguishes a course with an unknown result from metadata.  <sub>:446</sub>
-    - `completed: Option<bool>`  <sub>:447</sub>
-    - `credit: Option<f64>`  <sub>:448</sub>
-    - `semester: Option<String>`  <sub>:449</sub>
-- `pub struct GraduateProgressDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:452</sub>
-    - `required: Option<f64>`  <sub>:453</sub>
-    - `earned: Option<f64>`  <sub>:454</sub>
-    - `pending: Option<f64>`  <sub>:455</sub>
-- `pub struct GraduateSectionDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:458</sub>
-    - `title: String`  <sub>:459</sub>
-    - `rows: Vec<GraduateRowDto>`  <sub>:460</sub>
-    - `progress: Option<GraduateProgressDto>`  <sub>:461</sub>
-- `pub struct AcademicDataDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:464</sub>
-    - `sections: Vec<GraduateSectionDto>`  <sub>:465</sub>
-    - `notice: Option<String>`  <sub>:466</sub>
-- `pub struct GraduateResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:469</sub>
-    - `data: Option<AcademicDataDto>`  <sub>:470</sub>
-    - `failure: Option<FailureCode>`  <sub>:471</sub>
-- `pub async fn load_graduate_part(report: bool, force_refresh: bool) -> GraduateResponse {…}` — Independently cached sections, allowing Flutter to render the first response
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:476</sub>
-- `pub fn load_demo_graduate_status() -> GraduateResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:480</sub>
-- `pub fn load_demo_graduate() -> GraduateResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:484</sub>
-- `pub struct LocalTaskDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:488</sub>
-    - `id: String`  <sub>:489</sub>
-    - `title: String`  <sub>:490</sub>
-    - `due: String` — Empty means no deadline; a calendar date stays a date.  <sub>:492</sub>
-    - `completed: bool`  <sub>:493</sub>
-    - `source_assignment_id: Option<String>` — Set only for a historical record linked to a school assignment.  <sub>:495</sub>
-- `pub struct LocalTasksResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:498</sub>
-    - `data: Option<Vec<LocalTaskDto>>`  <sub>:499</sub>
-    - `failure: Option<FailureCode>`  <sub>:500</sub>
-- `pub async fn edit_tasks( root: String, demo: bool, action: String, id: Option<String>, title: Option<String>, due: Option<String>, completed: Option<bool>, ) -> LocalTasksResponse {…}` — Local CRUD only. Account identity comes from Rust, never a Dart-supplied identifier.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:504</sub>
-- `pub struct NoticeDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:516</sub>
-    - `title: String`  <sub>:517</sub>
-    - `summary: String`  <sub>:518</sub>
-    - `published_at: String`  <sub>:519</sub>
-    - `url: String`  <sub>:520</sub>
-- `pub struct NoticesResponse` — A failure may accompany data only when it is a previous successful snapshot.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:524</sub>
-    - `data: Option<Vec<NoticeDto>>`  <sub>:525</sub>
-    - `failure: Option<FailureCode>`  <sub>:526</sub>
-- `pub async fn load_notices(force_refresh: bool) -> NoticesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:529</sub>
-- `pub struct CampusCardBalanceResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:533</sub>
-    - `balance_minor: Option<i64>`  <sub>:534</sub>
-    - `fetched_at: Option<String>`  <sub>:535</sub>
-    - `failure: Option<FailureCode>`  <sub>:536</sub>
-    - `failure_detail: Option<String>`  <sub>:537</sub>
-- `pub async fn load_campus_card_balance() -> CampusCardBalanceResponse {…}` — Explicit, user-triggered campus-card balance read. No disk cache or bank data.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:541</sub>
-- `pub fn load_demo_campus_card_balance() -> CampusCardBalanceResponse {…}` — Synthetic balance for the isolated demo workspace.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:546</sub>
-- `pub fn load_demo_notices() -> NoticesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:550</sub>
-- `pub async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {…}` — Public career-calendar events for a school month (YYYY-MM). Read-only.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:555</sub>
-- `pub struct CareerEventDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:559</sub>
-    - `id: String`  <sub>:560</sub>
-    - `title: String`  <sub>:561</sub>
-    - `campus: String`  <sub>:562</sub>
-    - `place: String`  <sub>:563</sub>
-    - `begins_at: String`  <sub>:564</sub>
-    - `ends_at: String`  <sub>:565</sub>
-    - `fair_type: String`  <sub>:566</sub>
-    - `status: String`  <sub>:567</sub>
-    - `url: String`  <sub>:568</sub>
-- `pub struct CareerEventsDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:571</sub>
-    - `month: String`  <sub>:572</sub>
-    - `events: Vec<CareerEventDto>`  <sub>:573</sub>
-    - `fetched_at: String`  <sub>:574</sub>
-- `pub struct CareerEventsResponse` — A failure may accompany data only when it is a previous successful snapshot.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:578</sub>
-    - `data: Option<CareerEventsDto>`  <sub>:579</sub>
-    - `failure: Option<FailureCode>`  <sub>:580</sub>
-- `pub struct CampusActivityDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:583</sub>
-    - `id: String`  <sub>:584</sub>
-    - `title: String`  <sub>:585</sub>
-    - `category: String`  <sub>:586</sub>
-    - `published_at: String`  <sub>:587</sub>
-    - `activity_time: String`  <sub>:588</sub>
-    - `place: String`  <sub>:589</sub>
-    - `url: String`  <sub>:590</sub>
-- `pub struct CampusActivitiesDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:593</sub>
-    - `page: i32`  <sub>:594</sub>
-    - `activities: Vec<CampusActivityDto>`  <sub>:595</sub>
-    - `fetched_at: String`  <sub>:596</sub>
-- `pub struct CampusActivitiesResponse` — Published and displayed dates stay separate fields; neither is a deadline.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:600</sub>
-    - `data: Option<CampusActivitiesDto>`  <sub>:601</sub>
-    - `failure: Option<FailureCode>`  <sub>:602</sub>
-- `pub async fn load_campus_activities(page: i32, force_refresh: bool) -> CampusActivitiesResponse {…}` — Public campus cultural activities (page 1-based). Read-only.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:606</sub>
-- `pub struct CgyySiteDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:610</sub>
-    - `id: i64`  <sub>:611</sub>
-    - `name: String`  <sub>:612</sub>
-    - `venue: String`  <sub>:613</sub>
-    - `campus: String`  <sub>:614</sub>
-    - `seats: Option<i64>`  <sub>:615</sub>
-    - `open_start: String`  <sub>:616</sub>
-    - `open_end: String`  <sub>:617</sub>
-- `pub struct CgyySlotDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:620</sub>
-    - `time: String`  <sub>:621</sub>
-    - `status: String`  <sub>:622</sub>
-- `pub struct CgyySpaceDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:625</sub>
-    - `name: String`  <sub>:626</sub>
-    - `slots: Vec<CgyySlotDto>`  <sub>:627</sub>
-- `pub struct CgyyDayDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:630</sub>
-    - `site_id: i64`  <sub>:631</sub>
-    - `date: String`  <sub>:632</sub>
-    - `dates: Vec<String>`  <sub>:633</sub>
-    - `spaces: Vec<CgyySpaceDto>`  <sub>:634</sub>
-- `pub struct CgyyOrderDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:637</sub>
-    - `order_status: Option<i64>`  <sub>:638</sub>
-    - `check_status: Option<i64>`  <sub>:639</sub>
-    - `can_cancel: bool`  <sub>:640</sub>
-    - `id: i64`  <sub>:641</sub>
-    - `place: String`  <sub>:642</sub>
-    - `date: String`  <sub>:643</sub>
-    - `time: String`  <sub>:644</sub>
-    - `status: String`  <sub>:645</sub>
-- `pub struct CgyyLockCodeDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:648</sub>
-    - `qr_code: Option<String>`  <sub>:649</sub>
-    - `due_date: Option<String>`  <sub>:650</sub>
-    - `trade_no: Option<String>`  <sub>:651</sub>
-    - `venue_name: Option<String>`  <sub>:652</sub>
-    - `site_name: Option<String>`  <sub>:653</sub>
-    - `space_name: Option<String>`  <sub>:654</sub>
-    - `order_name: Option<String>`  <sub>:655</sub>
-    - `reservation_date: Option<String>`  <sub>:656</sub>
-    - `reservation_date_detail: Option<String>`  <sub>:657</sub>
-    - `reservation_start_date: Option<String>`  <sub>:658</sub>
-    - `reservation_end_date: Option<String>`  <sub>:659</sub>
-- `pub struct CgyyLoadResponse` — Exactly one shape field is `Some`; the rest stay `None` so Dart can switch
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:664</sub>
-    - `venues: Option<Vec<CgyySiteDto>>`  <sub>:665</sub>
-    - `day: Option<CgyyDayDto>`  <sub>:666</sub>
-    - `orders: Option<Vec<CgyyOrderDto>>`  <sub>:667</sub>
-    - `order: Option<CgyyOrderDto>`  <sub>:668</sub>
-    - `lock_code: Option<CgyyLockCodeDto>`  <sub>:669</sub>
-    - `failure: Option<FailureCode>`  <sub>:670</sub>
-- `pub struct CgyyBookingChoiceDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:673</sub>
-    - `space_id: i64`  <sub>:674</sub>
-    - `space_name: String`  <sub>:675</sub>
-    - `time_id: i64`  <sub>:676</sub>
-    - `time: String`  <sub>:677</sub>
-- `pub struct CgyyPurposeDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:680</sub>
-    - `id: i64`  <sub>:681</sub>
-    - `name: String`  <sub>:682</sub>
-- `pub struct CgyyBookingOptionsDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:685</sub>
-    - `choices: Vec<CgyyBookingChoiceDto>`  <sub>:686</sub>
-    - `purposes: Vec<CgyyPurposeDto>`  <sub>:687</sub>
-    - `uses_fallback_purposes: bool`  <sub>:688</sub>
-- `pub struct CgyyChallengeDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:691</sub>
-    - `id: String`  <sub>:692</sub>
-    - `background: String`  <sub>:693</sub>
-    - `jigsaw: String`  <sub>:694</sub>
-- `pub struct CgyyReviewDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:697</sub>
-    - `id: String`  <sub>:698</sub>
-    - `orders: Vec<CgyyOrderDto>`  <sub>:699</sub>
-- `pub struct CgyyActionResultDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:702</sub>
-    - `state: String`  <sub>:703</sub>
-    - `message: String`  <sub>:704</sub>
-    - `options: Option<CgyyBookingOptionsDto>`  <sub>:705</sub>
-    - `challenge: Option<CgyyChallengeDto>`  <sub>:706</sub>
-    - `review: Option<CgyyReviewDto>`  <sub>:707</sub>
-- `pub struct CgyyActionResultResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:710</sub>
-    - `data: Option<CgyyActionResultDto>`  <sub>:711</sub>
-    - `failure: Option<FailureCode>`  <sub>:712</sub>
-- `pub async fn load_cgyy( kind: String, site_id: i64, date: String, force_refresh: bool, ) -> CgyyLoadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:715</sub>
-- `pub async fn execute_cgyy(command: String) -> CgyyActionResultResponse {…}` — User-confirmed CGYY commands; payload contains no upstream credentials.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:725</sub>
-- `pub fn load_demo_cgyy(kind: String) -> CgyyLoadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:729</sub>
-- `pub struct BookHitDto` — Public OPAC search (read-only, anonymous). Payload is the projected page.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:734</sub>
-    - `bib_id: String`  <sub>:735</sub>
-    - `title: String`  <sub>:736</sub>
-    - `author: String`  <sub>:737</sub>
-    - `publisher: String`  <sub>:738</sub>
-    - `year: String`  <sub>:739</sub>
-    - `callno: String`  <sub>:740</sub>
-    - `isbn: String`  <sub>:741</sub>
-    - `items_available: Option<i64>` — Reported copy availability, or `None` when the source stays silent.  <sub>:743</sub>
-    - `item_count: Option<i64>`  <sub>:744</sub>
-- `pub struct BookPageDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:747</sub>
-    - `page: i64`  <sub>:748</sub>
-    - `page_size: i64`  <sub>:749</sub>
-    - `total: i64`  <sub>:750</sub>
-    - `actual_total: i64`  <sub>:751</sub>
-    - `items: Vec<BookHitDto>`  <sub>:752</sub>
-    - `has_more: bool` — True when the school reported more matches than this page returned.  <sub>:754</sub>
-- `pub struct BookPageResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:757</sub>
-    - `data: Option<BookPageDto>`  <sub>:758</sub>
-    - `failure: Option<FailureCode>`  <sub>:759</sub>
-- `pub async fn load_library_books( query: String, page: i64, sort: String, descending: bool, ) -> BookPageResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:762</sub>
-- `pub struct ShuttleRunDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:771</sub>
-    - `index: String`  <sub>:772</sub>
-    - `time: String`  <sub>:773</sub>
-    - `capacity: String`  <sub>:774</sub>
-- `pub struct ShuttleSectionDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:777</sub>
-    - `label: String`  <sub>:778</sub>
-    - `left: Vec<ShuttleRunDto>`  <sub>:779</sub>
-    - `right: Vec<ShuttleRunDto>`  <sub>:780</sub>
-- `pub struct ShuttleTableDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:783</sub>
-    - `left: String`  <sub>:784</sub>
-    - `right: String`  <sub>:785</sub>
-    - `sections: Vec<ShuttleSectionDto>`  <sub>:786</sub>
-- `pub struct ShuttleTimetableDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:789</sub>
-    - `tables: Vec<ShuttleTableDto>`  <sub>:790</sub>
-    - `source: String`  <sub>:791</sub>
-    - `live_source: String`  <sub>:792</sub>
-- `pub struct ShuttleTimetableResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:795</sub>
-    - `data: Option<ShuttleTimetableDto>`  <sub>:796</sub>
-    - `failure: Option<FailureCode>`  <sub>:797</sub>
-- `pub async fn load_shuttle_timetable() -> ShuttleTimetableResponse {…}` — Published shuttle timetable (official page). Read-only, no ticketing.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:801</sub>
-- `pub struct BookHoldingDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:805</sub>
-    - `call_no: String`  <sub>:806</sub>
-    - `bar_code: String`  <sub>:807</sub>
-    - `library: String`  <sub>:808</sub>
-    - `location: String`  <sub>:809</sub>
-    - `status: String` — The school's own status text; never a local available/unavailable flag.  <sub>:811</sub>
-- `pub struct BookHoldingsResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:814</sub>
-    - `data: Option<Vec<BookHoldingDto>>`  <sub>:815</sub>
-    - `failure: Option<FailureCode>`  <sub>:816</sub>
-- `pub async fn load_library_holdings(bib_id: String) -> BookHoldingsResponse {…}` — Public holdings for one bib id; the nested JSON string never crosses the bridge.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:820</sub>
-- `pub struct LearningSnapshotResponse` — Transient archive bytes. Hosts must use explicitly opted-in encrypted storage.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:825</sub>
-    - `bytes: Option<Vec<u8>>`  <sub>:826</sub>
-    - `failure: Option<FailureCode>`  <sub>:827</sub>
-- `pub async fn export_learning_snapshots(expected_account: String) -> LearningSnapshotResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:829</sub>
-- `pub async fn import_learning_snapshots( expected_account: String, bytes: Vec<u8>, ) -> SnapshotImportResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:832</sub>
-- `pub fn library_loans_portal_url() -> String {…}` — Public website metadata only. Does not initialize an authenticated session.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:841</sub>
-- `pub fn student_service_url(id: String) -> Option<String> {…}` — Public destination metadata; does not initialize an authenticated session.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:847</sub>
-- `pub struct LibraryLoanDto` — Explicit private read, scoped to the caller's account. No disk cache or writes.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:852</sub>
-    - `id: String`  <sub>:853</sub>
-    - `title: Option<String>`  <sub>:854</sub>
-    - `author: Option<String>`  <sub>:855</sub>
-    - `call_number: Option<String>`  <sub>:856</sub>
-    - `borrowed_at: Option<String>`  <sub>:857</sub>
-    - `due_at: Option<String>`  <sub>:858</sub>
-- `pub struct LibraryLoanPageDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:861</sub>
-    - `items: Vec<LibraryLoanDto>`  <sub>:862</sub>
-    - `page: u32`  <sub>:863</sub>
-    - `total: u32`  <sub>:864</sub>
-    - `has_more: bool`  <sub>:865</sub>
-- `pub struct LibraryLoansResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:868</sub>
-    - `data: Option<LibraryLoanPageDto>`  <sub>:869</sub>
-    - `failure: Option<FailureCode>`  <sub>:870</sub>
-- `pub async fn load_library_loans(expected_account: String, page: u32) -> LibraryLoansResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:873</sub>
-- `pub struct CountPairDto` — Public counts only. No school identity or library token is serialized.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:878</sub>
-    - `available: i32`  <sub>:879</sub>
-    - `total: i32`  <sub>:880</sub>
-- `pub struct ReadingRoomDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:883</sub>
-    - `name: String`  <sub>:884</sub>
-    - `people: i32`  <sub>:885</sub>
-- `pub struct LibraryCampusStatsDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:888</sub>
-    - `id: String`  <sub>:889</sub>
-    - `name: String`  <sub>:890</sub>
-    - `people: i32`  <sub>:891</sub>
-    - `reading_rooms: Vec<ReadingRoomDto>`  <sub>:892</sub>
-    - `seats: Option<CountPairDto>` — Absent means the school did not publish that resource, not zero.  <sub>:894</sub>
-    - `study_rooms: Option<CountPairDto>`  <sub>:895</sub>
-    - `lockers: Option<CountPairDto>`  <sub>:896</sub>
-- `pub struct LibraryStatsDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:899</sub>
-    - `campuses: Vec<LibraryCampusStatsDto>`  <sub>:900</sub>
-    - `fetched_at: Option<String>`  <sub>:901</sub>
-    - `from_cache: bool`  <sub>:902</sub>
-- `pub struct LibraryStatsResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:905</sub>
-    - `data: Option<LibraryStatsDto>`  <sub>:906</sub>
-    - `failure: Option<FailureCode>`  <sub>:907</sub>
-- `pub async fn load_library_stats(force_refresh: bool) -> LibraryStatsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:910</sub>
-- `pub fn load_demo_library_stats() -> LibraryStatsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:913</sub>
-- `pub struct AndroidDownloadDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:917</sub>
-    - `version: String`  <sub>:918</sub>
-    - `name: String`  <sub>:919</sub>
-    - `url: String`  <sub>:920</sub>
-    - `api_url: String`  <sub>:921</sub>
-    - `size: i64` — Upstream only ever publishes a verified asset inside  <sub>:924</sub>
-    - `sha256: String`  <sub>:925</sub>
-- `pub struct UpdateSummaryDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:928</sub>
-    - `current: String`  <sub>:929</sub>
-    - `latest: Option<String>`  <sub>:930</sub>
-    - `available: bool`  <sub>:931</sub>
-    - `page_url: Option<String>`  <sub>:932</sub>
-    - `notes: Option<String>`  <sub>:933</sub>
-    - `apk_available: bool`  <sub>:934</sub>
-    - `download: Option<AndroidDownloadDto>`  <sub>:935</sub>
-- `pub struct UpdateResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:938</sub>
-    - `data: Option<UpdateSummaryDto>`  <sub>:939</sub>
-    - `failure: Option<FailureCode>`  <sub>:940</sub>
-- `pub async fn check_android_update(current: String) -> UpdateResponse {…}` — Deliberately independent from login, school routes and account caches.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:944</sub>
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:64</sub>
+    - `account: Option<String>`  <sub>:65</sub>
+    - `checkin: Option<CheckInResponse>`  <sub>:66</sub>
+    - `homework: Option<super::mirror::HomeworkResponse>`  <sub>:67</sub>
+    - `failure: Option<FailureCode>`  <sub>:68</sub>
 - `pub struct MutationResponse` — User-confirmed write. Never retries the mutation and never exposes raw upstream text.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:949</sub>
-    - `state: String`  <sub>:950</sub>
-    - `message: String`  <sub>:951</sub>
-- `pub async fn prepare_checkin_qr( course_id: String, revalidate_course: bool, offset_ms: u32, ) -> CheckInQrResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:954</sub>
-- `pub async fn reserve_library_seat( area_id: String, seat_id: String, slot: crate::api::mirror::LibrarySlot, ) -> MutationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:962</sub>
-- `pub async fn perform_library_action(booking_id: String, action: String) -> MutationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:969</sub>
-- `pub struct HomeworkAttachmentDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:998</sub>
-    - `id: String`  <sub>:999</sub>
-    - `name: String`  <sub>:1000</sub>
-    - `kind: String`  <sub>:1001</sub>
-- `pub struct HomeworkWorkspaceDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1004</sub>
-    - `assignment_id: String`  <sub>:1005</sub>
-    - `allowed_methods: Vec<String>`  <sub>:1006</sub>
-    - `allowed_extensions: Vec<String>`  <sub>:1007</sub>
-    - `submission_limit: Option<u32>`  <sub>:1008</sub>
-    - `submitted_count: Option<u32>`  <sub>:1009</sub>
-    - `returned: bool`  <sub>:1010</sub>
-    - `submitted_text: Option<String>`  <sub>:1011</sub>
-    - `feedback: Option<String>`  <sub>:1012</sub>
-    - `attachments: Vec<HomeworkAttachmentDto>`  <sub>:1013</sub>
-    - `can_submit_file: bool`  <sub>:1014</sub>
-    - `blocked_reason: Option<String>`  <sub>:1015</sub>
-    - `file_limit_bytes: i64` — Widened from `u64`; the 20 MB upload cap keeps this lossless.  <sub>:1017</sub>
-- `pub struct HomeworkFileWorkspaceResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1020</sub>
-    - `data: Option<HomeworkWorkspaceDto>`  <sub>:1021</sub>
-    - `failure: Option<FailureCode>`  <sub>:1022</sub>
-- `pub struct HomeworkUploadReceiptDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1025</sub>
-    - `handle: String`  <sub>:1026</sub>
-    - `file_name: String`  <sub>:1027</sub>
-    - `size: i64` — Widened from `u64`; the 20 MB upload cap keeps this lossless.  <sub>:1029</sub>
-- `pub struct HomeworkUploadResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1032</sub>
-    - `data: Option<HomeworkUploadReceiptDto>`  <sub>:1033</sub>
-    - `failure: Option<FailureCode>`  <sub>:1034</sub>
-- `pub async fn homework_file_workspace( expected_account: String, assignment_id: String, ) -> HomeworkFileWorkspaceResponse {…}` — Homework business JSON only; raw SPOC payloads never leave upstream.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1038</sub>
-- `pub async fn upload_homework_file( expected_account: String, assignment_id: String, name: String, bytes: Vec<u8>, ) -> HomeworkUploadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1044</sub>
-- `pub async fn submit_homework_file( expected_account: String, handle: String, confirmed: bool, ) -> MutationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1052</sub>
-- `pub async fn reconcile_homework_file(expected_account: String, handle: String) -> MutationResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1059</sub>
-- `pub struct HomeworkFileDownloadResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1062</sub>
-    - `name: Option<String>`  <sub>:1063</sub>
-    - `bytes: Option<Vec<u8>>`  <sub>:1064</sub>
-    - `failure: Option<FailureCode>`  <sub>:1065</sub>
-- `pub async fn download_homework_file( expected_account: String, assignment_id: String, attachment_id: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1067</sub>
-- `pub struct LearningCourseDto` — Learning queries return business DTO JSON, never school response envelopes.
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1076</sub>
-    - `id: String`  <sub>:1077</sub>
-    - `name: String`  <sub>:1078</sub>
-    - `teacher: Option<String>`  <sub>:1079</sub>
-    - `term: Option<String>`  <sub>:1080</sub>
-    - `source_url: String`  <sub>:1081</sub>
-- `pub struct LearningCoursesResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1084</sub>
-    - `data: Option<Vec<LearningCourseDto>>`  <sub>:1085</sub>
-    - `failure: Option<FailureCode>`  <sub>:1086</sub>
-- `pub struct CourseAnnouncementDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1089</sub>
-    - `id: String`  <sub>:1090</sub>
-    - `title: String`  <sub>:1091</sub>
-    - `published_at: Option<String>`  <sub>:1092</sub>
-- `pub struct CourseAnnouncementsResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1095</sub>
-    - `data: Option<Vec<CourseAnnouncementDto>>`  <sub>:1096</sub>
-    - `failure: Option<FailureCode>`  <sub>:1097</sub>
-- `pub struct LearningAttachmentDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1100</sub>
-    - `id: String`  <sub>:1101</sub>
-    - `name: String`  <sub>:1102</sub>
-- `pub struct CourseAnnouncementDetailDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1105</sub>
-    - `id: String`  <sub>:1106</sub>
-    - `title: String`  <sub>:1107</sub>
-    - `content: Option<String>`  <sub>:1108</sub>
-    - `attachments: Vec<LearningAttachmentDto>`  <sub>:1109</sub>
-- `pub struct CourseAnnouncementDetailResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1112</sub>
-    - `data: Option<CourseAnnouncementDetailDto>`  <sub>:1113</sub>
-    - `failure: Option<FailureCode>`  <sub>:1114</sub>
-- `pub struct CourseResourceDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1117</sub>
-    - `id: String`  <sub>:1118</sub>
-    - `name: String`  <sub>:1119</sub>
-    - `folder: bool`  <sub>:1120</sub>
-    - `downloadable: bool`  <sub>:1121</sub>
-    - `updated_at: Option<String>`  <sub>:1122</sub>
-    - `extension: Option<String>`  <sub>:1123</sub>
-- `pub struct CourseResourcePageDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1126</sub>
-    - `items: Vec<CourseResourceDto>`  <sub>:1127</sub>
-    - `page: u32`  <sub>:1128</sub>
-    - `has_next: bool`  <sub>:1129</sub>
-- `pub struct CourseResourcePageResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1132</sub>
-    - `data: Option<CourseResourcePageDto>`  <sub>:1133</sub>
-    - `failure: Option<FailureCode>`  <sub>:1134</sub>
-- `pub struct CourseAssessmentDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1137</sub>
-    - `id: String`  <sub>:1138</sub>
-    - `title: String`  <sub>:1139</sub>
-    - `starts_at: Option<String>`  <sub>:1140</sub>
-    - `due_at: Option<String>`  <sub>:1141</sub>
-    - `score: Option<String>`  <sub>:1142</sub>
-    - `source_url: String`  <sub>:1143</sub>
-- `pub struct CourseAssessmentsResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1146</sub>
-    - `data: Option<Vec<CourseAssessmentDto>>`  <sub>:1147</sub>
-    - `failure: Option<FailureCode>`  <sub>:1148</sub>
-- `pub enum LearningColumnKindDto`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1151</sub>
-- `pub struct LearningColumnDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1156</sub>
-    - `id: String`  <sub>:1157</sub>
-    - `name: String`  <sub>:1158</sub>
-    - `kind: LearningColumnKindDto`  <sub>:1159</sub>
-- `pub struct LearningColumnsResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1162</sub>
-    - `data: Option<Vec<LearningColumnDto>>`  <sub>:1163</sub>
-    - `failure: Option<FailureCode>`  <sub>:1164</sub>
-- `pub enum LearningCapabilityStateDto`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1167</sub>
-- `pub struct LearningCapabilitiesDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1176</sub>
-    - `columns: LearningCapabilityStateDto`  <sub>:1177</sub>
-    - `announcements: LearningCapabilityStateDto`  <sub>:1178</sub>
-    - `resources: LearningCapabilityStateDto`  <sub>:1179</sub>
-    - `assessments: LearningCapabilityStateDto`  <sub>:1180</sub>
-    - `resource_download: LearningCapabilityStateDto`  <sub>:1181</sub>
-    - `announcement_download: LearningCapabilityStateDto`  <sub>:1182</sub>
-- `pub struct LearningCapabilitiesResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1185</sub>
-    - `data: Option<LearningCapabilitiesDto>`  <sub>:1186</sub>
-    - `failure: Option<FailureCode>`  <sub>:1187</sub>
-- `pub struct SnapshotImportResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1190</sub>
-    - `imported: Option<u32>` — Count of snapshots actually merged, not the number offered.  <sub>:1192</sub>
-    - `failure: Option<FailureCode>`  <sub>:1193</sub>
-- `pub async fn learning_courses(expected_account: String, force: bool) -> LearningCoursesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1196</sub>
-- `pub async fn course_announcements( expected_account: String, course: String, force: bool, ) -> CourseAnnouncementsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1199</sub>
-- `pub async fn course_announcement_detail( expected_account: String, course: String, id: String, ) -> CourseAnnouncementDetailResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1206</sub>
-- `pub async fn course_resources( expected_account: String, course: String, folder: Option<String>, page: u32, force: bool, ) -> CourseResourcePageResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1213</sub>
-- `pub async fn course_assessments( expected_account: String, course: String, force: bool, ) -> CourseAssessmentsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1222</sub>
-- `pub async fn course_resource_download( expected_account: String, course: String, folder: Option<String>, page: u32, id: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1229</sub>
-- `pub async fn course_announcement_attachment( expected_account: String, course: String, id: String, file: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1238</sub>
-- `pub async fn course_learning_columns( expected_account: String, course: String, force: bool, ) -> LearningColumnsResponse {…}` — Explicit module context; all identifiers are revalidated by the source.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1251</sub>
-- `pub async fn course_learning_capabilities( expected_account: String, course: String, ) -> LearningCapabilitiesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1258</sub>
-- `pub async fn course_announcements_in( expected_account: String, course: String, column: String, force: bool, ) -> CourseAnnouncementsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1264</sub>
-- `pub async fn course_assessments_in( expected_account: String, course: String, column: String, force: bool, ) -> CourseAssessmentsResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1272</sub>
-- `pub async fn course_announcement_detail_in( expected_account: String, course: String, column: String, id: String, ) -> CourseAnnouncementDetailResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1280</sub>
-- `pub async fn course_announcement_attachment_in( expected_account: String, course: String, column: String, id: String, file: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1288</sub>
-- `pub async fn course_resources_at( expected_account: String, course: String, path: Vec<String>, page: u32, force: bool, ) -> CourseResourcePageResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1297</sub>
-- `pub async fn course_resource_download_at( expected_account: String, course: String, path: Vec<String>, page: u32, id: String, ) -> HomeworkFileDownloadResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1306</sub>
-- `pub enum GraduateCreditStateDto`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1315</sub>
-- `pub struct GraduateCreditMetricsDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1322</sub>
-    - `state: GraduateCreditStateDto`  <sub>:1323</sub>
-    - `required: Option<f64>`  <sub>:1324</sub>
-    - `earned: Option<f64>`  <sub>:1325</sub>
-    - `pending: Option<f64>`  <sub>:1326</sub>
-    - `remaining: Option<f64>` — Derived only from this node's official requirement and earned credits.  <sub>:1328</sub>
-    - `ratio: Option<f64>`  <sub>:1329</sub>
-- `pub struct GraduateCreditRowDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1332</sub>
-    - `title: String`  <sub>:1333</sub>
-    - `detail: String`  <sub>:1334</sub>
-    - `is_course: bool`  <sub>:1335</sub>
-    - `completed: Option<bool>`  <sub>:1336</sub>
-    - `credit: Option<f64>`  <sub>:1337</sub>
-    - `semester: Option<String>`  <sub>:1338</sub>
-- `pub struct GraduateCreditNodeDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1341</sub>
-    - `source_index: u32` — Source ordinal, not an inferred category/group relationship.  <sub>:1343</sub>
-    - `title: String`  <sub>:1344</sub>
-    - `progress: Option<GraduateCreditMetricsDto>`  <sub>:1345</sub>
-    - `rows: Vec<GraduateCreditRowDto>`  <sub>:1346</sub>
-- `pub struct GraduateCreditMapDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1349</sub>
-    - `summary: Option<GraduateCreditNodeDto>`  <sub>:1350</sub>
-    - `nodes: Vec<GraduateCreditNodeDto>`  <sub>:1351</sub>
-    - `notice: Option<String>`  <sub>:1352</sub>
-- `pub struct GraduateCreditMapResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1355</sub>
-    - `data: Option<GraduateCreditMapDto>`  <sub>:1356</sub>
-    - `failure: Option<FailureCode>`  <sub>:1357</sub>
-- `pub async fn load_graduate_credit_map( expected_account: String, force_refresh: bool, ) -> GraduateCreditMapResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1360</sub>
-- `pub struct HomeworkPendingSubmissionDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1366</sub>
-    - `handle: String`  <sub>:1367</sub>
-    - `assignment_id: String`  <sub>:1368</sub>
-    - `file_name: String`  <sub>:1369</sub>
-    - `size: i64` — Widened from `u64`; the 20 MB upload cap keeps this lossless.  <sub>:1371</sub>
-- `pub struct HomeworkPendingResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1374</sub>
-    - `data: Option<Vec<HomeworkPendingSubmissionDto>>`  <sub>:1375</sub>
-    - `failure: Option<FailureCode>`  <sub>:1376</sub>
-- `pub enum HomeworkCapabilityStateDto`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1379</sub>
-- `pub struct HomeworkCapabilityEvidenceDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1388</sub>
-    - `capability: String`  <sub>:1389</sub>
-    - `state: HomeworkCapabilityStateDto`  <sub>:1390</sub>
-    - `reason: String`  <sub>:1391</sub>
-    - `evidence: String`  <sub>:1392</sub>
-- `pub struct HomeworkCapabilitiesResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1395</sub>
-    - `data: Option<Vec<HomeworkCapabilityEvidenceDto>>`  <sub>:1396</sub>
-    - `failure: Option<FailureCode>`  <sub>:1397</sub>
-- `pub struct HomeworkRecoveryResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1400</sub>
-    - `configured: Option<bool>` — `Some(true)` only after the store accepted the private directory.  <sub>:1402</sub>
-    - `failure: Option<FailureCode>`  <sub>:1403</sub>
-- `pub async fn configure_homework_recovery( expected_account: String, storage_root: String, ) -> HomeworkRecoveryResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1406</sub>
-- `pub async fn pending_homework_submissions( expected_account: String, assignment_id: Option<String>, ) -> HomeworkPendingResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1412</sub>
-- `pub async fn homework_capabilities( expected_account: String, assignment_id: String, ) -> HomeworkCapabilitiesResponse {…}`
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1418</sub>
-- `pub struct FinanceIncomeEntryDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1425</sub>
-    - `id: String`  <sub>:1426</sub>
-    - `project: Option<String>`  <sub>:1427</sub>
-    - `description: Option<String>`  <sub>:1428</sub>
-    - `gross_minor: Option<i64>`  <sub>:1429</sub>
-    - `tax_minor: Option<i64>`  <sub>:1430</sub>
-    - `net_minor: Option<i64>`  <sub>:1431</sub>
-    - `tax_rate: Option<String>`  <sub>:1432</sub>
-    - `recorded_date: Option<String>`  <sub>:1433</sub>
-    - `year: Option<String>`  <sub>:1434</sub>
-    - `month: Option<String>`  <sub>:1435</sub>
-- `pub struct FinanceIncomeReportDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1438</sub>
-    - `entries: Vec<FinanceIncomeEntryDto>`  <sub>:1439</sub>
-    - `total: u32`  <sub>:1440</sub>
-    - `fetched_at: String`  <sub>:1441</sub>
-- `pub struct FinanceIncomeResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1444</sub>
-    - `data: Option<FinanceIncomeReportDto>`  <sub>:1445</sub>
-    - `failure: Option<FailureCode>`  <sub>:1446</sub>
-- `pub async fn load_finance_incomes(expected_account: String) -> FinanceIncomeResponse {…}` — Explicit on-demand student finance income read. No disk cache or bank numbers.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1450</sub>
-- `pub struct PortalMetricDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1454</sub>
-    - `value: String`  <sub>:1455</sub>
-    - `unit: Option<String>`  <sub>:1456</sub>
-- `pub struct NetworkTrafficProductDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1459</sub>
-    - `product_name: Option<String>`  <sub>:1460</sub>
-    - `used_text: String`  <sub>:1461</sub>
-    - `free_remaining_text: String`  <sub>:1462</sub>
-    - `paid_remaining_text: String`  <sub>:1463</sub>
-    - `package_count: u32`  <sub>:1464</sub>
-- `pub struct NetworkAccountDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1467</sub>
-    - `net_fee_minor: Option<i64>`  <sub>:1468</sub>
-    - `net_fee_failure: Option<FailureCode>`  <sub>:1469</sub>
-    - `unreturned_books: Option<PortalMetricDto>`  <sub>:1470</sub>
-    - `unread_mail: Option<PortalMetricDto>`  <sub>:1471</sub>
-    - `cloud_drive_free: Option<PortalMetricDto>`  <sub>:1472</sub>
-    - `portal_failure: Option<FailureCode>`  <sub>:1473</sub>
-    - `traffic_products: Vec<NetworkTrafficProductDto>`  <sub>:1474</sub>
-    - `traffic_failure: Option<FailureCode>`  <sub>:1475</sub>
-    - `fetched_at: String`  <sub>:1476</sub>
-- `pub struct NetworkAccountResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1479</sub>
-    - `data: Option<NetworkAccountDto>`  <sub>:1480</sub>
-    - `failure: Option<FailureCode>`  <sub>:1481</sub>
-- `pub async fn load_network_account(expected_account: String) -> NetworkAccountResponse {…}` — Explicit on-demand portal metrics & campus network traffic read. No recharge writes.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1485</sub>
-- `pub enum EvaluationCourseStatusDto`
-  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1489</sub>
-- `pub struct EvaluationCourseDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1495</sub>
-    - `id: String`  <sub>:1496</sub>
-    - `course_name: String`  <sub>:1497</sub>
-    - `teacher_name: Option<String>`  <sub>:1498</sub>
-    - `questionnaire_name: Option<String>`  <sub>:1499</sub>
-    - `category: Option<String>`  <sub>:1500</sub>
-    - `status: EvaluationCourseStatusDto`  <sub>:1501</sub>
-- `pub struct TeachingEvaluationDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1504</sub>
-    - `task_id: Option<String>`  <sub>:1505</sub>
-    - `task_name: Option<String>`  <sub>:1506</sub>
-    - `term: Option<String>`  <sub>:1507</sub>
-    - `courses: Vec<EvaluationCourseDto>`  <sub>:1508</sub>
-    - `fetched_at: String`  <sub>:1509</sub>
-    - `from_cache: bool`  <sub>:1510</sub>
-    - `stale: bool`  <sub>:1511</sub>
-- `pub struct TeachingEvaluationResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1514</sub>
-    - `data: Option<TeachingEvaluationDto>`  <sub>:1515</sub>
-    - `failure: Option<FailureCode>`  <sub>:1516</sub>
-- `pub async fn load_teaching_evaluation( expected_account: String, force_refresh: bool, ) -> TeachingEvaluationResponse {…}` — Read-only teaching evaluation status check. Never submits evaluations.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:1520</sub>
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:73</sub>
+    - `state: String`  <sub>:74</sub>
+    - `message: String`  <sub>:75</sub>
+- `pub async fn login( account: String, password: String, captcha: Option<String>, remember: bool, ) -> SessionResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:78</sub>
+- `pub async fn restore_session() -> SessionResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:87</sub>
+- `pub async fn load_saved_credential() -> SavedCredentialResponse {…}` — Reads the single saved credential from the platform secure vault on a
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:94</sub>
+- `pub async fn last_verified_route() -> Option<RouteChoice> {…}` — Local observation only: never initialize a client or probe the school.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:125</sub>
+- `pub async fn switch_verified_route( expected_account: String, route: RouteChoice, ) -> Option<FailureCode> {…}` — Explicit workspace action. Unlike login setup, never discards a valid session.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:135</sub>
+- `pub async fn read_background_reminders( owner: String, checkin: bool, homework: bool, ) -> BackgroundReminderRead {…}` — Cookie-only reads; never calls the interactive/saved-password restore API.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:151</sub>
+- `pub async fn sign_out() -> SessionResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:159</sub>
+- `pub async fn set_route(route: RouteChoice) -> SessionResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:165</sub>
+- `pub async fn clear_cache() -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:173</sub>
+- `pub fn verify_credential_storage(account: String, secret: String) -> bool {…}` — Device-acceptance diagnostic: write, read and delete one synthetic secret.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:183</sub>
+- `pub fn student_service_url(id: String) -> Option<String> {…}` — Public destination metadata; does not initialize an authenticated session.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live.rs:189</sub>
 
 ## academic
 

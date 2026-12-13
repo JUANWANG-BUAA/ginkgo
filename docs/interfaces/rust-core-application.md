@@ -7,30 +7,16 @@
 
 ## 目录
 
-- [academic](#academic) (4)
-- [bykc](#bykc) (3)
+- [academic](#academic) (15)
 - [bykc_projection](#bykcprojection) (2)
-- [campus_card](#campuscard) (1)
-- [campus_info](#campusinfo) (2)
+- [campus](#campus) (7)
 - [cgyy](#cgyy) (4)
-- [checkin](#checkin) (4)
-- [classroom](#classroom) (1)
-- [evaluation](#evaluation) (1)
-- [finance](#finance) (1)
-- [graduate](#graduate) (2)
 - [graduate_credit_map](#graduatecreditmap) (7)
 - [homework](#homework) (10)
-- [learning](#learning) (15)
-- [library](#library) (9)
-- [library_books](#librarybooks) (2)
-- [library_loans](#libraryloans) (1)
-- [library_stats](#librarystats) (1)
+- [learning](#learning) (17)
+- [library](#library) (13)
 - [mod](#mod) (2)
-- [network_account](#networkaccount) (1)
-- [notices](#notices) (1)
-- [query_snapshots](#querysnapshots) (2)
 - [session](#session) (14)
-- [shuttle](#shuttle) (1)
 - [tasks_service](#tasksservice) (4)
 - [cgyy_pending_store](#cgyypendingstore) (8)
 - [tasks_store](#tasksstore) (2)
@@ -38,22 +24,35 @@
 ## academic
 
 - `pub async fn load_schedule( &self, input: &ScheduleQueryInput, ) -> Result<ScheduleOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:5</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:6</sub>
 - `pub async fn load_today(&self, force_refresh: bool) -> Result<TodayOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:14</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:15</sub>
 - `pub async fn load_grades( &self, term_code: Option<&str>, force_refresh: bool, ) -> Result<GradeOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:20</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:21</sub>
 - `pub async fn load_grade_terms(&self) -> Result<Vec<Term>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:27</sub>
-
-## bykc
-
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:28</sub>
+- `pub async fn load_graduate(&self, force: bool) -> Result<GraduateOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:34</sub>
+- `pub async fn load_graduate_part( &self, part: GraduatePart, force: bool, ) -> Result<GraduateOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:37</sub>
 - `pub async fn load_bykc(&self, force: bool) -> Result<BykcOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/bykc.rs:5</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:47</sub>
 - `pub async fn load_bykc_chosen(&self, force: bool) -> Result<BykcChosenOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/bykc.rs:8</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:50</sub>
 - `pub async fn load_bykc_statistics( &self, force: bool, ) -> Result<BykcStatisticsOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/bykc.rs:11</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:53</sub>
+- `pub fn checkin_load_progress(&self) -> CheckInLoadProgress {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:62</sub>
+- `pub async fn load_checkin(&self, force_refresh: bool) -> Result<CheckInOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:65</sub>
+- `pub async fn load_checkin_on_date( &self, date: Option<String>, force_refresh: bool, ) -> Result<CheckInOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:68</sub>
+- `pub async fn prepare_checkin_qr( &self, course_id: &str, revalidate_course: bool, offset_ms: u32, ) -> Result<crate::features::checkin::CheckInQrTicket, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:80</sub>
+- `pub async fn load_classrooms( &self, input: &ClassroomQueryInput, ) -> Result<ClassroomOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:93</sub>
+- `pub async fn load_teaching_evaluation( &self, force_refresh: bool, ) -> Result<TeachingEvaluationOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:104</sub>
 
 ## bykc_projection
 
@@ -64,17 +63,22 @@
 - `pub fn project_catalog(catalog: Catalog) -> Result<BykcCatalogView, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/bykc_projection.rs:13</sub>
 
-## campus_card
-
-- `pub async fn campus_card_balance( &self, ) -> Result<ginkgo_domain::features::campus_card::CampusCardBalance, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/campus_card.rs:4</sub>
-
-## campus_info
+## campus
 
 - `pub async fn load_career_events( &self, month: &str, force: bool, ) -> Result<CareerEventsOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/campus_info.rs:5</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:11</sub>
 - `pub async fn load_campus_activities( &self, page: i32, force: bool, ) -> Result<CampusActivitiesOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/campus_info.rs:15</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:21</sub>
+- `pub async fn load_notices(&self, force: bool) -> Result<NoticesOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:31</sub>
+- `pub async fn load_shuttle_timetable(&self) -> Result<ShuttleTimetable, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:37</sub>
+- `pub async fn campus_card_balance(&self) -> Result<CampusCardBalance, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:43</sub>
+- `pub async fn load_finance_incomes(&self) -> Result<FinanceIncomeReport, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:49</sub>
+- `pub async fn load_network_account(&self) -> Result<NetworkAccountReport, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:55</sub>
 
 ## cgyy
 
@@ -86,39 +90,6 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:58</sub>
 - `pub async fn load_cgyy(&self, query: CgyyQuery, force: bool) -> Result<CgyyOutcome, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:173</sub>
-
-## checkin
-
-- `pub fn checkin_load_progress(&self) -> CheckInLoadProgress {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/checkin.rs:5</sub>
-- `pub async fn load_checkin(&self, force_refresh: bool) -> Result<CheckInOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/checkin.rs:8</sub>
-- `pub async fn load_checkin_on_date( &self, date: Option<String>, force_refresh: bool, ) -> Result<CheckInOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/checkin.rs:11</sub>
-- `pub async fn prepare_checkin_qr( &self, course_id: &str, revalidate_course: bool, offset_ms: u32, ) -> Result<crate::features::checkin::CheckInQrTicket, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/checkin.rs:23</sub>
-
-## classroom
-
-- `pub async fn load_classrooms( &self, input: &ClassroomQueryInput, ) -> Result<ClassroomOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/classroom.rs:5</sub>
-
-## evaluation
-
-- `pub async fn load_teaching_evaluation( &self, force_refresh: bool, ) -> Result<TeachingEvaluationOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/evaluation.rs:9</sub>
-
-## finance
-
-- `pub async fn load_finance_incomes(&self) -> Result<FinanceIncomeReport, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/finance.rs:6</sub>
-
-## graduate
-
-- `pub async fn load_graduate(&self, force: bool) -> Result<GraduateOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/graduate.rs:5</sub>
-- `pub async fn load_graduate_part( &self, part: GraduatePart, force: bool, ) -> Result<GraduateOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/graduate.rs:8</sub>
 
 ## graduate_credit_map
 
@@ -205,44 +176,39 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/learning.rs:131</sub>
 - `pub async fn course_learning_capabilities( &self, course: &str, ) -> Result<LearningCapabilities, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/learning.rs:142</sub>
+- `pub fn export_learning_snapshots(&self) -> Result<Vec<u8>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/learning.rs:151</sub>
+- `pub fn import_learning_snapshots(&self, bytes: &[u8]) -> Result<u32, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/learning.rs:154</sub>
 
 ## library
 
 - `pub async fn load_library_history( &self, page: i32, force_refresh: bool, ) -> Result<LibraryHistoryOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:5</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:8</sub>
 - `pub async fn load_library_venues( &self, force_refresh: bool, ) -> Result<LibraryVenuesOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:14</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:17</sub>
 - `pub async fn load_library_areas(&self, library_id: &str) -> Result<Vec<LibraryArea>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:20</sub>
-- `pub async fn load_library_slots(&self, area_id: &str) -> Result<Vec<LibrarySlot>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:23</sub>
-- `pub async fn load_library_seats( &self, area_id: &str, slot_id: &str, day: &str, start: &str, end: &str, ) -> Result<Vec<LibrarySeat>, AppError> {…}`
+- `pub async fn load_library_slots(&self, area_id: &str) -> Result<Vec<LibrarySlot>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:26</sub>
+- `pub async fn load_library_seats( &self, area_id: &str, slot_id: &str, day: &str, start: &str, end: &str, ) -> Result<Vec<LibrarySeat>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:29</sub>
 - `pub async fn load_library_bookings( &self, force_refresh: bool, ) -> Result<LibraryBookingsOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:38</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:41</sub>
 - `pub async fn resolve_library_qr( &self, raw: &str, ) -> Result<crate::features::library::LibraryQrResolution, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:44</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:47</sub>
 - `pub async fn reserve_library_seat( &self, area_id: &str, seat_id: &str, slot: LibrarySlot, ) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:53</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:56</sub>
 - `pub async fn perform_library_action(&self, booking_id: &str, action: &str) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:63</sub>
-
-## library_books
-
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:66</sub>
 - `pub async fn search_library_books( &self, query: String, page: i64, sort: String, descending: bool, ) -> Result<BookPage, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library_books.rs:6</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:74</sub>
 - `pub async fn load_book_holdings(&self, bib_id: String) -> Result<Vec<BookHolding>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library_books.rs:18</sub>
-
-## library_loans
-
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:86</sub>
 - `pub async fn load_library_loans(&self, page: u32) -> Result<LibraryLoanPage, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library_loans.rs:5</sub>
-
-## library_stats
-
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:92</sub>
 - `pub async fn load_library_stats(&self, force: bool) -> Result<LibraryStatsOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/library_stats.rs:5</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/library.rs:101</sub>
 
 ## mod
 
@@ -250,23 +216,6 @@
   <sub>struct · rust/crates/ginkgo_core/src/application/mod.rs:18</sub>
 - `pub fn new(upstream: U) -> Self {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/mod.rs:22</sub>
-
-## network_account
-
-- `pub async fn load_network_account(&self) -> Result<NetworkAccountReport, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/network_account.rs:8</sub>
-
-## notices
-
-- `pub async fn load_notices(&self, force: bool) -> Result<NoticesOutcome, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/notices.rs:5</sub>
-
-## query_snapshots
-
-- `pub fn export_learning_snapshots(&self) -> Result<Vec<u8>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/query_snapshots.rs:4</sub>
-- `pub fn import_learning_snapshots(&self, bytes: &[u8]) -> Result<u32, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/query_snapshots.rs:7</sub>
 
 ## session
 
@@ -298,11 +247,6 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/session.rs:67</sub>
 - `pub fn clear_snapshots(&self) {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/session.rs:70</sub>
-
-## shuttle
-
-- `pub async fn load_shuttle_timetable(&self) -> Result<ShuttleTimetable, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/shuttle.rs:6</sub>
 
 ## tasks_service
 

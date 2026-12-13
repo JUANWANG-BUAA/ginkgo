@@ -76,7 +76,7 @@
 
 CGYY 写能力单列为 `CgyyBookingGateway.executeCgyy(Map<String, Object?>)`，不因具备 `CgyyGateway.cgyy(...)` 的只读能力就自动获得写权限。只读接口的 `kind` 为 `venues` / `day` / `orders` / `order` / `lockCode`，与下列命令的 `action` 不混用；`order` 的 `siteId` 传订单 ID，订单详情和门锁码不走查询快照。
 
-R-19 迁移后桥接全部返回类型化 DTO：只读命令返回 `CgyyLoadResponse`（五个 `kind` 各占一个可空形状字段，互斥），写命令返回 `CgyyActionResultResponse`。**返回类型不代表调用没有副作用**；`executeCgyy` 同样可能写学校系统。学校响应到 DTO 的净化投影在 Rust 端完成，Dart `infrastructure/cgyy_decode.dart` 只做 DTO → 呈现模型投影；错误通过 DTO 的 `failure` 字段表达，不能只按 `state` 处理错误。参见 [bridge DTO](../rust/crates/ginkgo_flutter_bridge/src/api/live.rs)、[命令入口](../rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs)与[Dart 解码](../flutter/lib/infrastructure/cgyy_decode.dart)。
+R-19 迁移后桥接全部返回类型化 DTO：只读命令返回 `CgyyLoadResponse`（五个 `kind` 各占一个可空形状字段，互斥），写命令返回 `CgyyActionResultResponse`。**返回类型不代表调用没有副作用**；`executeCgyy` 同样可能写学校系统。学校响应到 DTO 的净化投影在 Rust 端完成，Dart `infrastructure/cgyy_decode.dart` 只做 DTO → 呈现模型投影；错误通过 DTO 的 `failure` 字段表达，不能只按 `state` 处理错误。参见 [bridge DTO 与命令入口](../rust/crates/ginkgo_flutter_bridge/src/api/live/cgyy.rs) 与 [Dart 解码](../flutter/lib/infrastructure/cgyy_decode.dart)。
 
 ## 4. CGYY 本地 JSON 契约
 

@@ -19,6 +19,7 @@
 - [features/library/library_page.dart](#featureslibrarylibrarypagedart) (1)
 - [features/library/library_scan_flow.dart](#featureslibrarylibraryscanflowdart) (1)
 - [features/library/library_scan_sheet.dart](#featureslibrarylibraryscansheetdart) (1)
+- [features/library/library_scan_widgets.dart](#featureslibrarylibraryscanwidgetsdart) (6)
 - [features/library/library_seat_page.dart](#featureslibrarylibraryseatpagedart) (1)
 - [features/library/library_slot_page.dart](#featureslibrarylibraryslotpagedart) (1)
 - [features/library/library_stats_page.dart](#featureslibrarylibrarystatspagedart) (1)
@@ -139,10 +140,38 @@
 ## features/library/library_scan_sheet.dart
 
 - `class LibraryScanSheet extends StatefulWidget` — Modal sheet displaying scanned library seat state, matched booking actions,
-  <sub>class · features/library/library_scan_sheet.dart:17</sub>
-    - `const LibraryScanSheet({ super.key, required this.service, required this.controller, required this.currentController, required this.resolution, required this.onOpenAreaSeats, });`  <sub>:18</sub>
-    - `final LibraryController Function() currentController;`  <sub>:29</sub>
-    - `State<LibraryScanSheet> createState() => …`  <sub>:34</sub>
+  <sub>class · features/library/library_scan_sheet.dart:15</sub>
+    - `const LibraryScanSheet({ super.key, required this.service, required this.controller, required this.currentController, required this.resolution, required this.onOpenAreaSeats, });`  <sub>:16</sub>
+    - `final LibraryController Function() currentController;`  <sub>:27</sub>
+    - `State<LibraryScanSheet> createState() => …`  <sub>:32</sub>
+
+## features/library/library_scan_widgets.dart
+
+- `class LibraryScanSheetBody extends StatelessWidget` — Scrollable presentation body for the scanned library seat modal sheet.
+  <sub>class · features/library/library_scan_widgets.dart:11</sub>
+    - `const LibraryScanSheetBody({ super.key, required this.areaLabel, required this.seatLabel, required this.slots, required this.busy, required this.loadingSeat, required this.awaitingVerification, required this.uncertainActions, required this.onSelectSlot, required this.onBookingAction, required this.onReserveSeat, required this.onOpenAreaSeats, required this.onClose, this.matchedBooking, this.otherActiveBookings = const <LibraryBooking>[], this.selectedSlot, this.seat, this.seatError, this.notice, });`  <sub>:12</sub>
+    - `final void Function(LibraryBooking booking, String action) onBookingAction;`  <sub>:42</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:54</sub>
+- `class LibraryScanSeatHeader extends StatelessWidget` — Header displaying scanned area name, seat number, and live status chip.
+  <sub>class · features/library/library_scan_widgets.dart:128</sub>
+    - `const LibraryScanSeatHeader({ super.key, required this.areaLabel, required this.seatLabel, required this.statusChip, });`  <sub>:129</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:141</sub>
+- `class LibraryScanStatusChip extends StatelessWidget` — Compact status chip summarizing the scanned seat's current reservation state.
+  <sub>class · features/library/library_scan_widgets.dart:171</sub>
+    - `const LibraryScanStatusChip({ super.key, required this.loadingSeat, required this.hasSlots, this.matchedBooking, this.seatError, this.seat, });`  <sub>:172</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:188</sub>
+- `class LibraryScanOtherBookingBanner extends StatelessWidget` — Informational banner noting that the user already holds another active seat.
+  <sub>class · features/library/library_scan_widgets.dart:223</sub>
+    - `const LibraryScanOtherBookingBanner({super.key, required this.booking});`  <sub>:224</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:229</sub>
+- `class LibraryScanSlotReservationSection extends StatelessWidget` — Slot selector and availability/reservation actions for an unmatched seat.
+  <sub>class · features/library/library_scan_widgets.dart:246</sub>
+    - `const LibraryScanSlotReservationSection({ super.key, required this.slots, required this.loadingSeat, required this.busy, required this.awaitingVerification, required this.onSelectSlot, required this.onReserveSeat, required this.onOpenAreaSeats, this.selectedSlot, this.seat, this.seatError, });`  <sub>:247</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:273</sub>
+- `class LibraryScanSlotPill extends StatelessWidget` — Interactive pill representing one selectable booking time slot.
+  <sub>class · features/library/library_scan_widgets.dart:346</sub>
+    - `const LibraryScanSlotPill({ super.key, required this.slot, required this.selected, required this.disabled, required this.onTap, });`  <sub>:347</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:361</sub>
 
 ## features/library/library_seat_page.dart
 
