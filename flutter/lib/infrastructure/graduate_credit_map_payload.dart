@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/graduate_credit_map.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/graduate.dart' as live;
 
 /// Projects the typed core result. Rust owns the arithmetic.
 GraduateCreditMapRead decodeGraduateCreditMapRead(

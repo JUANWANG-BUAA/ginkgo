@@ -7,7 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../application/contracts.dart';
 import '../application/query_snapshots.dart';
 import '../application/serial_queue.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/snapshots.dart' as live;
 
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
 

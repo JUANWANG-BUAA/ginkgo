@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/infrastructure/learning_snapshot_store.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/campus_info.dart' as live;
 
 class Store implements LearningSnapshotStore {
   @override

@@ -8,7 +8,7 @@ import 'package:ginkgo_mirror/application/homework_files.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
 import 'package:ginkgo_mirror/infrastructure/offline_cache_store.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/homework.dart' as live;
 
 mixin NativeHomeworkFiles implements HomeworkFilesGateway {
   String? get expectedAccount;

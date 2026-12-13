@@ -1,7 +1,7 @@
 import '../application/contracts.dart';
 import '../application/library_loans.dart';
 import '../application/service_health.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/library_loans.dart' as live;
 
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
 

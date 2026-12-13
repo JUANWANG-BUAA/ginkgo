@@ -3,13 +3,13 @@ import 'package:ginkgo_mirror/application/library_holdings.dart';
 import 'package:ginkgo_mirror/application/notices.dart';
 import 'package:ginkgo_mirror/application/shuttle.dart';
 import 'package:ginkgo_mirror/src/rust/api/live.dart' show MutationResponse;
-import 'package:ginkgo_mirror/src/rust/api/live.dart'
+import 'package:ginkgo_mirror/src/rust/api/live/library.dart'
     show LibraryHistoryResponse, LibraryQrResolutionResponse;
 
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart'
+import 'package:ginkgo_mirror/src/rust/api/live/homework.dart'
     show HomeworkDetailResponse;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -17,7 +17,9 @@ import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/mirror_service.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_models.dart';
 import 'package:ginkgo_mirror/src/rust/api/live.dart'
-    show GradeTermsResponse, RouteChoice, SessionResponse, SessionState;
+    show RouteChoice, SessionResponse, SessionState;
+import 'package:ginkgo_mirror/src/rust/api/live/academic.dart'
+    show GradeTermsResponse;
 import 'package:ginkgo_mirror/src/rust/api/mirror.dart';
 import 'package:ginkgo_mirror/src/rust/frb_generated.dart';
 

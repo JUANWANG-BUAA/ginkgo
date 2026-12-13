@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/shuttle.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/public_catalog.dart' as live;
 
 ShuttleTimetableRead decodeShuttleTimetable(
   live.ShuttleTimetableResponse response,

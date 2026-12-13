@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/local_tasks.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/tasks.dart' as live;
 
 /// Local records are validated by the Rust store on write, so the projection
 /// here only maps fields; a failure never degrades into an empty list.

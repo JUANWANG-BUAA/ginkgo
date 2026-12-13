@@ -3,7 +3,13 @@ use super::*;
 
 static SCHEDULE_READ_GATE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-pub(super) async fn load_schedule(
+pub struct GradeTermsResponse {
+    pub terms: Vec<ScheduleTerm>,
+    pub failure: Option<FailureCode>,
+    pub failure_detail: Option<String>,
+}
+
+pub async fn load_schedule(
     term_id: Option<String>,
     week: Option<i32>,
     force_refresh: bool,
@@ -29,7 +35,7 @@ pub(super) async fn load_schedule(
     }
 }
 
-pub(super) async fn load_today(force_refresh: bool) -> TodayResponse {
+pub async fn load_today(force_refresh: bool) -> TodayResponse {
     match with_session_read_service(|service| async move {
         let _coalesce = if !force_refresh {
             try_coalesce(&SCHEDULE_READ_GATE).await
@@ -45,18 +51,7 @@ pub(super) async fn load_today(force_refresh: bool) -> TodayResponse {
     }
 }
 
-pub(super) async fn load_checkin_today(force_refresh: bool) -> CheckInResponse {
-    match with_module_read_service(ModuleAccess::CheckIn, |service| {
-        service.load_checkin(force_refresh)
-    })
-    .await
-    {
-        Ok(outcome) => checkin_response(outcome),
-        Err(error) => checkin_failure(error.code.clone().into(), error.detail),
-    }
-}
-
-pub(super) async fn load_grade_terms() -> GradeTermsResponse {
+pub async fn load_grade_terms() -> GradeTermsResponse {
     match with_session_read_service(|service| service.load_grade_terms()).await {
         Ok(terms) => GradeTermsResponse {
             terms: terms
@@ -77,7 +72,7 @@ pub(super) async fn load_grade_terms() -> GradeTermsResponse {
     }
 }
 
-pub(super) async fn load_grades(term_code: Option<String>, force_refresh: bool) -> GradeResponse {
+pub async fn load_grades(term_code: Option<String>, force_refresh: bool) -> GradeResponse {
     match with_session_read_service(|service| {
         service.load_grades(term_code.as_deref(), force_refresh)
     })

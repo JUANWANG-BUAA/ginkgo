@@ -1,8 +1,80 @@
 //! Anonymous public catalog & campus shuttle timetable queries.
 use super::*;
 
+/// Public OPAC search (read-only, anonymous). Payload is the projected page.
+pub struct BookHitDto {
+    pub bib_id: String,
+    pub title: String,
+    pub author: String,
+    pub publisher: String,
+    pub year: String,
+    pub callno: String,
+    pub isbn: String,
+    /// Reported copy availability, or `None` when the source stays silent.
+    pub items_available: Option<i64>,
+    pub item_count: Option<i64>,
+}
+
+pub struct BookPageDto {
+    pub page: i64,
+    pub page_size: i64,
+    pub total: i64,
+    pub actual_total: i64,
+    pub items: Vec<BookHitDto>,
+    /// True when the school reported more matches than this page returned.
+    pub has_more: bool,
+}
+
+pub struct BookPageResponse {
+    pub data: Option<BookPageDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct ShuttleRunDto {
+    pub index: String,
+    pub time: String,
+    pub capacity: String,
+}
+
+pub struct ShuttleSectionDto {
+    pub label: String,
+    pub left: Vec<ShuttleRunDto>,
+    pub right: Vec<ShuttleRunDto>,
+}
+
+pub struct ShuttleTableDto {
+    pub left: String,
+    pub right: String,
+    pub sections: Vec<ShuttleSectionDto>,
+}
+
+pub struct ShuttleTimetableDto {
+    pub tables: Vec<ShuttleTableDto>,
+    pub source: String,
+    pub live_source: String,
+}
+
+pub struct ShuttleTimetableResponse {
+    pub data: Option<ShuttleTimetableDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct BookHoldingDto {
+    pub call_no: String,
+    pub bar_code: String,
+    pub library: String,
+    pub location: String,
+    /// The school's own status text; never a local available/unavailable flag.
+    pub status: String,
+}
+
+pub struct BookHoldingsResponse {
+    pub data: Option<Vec<BookHoldingDto>>,
+    pub failure: Option<FailureCode>,
+}
+
 /// Public OPAC search. Read-only, anonymous and bounded by the public service.
-pub(super) async fn load_library_books(
+pub async fn load_library_books(
     query: String,
     page: i64,
     sort: String,
@@ -50,7 +122,7 @@ fn library_books_response(
 }
 
 /// Published shuttle timetable. Public page, no identity, no ticketing.
-pub(super) async fn load_shuttle_timetable() -> ShuttleTimetableResponse {
+pub async fn load_shuttle_timetable() -> ShuttleTimetableResponse {
     let result = with_public_read(|public| public.load_shuttle_timetable()).await;
     shuttle_timetable_response(result)
 }
@@ -99,7 +171,7 @@ fn shuttle_run_dto(run: ginkgo_core::features::shuttle::ShuttleRun) -> ShuttleRu
 }
 
 /// Public holdings for one bib id. The nested JSON string is decoded in Rust.
-pub(super) async fn load_library_holdings(bib_id: String) -> BookHoldingsResponse {
+pub async fn load_library_holdings(bib_id: String) -> BookHoldingsResponse {
     let result = with_public_read(|public| public.load_book_holdings(bib_id)).await;
     book_holdings_response(result)
 }

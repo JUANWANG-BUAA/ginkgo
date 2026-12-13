@@ -5,7 +5,8 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import '../application/contracts.dart';
 import '../application/learning.dart';
 import '../application/learning_context.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/homework.dart' as live;
+import '../src/rust/api/live/learning.dart' as live;
 
 import 'package:ginkgo_mirror/infrastructure/learning_snapshot_store.dart';
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';

@@ -1,7 +1,32 @@
 //! Account-bound student finance income bridge. No raw school payloads or tokens cross FFI.
 use super::*;
 
-pub(super) async fn load(expected_account: String) -> FinanceIncomeResponse {
+pub struct FinanceIncomeEntryDto {
+    pub id: String,
+    pub project: Option<String>,
+    pub description: Option<String>,
+    pub gross_minor: Option<i64>,
+    pub tax_minor: Option<i64>,
+    pub net_minor: Option<i64>,
+    pub tax_rate: Option<String>,
+    pub recorded_date: Option<String>,
+    pub year: Option<String>,
+    pub month: Option<String>,
+}
+
+pub struct FinanceIncomeReportDto {
+    pub entries: Vec<FinanceIncomeEntryDto>,
+    pub total: u32,
+    pub fetched_at: String,
+}
+
+pub struct FinanceIncomeResponse {
+    pub data: Option<FinanceIncomeReportDto>,
+    pub failure: Option<FailureCode>,
+}
+
+/// Explicit on-demand student finance income read. No disk cache or bank numbers.
+pub async fn load_finance_incomes(expected_account: String) -> FinanceIncomeResponse {
     let result = with_session_read(|| async {
         let s = bound_service(&expected_account)?;
         s.load_finance_incomes().await

@@ -1,6 +1,111 @@
 //! CGYY seminar room queries and user-confirmed reservation actions.
 use super::*;
 
+pub struct CgyySiteDto {
+    pub id: i64,
+    pub name: String,
+    pub venue: String,
+    pub campus: String,
+    pub seats: Option<i64>,
+    pub open_start: String,
+    pub open_end: String,
+}
+
+pub struct CgyySlotDto {
+    pub time: String,
+    pub status: String,
+}
+
+pub struct CgyySpaceDto {
+    pub name: String,
+    pub slots: Vec<CgyySlotDto>,
+}
+
+pub struct CgyyDayDto {
+    pub site_id: i64,
+    pub date: String,
+    pub dates: Vec<String>,
+    pub spaces: Vec<CgyySpaceDto>,
+}
+
+pub struct CgyyOrderDto {
+    pub order_status: Option<i64>,
+    pub check_status: Option<i64>,
+    pub can_cancel: bool,
+    pub id: i64,
+    pub place: String,
+    pub date: String,
+    pub time: String,
+    pub status: String,
+}
+
+pub struct CgyyLockCodeDto {
+    pub qr_code: Option<String>,
+    pub due_date: Option<String>,
+    pub trade_no: Option<String>,
+    pub venue_name: Option<String>,
+    pub site_name: Option<String>,
+    pub space_name: Option<String>,
+    pub order_name: Option<String>,
+    pub reservation_date: Option<String>,
+    pub reservation_date_detail: Option<String>,
+    pub reservation_start_date: Option<String>,
+    pub reservation_end_date: Option<String>,
+}
+
+/// Exactly one shape field is `Some`; the rest stay `None` so Dart can switch
+/// on the shape without re-parsing a payload string.
+pub struct CgyyLoadResponse {
+    pub venues: Option<Vec<CgyySiteDto>>,
+    pub day: Option<CgyyDayDto>,
+    pub orders: Option<Vec<CgyyOrderDto>>,
+    pub order: Option<CgyyOrderDto>,
+    pub lock_code: Option<CgyyLockCodeDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct CgyyBookingChoiceDto {
+    pub space_id: i64,
+    pub space_name: String,
+    pub time_id: i64,
+    pub time: String,
+}
+
+pub struct CgyyPurposeDto {
+    pub id: i64,
+    pub name: String,
+}
+
+pub struct CgyyBookingOptionsDto {
+    pub choices: Vec<CgyyBookingChoiceDto>,
+    pub purposes: Vec<CgyyPurposeDto>,
+    pub uses_fallback_purposes: bool,
+}
+
+pub struct CgyyChallengeDto {
+    pub id: String,
+    pub background: String,
+    pub jigsaw: String,
+}
+
+pub struct CgyyReviewDto {
+    pub id: String,
+    pub orders: Vec<CgyyOrderDto>,
+}
+
+pub struct CgyyActionResultDto {
+    pub state: String,
+    pub message: String,
+    pub options: Option<CgyyBookingOptionsDto>,
+    pub challenge: Option<CgyyChallengeDto>,
+    pub review: Option<CgyyReviewDto>,
+}
+
+pub struct CgyyActionResultResponse {
+    pub data: Option<CgyyActionResultDto>,
+    pub failure: Option<FailureCode>,
+}
+
 static CGYY_WRITE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
 fn order_dto(order: ginkgo_core::features::cgyy::Order) -> CgyyOrderDto {
@@ -141,7 +246,7 @@ fn cgyy_action_response(
     }
 }
 
-pub(super) async fn load_cgyy(
+pub async fn load_cgyy(
     kind: String,
     site_id: i64,
     date: String,
@@ -226,7 +331,8 @@ impl ginkgo_core::application::CgyyPendingStore for TokioCgyyPendingStore {
     }
 }
 
-pub(super) async fn execute_cgyy(command: String) -> CgyyActionResultResponse {
+/// User-confirmed CGYY commands; payload contains no upstream credentials.
+pub async fn execute_cgyy(command: String) -> CgyyActionResultResponse {
     let Ok(_write) = CGYY_WRITE.try_lock() else {
         // A second submit while one is in flight is a local backstop: report
         // busy without touching the school write endpoint again.
@@ -250,7 +356,7 @@ pub(super) async fn execute_cgyy(command: String) -> CgyyActionResultResponse {
     cgyy_action_response(result)
 }
 
-pub(super) fn load_demo_cgyy(kind: String) -> CgyyLoadResponse {
+pub fn load_demo_cgyy(kind: String) -> CgyyLoadResponse {
     let (data, failure) = split_result(ginkgo_runtime::demo::demo_campus::load_demo_cgyy(kind));
     cgyy_load_response(data, failure)
 }

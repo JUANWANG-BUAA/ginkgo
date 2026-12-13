@@ -1,8 +1,29 @@
 //! Feature implementation behind the stable live API.
 use super::*;
 
-/// Local observation only: never initialize the live runtime or credential vault.
-pub(super) async fn checkin_load_progress() -> CheckinLoadProgressResponse {
+pub struct CheckinLoadProgressDto {
+    pub phase: String,
+    pub elapsed_ms: Option<i64>,
+}
+
+pub struct CheckinLoadProgressResponse {
+    pub data: Option<CheckinLoadProgressDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub async fn load_checkin_today(force_refresh: bool) -> CheckInResponse {
+    match with_module_read_service(ModuleAccess::CheckIn, |service| {
+        service.load_checkin(force_refresh)
+    })
+    .await
+    {
+        Ok(outcome) => checkin_response(outcome),
+        Err(error) => checkin_failure(error.code.clone().into(), error.detail),
+    }
+}
+
+/// Observe the current read without issuing any school request.
+pub async fn checkin_load_progress() -> CheckinLoadProgressResponse {
     let data = match SERVICE.get() {
         Some(service) => checkin_progress_dto(service.checkin_load_progress()),
         None => CheckinLoadProgressDto {
@@ -29,7 +50,8 @@ fn checkin_progress_dto(
     }
 }
 
-pub(super) async fn load_checkin_on_date(date: String, force_refresh: bool) -> CheckInResponse {
+/// Historical day in Asia/Shanghai, yyyy-MM-dd; no sign-in submission.
+pub async fn load_checkin_on_date(date: String, force_refresh: bool) -> CheckInResponse {
     let result = with_module_read_service(ModuleAccess::CheckIn, |service| {
         service.load_checkin_on_date(Some(date), force_refresh)
     })
@@ -40,7 +62,7 @@ pub(super) async fn load_checkin_on_date(date: String, force_refresh: bool) -> C
     }
 }
 
-pub(super) async fn prepare_checkin_qr(
+pub async fn prepare_checkin_qr(
     course_id: String,
     revalidate_course: bool,
     offset_ms: u32,

@@ -1,7 +1,73 @@
 //! Campus notices, career calendar, cultural activities, and campus-card balance.
 use super::*;
 
-pub(super) async fn load_notices(force_refresh: bool) -> NoticesResponse {
+pub struct NoticeDto {
+    pub title: String,
+    pub summary: String,
+    pub published_at: String,
+    pub url: String,
+}
+
+/// A failure may accompany data only when it is a previous successful snapshot.
+pub struct NoticesResponse {
+    pub data: Option<Vec<NoticeDto>>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct CampusCardBalanceResponse {
+    pub balance_minor: Option<i64>,
+    pub fetched_at: Option<String>,
+    pub failure: Option<FailureCode>,
+    pub failure_detail: Option<String>,
+}
+
+pub struct CareerEventDto {
+    pub id: String,
+    pub title: String,
+    pub campus: String,
+    pub place: String,
+    pub begins_at: String,
+    pub ends_at: String,
+    pub fair_type: String,
+    pub status: String,
+    pub url: String,
+}
+
+pub struct CareerEventsDto {
+    pub month: String,
+    pub events: Vec<CareerEventDto>,
+    pub fetched_at: String,
+}
+
+/// A failure may accompany data only when it is a previous successful snapshot.
+pub struct CareerEventsResponse {
+    pub data: Option<CareerEventsDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct CampusActivityDto {
+    pub id: String,
+    pub title: String,
+    pub category: String,
+    pub published_at: String,
+    pub activity_time: String,
+    pub place: String,
+    pub url: String,
+}
+
+pub struct CampusActivitiesDto {
+    pub page: i32,
+    pub activities: Vec<CampusActivityDto>,
+    pub fetched_at: String,
+}
+
+/// Published and displayed dates stay separate fields; neither is a deadline.
+pub struct CampusActivitiesResponse {
+    pub data: Option<CampusActivitiesDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub async fn load_notices(force_refresh: bool) -> NoticesResponse {
     let result = with_public_read(|public| public.load_notices(force_refresh)).await;
     notices_response(result)
 }
@@ -32,7 +98,7 @@ fn notice_dto(notice: ginkgo_core::features::notices::Notice) -> NoticeDto {
 
 /// The demo campus data is the same typed value the native adapter produces,
 /// so the demo never has to encode JSON for the reader to decode it again.
-pub(super) fn load_demo_notices() -> NoticesResponse {
+pub fn load_demo_notices() -> NoticesResponse {
     match ginkgo_runtime::demo::demo_campus::load_demo_notices() {
         Ok(items) => NoticesResponse {
             data: Some(items.into_iter().map(notice_dto).collect()),
@@ -45,7 +111,8 @@ pub(super) fn load_demo_notices() -> NoticesResponse {
     }
 }
 
-pub(super) async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {
+/// Public career-calendar events for a school month (YYYY-MM). Read-only.
+pub async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {
     let result =
         with_public_read(
             |public| async move { public.load_career_events(&month, force_refresh).await },
@@ -94,10 +161,8 @@ fn career_events_response(
     }
 }
 
-pub(super) async fn load_campus_activities(
-    page: i32,
-    force_refresh: bool,
-) -> CampusActivitiesResponse {
+/// Public campus cultural activities (page 1-based). Read-only.
+pub async fn load_campus_activities(page: i32, force_refresh: bool) -> CampusActivitiesResponse {
     let result =
         with_public_read(|public| public.load_campus_activities(page, force_refresh)).await;
     campus_activities_response(result.map(|outcome| ginkgo_core::application::DataOutcome {
@@ -143,7 +208,8 @@ fn campus_activities_response(
     }
 }
 
-pub(super) async fn load_campus_card_balance() -> CampusCardBalanceResponse {
+/// Explicit, user-triggered campus-card balance read. No disk cache or bank data.
+pub async fn load_campus_card_balance() -> CampusCardBalanceResponse {
     let result = with_session_read_service(|service| service.campus_card_balance()).await;
     match result {
         Ok(balance) => CampusCardBalanceResponse {
@@ -164,7 +230,8 @@ pub(super) async fn load_campus_card_balance() -> CampusCardBalanceResponse {
     }
 }
 
-pub(super) fn load_demo_campus_card_balance() -> CampusCardBalanceResponse {
+/// Synthetic balance for the isolated demo workspace.
+pub fn load_demo_campus_card_balance() -> CampusCardBalanceResponse {
     let balance = ginkgo_runtime::demo::demo_campus::campus_card_balance();
     CampusCardBalanceResponse {
         balance_minor: Some(balance.balance_minor),

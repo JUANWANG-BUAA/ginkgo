@@ -1,6 +1,6 @@
 import 'package:ginkgo_mirror/application/local_tasks_read.dart';
 import 'package:ginkgo_mirror/src/rust/api/live.dart' show MutationResponse;
-import 'package:ginkgo_mirror/src/rust/api/live.dart'
+import 'package:ginkgo_mirror/src/rust/api/live/library.dart'
     show LibraryHistoryResponse;
 
 import 'dart:typed_data';
@@ -9,14 +9,16 @@ import 'dart:convert';
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
 
 import 'package:flutter/cupertino.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart'
+import 'package:ginkgo_mirror/src/rust/api/live/homework.dart'
     show HomeworkDetailResponse;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/mirror_service.dart';
 import 'package:ginkgo_mirror/src/rust/api/live.dart'
-    show GradeTermsResponse, RouteChoice, SessionResponse, SessionState;
+    show RouteChoice, SessionResponse, SessionState;
+import 'package:ginkgo_mirror/src/rust/api/live/academic.dart'
+    show GradeTermsResponse;
 import 'package:ginkgo_mirror/src/rust/api/mirror.dart';
 import 'package:ginkgo_mirror/application/library_stats.dart';
 

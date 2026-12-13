@@ -9,8 +9,10 @@ import 'package:ginkgo_mirror/features/homework/homework_page.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/features/schedule/schedule_page.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart'
-    show GradeTermsResponse, HomeworkDetailResponse;
+import 'package:ginkgo_mirror/src/rust/api/live/academic.dart'
+    show GradeTermsResponse;
+import 'package:ginkgo_mirror/src/rust/api/live/homework.dart'
+    show HomeworkDetailResponse;
 import 'package:ginkgo_mirror/src/rust/api/mirror.dart';
 
 import 'mirror_widget_test.dart'

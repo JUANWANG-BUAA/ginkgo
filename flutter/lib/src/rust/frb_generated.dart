@@ -4,7 +4,25 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/live.dart';
+import 'api/live/academic.dart';
 import 'api/live/auth_challenge.dart';
+import 'api/live/bykc.dart';
+import 'api/live/campus_info.dart';
+import 'api/live/cgyy.dart';
+import 'api/live/checkin.dart';
+import 'api/live/classroom.dart';
+import 'api/live/evaluation.dart';
+import 'api/live/finance.dart';
+import 'api/live/graduate.dart';
+import 'api/live/homework.dart';
+import 'api/live/learning.dart';
+import 'api/live/library.dart';
+import 'api/live/library_loans.dart';
+import 'api/live/network_account.dart';
+import 'api/live/public_catalog.dart';
+import 'api/live/snapshots.dart';
+import 'api/live/tasks.dart';
+import 'api/live/updates.dart';
 import 'api/mirror.dart';
 import 'api/reminder_planning.dart';
 import 'api/rules.dart';
@@ -73,7 +91,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => -1828647243;
+  int get rustContentHash => -621819471;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -85,11 +103,11 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
 }
 
 abstract class RustLibApi extends BaseApi {
-  Future<UpdateResponse> crateApiLiveCheckAndroidUpdate({
+  Future<UpdateResponse> crateApiLiveUpdatesCheckAndroidUpdate({
     required String current,
   });
 
-  Future<CheckinLoadProgressResponse> crateApiLiveCheckinLoadProgress();
+  Future<CheckinLoadProgressResponse> crateApiLiveCheckinCheckinLoadProgress();
 
   bool crateApiRulesCheckinSignInWindow({
     required String date,
@@ -105,13 +123,14 @@ abstract class RustLibApi extends BaseApi {
 
   Future<bool> crateApiLiveClearCache();
 
-  Future<HomeworkRecoveryResponse> crateApiLiveConfigureHomeworkRecovery({
+  Future<HomeworkRecoveryResponse>
+  crateApiLiveHomeworkConfigureHomeworkRecovery({
     required String expectedAccount,
     required String storageRoot,
   });
 
   Future<HomeworkFileDownloadResponse>
-  crateApiLiveCourseAnnouncementAttachment({
+  crateApiLiveLearningCourseAnnouncementAttachment({
     required String expectedAccount,
     required String course,
     required String id,
@@ -119,7 +138,7 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<HomeworkFileDownloadResponse>
-  crateApiLiveCourseAnnouncementAttachmentIn({
+  crateApiLiveLearningCourseAnnouncementAttachmentIn({
     required String expectedAccount,
     required String course,
     required String column,
@@ -128,58 +147,61 @@ abstract class RustLibApi extends BaseApi {
   });
 
   Future<CourseAnnouncementDetailResponse>
-  crateApiLiveCourseAnnouncementDetail({
+  crateApiLiveLearningCourseAnnouncementDetail({
     required String expectedAccount,
     required String course,
     required String id,
   });
 
   Future<CourseAnnouncementDetailResponse>
-  crateApiLiveCourseAnnouncementDetailIn({
+  crateApiLiveLearningCourseAnnouncementDetailIn({
     required String expectedAccount,
     required String course,
     required String column,
     required String id,
   });
 
-  Future<CourseAnnouncementsResponse> crateApiLiveCourseAnnouncements({
+  Future<CourseAnnouncementsResponse> crateApiLiveLearningCourseAnnouncements({
     required String expectedAccount,
     required String course,
     required bool force,
   });
 
-  Future<CourseAnnouncementsResponse> crateApiLiveCourseAnnouncementsIn({
+  Future<CourseAnnouncementsResponse>
+  crateApiLiveLearningCourseAnnouncementsIn({
     required String expectedAccount,
     required String course,
     required String column,
     required bool force,
   });
 
-  Future<CourseAssessmentsResponse> crateApiLiveCourseAssessments({
+  Future<CourseAssessmentsResponse> crateApiLiveLearningCourseAssessments({
     required String expectedAccount,
     required String course,
     required bool force,
   });
 
-  Future<CourseAssessmentsResponse> crateApiLiveCourseAssessmentsIn({
+  Future<CourseAssessmentsResponse> crateApiLiveLearningCourseAssessmentsIn({
     required String expectedAccount,
     required String course,
     required String column,
     required bool force,
   });
 
-  Future<LearningCapabilitiesResponse> crateApiLiveCourseLearningCapabilities({
+  Future<LearningCapabilitiesResponse>
+  crateApiLiveLearningCourseLearningCapabilities({
     required String expectedAccount,
     required String course,
   });
 
-  Future<LearningColumnsResponse> crateApiLiveCourseLearningColumns({
+  Future<LearningColumnsResponse> crateApiLiveLearningCourseLearningColumns({
     required String expectedAccount,
     required String course,
     required bool force,
   });
 
-  Future<HomeworkFileDownloadResponse> crateApiLiveCourseResourceDownload({
+  Future<HomeworkFileDownloadResponse>
+  crateApiLiveLearningCourseResourceDownload({
     required String expectedAccount,
     required String course,
     String? folder,
@@ -187,7 +209,8 @@ abstract class RustLibApi extends BaseApi {
     required String id,
   });
 
-  Future<HomeworkFileDownloadResponse> crateApiLiveCourseResourceDownloadAt({
+  Future<HomeworkFileDownloadResponse>
+  crateApiLiveLearningCourseResourceDownloadAt({
     required String expectedAccount,
     required String course,
     required List<String> path,
@@ -195,7 +218,7 @@ abstract class RustLibApi extends BaseApi {
     required String id,
   });
 
-  Future<CourseResourcePageResponse> crateApiLiveCourseResources({
+  Future<CourseResourcePageResponse> crateApiLiveLearningCourseResources({
     required String expectedAccount,
     required String course,
     String? folder,
@@ -203,7 +226,7 @@ abstract class RustLibApi extends BaseApi {
     required bool force,
   });
 
-  Future<CourseResourcePageResponse> crateApiLiveCourseResourcesAt({
+  Future<CourseResourcePageResponse> crateApiLiveLearningCourseResourcesAt({
     required String expectedAccount,
     required String course,
     required List<String> path,
@@ -211,13 +234,14 @@ abstract class RustLibApi extends BaseApi {
     required bool force,
   });
 
-  Future<HomeworkFileDownloadResponse> crateApiLiveDownloadHomeworkFile({
+  Future<HomeworkFileDownloadResponse>
+  crateApiLiveHomeworkDownloadHomeworkFile({
     required String expectedAccount,
     required String assignmentId,
     required String attachmentId,
   });
 
-  Future<LocalTasksResponse> crateApiLiveEditTasks({
+  Future<LocalTasksResponse> crateApiLiveTasksEditTasks({
     required String root,
     required bool demo,
     required String action,
@@ -227,25 +251,28 @@ abstract class RustLibApi extends BaseApi {
     bool? completed,
   });
 
-  Future<CgyyActionResultResponse> crateApiLiveExecuteCgyy({
+  Future<CgyyActionResultResponse> crateApiLiveCgyyExecuteCgyy({
     required String command,
   });
 
-  Future<LearningSnapshotResponse> crateApiLiveExportLearningSnapshots({
+  Future<LearningSnapshotResponse>
+  crateApiLiveSnapshotsExportLearningSnapshots({
     required String expectedAccount,
   });
 
-  Future<HomeworkCapabilitiesResponse> crateApiLiveHomeworkCapabilities({
-    required String expectedAccount,
-    required String assignmentId,
-  });
-
-  Future<HomeworkFileWorkspaceResponse> crateApiLiveHomeworkFileWorkspace({
+  Future<HomeworkCapabilitiesResponse>
+  crateApiLiveHomeworkHomeworkCapabilities({
     required String expectedAccount,
     required String assignmentId,
   });
 
-  Future<SnapshotImportResponse> crateApiLiveImportLearningSnapshots({
+  Future<HomeworkFileWorkspaceResponse>
+  crateApiLiveHomeworkHomeworkFileWorkspace({
+    required String expectedAccount,
+    required String assignmentId,
+  });
+
+  Future<SnapshotImportResponse> crateApiLiveSnapshotsImportLearningSnapshots({
     required String expectedAccount,
     required List<int> bytes,
   });
@@ -254,67 +281,69 @@ abstract class RustLibApi extends BaseApi {
 
   Future<RouteChoice?> crateApiLiveLastVerifiedRoute();
 
-  Future<LearningCoursesResponse> crateApiLiveLearningCourses({
+  Future<LearningCoursesResponse> crateApiLiveLearningLearningCourses({
     required String expectedAccount,
     required bool force,
   });
 
-  String crateApiLiveLibraryLoansPortalUrl();
+  String crateApiLiveLibraryLoansLibraryLoansPortalUrl();
 
-  Future<BykcCatalogResponse> crateApiLiveLoadBykc({
+  Future<BykcCatalogResponse> crateApiLiveBykcLoadBykc({
     required bool forceRefresh,
   });
 
-  Future<BykcChosenResponse> crateApiLiveLoadBykcChosen({
+  Future<BykcChosenResponse> crateApiLiveBykcLoadBykcChosen({
     required bool forceRefresh,
   });
 
-  Future<BykcStatisticsResponse> crateApiLiveLoadBykcStatistics({
+  Future<BykcStatisticsResponse> crateApiLiveBykcLoadBykcStatistics({
     required bool forceRefresh,
   });
 
-  Future<CampusActivitiesResponse> crateApiLiveLoadCampusActivities({
+  Future<CampusActivitiesResponse> crateApiLiveCampusInfoLoadCampusActivities({
     required int page,
     required bool forceRefresh,
   });
 
-  Future<CampusCardBalanceResponse> crateApiLiveLoadCampusCardBalance();
+  Future<CampusCardBalanceResponse>
+  crateApiLiveCampusInfoLoadCampusCardBalance();
 
-  Future<CareerEventsResponse> crateApiLiveLoadCareerEvents({
+  Future<CareerEventsResponse> crateApiLiveCampusInfoLoadCareerEvents({
     required String month,
     required bool forceRefresh,
   });
 
-  Future<CgyyLoadResponse> crateApiLiveLoadCgyy({
+  Future<CgyyLoadResponse> crateApiLiveCgyyLoadCgyy({
     required String kind,
     required PlatformInt64 siteId,
     required String date,
     required bool forceRefresh,
   });
 
-  Future<CheckInResponse> crateApiLiveLoadCheckinOnDate({
+  Future<CheckInResponse> crateApiLiveCheckinLoadCheckinOnDate({
     required String date,
     required bool forceRefresh,
   });
 
-  Future<CheckInResponse> crateApiLiveLoadCheckinToday({
+  Future<CheckInResponse> crateApiLiveCheckinLoadCheckinToday({
     required bool forceRefresh,
   });
 
-  Future<ClassroomResponse> crateApiLiveLoadClassrooms({
+  Future<ClassroomResponse> crateApiLiveClassroomLoadClassrooms({
     required LiveScope scope,
     required ClassroomQuery query,
   });
 
-  Future<BykcCatalogResponse> crateApiLiveLoadDemoBykc();
+  Future<BykcCatalogResponse> crateApiLiveBykcLoadDemoBykc();
 
-  Future<BykcChosenResponse> crateApiLiveLoadDemoBykcChosen();
+  Future<BykcChosenResponse> crateApiLiveBykcLoadDemoBykcChosen();
 
-  Future<BykcStatisticsResponse> crateApiLiveLoadDemoBykcStatistics();
+  Future<BykcStatisticsResponse> crateApiLiveBykcLoadDemoBykcStatistics();
 
-  Future<CampusCardBalanceResponse> crateApiLiveLoadDemoCampusCardBalance();
+  Future<CampusCardBalanceResponse>
+  crateApiLiveCampusInfoLoadDemoCampusCardBalance();
 
-  Future<CgyyLoadResponse> crateApiLiveLoadDemoCgyy({required String kind});
+  Future<CgyyLoadResponse> crateApiLiveCgyyLoadDemoCgyy({required String kind});
 
   Future<CheckInResponse> crateApiMirrorLoadDemoCheckin();
 
@@ -328,27 +357,27 @@ abstract class RustLibApi extends BaseApi {
 
   Future<GradeResponse> crateApiMirrorLoadDemoGrades();
 
-  Future<GraduateResponse> crateApiLiveLoadDemoGraduate();
+  Future<GraduateResponse> crateApiLiveGraduateLoadDemoGraduate();
 
-  Future<GraduateResponse> crateApiLiveLoadDemoGraduateStatus();
+  Future<GraduateResponse> crateApiLiveGraduateLoadDemoGraduateStatus();
 
   Future<HomeworkResponse> crateApiMirrorLoadDemoHomework();
 
   Future<LibraryDemoResponse> crateApiMirrorLoadDemoLibrary();
 
-  Future<LibraryHistoryResponse> crateApiLiveLoadDemoLibraryHistory({
+  Future<LibraryHistoryResponse> crateApiLiveLibraryLoadDemoLibraryHistory({
     required int page,
   });
 
-  Future<LibraryStatsResponse> crateApiLiveLoadDemoLibraryStats();
+  Future<LibraryStatsResponse> crateApiLiveLibraryLoadDemoLibraryStats();
 
-  Future<NoticesResponse> crateApiLiveLoadDemoNotices();
+  Future<NoticesResponse> crateApiLiveCampusInfoLoadDemoNotices();
 
   Future<ScheduleResponse> crateApiMirrorLoadDemoSchedule();
 
   Future<TodayResponse> crateApiMirrorLoadDemoToday();
 
-  Future<FinanceIncomeResponse> crateApiLiveLoadFinanceIncomes({
+  Future<FinanceIncomeResponse> crateApiLiveFinanceLoadFinanceIncomes({
     required String expectedAccount,
   });
 
@@ -358,62 +387,62 @@ abstract class RustLibApi extends BaseApi {
     required bool refresh,
   });
 
-  Future<GradeTermsResponse> crateApiLiveLoadGradeTerms();
+  Future<GradeTermsResponse> crateApiLiveAcademicLoadGradeTerms();
 
-  Future<GradeResponse> crateApiLiveLoadGrades({
+  Future<GradeResponse> crateApiLiveAcademicLoadGrades({
     String? termCode,
     required bool forceRefresh,
   });
 
-  Future<GraduateCreditMapResponse> crateApiLiveLoadGraduateCreditMap({
+  Future<GraduateCreditMapResponse> crateApiLiveGraduateLoadGraduateCreditMap({
     required String expectedAccount,
     required bool forceRefresh,
   });
 
-  Future<GraduateResponse> crateApiLiveLoadGraduatePart({
+  Future<GraduateResponse> crateApiLiveGraduateLoadGraduatePart({
     required bool report,
     required bool forceRefresh,
   });
 
-  Future<HomeworkResponse> crateApiLiveLoadHomework({
+  Future<HomeworkResponse> crateApiLiveHomeworkLoadHomework({
     required bool forceRefresh,
   });
 
-  Future<HomeworkDetailResponse> crateApiLiveLoadHomeworkDetail({
+  Future<HomeworkDetailResponse> crateApiLiveHomeworkLoadHomeworkDetail({
     required String assignmentId,
     required bool forceRefresh,
   });
 
-  Future<LibraryAreasResponse> crateApiLiveLoadLibraryAreas({
+  Future<LibraryAreasResponse> crateApiLiveLibraryLoadLibraryAreas({
     required String libraryId,
   });
 
-  Future<LibraryBookingsResponse> crateApiLiveLoadLibraryBookings({
+  Future<LibraryBookingsResponse> crateApiLiveLibraryLoadLibraryBookings({
     required bool forceRefresh,
   });
 
-  Future<BookPageResponse> crateApiLiveLoadLibraryBooks({
+  Future<BookPageResponse> crateApiLivePublicCatalogLoadLibraryBooks({
     required String query,
     required PlatformInt64 page,
     required String sort,
     required bool descending,
   });
 
-  Future<LibraryHistoryResponse> crateApiLiveLoadLibraryHistory({
+  Future<LibraryHistoryResponse> crateApiLiveLibraryLoadLibraryHistory({
     required int page,
     required bool forceRefresh,
   });
 
-  Future<BookHoldingsResponse> crateApiLiveLoadLibraryHoldings({
+  Future<BookHoldingsResponse> crateApiLivePublicCatalogLoadLibraryHoldings({
     required String bibId,
   });
 
-  Future<LibraryLoansResponse> crateApiLiveLoadLibraryLoans({
+  Future<LibraryLoansResponse> crateApiLiveLibraryLoansLoadLibraryLoans({
     required String expectedAccount,
     required int page,
   });
 
-  Future<LibrarySeatsResponse> crateApiLiveLoadLibrarySeats({
+  Future<LibrarySeatsResponse> crateApiLiveLibraryLoadLibrarySeats({
     required String areaId,
     required String slotId,
     required String day,
@@ -421,15 +450,15 @@ abstract class RustLibApi extends BaseApi {
     required String end,
   });
 
-  Future<LibrarySlotsResponse> crateApiLiveLoadLibrarySlots({
+  Future<LibrarySlotsResponse> crateApiLiveLibraryLoadLibrarySlots({
     required String areaId,
   });
 
-  Future<LibraryStatsResponse> crateApiLiveLoadLibraryStats({
+  Future<LibraryStatsResponse> crateApiLiveLibraryLoadLibraryStats({
     required bool forceRefresh,
   });
 
-  Future<LibraryVenuesResponse> crateApiLiveLoadLibraryVenues({
+  Future<LibraryVenuesResponse> crateApiLiveLibraryLoadLibraryVenues({
     required bool forceRefresh,
   });
 
@@ -438,11 +467,13 @@ abstract class RustLibApi extends BaseApi {
     required bool refresh,
   });
 
-  Future<NetworkAccountResponse> crateApiLiveLoadNetworkAccount({
+  Future<NetworkAccountResponse> crateApiLiveNetworkAccountLoadNetworkAccount({
     required String expectedAccount,
   });
 
-  Future<NoticesResponse> crateApiLiveLoadNotices({required bool forceRefresh});
+  Future<NoticesResponse> crateApiLiveCampusInfoLoadNotices({
+    required bool forceRefresh,
+  });
 
   Future<QueryDates> crateApiMirrorLoadQueryDates({required String instant});
 
@@ -450,20 +481,24 @@ abstract class RustLibApi extends BaseApi {
 
   Future<SavedCredentialResponse> crateApiLiveLoadSavedCredential();
 
-  Future<ScheduleResponse> crateApiLiveLoadSchedule({
+  Future<ScheduleResponse> crateApiLiveAcademicLoadSchedule({
     String? termId,
     int? week,
     required bool forceRefresh,
   });
 
-  Future<ShuttleTimetableResponse> crateApiLiveLoadShuttleTimetable();
+  Future<ShuttleTimetableResponse>
+  crateApiLivePublicCatalogLoadShuttleTimetable();
 
-  Future<TeachingEvaluationResponse> crateApiLiveLoadTeachingEvaluation({
+  Future<TeachingEvaluationResponse>
+  crateApiLiveEvaluationLoadTeachingEvaluation({
     required String expectedAccount,
     required bool forceRefresh,
   });
 
-  Future<TodayResponse> crateApiLiveLoadToday({required bool forceRefresh});
+  Future<TodayResponse> crateApiLiveAcademicLoadToday({
+    required bool forceRefresh,
+  });
 
   Future<SessionResponse> crateApiLiveLogin({
     required String account,
@@ -472,12 +507,13 @@ abstract class RustLibApi extends BaseApi {
     required bool remember,
   });
 
-  Future<HomeworkPendingResponse> crateApiLivePendingHomeworkSubmissions({
+  Future<HomeworkPendingResponse>
+  crateApiLiveHomeworkPendingHomeworkSubmissions({
     required String expectedAccount,
     String? assignmentId,
   });
 
-  Future<MutationResponse> crateApiLivePerformLibraryAction({
+  Future<MutationResponse> crateApiLiveLibraryPerformLibraryAction({
     required String bookingId,
     required String action,
   });
@@ -494,7 +530,7 @@ abstract class RustLibApi extends BaseApi {
     required PlatformInt64 nowMillis,
   });
 
-  Future<CheckInQrResponse> crateApiLivePrepareCheckinQr({
+  Future<CheckInQrResponse> crateApiLiveCheckinPrepareCheckinQr({
     required String courseId,
     required bool revalidateCourse,
     required int offsetMs,
@@ -511,22 +547,22 @@ abstract class RustLibApi extends BaseApi {
     required bool homework,
   });
 
-  Future<MutationResponse> crateApiLiveReconcileHomeworkFile({
+  Future<MutationResponse> crateApiLiveHomeworkReconcileHomeworkFile({
     required String expectedAccount,
     required String handle,
   });
 
-  Future<MutationResponse> crateApiLiveReserveLibrarySeat({
+  Future<MutationResponse> crateApiLiveLibraryReserveLibrarySeat({
     required String areaId,
     required String seatId,
     required LibrarySlot slot,
   });
 
-  Future<LibraryQrResolutionResponse> crateApiLiveResolveDemoLibraryQr({
+  Future<LibraryQrResolutionResponse> crateApiLiveLibraryResolveDemoLibraryQr({
     required String raw,
   });
 
-  Future<LibraryQrResolutionResponse> crateApiLiveResolveLibraryQr({
+  Future<LibraryQrResolutionResponse> crateApiLiveLibraryResolveLibraryQr({
     required String raw,
   });
 
@@ -545,7 +581,7 @@ abstract class RustLibApi extends BaseApi {
 
   String? crateApiLiveStudentServiceUrl({required String id});
 
-  Future<MutationResponse> crateApiLiveSubmitHomeworkFile({
+  Future<MutationResponse> crateApiLiveHomeworkSubmitHomeworkFile({
     required String expectedAccount,
     required String handle,
     required bool confirmed,
@@ -556,7 +592,7 @@ abstract class RustLibApi extends BaseApi {
     required RouteChoice route,
   });
 
-  Future<HomeworkUploadResponse> crateApiLiveUploadHomeworkFile({
+  Future<HomeworkUploadResponse> crateApiLiveHomeworkUploadHomeworkFile({
     required String expectedAccount,
     required String assignmentId,
     required String name,
@@ -578,7 +614,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  Future<UpdateResponse> crateApiLiveCheckAndroidUpdate({
+  Future<UpdateResponse> crateApiLiveUpdatesCheckAndroidUpdate({
     required String current,
   }) {
     return handler.executeNormal(
@@ -597,21 +633,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_update_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCheckAndroidUpdateConstMeta,
+        constMeta: kCrateApiLiveUpdatesCheckAndroidUpdateConstMeta,
         argValues: [current],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCheckAndroidUpdateConstMeta =>
+  TaskConstMeta get kCrateApiLiveUpdatesCheckAndroidUpdateConstMeta =>
       const TaskConstMeta(
         debugName: "check_android_update",
         argNames: ["current"],
       );
 
   @override
-  Future<CheckinLoadProgressResponse> crateApiLiveCheckinLoadProgress() {
+  Future<CheckinLoadProgressResponse> crateApiLiveCheckinCheckinLoadProgress() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -627,14 +663,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_checkin_load_progress_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCheckinLoadProgressConstMeta,
+        constMeta: kCrateApiLiveCheckinCheckinLoadProgressConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCheckinLoadProgressConstMeta =>
+  TaskConstMeta get kCrateApiLiveCheckinCheckinLoadProgressConstMeta =>
       const TaskConstMeta(debugName: "checkin_load_progress", argNames: []);
 
   @override
@@ -729,7 +765,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "clear_cache", argNames: []);
 
   @override
-  Future<HomeworkRecoveryResponse> crateApiLiveConfigureHomeworkRecovery({
+  Future<HomeworkRecoveryResponse>
+  crateApiLiveHomeworkConfigureHomeworkRecovery({
     required String expectedAccount,
     required String storageRoot,
   }) {
@@ -750,14 +787,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_recovery_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveConfigureHomeworkRecoveryConstMeta,
+        constMeta: kCrateApiLiveHomeworkConfigureHomeworkRecoveryConstMeta,
         argValues: [expectedAccount, storageRoot],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveConfigureHomeworkRecoveryConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkConfigureHomeworkRecoveryConstMeta =>
       const TaskConstMeta(
         debugName: "configure_homework_recovery",
         argNames: ["expectedAccount", "storageRoot"],
@@ -765,7 +802,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<HomeworkFileDownloadResponse>
-  crateApiLiveCourseAnnouncementAttachment({
+  crateApiLiveLearningCourseAnnouncementAttachment({
     required String expectedAccount,
     required String course,
     required String id,
@@ -790,14 +827,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_file_download_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAnnouncementAttachmentConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAnnouncementAttachmentConstMeta,
         argValues: [expectedAccount, course, id, file],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAnnouncementAttachmentConstMeta =>
+  TaskConstMeta
+  get kCrateApiLiveLearningCourseAnnouncementAttachmentConstMeta =>
       const TaskConstMeta(
         debugName: "course_announcement_attachment",
         argNames: ["expectedAccount", "course", "id", "file"],
@@ -805,7 +843,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<HomeworkFileDownloadResponse>
-  crateApiLiveCourseAnnouncementAttachmentIn({
+  crateApiLiveLearningCourseAnnouncementAttachmentIn({
     required String expectedAccount,
     required String course,
     required String column,
@@ -832,14 +870,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_file_download_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAnnouncementAttachmentInConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAnnouncementAttachmentInConstMeta,
         argValues: [expectedAccount, course, column, id, file],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAnnouncementAttachmentInConstMeta =>
+  TaskConstMeta
+  get kCrateApiLiveLearningCourseAnnouncementAttachmentInConstMeta =>
       const TaskConstMeta(
         debugName: "course_announcement_attachment_in",
         argNames: ["expectedAccount", "course", "column", "id", "file"],
@@ -847,7 +886,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<CourseAnnouncementDetailResponse>
-  crateApiLiveCourseAnnouncementDetail({
+  crateApiLiveLearningCourseAnnouncementDetail({
     required String expectedAccount,
     required String course,
     required String id,
@@ -870,14 +909,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_announcement_detail_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAnnouncementDetailConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAnnouncementDetailConstMeta,
         argValues: [expectedAccount, course, id],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAnnouncementDetailConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseAnnouncementDetailConstMeta =>
       const TaskConstMeta(
         debugName: "course_announcement_detail",
         argNames: ["expectedAccount", "course", "id"],
@@ -885,7 +924,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @override
   Future<CourseAnnouncementDetailResponse>
-  crateApiLiveCourseAnnouncementDetailIn({
+  crateApiLiveLearningCourseAnnouncementDetailIn({
     required String expectedAccount,
     required String course,
     required String column,
@@ -910,21 +949,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_announcement_detail_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAnnouncementDetailInConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAnnouncementDetailInConstMeta,
         argValues: [expectedAccount, course, column, id],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAnnouncementDetailInConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseAnnouncementDetailInConstMeta =>
       const TaskConstMeta(
         debugName: "course_announcement_detail_in",
         argNames: ["expectedAccount", "course", "column", "id"],
       );
 
   @override
-  Future<CourseAnnouncementsResponse> crateApiLiveCourseAnnouncements({
+  Future<CourseAnnouncementsResponse> crateApiLiveLearningCourseAnnouncements({
     required String expectedAccount,
     required String course,
     required bool force,
@@ -947,21 +986,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_announcements_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAnnouncementsConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAnnouncementsConstMeta,
         argValues: [expectedAccount, course, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAnnouncementsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseAnnouncementsConstMeta =>
       const TaskConstMeta(
         debugName: "course_announcements",
         argNames: ["expectedAccount", "course", "force"],
       );
 
   @override
-  Future<CourseAnnouncementsResponse> crateApiLiveCourseAnnouncementsIn({
+  Future<CourseAnnouncementsResponse>
+  crateApiLiveLearningCourseAnnouncementsIn({
     required String expectedAccount,
     required String course,
     required String column,
@@ -986,21 +1026,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_announcements_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAnnouncementsInConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAnnouncementsInConstMeta,
         argValues: [expectedAccount, course, column, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAnnouncementsInConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseAnnouncementsInConstMeta =>
       const TaskConstMeta(
         debugName: "course_announcements_in",
         argNames: ["expectedAccount", "course", "column", "force"],
       );
 
   @override
-  Future<CourseAssessmentsResponse> crateApiLiveCourseAssessments({
+  Future<CourseAssessmentsResponse> crateApiLiveLearningCourseAssessments({
     required String expectedAccount,
     required String course,
     required bool force,
@@ -1023,21 +1063,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_assessments_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAssessmentsConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAssessmentsConstMeta,
         argValues: [expectedAccount, course, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAssessmentsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseAssessmentsConstMeta =>
       const TaskConstMeta(
         debugName: "course_assessments",
         argNames: ["expectedAccount", "course", "force"],
       );
 
   @override
-  Future<CourseAssessmentsResponse> crateApiLiveCourseAssessmentsIn({
+  Future<CourseAssessmentsResponse> crateApiLiveLearningCourseAssessmentsIn({
     required String expectedAccount,
     required String course,
     required String column,
@@ -1062,21 +1102,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_assessments_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseAssessmentsInConstMeta,
+        constMeta: kCrateApiLiveLearningCourseAssessmentsInConstMeta,
         argValues: [expectedAccount, course, column, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseAssessmentsInConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseAssessmentsInConstMeta =>
       const TaskConstMeta(
         debugName: "course_assessments_in",
         argNames: ["expectedAccount", "course", "column", "force"],
       );
 
   @override
-  Future<LearningCapabilitiesResponse> crateApiLiveCourseLearningCapabilities({
+  Future<LearningCapabilitiesResponse>
+  crateApiLiveLearningCourseLearningCapabilities({
     required String expectedAccount,
     required String course,
   }) {
@@ -1097,21 +1138,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_learning_capabilities_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseLearningCapabilitiesConstMeta,
+        constMeta: kCrateApiLiveLearningCourseLearningCapabilitiesConstMeta,
         argValues: [expectedAccount, course],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseLearningCapabilitiesConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseLearningCapabilitiesConstMeta =>
       const TaskConstMeta(
         debugName: "course_learning_capabilities",
         argNames: ["expectedAccount", "course"],
       );
 
   @override
-  Future<LearningColumnsResponse> crateApiLiveCourseLearningColumns({
+  Future<LearningColumnsResponse> crateApiLiveLearningCourseLearningColumns({
     required String expectedAccount,
     required String course,
     required bool force,
@@ -1134,21 +1175,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_learning_columns_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseLearningColumnsConstMeta,
+        constMeta: kCrateApiLiveLearningCourseLearningColumnsConstMeta,
         argValues: [expectedAccount, course, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseLearningColumnsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseLearningColumnsConstMeta =>
       const TaskConstMeta(
         debugName: "course_learning_columns",
         argNames: ["expectedAccount", "course", "force"],
       );
 
   @override
-  Future<HomeworkFileDownloadResponse> crateApiLiveCourseResourceDownload({
+  Future<HomeworkFileDownloadResponse>
+  crateApiLiveLearningCourseResourceDownload({
     required String expectedAccount,
     required String course,
     String? folder,
@@ -1175,21 +1217,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_file_download_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseResourceDownloadConstMeta,
+        constMeta: kCrateApiLiveLearningCourseResourceDownloadConstMeta,
         argValues: [expectedAccount, course, folder, page, id],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseResourceDownloadConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseResourceDownloadConstMeta =>
       const TaskConstMeta(
         debugName: "course_resource_download",
         argNames: ["expectedAccount", "course", "folder", "page", "id"],
       );
 
   @override
-  Future<HomeworkFileDownloadResponse> crateApiLiveCourseResourceDownloadAt({
+  Future<HomeworkFileDownloadResponse>
+  crateApiLiveLearningCourseResourceDownloadAt({
     required String expectedAccount,
     required String course,
     required List<String> path,
@@ -1216,21 +1259,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_file_download_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseResourceDownloadAtConstMeta,
+        constMeta: kCrateApiLiveLearningCourseResourceDownloadAtConstMeta,
         argValues: [expectedAccount, course, path, page, id],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseResourceDownloadAtConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseResourceDownloadAtConstMeta =>
       const TaskConstMeta(
         debugName: "course_resource_download_at",
         argNames: ["expectedAccount", "course", "path", "page", "id"],
       );
 
   @override
-  Future<CourseResourcePageResponse> crateApiLiveCourseResources({
+  Future<CourseResourcePageResponse> crateApiLiveLearningCourseResources({
     required String expectedAccount,
     required String course,
     String? folder,
@@ -1257,21 +1300,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_resource_page_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseResourcesConstMeta,
+        constMeta: kCrateApiLiveLearningCourseResourcesConstMeta,
         argValues: [expectedAccount, course, folder, page, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseResourcesConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseResourcesConstMeta =>
       const TaskConstMeta(
         debugName: "course_resources",
         argNames: ["expectedAccount", "course", "folder", "page", "force"],
       );
 
   @override
-  Future<CourseResourcePageResponse> crateApiLiveCourseResourcesAt({
+  Future<CourseResourcePageResponse> crateApiLiveLearningCourseResourcesAt({
     required String expectedAccount,
     required String course,
     required List<String> path,
@@ -1298,21 +1341,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_course_resource_page_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveCourseResourcesAtConstMeta,
+        constMeta: kCrateApiLiveLearningCourseResourcesAtConstMeta,
         argValues: [expectedAccount, course, path, page, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveCourseResourcesAtConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningCourseResourcesAtConstMeta =>
       const TaskConstMeta(
         debugName: "course_resources_at",
         argNames: ["expectedAccount", "course", "path", "page", "force"],
       );
 
   @override
-  Future<HomeworkFileDownloadResponse> crateApiLiveDownloadHomeworkFile({
+  Future<HomeworkFileDownloadResponse>
+  crateApiLiveHomeworkDownloadHomeworkFile({
     required String expectedAccount,
     required String assignmentId,
     required String attachmentId,
@@ -1335,21 +1379,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_file_download_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveDownloadHomeworkFileConstMeta,
+        constMeta: kCrateApiLiveHomeworkDownloadHomeworkFileConstMeta,
         argValues: [expectedAccount, assignmentId, attachmentId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveDownloadHomeworkFileConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkDownloadHomeworkFileConstMeta =>
       const TaskConstMeta(
         debugName: "download_homework_file",
         argNames: ["expectedAccount", "assignmentId", "attachmentId"],
       );
 
   @override
-  Future<LocalTasksResponse> crateApiLiveEditTasks({
+  Future<LocalTasksResponse> crateApiLiveTasksEditTasks({
     required String root,
     required bool demo,
     required String action,
@@ -1380,20 +1424,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_local_tasks_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveEditTasksConstMeta,
+        constMeta: kCrateApiLiveTasksEditTasksConstMeta,
         argValues: [root, demo, action, id, title, due, completed],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveEditTasksConstMeta => const TaskConstMeta(
+  TaskConstMeta get kCrateApiLiveTasksEditTasksConstMeta => const TaskConstMeta(
     debugName: "edit_tasks",
     argNames: ["root", "demo", "action", "id", "title", "due", "completed"],
   );
 
   @override
-  Future<CgyyActionResultResponse> crateApiLiveExecuteCgyy({
+  Future<CgyyActionResultResponse> crateApiLiveCgyyExecuteCgyy({
     required String command,
   }) {
     return handler.executeNormal(
@@ -1412,18 +1456,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_cgyy_action_result_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveExecuteCgyyConstMeta,
+        constMeta: kCrateApiLiveCgyyExecuteCgyyConstMeta,
         argValues: [command],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveExecuteCgyyConstMeta =>
+  TaskConstMeta get kCrateApiLiveCgyyExecuteCgyyConstMeta =>
       const TaskConstMeta(debugName: "execute_cgyy", argNames: ["command"]);
 
   @override
-  Future<LearningSnapshotResponse> crateApiLiveExportLearningSnapshots({
+  Future<LearningSnapshotResponse>
+  crateApiLiveSnapshotsExportLearningSnapshots({
     required String expectedAccount,
   }) {
     return handler.executeNormal(
@@ -1442,21 +1487,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_learning_snapshot_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveExportLearningSnapshotsConstMeta,
+        constMeta: kCrateApiLiveSnapshotsExportLearningSnapshotsConstMeta,
         argValues: [expectedAccount],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveExportLearningSnapshotsConstMeta =>
+  TaskConstMeta get kCrateApiLiveSnapshotsExportLearningSnapshotsConstMeta =>
       const TaskConstMeta(
         debugName: "export_learning_snapshots",
         argNames: ["expectedAccount"],
       );
 
   @override
-  Future<HomeworkCapabilitiesResponse> crateApiLiveHomeworkCapabilities({
+  Future<HomeworkCapabilitiesResponse>
+  crateApiLiveHomeworkHomeworkCapabilities({
     required String expectedAccount,
     required String assignmentId,
   }) {
@@ -1477,21 +1523,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_capabilities_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveHomeworkCapabilitiesConstMeta,
+        constMeta: kCrateApiLiveHomeworkHomeworkCapabilitiesConstMeta,
         argValues: [expectedAccount, assignmentId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveHomeworkCapabilitiesConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkHomeworkCapabilitiesConstMeta =>
       const TaskConstMeta(
         debugName: "homework_capabilities",
         argNames: ["expectedAccount", "assignmentId"],
       );
 
   @override
-  Future<HomeworkFileWorkspaceResponse> crateApiLiveHomeworkFileWorkspace({
+  Future<HomeworkFileWorkspaceResponse>
+  crateApiLiveHomeworkHomeworkFileWorkspace({
     required String expectedAccount,
     required String assignmentId,
   }) {
@@ -1512,21 +1559,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_file_workspace_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveHomeworkFileWorkspaceConstMeta,
+        constMeta: kCrateApiLiveHomeworkHomeworkFileWorkspaceConstMeta,
         argValues: [expectedAccount, assignmentId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveHomeworkFileWorkspaceConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkHomeworkFileWorkspaceConstMeta =>
       const TaskConstMeta(
         debugName: "homework_file_workspace",
         argNames: ["expectedAccount", "assignmentId"],
       );
 
   @override
-  Future<SnapshotImportResponse> crateApiLiveImportLearningSnapshots({
+  Future<SnapshotImportResponse> crateApiLiveSnapshotsImportLearningSnapshots({
     required String expectedAccount,
     required List<int> bytes,
   }) {
@@ -1547,14 +1594,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_snapshot_import_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveImportLearningSnapshotsConstMeta,
+        constMeta: kCrateApiLiveSnapshotsImportLearningSnapshotsConstMeta,
         argValues: [expectedAccount, bytes],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveImportLearningSnapshotsConstMeta =>
+  TaskConstMeta get kCrateApiLiveSnapshotsImportLearningSnapshotsConstMeta =>
       const TaskConstMeta(
         debugName: "import_learning_snapshots",
         argNames: ["expectedAccount", "bytes"],
@@ -1615,7 +1662,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "last_verified_route", argNames: []);
 
   @override
-  Future<LearningCoursesResponse> crateApiLiveLearningCourses({
+  Future<LearningCoursesResponse> crateApiLiveLearningLearningCourses({
     required String expectedAccount,
     required bool force,
   }) {
@@ -1636,21 +1683,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_learning_courses_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLearningCoursesConstMeta,
+        constMeta: kCrateApiLiveLearningLearningCoursesConstMeta,
         argValues: [expectedAccount, force],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLearningCoursesConstMeta =>
+  TaskConstMeta get kCrateApiLiveLearningLearningCoursesConstMeta =>
       const TaskConstMeta(
         debugName: "learning_courses",
         argNames: ["expectedAccount", "force"],
       );
 
   @override
-  String crateApiLiveLibraryLoansPortalUrl() {
+  String crateApiLiveLibraryLoansLibraryLoansPortalUrl() {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
@@ -1661,18 +1708,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_String,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLibraryLoansPortalUrlConstMeta,
+        constMeta: kCrateApiLiveLibraryLoansLibraryLoansPortalUrlConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLibraryLoansPortalUrlConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoansLibraryLoansPortalUrlConstMeta =>
       const TaskConstMeta(debugName: "library_loans_portal_url", argNames: []);
 
   @override
-  Future<BykcCatalogResponse> crateApiLiveLoadBykc({
+  Future<BykcCatalogResponse> crateApiLiveBykcLoadBykc({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -1691,18 +1738,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bykc_catalog_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadBykcConstMeta,
+        constMeta: kCrateApiLiveBykcLoadBykcConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadBykcConstMeta =>
+  TaskConstMeta get kCrateApiLiveBykcLoadBykcConstMeta =>
       const TaskConstMeta(debugName: "load_bykc", argNames: ["forceRefresh"]);
 
   @override
-  Future<BykcChosenResponse> crateApiLiveLoadBykcChosen({
+  Future<BykcChosenResponse> crateApiLiveBykcLoadBykcChosen({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -1721,20 +1768,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bykc_chosen_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadBykcChosenConstMeta,
+        constMeta: kCrateApiLiveBykcLoadBykcChosenConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadBykcChosenConstMeta => const TaskConstMeta(
-    debugName: "load_bykc_chosen",
-    argNames: ["forceRefresh"],
-  );
+  TaskConstMeta get kCrateApiLiveBykcLoadBykcChosenConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_bykc_chosen",
+        argNames: ["forceRefresh"],
+      );
 
   @override
-  Future<BykcStatisticsResponse> crateApiLiveLoadBykcStatistics({
+  Future<BykcStatisticsResponse> crateApiLiveBykcLoadBykcStatistics({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -1753,21 +1801,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bykc_statistics_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadBykcStatisticsConstMeta,
+        constMeta: kCrateApiLiveBykcLoadBykcStatisticsConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadBykcStatisticsConstMeta =>
+  TaskConstMeta get kCrateApiLiveBykcLoadBykcStatisticsConstMeta =>
       const TaskConstMeta(
         debugName: "load_bykc_statistics",
         argNames: ["forceRefresh"],
       );
 
   @override
-  Future<CampusActivitiesResponse> crateApiLiveLoadCampusActivities({
+  Future<CampusActivitiesResponse> crateApiLiveCampusInfoLoadCampusActivities({
     required int page,
     required bool forceRefresh,
   }) {
@@ -1788,21 +1836,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_campus_activities_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadCampusActivitiesConstMeta,
+        constMeta: kCrateApiLiveCampusInfoLoadCampusActivitiesConstMeta,
         argValues: [page, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadCampusActivitiesConstMeta =>
+  TaskConstMeta get kCrateApiLiveCampusInfoLoadCampusActivitiesConstMeta =>
       const TaskConstMeta(
         debugName: "load_campus_activities",
         argNames: ["page", "forceRefresh"],
       );
 
   @override
-  Future<CampusCardBalanceResponse> crateApiLiveLoadCampusCardBalance() {
+  Future<CampusCardBalanceResponse>
+  crateApiLiveCampusInfoLoadCampusCardBalance() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -1818,18 +1867,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_campus_card_balance_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadCampusCardBalanceConstMeta,
+        constMeta: kCrateApiLiveCampusInfoLoadCampusCardBalanceConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadCampusCardBalanceConstMeta =>
+  TaskConstMeta get kCrateApiLiveCampusInfoLoadCampusCardBalanceConstMeta =>
       const TaskConstMeta(debugName: "load_campus_card_balance", argNames: []);
 
   @override
-  Future<CareerEventsResponse> crateApiLiveLoadCareerEvents({
+  Future<CareerEventsResponse> crateApiLiveCampusInfoLoadCareerEvents({
     required String month,
     required bool forceRefresh,
   }) {
@@ -1850,21 +1899,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_career_events_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadCareerEventsConstMeta,
+        constMeta: kCrateApiLiveCampusInfoLoadCareerEventsConstMeta,
         argValues: [month, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadCareerEventsConstMeta =>
+  TaskConstMeta get kCrateApiLiveCampusInfoLoadCareerEventsConstMeta =>
       const TaskConstMeta(
         debugName: "load_career_events",
         argNames: ["month", "forceRefresh"],
       );
 
   @override
-  Future<CgyyLoadResponse> crateApiLiveLoadCgyy({
+  Future<CgyyLoadResponse> crateApiLiveCgyyLoadCgyy({
     required String kind,
     required PlatformInt64 siteId,
     required String date,
@@ -1889,20 +1938,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_cgyy_load_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadCgyyConstMeta,
+        constMeta: kCrateApiLiveCgyyLoadCgyyConstMeta,
         argValues: [kind, siteId, date, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadCgyyConstMeta => const TaskConstMeta(
+  TaskConstMeta get kCrateApiLiveCgyyLoadCgyyConstMeta => const TaskConstMeta(
     debugName: "load_cgyy",
     argNames: ["kind", "siteId", "date", "forceRefresh"],
   );
 
   @override
-  Future<CheckInResponse> crateApiLiveLoadCheckinOnDate({
+  Future<CheckInResponse> crateApiLiveCheckinLoadCheckinOnDate({
     required String date,
     required bool forceRefresh,
   }) {
@@ -1923,21 +1972,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_check_in_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadCheckinOnDateConstMeta,
+        constMeta: kCrateApiLiveCheckinLoadCheckinOnDateConstMeta,
         argValues: [date, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadCheckinOnDateConstMeta =>
+  TaskConstMeta get kCrateApiLiveCheckinLoadCheckinOnDateConstMeta =>
       const TaskConstMeta(
         debugName: "load_checkin_on_date",
         argNames: ["date", "forceRefresh"],
       );
 
   @override
-  Future<CheckInResponse> crateApiLiveLoadCheckinToday({
+  Future<CheckInResponse> crateApiLiveCheckinLoadCheckinToday({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -1956,21 +2005,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_check_in_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadCheckinTodayConstMeta,
+        constMeta: kCrateApiLiveCheckinLoadCheckinTodayConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadCheckinTodayConstMeta =>
+  TaskConstMeta get kCrateApiLiveCheckinLoadCheckinTodayConstMeta =>
       const TaskConstMeta(
         debugName: "load_checkin_today",
         argNames: ["forceRefresh"],
       );
 
   @override
-  Future<ClassroomResponse> crateApiLiveLoadClassrooms({
+  Future<ClassroomResponse> crateApiLiveClassroomLoadClassrooms({
     required LiveScope scope,
     required ClassroomQuery query,
   }) {
@@ -1991,20 +2040,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_classroom_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadClassroomsConstMeta,
+        constMeta: kCrateApiLiveClassroomLoadClassroomsConstMeta,
         argValues: [scope, query],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadClassroomsConstMeta => const TaskConstMeta(
-    debugName: "load_classrooms",
-    argNames: ["scope", "query"],
-  );
+  TaskConstMeta get kCrateApiLiveClassroomLoadClassroomsConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_classrooms",
+        argNames: ["scope", "query"],
+      );
 
   @override
-  Future<BykcCatalogResponse> crateApiLiveLoadDemoBykc() {
+  Future<BykcCatalogResponse> crateApiLiveBykcLoadDemoBykc() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2020,18 +2070,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bykc_catalog_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoBykcConstMeta,
+        constMeta: kCrateApiLiveBykcLoadDemoBykcConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoBykcConstMeta =>
+  TaskConstMeta get kCrateApiLiveBykcLoadDemoBykcConstMeta =>
       const TaskConstMeta(debugName: "load_demo_bykc", argNames: []);
 
   @override
-  Future<BykcChosenResponse> crateApiLiveLoadDemoBykcChosen() {
+  Future<BykcChosenResponse> crateApiLiveBykcLoadDemoBykcChosen() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2047,18 +2097,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bykc_chosen_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoBykcChosenConstMeta,
+        constMeta: kCrateApiLiveBykcLoadDemoBykcChosenConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoBykcChosenConstMeta =>
+  TaskConstMeta get kCrateApiLiveBykcLoadDemoBykcChosenConstMeta =>
       const TaskConstMeta(debugName: "load_demo_bykc_chosen", argNames: []);
 
   @override
-  Future<BykcStatisticsResponse> crateApiLiveLoadDemoBykcStatistics() {
+  Future<BykcStatisticsResponse> crateApiLiveBykcLoadDemoBykcStatistics() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2074,18 +2124,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_bykc_statistics_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoBykcStatisticsConstMeta,
+        constMeta: kCrateApiLiveBykcLoadDemoBykcStatisticsConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoBykcStatisticsConstMeta =>
+  TaskConstMeta get kCrateApiLiveBykcLoadDemoBykcStatisticsConstMeta =>
       const TaskConstMeta(debugName: "load_demo_bykc_statistics", argNames: []);
 
   @override
-  Future<CampusCardBalanceResponse> crateApiLiveLoadDemoCampusCardBalance() {
+  Future<CampusCardBalanceResponse>
+  crateApiLiveCampusInfoLoadDemoCampusCardBalance() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2101,21 +2152,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_campus_card_balance_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoCampusCardBalanceConstMeta,
+        constMeta: kCrateApiLiveCampusInfoLoadDemoCampusCardBalanceConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoCampusCardBalanceConstMeta =>
+  TaskConstMeta get kCrateApiLiveCampusInfoLoadDemoCampusCardBalanceConstMeta =>
       const TaskConstMeta(
         debugName: "load_demo_campus_card_balance",
         argNames: [],
       );
 
   @override
-  Future<CgyyLoadResponse> crateApiLiveLoadDemoCgyy({required String kind}) {
+  Future<CgyyLoadResponse> crateApiLiveCgyyLoadDemoCgyy({
+    required String kind,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2132,14 +2185,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_cgyy_load_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoCgyyConstMeta,
+        constMeta: kCrateApiLiveCgyyLoadDemoCgyyConstMeta,
         argValues: [kind],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoCgyyConstMeta =>
+  TaskConstMeta get kCrateApiLiveCgyyLoadDemoCgyyConstMeta =>
       const TaskConstMeta(debugName: "load_demo_cgyy", argNames: ["kind"]);
 
   @override
@@ -2263,7 +2316,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "load_demo_grades", argNames: []);
 
   @override
-  Future<GraduateResponse> crateApiLiveLoadDemoGraduate() {
+  Future<GraduateResponse> crateApiLiveGraduateLoadDemoGraduate() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2279,18 +2332,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_graduate_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoGraduateConstMeta,
+        constMeta: kCrateApiLiveGraduateLoadDemoGraduateConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoGraduateConstMeta =>
+  TaskConstMeta get kCrateApiLiveGraduateLoadDemoGraduateConstMeta =>
       const TaskConstMeta(debugName: "load_demo_graduate", argNames: []);
 
   @override
-  Future<GraduateResponse> crateApiLiveLoadDemoGraduateStatus() {
+  Future<GraduateResponse> crateApiLiveGraduateLoadDemoGraduateStatus() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2306,14 +2359,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_graduate_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoGraduateStatusConstMeta,
+        constMeta: kCrateApiLiveGraduateLoadDemoGraduateStatusConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoGraduateStatusConstMeta =>
+  TaskConstMeta get kCrateApiLiveGraduateLoadDemoGraduateStatusConstMeta =>
       const TaskConstMeta(debugName: "load_demo_graduate_status", argNames: []);
 
   @override
@@ -2371,7 +2424,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "load_demo_library", argNames: []);
 
   @override
-  Future<LibraryHistoryResponse> crateApiLiveLoadDemoLibraryHistory({
+  Future<LibraryHistoryResponse> crateApiLiveLibraryLoadDemoLibraryHistory({
     required int page,
   }) {
     return handler.executeNormal(
@@ -2390,21 +2443,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_history_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoLibraryHistoryConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadDemoLibraryHistoryConstMeta,
         argValues: [page],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoLibraryHistoryConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadDemoLibraryHistoryConstMeta =>
       const TaskConstMeta(
         debugName: "load_demo_library_history",
         argNames: ["page"],
       );
 
   @override
-  Future<LibraryStatsResponse> crateApiLiveLoadDemoLibraryStats() {
+  Future<LibraryStatsResponse> crateApiLiveLibraryLoadDemoLibraryStats() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2420,18 +2473,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_stats_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoLibraryStatsConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadDemoLibraryStatsConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoLibraryStatsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadDemoLibraryStatsConstMeta =>
       const TaskConstMeta(debugName: "load_demo_library_stats", argNames: []);
 
   @override
-  Future<NoticesResponse> crateApiLiveLoadDemoNotices() {
+  Future<NoticesResponse> crateApiLiveCampusInfoLoadDemoNotices() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2447,14 +2500,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_notices_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadDemoNoticesConstMeta,
+        constMeta: kCrateApiLiveCampusInfoLoadDemoNoticesConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadDemoNoticesConstMeta =>
+  TaskConstMeta get kCrateApiLiveCampusInfoLoadDemoNoticesConstMeta =>
       const TaskConstMeta(debugName: "load_demo_notices", argNames: []);
 
   @override
@@ -2512,7 +2565,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "load_demo_today", argNames: []);
 
   @override
-  Future<FinanceIncomeResponse> crateApiLiveLoadFinanceIncomes({
+  Future<FinanceIncomeResponse> crateApiLiveFinanceLoadFinanceIncomes({
     required String expectedAccount,
   }) {
     return handler.executeNormal(
@@ -2531,14 +2584,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_finance_income_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadFinanceIncomesConstMeta,
+        constMeta: kCrateApiLiveFinanceLoadFinanceIncomesConstMeta,
         argValues: [expectedAccount],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadFinanceIncomesConstMeta =>
+  TaskConstMeta get kCrateApiLiveFinanceLoadFinanceIncomesConstMeta =>
       const TaskConstMeta(
         debugName: "load_finance_incomes",
         argNames: ["expectedAccount"],
@@ -2582,7 +2635,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<GradeTermsResponse> crateApiLiveLoadGradeTerms() {
+  Future<GradeTermsResponse> crateApiLiveAcademicLoadGradeTerms() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -2598,18 +2651,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_grade_terms_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadGradeTermsConstMeta,
+        constMeta: kCrateApiLiveAcademicLoadGradeTermsConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadGradeTermsConstMeta =>
+  TaskConstMeta get kCrateApiLiveAcademicLoadGradeTermsConstMeta =>
       const TaskConstMeta(debugName: "load_grade_terms", argNames: []);
 
   @override
-  Future<GradeResponse> crateApiLiveLoadGrades({
+  Future<GradeResponse> crateApiLiveAcademicLoadGrades({
     String? termCode,
     required bool forceRefresh,
   }) {
@@ -2630,20 +2683,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_grade_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadGradesConstMeta,
+        constMeta: kCrateApiLiveAcademicLoadGradesConstMeta,
         argValues: [termCode, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadGradesConstMeta => const TaskConstMeta(
-    debugName: "load_grades",
-    argNames: ["termCode", "forceRefresh"],
-  );
+  TaskConstMeta get kCrateApiLiveAcademicLoadGradesConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_grades",
+        argNames: ["termCode", "forceRefresh"],
+      );
 
   @override
-  Future<GraduateCreditMapResponse> crateApiLiveLoadGraduateCreditMap({
+  Future<GraduateCreditMapResponse> crateApiLiveGraduateLoadGraduateCreditMap({
     required String expectedAccount,
     required bool forceRefresh,
   }) {
@@ -2664,21 +2718,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_graduate_credit_map_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadGraduateCreditMapConstMeta,
+        constMeta: kCrateApiLiveGraduateLoadGraduateCreditMapConstMeta,
         argValues: [expectedAccount, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadGraduateCreditMapConstMeta =>
+  TaskConstMeta get kCrateApiLiveGraduateLoadGraduateCreditMapConstMeta =>
       const TaskConstMeta(
         debugName: "load_graduate_credit_map",
         argNames: ["expectedAccount", "forceRefresh"],
       );
 
   @override
-  Future<GraduateResponse> crateApiLiveLoadGraduatePart({
+  Future<GraduateResponse> crateApiLiveGraduateLoadGraduatePart({
     required bool report,
     required bool forceRefresh,
   }) {
@@ -2699,21 +2753,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_graduate_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadGraduatePartConstMeta,
+        constMeta: kCrateApiLiveGraduateLoadGraduatePartConstMeta,
         argValues: [report, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadGraduatePartConstMeta =>
+  TaskConstMeta get kCrateApiLiveGraduateLoadGraduatePartConstMeta =>
       const TaskConstMeta(
         debugName: "load_graduate_part",
         argNames: ["report", "forceRefresh"],
       );
 
   @override
-  Future<HomeworkResponse> crateApiLiveLoadHomework({
+  Future<HomeworkResponse> crateApiLiveHomeworkLoadHomework({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -2732,20 +2786,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadHomeworkConstMeta,
+        constMeta: kCrateApiLiveHomeworkLoadHomeworkConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadHomeworkConstMeta => const TaskConstMeta(
-    debugName: "load_homework",
-    argNames: ["forceRefresh"],
-  );
+  TaskConstMeta get kCrateApiLiveHomeworkLoadHomeworkConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_homework",
+        argNames: ["forceRefresh"],
+      );
 
   @override
-  Future<HomeworkDetailResponse> crateApiLiveLoadHomeworkDetail({
+  Future<HomeworkDetailResponse> crateApiLiveHomeworkLoadHomeworkDetail({
     required String assignmentId,
     required bool forceRefresh,
   }) {
@@ -2766,21 +2821,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_detail_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadHomeworkDetailConstMeta,
+        constMeta: kCrateApiLiveHomeworkLoadHomeworkDetailConstMeta,
         argValues: [assignmentId, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadHomeworkDetailConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkLoadHomeworkDetailConstMeta =>
       const TaskConstMeta(
         debugName: "load_homework_detail",
         argNames: ["assignmentId", "forceRefresh"],
       );
 
   @override
-  Future<LibraryAreasResponse> crateApiLiveLoadLibraryAreas({
+  Future<LibraryAreasResponse> crateApiLiveLibraryLoadLibraryAreas({
     required String libraryId,
   }) {
     return handler.executeNormal(
@@ -2799,21 +2854,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_areas_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryAreasConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadLibraryAreasConstMeta,
         argValues: [libraryId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryAreasConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadLibraryAreasConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_areas",
         argNames: ["libraryId"],
       );
 
   @override
-  Future<LibraryBookingsResponse> crateApiLiveLoadLibraryBookings({
+  Future<LibraryBookingsResponse> crateApiLiveLibraryLoadLibraryBookings({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -2832,21 +2887,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_bookings_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryBookingsConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadLibraryBookingsConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryBookingsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadLibraryBookingsConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_bookings",
         argNames: ["forceRefresh"],
       );
 
   @override
-  Future<BookPageResponse> crateApiLiveLoadLibraryBooks({
+  Future<BookPageResponse> crateApiLivePublicCatalogLoadLibraryBooks({
     required String query,
     required PlatformInt64 page,
     required String sort,
@@ -2871,21 +2926,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_book_page_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryBooksConstMeta,
+        constMeta: kCrateApiLivePublicCatalogLoadLibraryBooksConstMeta,
         argValues: [query, page, sort, descending],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryBooksConstMeta =>
+  TaskConstMeta get kCrateApiLivePublicCatalogLoadLibraryBooksConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_books",
         argNames: ["query", "page", "sort", "descending"],
       );
 
   @override
-  Future<LibraryHistoryResponse> crateApiLiveLoadLibraryHistory({
+  Future<LibraryHistoryResponse> crateApiLiveLibraryLoadLibraryHistory({
     required int page,
     required bool forceRefresh,
   }) {
@@ -2906,21 +2961,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_history_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryHistoryConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadLibraryHistoryConstMeta,
         argValues: [page, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryHistoryConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadLibraryHistoryConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_history",
         argNames: ["page", "forceRefresh"],
       );
 
   @override
-  Future<BookHoldingsResponse> crateApiLiveLoadLibraryHoldings({
+  Future<BookHoldingsResponse> crateApiLivePublicCatalogLoadLibraryHoldings({
     required String bibId,
   }) {
     return handler.executeNormal(
@@ -2939,21 +2994,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_book_holdings_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryHoldingsConstMeta,
+        constMeta: kCrateApiLivePublicCatalogLoadLibraryHoldingsConstMeta,
         argValues: [bibId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryHoldingsConstMeta =>
+  TaskConstMeta get kCrateApiLivePublicCatalogLoadLibraryHoldingsConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_holdings",
         argNames: ["bibId"],
       );
 
   @override
-  Future<LibraryLoansResponse> crateApiLiveLoadLibraryLoans({
+  Future<LibraryLoansResponse> crateApiLiveLibraryLoansLoadLibraryLoans({
     required String expectedAccount,
     required int page,
   }) {
@@ -2974,21 +3029,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_loans_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryLoansConstMeta,
+        constMeta: kCrateApiLiveLibraryLoansLoadLibraryLoansConstMeta,
         argValues: [expectedAccount, page],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryLoansConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoansLoadLibraryLoansConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_loans",
         argNames: ["expectedAccount", "page"],
       );
 
   @override
-  Future<LibrarySeatsResponse> crateApiLiveLoadLibrarySeats({
+  Future<LibrarySeatsResponse> crateApiLiveLibraryLoadLibrarySeats({
     required String areaId,
     required String slotId,
     required String day,
@@ -3015,21 +3070,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_seats_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibrarySeatsConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadLibrarySeatsConstMeta,
         argValues: [areaId, slotId, day, start, end],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibrarySeatsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadLibrarySeatsConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_seats",
         argNames: ["areaId", "slotId", "day", "start", "end"],
       );
 
   @override
-  Future<LibrarySlotsResponse> crateApiLiveLoadLibrarySlots({
+  Future<LibrarySlotsResponse> crateApiLiveLibraryLoadLibrarySlots({
     required String areaId,
   }) {
     return handler.executeNormal(
@@ -3048,21 +3103,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_slots_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibrarySlotsConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadLibrarySlotsConstMeta,
         argValues: [areaId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibrarySlotsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadLibrarySlotsConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_slots",
         argNames: ["areaId"],
       );
 
   @override
-  Future<LibraryStatsResponse> crateApiLiveLoadLibraryStats({
+  Future<LibraryStatsResponse> crateApiLiveLibraryLoadLibraryStats({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -3081,21 +3136,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_stats_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryStatsConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadLibraryStatsConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryStatsConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadLibraryStatsConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_stats",
         argNames: ["forceRefresh"],
       );
 
   @override
-  Future<LibraryVenuesResponse> crateApiLiveLoadLibraryVenues({
+  Future<LibraryVenuesResponse> crateApiLiveLibraryLoadLibraryVenues({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -3114,14 +3169,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_venues_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadLibraryVenuesConstMeta,
+        constMeta: kCrateApiLiveLibraryLoadLibraryVenuesConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadLibraryVenuesConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryLoadLibraryVenuesConstMeta =>
       const TaskConstMeta(
         debugName: "load_library_venues",
         argNames: ["forceRefresh"],
@@ -3163,7 +3218,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<NetworkAccountResponse> crateApiLiveLoadNetworkAccount({
+  Future<NetworkAccountResponse> crateApiLiveNetworkAccountLoadNetworkAccount({
     required String expectedAccount,
   }) {
     return handler.executeNormal(
@@ -3182,21 +3237,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_network_account_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadNetworkAccountConstMeta,
+        constMeta: kCrateApiLiveNetworkAccountLoadNetworkAccountConstMeta,
         argValues: [expectedAccount],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadNetworkAccountConstMeta =>
+  TaskConstMeta get kCrateApiLiveNetworkAccountLoadNetworkAccountConstMeta =>
       const TaskConstMeta(
         debugName: "load_network_account",
         argNames: ["expectedAccount"],
       );
 
   @override
-  Future<NoticesResponse> crateApiLiveLoadNotices({
+  Future<NoticesResponse> crateApiLiveCampusInfoLoadNotices({
     required bool forceRefresh,
   }) {
     return handler.executeNormal(
@@ -3215,17 +3270,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_notices_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadNoticesConstMeta,
+        constMeta: kCrateApiLiveCampusInfoLoadNoticesConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadNoticesConstMeta => const TaskConstMeta(
-    debugName: "load_notices",
-    argNames: ["forceRefresh"],
-  );
+  TaskConstMeta get kCrateApiLiveCampusInfoLoadNoticesConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_notices",
+        argNames: ["forceRefresh"],
+      );
 
   @override
   Future<QueryDates> crateApiMirrorLoadQueryDates({required String instant}) {
@@ -3310,7 +3366,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "load_saved_credential", argNames: []);
 
   @override
-  Future<ScheduleResponse> crateApiLiveLoadSchedule({
+  Future<ScheduleResponse> crateApiLiveAcademicLoadSchedule({
     String? termId,
     int? week,
     required bool forceRefresh,
@@ -3333,20 +3389,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_schedule_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadScheduleConstMeta,
+        constMeta: kCrateApiLiveAcademicLoadScheduleConstMeta,
         argValues: [termId, week, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadScheduleConstMeta => const TaskConstMeta(
-    debugName: "load_schedule",
-    argNames: ["termId", "week", "forceRefresh"],
-  );
+  TaskConstMeta get kCrateApiLiveAcademicLoadScheduleConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_schedule",
+        argNames: ["termId", "week", "forceRefresh"],
+      );
 
   @override
-  Future<ShuttleTimetableResponse> crateApiLiveLoadShuttleTimetable() {
+  Future<ShuttleTimetableResponse>
+  crateApiLivePublicCatalogLoadShuttleTimetable() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -3362,18 +3420,19 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_shuttle_timetable_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadShuttleTimetableConstMeta,
+        constMeta: kCrateApiLivePublicCatalogLoadShuttleTimetableConstMeta,
         argValues: [],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadShuttleTimetableConstMeta =>
+  TaskConstMeta get kCrateApiLivePublicCatalogLoadShuttleTimetableConstMeta =>
       const TaskConstMeta(debugName: "load_shuttle_timetable", argNames: []);
 
   @override
-  Future<TeachingEvaluationResponse> crateApiLiveLoadTeachingEvaluation({
+  Future<TeachingEvaluationResponse>
+  crateApiLiveEvaluationLoadTeachingEvaluation({
     required String expectedAccount,
     required bool forceRefresh,
   }) {
@@ -3394,21 +3453,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_teaching_evaluation_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadTeachingEvaluationConstMeta,
+        constMeta: kCrateApiLiveEvaluationLoadTeachingEvaluationConstMeta,
         argValues: [expectedAccount, forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadTeachingEvaluationConstMeta =>
+  TaskConstMeta get kCrateApiLiveEvaluationLoadTeachingEvaluationConstMeta =>
       const TaskConstMeta(
         debugName: "load_teaching_evaluation",
         argNames: ["expectedAccount", "forceRefresh"],
       );
 
   @override
-  Future<TodayResponse> crateApiLiveLoadToday({required bool forceRefresh}) {
+  Future<TodayResponse> crateApiLiveAcademicLoadToday({
+    required bool forceRefresh,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -3425,14 +3486,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_today_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveLoadTodayConstMeta,
+        constMeta: kCrateApiLiveAcademicLoadTodayConstMeta,
         argValues: [forceRefresh],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveLoadTodayConstMeta =>
+  TaskConstMeta get kCrateApiLiveAcademicLoadTodayConstMeta =>
       const TaskConstMeta(debugName: "load_today", argNames: ["forceRefresh"]);
 
   @override
@@ -3474,7 +3535,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  Future<HomeworkPendingResponse> crateApiLivePendingHomeworkSubmissions({
+  Future<HomeworkPendingResponse>
+  crateApiLiveHomeworkPendingHomeworkSubmissions({
     required String expectedAccount,
     String? assignmentId,
   }) {
@@ -3495,21 +3557,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_pending_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLivePendingHomeworkSubmissionsConstMeta,
+        constMeta: kCrateApiLiveHomeworkPendingHomeworkSubmissionsConstMeta,
         argValues: [expectedAccount, assignmentId],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLivePendingHomeworkSubmissionsConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkPendingHomeworkSubmissionsConstMeta =>
       const TaskConstMeta(
         debugName: "pending_homework_submissions",
         argNames: ["expectedAccount", "assignmentId"],
       );
 
   @override
-  Future<MutationResponse> crateApiLivePerformLibraryAction({
+  Future<MutationResponse> crateApiLiveLibraryPerformLibraryAction({
     required String bookingId,
     required String action,
   }) {
@@ -3530,14 +3592,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_mutation_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLivePerformLibraryActionConstMeta,
+        constMeta: kCrateApiLiveLibraryPerformLibraryActionConstMeta,
         argValues: [bookingId, action],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLivePerformLibraryActionConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryPerformLibraryActionConstMeta =>
       const TaskConstMeta(
         debugName: "perform_library_action",
         argNames: ["bookingId", "action"],
@@ -3610,7 +3672,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<CheckInQrResponse> crateApiLivePrepareCheckinQr({
+  Future<CheckInQrResponse> crateApiLiveCheckinPrepareCheckinQr({
     required String courseId,
     required bool revalidateCourse,
     required int offsetMs,
@@ -3633,14 +3695,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_check_in_qr_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLivePrepareCheckinQrConstMeta,
+        constMeta: kCrateApiLiveCheckinPrepareCheckinQrConstMeta,
         argValues: [courseId, revalidateCourse, offsetMs],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLivePrepareCheckinQrConstMeta =>
+  TaskConstMeta get kCrateApiLiveCheckinPrepareCheckinQrConstMeta =>
       const TaskConstMeta(
         debugName: "prepare_checkin_qr",
         argNames: ["courseId", "revalidateCourse", "offsetMs"],
@@ -3719,7 +3781,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<MutationResponse> crateApiLiveReconcileHomeworkFile({
+  Future<MutationResponse> crateApiLiveHomeworkReconcileHomeworkFile({
     required String expectedAccount,
     required String handle,
   }) {
@@ -3740,21 +3802,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_mutation_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveReconcileHomeworkFileConstMeta,
+        constMeta: kCrateApiLiveHomeworkReconcileHomeworkFileConstMeta,
         argValues: [expectedAccount, handle],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveReconcileHomeworkFileConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkReconcileHomeworkFileConstMeta =>
       const TaskConstMeta(
         debugName: "reconcile_homework_file",
         argNames: ["expectedAccount", "handle"],
       );
 
   @override
-  Future<MutationResponse> crateApiLiveReserveLibrarySeat({
+  Future<MutationResponse> crateApiLiveLibraryReserveLibrarySeat({
     required String areaId,
     required String seatId,
     required LibrarySlot slot,
@@ -3777,21 +3839,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_mutation_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveReserveLibrarySeatConstMeta,
+        constMeta: kCrateApiLiveLibraryReserveLibrarySeatConstMeta,
         argValues: [areaId, seatId, slot],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveReserveLibrarySeatConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryReserveLibrarySeatConstMeta =>
       const TaskConstMeta(
         debugName: "reserve_library_seat",
         argNames: ["areaId", "seatId", "slot"],
       );
 
   @override
-  Future<LibraryQrResolutionResponse> crateApiLiveResolveDemoLibraryQr({
+  Future<LibraryQrResolutionResponse> crateApiLiveLibraryResolveDemoLibraryQr({
     required String raw,
   }) {
     return handler.executeNormal(
@@ -3810,21 +3872,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_qr_resolution_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveResolveDemoLibraryQrConstMeta,
+        constMeta: kCrateApiLiveLibraryResolveDemoLibraryQrConstMeta,
         argValues: [raw],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveResolveDemoLibraryQrConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryResolveDemoLibraryQrConstMeta =>
       const TaskConstMeta(
         debugName: "resolve_demo_library_qr",
         argNames: ["raw"],
       );
 
   @override
-  Future<LibraryQrResolutionResponse> crateApiLiveResolveLibraryQr({
+  Future<LibraryQrResolutionResponse> crateApiLiveLibraryResolveLibraryQr({
     required String raw,
   }) {
     return handler.executeNormal(
@@ -3843,14 +3905,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_library_qr_resolution_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveResolveLibraryQrConstMeta,
+        constMeta: kCrateApiLiveLibraryResolveLibraryQrConstMeta,
         argValues: [raw],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveResolveLibraryQrConstMeta =>
+  TaskConstMeta get kCrateApiLiveLibraryResolveLibraryQrConstMeta =>
       const TaskConstMeta(debugName: "resolve_library_qr", argNames: ["raw"]);
 
   @override
@@ -4001,7 +4063,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "student_service_url", argNames: ["id"]);
 
   @override
-  Future<MutationResponse> crateApiLiveSubmitHomeworkFile({
+  Future<MutationResponse> crateApiLiveHomeworkSubmitHomeworkFile({
     required String expectedAccount,
     required String handle,
     required bool confirmed,
@@ -4024,14 +4086,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_mutation_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveSubmitHomeworkFileConstMeta,
+        constMeta: kCrateApiLiveHomeworkSubmitHomeworkFileConstMeta,
         argValues: [expectedAccount, handle, confirmed],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveSubmitHomeworkFileConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkSubmitHomeworkFileConstMeta =>
       const TaskConstMeta(
         debugName: "submit_homework_file",
         argNames: ["expectedAccount", "handle", "confirmed"],
@@ -4073,7 +4135,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
-  Future<HomeworkUploadResponse> crateApiLiveUploadHomeworkFile({
+  Future<HomeworkUploadResponse> crateApiLiveHomeworkUploadHomeworkFile({
     required String expectedAccount,
     required String assignmentId,
     required String name,
@@ -4098,14 +4160,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           decodeSuccessData: sse_decode_homework_upload_response,
           decodeErrorData: null,
         ),
-        constMeta: kCrateApiLiveUploadHomeworkFileConstMeta,
+        constMeta: kCrateApiLiveHomeworkUploadHomeworkFileConstMeta,
         argValues: [expectedAccount, assignmentId, name, bytes],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiLiveUploadHomeworkFileConstMeta =>
+  TaskConstMeta get kCrateApiLiveHomeworkUploadHomeworkFileConstMeta =>
       const TaskConstMeta(
         debugName: "upload_homework_file",
         argNames: ["expectedAccount", "assignmentId", "name", "bytes"],

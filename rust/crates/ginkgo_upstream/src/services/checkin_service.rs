@@ -68,6 +68,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     ) -> Result<Vec<CheckInCourse>, AppError> {
         let cached = owner.with_module_tokens(self, |tokens| tokens.iclass.clone())?;
         let had_cached_session = cached.is_some();
+        let attempt_gen = owner.generation();
         let error = match self.read_checkin_once(owner, compact, cached).await {
             Ok(courses) => return Ok(courses),
             Err(error) => error,
@@ -82,8 +83,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 owner.check(self)?;
             }
             None if error.code == ErrorCode::SessionExpired => {
-                self.silent_login().await?;
-                owner.advance_after_silent_login(self)?;
+                self.recover_silent_login(owner, attempt_gen).await?;
             }
             _ if had_cached_session && error.code == ErrorCode::BusinessRejected => {}
             _ => return Err(error),

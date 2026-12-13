@@ -16,17 +16,16 @@ export 'package:ginkgo_mirror/application/learning_models.dart'
 
 export '../src/rust/api/live.dart'
     show
-        CampusCardBalanceResponse,
-        GradeTermsResponse,
-        HomeworkDetailResponse,
-        LibraryHistoryResponse,
-        LibraryQrKind,
-        LibraryQrResolutionResponse,
         LiveScope,
         MutationResponse,
         RouteChoice,
         SessionResponse,
         SessionState;
+export '../src/rust/api/live/academic.dart' show GradeTermsResponse;
+export '../src/rust/api/live/campus_info.dart' show CampusCardBalanceResponse;
+export '../src/rust/api/live/homework.dart' show HomeworkDetailResponse;
+export '../src/rust/api/live/library.dart'
+    show LibraryHistoryResponse, LibraryQrKind, LibraryQrResolutionResponse;
 export '../src/rust/api/mirror.dart'
     show
         CheckInCourse,

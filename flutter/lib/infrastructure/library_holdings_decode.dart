@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/library_holdings.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/public_catalog.dart' as live;
 
 BookHoldingsRead decodeBookHoldings(live.BookHoldingsResponse response) {
   final rows = response.data;

@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/infrastructure/native_mirror_service.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart';
+import 'package:ginkgo_mirror/src/rust/api/live/learning.dart';
 import 'package:ginkgo_mirror/src/rust/frb_generated.dart';
 
 class _RefusedLearningApi extends Fake implements RustLibApi {
@@ -10,7 +10,7 @@ class _RefusedLearningApi extends Fake implements RustLibApi {
   void check(String account) => expect(account, 'sy2501001');
 
   @override
-  Future<LearningCoursesResponse> crateApiLiveLearningCourses({
+  Future<LearningCoursesResponse> crateApiLiveLearningLearningCourses({
     required String expectedAccount,
     required bool force,
   }) async {
@@ -19,7 +19,7 @@ class _RefusedLearningApi extends Fake implements RustLibApi {
   }
 
   @override
-  Future<CourseAnnouncementsResponse> crateApiLiveCourseAnnouncements({
+  Future<CourseAnnouncementsResponse> crateApiLiveLearningCourseAnnouncements({
     required String expectedAccount,
     required String course,
     required bool force,
@@ -29,7 +29,7 @@ class _RefusedLearningApi extends Fake implements RustLibApi {
   }
 
   @override
-  Future<CourseResourcePageResponse> crateApiLiveCourseResources({
+  Future<CourseResourcePageResponse> crateApiLiveLearningCourseResources({
     required String expectedAccount,
     required String course,
     String? folder,
@@ -41,7 +41,7 @@ class _RefusedLearningApi extends Fake implements RustLibApi {
   }
 
   @override
-  Future<CourseAssessmentsResponse> crateApiLiveCourseAssessments({
+  Future<CourseAssessmentsResponse> crateApiLiveLearningCourseAssessments({
     required String expectedAccount,
     required String course,
     required bool force,
@@ -51,7 +51,7 @@ class _RefusedLearningApi extends Fake implements RustLibApi {
   }
 
   @override
-  Future<LearningColumnsResponse> crateApiLiveCourseLearningColumns({
+  Future<LearningColumnsResponse> crateApiLiveLearningCourseLearningColumns({
     required String expectedAccount,
     required String course,
     required bool force,

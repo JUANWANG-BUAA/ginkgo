@@ -165,22 +165,28 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         // Hold identity through the cache commit: account publication cannot
         // slip between the post-await owner check and snapshot insertion.
         let identity = self.identity.lock();
-        let Some(current) = identity.authenticated.as_ref() else {
-            cache.lock().release_ticket(&key, ticket);
-            return Err(AppError::session_expired());
-        };
-        let active_gen = owner.generation();
-        if current.account != owner.account()
-            || identity.generation != active_gen
-            || self.learning_epoch() != epoch
+        if self.learning_epoch() != epoch
+            || owner.reconcile_locked(&identity, &self.modules).is_err()
         {
             cache.lock().release_ticket(&key, ticket);
             return Err(AppError::session_expired());
         }
+        let Some(current) = identity.authenticated.as_ref() else {
+            cache.lock().release_ticket(&key, ticket);
+            return Err(AppError::session_expired());
+        };
         let mut cache = cache.lock();
         if identity.generation == initial_gen {
             cache.resolve_current(key, ticket, result)
-        } else if result.is_ok() && identity.generation == initial_gen.wrapping_add(1) {
+        } else if result.is_ok()
+            && self.modules.is_silent_login_chain_with_identity(
+                owner.account(),
+                initial_gen,
+                identity.generation,
+                identity.active_route,
+                identity.persisted_started_at_ms,
+            )
+        {
             // Release the pre-recovery ticket before publishing under the
             // recovered-owner key so `tickets` never leaks across recoveries.
             cache.release_ticket(&key, ticket);
@@ -272,16 +278,15 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         // A failed/late old-account call must not publish health for the new one,
         // while a valid in-flight silent_login recovery keeps the updated owner.
         let identity = self.identity.lock();
-        let Some(current) = identity.authenticated.as_ref() else {
-            return;
-        };
-        let generation = owner.generation();
-        if current.account != owner.account()
-            || identity.generation != generation
-            || self.learning_epoch() != epoch
+        if self.learning_epoch() != epoch
+            || owner.reconcile_locked(&identity, &self.modules).is_err()
         {
             return;
         }
+        let Some(current) = identity.authenticated.as_ref() else {
+            return;
+        };
+        let generation = identity.generation;
         let state = match failure.map(|e| &e.code) {
             None => LearningCapabilityState::Available,
             Some(

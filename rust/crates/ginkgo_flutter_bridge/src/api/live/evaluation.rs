@@ -1,7 +1,38 @@
 //! Account-bound read-only teaching evaluation status bridge.
 use super::*;
 
-pub(super) async fn load(
+pub enum EvaluationCourseStatusDto {
+    Pending,
+    Completed,
+    Unknown,
+}
+
+pub struct EvaluationCourseDto {
+    pub id: String,
+    pub course_name: String,
+    pub teacher_name: Option<String>,
+    pub questionnaire_name: Option<String>,
+    pub category: Option<String>,
+    pub status: EvaluationCourseStatusDto,
+}
+
+pub struct TeachingEvaluationDto {
+    pub task_id: Option<String>,
+    pub task_name: Option<String>,
+    pub term: Option<String>,
+    pub courses: Vec<EvaluationCourseDto>,
+    pub fetched_at: String,
+    pub from_cache: bool,
+    pub stale: bool,
+}
+
+pub struct TeachingEvaluationResponse {
+    pub data: Option<TeachingEvaluationDto>,
+    pub failure: Option<FailureCode>,
+}
+
+/// Read-only teaching evaluation status check. Never submits evaluations.
+pub async fn load_teaching_evaluation(
     expected_account: String,
     force_refresh: bool,
 ) -> TeachingEvaluationResponse {

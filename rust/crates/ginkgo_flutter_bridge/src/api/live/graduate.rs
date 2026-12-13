@@ -1,7 +1,86 @@
 //! Feature implementation behind the stable live API.
 use super::*;
 
-pub(super) async fn load_graduate_part(report: bool, force_refresh: bool) -> GraduateResponse {
+pub struct GraduateRowDto {
+    pub title: String,
+    pub detail: String,
+    /// Explicitly distinguishes a course with an unknown result from metadata.
+    pub is_course: bool,
+    pub completed: Option<bool>,
+    pub credit: Option<f64>,
+    pub semester: Option<String>,
+}
+
+pub struct GraduateProgressDto {
+    pub required: Option<f64>,
+    pub earned: Option<f64>,
+    pub pending: Option<f64>,
+}
+
+pub struct GraduateSectionDto {
+    pub title: String,
+    pub rows: Vec<GraduateRowDto>,
+    pub progress: Option<GraduateProgressDto>,
+}
+
+pub struct AcademicDataDto {
+    pub sections: Vec<GraduateSectionDto>,
+    pub notice: Option<String>,
+}
+
+pub struct GraduateResponse {
+    pub data: Option<AcademicDataDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub enum GraduateCreditStateDto {
+    Unknown,
+    NoMinimum,
+    Incomplete,
+    RequirementMet,
+}
+
+pub struct GraduateCreditMetricsDto {
+    pub state: GraduateCreditStateDto,
+    pub required: Option<f64>,
+    pub earned: Option<f64>,
+    pub pending: Option<f64>,
+    /// Derived only from this node's official requirement and earned credits.
+    pub remaining: Option<f64>,
+    pub ratio: Option<f64>,
+}
+
+pub struct GraduateCreditRowDto {
+    pub title: String,
+    pub detail: String,
+    pub is_course: bool,
+    pub completed: Option<bool>,
+    pub credit: Option<f64>,
+    pub semester: Option<String>,
+}
+
+pub struct GraduateCreditNodeDto {
+    /// Source ordinal, not an inferred category/group relationship.
+    pub source_index: u32,
+    pub title: String,
+    pub progress: Option<GraduateCreditMetricsDto>,
+    pub rows: Vec<GraduateCreditRowDto>,
+}
+
+pub struct GraduateCreditMapDto {
+    pub summary: Option<GraduateCreditNodeDto>,
+    pub nodes: Vec<GraduateCreditNodeDto>,
+    pub notice: Option<String>,
+}
+
+pub struct GraduateCreditMapResponse {
+    pub data: Option<GraduateCreditMapDto>,
+    pub failure: Option<FailureCode>,
+}
+
+/// Independently cached sections, allowing Flutter to render the first response
+/// while the remaining academic request is still in flight.
+pub async fn load_graduate_part(report: bool, force_refresh: bool) -> GraduateResponse {
     use ginkgo_core::application::GraduatePart;
     let result = with_session_read_service(|service| {
         service.load_graduate_part(
@@ -17,7 +96,7 @@ pub(super) async fn load_graduate_part(report: bool, force_refresh: bool) -> Gra
     graduate_response(result)
 }
 
-pub(super) fn load_demo_graduate_status() -> GraduateResponse {
+pub fn load_demo_graduate_status() -> GraduateResponse {
     graduate_response(
         ginkgo_runtime::demo::demo_campus::graduate_status().map(|data| {
             ginkgo_core::application::DataOutcome {
@@ -28,7 +107,7 @@ pub(super) fn load_demo_graduate_status() -> GraduateResponse {
     )
 }
 
-pub(super) fn load_demo_graduate() -> GraduateResponse {
+pub fn load_demo_graduate() -> GraduateResponse {
     graduate_response(
         ginkgo_runtime::demo::demo_campus::load_demo_graduate().map(|data| {
             ginkgo_core::application::DataOutcome {
@@ -81,10 +160,13 @@ fn graduate_response(
     }
 }
 
-pub(super) async fn credit_map(expected: String, force: bool) -> GraduateCreditMapResponse {
+pub async fn load_graduate_credit_map(
+    expected_account: String,
+    force_refresh: bool,
+) -> GraduateCreditMapResponse {
     let result = with_session_read(|| async {
-        let s = bound_service(&expected)?;
-        s.load_graduate_credit_map(force).await
+        let s = bound_service(&expected_account)?;
+        s.load_graduate_credit_map(force_refresh).await
     })
     .await;
     match result {

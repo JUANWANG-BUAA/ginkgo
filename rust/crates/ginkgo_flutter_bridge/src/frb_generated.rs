@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1828647243;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -621819471;
 
 // Section: executor
 
@@ -46,7 +46,7 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
-fn wire__crate__api__live__check_android_update_impl(
+fn wire__crate__api__live__updates__check_android_update_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -74,7 +74,7 @@ fn wire__crate__api__live__check_android_update_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::check_android_update(api_current).await,
+                            crate::api::live::updates::check_android_update(api_current).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -84,7 +84,7 @@ fn wire__crate__api__live__check_android_update_impl(
         },
     )
 }
-fn wire__crate__api__live__checkin_load_progress_impl(
+fn wire__crate__api__live__checkin__checkin_load_progress_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -110,8 +110,9 @@ fn wire__crate__api__live__checkin_load_progress_impl(
             move |context| async move {
                 transform_result_sse::<_, ()>(
                     (move || async move {
-                        let output_ok =
-                            Result::<_, ()>::Ok(crate::api::live::checkin_load_progress().await)?;
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::checkin::checkin_load_progress().await,
+                        )?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -226,7 +227,7 @@ fn wire__crate__api__live__clear_cache_impl(
         },
     )
 }
-fn wire__crate__api__live__configure_homework_recovery_impl(
+fn wire__crate__api__live__homework__configure_homework_recovery_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -255,7 +256,7 @@ fn wire__crate__api__live__configure_homework_recovery_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::configure_homework_recovery(
+                            crate::api::live::homework::configure_homework_recovery(
                                 api_expected_account,
                                 api_storage_root,
                             )
@@ -269,7 +270,7 @@ fn wire__crate__api__live__configure_homework_recovery_impl(
         },
     )
 }
-fn wire__crate__api__live__course_announcement_attachment_impl(
+fn wire__crate__api__live__learning__course_announcement_attachment_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -300,7 +301,7 @@ fn wire__crate__api__live__course_announcement_attachment_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_announcement_attachment(
+                            crate::api::live::learning::course_announcement_attachment(
                                 api_expected_account,
                                 api_course,
                                 api_id,
@@ -316,7 +317,7 @@ fn wire__crate__api__live__course_announcement_attachment_impl(
         },
     )
 }
-fn wire__crate__api__live__course_announcement_attachment_in_impl(
+fn wire__crate__api__live__learning__course_announcement_attachment_in_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -348,7 +349,7 @@ fn wire__crate__api__live__course_announcement_attachment_in_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_announcement_attachment_in(
+                            crate::api::live::learning::course_announcement_attachment_in(
                                 api_expected_account,
                                 api_course,
                                 api_column,
@@ -365,7 +366,7 @@ fn wire__crate__api__live__course_announcement_attachment_in_impl(
         },
     )
 }
-fn wire__crate__api__live__course_announcement_detail_impl(
+fn wire__crate__api__live__learning__course_announcement_detail_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -395,7 +396,7 @@ fn wire__crate__api__live__course_announcement_detail_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_announcement_detail(
+                            crate::api::live::learning::course_announcement_detail(
                                 api_expected_account,
                                 api_course,
                                 api_id,
@@ -410,7 +411,7 @@ fn wire__crate__api__live__course_announcement_detail_impl(
         },
     )
 }
-fn wire__crate__api__live__course_announcement_detail_in_impl(
+fn wire__crate__api__live__learning__course_announcement_detail_in_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -441,7 +442,7 @@ fn wire__crate__api__live__course_announcement_detail_in_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_announcement_detail_in(
+                            crate::api::live::learning::course_announcement_detail_in(
                                 api_expected_account,
                                 api_course,
                                 api_column,
@@ -457,7 +458,7 @@ fn wire__crate__api__live__course_announcement_detail_in_impl(
         },
     )
 }
-fn wire__crate__api__live__course_announcements_impl(
+fn wire__crate__api__live__learning__course_announcements_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -487,7 +488,7 @@ fn wire__crate__api__live__course_announcements_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_announcements(
+                            crate::api::live::learning::course_announcements(
                                 api_expected_account,
                                 api_course,
                                 api_force,
@@ -502,7 +503,7 @@ fn wire__crate__api__live__course_announcements_impl(
         },
     )
 }
-fn wire__crate__api__live__course_announcements_in_impl(
+fn wire__crate__api__live__learning__course_announcements_in_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -533,7 +534,7 @@ fn wire__crate__api__live__course_announcements_in_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_announcements_in(
+                            crate::api::live::learning::course_announcements_in(
                                 api_expected_account,
                                 api_course,
                                 api_column,
@@ -549,7 +550,7 @@ fn wire__crate__api__live__course_announcements_in_impl(
         },
     )
 }
-fn wire__crate__api__live__course_assessments_impl(
+fn wire__crate__api__live__learning__course_assessments_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -579,7 +580,7 @@ fn wire__crate__api__live__course_assessments_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_assessments(
+                            crate::api::live::learning::course_assessments(
                                 api_expected_account,
                                 api_course,
                                 api_force,
@@ -594,7 +595,7 @@ fn wire__crate__api__live__course_assessments_impl(
         },
     )
 }
-fn wire__crate__api__live__course_assessments_in_impl(
+fn wire__crate__api__live__learning__course_assessments_in_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -625,7 +626,7 @@ fn wire__crate__api__live__course_assessments_in_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_assessments_in(
+                            crate::api::live::learning::course_assessments_in(
                                 api_expected_account,
                                 api_course,
                                 api_column,
@@ -641,7 +642,7 @@ fn wire__crate__api__live__course_assessments_in_impl(
         },
     )
 }
-fn wire__crate__api__live__course_learning_capabilities_impl(
+fn wire__crate__api__live__learning__course_learning_capabilities_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -670,7 +671,7 @@ fn wire__crate__api__live__course_learning_capabilities_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_learning_capabilities(
+                            crate::api::live::learning::course_learning_capabilities(
                                 api_expected_account,
                                 api_course,
                             )
@@ -684,7 +685,7 @@ fn wire__crate__api__live__course_learning_capabilities_impl(
         },
     )
 }
-fn wire__crate__api__live__course_learning_columns_impl(
+fn wire__crate__api__live__learning__course_learning_columns_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -714,7 +715,7 @@ fn wire__crate__api__live__course_learning_columns_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_learning_columns(
+                            crate::api::live::learning::course_learning_columns(
                                 api_expected_account,
                                 api_course,
                                 api_force,
@@ -729,7 +730,7 @@ fn wire__crate__api__live__course_learning_columns_impl(
         },
     )
 }
-fn wire__crate__api__live__course_resource_download_impl(
+fn wire__crate__api__live__learning__course_resource_download_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -761,7 +762,7 @@ fn wire__crate__api__live__course_resource_download_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_resource_download(
+                            crate::api::live::learning::course_resource_download(
                                 api_expected_account,
                                 api_course,
                                 api_folder,
@@ -778,7 +779,7 @@ fn wire__crate__api__live__course_resource_download_impl(
         },
     )
 }
-fn wire__crate__api__live__course_resource_download_at_impl(
+fn wire__crate__api__live__learning__course_resource_download_at_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -810,7 +811,7 @@ fn wire__crate__api__live__course_resource_download_at_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_resource_download_at(
+                            crate::api::live::learning::course_resource_download_at(
                                 api_expected_account,
                                 api_course,
                                 api_path,
@@ -827,7 +828,7 @@ fn wire__crate__api__live__course_resource_download_at_impl(
         },
     )
 }
-fn wire__crate__api__live__course_resources_impl(
+fn wire__crate__api__live__learning__course_resources_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -859,7 +860,7 @@ fn wire__crate__api__live__course_resources_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_resources(
+                            crate::api::live::learning::course_resources(
                                 api_expected_account,
                                 api_course,
                                 api_folder,
@@ -876,7 +877,7 @@ fn wire__crate__api__live__course_resources_impl(
         },
     )
 }
-fn wire__crate__api__live__course_resources_at_impl(
+fn wire__crate__api__live__learning__course_resources_at_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -908,7 +909,7 @@ fn wire__crate__api__live__course_resources_at_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::course_resources_at(
+                            crate::api::live::learning::course_resources_at(
                                 api_expected_account,
                                 api_course,
                                 api_path,
@@ -925,7 +926,7 @@ fn wire__crate__api__live__course_resources_at_impl(
         },
     )
 }
-fn wire__crate__api__live__download_homework_file_impl(
+fn wire__crate__api__live__homework__download_homework_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -955,7 +956,7 @@ fn wire__crate__api__live__download_homework_file_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::download_homework_file(
+                            crate::api::live::homework::download_homework_file(
                                 api_expected_account,
                                 api_assignment_id,
                                 api_attachment_id,
@@ -970,7 +971,7 @@ fn wire__crate__api__live__download_homework_file_impl(
         },
     )
 }
-fn wire__crate__api__live__edit_tasks_impl(
+fn wire__crate__api__live__tasks__edit_tasks_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1004,7 +1005,7 @@ fn wire__crate__api__live__edit_tasks_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::edit_tasks(
+                            crate::api::live::tasks::edit_tasks(
                                 api_root,
                                 api_demo,
                                 api_action,
@@ -1023,7 +1024,7 @@ fn wire__crate__api__live__edit_tasks_impl(
         },
     )
 }
-fn wire__crate__api__live__execute_cgyy_impl(
+fn wire__crate__api__live__cgyy__execute_cgyy_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1050,8 +1051,9 @@ fn wire__crate__api__live__execute_cgyy_impl(
             move |context| async move {
                 transform_result_sse::<_, ()>(
                     (move || async move {
-                        let output_ok =
-                            Result::<_, ()>::Ok(crate::api::live::execute_cgyy(api_command).await)?;
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::cgyy::execute_cgyy(api_command).await,
+                        )?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -1060,7 +1062,7 @@ fn wire__crate__api__live__execute_cgyy_impl(
         },
     )
 }
-fn wire__crate__api__live__export_learning_snapshots_impl(
+fn wire__crate__api__live__snapshots__export_learning_snapshots_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1088,7 +1090,10 @@ fn wire__crate__api__live__export_learning_snapshots_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::export_learning_snapshots(api_expected_account).await,
+                            crate::api::live::snapshots::export_learning_snapshots(
+                                api_expected_account,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1098,7 +1103,7 @@ fn wire__crate__api__live__export_learning_snapshots_impl(
         },
     )
 }
-fn wire__crate__api__live__homework_capabilities_impl(
+fn wire__crate__api__live__homework__homework_capabilities_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1127,7 +1132,7 @@ fn wire__crate__api__live__homework_capabilities_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::homework_capabilities(
+                            crate::api::live::homework::homework_capabilities(
                                 api_expected_account,
                                 api_assignment_id,
                             )
@@ -1141,7 +1146,7 @@ fn wire__crate__api__live__homework_capabilities_impl(
         },
     )
 }
-fn wire__crate__api__live__homework_file_workspace_impl(
+fn wire__crate__api__live__homework__homework_file_workspace_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1170,7 +1175,7 @@ fn wire__crate__api__live__homework_file_workspace_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::homework_file_workspace(
+                            crate::api::live::homework::homework_file_workspace(
                                 api_expected_account,
                                 api_assignment_id,
                             )
@@ -1184,7 +1189,7 @@ fn wire__crate__api__live__homework_file_workspace_impl(
         },
     )
 }
-fn wire__crate__api__live__import_learning_snapshots_impl(
+fn wire__crate__api__live__snapshots__import_learning_snapshots_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1213,7 +1218,7 @@ fn wire__crate__api__live__import_learning_snapshots_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::import_learning_snapshots(
+                            crate::api::live::snapshots::import_learning_snapshots(
                                 api_expected_account,
                                 api_bytes,
                             )
@@ -1297,7 +1302,7 @@ fn wire__crate__api__live__last_verified_route_impl(
         },
     )
 }
-fn wire__crate__api__live__learning_courses_impl(
+fn wire__crate__api__live__learning__learning_courses_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1326,8 +1331,11 @@ fn wire__crate__api__live__learning_courses_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::learning_courses(api_expected_account, api_force)
-                                .await,
+                            crate::api::live::learning::learning_courses(
+                                api_expected_account,
+                                api_force,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1337,7 +1345,7 @@ fn wire__crate__api__live__learning_courses_impl(
         },
     )
 }
-fn wire__crate__api__live__library_loans_portal_url_impl(
+fn wire__crate__api__live__library_loans__library_loans_portal_url_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
     data_len_: i32,
@@ -1360,13 +1368,15 @@ fn wire__crate__api__live__library_loans_portal_url_impl(
                 flutter_rust_bridge::for_generated::SseDeserializer::new(message);
             deserializer.end();
             transform_result_sse::<_, ()>((move || {
-                let output_ok = Result::<_, ()>::Ok(crate::api::live::library_loans_portal_url())?;
+                let output_ok = Result::<_, ()>::Ok(
+                    crate::api::live::library_loans::library_loans_portal_url(),
+                )?;
                 Ok(output_ok)
             })())
         },
     )
 }
-fn wire__crate__api__live__load_bykc_impl(
+fn wire__crate__api__live__bykc__load_bykc_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1394,7 +1404,7 @@ fn wire__crate__api__live__load_bykc_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_bykc(api_force_refresh).await,
+                            crate::api::live::bykc::load_bykc(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1404,7 +1414,7 @@ fn wire__crate__api__live__load_bykc_impl(
         },
     )
 }
-fn wire__crate__api__live__load_bykc_chosen_impl(
+fn wire__crate__api__live__bykc__load_bykc_chosen_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1432,7 +1442,7 @@ fn wire__crate__api__live__load_bykc_chosen_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_bykc_chosen(api_force_refresh).await,
+                            crate::api::live::bykc::load_bykc_chosen(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1442,7 +1452,7 @@ fn wire__crate__api__live__load_bykc_chosen_impl(
         },
     )
 }
-fn wire__crate__api__live__load_bykc_statistics_impl(
+fn wire__crate__api__live__bykc__load_bykc_statistics_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1470,7 +1480,7 @@ fn wire__crate__api__live__load_bykc_statistics_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_bykc_statistics(api_force_refresh).await,
+                            crate::api::live::bykc::load_bykc_statistics(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1480,7 +1490,7 @@ fn wire__crate__api__live__load_bykc_statistics_impl(
         },
     )
 }
-fn wire__crate__api__live__load_campus_activities_impl(
+fn wire__crate__api__live__campus_info__load_campus_activities_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1509,8 +1519,11 @@ fn wire__crate__api__live__load_campus_activities_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_campus_activities(api_page, api_force_refresh)
-                                .await,
+                            crate::api::live::campus_info::load_campus_activities(
+                                api_page,
+                                api_force_refresh,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1520,7 +1533,7 @@ fn wire__crate__api__live__load_campus_activities_impl(
         },
     )
 }
-fn wire__crate__api__live__load_campus_card_balance_impl(
+fn wire__crate__api__live__campus_info__load_campus_card_balance_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1547,7 +1560,7 @@ fn wire__crate__api__live__load_campus_card_balance_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_campus_card_balance().await,
+                            crate::api::live::campus_info::load_campus_card_balance().await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1557,7 +1570,7 @@ fn wire__crate__api__live__load_campus_card_balance_impl(
         },
     )
 }
-fn wire__crate__api__live__load_career_events_impl(
+fn wire__crate__api__live__campus_info__load_career_events_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1586,8 +1599,11 @@ fn wire__crate__api__live__load_career_events_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_career_events(api_month, api_force_refresh)
-                                .await,
+                            crate::api::live::campus_info::load_career_events(
+                                api_month,
+                                api_force_refresh,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1597,7 +1613,7 @@ fn wire__crate__api__live__load_career_events_impl(
         },
     )
 }
-fn wire__crate__api__live__load_cgyy_impl(
+fn wire__crate__api__live__cgyy__load_cgyy_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1628,7 +1644,7 @@ fn wire__crate__api__live__load_cgyy_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_cgyy(
+                            crate::api::live::cgyy::load_cgyy(
                                 api_kind,
                                 api_site_id,
                                 api_date,
@@ -1644,7 +1660,7 @@ fn wire__crate__api__live__load_cgyy_impl(
         },
     )
 }
-fn wire__crate__api__live__load_checkin_on_date_impl(
+fn wire__crate__api__live__checkin__load_checkin_on_date_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1673,8 +1689,11 @@ fn wire__crate__api__live__load_checkin_on_date_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_checkin_on_date(api_date, api_force_refresh)
-                                .await,
+                            crate::api::live::checkin::load_checkin_on_date(
+                                api_date,
+                                api_force_refresh,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1684,7 +1703,7 @@ fn wire__crate__api__live__load_checkin_on_date_impl(
         },
     )
 }
-fn wire__crate__api__live__load_checkin_today_impl(
+fn wire__crate__api__live__checkin__load_checkin_today_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1712,7 +1731,7 @@ fn wire__crate__api__live__load_checkin_today_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_checkin_today(api_force_refresh).await,
+                            crate::api::live::checkin::load_checkin_today(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1722,7 +1741,7 @@ fn wire__crate__api__live__load_checkin_today_impl(
         },
     )
 }
-fn wire__crate__api__live__load_classrooms_impl(
+fn wire__crate__api__live__classroom__load_classrooms_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1751,7 +1770,8 @@ fn wire__crate__api__live__load_classrooms_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_classrooms(api_scope, api_query).await,
+                            crate::api::live::classroom::load_classrooms(api_scope, api_query)
+                                .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -1761,7 +1781,7 @@ fn wire__crate__api__live__load_classrooms_impl(
         },
     )
 }
-fn wire__crate__api__live__load_demo_bykc_impl(
+fn wire__crate__api__live__bykc__load_demo_bykc_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1786,14 +1806,14 @@ fn wire__crate__api__live__load_demo_bykc_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok = Result::<_, ()>::Ok(crate::api::live::load_demo_bykc())?;
+                    let output_ok = Result::<_, ()>::Ok(crate::api::live::bykc::load_demo_bykc())?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__load_demo_bykc_chosen_impl(
+fn wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1818,14 +1838,15 @@ fn wire__crate__api__live__load_demo_bykc_chosen_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok = Result::<_, ()>::Ok(crate::api::live::load_demo_bykc_chosen())?;
+                    let output_ok =
+                        Result::<_, ()>::Ok(crate::api::live::bykc::load_demo_bykc_chosen())?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__load_demo_bykc_statistics_impl(
+fn wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1851,14 +1872,14 @@ fn wire__crate__api__live__load_demo_bykc_statistics_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok =
-                        Result::<_, ()>::Ok(crate::api::live::load_demo_bykc_statistics())?;
+                        Result::<_, ()>::Ok(crate::api::live::bykc::load_demo_bykc_statistics())?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__load_demo_campus_card_balance_impl(
+fn wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1883,15 +1904,16 @@ fn wire__crate__api__live__load_demo_campus_card_balance_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok =
-                        Result::<_, ()>::Ok(crate::api::live::load_demo_campus_card_balance())?;
+                    let output_ok = Result::<_, ()>::Ok(
+                        crate::api::live::campus_info::load_demo_campus_card_balance(),
+                    )?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__load_demo_cgyy_impl(
+fn wire__crate__api__live__cgyy__load_demo_cgyy_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -1918,7 +1940,7 @@ fn wire__crate__api__live__load_demo_cgyy_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok =
-                        Result::<_, ()>::Ok(crate::api::live::load_demo_cgyy(api_kind))?;
+                        Result::<_, ()>::Ok(crate::api::live::cgyy::load_demo_cgyy(api_kind))?;
                     Ok(output_ok)
                 })())
             }
@@ -2058,7 +2080,7 @@ fn wire__crate__api__mirror__load_demo_grades_impl(
         },
     )
 }
-fn wire__crate__api__live__load_demo_graduate_impl(
+fn wire__crate__api__live__graduate__load_demo_graduate_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2083,14 +2105,15 @@ fn wire__crate__api__live__load_demo_graduate_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok = Result::<_, ()>::Ok(crate::api::live::load_demo_graduate())?;
+                    let output_ok =
+                        Result::<_, ()>::Ok(crate::api::live::graduate::load_demo_graduate())?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__load_demo_graduate_status_impl(
+fn wire__crate__api__live__graduate__load_demo_graduate_status_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2115,8 +2138,9 @@ fn wire__crate__api__live__load_demo_graduate_status_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok =
-                        Result::<_, ()>::Ok(crate::api::live::load_demo_graduate_status())?;
+                    let output_ok = Result::<_, ()>::Ok(
+                        crate::api::live::graduate::load_demo_graduate_status(),
+                    )?;
                     Ok(output_ok)
                 })())
             }
@@ -2187,7 +2211,7 @@ fn wire__crate__api__mirror__load_demo_library_impl(
         },
     )
 }
-fn wire__crate__api__live__load_demo_library_history_impl(
+fn wire__crate__api__live__library__load_demo_library_history_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2213,15 +2237,16 @@ fn wire__crate__api__live__load_demo_library_history_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok =
-                        Result::<_, ()>::Ok(crate::api::live::load_demo_library_history(api_page))?;
+                    let output_ok = Result::<_, ()>::Ok(
+                        crate::api::live::library::load_demo_library_history(api_page),
+                    )?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__load_demo_library_stats_impl(
+fn wire__crate__api__live__library__load_demo_library_stats_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2247,14 +2272,14 @@ fn wire__crate__api__live__load_demo_library_stats_impl(
             move |context| {
                 transform_result_sse::<_, ()>((move || {
                     let output_ok =
-                        Result::<_, ()>::Ok(crate::api::live::load_demo_library_stats())?;
+                        Result::<_, ()>::Ok(crate::api::live::library::load_demo_library_stats())?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__load_demo_notices_impl(
+fn wire__crate__api__live__campus_info__load_demo_notices_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2279,7 +2304,8 @@ fn wire__crate__api__live__load_demo_notices_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok = Result::<_, ()>::Ok(crate::api::live::load_demo_notices())?;
+                    let output_ok =
+                        Result::<_, ()>::Ok(crate::api::live::campus_info::load_demo_notices())?;
                     Ok(output_ok)
                 })())
             }
@@ -2350,7 +2376,7 @@ fn wire__crate__api__mirror__load_demo_today_impl(
         },
     )
 }
-fn wire__crate__api__live__load_finance_incomes_impl(
+fn wire__crate__api__live__finance__load_finance_incomes_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2378,7 +2404,8 @@ fn wire__crate__api__live__load_finance_incomes_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_finance_incomes(api_expected_account).await,
+                            crate::api::live::finance::load_finance_incomes(api_expected_account)
+                                .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2433,7 +2460,7 @@ fn wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
         },
     )
 }
-fn wire__crate__api__live__load_grade_terms_impl(
+fn wire__crate__api__live__academic__load_grade_terms_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2459,8 +2486,9 @@ fn wire__crate__api__live__load_grade_terms_impl(
             move |context| async move {
                 transform_result_sse::<_, ()>(
                     (move || async move {
-                        let output_ok =
-                            Result::<_, ()>::Ok(crate::api::live::load_grade_terms().await)?;
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::academic::load_grade_terms().await,
+                        )?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -2469,7 +2497,7 @@ fn wire__crate__api__live__load_grade_terms_impl(
         },
     )
 }
-fn wire__crate__api__live__load_grades_impl(
+fn wire__crate__api__live__academic__load_grades_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2498,7 +2526,11 @@ fn wire__crate__api__live__load_grades_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_grades(api_term_code, api_force_refresh).await,
+                            crate::api::live::academic::load_grades(
+                                api_term_code,
+                                api_force_refresh,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2508,7 +2540,7 @@ fn wire__crate__api__live__load_grades_impl(
         },
     )
 }
-fn wire__crate__api__live__load_graduate_credit_map_impl(
+fn wire__crate__api__live__graduate__load_graduate_credit_map_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2537,7 +2569,7 @@ fn wire__crate__api__live__load_graduate_credit_map_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_graduate_credit_map(
+                            crate::api::live::graduate::load_graduate_credit_map(
                                 api_expected_account,
                                 api_force_refresh,
                             )
@@ -2551,7 +2583,7 @@ fn wire__crate__api__live__load_graduate_credit_map_impl(
         },
     )
 }
-fn wire__crate__api__live__load_graduate_part_impl(
+fn wire__crate__api__live__graduate__load_graduate_part_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2580,8 +2612,11 @@ fn wire__crate__api__live__load_graduate_part_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_graduate_part(api_report, api_force_refresh)
-                                .await,
+                            crate::api::live::graduate::load_graduate_part(
+                                api_report,
+                                api_force_refresh,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2591,7 +2626,7 @@ fn wire__crate__api__live__load_graduate_part_impl(
         },
     )
 }
-fn wire__crate__api__live__load_homework_impl(
+fn wire__crate__api__live__homework__load_homework_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2619,7 +2654,7 @@ fn wire__crate__api__live__load_homework_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_homework(api_force_refresh).await,
+                            crate::api::live::homework::load_homework(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2629,7 +2664,7 @@ fn wire__crate__api__live__load_homework_impl(
         },
     )
 }
-fn wire__crate__api__live__load_homework_detail_impl(
+fn wire__crate__api__live__homework__load_homework_detail_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2658,7 +2693,7 @@ fn wire__crate__api__live__load_homework_detail_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_homework_detail(
+                            crate::api::live::homework::load_homework_detail(
                                 api_assignment_id,
                                 api_force_refresh,
                             )
@@ -2672,7 +2707,7 @@ fn wire__crate__api__live__load_homework_detail_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_areas_impl(
+fn wire__crate__api__live__library__load_library_areas_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2700,7 +2735,7 @@ fn wire__crate__api__live__load_library_areas_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_areas(api_library_id).await,
+                            crate::api::live::library::load_library_areas(api_library_id).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2710,7 +2745,7 @@ fn wire__crate__api__live__load_library_areas_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_bookings_impl(
+fn wire__crate__api__live__library__load_library_bookings_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2738,7 +2773,8 @@ fn wire__crate__api__live__load_library_bookings_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_bookings(api_force_refresh).await,
+                            crate::api::live::library::load_library_bookings(api_force_refresh)
+                                .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2748,7 +2784,7 @@ fn wire__crate__api__live__load_library_bookings_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_books_impl(
+fn wire__crate__api__live__public_catalog__load_library_books_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2779,7 +2815,7 @@ fn wire__crate__api__live__load_library_books_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_books(
+                            crate::api::live::public_catalog::load_library_books(
                                 api_query,
                                 api_page,
                                 api_sort,
@@ -2795,7 +2831,7 @@ fn wire__crate__api__live__load_library_books_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_history_impl(
+fn wire__crate__api__live__library__load_library_history_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2824,8 +2860,11 @@ fn wire__crate__api__live__load_library_history_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_history(api_page, api_force_refresh)
-                                .await,
+                            crate::api::live::library::load_library_history(
+                                api_page,
+                                api_force_refresh,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2835,7 +2874,7 @@ fn wire__crate__api__live__load_library_history_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_holdings_impl(
+fn wire__crate__api__live__public_catalog__load_library_holdings_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2863,7 +2902,8 @@ fn wire__crate__api__live__load_library_holdings_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_holdings(api_bib_id).await,
+                            crate::api::live::public_catalog::load_library_holdings(api_bib_id)
+                                .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2873,7 +2913,7 @@ fn wire__crate__api__live__load_library_holdings_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_loans_impl(
+fn wire__crate__api__live__library_loans__load_library_loans_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2902,8 +2942,11 @@ fn wire__crate__api__live__load_library_loans_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_loans(api_expected_account, api_page)
-                                .await,
+                            crate::api::live::library_loans::load_library_loans(
+                                api_expected_account,
+                                api_page,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -2913,7 +2956,7 @@ fn wire__crate__api__live__load_library_loans_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_seats_impl(
+fn wire__crate__api__live__library__load_library_seats_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2945,7 +2988,7 @@ fn wire__crate__api__live__load_library_seats_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_seats(
+                            crate::api::live::library::load_library_seats(
                                 api_area_id,
                                 api_slot_id,
                                 api_day,
@@ -2962,7 +3005,7 @@ fn wire__crate__api__live__load_library_seats_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_slots_impl(
+fn wire__crate__api__live__library__load_library_slots_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -2990,7 +3033,7 @@ fn wire__crate__api__live__load_library_slots_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_slots(api_area_id).await,
+                            crate::api::live::library::load_library_slots(api_area_id).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -3000,7 +3043,7 @@ fn wire__crate__api__live__load_library_slots_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_stats_impl(
+fn wire__crate__api__live__library__load_library_stats_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3028,7 +3071,7 @@ fn wire__crate__api__live__load_library_stats_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_stats(api_force_refresh).await,
+                            crate::api::live::library::load_library_stats(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -3038,7 +3081,7 @@ fn wire__crate__api__live__load_library_stats_impl(
         },
     )
 }
-fn wire__crate__api__live__load_library_venues_impl(
+fn wire__crate__api__live__library__load_library_venues_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3066,7 +3109,7 @@ fn wire__crate__api__live__load_library_venues_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_library_venues(api_force_refresh).await,
+                            crate::api::live::library::load_library_venues(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -3119,7 +3162,7 @@ fn wire__crate__api__live__auth_challenge__load_login_challenge_impl(
         },
     )
 }
-fn wire__crate__api__live__load_network_account_impl(
+fn wire__crate__api__live__network_account__load_network_account_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3147,7 +3190,10 @@ fn wire__crate__api__live__load_network_account_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_network_account(api_expected_account).await,
+                            crate::api::live::network_account::load_network_account(
+                                api_expected_account,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -3157,7 +3203,7 @@ fn wire__crate__api__live__load_network_account_impl(
         },
     )
 }
-fn wire__crate__api__live__load_notices_impl(
+fn wire__crate__api__live__campus_info__load_notices_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3185,7 +3231,7 @@ fn wire__crate__api__live__load_notices_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_notices(api_force_refresh).await,
+                            crate::api::live::campus_info::load_notices(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -3297,7 +3343,7 @@ fn wire__crate__api__live__load_saved_credential_impl(
         },
     )
 }
-fn wire__crate__api__live__load_schedule_impl(
+fn wire__crate__api__live__academic__load_schedule_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3327,7 +3373,7 @@ fn wire__crate__api__live__load_schedule_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_schedule(
+                            crate::api::live::academic::load_schedule(
                                 api_term_id,
                                 api_week,
                                 api_force_refresh,
@@ -3342,7 +3388,7 @@ fn wire__crate__api__live__load_schedule_impl(
         },
     )
 }
-fn wire__crate__api__live__load_shuttle_timetable_impl(
+fn wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3368,8 +3414,9 @@ fn wire__crate__api__live__load_shuttle_timetable_impl(
             move |context| async move {
                 transform_result_sse::<_, ()>(
                     (move || async move {
-                        let output_ok =
-                            Result::<_, ()>::Ok(crate::api::live::load_shuttle_timetable().await)?;
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::public_catalog::load_shuttle_timetable().await,
+                        )?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -3378,7 +3425,7 @@ fn wire__crate__api__live__load_shuttle_timetable_impl(
         },
     )
 }
-fn wire__crate__api__live__load_teaching_evaluation_impl(
+fn wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3407,7 +3454,7 @@ fn wire__crate__api__live__load_teaching_evaluation_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_teaching_evaluation(
+                            crate::api::live::evaluation::load_teaching_evaluation(
                                 api_expected_account,
                                 api_force_refresh,
                             )
@@ -3421,7 +3468,7 @@ fn wire__crate__api__live__load_teaching_evaluation_impl(
         },
     )
 }
-fn wire__crate__api__live__load_today_impl(
+fn wire__crate__api__live__academic__load_today_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3449,7 +3496,7 @@ fn wire__crate__api__live__load_today_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::load_today(api_force_refresh).await,
+                            crate::api::live::academic::load_today(api_force_refresh).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -3506,7 +3553,7 @@ fn wire__crate__api__live__login_impl(
         },
     )
 }
-fn wire__crate__api__live__pending_homework_submissions_impl(
+fn wire__crate__api__live__homework__pending_homework_submissions_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3535,7 +3582,7 @@ fn wire__crate__api__live__pending_homework_submissions_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::pending_homework_submissions(
+                            crate::api::live::homework::pending_homework_submissions(
                                 api_expected_account,
                                 api_assignment_id,
                             )
@@ -3549,7 +3596,7 @@ fn wire__crate__api__live__pending_homework_submissions_impl(
         },
     )
 }
-fn wire__crate__api__live__perform_library_action_impl(
+fn wire__crate__api__live__library__perform_library_action_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3578,8 +3625,11 @@ fn wire__crate__api__live__perform_library_action_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::perform_library_action(api_booking_id, api_action)
-                                .await,
+                            crate::api::live::library::perform_library_action(
+                                api_booking_id,
+                                api_action,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -3674,7 +3724,7 @@ fn wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
         },
     )
 }
-fn wire__crate__api__live__prepare_checkin_qr_impl(
+fn wire__crate__api__live__checkin__prepare_checkin_qr_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3704,7 +3754,7 @@ fn wire__crate__api__live__prepare_checkin_qr_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::prepare_checkin_qr(
+                            crate::api::live::checkin::prepare_checkin_qr(
                                 api_course_id,
                                 api_revalidate_course,
                                 api_offset_ms,
@@ -3800,7 +3850,7 @@ fn wire__crate__api__live__read_background_reminders_impl(
         },
     )
 }
-fn wire__crate__api__live__reconcile_homework_file_impl(
+fn wire__crate__api__live__homework__reconcile_homework_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3829,7 +3879,7 @@ fn wire__crate__api__live__reconcile_homework_file_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::reconcile_homework_file(
+                            crate::api::live::homework::reconcile_homework_file(
                                 api_expected_account,
                                 api_handle,
                             )
@@ -3843,7 +3893,7 @@ fn wire__crate__api__live__reconcile_homework_file_impl(
         },
     )
 }
-fn wire__crate__api__live__reserve_library_seat_impl(
+fn wire__crate__api__live__library__reserve_library_seat_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3873,7 +3923,7 @@ fn wire__crate__api__live__reserve_library_seat_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::reserve_library_seat(
+                            crate::api::live::library::reserve_library_seat(
                                 api_area_id,
                                 api_seat_id,
                                 api_slot,
@@ -3888,7 +3938,7 @@ fn wire__crate__api__live__reserve_library_seat_impl(
         },
     )
 }
-fn wire__crate__api__live__resolve_demo_library_qr_impl(
+fn wire__crate__api__live__library__resolve_demo_library_qr_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3914,15 +3964,16 @@ fn wire__crate__api__live__resolve_demo_library_qr_impl(
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, ()>((move || {
-                    let output_ok =
-                        Result::<_, ()>::Ok(crate::api::live::resolve_demo_library_qr(api_raw))?;
+                    let output_ok = Result::<_, ()>::Ok(
+                        crate::api::live::library::resolve_demo_library_qr(api_raw),
+                    )?;
                     Ok(output_ok)
                 })())
             }
         },
     )
 }
-fn wire__crate__api__live__resolve_library_qr_impl(
+fn wire__crate__api__live__library__resolve_library_qr_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -3950,7 +4001,7 @@ fn wire__crate__api__live__resolve_library_qr_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::resolve_library_qr(api_raw).await,
+                            crate::api::live::library::resolve_library_qr(api_raw).await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -4143,7 +4194,7 @@ fn wire__crate__api__live__student_service_url_impl(
         },
     )
 }
-fn wire__crate__api__live__submit_homework_file_impl(
+fn wire__crate__api__live__homework__submit_homework_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -4173,7 +4224,7 @@ fn wire__crate__api__live__submit_homework_file_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::submit_homework_file(
+                            crate::api::live::homework::submit_homework_file(
                                 api_expected_account,
                                 api_handle,
                                 api_confirmed,
@@ -4231,7 +4282,7 @@ fn wire__crate__api__live__switch_verified_route_impl(
         },
     )
 }
-fn wire__crate__api__live__upload_homework_file_impl(
+fn wire__crate__api__live__homework__upload_homework_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -4262,7 +4313,7 @@ fn wire__crate__api__live__upload_homework_file_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(
-                            crate::api::live::upload_homework_file(
+                            crate::api::live::homework::upload_homework_file(
                                 api_expected_account,
                                 api_assignment_id,
                                 api_name,
@@ -4325,20 +4376,20 @@ impl SseDecode for String {
     }
 }
 
-impl SseDecode for crate::api::live::AcademicDataDto {
+impl SseDecode for crate::api::live::graduate::AcademicDataDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_sections =
-            <Vec<crate::api::live::GraduateSectionDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::graduate::GraduateSectionDto>>::sse_decode(deserializer);
         let mut var_notice = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::AcademicDataDto {
+        return crate::api::live::graduate::AcademicDataDto {
             sections: var_sections,
             notice: var_notice,
         };
     }
 }
 
-impl SseDecode for crate::api::live::AndroidDownloadDto {
+impl SseDecode for crate::api::live::updates::AndroidDownloadDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_version = <String>::sse_decode(deserializer);
@@ -4347,7 +4398,7 @@ impl SseDecode for crate::api::live::AndroidDownloadDto {
         let mut var_apiUrl = <String>::sse_decode(deserializer);
         let mut var_size = <i64>::sse_decode(deserializer);
         let mut var_sha256 = <String>::sse_decode(deserializer);
-        return crate::api::live::AndroidDownloadDto {
+        return crate::api::live::updates::AndroidDownloadDto {
             version: var_version,
             name: var_name,
             url: var_url,
@@ -4376,7 +4427,7 @@ impl SseDecode for crate::api::live::BackgroundReminderRead {
     }
 }
 
-impl SseDecode for crate::api::live::BookHitDto {
+impl SseDecode for crate::api::live::public_catalog::BookHitDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_bibId = <String>::sse_decode(deserializer);
@@ -4388,7 +4439,7 @@ impl SseDecode for crate::api::live::BookHitDto {
         let mut var_isbn = <String>::sse_decode(deserializer);
         let mut var_itemsAvailable = <Option<i64>>::sse_decode(deserializer);
         let mut var_itemCount = <Option<i64>>::sse_decode(deserializer);
-        return crate::api::live::BookHitDto {
+        return crate::api::live::public_catalog::BookHitDto {
             bib_id: var_bibId,
             title: var_title,
             author: var_author,
@@ -4402,7 +4453,7 @@ impl SseDecode for crate::api::live::BookHitDto {
     }
 }
 
-impl SseDecode for crate::api::live::BookHoldingDto {
+impl SseDecode for crate::api::live::public_catalog::BookHoldingDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_callNo = <String>::sse_decode(deserializer);
@@ -4410,7 +4461,7 @@ impl SseDecode for crate::api::live::BookHoldingDto {
         let mut var_library_ = <String>::sse_decode(deserializer);
         let mut var_location = <String>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
-        return crate::api::live::BookHoldingDto {
+        return crate::api::live::public_catalog::BookHoldingDto {
             call_no: var_callNo,
             bar_code: var_barCode,
             library: var_library_,
@@ -4420,29 +4471,32 @@ impl SseDecode for crate::api::live::BookHoldingDto {
     }
 }
 
-impl SseDecode for crate::api::live::BookHoldingsResponse {
+impl SseDecode for crate::api::live::public_catalog::BookHoldingsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<Vec<crate::api::live::BookHoldingDto>>>::sse_decode(deserializer);
+            <Option<Vec<crate::api::live::public_catalog::BookHoldingDto>>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::BookHoldingsResponse {
+        return crate::api::live::public_catalog::BookHoldingsResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::BookPageDto {
+impl SseDecode for crate::api::live::public_catalog::BookPageDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_page = <i64>::sse_decode(deserializer);
         let mut var_pageSize = <i64>::sse_decode(deserializer);
         let mut var_total = <i64>::sse_decode(deserializer);
         let mut var_actualTotal = <i64>::sse_decode(deserializer);
-        let mut var_items = <Vec<crate::api::live::BookHitDto>>::sse_decode(deserializer);
+        let mut var_items =
+            <Vec<crate::api::live::public_catalog::BookHitDto>>::sse_decode(deserializer);
         let mut var_hasMore = <bool>::sse_decode(deserializer);
-        return crate::api::live::BookPageDto {
+        return crate::api::live::public_catalog::BookPageDto {
             page: var_page,
             page_size: var_pageSize,
             total: var_total,
@@ -4453,12 +4507,13 @@ impl SseDecode for crate::api::live::BookPageDto {
     }
 }
 
-impl SseDecode for crate::api::live::BookPageResponse {
+impl SseDecode for crate::api::live::public_catalog::BookPageResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::BookPageDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::public_catalog::BookPageDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::BookPageResponse {
+        return crate::api::live::public_catalog::BookPageResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -4472,14 +4527,16 @@ impl SseDecode for bool {
     }
 }
 
-impl SseDecode for crate::api::live::BykcCatalogDto {
+impl SseDecode for crate::api::live::bykc::BykcCatalogDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_terms = <Vec<crate::api::live::BykcSemesterDto>>::sse_decode(deserializer);
-        let mut var_courses = <Vec<crate::api::live::BykcCourseDto>>::sse_decode(deserializer);
+        let mut var_terms =
+            <Vec<crate::api::live::bykc::BykcSemesterDto>>::sse_decode(deserializer);
+        let mut var_courses =
+            <Vec<crate::api::live::bykc::BykcCourseDto>>::sse_decode(deserializer);
         let mut var_currentTerm =
-            <Option<crate::api::live::BykcSemesterDto>>::sse_decode(deserializer);
-        return crate::api::live::BykcCatalogDto {
+            <Option<crate::api::live::bykc::BykcSemesterDto>>::sse_decode(deserializer);
+        return crate::api::live::bykc::BykcCatalogDto {
             terms: var_terms,
             courses: var_courses,
             current_term: var_currentTerm,
@@ -4487,41 +4544,43 @@ impl SseDecode for crate::api::live::BykcCatalogDto {
     }
 }
 
-impl SseDecode for crate::api::live::BykcCatalogResponse {
+impl SseDecode for crate::api::live::bykc::BykcCatalogResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::BykcCatalogDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::bykc::BykcCatalogDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::BykcCatalogResponse {
+        return crate::api::live::bykc::BykcCatalogResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::BykcChosenCoursesDto {
+impl SseDecode for crate::api::live::bykc::BykcChosenCoursesDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_term = <Option<crate::api::live::BykcSemesterDto>>::sse_decode(deserializer);
+        let mut var_term =
+            <Option<crate::api::live::bykc::BykcSemesterDto>>::sse_decode(deserializer);
         let mut var_courses =
-            <Option<Vec<crate::api::live::BykcChosenRecordDto>>>::sse_decode(deserializer);
-        return crate::api::live::BykcChosenCoursesDto {
+            <Option<Vec<crate::api::live::bykc::BykcChosenRecordDto>>>::sse_decode(deserializer);
+        return crate::api::live::bykc::BykcChosenCoursesDto {
             term: var_term,
             courses: var_courses,
         };
     }
 }
 
-impl SseDecode for crate::api::live::BykcChosenRecordDto {
+impl SseDecode for crate::api::live::bykc::BykcChosenRecordDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <i64>::sse_decode(deserializer);
-        let mut var_course = <crate::api::live::BykcCourseDto>::sse_decode(deserializer);
+        let mut var_course = <crate::api::live::bykc::BykcCourseDto>::sse_decode(deserializer);
         let mut var_selectedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_checkin = <Option<i64>>::sse_decode(deserializer);
         let mut var_passed = <Option<i64>>::sse_decode(deserializer);
         let mut var_score = <Option<i64>>::sse_decode(deserializer);
-        return crate::api::live::BykcChosenRecordDto {
+        return crate::api::live::bykc::BykcChosenRecordDto {
             id: var_id,
             course: var_course,
             selected_at: var_selectedAt,
@@ -4532,20 +4591,20 @@ impl SseDecode for crate::api::live::BykcChosenRecordDto {
     }
 }
 
-impl SseDecode for crate::api::live::BykcChosenResponse {
+impl SseDecode for crate::api::live::bykc::BykcChosenResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::BykcChosenCoursesDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::bykc::BykcChosenCoursesDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::BykcChosenResponse {
+        return crate::api::live::bykc::BykcChosenResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::BykcCourseDetailsDto {
+impl SseDecode for crate::api::live::bykc::BykcCourseDetailsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_start = <Option<String>>::sse_decode(deserializer);
@@ -4560,7 +4619,7 @@ impl SseDecode for crate::api::live::BykcCourseDetailsDto {
         let mut var_summaryImages = <Vec<String>>::sse_decode(deserializer);
         let mut var_selected = <Option<bool>>::sse_decode(deserializer);
         let mut var_hasSignConfig = <Option<bool>>::sse_decode(deserializer);
-        return crate::api::live::BykcCourseDetailsDto {
+        return crate::api::live::bykc::BykcCourseDetailsDto {
             start: var_start,
             end: var_end,
             select_start: var_selectStart,
@@ -4577,7 +4636,7 @@ impl SseDecode for crate::api::live::BykcCourseDetailsDto {
     }
 }
 
-impl SseDecode for crate::api::live::BykcCourseDto {
+impl SseDecode for crate::api::live::bykc::BykcCourseDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <i64>::sse_decode(deserializer);
@@ -4587,8 +4646,8 @@ impl SseDecode for crate::api::live::BykcCourseDto {
         let mut var_category = <Option<String>>::sse_decode(deserializer);
         let mut var_subcategory = <Option<String>>::sse_decode(deserializer);
         let mut var_details =
-            <Option<crate::api::live::BykcCourseDetailsDto>>::sse_decode(deserializer);
-        return crate::api::live::BykcCourseDto {
+            <Option<crate::api::live::bykc::BykcCourseDetailsDto>>::sse_decode(deserializer);
+        return crate::api::live::bykc::BykcCourseDto {
             id: var_id,
             name: var_name,
             teacher: var_teacher,
@@ -4600,14 +4659,14 @@ impl SseDecode for crate::api::live::BykcCourseDto {
     }
 }
 
-impl SseDecode for crate::api::live::BykcSemesterDto {
+impl SseDecode for crate::api::live::bykc::BykcSemesterDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_start = <Option<String>>::sse_decode(deserializer);
         let mut var_end = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::BykcSemesterDto {
+        return crate::api::live::bykc::BykcSemesterDto {
             id: var_id,
             name: var_name,
             start: var_start,
@@ -4616,27 +4675,27 @@ impl SseDecode for crate::api::live::BykcSemesterDto {
     }
 }
 
-impl SseDecode for crate::api::live::BykcStatisticsDto {
+impl SseDecode for crate::api::live::bykc::BykcStatisticsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_validCourseCount = <Option<i64>>::sse_decode(deserializer);
         let mut var_entries =
-            <Vec<crate::api::live::BykcStatisticsEntryDto>>::sse_decode(deserializer);
-        return crate::api::live::BykcStatisticsDto {
+            <Vec<crate::api::live::bykc::BykcStatisticsEntryDto>>::sse_decode(deserializer);
+        return crate::api::live::bykc::BykcStatisticsDto {
             valid_course_count: var_validCourseCount,
             entries: var_entries,
         };
     }
 }
 
-impl SseDecode for crate::api::live::BykcStatisticsEntryDto {
+impl SseDecode for crate::api::live::bykc::BykcStatisticsEntryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_category = <String>::sse_decode(deserializer);
         let mut var_subcategory = <String>::sse_decode(deserializer);
         let mut var_required_ = <i64>::sse_decode(deserializer);
         let mut var_completed = <i64>::sse_decode(deserializer);
-        return crate::api::live::BykcStatisticsEntryDto {
+        return crate::api::live::bykc::BykcStatisticsEntryDto {
             category: var_category,
             subcategory: var_subcategory,
             required: var_required_,
@@ -4645,26 +4704,27 @@ impl SseDecode for crate::api::live::BykcStatisticsEntryDto {
     }
 }
 
-impl SseDecode for crate::api::live::BykcStatisticsResponse {
+impl SseDecode for crate::api::live::bykc::BykcStatisticsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::BykcStatisticsDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::bykc::BykcStatisticsDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::BykcStatisticsResponse {
+        return crate::api::live::bykc::BykcStatisticsResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CampusActivitiesDto {
+impl SseDecode for crate::api::live::campus_info::CampusActivitiesDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_page = <i32>::sse_decode(deserializer);
         let mut var_activities =
-            <Vec<crate::api::live::CampusActivityDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::campus_info::CampusActivityDto>>::sse_decode(deserializer);
         let mut var_fetchedAt = <String>::sse_decode(deserializer);
-        return crate::api::live::CampusActivitiesDto {
+        return crate::api::live::campus_info::CampusActivitiesDto {
             page: var_page,
             activities: var_activities,
             fetched_at: var_fetchedAt,
@@ -4672,20 +4732,20 @@ impl SseDecode for crate::api::live::CampusActivitiesDto {
     }
 }
 
-impl SseDecode for crate::api::live::CampusActivitiesResponse {
+impl SseDecode for crate::api::live::campus_info::CampusActivitiesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::CampusActivitiesDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::campus_info::CampusActivitiesDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CampusActivitiesResponse {
+        return crate::api::live::campus_info::CampusActivitiesResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CampusActivityDto {
+impl SseDecode for crate::api::live::campus_info::CampusActivityDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -4695,7 +4755,7 @@ impl SseDecode for crate::api::live::CampusActivityDto {
         let mut var_activityTime = <String>::sse_decode(deserializer);
         let mut var_place = <String>::sse_decode(deserializer);
         let mut var_url = <String>::sse_decode(deserializer);
-        return crate::api::live::CampusActivityDto {
+        return crate::api::live::campus_info::CampusActivityDto {
             id: var_id,
             title: var_title,
             category: var_category,
@@ -4707,14 +4767,14 @@ impl SseDecode for crate::api::live::CampusActivityDto {
     }
 }
 
-impl SseDecode for crate::api::live::CampusCardBalanceResponse {
+impl SseDecode for crate::api::live::campus_info::CampusCardBalanceResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_balanceMinor = <Option<i64>>::sse_decode(deserializer);
         let mut var_fetchedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
         let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::CampusCardBalanceResponse {
+        return crate::api::live::campus_info::CampusCardBalanceResponse {
             balance_minor: var_balanceMinor,
             fetched_at: var_fetchedAt,
             failure: var_failure,
@@ -4723,7 +4783,7 @@ impl SseDecode for crate::api::live::CampusCardBalanceResponse {
     }
 }
 
-impl SseDecode for crate::api::live::CareerEventDto {
+impl SseDecode for crate::api::live::campus_info::CareerEventDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -4735,7 +4795,7 @@ impl SseDecode for crate::api::live::CareerEventDto {
         let mut var_fairType = <String>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
         let mut var_url = <String>::sse_decode(deserializer);
-        return crate::api::live::CareerEventDto {
+        return crate::api::live::campus_info::CareerEventDto {
             id: var_id,
             title: var_title,
             campus: var_campus,
@@ -4749,13 +4809,14 @@ impl SseDecode for crate::api::live::CareerEventDto {
     }
 }
 
-impl SseDecode for crate::api::live::CareerEventsDto {
+impl SseDecode for crate::api::live::campus_info::CareerEventsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_month = <String>::sse_decode(deserializer);
-        let mut var_events = <Vec<crate::api::live::CareerEventDto>>::sse_decode(deserializer);
+        let mut var_events =
+            <Vec<crate::api::live::campus_info::CareerEventDto>>::sse_decode(deserializer);
         let mut var_fetchedAt = <String>::sse_decode(deserializer);
-        return crate::api::live::CareerEventsDto {
+        return crate::api::live::campus_info::CareerEventsDto {
             month: var_month,
             events: var_events,
             fetched_at: var_fetchedAt,
@@ -4763,29 +4824,31 @@ impl SseDecode for crate::api::live::CareerEventsDto {
     }
 }
 
-impl SseDecode for crate::api::live::CareerEventsResponse {
+impl SseDecode for crate::api::live::campus_info::CareerEventsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::CareerEventsDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::campus_info::CareerEventsDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CareerEventsResponse {
+        return crate::api::live::campus_info::CareerEventsResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CgyyActionResultDto {
+impl SseDecode for crate::api::live::cgyy::CgyyActionResultDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_state = <String>::sse_decode(deserializer);
         let mut var_message = <String>::sse_decode(deserializer);
         let mut var_options =
-            <Option<crate::api::live::CgyyBookingOptionsDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::cgyy::CgyyBookingOptionsDto>>::sse_decode(deserializer);
         let mut var_challenge =
-            <Option<crate::api::live::CgyyChallengeDto>>::sse_decode(deserializer);
-        let mut var_review = <Option<crate::api::live::CgyyReviewDto>>::sse_decode(deserializer);
-        return crate::api::live::CgyyActionResultDto {
+            <Option<crate::api::live::cgyy::CgyyChallengeDto>>::sse_decode(deserializer);
+        let mut var_review =
+            <Option<crate::api::live::cgyy::CgyyReviewDto>>::sse_decode(deserializer);
+        return crate::api::live::cgyy::CgyyActionResultDto {
             state: var_state,
             message: var_message,
             options: var_options,
@@ -4795,27 +4858,27 @@ impl SseDecode for crate::api::live::CgyyActionResultDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyActionResultResponse {
+impl SseDecode for crate::api::live::cgyy::CgyyActionResultResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::CgyyActionResultDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::cgyy::CgyyActionResultDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CgyyActionResultResponse {
+        return crate::api::live::cgyy::CgyyActionResultResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CgyyBookingChoiceDto {
+impl SseDecode for crate::api::live::cgyy::CgyyBookingChoiceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_spaceId = <i64>::sse_decode(deserializer);
         let mut var_spaceName = <String>::sse_decode(deserializer);
         let mut var_timeId = <i64>::sse_decode(deserializer);
         let mut var_time = <String>::sse_decode(deserializer);
-        return crate::api::live::CgyyBookingChoiceDto {
+        return crate::api::live::cgyy::CgyyBookingChoiceDto {
             space_id: var_spaceId,
             space_name: var_spaceName,
             time_id: var_timeId,
@@ -4824,14 +4887,15 @@ impl SseDecode for crate::api::live::CgyyBookingChoiceDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyBookingOptionsDto {
+impl SseDecode for crate::api::live::cgyy::CgyyBookingOptionsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_choices =
-            <Vec<crate::api::live::CgyyBookingChoiceDto>>::sse_decode(deserializer);
-        let mut var_purposes = <Vec<crate::api::live::CgyyPurposeDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::cgyy::CgyyBookingChoiceDto>>::sse_decode(deserializer);
+        let mut var_purposes =
+            <Vec<crate::api::live::cgyy::CgyyPurposeDto>>::sse_decode(deserializer);
         let mut var_usesFallbackPurposes = <bool>::sse_decode(deserializer);
-        return crate::api::live::CgyyBookingOptionsDto {
+        return crate::api::live::cgyy::CgyyBookingOptionsDto {
             choices: var_choices,
             purposes: var_purposes,
             uses_fallback_purposes: var_usesFallbackPurposes,
@@ -4839,13 +4903,13 @@ impl SseDecode for crate::api::live::CgyyBookingOptionsDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyChallengeDto {
+impl SseDecode for crate::api::live::cgyy::CgyyChallengeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_background = <String>::sse_decode(deserializer);
         let mut var_jigsaw = <String>::sse_decode(deserializer);
-        return crate::api::live::CgyyChallengeDto {
+        return crate::api::live::cgyy::CgyyChallengeDto {
             id: var_id,
             background: var_background,
             jigsaw: var_jigsaw,
@@ -4853,14 +4917,14 @@ impl SseDecode for crate::api::live::CgyyChallengeDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyDayDto {
+impl SseDecode for crate::api::live::cgyy::CgyyDayDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_siteId = <i64>::sse_decode(deserializer);
         let mut var_date = <String>::sse_decode(deserializer);
         let mut var_dates = <Vec<String>>::sse_decode(deserializer);
-        let mut var_spaces = <Vec<crate::api::live::CgyySpaceDto>>::sse_decode(deserializer);
-        return crate::api::live::CgyyDayDto {
+        let mut var_spaces = <Vec<crate::api::live::cgyy::CgyySpaceDto>>::sse_decode(deserializer);
+        return crate::api::live::cgyy::CgyyDayDto {
             site_id: var_siteId,
             date: var_date,
             dates: var_dates,
@@ -4869,18 +4933,20 @@ impl SseDecode for crate::api::live::CgyyDayDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyLoadResponse {
+impl SseDecode for crate::api::live::cgyy::CgyyLoadResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_venues = <Option<Vec<crate::api::live::CgyySiteDto>>>::sse_decode(deserializer);
-        let mut var_day = <Option<crate::api::live::CgyyDayDto>>::sse_decode(deserializer);
+        let mut var_venues =
+            <Option<Vec<crate::api::live::cgyy::CgyySiteDto>>>::sse_decode(deserializer);
+        let mut var_day = <Option<crate::api::live::cgyy::CgyyDayDto>>::sse_decode(deserializer);
         let mut var_orders =
-            <Option<Vec<crate::api::live::CgyyOrderDto>>>::sse_decode(deserializer);
-        let mut var_order = <Option<crate::api::live::CgyyOrderDto>>::sse_decode(deserializer);
+            <Option<Vec<crate::api::live::cgyy::CgyyOrderDto>>>::sse_decode(deserializer);
+        let mut var_order =
+            <Option<crate::api::live::cgyy::CgyyOrderDto>>::sse_decode(deserializer);
         let mut var_lockCode =
-            <Option<crate::api::live::CgyyLockCodeDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::cgyy::CgyyLockCodeDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CgyyLoadResponse {
+        return crate::api::live::cgyy::CgyyLoadResponse {
             venues: var_venues,
             day: var_day,
             orders: var_orders,
@@ -4891,7 +4957,7 @@ impl SseDecode for crate::api::live::CgyyLoadResponse {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyLockCodeDto {
+impl SseDecode for crate::api::live::cgyy::CgyyLockCodeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_qrCode = <Option<String>>::sse_decode(deserializer);
@@ -4905,7 +4971,7 @@ impl SseDecode for crate::api::live::CgyyLockCodeDto {
         let mut var_reservationDateDetail = <Option<String>>::sse_decode(deserializer);
         let mut var_reservationStartDate = <Option<String>>::sse_decode(deserializer);
         let mut var_reservationEndDate = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::CgyyLockCodeDto {
+        return crate::api::live::cgyy::CgyyLockCodeDto {
             qr_code: var_qrCode,
             due_date: var_dueDate,
             trade_no: var_tradeNo,
@@ -4921,7 +4987,7 @@ impl SseDecode for crate::api::live::CgyyLockCodeDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyOrderDto {
+impl SseDecode for crate::api::live::cgyy::CgyyOrderDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_orderStatus = <Option<i64>>::sse_decode(deserializer);
@@ -4932,7 +4998,7 @@ impl SseDecode for crate::api::live::CgyyOrderDto {
         let mut var_date = <String>::sse_decode(deserializer);
         let mut var_time = <String>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
-        return crate::api::live::CgyyOrderDto {
+        return crate::api::live::cgyy::CgyyOrderDto {
             order_status: var_orderStatus,
             check_status: var_checkStatus,
             can_cancel: var_canCancel,
@@ -4945,31 +5011,31 @@ impl SseDecode for crate::api::live::CgyyOrderDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyyPurposeDto {
+impl SseDecode for crate::api::live::cgyy::CgyyPurposeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <i64>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
-        return crate::api::live::CgyyPurposeDto {
+        return crate::api::live::cgyy::CgyyPurposeDto {
             id: var_id,
             name: var_name,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CgyyReviewDto {
+impl SseDecode for crate::api::live::cgyy::CgyyReviewDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
-        let mut var_orders = <Vec<crate::api::live::CgyyOrderDto>>::sse_decode(deserializer);
-        return crate::api::live::CgyyReviewDto {
+        let mut var_orders = <Vec<crate::api::live::cgyy::CgyyOrderDto>>::sse_decode(deserializer);
+        return crate::api::live::cgyy::CgyyReviewDto {
             id: var_id,
             orders: var_orders,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CgyySiteDto {
+impl SseDecode for crate::api::live::cgyy::CgyySiteDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <i64>::sse_decode(deserializer);
@@ -4979,7 +5045,7 @@ impl SseDecode for crate::api::live::CgyySiteDto {
         let mut var_seats = <Option<i64>>::sse_decode(deserializer);
         let mut var_openStart = <String>::sse_decode(deserializer);
         let mut var_openEnd = <String>::sse_decode(deserializer);
-        return crate::api::live::CgyySiteDto {
+        return crate::api::live::cgyy::CgyySiteDto {
             id: var_id,
             name: var_name,
             venue: var_venue,
@@ -4991,24 +5057,24 @@ impl SseDecode for crate::api::live::CgyySiteDto {
     }
 }
 
-impl SseDecode for crate::api::live::CgyySlotDto {
+impl SseDecode for crate::api::live::cgyy::CgyySlotDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_time = <String>::sse_decode(deserializer);
         let mut var_status = <String>::sse_decode(deserializer);
-        return crate::api::live::CgyySlotDto {
+        return crate::api::live::cgyy::CgyySlotDto {
             time: var_time,
             status: var_status,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CgyySpaceDto {
+impl SseDecode for crate::api::live::cgyy::CgyySpaceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_slots = <Vec<crate::api::live::CgyySlotDto>>::sse_decode(deserializer);
-        return crate::api::live::CgyySpaceDto {
+        let mut var_slots = <Vec<crate::api::live::cgyy::CgyySlotDto>>::sse_decode(deserializer);
+        return crate::api::live::cgyy::CgyySpaceDto {
             name: var_name,
             slots: var_slots,
         };
@@ -5130,25 +5196,25 @@ impl SseDecode for crate::api::mirror::CheckInStatus {
     }
 }
 
-impl SseDecode for crate::api::live::CheckinLoadProgressDto {
+impl SseDecode for crate::api::live::checkin::CheckinLoadProgressDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_phase = <String>::sse_decode(deserializer);
         let mut var_elapsedMs = <Option<i64>>::sse_decode(deserializer);
-        return crate::api::live::CheckinLoadProgressDto {
+        return crate::api::live::checkin::CheckinLoadProgressDto {
             phase: var_phase,
             elapsed_ms: var_elapsedMs,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CheckinLoadProgressResponse {
+impl SseDecode for crate::api::live::checkin::CheckinLoadProgressResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::CheckinLoadProgressDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::checkin::CheckinLoadProgressDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CheckinLoadProgressResponse {
+        return crate::api::live::checkin::CheckinLoadProgressResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -5246,27 +5312,27 @@ impl SseDecode for crate::api::mirror::ClassroomSort {
     }
 }
 
-impl SseDecode for crate::api::live::CountPairDto {
+impl SseDecode for crate::api::live::library::CountPairDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_available = <i32>::sse_decode(deserializer);
         let mut var_total = <i32>::sse_decode(deserializer);
-        return crate::api::live::CountPairDto {
+        return crate::api::live::library::CountPairDto {
             available: var_available,
             total: var_total,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CourseAnnouncementDetailDto {
+impl SseDecode for crate::api::live::learning::CourseAnnouncementDetailDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_content = <Option<String>>::sse_decode(deserializer);
         let mut var_attachments =
-            <Vec<crate::api::live::LearningAttachmentDto>>::sse_decode(deserializer);
-        return crate::api::live::CourseAnnouncementDetailDto {
+            <Vec<crate::api::live::learning::LearningAttachmentDto>>::sse_decode(deserializer);
+        return crate::api::live::learning::CourseAnnouncementDetailDto {
             id: var_id,
             title: var_title,
             content: var_content,
@@ -5275,26 +5341,28 @@ impl SseDecode for crate::api::live::CourseAnnouncementDetailDto {
     }
 }
 
-impl SseDecode for crate::api::live::CourseAnnouncementDetailResponse {
+impl SseDecode for crate::api::live::learning::CourseAnnouncementDetailResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::CourseAnnouncementDetailDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::learning::CourseAnnouncementDetailDto>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CourseAnnouncementDetailResponse {
+        return crate::api::live::learning::CourseAnnouncementDetailResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CourseAnnouncementDto {
+impl SseDecode for crate::api::live::learning::CourseAnnouncementDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_publishedAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::CourseAnnouncementDto {
+        return crate::api::live::learning::CourseAnnouncementDto {
             id: var_id,
             title: var_title,
             published_at: var_publishedAt,
@@ -5302,20 +5370,22 @@ impl SseDecode for crate::api::live::CourseAnnouncementDto {
     }
 }
 
-impl SseDecode for crate::api::live::CourseAnnouncementsResponse {
+impl SseDecode for crate::api::live::learning::CourseAnnouncementsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<Vec<crate::api::live::CourseAnnouncementDto>>>::sse_decode(deserializer);
+            <Option<Vec<crate::api::live::learning::CourseAnnouncementDto>>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CourseAnnouncementsResponse {
+        return crate::api::live::learning::CourseAnnouncementsResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::CourseAssessmentDto {
+impl SseDecode for crate::api::live::learning::CourseAssessmentDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -5324,7 +5394,7 @@ impl SseDecode for crate::api::live::CourseAssessmentDto {
         let mut var_dueAt = <Option<String>>::sse_decode(deserializer);
         let mut var_score = <Option<String>>::sse_decode(deserializer);
         let mut var_sourceUrl = <String>::sse_decode(deserializer);
-        return crate::api::live::CourseAssessmentDto {
+        return crate::api::live::learning::CourseAssessmentDto {
             id: var_id,
             title: var_title,
             starts_at: var_startsAt,
@@ -5335,13 +5405,15 @@ impl SseDecode for crate::api::live::CourseAssessmentDto {
     }
 }
 
-impl SseDecode for crate::api::live::CourseAssessmentsResponse {
+impl SseDecode for crate::api::live::learning::CourseAssessmentsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<Vec<crate::api::live::CourseAssessmentDto>>>::sse_decode(deserializer);
+            <Option<Vec<crate::api::live::learning::CourseAssessmentDto>>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CourseAssessmentsResponse {
+        return crate::api::live::learning::CourseAssessmentsResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -5366,7 +5438,7 @@ impl SseDecode for crate::api::reminder_planning::CourseReminderSeed {
     }
 }
 
-impl SseDecode for crate::api::live::CourseResourceDto {
+impl SseDecode for crate::api::live::learning::CourseResourceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -5375,7 +5447,7 @@ impl SseDecode for crate::api::live::CourseResourceDto {
         let mut var_downloadable = <bool>::sse_decode(deserializer);
         let mut var_updatedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_extension_ = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::CourseResourceDto {
+        return crate::api::live::learning::CourseResourceDto {
             id: var_id,
             name: var_name,
             folder: var_folder,
@@ -5386,13 +5458,14 @@ impl SseDecode for crate::api::live::CourseResourceDto {
     }
 }
 
-impl SseDecode for crate::api::live::CourseResourcePageDto {
+impl SseDecode for crate::api::live::learning::CourseResourcePageDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_items = <Vec<crate::api::live::CourseResourceDto>>::sse_decode(deserializer);
+        let mut var_items =
+            <Vec<crate::api::live::learning::CourseResourceDto>>::sse_decode(deserializer);
         let mut var_page = <u32>::sse_decode(deserializer);
         let mut var_hasNext = <bool>::sse_decode(deserializer);
-        return crate::api::live::CourseResourcePageDto {
+        return crate::api::live::learning::CourseResourcePageDto {
             items: var_items,
             page: var_page,
             has_next: var_hasNext,
@@ -5400,13 +5473,13 @@ impl SseDecode for crate::api::live::CourseResourcePageDto {
     }
 }
 
-impl SseDecode for crate::api::live::CourseResourcePageResponse {
+impl SseDecode for crate::api::live::learning::CourseResourcePageResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::CourseResourcePageDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::learning::CourseResourcePageDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::CourseResourcePageResponse {
+        return crate::api::live::learning::CourseResourcePageResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -5427,7 +5500,7 @@ impl SseDecode for crate::api::mirror::DemoScope {
     }
 }
 
-impl SseDecode for crate::api::live::EvaluationCourseDto {
+impl SseDecode for crate::api::live::evaluation::EvaluationCourseDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -5436,8 +5509,8 @@ impl SseDecode for crate::api::live::EvaluationCourseDto {
         let mut var_questionnaireName = <Option<String>>::sse_decode(deserializer);
         let mut var_category = <Option<String>>::sse_decode(deserializer);
         let mut var_status =
-            <crate::api::live::EvaluationCourseStatusDto>::sse_decode(deserializer);
-        return crate::api::live::EvaluationCourseDto {
+            <crate::api::live::evaluation::EvaluationCourseStatusDto>::sse_decode(deserializer);
+        return crate::api::live::evaluation::EvaluationCourseDto {
             id: var_id,
             course_name: var_courseName,
             teacher_name: var_teacherName,
@@ -5448,14 +5521,14 @@ impl SseDecode for crate::api::live::EvaluationCourseDto {
     }
 }
 
-impl SseDecode for crate::api::live::EvaluationCourseStatusDto {
+impl SseDecode for crate::api::live::evaluation::EvaluationCourseStatusDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::live::EvaluationCourseStatusDto::Pending,
-            1 => crate::api::live::EvaluationCourseStatusDto::Completed,
-            2 => crate::api::live::EvaluationCourseStatusDto::Unknown,
+            0 => crate::api::live::evaluation::EvaluationCourseStatusDto::Pending,
+            1 => crate::api::live::evaluation::EvaluationCourseStatusDto::Completed,
+            2 => crate::api::live::evaluation::EvaluationCourseStatusDto::Unknown,
             _ => unreachable!("Invalid variant for EvaluationCourseStatusDto: {}", inner),
         };
     }
@@ -5493,7 +5566,7 @@ impl SseDecode for crate::api::mirror::FailureCode {
     }
 }
 
-impl SseDecode for crate::api::live::FinanceIncomeEntryDto {
+impl SseDecode for crate::api::live::finance::FinanceIncomeEntryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -5506,7 +5579,7 @@ impl SseDecode for crate::api::live::FinanceIncomeEntryDto {
         let mut var_recordedDate = <Option<String>>::sse_decode(deserializer);
         let mut var_year = <Option<String>>::sse_decode(deserializer);
         let mut var_month = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::FinanceIncomeEntryDto {
+        return crate::api::live::finance::FinanceIncomeEntryDto {
             id: var_id,
             project: var_project,
             description: var_description,
@@ -5521,14 +5594,14 @@ impl SseDecode for crate::api::live::FinanceIncomeEntryDto {
     }
 }
 
-impl SseDecode for crate::api::live::FinanceIncomeReportDto {
+impl SseDecode for crate::api::live::finance::FinanceIncomeReportDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_entries =
-            <Vec<crate::api::live::FinanceIncomeEntryDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::finance::FinanceIncomeEntryDto>>::sse_decode(deserializer);
         let mut var_total = <u32>::sse_decode(deserializer);
         let mut var_fetchedAt = <String>::sse_decode(deserializer);
-        return crate::api::live::FinanceIncomeReportDto {
+        return crate::api::live::finance::FinanceIncomeReportDto {
             entries: var_entries,
             total: var_total,
             fetched_at: var_fetchedAt,
@@ -5536,13 +5609,13 @@ impl SseDecode for crate::api::live::FinanceIncomeReportDto {
     }
 }
 
-impl SseDecode for crate::api::live::FinanceIncomeResponse {
+impl SseDecode for crate::api::live::finance::FinanceIncomeResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::FinanceIncomeReportDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::finance::FinanceIncomeReportDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::FinanceIncomeResponse {
+        return crate::api::live::finance::FinanceIncomeResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -5621,13 +5694,13 @@ impl SseDecode for crate::api::mirror::GradeSummary {
     }
 }
 
-impl SseDecode for crate::api::live::GradeTermsResponse {
+impl SseDecode for crate::api::live::academic::GradeTermsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_terms = <Vec<crate::api::mirror::ScheduleTerm>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
         let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::GradeTermsResponse {
+        return crate::api::live::academic::GradeTermsResponse {
             terms: var_terms,
             failure: var_failure,
             failure_detail: var_failureDetail,
@@ -5635,15 +5708,15 @@ impl SseDecode for crate::api::live::GradeTermsResponse {
     }
 }
 
-impl SseDecode for crate::api::live::GraduateCreditMapDto {
+impl SseDecode for crate::api::live::graduate::GraduateCreditMapDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_summary =
-            <Option<crate::api::live::GraduateCreditNodeDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::graduate::GraduateCreditNodeDto>>::sse_decode(deserializer);
         let mut var_nodes =
-            <Vec<crate::api::live::GraduateCreditNodeDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::graduate::GraduateCreditNodeDto>>::sse_decode(deserializer);
         let mut var_notice = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::GraduateCreditMapDto {
+        return crate::api::live::graduate::GraduateCreditMapDto {
             summary: var_summary,
             nodes: var_nodes,
             notice: var_notice,
@@ -5651,29 +5724,30 @@ impl SseDecode for crate::api::live::GraduateCreditMapDto {
     }
 }
 
-impl SseDecode for crate::api::live::GraduateCreditMapResponse {
+impl SseDecode for crate::api::live::graduate::GraduateCreditMapResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::GraduateCreditMapDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::graduate::GraduateCreditMapDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::GraduateCreditMapResponse {
+        return crate::api::live::graduate::GraduateCreditMapResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::GraduateCreditMetricsDto {
+impl SseDecode for crate::api::live::graduate::GraduateCreditMetricsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_state = <crate::api::live::GraduateCreditStateDto>::sse_decode(deserializer);
+        let mut var_state =
+            <crate::api::live::graduate::GraduateCreditStateDto>::sse_decode(deserializer);
         let mut var_required_ = <Option<f64>>::sse_decode(deserializer);
         let mut var_earned = <Option<f64>>::sse_decode(deserializer);
         let mut var_pending = <Option<f64>>::sse_decode(deserializer);
         let mut var_remaining = <Option<f64>>::sse_decode(deserializer);
         let mut var_ratio = <Option<f64>>::sse_decode(deserializer);
-        return crate::api::live::GraduateCreditMetricsDto {
+        return crate::api::live::graduate::GraduateCreditMetricsDto {
             state: var_state,
             required: var_required_,
             earned: var_earned,
@@ -5684,15 +5758,18 @@ impl SseDecode for crate::api::live::GraduateCreditMetricsDto {
     }
 }
 
-impl SseDecode for crate::api::live::GraduateCreditNodeDto {
+impl SseDecode for crate::api::live::graduate::GraduateCreditNodeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_sourceIndex = <u32>::sse_decode(deserializer);
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_progress =
-            <Option<crate::api::live::GraduateCreditMetricsDto>>::sse_decode(deserializer);
-        let mut var_rows = <Vec<crate::api::live::GraduateCreditRowDto>>::sse_decode(deserializer);
-        return crate::api::live::GraduateCreditNodeDto {
+            <Option<crate::api::live::graduate::GraduateCreditMetricsDto>>::sse_decode(
+                deserializer,
+            );
+        let mut var_rows =
+            <Vec<crate::api::live::graduate::GraduateCreditRowDto>>::sse_decode(deserializer);
+        return crate::api::live::graduate::GraduateCreditNodeDto {
             source_index: var_sourceIndex,
             title: var_title,
             progress: var_progress,
@@ -5701,7 +5778,7 @@ impl SseDecode for crate::api::live::GraduateCreditNodeDto {
     }
 }
 
-impl SseDecode for crate::api::live::GraduateCreditRowDto {
+impl SseDecode for crate::api::live::graduate::GraduateCreditRowDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
@@ -5710,7 +5787,7 @@ impl SseDecode for crate::api::live::GraduateCreditRowDto {
         let mut var_completed = <Option<bool>>::sse_decode(deserializer);
         let mut var_credit = <Option<f64>>::sse_decode(deserializer);
         let mut var_semester = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::GraduateCreditRowDto {
+        return crate::api::live::graduate::GraduateCreditRowDto {
             title: var_title,
             detail: var_detail,
             is_course: var_isCourse,
@@ -5721,27 +5798,27 @@ impl SseDecode for crate::api::live::GraduateCreditRowDto {
     }
 }
 
-impl SseDecode for crate::api::live::GraduateCreditStateDto {
+impl SseDecode for crate::api::live::graduate::GraduateCreditStateDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::live::GraduateCreditStateDto::Unknown,
-            1 => crate::api::live::GraduateCreditStateDto::NoMinimum,
-            2 => crate::api::live::GraduateCreditStateDto::Incomplete,
-            3 => crate::api::live::GraduateCreditStateDto::RequirementMet,
+            0 => crate::api::live::graduate::GraduateCreditStateDto::Unknown,
+            1 => crate::api::live::graduate::GraduateCreditStateDto::NoMinimum,
+            2 => crate::api::live::graduate::GraduateCreditStateDto::Incomplete,
+            3 => crate::api::live::graduate::GraduateCreditStateDto::RequirementMet,
             _ => unreachable!("Invalid variant for GraduateCreditStateDto: {}", inner),
         };
     }
 }
 
-impl SseDecode for crate::api::live::GraduateProgressDto {
+impl SseDecode for crate::api::live::graduate::GraduateProgressDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_required_ = <Option<f64>>::sse_decode(deserializer);
         let mut var_earned = <Option<f64>>::sse_decode(deserializer);
         let mut var_pending = <Option<f64>>::sse_decode(deserializer);
-        return crate::api::live::GraduateProgressDto {
+        return crate::api::live::graduate::GraduateProgressDto {
             required: var_required_,
             earned: var_earned,
             pending: var_pending,
@@ -5749,19 +5826,20 @@ impl SseDecode for crate::api::live::GraduateProgressDto {
     }
 }
 
-impl SseDecode for crate::api::live::GraduateResponse {
+impl SseDecode for crate::api::live::graduate::GraduateResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::AcademicDataDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::graduate::AcademicDataDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::GraduateResponse {
+        return crate::api::live::graduate::GraduateResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::GraduateRowDto {
+impl SseDecode for crate::api::live::graduate::GraduateRowDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
@@ -5770,7 +5848,7 @@ impl SseDecode for crate::api::live::GraduateRowDto {
         let mut var_completed = <Option<bool>>::sse_decode(deserializer);
         let mut var_credit = <Option<f64>>::sse_decode(deserializer);
         let mut var_semester = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::GraduateRowDto {
+        return crate::api::live::graduate::GraduateRowDto {
             title: var_title,
             detail: var_detail,
             is_course: var_isCourse,
@@ -5781,14 +5859,15 @@ impl SseDecode for crate::api::live::GraduateRowDto {
     }
 }
 
-impl SseDecode for crate::api::live::GraduateSectionDto {
+impl SseDecode for crate::api::live::graduate::GraduateSectionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
-        let mut var_rows = <Vec<crate::api::live::GraduateRowDto>>::sse_decode(deserializer);
+        let mut var_rows =
+            <Vec<crate::api::live::graduate::GraduateRowDto>>::sse_decode(deserializer);
         let mut var_progress =
-            <Option<crate::api::live::GraduateProgressDto>>::sse_decode(deserializer);
-        return crate::api::live::GraduateSectionDto {
+            <Option<crate::api::live::graduate::GraduateProgressDto>>::sse_decode(deserializer);
+        return crate::api::live::graduate::GraduateSectionDto {
             title: var_title,
             rows: var_rows,
             progress: var_progress,
@@ -5796,13 +5875,13 @@ impl SseDecode for crate::api::live::GraduateSectionDto {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkAttachmentDto {
+impl SseDecode for crate::api::live::homework::HomeworkAttachmentDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_kind = <String>::sse_decode(deserializer);
-        return crate::api::live::HomeworkAttachmentDto {
+        return crate::api::live::homework::HomeworkAttachmentDto {
             id: var_id,
             name: var_name,
             kind: var_kind,
@@ -5810,30 +5889,30 @@ impl SseDecode for crate::api::live::HomeworkAttachmentDto {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkCapabilitiesResponse {
+impl SseDecode for crate::api::live::homework::HomeworkCapabilitiesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<Vec<crate::api::live::HomeworkCapabilityEvidenceDto>>>::sse_decode(
+            <Option<Vec<crate::api::live::homework::HomeworkCapabilityEvidenceDto>>>::sse_decode(
                 deserializer,
             );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::HomeworkCapabilitiesResponse {
+        return crate::api::live::homework::HomeworkCapabilitiesResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkCapabilityEvidenceDto {
+impl SseDecode for crate::api::live::homework::HomeworkCapabilityEvidenceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_capability = <String>::sse_decode(deserializer);
         let mut var_state =
-            <crate::api::live::HomeworkCapabilityStateDto>::sse_decode(deserializer);
+            <crate::api::live::homework::HomeworkCapabilityStateDto>::sse_decode(deserializer);
         let mut var_reason = <String>::sse_decode(deserializer);
         let mut var_evidence = <String>::sse_decode(deserializer);
-        return crate::api::live::HomeworkCapabilityEvidenceDto {
+        return crate::api::live::homework::HomeworkCapabilityEvidenceDto {
             capability: var_capability,
             state: var_state,
             reason: var_reason,
@@ -5842,17 +5921,17 @@ impl SseDecode for crate::api::live::HomeworkCapabilityEvidenceDto {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkCapabilityStateDto {
+impl SseDecode for crate::api::live::homework::HomeworkCapabilityStateDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::live::HomeworkCapabilityStateDto::Available,
-            1 => crate::api::live::HomeworkCapabilityStateDto::Unknown,
-            2 => crate::api::live::HomeworkCapabilityStateDto::Unsupported,
-            3 => crate::api::live::HomeworkCapabilityStateDto::ProtocolChanged,
-            4 => crate::api::live::HomeworkCapabilityStateDto::TempUnavailable,
-            5 => crate::api::live::HomeworkCapabilityStateDto::AuthRequired,
+            0 => crate::api::live::homework::HomeworkCapabilityStateDto::Available,
+            1 => crate::api::live::homework::HomeworkCapabilityStateDto::Unknown,
+            2 => crate::api::live::homework::HomeworkCapabilityStateDto::Unsupported,
+            3 => crate::api::live::homework::HomeworkCapabilityStateDto::ProtocolChanged,
+            4 => crate::api::live::homework::HomeworkCapabilityStateDto::TempUnavailable,
+            5 => crate::api::live::homework::HomeworkCapabilityStateDto::AuthRequired,
             _ => unreachable!("Invalid variant for HomeworkCapabilityStateDto: {}", inner),
         };
     }
@@ -5872,7 +5951,7 @@ impl SseDecode for crate::api::rules::HomeworkDeadlineStatus {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkDetailResponse {
+impl SseDecode for crate::api::live::homework::HomeworkDetailResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_sourceUrl = <Option<String>>::sse_decode(deserializer);
@@ -5884,7 +5963,7 @@ impl SseDecode for crate::api::live::HomeworkDetailResponse {
         let mut var_submittedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_stale = <bool>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::HomeworkDetailResponse {
+        return crate::api::live::homework::HomeworkDetailResponse {
             source_url: var_sourceUrl,
             content: var_content,
             published_at: var_publishedAt,
@@ -5898,13 +5977,13 @@ impl SseDecode for crate::api::live::HomeworkDetailResponse {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkFileDownloadResponse {
+impl SseDecode for crate::api::live::homework::HomeworkFileDownloadResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <Option<String>>::sse_decode(deserializer);
         let mut var_bytes = <Option<Vec<u8>>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::HomeworkFileDownloadResponse {
+        return crate::api::live::homework::HomeworkFileDownloadResponse {
             name: var_name,
             bytes: var_bytes,
             failure: var_failure,
@@ -5912,13 +5991,13 @@ impl SseDecode for crate::api::live::HomeworkFileDownloadResponse {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkFileWorkspaceResponse {
+impl SseDecode for crate::api::live::homework::HomeworkFileWorkspaceResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::HomeworkWorkspaceDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::homework::HomeworkWorkspaceDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::HomeworkFileWorkspaceResponse {
+        return crate::api::live::homework::HomeworkFileWorkspaceResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -5955,27 +6034,29 @@ impl SseDecode for crate::api::mirror::HomeworkItem {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkPendingResponse {
+impl SseDecode for crate::api::live::homework::HomeworkPendingResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<Vec<crate::api::live::HomeworkPendingSubmissionDto>>>::sse_decode(deserializer);
+            <Option<Vec<crate::api::live::homework::HomeworkPendingSubmissionDto>>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::HomeworkPendingResponse {
+        return crate::api::live::homework::HomeworkPendingResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkPendingSubmissionDto {
+impl SseDecode for crate::api::live::homework::HomeworkPendingSubmissionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_handle = <String>::sse_decode(deserializer);
         let mut var_assignmentId = <String>::sse_decode(deserializer);
         let mut var_fileName = <String>::sse_decode(deserializer);
         let mut var_size = <i64>::sse_decode(deserializer);
-        return crate::api::live::HomeworkPendingSubmissionDto {
+        return crate::api::live::homework::HomeworkPendingSubmissionDto {
             handle: var_handle,
             assignment_id: var_assignmentId,
             file_name: var_fileName,
@@ -5984,12 +6065,12 @@ impl SseDecode for crate::api::live::HomeworkPendingSubmissionDto {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkRecoveryResponse {
+impl SseDecode for crate::api::live::homework::HomeworkRecoveryResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_configured = <Option<bool>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::HomeworkRecoveryResponse {
+        return crate::api::live::homework::HomeworkRecoveryResponse {
             configured: var_configured,
             failure: var_failure,
         };
@@ -6045,13 +6126,13 @@ impl SseDecode for crate::api::mirror::HomeworkStatus {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkUploadReceiptDto {
+impl SseDecode for crate::api::live::homework::HomeworkUploadReceiptDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_handle = <String>::sse_decode(deserializer);
         let mut var_fileName = <String>::sse_decode(deserializer);
         let mut var_size = <i64>::sse_decode(deserializer);
-        return crate::api::live::HomeworkUploadReceiptDto {
+        return crate::api::live::homework::HomeworkUploadReceiptDto {
             handle: var_handle,
             file_name: var_fileName,
             size: var_size,
@@ -6059,20 +6140,22 @@ impl SseDecode for crate::api::live::HomeworkUploadReceiptDto {
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkUploadResponse {
+impl SseDecode for crate::api::live::homework::HomeworkUploadResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::HomeworkUploadReceiptDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::homework::HomeworkUploadReceiptDto>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::HomeworkUploadResponse {
+        return crate::api::live::homework::HomeworkUploadResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::HomeworkWorkspaceDto {
+impl SseDecode for crate::api::live::homework::HomeworkWorkspaceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_assignmentId = <String>::sse_decode(deserializer);
@@ -6084,11 +6167,11 @@ impl SseDecode for crate::api::live::HomeworkWorkspaceDto {
         let mut var_submittedText = <Option<String>>::sse_decode(deserializer);
         let mut var_feedback = <Option<String>>::sse_decode(deserializer);
         let mut var_attachments =
-            <Vec<crate::api::live::HomeworkAttachmentDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::homework::HomeworkAttachmentDto>>::sse_decode(deserializer);
         let mut var_canSubmitFile = <bool>::sse_decode(deserializer);
         let mut var_blockedReason = <Option<String>>::sse_decode(deserializer);
         let mut var_fileLimitBytes = <i64>::sse_decode(deserializer);
-        return crate::api::live::HomeworkWorkspaceDto {
+        return crate::api::live::homework::HomeworkWorkspaceDto {
             assignment_id: var_assignmentId,
             allowed_methods: var_allowedMethods,
             allowed_extensions: var_allowedExtensions,
@@ -6119,34 +6202,34 @@ impl SseDecode for i64 {
     }
 }
 
-impl SseDecode for crate::api::live::LearningAttachmentDto {
+impl SseDecode for crate::api::live::learning::LearningAttachmentDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
-        return crate::api::live::LearningAttachmentDto {
+        return crate::api::live::learning::LearningAttachmentDto {
             id: var_id,
             name: var_name,
         };
     }
 }
 
-impl SseDecode for crate::api::live::LearningCapabilitiesDto {
+impl SseDecode for crate::api::live::learning::LearningCapabilitiesDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_columns =
-            <crate::api::live::LearningCapabilityStateDto>::sse_decode(deserializer);
+            <crate::api::live::learning::LearningCapabilityStateDto>::sse_decode(deserializer);
         let mut var_announcements =
-            <crate::api::live::LearningCapabilityStateDto>::sse_decode(deserializer);
+            <crate::api::live::learning::LearningCapabilityStateDto>::sse_decode(deserializer);
         let mut var_resources =
-            <crate::api::live::LearningCapabilityStateDto>::sse_decode(deserializer);
+            <crate::api::live::learning::LearningCapabilityStateDto>::sse_decode(deserializer);
         let mut var_assessments =
-            <crate::api::live::LearningCapabilityStateDto>::sse_decode(deserializer);
+            <crate::api::live::learning::LearningCapabilityStateDto>::sse_decode(deserializer);
         let mut var_resourceDownload =
-            <crate::api::live::LearningCapabilityStateDto>::sse_decode(deserializer);
+            <crate::api::live::learning::LearningCapabilityStateDto>::sse_decode(deserializer);
         let mut var_announcementDownload =
-            <crate::api::live::LearningCapabilityStateDto>::sse_decode(deserializer);
-        return crate::api::live::LearningCapabilitiesDto {
+            <crate::api::live::learning::LearningCapabilityStateDto>::sse_decode(deserializer);
+        return crate::api::live::learning::LearningCapabilitiesDto {
             columns: var_columns,
             announcements: var_announcements,
             resources: var_resources,
@@ -6157,42 +6240,43 @@ impl SseDecode for crate::api::live::LearningCapabilitiesDto {
     }
 }
 
-impl SseDecode for crate::api::live::LearningCapabilitiesResponse {
+impl SseDecode for crate::api::live::learning::LearningCapabilitiesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::LearningCapabilitiesDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::learning::LearningCapabilitiesDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::LearningCapabilitiesResponse {
+        return crate::api::live::learning::LearningCapabilitiesResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::LearningCapabilityStateDto {
+impl SseDecode for crate::api::live::learning::LearningCapabilityStateDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::live::LearningCapabilityStateDto::Unknown,
-            1 => crate::api::live::LearningCapabilityStateDto::Available,
-            2 => crate::api::live::LearningCapabilityStateDto::AuthRequired,
-            3 => crate::api::live::LearningCapabilityStateDto::TemporarilyUnavailable,
-            4 => crate::api::live::LearningCapabilityStateDto::ProtocolChanged,
-            5 => crate::api::live::LearningCapabilityStateDto::AccessDenied,
+            0 => crate::api::live::learning::LearningCapabilityStateDto::Unknown,
+            1 => crate::api::live::learning::LearningCapabilityStateDto::Available,
+            2 => crate::api::live::learning::LearningCapabilityStateDto::AuthRequired,
+            3 => crate::api::live::learning::LearningCapabilityStateDto::TemporarilyUnavailable,
+            4 => crate::api::live::learning::LearningCapabilityStateDto::ProtocolChanged,
+            5 => crate::api::live::learning::LearningCapabilityStateDto::AccessDenied,
             _ => unreachable!("Invalid variant for LearningCapabilityStateDto: {}", inner),
         };
     }
 }
 
-impl SseDecode for crate::api::live::LearningColumnDto {
+impl SseDecode for crate::api::live::learning::LearningColumnDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
-        let mut var_kind = <crate::api::live::LearningColumnKindDto>::sse_decode(deserializer);
-        return crate::api::live::LearningColumnDto {
+        let mut var_kind =
+            <crate::api::live::learning::LearningColumnKindDto>::sse_decode(deserializer);
+        return crate::api::live::learning::LearningColumnDto {
             id: var_id,
             name: var_name,
             kind: var_kind,
@@ -6200,32 +6284,32 @@ impl SseDecode for crate::api::live::LearningColumnDto {
     }
 }
 
-impl SseDecode for crate::api::live::LearningColumnKindDto {
+impl SseDecode for crate::api::live::learning::LearningColumnKindDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::live::LearningColumnKindDto::Announcement,
-            1 => crate::api::live::LearningColumnKindDto::Assessment,
+            0 => crate::api::live::learning::LearningColumnKindDto::Announcement,
+            1 => crate::api::live::learning::LearningColumnKindDto::Assessment,
             _ => unreachable!("Invalid variant for LearningColumnKindDto: {}", inner),
         };
     }
 }
 
-impl SseDecode for crate::api::live::LearningColumnsResponse {
+impl SseDecode for crate::api::live::learning::LearningColumnsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<Vec<crate::api::live::LearningColumnDto>>>::sse_decode(deserializer);
+            <Option<Vec<crate::api::live::learning::LearningColumnDto>>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::LearningColumnsResponse {
+        return crate::api::live::learning::LearningColumnsResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::LearningCourseDto {
+impl SseDecode for crate::api::live::learning::LearningCourseDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6233,7 +6317,7 @@ impl SseDecode for crate::api::live::LearningCourseDto {
         let mut var_teacher = <Option<String>>::sse_decode(deserializer);
         let mut var_term = <Option<String>>::sse_decode(deserializer);
         let mut var_sourceUrl = <String>::sse_decode(deserializer);
-        return crate::api::live::LearningCourseDto {
+        return crate::api::live::learning::LearningCourseDto {
             id: var_id,
             name: var_name,
             teacher: var_teacher,
@@ -6243,25 +6327,25 @@ impl SseDecode for crate::api::live::LearningCourseDto {
     }
 }
 
-impl SseDecode for crate::api::live::LearningCoursesResponse {
+impl SseDecode for crate::api::live::learning::LearningCoursesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<Vec<crate::api::live::LearningCourseDto>>>::sse_decode(deserializer);
+            <Option<Vec<crate::api::live::learning::LearningCourseDto>>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::LearningCoursesResponse {
+        return crate::api::live::learning::LearningCoursesResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::LearningSnapshotResponse {
+impl SseDecode for crate::api::live::snapshots::LearningSnapshotResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_bytes = <Option<Vec<u8>>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::LearningSnapshotResponse {
+        return crate::api::live::snapshots::LearningSnapshotResponse {
             bytes: var_bytes,
             failure: var_failure,
         };
@@ -6348,18 +6432,21 @@ impl SseDecode for crate::api::mirror::LibraryBookingsResponse {
     }
 }
 
-impl SseDecode for crate::api::live::LibraryCampusStatsDto {
+impl SseDecode for crate::api::live::library::LibraryCampusStatsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_people = <i32>::sse_decode(deserializer);
         let mut var_readingRooms =
-            <Vec<crate::api::live::ReadingRoomDto>>::sse_decode(deserializer);
-        let mut var_seats = <Option<crate::api::live::CountPairDto>>::sse_decode(deserializer);
-        let mut var_studyRooms = <Option<crate::api::live::CountPairDto>>::sse_decode(deserializer);
-        let mut var_lockers = <Option<crate::api::live::CountPairDto>>::sse_decode(deserializer);
-        return crate::api::live::LibraryCampusStatsDto {
+            <Vec<crate::api::live::library::ReadingRoomDto>>::sse_decode(deserializer);
+        let mut var_seats =
+            <Option<crate::api::live::library::CountPairDto>>::sse_decode(deserializer);
+        let mut var_studyRooms =
+            <Option<crate::api::live::library::CountPairDto>>::sse_decode(deserializer);
+        let mut var_lockers =
+            <Option<crate::api::live::library::CountPairDto>>::sse_decode(deserializer);
+        return crate::api::live::library::LibraryCampusStatsDto {
             id: var_id,
             name: var_name,
             people: var_people,
@@ -6389,7 +6476,7 @@ impl SseDecode for crate::api::mirror::LibraryDemoResponse {
     }
 }
 
-impl SseDecode for crate::api::live::LibraryHistoryResponse {
+impl SseDecode for crate::api::live::library::LibraryHistoryResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_bookings = <Vec<crate::api::mirror::LibraryBooking>>::sse_decode(deserializer);
@@ -6402,7 +6489,7 @@ impl SseDecode for crate::api::live::LibraryHistoryResponse {
         let mut var_stale = <bool>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
         let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::LibraryHistoryResponse {
+        return crate::api::live::library::LibraryHistoryResponse {
             bookings: var_bookings,
             page: var_page,
             page_size: var_pageSize,
@@ -6417,7 +6504,7 @@ impl SseDecode for crate::api::live::LibraryHistoryResponse {
     }
 }
 
-impl SseDecode for crate::api::live::LibraryLoanDto {
+impl SseDecode for crate::api::live::library_loans::LibraryLoanDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -6426,7 +6513,7 @@ impl SseDecode for crate::api::live::LibraryLoanDto {
         let mut var_callNumber = <Option<String>>::sse_decode(deserializer);
         let mut var_borrowedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_dueAt = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::LibraryLoanDto {
+        return crate::api::live::library_loans::LibraryLoanDto {
             id: var_id,
             title: var_title,
             author: var_author,
@@ -6437,14 +6524,15 @@ impl SseDecode for crate::api::live::LibraryLoanDto {
     }
 }
 
-impl SseDecode for crate::api::live::LibraryLoanPageDto {
+impl SseDecode for crate::api::live::library_loans::LibraryLoanPageDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_items = <Vec<crate::api::live::LibraryLoanDto>>::sse_decode(deserializer);
+        let mut var_items =
+            <Vec<crate::api::live::library_loans::LibraryLoanDto>>::sse_decode(deserializer);
         let mut var_page = <u32>::sse_decode(deserializer);
         let mut var_total = <u32>::sse_decode(deserializer);
         let mut var_hasMore = <bool>::sse_decode(deserializer);
-        return crate::api::live::LibraryLoanPageDto {
+        return crate::api::live::library_loans::LibraryLoanPageDto {
             items: var_items,
             page: var_page,
             total: var_total,
@@ -6453,35 +6541,36 @@ impl SseDecode for crate::api::live::LibraryLoanPageDto {
     }
 }
 
-impl SseDecode for crate::api::live::LibraryLoansResponse {
+impl SseDecode for crate::api::live::library_loans::LibraryLoansResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::LibraryLoanPageDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::library_loans::LibraryLoanPageDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::LibraryLoansResponse {
+        return crate::api::live::library_loans::LibraryLoansResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::LibraryQrKind {
+impl SseDecode for crate::api::live::library::LibraryQrKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <i32>::sse_decode(deserializer);
         return match inner {
-            0 => crate::api::live::LibraryQrKind::LibrarySeat,
-            1 => crate::api::live::LibraryQrKind::BookIsbn,
-            2 => crate::api::live::LibraryQrKind::Unsupported,
+            0 => crate::api::live::library::LibraryQrKind::LibrarySeat,
+            1 => crate::api::live::library::LibraryQrKind::BookIsbn,
+            2 => crate::api::live::library::LibraryQrKind::Unsupported,
             _ => unreachable!("Invalid variant for LibraryQrKind: {}", inner),
         };
     }
 }
 
-impl SseDecode for crate::api::live::LibraryQrResolutionResponse {
+impl SseDecode for crate::api::live::library::LibraryQrResolutionResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_kind = <crate::api::live::LibraryQrKind>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::live::library::LibraryQrKind>::sse_decode(deserializer);
         let mut var_isbn = <Option<String>>::sse_decode(deserializer);
         let mut var_areaId = <Option<String>>::sse_decode(deserializer);
         let mut var_areaName = <Option<String>>::sse_decode(deserializer);
@@ -6496,7 +6585,7 @@ impl SseDecode for crate::api::live::LibraryQrResolutionResponse {
         let mut var_message = <String>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
         let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::LibraryQrResolutionResponse {
+        return crate::api::live::library::LibraryQrResolutionResponse {
             kind: var_kind,
             isbn: var_isbn,
             area_id: var_areaId,
@@ -6574,14 +6663,14 @@ impl SseDecode for crate::api::mirror::LibrarySlotsResponse {
     }
 }
 
-impl SseDecode for crate::api::live::LibraryStatsDto {
+impl SseDecode for crate::api::live::library::LibraryStatsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_campuses =
-            <Vec<crate::api::live::LibraryCampusStatsDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::library::LibraryCampusStatsDto>>::sse_decode(deserializer);
         let mut var_fetchedAt = <Option<String>>::sse_decode(deserializer);
         let mut var_fromCache = <bool>::sse_decode(deserializer);
-        return crate::api::live::LibraryStatsDto {
+        return crate::api::live::library::LibraryStatsDto {
             campuses: var_campuses,
             fetched_at: var_fetchedAt,
             from_cache: var_fromCache,
@@ -6589,12 +6678,13 @@ impl SseDecode for crate::api::live::LibraryStatsDto {
     }
 }
 
-impl SseDecode for crate::api::live::LibraryStatsResponse {
+impl SseDecode for crate::api::live::library::LibraryStatsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::LibraryStatsDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::library::LibraryStatsDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::LibraryStatsResponse {
+        return crate::api::live::library::LibraryStatsResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -6649,25 +6739,27 @@ impl SseDecode for Vec<String> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::BookHitDto> {
+impl SseDecode for Vec<crate::api::live::public_catalog::BookHitDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::BookHitDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::public_catalog::BookHitDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::BookHoldingDto> {
+impl SseDecode for Vec<crate::api::live::public_catalog::BookHoldingDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::BookHoldingDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::public_catalog::BookHoldingDto>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -6685,13 +6777,13 @@ impl SseDecode for Vec<bool> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::BykcChosenRecordDto> {
+impl SseDecode for Vec<crate::api::live::bykc::BykcChosenRecordDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::BykcChosenRecordDto>::sse_decode(
+            ans_.push(<crate::api::live::bykc::BykcChosenRecordDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -6699,25 +6791,13 @@ impl SseDecode for Vec<crate::api::live::BykcChosenRecordDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::BykcCourseDto> {
+impl SseDecode for Vec<crate::api::live::bykc::BykcCourseDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::BykcCourseDto>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::live::BykcSemesterDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::BykcSemesterDto>::sse_decode(
+            ans_.push(<crate::api::live::bykc::BykcCourseDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -6725,13 +6805,13 @@ impl SseDecode for Vec<crate::api::live::BykcSemesterDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::BykcStatisticsEntryDto> {
+impl SseDecode for Vec<crate::api::live::bykc::BykcSemesterDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::BykcStatisticsEntryDto>::sse_decode(
+            ans_.push(<crate::api::live::bykc::BykcSemesterDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -6739,13 +6819,37 @@ impl SseDecode for Vec<crate::api::live::BykcStatisticsEntryDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CampusActivityDto> {
+impl SseDecode for Vec<crate::api::live::bykc::BykcStatisticsEntryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CampusActivityDto>::sse_decode(
+            ans_.push(<crate::api::live::bykc::BykcStatisticsEntryDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::campus_info::CampusActivityDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::campus_info::CampusActivityDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::campus_info::CareerEventDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::campus_info::CareerEventDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -6753,25 +6857,13 @@ impl SseDecode for Vec<crate::api::live::CampusActivityDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CareerEventDto> {
+impl SseDecode for Vec<crate::api::live::cgyy::CgyyBookingChoiceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CareerEventDto>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::live::CgyyBookingChoiceDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CgyyBookingChoiceDto>::sse_decode(
+            ans_.push(<crate::api::live::cgyy::CgyyBookingChoiceDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -6779,61 +6871,71 @@ impl SseDecode for Vec<crate::api::live::CgyyBookingChoiceDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CgyyOrderDto> {
+impl SseDecode for Vec<crate::api::live::cgyy::CgyyOrderDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CgyyOrderDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::cgyy::CgyyOrderDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CgyyPurposeDto> {
+impl SseDecode for Vec<crate::api::live::cgyy::CgyyPurposeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CgyyPurposeDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::cgyy::CgyyPurposeDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CgyySiteDto> {
+impl SseDecode for Vec<crate::api::live::cgyy::CgyySiteDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CgyySiteDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::cgyy::CgyySiteDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CgyySlotDto> {
+impl SseDecode for Vec<crate::api::live::cgyy::CgyySlotDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CgyySlotDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::cgyy::CgyySlotDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CgyySpaceDto> {
+impl SseDecode for Vec<crate::api::live::cgyy::CgyySpaceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CgyySpaceDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::cgyy::CgyySpaceDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -6893,29 +6995,27 @@ impl SseDecode for Vec<crate::api::mirror::ClassroomRow> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CourseAnnouncementDto> {
+impl SseDecode for Vec<crate::api::live::learning::CourseAnnouncementDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CourseAnnouncementDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(
+                <crate::api::live::learning::CourseAnnouncementDto>::sse_decode(deserializer),
+            );
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CourseAssessmentDto> {
+impl SseDecode for Vec<crate::api::live::learning::CourseAssessmentDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CourseAssessmentDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::live::learning::CourseAssessmentDto>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -6935,13 +7035,13 @@ impl SseDecode for Vec<crate::api::reminder_planning::CourseReminderSeed> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::CourseResourceDto> {
+impl SseDecode for Vec<crate::api::live::learning::CourseResourceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::CourseResourceDto>::sse_decode(
+            ans_.push(<crate::api::live::learning::CourseResourceDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -6949,29 +7049,27 @@ impl SseDecode for Vec<crate::api::live::CourseResourceDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::EvaluationCourseDto> {
+impl SseDecode for Vec<crate::api::live::evaluation::EvaluationCourseDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::EvaluationCourseDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(
+                <crate::api::live::evaluation::EvaluationCourseDto>::sse_decode(deserializer),
+            );
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::FinanceIncomeEntryDto> {
+impl SseDecode for Vec<crate::api::live::finance::FinanceIncomeEntryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::FinanceIncomeEntryDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::live::finance::FinanceIncomeEntryDto>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -6989,13 +7087,39 @@ impl SseDecode for Vec<crate::api::mirror::GradeCourse> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::GraduateCreditNodeDto> {
+impl SseDecode for Vec<crate::api::live::graduate::GraduateCreditNodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::GraduateCreditNodeDto>::sse_decode(
+            ans_.push(
+                <crate::api::live::graduate::GraduateCreditNodeDto>::sse_decode(deserializer),
+            );
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::graduate::GraduateCreditRowDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::graduate::GraduateCreditRowDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::graduate::GraduateRowDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::graduate::GraduateRowDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -7003,67 +7127,43 @@ impl SseDecode for Vec<crate::api::live::GraduateCreditNodeDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::GraduateCreditRowDto> {
+impl SseDecode for Vec<crate::api::live::graduate::GraduateSectionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::GraduateCreditRowDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::live::graduate::GraduateSectionDto>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::GraduateRowDto> {
+impl SseDecode for Vec<crate::api::live::homework::HomeworkAttachmentDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::GraduateRowDto>::sse_decode(deserializer));
+            ans_.push(
+                <crate::api::live::homework::HomeworkAttachmentDto>::sse_decode(deserializer),
+            );
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::GraduateSectionDto> {
+impl SseDecode for Vec<crate::api::live::homework::HomeworkCapabilityEvidenceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::GraduateSectionDto>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::live::HomeworkAttachmentDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::HomeworkAttachmentDto>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::live::HomeworkCapabilityEvidenceDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::HomeworkCapabilityEvidenceDto>::sse_decode(deserializer));
+            ans_.push(
+                <crate::api::live::homework::HomeworkCapabilityEvidenceDto>::sse_decode(
+                    deserializer,
+                ),
+            );
         }
         return ans_;
     }
@@ -7081,13 +7181,17 @@ impl SseDecode for Vec<crate::api::mirror::HomeworkItem> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::HomeworkPendingSubmissionDto> {
+impl SseDecode for Vec<crate::api::live::homework::HomeworkPendingSubmissionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::HomeworkPendingSubmissionDto>::sse_decode(deserializer));
+            ans_.push(
+                <crate::api::live::homework::HomeworkPendingSubmissionDto>::sse_decode(
+                    deserializer,
+                ),
+            );
         }
         return ans_;
     }
@@ -7107,13 +7211,27 @@ impl SseDecode for Vec<crate::api::reminder_planning::HomeworkReminderSeed> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::LearningAttachmentDto> {
+impl SseDecode for Vec<crate::api::live::learning::LearningAttachmentDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::LearningAttachmentDto>::sse_decode(
+            ans_.push(
+                <crate::api::live::learning::LearningAttachmentDto>::sse_decode(deserializer),
+            );
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::learning::LearningColumnDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::learning::LearningColumnDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -7121,27 +7239,13 @@ impl SseDecode for Vec<crate::api::live::LearningAttachmentDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::LearningColumnDto> {
+impl SseDecode for Vec<crate::api::live::learning::LearningCourseDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::LearningColumnDto>::sse_decode(
-                deserializer,
-            ));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::live::LearningCourseDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::LearningCourseDto>::sse_decode(
+            ans_.push(<crate::api::live::learning::LearningCourseDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -7175,27 +7279,25 @@ impl SseDecode for Vec<crate::api::mirror::LibraryBooking> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::LibraryCampusStatsDto> {
+impl SseDecode for Vec<crate::api::live::library::LibraryCampusStatsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::LibraryCampusStatsDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(<crate::api::live::library::LibraryCampusStatsDto>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::LibraryLoanDto> {
+impl SseDecode for Vec<crate::api::live::library_loans::LibraryLoanDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::LibraryLoanDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::library_loans::LibraryLoanDto>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -7237,25 +7339,13 @@ impl SseDecode for Vec<crate::api::mirror::LibraryVenue> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::LocalTaskDto> {
+impl SseDecode for Vec<crate::api::live::tasks::LocalTaskDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::LocalTaskDto>::sse_decode(deserializer));
-        }
-        return ans_;
-    }
-}
-
-impl SseDecode for Vec<crate::api::live::NetworkTrafficProductDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut len_ = <i32>::sse_decode(deserializer);
-        let mut ans_ = Vec::with_capacity(len_ as usize);
-        for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::NetworkTrafficProductDto>::sse_decode(
+            ans_.push(<crate::api::live::tasks::LocalTaskDto>::sse_decode(
                 deserializer,
             ));
         }
@@ -7263,13 +7353,31 @@ impl SseDecode for Vec<crate::api::live::NetworkTrafficProductDto> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::NoticeDto> {
+impl SseDecode for Vec<crate::api::live::network_account::NetworkTrafficProductDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::NoticeDto>::sse_decode(deserializer));
+            ans_.push(
+                <crate::api::live::network_account::NetworkTrafficProductDto>::sse_decode(
+                    deserializer,
+                ),
+            );
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::campus_info::NoticeDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::campus_info::NoticeDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -7311,13 +7419,15 @@ impl SseDecode for Vec<u8> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::ReadingRoomDto> {
+impl SseDecode for Vec<crate::api::live::library::ReadingRoomDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::ReadingRoomDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::library::ReadingRoomDto>::sse_decode(
+                deserializer,
+            ));
         }
         return ans_;
     }
@@ -7385,41 +7495,41 @@ impl SseDecode for Vec<crate::api::mirror::SectionState> {
     }
 }
 
-impl SseDecode for Vec<crate::api::live::ShuttleRunDto> {
+impl SseDecode for Vec<crate::api::live::public_catalog::ShuttleRunDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::ShuttleRunDto>::sse_decode(deserializer));
+            ans_.push(<crate::api::live::public_catalog::ShuttleRunDto>::sse_decode(deserializer));
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::ShuttleSectionDto> {
+impl SseDecode for Vec<crate::api::live::public_catalog::ShuttleSectionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::ShuttleSectionDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(
+                <crate::api::live::public_catalog::ShuttleSectionDto>::sse_decode(deserializer),
+            );
         }
         return ans_;
     }
 }
 
-impl SseDecode for Vec<crate::api::live::ShuttleTableDto> {
+impl SseDecode for Vec<crate::api::live::public_catalog::ShuttleTableDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut len_ = <i32>::sse_decode(deserializer);
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
-            ans_.push(<crate::api::live::ShuttleTableDto>::sse_decode(
-                deserializer,
-            ));
+            ans_.push(
+                <crate::api::live::public_catalog::ShuttleTableDto>::sse_decode(deserializer),
+            );
         }
         return ans_;
     }
@@ -7463,7 +7573,7 @@ impl SseDecode for crate::api::live::LiveScope {
     }
 }
 
-impl SseDecode for crate::api::live::LocalTaskDto {
+impl SseDecode for crate::api::live::tasks::LocalTaskDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_id = <String>::sse_decode(deserializer);
@@ -7471,7 +7581,7 @@ impl SseDecode for crate::api::live::LocalTaskDto {
         let mut var_due = <String>::sse_decode(deserializer);
         let mut var_completed = <bool>::sse_decode(deserializer);
         let mut var_sourceAssignmentId = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::LocalTaskDto {
+        return crate::api::live::tasks::LocalTaskDto {
             id: var_id,
             title: var_title,
             due: var_due,
@@ -7481,12 +7591,13 @@ impl SseDecode for crate::api::live::LocalTaskDto {
     }
 }
 
-impl SseDecode for crate::api::live::LocalTasksResponse {
+impl SseDecode for crate::api::live::tasks::LocalTasksResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<Vec<crate::api::live::LocalTaskDto>>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<Vec<crate::api::live::tasks::LocalTaskDto>>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::LocalTasksResponse {
+        return crate::api::live::tasks::LocalTasksResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -7523,26 +7634,27 @@ impl SseDecode for crate::api::live::MutationResponse {
     }
 }
 
-impl SseDecode for crate::api::live::NetworkAccountDto {
+impl SseDecode for crate::api::live::network_account::NetworkAccountDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_netFeeMinor = <Option<i64>>::sse_decode(deserializer);
         let mut var_netFeeFailure =
             <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
         let mut var_unreturnedBooks =
-            <Option<crate::api::live::PortalMetricDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::network_account::PortalMetricDto>>::sse_decode(deserializer);
         let mut var_unreadMail =
-            <Option<crate::api::live::PortalMetricDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::network_account::PortalMetricDto>>::sse_decode(deserializer);
         let mut var_cloudDriveFree =
-            <Option<crate::api::live::PortalMetricDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::network_account::PortalMetricDto>>::sse_decode(deserializer);
         let mut var_portalFailure =
             <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        let mut var_trafficProducts =
-            <Vec<crate::api::live::NetworkTrafficProductDto>>::sse_decode(deserializer);
+        let mut var_trafficProducts = <Vec<
+            crate::api::live::network_account::NetworkTrafficProductDto,
+        >>::sse_decode(deserializer);
         let mut var_trafficFailure =
             <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
         let mut var_fetchedAt = <String>::sse_decode(deserializer);
-        return crate::api::live::NetworkAccountDto {
+        return crate::api::live::network_account::NetworkAccountDto {
             net_fee_minor: var_netFeeMinor,
             net_fee_failure: var_netFeeFailure,
             unreturned_books: var_unreturnedBooks,
@@ -7556,19 +7668,22 @@ impl SseDecode for crate::api::live::NetworkAccountDto {
     }
 }
 
-impl SseDecode for crate::api::live::NetworkAccountResponse {
+impl SseDecode for crate::api::live::network_account::NetworkAccountResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::NetworkAccountDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::network_account::NetworkAccountDto>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::NetworkAccountResponse {
+        return crate::api::live::network_account::NetworkAccountResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::NetworkTrafficProductDto {
+impl SseDecode for crate::api::live::network_account::NetworkTrafficProductDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_productName = <Option<String>>::sse_decode(deserializer);
@@ -7576,7 +7691,7 @@ impl SseDecode for crate::api::live::NetworkTrafficProductDto {
         let mut var_freeRemainingText = <String>::sse_decode(deserializer);
         let mut var_paidRemainingText = <String>::sse_decode(deserializer);
         let mut var_packageCount = <u32>::sse_decode(deserializer);
-        return crate::api::live::NetworkTrafficProductDto {
+        return crate::api::live::network_account::NetworkTrafficProductDto {
             product_name: var_productName,
             used_text: var_usedText,
             free_remaining_text: var_freeRemainingText,
@@ -7586,14 +7701,14 @@ impl SseDecode for crate::api::live::NetworkTrafficProductDto {
     }
 }
 
-impl SseDecode for crate::api::live::NoticeDto {
+impl SseDecode for crate::api::live::campus_info::NoticeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_title = <String>::sse_decode(deserializer);
         let mut var_summary = <String>::sse_decode(deserializer);
         let mut var_publishedAt = <String>::sse_decode(deserializer);
         let mut var_url = <String>::sse_decode(deserializer);
-        return crate::api::live::NoticeDto {
+        return crate::api::live::campus_info::NoticeDto {
             title: var_title,
             summary: var_summary,
             published_at: var_publishedAt,
@@ -7602,12 +7717,13 @@ impl SseDecode for crate::api::live::NoticeDto {
     }
 }
 
-impl SseDecode for crate::api::live::NoticesResponse {
+impl SseDecode for crate::api::live::campus_info::NoticesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<Vec<crate::api::live::NoticeDto>>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<Vec<crate::api::live::campus_info::NoticeDto>>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::NoticesResponse {
+        return crate::api::live::campus_info::NoticesResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -7625,11 +7741,11 @@ impl SseDecode for Option<String> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::AcademicDataDto> {
+impl SseDecode for Option<crate::api::live::graduate::AcademicDataDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::AcademicDataDto>::sse_decode(
+            return Some(<crate::api::live::graduate::AcademicDataDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7638,11 +7754,11 @@ impl SseDecode for Option<crate::api::live::AcademicDataDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::AndroidDownloadDto> {
+impl SseDecode for Option<crate::api::live::updates::AndroidDownloadDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::AndroidDownloadDto>::sse_decode(
+            return Some(<crate::api::live::updates::AndroidDownloadDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7651,11 +7767,13 @@ impl SseDecode for Option<crate::api::live::AndroidDownloadDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::BookPageDto> {
+impl SseDecode for Option<crate::api::live::public_catalog::BookPageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::BookPageDto>::sse_decode(deserializer));
+            return Some(<crate::api::live::public_catalog::BookPageDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -7673,22 +7791,11 @@ impl SseDecode for Option<bool> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::BykcCatalogDto> {
+impl SseDecode for Option<crate::api::live::bykc::BykcCatalogDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::BykcCatalogDto>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::live::BykcChosenCoursesDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::BykcChosenCoursesDto>::sse_decode(
+            return Some(<crate::api::live::bykc::BykcCatalogDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7697,11 +7804,11 @@ impl SseDecode for Option<crate::api::live::BykcChosenCoursesDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::BykcCourseDetailsDto> {
+impl SseDecode for Option<crate::api::live::bykc::BykcChosenCoursesDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::BykcCourseDetailsDto>::sse_decode(
+            return Some(<crate::api::live::bykc::BykcChosenCoursesDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7710,11 +7817,11 @@ impl SseDecode for Option<crate::api::live::BykcCourseDetailsDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::BykcSemesterDto> {
+impl SseDecode for Option<crate::api::live::bykc::BykcCourseDetailsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::BykcSemesterDto>::sse_decode(
+            return Some(<crate::api::live::bykc::BykcCourseDetailsDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7723,11 +7830,11 @@ impl SseDecode for Option<crate::api::live::BykcSemesterDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::BykcStatisticsDto> {
+impl SseDecode for Option<crate::api::live::bykc::BykcSemesterDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::BykcStatisticsDto>::sse_decode(
+            return Some(<crate::api::live::bykc::BykcSemesterDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7736,11 +7843,11 @@ impl SseDecode for Option<crate::api::live::BykcStatisticsDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CampusActivitiesDto> {
+impl SseDecode for Option<crate::api::live::bykc::BykcStatisticsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CampusActivitiesDto>::sse_decode(
+            return Some(<crate::api::live::bykc::BykcStatisticsDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7749,11 +7856,37 @@ impl SseDecode for Option<crate::api::live::CampusActivitiesDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CareerEventsDto> {
+impl SseDecode for Option<crate::api::live::campus_info::CampusActivitiesDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CareerEventsDto>::sse_decode(
+            return Some(
+                <crate::api::live::campus_info::CampusActivitiesDto>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::campus_info::CareerEventsDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::api::live::campus_info::CareerEventsDto>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::cgyy::CgyyActionResultDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::live::cgyy::CgyyActionResultDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7762,11 +7895,11 @@ impl SseDecode for Option<crate::api::live::CareerEventsDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CgyyActionResultDto> {
+impl SseDecode for Option<crate::api::live::cgyy::CgyyBookingOptionsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CgyyActionResultDto>::sse_decode(
+            return Some(<crate::api::live::cgyy::CgyyBookingOptionsDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7775,11 +7908,11 @@ impl SseDecode for Option<crate::api::live::CgyyActionResultDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CgyyBookingOptionsDto> {
+impl SseDecode for Option<crate::api::live::cgyy::CgyyChallengeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CgyyBookingOptionsDto>::sse_decode(
+            return Some(<crate::api::live::cgyy::CgyyChallengeDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7788,11 +7921,11 @@ impl SseDecode for Option<crate::api::live::CgyyBookingOptionsDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CgyyChallengeDto> {
+impl SseDecode for Option<crate::api::live::cgyy::CgyyDayDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CgyyChallengeDto>::sse_decode(
+            return Some(<crate::api::live::cgyy::CgyyDayDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7801,22 +7934,11 @@ impl SseDecode for Option<crate::api::live::CgyyChallengeDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CgyyDayDto> {
+impl SseDecode for Option<crate::api::live::cgyy::CgyyLockCodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CgyyDayDto>::sse_decode(deserializer));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::live::CgyyLockCodeDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CgyyLockCodeDto>::sse_decode(
+            return Some(<crate::api::live::cgyy::CgyyLockCodeDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7825,22 +7947,26 @@ impl SseDecode for Option<crate::api::live::CgyyLockCodeDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CgyyOrderDto> {
+impl SseDecode for Option<crate::api::live::cgyy::CgyyOrderDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CgyyOrderDto>::sse_decode(deserializer));
+            return Some(<crate::api::live::cgyy::CgyyOrderDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::CgyyReviewDto> {
+impl SseDecode for Option<crate::api::live::cgyy::CgyyReviewDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CgyyReviewDto>::sse_decode(deserializer));
+            return Some(<crate::api::live::cgyy::CgyyReviewDto>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -7860,11 +7986,24 @@ impl SseDecode for Option<crate::api::mirror::CheckInResponse> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CheckinLoadProgressDto> {
+impl SseDecode for Option<crate::api::live::checkin::CheckinLoadProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CheckinLoadProgressDto>::sse_decode(
+            return Some(
+                <crate::api::live::checkin::CheckinLoadProgressDto>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::library::CountPairDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::live::library::CountPairDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -7873,37 +8012,26 @@ impl SseDecode for Option<crate::api::live::CheckinLoadProgressDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::CountPairDto> {
+impl SseDecode for Option<crate::api::live::learning::CourseAnnouncementDetailDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CountPairDto>::sse_decode(deserializer));
+            return Some(
+                <crate::api::live::learning::CourseAnnouncementDetailDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::CourseAnnouncementDetailDto> {
+impl SseDecode for Option<crate::api::live::learning::CourseResourcePageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CourseAnnouncementDetailDto>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<crate::api::live::CourseResourcePageDto> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::CourseResourcePageDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::learning::CourseResourcePageDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -7932,65 +8060,65 @@ impl SseDecode for Option<crate::api::mirror::FailureCode> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::FinanceIncomeReportDto> {
+impl SseDecode for Option<crate::api::live::finance::FinanceIncomeReportDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::FinanceIncomeReportDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::finance::FinanceIncomeReportDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::GraduateCreditMapDto> {
+impl SseDecode for Option<crate::api::live::graduate::GraduateCreditMapDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::GraduateCreditMapDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::graduate::GraduateCreditMapDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::GraduateCreditMetricsDto> {
+impl SseDecode for Option<crate::api::live::graduate::GraduateCreditMetricsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::GraduateCreditMetricsDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::graduate::GraduateCreditMetricsDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::GraduateCreditNodeDto> {
+impl SseDecode for Option<crate::api::live::graduate::GraduateCreditNodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::GraduateCreditNodeDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::graduate::GraduateCreditNodeDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::GraduateProgressDto> {
+impl SseDecode for Option<crate::api::live::graduate::GraduateProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::GraduateProgressDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::graduate::GraduateProgressDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -8010,26 +8138,26 @@ impl SseDecode for Option<crate::api::mirror::HomeworkResponse> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::HomeworkUploadReceiptDto> {
+impl SseDecode for Option<crate::api::live::homework::HomeworkUploadReceiptDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::HomeworkUploadReceiptDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::homework::HomeworkUploadReceiptDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::HomeworkWorkspaceDto> {
+impl SseDecode for Option<crate::api::live::homework::HomeworkWorkspaceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::HomeworkWorkspaceDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::homework::HomeworkWorkspaceDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -8058,13 +8186,13 @@ impl SseDecode for Option<i64> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::LearningCapabilitiesDto> {
+impl SseDecode for Option<crate::api::live::learning::LearningCapabilitiesDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::LearningCapabilitiesDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::learning::LearningCapabilitiesDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -8084,13 +8212,13 @@ impl SseDecode for Option<crate::api::mirror::LibraryBooking> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::LibraryLoanPageDto> {
+impl SseDecode for Option<crate::api::live::library_loans::LibraryLoanPageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::LibraryLoanPageDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::library_loans::LibraryLoanPageDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -8108,11 +8236,11 @@ impl SseDecode for Option<crate::api::mirror::LibrarySeat> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::LibraryStatsDto> {
+impl SseDecode for Option<crate::api::live::library::LibraryStatsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::LibraryStatsDto>::sse_decode(
+            return Some(<crate::api::live::library::LibraryStatsDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -8121,26 +8249,26 @@ impl SseDecode for Option<crate::api::live::LibraryStatsDto> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::NetworkAccountDto> {
+impl SseDecode for Option<crate::api::live::network_account::NetworkAccountDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::NetworkAccountDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::network_account::NetworkAccountDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::PortalMetricDto> {
+impl SseDecode for Option<crate::api::live::network_account::PortalMetricDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::PortalMetricDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::network_account::PortalMetricDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -8158,26 +8286,26 @@ impl SseDecode for Option<crate::api::live::RouteChoice> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::ShuttleTimetableDto> {
+impl SseDecode for Option<crate::api::live::public_catalog::ShuttleTimetableDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::ShuttleTimetableDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::public_catalog::ShuttleTimetableDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
     }
 }
 
-impl SseDecode for Option<crate::api::live::TeachingEvaluationDto> {
+impl SseDecode for Option<crate::api::live::evaluation::TeachingEvaluationDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::TeachingEvaluationDto>::sse_decode(
-                deserializer,
-            ));
+            return Some(
+                <crate::api::live::evaluation::TeachingEvaluationDto>::sse_decode(deserializer),
+            );
         } else {
             return None;
         }
@@ -8195,11 +8323,11 @@ impl SseDecode for Option<u32> {
     }
 }
 
-impl SseDecode for Option<crate::api::live::UpdateSummaryDto> {
+impl SseDecode for Option<crate::api::live::updates::UpdateSummaryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<crate::api::live::UpdateSummaryDto>::sse_decode(
+            return Some(<crate::api::live::updates::UpdateSummaryDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -8219,90 +8347,12 @@ impl SseDecode for Option<Vec<String>> {
     }
 }
 
-impl SseDecode for Option<Vec<crate::api::live::BookHoldingDto>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::BookHoldingDto>>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<Vec<crate::api::live::BykcChosenRecordDto>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::BykcChosenRecordDto>>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<Vec<crate::api::live::CgyyOrderDto>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::CgyyOrderDto>>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<Vec<crate::api::live::CgyySiteDto>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::CgyySiteDto>>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<Vec<crate::api::live::CourseAnnouncementDto>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::CourseAnnouncementDto>>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<Vec<crate::api::live::CourseAssessmentDto>> {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::CourseAssessmentDto>>::sse_decode(
-                deserializer,
-            ));
-        } else {
-            return None;
-        }
-    }
-}
-
-impl SseDecode for Option<Vec<crate::api::live::HomeworkCapabilityEvidenceDto>> {
+impl SseDecode for Option<Vec<crate::api::live::public_catalog::BookHoldingDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(
-                <Vec<crate::api::live::HomeworkCapabilityEvidenceDto>>::sse_decode(deserializer),
+                <Vec<crate::api::live::public_catalog::BookHoldingDto>>::sse_decode(deserializer),
             );
         } else {
             return None;
@@ -8310,12 +8360,12 @@ impl SseDecode for Option<Vec<crate::api::live::HomeworkCapabilityEvidenceDto>> 
     }
 }
 
-impl SseDecode for Option<Vec<crate::api::live::HomeworkPendingSubmissionDto>> {
+impl SseDecode for Option<Vec<crate::api::live::bykc::BykcChosenRecordDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(
-                <Vec<crate::api::live::HomeworkPendingSubmissionDto>>::sse_decode(deserializer),
+                <Vec<crate::api::live::bykc::BykcChosenRecordDto>>::sse_decode(deserializer),
             );
         } else {
             return None;
@@ -8323,11 +8373,11 @@ impl SseDecode for Option<Vec<crate::api::live::HomeworkPendingSubmissionDto>> {
     }
 }
 
-impl SseDecode for Option<Vec<crate::api::live::LearningColumnDto>> {
+impl SseDecode for Option<Vec<crate::api::live::cgyy::CgyyOrderDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::LearningColumnDto>>::sse_decode(
+            return Some(<Vec<crate::api::live::cgyy::CgyyOrderDto>>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -8336,11 +8386,11 @@ impl SseDecode for Option<Vec<crate::api::live::LearningColumnDto>> {
     }
 }
 
-impl SseDecode for Option<Vec<crate::api::live::LearningCourseDto>> {
+impl SseDecode for Option<Vec<crate::api::live::cgyy::CgyySiteDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::LearningCourseDto>>::sse_decode(
+            return Some(<Vec<crate::api::live::cgyy::CgyySiteDto>>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -8349,11 +8399,89 @@ impl SseDecode for Option<Vec<crate::api::live::LearningCourseDto>> {
     }
 }
 
-impl SseDecode for Option<Vec<crate::api::live::LocalTaskDto>> {
+impl SseDecode for Option<Vec<crate::api::live::learning::CourseAnnouncementDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::LocalTaskDto>>::sse_decode(
+            return Some(
+                <Vec<crate::api::live::learning::CourseAnnouncementDto>>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<crate::api::live::learning::CourseAssessmentDto>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <Vec<crate::api::live::learning::CourseAssessmentDto>>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<crate::api::live::homework::HomeworkCapabilityEvidenceDto>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<
+                crate::api::live::homework::HomeworkCapabilityEvidenceDto,
+            >>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<crate::api::live::homework::HomeworkPendingSubmissionDto>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<
+                crate::api::live::homework::HomeworkPendingSubmissionDto,
+            >>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<crate::api::live::learning::LearningColumnDto>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <Vec<crate::api::live::learning::LearningColumnDto>>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<crate::api::live::learning::LearningCourseDto>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <Vec<crate::api::live::learning::LearningCourseDto>>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<Vec<crate::api::live::tasks::LocalTaskDto>> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<Vec<crate::api::live::tasks::LocalTaskDto>>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -8362,11 +8490,13 @@ impl SseDecode for Option<Vec<crate::api::live::LocalTaskDto>> {
     }
 }
 
-impl SseDecode for Option<Vec<crate::api::live::NoticeDto>> {
+impl SseDecode for Option<Vec<crate::api::live::campus_info::NoticeDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
-            return Some(<Vec<crate::api::live::NoticeDto>>::sse_decode(deserializer));
+            return Some(<Vec<crate::api::live::campus_info::NoticeDto>>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -8400,12 +8530,12 @@ impl SseDecode for crate::api::reminder_planning::PlannedReminder {
     }
 }
 
-impl SseDecode for crate::api::live::PortalMetricDto {
+impl SseDecode for crate::api::live::network_account::PortalMetricDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_value = <String>::sse_decode(deserializer);
         let mut var_unit = <Option<String>>::sse_decode(deserializer);
-        return crate::api::live::PortalMetricDto {
+        return crate::api::live::network_account::PortalMetricDto {
             value: var_value,
             unit: var_unit,
         };
@@ -8426,12 +8556,12 @@ impl SseDecode for crate::api::mirror::QueryDates {
     }
 }
 
-impl SseDecode for crate::api::live::ReadingRoomDto {
+impl SseDecode for crate::api::live::library::ReadingRoomDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_name = <String>::sse_decode(deserializer);
         let mut var_people = <i32>::sse_decode(deserializer);
-        return crate::api::live::ReadingRoomDto {
+        return crate::api::live::library::ReadingRoomDto {
             name: var_name,
             people: var_people,
         };
@@ -8669,13 +8799,13 @@ impl SseDecode for crate::api::live::SessionState {
     }
 }
 
-impl SseDecode for crate::api::live::ShuttleRunDto {
+impl SseDecode for crate::api::live::public_catalog::ShuttleRunDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_index = <String>::sse_decode(deserializer);
         let mut var_time = <String>::sse_decode(deserializer);
         let mut var_capacity = <String>::sse_decode(deserializer);
-        return crate::api::live::ShuttleRunDto {
+        return crate::api::live::public_catalog::ShuttleRunDto {
             index: var_index,
             time: var_time,
             capacity: var_capacity,
@@ -8683,13 +8813,15 @@ impl SseDecode for crate::api::live::ShuttleRunDto {
     }
 }
 
-impl SseDecode for crate::api::live::ShuttleSectionDto {
+impl SseDecode for crate::api::live::public_catalog::ShuttleSectionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_label = <String>::sse_decode(deserializer);
-        let mut var_left = <Vec<crate::api::live::ShuttleRunDto>>::sse_decode(deserializer);
-        let mut var_right = <Vec<crate::api::live::ShuttleRunDto>>::sse_decode(deserializer);
-        return crate::api::live::ShuttleSectionDto {
+        let mut var_left =
+            <Vec<crate::api::live::public_catalog::ShuttleRunDto>>::sse_decode(deserializer);
+        let mut var_right =
+            <Vec<crate::api::live::public_catalog::ShuttleRunDto>>::sse_decode(deserializer);
+        return crate::api::live::public_catalog::ShuttleSectionDto {
             label: var_label,
             left: var_left,
             right: var_right,
@@ -8697,13 +8829,14 @@ impl SseDecode for crate::api::live::ShuttleSectionDto {
     }
 }
 
-impl SseDecode for crate::api::live::ShuttleTableDto {
+impl SseDecode for crate::api::live::public_catalog::ShuttleTableDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_left = <String>::sse_decode(deserializer);
         let mut var_right = <String>::sse_decode(deserializer);
-        let mut var_sections = <Vec<crate::api::live::ShuttleSectionDto>>::sse_decode(deserializer);
-        return crate::api::live::ShuttleTableDto {
+        let mut var_sections =
+            <Vec<crate::api::live::public_catalog::ShuttleSectionDto>>::sse_decode(deserializer);
+        return crate::api::live::public_catalog::ShuttleTableDto {
             left: var_left,
             right: var_right,
             sections: var_sections,
@@ -8711,13 +8844,14 @@ impl SseDecode for crate::api::live::ShuttleTableDto {
     }
 }
 
-impl SseDecode for crate::api::live::ShuttleTimetableDto {
+impl SseDecode for crate::api::live::public_catalog::ShuttleTimetableDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_tables = <Vec<crate::api::live::ShuttleTableDto>>::sse_decode(deserializer);
+        let mut var_tables =
+            <Vec<crate::api::live::public_catalog::ShuttleTableDto>>::sse_decode(deserializer);
         let mut var_source = <String>::sse_decode(deserializer);
         let mut var_liveSource = <String>::sse_decode(deserializer);
-        return crate::api::live::ShuttleTimetableDto {
+        return crate::api::live::public_catalog::ShuttleTimetableDto {
             tables: var_tables,
             source: var_source,
             live_source: var_liveSource,
@@ -8725,25 +8859,27 @@ impl SseDecode for crate::api::live::ShuttleTimetableDto {
     }
 }
 
-impl SseDecode for crate::api::live::ShuttleTimetableResponse {
+impl SseDecode for crate::api::live::public_catalog::ShuttleTimetableResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::ShuttleTimetableDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::public_catalog::ShuttleTimetableDto>>::sse_decode(
+                deserializer,
+            );
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::ShuttleTimetableResponse {
+        return crate::api::live::public_catalog::ShuttleTimetableResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::SnapshotImportResponse {
+impl SseDecode for crate::api::live::snapshots::SnapshotImportResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_imported = <Option<u32>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::SnapshotImportResponse {
+        return crate::api::live::snapshots::SnapshotImportResponse {
             imported: var_imported,
             failure: var_failure,
         };
@@ -8764,18 +8900,18 @@ impl SseDecode for crate::api::reminder_planning::TaskReminderSeed {
     }
 }
 
-impl SseDecode for crate::api::live::TeachingEvaluationDto {
+impl SseDecode for crate::api::live::evaluation::TeachingEvaluationDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_taskId = <Option<String>>::sse_decode(deserializer);
         let mut var_taskName = <Option<String>>::sse_decode(deserializer);
         let mut var_term = <Option<String>>::sse_decode(deserializer);
         let mut var_courses =
-            <Vec<crate::api::live::EvaluationCourseDto>>::sse_decode(deserializer);
+            <Vec<crate::api::live::evaluation::EvaluationCourseDto>>::sse_decode(deserializer);
         let mut var_fetchedAt = <String>::sse_decode(deserializer);
         let mut var_fromCache = <bool>::sse_decode(deserializer);
         let mut var_stale = <bool>::sse_decode(deserializer);
-        return crate::api::live::TeachingEvaluationDto {
+        return crate::api::live::evaluation::TeachingEvaluationDto {
             task_id: var_taskId,
             task_name: var_taskName,
             term: var_term,
@@ -8787,13 +8923,13 @@ impl SseDecode for crate::api::live::TeachingEvaluationDto {
     }
 }
 
-impl SseDecode for crate::api::live::TeachingEvaluationResponse {
+impl SseDecode for crate::api::live::evaluation::TeachingEvaluationResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_data =
-            <Option<crate::api::live::TeachingEvaluationDto>>::sse_decode(deserializer);
+            <Option<crate::api::live::evaluation::TeachingEvaluationDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::TeachingEvaluationResponse {
+        return crate::api::live::evaluation::TeachingEvaluationResponse {
             data: var_data,
             failure: var_failure,
         };
@@ -8853,19 +8989,20 @@ impl SseDecode for () {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {}
 }
 
-impl SseDecode for crate::api::live::UpdateResponse {
+impl SseDecode for crate::api::live::updates::UpdateResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        let mut var_data = <Option<crate::api::live::UpdateSummaryDto>>::sse_decode(deserializer);
+        let mut var_data =
+            <Option<crate::api::live::updates::UpdateSummaryDto>>::sse_decode(deserializer);
         let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
-        return crate::api::live::UpdateResponse {
+        return crate::api::live::updates::UpdateResponse {
             data: var_data,
             failure: var_failure,
         };
     }
 }
 
-impl SseDecode for crate::api::live::UpdateSummaryDto {
+impl SseDecode for crate::api::live::updates::UpdateSummaryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut var_current = <String>::sse_decode(deserializer);
@@ -8875,8 +9012,8 @@ impl SseDecode for crate::api::live::UpdateSummaryDto {
         let mut var_notes = <Option<String>>::sse_decode(deserializer);
         let mut var_apkAvailable = <bool>::sse_decode(deserializer);
         let mut var_download =
-            <Option<crate::api::live::AndroidDownloadDto>>::sse_decode(deserializer);
-        return crate::api::live::UpdateSummaryDto {
+            <Option<crate::api::live::updates::AndroidDownloadDto>>::sse_decode(deserializer);
+        return crate::api::live::updates::UpdateSummaryDto {
             current: var_current,
             latest: var_latest,
             available: var_available,
@@ -8897,81 +9034,136 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__live__check_android_update_impl(port, ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__live__checkin_load_progress_impl(port, ptr, rust_vec_len, data_len),
+        1 => wire__crate__api__live__updates__check_android_update_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        2 => wire__crate__api__live__checkin__checkin_load_progress_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         5 => wire__crate__api__live__clear_cache_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__live__configure_homework_recovery_impl(
+        6 => wire__crate__api__live__homework__configure_homework_recovery_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__live__course_announcement_attachment_impl(
+        7 => wire__crate__api__live__learning__course_announcement_attachment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        8 => wire__crate__api__live__course_announcement_attachment_in_impl(
+        8 => wire__crate__api__live__learning__course_announcement_attachment_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__live__course_announcement_detail_impl(
+        9 => wire__crate__api__live__learning__course_announcement_detail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__live__course_announcement_detail_in_impl(
+        10 => wire__crate__api__live__learning__course_announcement_detail_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__live__course_announcements_impl(port, ptr, rust_vec_len, data_len),
-        12 => {
-            wire__crate__api__live__course_announcements_in_impl(port, ptr, rust_vec_len, data_len)
-        }
-        13 => wire__crate__api__live__course_assessments_impl(port, ptr, rust_vec_len, data_len),
-        14 => wire__crate__api__live__course_assessments_in_impl(port, ptr, rust_vec_len, data_len),
-        15 => wire__crate__api__live__course_learning_capabilities_impl(
+        11 => wire__crate__api__live__learning__course_announcements_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => {
-            wire__crate__api__live__course_learning_columns_impl(port, ptr, rust_vec_len, data_len)
-        }
-        17 => {
-            wire__crate__api__live__course_resource_download_impl(port, ptr, rust_vec_len, data_len)
-        }
-        18 => wire__crate__api__live__course_resource_download_at_impl(
+        12 => wire__crate__api__live__learning__course_announcements_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__live__course_resources_impl(port, ptr, rust_vec_len, data_len),
-        20 => wire__crate__api__live__course_resources_at_impl(port, ptr, rust_vec_len, data_len),
-        21 => {
-            wire__crate__api__live__download_homework_file_impl(port, ptr, rust_vec_len, data_len)
-        }
-        22 => wire__crate__api__live__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__live__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__live__export_learning_snapshots_impl(
+        13 => wire__crate__api__live__learning__course_assessments_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__live__homework_capabilities_impl(port, ptr, rust_vec_len, data_len),
-        26 => {
-            wire__crate__api__live__homework_file_workspace_impl(port, ptr, rust_vec_len, data_len)
-        }
-        27 => wire__crate__api__live__import_learning_snapshots_impl(
+        14 => wire__crate__api__live__learning__course_assessments_in_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        15 => wire__crate__api__live__learning__course_learning_capabilities_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        16 => wire__crate__api__live__learning__course_learning_columns_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        17 => wire__crate__api__live__learning__course_resource_download_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        18 => wire__crate__api__live__learning__course_resource_download_at_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        19 => wire__crate__api__live__learning__course_resources_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        20 => wire__crate__api__live__learning__course_resources_at_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        21 => wire__crate__api__live__homework__download_homework_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        22 => wire__crate__api__live__tasks__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
+        23 => wire__crate__api__live__cgyy__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__live__snapshots__export_learning_snapshots_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        25 => wire__crate__api__live__homework__homework_capabilities_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        26 => wire__crate__api__live__homework__homework_file_workspace_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        27 => wire__crate__api__live__snapshots__import_learning_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
@@ -8979,36 +9171,79 @@ fn pde_ffi_dispatcher_primary_impl(
         ),
         28 => wire__crate__api__mirror__init_app_impl(port, ptr, rust_vec_len, data_len),
         29 => wire__crate__api__live__last_verified_route_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__live__learning_courses_impl(port, ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__live__load_bykc_impl(port, ptr, rust_vec_len, data_len),
-        33 => wire__crate__api__live__load_bykc_chosen_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__live__load_bykc_statistics_impl(port, ptr, rust_vec_len, data_len),
-        35 => {
-            wire__crate__api__live__load_campus_activities_impl(port, ptr, rust_vec_len, data_len)
-        }
-        36 => {
-            wire__crate__api__live__load_campus_card_balance_impl(port, ptr, rust_vec_len, data_len)
-        }
-        37 => wire__crate__api__live__load_career_events_impl(port, ptr, rust_vec_len, data_len),
-        38 => wire__crate__api__live__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__live__load_checkin_on_date_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__live__load_checkin_today_impl(port, ptr, rust_vec_len, data_len),
-        41 => wire__crate__api__live__load_classrooms_impl(port, ptr, rust_vec_len, data_len),
-        42 => wire__crate__api__live__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__live__load_demo_bykc_chosen_impl(port, ptr, rust_vec_len, data_len),
-        44 => wire__crate__api__live__load_demo_bykc_statistics_impl(
+        30 => wire__crate__api__live__learning__learning_courses_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__live__load_demo_campus_card_balance_impl(
+        32 => wire__crate__api__live__bykc__load_bykc_impl(port, ptr, rust_vec_len, data_len),
+        33 => {
+            wire__crate__api__live__bykc__load_bykc_chosen_impl(port, ptr, rust_vec_len, data_len)
+        }
+        34 => wire__crate__api__live__bykc__load_bykc_statistics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__live__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__live__campus_info__load_campus_activities_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        36 => wire__crate__api__live__campus_info__load_campus_card_balance_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        37 => wire__crate__api__live__campus_info__load_career_events_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        38 => wire__crate__api__live__cgyy__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        39 => wire__crate__api__live__checkin__load_checkin_on_date_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        40 => wire__crate__api__live__checkin__load_checkin_today_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        41 => wire__crate__api__live__classroom__load_classrooms_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        42 => wire__crate__api__live__bykc__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
+        43 => wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        44 => wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        45 => wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        46 => wire__crate__api__live__cgyy__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
         47 => wire__crate__api__mirror__load_demo_checkin_impl(port, ptr, rust_vec_len, data_len),
         48 => {
             wire__crate__api__mirror__load_demo_checkin_qr_impl(port, ptr, rust_vec_len, data_len)
@@ -9017,8 +9252,13 @@ fn pde_ffi_dispatcher_primary_impl(
             wire__crate__api__mirror__load_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
         50 => wire__crate__api__mirror__load_demo_grades_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__live__load_demo_graduate_impl(port, ptr, rust_vec_len, data_len),
-        52 => wire__crate__api__live__load_demo_graduate_status_impl(
+        51 => wire__crate__api__live__graduate__load_demo_graduate_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        52 => wire__crate__api__live__graduate__load_demo_graduate_status_impl(
             port,
             ptr,
             rust_vec_len,
@@ -9026,73 +9266,182 @@ fn pde_ffi_dispatcher_primary_impl(
         ),
         53 => wire__crate__api__mirror__load_demo_homework_impl(port, ptr, rust_vec_len, data_len),
         54 => wire__crate__api__mirror__load_demo_library_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__live__load_demo_library_history_impl(
+        55 => wire__crate__api__live__library__load_demo_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => {
-            wire__crate__api__live__load_demo_library_stats_impl(port, ptr, rust_vec_len, data_len)
-        }
-        57 => wire__crate__api__live__load_demo_notices_impl(port, ptr, rust_vec_len, data_len),
+        56 => wire__crate__api__live__library__load_demo_library_stats_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        57 => wire__crate__api__live__campus_info__load_demo_notices_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         58 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
         59 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__live__load_finance_incomes_impl(port, ptr, rust_vec_len, data_len),
+        60 => wire__crate__api__live__finance__load_finance_incomes_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         61 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__live__load_grade_terms_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__live__load_grades_impl(port, ptr, rust_vec_len, data_len),
-        64 => {
-            wire__crate__api__live__load_graduate_credit_map_impl(port, ptr, rust_vec_len, data_len)
+        62 => wire__crate__api__live__academic__load_grade_terms_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        63 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        65 => wire__crate__api__live__graduate__load_graduate_part_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        66 => {
+            wire__crate__api__live__homework__load_homework_impl(port, ptr, rust_vec_len, data_len)
         }
-        65 => wire__crate__api__live__load_graduate_part_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__live__load_homework_impl(port, ptr, rust_vec_len, data_len),
-        67 => wire__crate__api__live__load_homework_detail_impl(port, ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__live__load_library_areas_impl(port, ptr, rust_vec_len, data_len),
-        69 => wire__crate__api__live__load_library_bookings_impl(port, ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__live__load_library_books_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__live__load_library_history_impl(port, ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__live__load_library_holdings_impl(port, ptr, rust_vec_len, data_len),
-        73 => wire__crate__api__live__load_library_loans_impl(port, ptr, rust_vec_len, data_len),
-        74 => wire__crate__api__live__load_library_seats_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__live__load_library_slots_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__live__load_library_stats_impl(port, ptr, rust_vec_len, data_len),
-        77 => wire__crate__api__live__load_library_venues_impl(port, ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__live__homework__load_homework_detail_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        68 => wire__crate__api__live__library__load_library_areas_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        69 => wire__crate__api__live__library__load_library_bookings_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        70 => wire__crate__api__live__public_catalog__load_library_books_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        71 => wire__crate__api__live__library__load_library_history_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        72 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        73 => wire__crate__api__live__library_loans__load_library_loans_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        74 => wire__crate__api__live__library__load_library_seats_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        75 => wire__crate__api__live__library__load_library_slots_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        76 => wire__crate__api__live__library__load_library_stats_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        77 => wire__crate__api__live__library__load_library_venues_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         78 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__live__load_network_account_impl(port, ptr, rust_vec_len, data_len),
-        80 => wire__crate__api__live__load_notices_impl(port, ptr, rust_vec_len, data_len),
-        81 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
-        82 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
-        84 => wire__crate__api__live__load_schedule_impl(port, ptr, rust_vec_len, data_len),
-        85 => {
-            wire__crate__api__live__load_shuttle_timetable_impl(port, ptr, rust_vec_len, data_len)
-        }
-        86 => {
-            wire__crate__api__live__load_teaching_evaluation_impl(port, ptr, rust_vec_len, data_len)
-        }
-        87 => wire__crate__api__live__load_today_impl(port, ptr, rust_vec_len, data_len),
-        88 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
-        89 => wire__crate__api__live__pending_homework_submissions_impl(
+        79 => wire__crate__api__live__network_account__load_network_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => {
-            wire__crate__api__live__perform_library_action_impl(port, ptr, rust_vec_len, data_len)
+        80 => wire__crate__api__live__campus_info__load_notices_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        81 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
+        82 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
+        83 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
+        84 => {
+            wire__crate__api__live__academic__load_schedule_impl(port, ptr, rust_vec_len, data_len)
         }
-        93 => wire__crate__api__live__prepare_checkin_qr_impl(port, ptr, rust_vec_len, data_len),
+        85 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        86 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        87 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
+        88 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
+        89 => wire__crate__api__live__homework__pending_homework_submissions_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        90 => wire__crate__api__live__library__perform_library_action_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        93 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         94 => {
             wire__crate__api__mirror__query_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
@@ -9102,14 +9451,30 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        96 => {
-            wire__crate__api__live__reconcile_homework_file_impl(port, ptr, rust_vec_len, data_len)
-        }
-        97 => wire__crate__api__live__reserve_library_seat_impl(port, ptr, rust_vec_len, data_len),
-        98 => {
-            wire__crate__api__live__resolve_demo_library_qr_impl(port, ptr, rust_vec_len, data_len)
-        }
-        99 => wire__crate__api__live__resolve_library_qr_impl(port, ptr, rust_vec_len, data_len),
+        96 => wire__crate__api__live__homework__reconcile_homework_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        97 => wire__crate__api__live__library__reserve_library_seat_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        98 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        99 => wire__crate__api__live__library__resolve_library_qr_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         100 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
         101 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
             port,
@@ -9119,11 +9484,21 @@ fn pde_ffi_dispatcher_primary_impl(
         ),
         102 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
         103 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
-        105 => wire__crate__api__live__submit_homework_file_impl(port, ptr, rust_vec_len, data_len),
+        105 => wire__crate__api__live__homework__submit_homework_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         106 => {
             wire__crate__api__live__switch_verified_route_impl(port, ptr, rust_vec_len, data_len)
         }
-        107 => wire__crate__api__live__upload_homework_file_impl(port, ptr, rust_vec_len, data_len),
+        107 => wire__crate__api__live__homework__upload_homework_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         108 => wire__crate__api__live__verify_credential_storage_impl(
             port,
             ptr,
@@ -9144,7 +9519,11 @@ fn pde_ffi_dispatcher_sync_impl(
     match func_id {
         3 => wire__crate__api__rules__checkin_sign_in_window_impl(ptr, rust_vec_len, data_len),
         4 => wire__crate__api__rules__classify_homework_deadline_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__live__library_loans_portal_url_impl(ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__live__library_loans__library_loans_portal_url_impl(
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
         91 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
             ptr,
             rust_vec_len,
@@ -9163,7 +9542,7 @@ fn pde_ffi_dispatcher_sync_impl(
 // Section: rust2dart
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::AcademicDataDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::AcademicDataDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.sections.into_into_dart().into_dart(),
@@ -9173,18 +9552,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::AcademicDataDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::AcademicDataDto
+    for crate::api::live::graduate::AcademicDataDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::AcademicDataDto>
-    for crate::api::live::AcademicDataDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::AcademicDataDto>
+    for crate::api::live::graduate::AcademicDataDto
 {
-    fn into_into_dart(self) -> crate::api::live::AcademicDataDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::AcademicDataDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::AndroidDownloadDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::updates::AndroidDownloadDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.version.into_into_dart().into_dart(),
@@ -9198,13 +9577,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::AndroidDownloadDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::AndroidDownloadDto
+    for crate::api::live::updates::AndroidDownloadDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::AndroidDownloadDto>
-    for crate::api::live::AndroidDownloadDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::updates::AndroidDownloadDto>
+    for crate::api::live::updates::AndroidDownloadDto
 {
-    fn into_into_dart(self) -> crate::api::live::AndroidDownloadDto {
+    fn into_into_dart(self) -> crate::api::live::updates::AndroidDownloadDto {
         self
     }
 }
@@ -9232,7 +9611,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BackgroundReminderRead>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BookHitDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::BookHitDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.bib_id.into_into_dart().into_dart(),
@@ -9248,16 +9627,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BookHitDto {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::live::BookHitDto {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BookHitDto>
-    for crate::api::live::BookHitDto
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::public_catalog::BookHitDto
 {
-    fn into_into_dart(self) -> crate::api::live::BookHitDto {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::BookHitDto>
+    for crate::api::live::public_catalog::BookHitDto
+{
+    fn into_into_dart(self) -> crate::api::live::public_catalog::BookHitDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BookHoldingDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::BookHoldingDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.call_no.into_into_dart().into_dart(),
@@ -9270,18 +9652,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BookHoldingDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BookHoldingDto
+    for crate::api::live::public_catalog::BookHoldingDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BookHoldingDto>
-    for crate::api::live::BookHoldingDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::BookHoldingDto>
+    for crate::api::live::public_catalog::BookHoldingDto
 {
-    fn into_into_dart(self) -> crate::api::live::BookHoldingDto {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::BookHoldingDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BookHoldingsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::BookHoldingsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9291,18 +9673,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BookHoldingsResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BookHoldingsResponse
+    for crate::api::live::public_catalog::BookHoldingsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BookHoldingsResponse>
-    for crate::api::live::BookHoldingsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::BookHoldingsResponse>
+    for crate::api::live::public_catalog::BookHoldingsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::BookHoldingsResponse {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::BookHoldingsResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BookPageDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::BookPageDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.page.into_into_dart().into_dart(),
@@ -9315,16 +9697,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BookPageDto {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::live::BookPageDto {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BookPageDto>
-    for crate::api::live::BookPageDto
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::public_catalog::BookPageDto
 {
-    fn into_into_dart(self) -> crate::api::live::BookPageDto {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::BookPageDto>
+    for crate::api::live::public_catalog::BookPageDto
+{
+    fn into_into_dart(self) -> crate::api::live::public_catalog::BookPageDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BookPageResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::BookPageResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9334,18 +9719,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BookPageResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BookPageResponse
+    for crate::api::live::public_catalog::BookPageResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BookPageResponse>
-    for crate::api::live::BookPageResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::BookPageResponse>
+    for crate::api::live::public_catalog::BookPageResponse
 {
-    fn into_into_dart(self) -> crate::api::live::BookPageResponse {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::BookPageResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCatalogDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcCatalogDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.terms.into_into_dart().into_dart(),
@@ -9356,18 +9741,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCatalogDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcCatalogDto
+    for crate::api::live::bykc::BykcCatalogDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcCatalogDto>
-    for crate::api::live::BykcCatalogDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcCatalogDto>
+    for crate::api::live::bykc::BykcCatalogDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcCatalogDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcCatalogDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCatalogResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcCatalogResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9377,18 +9762,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCatalogResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcCatalogResponse
+    for crate::api::live::bykc::BykcCatalogResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcCatalogResponse>
-    for crate::api::live::BykcCatalogResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcCatalogResponse>
+    for crate::api::live::bykc::BykcCatalogResponse
 {
-    fn into_into_dart(self) -> crate::api::live::BykcCatalogResponse {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcCatalogResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcChosenCoursesDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcChosenCoursesDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.term.into_into_dart().into_dart(),
@@ -9398,18 +9783,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcChosenCoursesDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcChosenCoursesDto
+    for crate::api::live::bykc::BykcChosenCoursesDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcChosenCoursesDto>
-    for crate::api::live::BykcChosenCoursesDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcChosenCoursesDto>
+    for crate::api::live::bykc::BykcChosenCoursesDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcChosenCoursesDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcChosenCoursesDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcChosenRecordDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcChosenRecordDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -9423,18 +9808,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcChosenRecordDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcChosenRecordDto
+    for crate::api::live::bykc::BykcChosenRecordDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcChosenRecordDto>
-    for crate::api::live::BykcChosenRecordDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcChosenRecordDto>
+    for crate::api::live::bykc::BykcChosenRecordDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcChosenRecordDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcChosenRecordDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcChosenResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcChosenResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9444,18 +9829,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcChosenResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcChosenResponse
+    for crate::api::live::bykc::BykcChosenResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcChosenResponse>
-    for crate::api::live::BykcChosenResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcChosenResponse>
+    for crate::api::live::bykc::BykcChosenResponse
 {
-    fn into_into_dart(self) -> crate::api::live::BykcChosenResponse {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcChosenResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCourseDetailsDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcCourseDetailsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.start.into_into_dart().into_dart(),
@@ -9475,18 +9860,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCourseDetailsDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcCourseDetailsDto
+    for crate::api::live::bykc::BykcCourseDetailsDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcCourseDetailsDto>
-    for crate::api::live::BykcCourseDetailsDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcCourseDetailsDto>
+    for crate::api::live::bykc::BykcCourseDetailsDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcCourseDetailsDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcCourseDetailsDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCourseDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcCourseDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -9501,18 +9886,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcCourseDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcCourseDto
+    for crate::api::live::bykc::BykcCourseDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcCourseDto>
-    for crate::api::live::BykcCourseDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcCourseDto>
+    for crate::api::live::bykc::BykcCourseDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcCourseDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcCourseDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcSemesterDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcSemesterDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -9524,18 +9909,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcSemesterDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcSemesterDto
+    for crate::api::live::bykc::BykcSemesterDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcSemesterDto>
-    for crate::api::live::BykcSemesterDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcSemesterDto>
+    for crate::api::live::bykc::BykcSemesterDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcSemesterDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcSemesterDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcStatisticsDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcStatisticsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.valid_course_count.into_into_dart().into_dart(),
@@ -9545,18 +9930,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcStatisticsDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcStatisticsDto
+    for crate::api::live::bykc::BykcStatisticsDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcStatisticsDto>
-    for crate::api::live::BykcStatisticsDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcStatisticsDto>
+    for crate::api::live::bykc::BykcStatisticsDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcStatisticsDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcStatisticsDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcStatisticsEntryDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcStatisticsEntryDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.category.into_into_dart().into_dart(),
@@ -9568,18 +9953,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcStatisticsEntryDto 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcStatisticsEntryDto
+    for crate::api::live::bykc::BykcStatisticsEntryDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcStatisticsEntryDto>
-    for crate::api::live::BykcStatisticsEntryDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcStatisticsEntryDto>
+    for crate::api::live::bykc::BykcStatisticsEntryDto
 {
-    fn into_into_dart(self) -> crate::api::live::BykcStatisticsEntryDto {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcStatisticsEntryDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::BykcStatisticsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::bykc::BykcStatisticsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9589,18 +9974,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::BykcStatisticsResponse 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::BykcStatisticsResponse
+    for crate::api::live::bykc::BykcStatisticsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BykcStatisticsResponse>
-    for crate::api::live::BykcStatisticsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bykc::BykcStatisticsResponse>
+    for crate::api::live::bykc::BykcStatisticsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::BykcStatisticsResponse {
+    fn into_into_dart(self) -> crate::api::live::bykc::BykcStatisticsResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CampusActivitiesDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::CampusActivitiesDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.page.into_into_dart().into_dart(),
@@ -9611,18 +9996,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CampusActivitiesDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CampusActivitiesDto
+    for crate::api::live::campus_info::CampusActivitiesDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CampusActivitiesDto>
-    for crate::api::live::CampusActivitiesDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::CampusActivitiesDto>
+    for crate::api::live::campus_info::CampusActivitiesDto
 {
-    fn into_into_dart(self) -> crate::api::live::CampusActivitiesDto {
+    fn into_into_dart(self) -> crate::api::live::campus_info::CampusActivitiesDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CampusActivitiesResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::CampusActivitiesResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9632,18 +10017,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CampusActivitiesRespons
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CampusActivitiesResponse
+    for crate::api::live::campus_info::CampusActivitiesResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CampusActivitiesResponse>
-    for crate::api::live::CampusActivitiesResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::CampusActivitiesResponse>
+    for crate::api::live::campus_info::CampusActivitiesResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CampusActivitiesResponse {
+    fn into_into_dart(self) -> crate::api::live::campus_info::CampusActivitiesResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CampusActivityDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::CampusActivityDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -9658,18 +10043,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CampusActivityDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CampusActivityDto
+    for crate::api::live::campus_info::CampusActivityDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CampusActivityDto>
-    for crate::api::live::CampusActivityDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::CampusActivityDto>
+    for crate::api::live::campus_info::CampusActivityDto
 {
-    fn into_into_dart(self) -> crate::api::live::CampusActivityDto {
+    fn into_into_dart(self) -> crate::api::live::campus_info::CampusActivityDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CampusCardBalanceResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::CampusCardBalanceResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.balance_minor.into_into_dart().into_dart(),
@@ -9681,18 +10066,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CampusCardBalanceRespon
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CampusCardBalanceResponse
+    for crate::api::live::campus_info::CampusCardBalanceResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CampusCardBalanceResponse>
-    for crate::api::live::CampusCardBalanceResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::CampusCardBalanceResponse>
+    for crate::api::live::campus_info::CampusCardBalanceResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CampusCardBalanceResponse {
+    fn into_into_dart(self) -> crate::api::live::campus_info::CampusCardBalanceResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CareerEventDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::CareerEventDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -9709,18 +10094,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CareerEventDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CareerEventDto
+    for crate::api::live::campus_info::CareerEventDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CareerEventDto>
-    for crate::api::live::CareerEventDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::CareerEventDto>
+    for crate::api::live::campus_info::CareerEventDto
 {
-    fn into_into_dart(self) -> crate::api::live::CareerEventDto {
+    fn into_into_dart(self) -> crate::api::live::campus_info::CareerEventDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CareerEventsDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::CareerEventsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.month.into_into_dart().into_dart(),
@@ -9731,18 +10116,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CareerEventsDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CareerEventsDto
+    for crate::api::live::campus_info::CareerEventsDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CareerEventsDto>
-    for crate::api::live::CareerEventsDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::CareerEventsDto>
+    for crate::api::live::campus_info::CareerEventsDto
 {
-    fn into_into_dart(self) -> crate::api::live::CareerEventsDto {
+    fn into_into_dart(self) -> crate::api::live::campus_info::CareerEventsDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CareerEventsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::CareerEventsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9752,18 +10137,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CareerEventsResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CareerEventsResponse
+    for crate::api::live::campus_info::CareerEventsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CareerEventsResponse>
-    for crate::api::live::CareerEventsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::CareerEventsResponse>
+    for crate::api::live::campus_info::CareerEventsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CareerEventsResponse {
+    fn into_into_dart(self) -> crate::api::live::campus_info::CareerEventsResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyActionResultDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyActionResultDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.state.into_into_dart().into_dart(),
@@ -9776,18 +10161,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyActionResultDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyActionResultDto
+    for crate::api::live::cgyy::CgyyActionResultDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyActionResultDto>
-    for crate::api::live::CgyyActionResultDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyActionResultDto>
+    for crate::api::live::cgyy::CgyyActionResultDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyActionResultDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyActionResultDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyActionResultResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyActionResultResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -9797,18 +10182,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyActionResultRespons
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyActionResultResponse
+    for crate::api::live::cgyy::CgyyActionResultResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyActionResultResponse>
-    for crate::api::live::CgyyActionResultResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyActionResultResponse>
+    for crate::api::live::cgyy::CgyyActionResultResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyActionResultResponse {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyActionResultResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyBookingChoiceDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyBookingChoiceDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.space_id.into_into_dart().into_dart(),
@@ -9820,18 +10205,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyBookingChoiceDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyBookingChoiceDto
+    for crate::api::live::cgyy::CgyyBookingChoiceDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyBookingChoiceDto>
-    for crate::api::live::CgyyBookingChoiceDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyBookingChoiceDto>
+    for crate::api::live::cgyy::CgyyBookingChoiceDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyBookingChoiceDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyBookingChoiceDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyBookingOptionsDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyBookingOptionsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.choices.into_into_dart().into_dart(),
@@ -9842,18 +10227,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyBookingOptionsDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyBookingOptionsDto
+    for crate::api::live::cgyy::CgyyBookingOptionsDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyBookingOptionsDto>
-    for crate::api::live::CgyyBookingOptionsDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyBookingOptionsDto>
+    for crate::api::live::cgyy::CgyyBookingOptionsDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyBookingOptionsDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyBookingOptionsDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyChallengeDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyChallengeDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -9864,18 +10249,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyChallengeDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyChallengeDto
+    for crate::api::live::cgyy::CgyyChallengeDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyChallengeDto>
-    for crate::api::live::CgyyChallengeDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyChallengeDto>
+    for crate::api::live::cgyy::CgyyChallengeDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyChallengeDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyChallengeDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyDayDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyDayDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.site_id.into_into_dart().into_dart(),
@@ -9886,16 +10271,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyDayDto {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::live::CgyyDayDto {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyDayDto>
-    for crate::api::live::CgyyDayDto
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cgyy::CgyyDayDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyDayDto {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyDayDto>
+    for crate::api::live::cgyy::CgyyDayDto
+{
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyDayDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyLoadResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyLoadResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.venues.into_into_dart().into_dart(),
@@ -9909,18 +10297,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyLoadResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyLoadResponse
+    for crate::api::live::cgyy::CgyyLoadResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyLoadResponse>
-    for crate::api::live::CgyyLoadResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyLoadResponse>
+    for crate::api::live::cgyy::CgyyLoadResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyLoadResponse {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyLoadResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyLockCodeDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyLockCodeDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.qr_code.into_into_dart().into_dart(),
@@ -9939,18 +10327,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyLockCodeDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyLockCodeDto
+    for crate::api::live::cgyy::CgyyLockCodeDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyLockCodeDto>
-    for crate::api::live::CgyyLockCodeDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyLockCodeDto>
+    for crate::api::live::cgyy::CgyyLockCodeDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyLockCodeDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyLockCodeDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyOrderDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyOrderDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.order_status.into_into_dart().into_dart(),
@@ -9966,18 +10354,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyOrderDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyOrderDto
+    for crate::api::live::cgyy::CgyyOrderDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyOrderDto>
-    for crate::api::live::CgyyOrderDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyOrderDto>
+    for crate::api::live::cgyy::CgyyOrderDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyOrderDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyOrderDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyPurposeDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyPurposeDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -9987,18 +10375,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyPurposeDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyPurposeDto
+    for crate::api::live::cgyy::CgyyPurposeDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyPurposeDto>
-    for crate::api::live::CgyyPurposeDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyPurposeDto>
+    for crate::api::live::cgyy::CgyyPurposeDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyPurposeDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyPurposeDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyReviewDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyyReviewDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10008,18 +10396,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyyReviewDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyyReviewDto
+    for crate::api::live::cgyy::CgyyReviewDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyyReviewDto>
-    for crate::api::live::CgyyReviewDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyyReviewDto>
+    for crate::api::live::cgyy::CgyyReviewDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyyReviewDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyyReviewDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyySiteDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyySiteDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10033,16 +10421,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyySiteDto {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::live::CgyySiteDto {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyySiteDto>
-    for crate::api::live::CgyySiteDto
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cgyy::CgyySiteDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyySiteDto {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyySiteDto>
+    for crate::api::live::cgyy::CgyySiteDto
+{
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyySiteDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyySlotDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyySlotDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.time.into_into_dart().into_dart(),
@@ -10051,16 +10442,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyySlotDto {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::live::CgyySlotDto {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyySlotDto>
-    for crate::api::live::CgyySlotDto
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cgyy::CgyySlotDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyySlotDto {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyySlotDto>
+    for crate::api::live::cgyy::CgyySlotDto
+{
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyySlotDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CgyySpaceDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::cgyy::CgyySpaceDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.name.into_into_dart().into_dart(),
@@ -10070,13 +10464,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CgyySpaceDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CgyySpaceDto
+    for crate::api::live::cgyy::CgyySpaceDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CgyySpaceDto>
-    for crate::api::live::CgyySpaceDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cgyy::CgyySpaceDto>
+    for crate::api::live::cgyy::CgyySpaceDto
 {
-    fn into_into_dart(self) -> crate::api::live::CgyySpaceDto {
+    fn into_into_dart(self) -> crate::api::live::cgyy::CgyySpaceDto {
         self
     }
 }
@@ -10214,7 +10608,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::CheckInStatus>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CheckinLoadProgressDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::checkin::CheckinLoadProgressDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.phase.into_into_dart().into_dart(),
@@ -10224,18 +10618,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CheckinLoadProgressDto 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CheckinLoadProgressDto
+    for crate::api::live::checkin::CheckinLoadProgressDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CheckinLoadProgressDto>
-    for crate::api::live::CheckinLoadProgressDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::checkin::CheckinLoadProgressDto>
+    for crate::api::live::checkin::CheckinLoadProgressDto
 {
-    fn into_into_dart(self) -> crate::api::live::CheckinLoadProgressDto {
+    fn into_into_dart(self) -> crate::api::live::checkin::CheckinLoadProgressDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CheckinLoadProgressResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::checkin::CheckinLoadProgressResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -10245,13 +10639,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CheckinLoadProgressResp
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CheckinLoadProgressResponse
+    for crate::api::live::checkin::CheckinLoadProgressResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CheckinLoadProgressResponse>
-    for crate::api::live::CheckinLoadProgressResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::checkin::CheckinLoadProgressResponse>
+    for crate::api::live::checkin::CheckinLoadProgressResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CheckinLoadProgressResponse {
+    fn into_into_dart(self) -> crate::api::live::checkin::CheckinLoadProgressResponse {
         self
     }
 }
@@ -10378,7 +10772,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::ClassroomSort>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CountPairDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::CountPairDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.available.into_into_dart().into_dart(),
@@ -10388,18 +10782,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CountPairDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CountPairDto
+    for crate::api::live::library::CountPairDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CountPairDto>
-    for crate::api::live::CountPairDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::CountPairDto>
+    for crate::api::live::library::CountPairDto
 {
-    fn into_into_dart(self) -> crate::api::live::CountPairDto {
+    fn into_into_dart(self) -> crate::api::live::library::CountPairDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementDetailDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseAnnouncementDetailDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10411,18 +10805,20 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementDetai
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseAnnouncementDetailDto
+    for crate::api::live::learning::CourseAnnouncementDetailDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseAnnouncementDetailDto>
-    for crate::api::live::CourseAnnouncementDetailDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseAnnouncementDetailDto>
+    for crate::api::live::learning::CourseAnnouncementDetailDto
 {
-    fn into_into_dart(self) -> crate::api::live::CourseAnnouncementDetailDto {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseAnnouncementDetailDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementDetailResponse {
+impl flutter_rust_bridge::IntoDart
+    for crate::api::live::learning::CourseAnnouncementDetailResponse
+{
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -10432,18 +10828,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementDetai
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseAnnouncementDetailResponse
+    for crate::api::live::learning::CourseAnnouncementDetailResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseAnnouncementDetailResponse>
-    for crate::api::live::CourseAnnouncementDetailResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseAnnouncementDetailResponse>
+    for crate::api::live::learning::CourseAnnouncementDetailResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CourseAnnouncementDetailResponse {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseAnnouncementDetailResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseAnnouncementDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10454,18 +10850,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseAnnouncementDto
+    for crate::api::live::learning::CourseAnnouncementDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseAnnouncementDto>
-    for crate::api::live::CourseAnnouncementDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseAnnouncementDto>
+    for crate::api::live::learning::CourseAnnouncementDto
 {
-    fn into_into_dart(self) -> crate::api::live::CourseAnnouncementDto {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseAnnouncementDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseAnnouncementsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -10475,18 +10871,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAnnouncementsResp
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseAnnouncementsResponse
+    for crate::api::live::learning::CourseAnnouncementsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseAnnouncementsResponse>
-    for crate::api::live::CourseAnnouncementsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseAnnouncementsResponse>
+    for crate::api::live::learning::CourseAnnouncementsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CourseAnnouncementsResponse {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseAnnouncementsResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAssessmentDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseAssessmentDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10500,18 +10896,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAssessmentDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseAssessmentDto
+    for crate::api::live::learning::CourseAssessmentDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseAssessmentDto>
-    for crate::api::live::CourseAssessmentDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseAssessmentDto>
+    for crate::api::live::learning::CourseAssessmentDto
 {
-    fn into_into_dart(self) -> crate::api::live::CourseAssessmentDto {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseAssessmentDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAssessmentsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseAssessmentsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -10521,13 +10917,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseAssessmentsRespon
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseAssessmentsResponse
+    for crate::api::live::learning::CourseAssessmentsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseAssessmentsResponse>
-    for crate::api::live::CourseAssessmentsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseAssessmentsResponse>
+    for crate::api::live::learning::CourseAssessmentsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CourseAssessmentsResponse {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseAssessmentsResponse {
         self
     }
 }
@@ -10556,7 +10952,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::reminder_planning::CourseRemi
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseResourceDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseResourceDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10570,18 +10966,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseResourceDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseResourceDto
+    for crate::api::live::learning::CourseResourceDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseResourceDto>
-    for crate::api::live::CourseResourceDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseResourceDto>
+    for crate::api::live::learning::CourseResourceDto
 {
-    fn into_into_dart(self) -> crate::api::live::CourseResourceDto {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseResourceDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseResourcePageDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseResourcePageDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.items.into_into_dart().into_dart(),
@@ -10592,18 +10988,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseResourcePageDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseResourcePageDto
+    for crate::api::live::learning::CourseResourcePageDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseResourcePageDto>
-    for crate::api::live::CourseResourcePageDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseResourcePageDto>
+    for crate::api::live::learning::CourseResourcePageDto
 {
-    fn into_into_dart(self) -> crate::api::live::CourseResourcePageDto {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseResourcePageDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::CourseResourcePageResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::CourseResourcePageResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -10613,13 +11009,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::CourseResourcePageRespo
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::CourseResourcePageResponse
+    for crate::api::live::learning::CourseResourcePageResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::CourseResourcePageResponse>
-    for crate::api::live::CourseResourcePageResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::CourseResourcePageResponse>
+    for crate::api::live::learning::CourseResourcePageResponse
 {
-    fn into_into_dart(self) -> crate::api::live::CourseResourcePageResponse {
+    fn into_into_dart(self) -> crate::api::live::learning::CourseResourcePageResponse {
         self
     }
 }
@@ -10643,7 +11039,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::DemoScope>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::EvaluationCourseDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::evaluation::EvaluationCourseDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10657,18 +11053,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::EvaluationCourseDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::EvaluationCourseDto
+    for crate::api::live::evaluation::EvaluationCourseDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::EvaluationCourseDto>
-    for crate::api::live::EvaluationCourseDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::evaluation::EvaluationCourseDto>
+    for crate::api::live::evaluation::EvaluationCourseDto
 {
-    fn into_into_dart(self) -> crate::api::live::EvaluationCourseDto {
+    fn into_into_dart(self) -> crate::api::live::evaluation::EvaluationCourseDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::EvaluationCourseStatusDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::evaluation::EvaluationCourseStatusDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Pending => 0.into_dart(),
@@ -10679,13 +11075,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::EvaluationCourseStatusD
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::EvaluationCourseStatusDto
+    for crate::api::live::evaluation::EvaluationCourseStatusDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::EvaluationCourseStatusDto>
-    for crate::api::live::EvaluationCourseStatusDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::evaluation::EvaluationCourseStatusDto>
+    for crate::api::live::evaluation::EvaluationCourseStatusDto
 {
-    fn into_into_dart(self) -> crate::api::live::EvaluationCourseStatusDto {
+    fn into_into_dart(self) -> crate::api::live::evaluation::EvaluationCourseStatusDto {
         self
     }
 }
@@ -10724,7 +11120,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::FailureCode>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::FinanceIncomeEntryDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::finance::FinanceIncomeEntryDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -10742,18 +11138,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::FinanceIncomeEntryDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::FinanceIncomeEntryDto
+    for crate::api::live::finance::FinanceIncomeEntryDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::FinanceIncomeEntryDto>
-    for crate::api::live::FinanceIncomeEntryDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::finance::FinanceIncomeEntryDto>
+    for crate::api::live::finance::FinanceIncomeEntryDto
 {
-    fn into_into_dart(self) -> crate::api::live::FinanceIncomeEntryDto {
+    fn into_into_dart(self) -> crate::api::live::finance::FinanceIncomeEntryDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::FinanceIncomeReportDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::finance::FinanceIncomeReportDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.entries.into_into_dart().into_dart(),
@@ -10764,18 +11160,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::FinanceIncomeReportDto 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::FinanceIncomeReportDto
+    for crate::api::live::finance::FinanceIncomeReportDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::FinanceIncomeReportDto>
-    for crate::api::live::FinanceIncomeReportDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::finance::FinanceIncomeReportDto>
+    for crate::api::live::finance::FinanceIncomeReportDto
 {
-    fn into_into_dart(self) -> crate::api::live::FinanceIncomeReportDto {
+    fn into_into_dart(self) -> crate::api::live::finance::FinanceIncomeReportDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::FinanceIncomeResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::finance::FinanceIncomeResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -10785,13 +11181,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::FinanceIncomeResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::FinanceIncomeResponse
+    for crate::api::live::finance::FinanceIncomeResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::FinanceIncomeResponse>
-    for crate::api::live::FinanceIncomeResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::finance::FinanceIncomeResponse>
+    for crate::api::live::finance::FinanceIncomeResponse
 {
-    fn into_into_dart(self) -> crate::api::live::FinanceIncomeResponse {
+    fn into_into_dart(self) -> crate::api::live::finance::FinanceIncomeResponse {
         self
     }
 }
@@ -10895,7 +11291,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::GradeSummary>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GradeTermsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::academic::GradeTermsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.terms.into_into_dart().into_dart(),
@@ -10906,18 +11302,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GradeTermsResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GradeTermsResponse
+    for crate::api::live::academic::GradeTermsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GradeTermsResponse>
-    for crate::api::live::GradeTermsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::academic::GradeTermsResponse>
+    for crate::api::live::academic::GradeTermsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::GradeTermsResponse {
+    fn into_into_dart(self) -> crate::api::live::academic::GradeTermsResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditMapDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateCreditMapDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.summary.into_into_dart().into_dart(),
@@ -10928,18 +11324,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditMapDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateCreditMapDto
+    for crate::api::live::graduate::GraduateCreditMapDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateCreditMapDto>
-    for crate::api::live::GraduateCreditMapDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateCreditMapDto>
+    for crate::api::live::graduate::GraduateCreditMapDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateCreditMapDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateCreditMapDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditMapResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateCreditMapResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -10949,18 +11345,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditMapRespon
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateCreditMapResponse
+    for crate::api::live::graduate::GraduateCreditMapResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateCreditMapResponse>
-    for crate::api::live::GraduateCreditMapResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateCreditMapResponse>
+    for crate::api::live::graduate::GraduateCreditMapResponse
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateCreditMapResponse {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateCreditMapResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditMetricsDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateCreditMetricsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.state.into_into_dart().into_dart(),
@@ -10974,18 +11370,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditMetricsDt
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateCreditMetricsDto
+    for crate::api::live::graduate::GraduateCreditMetricsDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateCreditMetricsDto>
-    for crate::api::live::GraduateCreditMetricsDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateCreditMetricsDto>
+    for crate::api::live::graduate::GraduateCreditMetricsDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateCreditMetricsDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateCreditMetricsDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditNodeDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateCreditNodeDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.source_index.into_into_dart().into_dart(),
@@ -10997,18 +11393,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditNodeDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateCreditNodeDto
+    for crate::api::live::graduate::GraduateCreditNodeDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateCreditNodeDto>
-    for crate::api::live::GraduateCreditNodeDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateCreditNodeDto>
+    for crate::api::live::graduate::GraduateCreditNodeDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateCreditNodeDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateCreditNodeDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditRowDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateCreditRowDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.title.into_into_dart().into_dart(),
@@ -11022,18 +11418,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditRowDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateCreditRowDto
+    for crate::api::live::graduate::GraduateCreditRowDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateCreditRowDto>
-    for crate::api::live::GraduateCreditRowDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateCreditRowDto>
+    for crate::api::live::graduate::GraduateCreditRowDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateCreditRowDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateCreditRowDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditStateDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateCreditStateDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Unknown => 0.into_dart(),
@@ -11045,18 +11441,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateCreditStateDto 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateCreditStateDto
+    for crate::api::live::graduate::GraduateCreditStateDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateCreditStateDto>
-    for crate::api::live::GraduateCreditStateDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateCreditStateDto>
+    for crate::api::live::graduate::GraduateCreditStateDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateCreditStateDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateCreditStateDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateProgressDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateProgressDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.required.into_into_dart().into_dart(),
@@ -11067,18 +11463,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateProgressDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateProgressDto
+    for crate::api::live::graduate::GraduateProgressDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateProgressDto>
-    for crate::api::live::GraduateProgressDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateProgressDto>
+    for crate::api::live::graduate::GraduateProgressDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateProgressDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateProgressDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11088,18 +11484,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateResponse
+    for crate::api::live::graduate::GraduateResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateResponse>
-    for crate::api::live::GraduateResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateResponse>
+    for crate::api::live::graduate::GraduateResponse
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateResponse {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateRowDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateRowDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.title.into_into_dart().into_dart(),
@@ -11113,18 +11509,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateRowDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateRowDto
+    for crate::api::live::graduate::GraduateRowDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateRowDto>
-    for crate::api::live::GraduateRowDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateRowDto>
+    for crate::api::live::graduate::GraduateRowDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateRowDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateRowDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateSectionDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::GraduateSectionDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.title.into_into_dart().into_dart(),
@@ -11135,18 +11531,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::GraduateSectionDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::GraduateSectionDto
+    for crate::api::live::graduate::GraduateSectionDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::GraduateSectionDto>
-    for crate::api::live::GraduateSectionDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::graduate::GraduateSectionDto>
+    for crate::api::live::graduate::GraduateSectionDto
 {
-    fn into_into_dart(self) -> crate::api::live::GraduateSectionDto {
+    fn into_into_dart(self) -> crate::api::live::graduate::GraduateSectionDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkAttachmentDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkAttachmentDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11157,18 +11553,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkAttachmentDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkAttachmentDto
+    for crate::api::live::homework::HomeworkAttachmentDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkAttachmentDto>
-    for crate::api::live::HomeworkAttachmentDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkAttachmentDto>
+    for crate::api::live::homework::HomeworkAttachmentDto
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkAttachmentDto {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkAttachmentDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkCapabilitiesResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkCapabilitiesResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11178,18 +11574,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkCapabilitiesRes
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkCapabilitiesResponse
+    for crate::api::live::homework::HomeworkCapabilitiesResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkCapabilitiesResponse>
-    for crate::api::live::HomeworkCapabilitiesResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkCapabilitiesResponse>
+    for crate::api::live::homework::HomeworkCapabilitiesResponse
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkCapabilitiesResponse {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkCapabilitiesResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkCapabilityEvidenceDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkCapabilityEvidenceDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.capability.into_into_dart().into_dart(),
@@ -11201,18 +11597,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkCapabilityEvide
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkCapabilityEvidenceDto
+    for crate::api::live::homework::HomeworkCapabilityEvidenceDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkCapabilityEvidenceDto>
-    for crate::api::live::HomeworkCapabilityEvidenceDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkCapabilityEvidenceDto>
+    for crate::api::live::homework::HomeworkCapabilityEvidenceDto
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkCapabilityEvidenceDto {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkCapabilityEvidenceDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkCapabilityStateDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkCapabilityStateDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Available => 0.into_dart(),
@@ -11226,13 +11622,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkCapabilityState
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkCapabilityStateDto
+    for crate::api::live::homework::HomeworkCapabilityStateDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkCapabilityStateDto>
-    for crate::api::live::HomeworkCapabilityStateDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkCapabilityStateDto>
+    for crate::api::live::homework::HomeworkCapabilityStateDto
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkCapabilityStateDto {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkCapabilityStateDto {
         self
     }
 }
@@ -11260,7 +11656,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::rules::HomeworkDeadlineStatus
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkDetailResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkDetailResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.source_url.into_into_dart().into_dart(),
@@ -11277,18 +11673,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkDetailResponse 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkDetailResponse
+    for crate::api::live::homework::HomeworkDetailResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkDetailResponse>
-    for crate::api::live::HomeworkDetailResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkDetailResponse>
+    for crate::api::live::homework::HomeworkDetailResponse
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkDetailResponse {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkDetailResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkFileDownloadResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkFileDownloadResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.name.into_into_dart().into_dart(),
@@ -11299,18 +11695,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkFileDownloadRes
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkFileDownloadResponse
+    for crate::api::live::homework::HomeworkFileDownloadResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkFileDownloadResponse>
-    for crate::api::live::HomeworkFileDownloadResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkFileDownloadResponse>
+    for crate::api::live::homework::HomeworkFileDownloadResponse
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkFileDownloadResponse {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkFileDownloadResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkFileWorkspaceResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkFileWorkspaceResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11320,13 +11716,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkFileWorkspaceRe
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkFileWorkspaceResponse
+    for crate::api::live::homework::HomeworkFileWorkspaceResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkFileWorkspaceResponse>
-    for crate::api::live::HomeworkFileWorkspaceResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkFileWorkspaceResponse>
+    for crate::api::live::homework::HomeworkFileWorkspaceResponse
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkFileWorkspaceResponse {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkFileWorkspaceResponse {
         self
     }
 }
@@ -11361,7 +11757,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::HomeworkItem>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkPendingResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkPendingResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11371,18 +11767,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkPendingResponse
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkPendingResponse
+    for crate::api::live::homework::HomeworkPendingResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkPendingResponse>
-    for crate::api::live::HomeworkPendingResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkPendingResponse>
+    for crate::api::live::homework::HomeworkPendingResponse
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkPendingResponse {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkPendingResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkPendingSubmissionDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkPendingSubmissionDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.handle.into_into_dart().into_dart(),
@@ -11394,18 +11790,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkPendingSubmissi
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkPendingSubmissionDto
+    for crate::api::live::homework::HomeworkPendingSubmissionDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkPendingSubmissionDto>
-    for crate::api::live::HomeworkPendingSubmissionDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkPendingSubmissionDto>
+    for crate::api::live::homework::HomeworkPendingSubmissionDto
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkPendingSubmissionDto {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkPendingSubmissionDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkRecoveryResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkRecoveryResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.configured.into_into_dart().into_dart(),
@@ -11415,13 +11811,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkRecoveryRespons
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkRecoveryResponse
+    for crate::api::live::homework::HomeworkRecoveryResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkRecoveryResponse>
-    for crate::api::live::HomeworkRecoveryResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkRecoveryResponse>
+    for crate::api::live::homework::HomeworkRecoveryResponse
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkRecoveryResponse {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkRecoveryResponse {
         self
     }
 }
@@ -11496,7 +11892,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::HomeworkStatus>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkUploadReceiptDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkUploadReceiptDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.handle.into_into_dart().into_dart(),
@@ -11507,18 +11903,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkUploadReceiptDt
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkUploadReceiptDto
+    for crate::api::live::homework::HomeworkUploadReceiptDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkUploadReceiptDto>
-    for crate::api::live::HomeworkUploadReceiptDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkUploadReceiptDto>
+    for crate::api::live::homework::HomeworkUploadReceiptDto
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkUploadReceiptDto {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkUploadReceiptDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkUploadResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkUploadResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11528,18 +11924,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkUploadResponse 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkUploadResponse
+    for crate::api::live::homework::HomeworkUploadResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkUploadResponse>
-    for crate::api::live::HomeworkUploadResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkUploadResponse>
+    for crate::api::live::homework::HomeworkUploadResponse
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkUploadResponse {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkUploadResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkWorkspaceDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::homework::HomeworkWorkspaceDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.assignment_id.into_into_dart().into_dart(),
@@ -11559,18 +11955,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::HomeworkWorkspaceDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::HomeworkWorkspaceDto
+    for crate::api::live::homework::HomeworkWorkspaceDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::HomeworkWorkspaceDto>
-    for crate::api::live::HomeworkWorkspaceDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::homework::HomeworkWorkspaceDto>
+    for crate::api::live::homework::HomeworkWorkspaceDto
 {
-    fn into_into_dart(self) -> crate::api::live::HomeworkWorkspaceDto {
+    fn into_into_dart(self) -> crate::api::live::homework::HomeworkWorkspaceDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningAttachmentDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningAttachmentDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11580,18 +11976,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningAttachmentDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningAttachmentDto
+    for crate::api::live::learning::LearningAttachmentDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningAttachmentDto>
-    for crate::api::live::LearningAttachmentDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningAttachmentDto>
+    for crate::api::live::learning::LearningAttachmentDto
 {
-    fn into_into_dart(self) -> crate::api::live::LearningAttachmentDto {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningAttachmentDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCapabilitiesDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningCapabilitiesDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.columns.into_into_dart().into_dart(),
@@ -11605,18 +12001,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCapabilitiesDto
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningCapabilitiesDto
+    for crate::api::live::learning::LearningCapabilitiesDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningCapabilitiesDto>
-    for crate::api::live::LearningCapabilitiesDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningCapabilitiesDto>
+    for crate::api::live::learning::LearningCapabilitiesDto
 {
-    fn into_into_dart(self) -> crate::api::live::LearningCapabilitiesDto {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningCapabilitiesDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCapabilitiesResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningCapabilitiesResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11626,18 +12022,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCapabilitiesRes
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningCapabilitiesResponse
+    for crate::api::live::learning::LearningCapabilitiesResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningCapabilitiesResponse>
-    for crate::api::live::LearningCapabilitiesResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningCapabilitiesResponse>
+    for crate::api::live::learning::LearningCapabilitiesResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LearningCapabilitiesResponse {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningCapabilitiesResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCapabilityStateDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningCapabilityStateDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Unknown => 0.into_dart(),
@@ -11651,18 +12047,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCapabilityState
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningCapabilityStateDto
+    for crate::api::live::learning::LearningCapabilityStateDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningCapabilityStateDto>
-    for crate::api::live::LearningCapabilityStateDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningCapabilityStateDto>
+    for crate::api::live::learning::LearningCapabilityStateDto
 {
-    fn into_into_dart(self) -> crate::api::live::LearningCapabilityStateDto {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningCapabilityStateDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningColumnDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningColumnDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11673,18 +12069,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningColumnDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningColumnDto
+    for crate::api::live::learning::LearningColumnDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningColumnDto>
-    for crate::api::live::LearningColumnDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningColumnDto>
+    for crate::api::live::learning::LearningColumnDto
 {
-    fn into_into_dart(self) -> crate::api::live::LearningColumnDto {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningColumnDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningColumnKindDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningColumnKindDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::Announcement => 0.into_dart(),
@@ -11694,18 +12090,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningColumnKindDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningColumnKindDto
+    for crate::api::live::learning::LearningColumnKindDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningColumnKindDto>
-    for crate::api::live::LearningColumnKindDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningColumnKindDto>
+    for crate::api::live::learning::LearningColumnKindDto
 {
-    fn into_into_dart(self) -> crate::api::live::LearningColumnKindDto {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningColumnKindDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningColumnsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningColumnsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11715,18 +12111,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningColumnsResponse
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningColumnsResponse
+    for crate::api::live::learning::LearningColumnsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningColumnsResponse>
-    for crate::api::live::LearningColumnsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningColumnsResponse>
+    for crate::api::live::learning::LearningColumnsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LearningColumnsResponse {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningColumnsResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCourseDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningCourseDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11739,18 +12135,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCourseDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningCourseDto
+    for crate::api::live::learning::LearningCourseDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningCourseDto>
-    for crate::api::live::LearningCourseDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningCourseDto>
+    for crate::api::live::learning::LearningCourseDto
 {
-    fn into_into_dart(self) -> crate::api::live::LearningCourseDto {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningCourseDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCoursesResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::learning::LearningCoursesResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -11760,18 +12156,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningCoursesResponse
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningCoursesResponse
+    for crate::api::live::learning::LearningCoursesResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningCoursesResponse>
-    for crate::api::live::LearningCoursesResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::learning::LearningCoursesResponse>
+    for crate::api::live::learning::LearningCoursesResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LearningCoursesResponse {
+    fn into_into_dart(self) -> crate::api::live::learning::LearningCoursesResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LearningSnapshotResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::snapshots::LearningSnapshotResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.bytes.into_into_dart().into_dart(),
@@ -11781,13 +12177,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LearningSnapshotRespons
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LearningSnapshotResponse
+    for crate::api::live::snapshots::LearningSnapshotResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LearningSnapshotResponse>
-    for crate::api::live::LearningSnapshotResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::snapshots::LearningSnapshotResponse>
+    for crate::api::live::snapshots::LearningSnapshotResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LearningSnapshotResponse {
+    fn into_into_dart(self) -> crate::api::live::snapshots::LearningSnapshotResponse {
         self
     }
 }
@@ -11892,7 +12288,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::LibraryBookingsRespon
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryCampusStatsDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::LibraryCampusStatsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11907,13 +12303,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryCampusStatsDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryCampusStatsDto
+    for crate::api::live::library::LibraryCampusStatsDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryCampusStatsDto>
-    for crate::api::live::LibraryCampusStatsDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::LibraryCampusStatsDto>
+    for crate::api::live::library::LibraryCampusStatsDto
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryCampusStatsDto {
+    fn into_into_dart(self) -> crate::api::live::library::LibraryCampusStatsDto {
         self
     }
 }
@@ -11942,7 +12338,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::LibraryDemoResponse>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryHistoryResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::LibraryHistoryResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.bookings.into_into_dart().into_dart(),
@@ -11960,18 +12356,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryHistoryResponse 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryHistoryResponse
+    for crate::api::live::library::LibraryHistoryResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryHistoryResponse>
-    for crate::api::live::LibraryHistoryResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::LibraryHistoryResponse>
+    for crate::api::live::library::LibraryHistoryResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryHistoryResponse {
+    fn into_into_dart(self) -> crate::api::live::library::LibraryHistoryResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryLoanDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library_loans::LibraryLoanDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -11985,18 +12381,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryLoanDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryLoanDto
+    for crate::api::live::library_loans::LibraryLoanDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryLoanDto>
-    for crate::api::live::LibraryLoanDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library_loans::LibraryLoanDto>
+    for crate::api::live::library_loans::LibraryLoanDto
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryLoanDto {
+    fn into_into_dart(self) -> crate::api::live::library_loans::LibraryLoanDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryLoanPageDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library_loans::LibraryLoanPageDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.items.into_into_dart().into_dart(),
@@ -12008,18 +12404,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryLoanPageDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryLoanPageDto
+    for crate::api::live::library_loans::LibraryLoanPageDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryLoanPageDto>
-    for crate::api::live::LibraryLoanPageDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library_loans::LibraryLoanPageDto>
+    for crate::api::live::library_loans::LibraryLoanPageDto
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryLoanPageDto {
+    fn into_into_dart(self) -> crate::api::live::library_loans::LibraryLoanPageDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryLoansResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library_loans::LibraryLoansResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -12029,18 +12425,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryLoansResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryLoansResponse
+    for crate::api::live::library_loans::LibraryLoansResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryLoansResponse>
-    for crate::api::live::LibraryLoansResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library_loans::LibraryLoansResponse>
+    for crate::api::live::library_loans::LibraryLoansResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryLoansResponse {
+    fn into_into_dart(self) -> crate::api::live::library_loans::LibraryLoansResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryQrKind {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::LibraryQrKind {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         match self {
             Self::LibrarySeat => 0.into_dart(),
@@ -12051,18 +12447,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryQrKind {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryQrKind
+    for crate::api::live::library::LibraryQrKind
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryQrKind>
-    for crate::api::live::LibraryQrKind
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::LibraryQrKind>
+    for crate::api::live::library::LibraryQrKind
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryQrKind {
+    fn into_into_dart(self) -> crate::api::live::library::LibraryQrKind {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryQrResolutionResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::LibraryQrResolutionResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.kind.into_into_dart().into_dart(),
@@ -12083,13 +12479,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryQrResolutionResp
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryQrResolutionResponse
+    for crate::api::live::library::LibraryQrResolutionResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryQrResolutionResponse>
-    for crate::api::live::LibraryQrResolutionResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::LibraryQrResolutionResponse>
+    for crate::api::live::library::LibraryQrResolutionResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryQrResolutionResponse {
+    fn into_into_dart(self) -> crate::api::live::library::LibraryQrResolutionResponse {
         self
     }
 }
@@ -12184,7 +12580,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::LibrarySlotsResponse>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryStatsDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::LibraryStatsDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.campuses.into_into_dart().into_dart(),
@@ -12195,18 +12591,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryStatsDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryStatsDto
+    for crate::api::live::library::LibraryStatsDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryStatsDto>
-    for crate::api::live::LibraryStatsDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::LibraryStatsDto>
+    for crate::api::live::library::LibraryStatsDto
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryStatsDto {
+    fn into_into_dart(self) -> crate::api::live::library::LibraryStatsDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryStatsResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::LibraryStatsResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -12216,13 +12612,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LibraryStatsResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LibraryStatsResponse
+    for crate::api::live::library::LibraryStatsResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LibraryStatsResponse>
-    for crate::api::live::LibraryStatsResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::LibraryStatsResponse>
+    for crate::api::live::library::LibraryStatsResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LibraryStatsResponse {
+    fn into_into_dart(self) -> crate::api::live::library::LibraryStatsResponse {
         self
     }
 }
@@ -12294,7 +12690,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LiveScope>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LocalTaskDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::tasks::LocalTaskDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.id.into_into_dart().into_dart(),
@@ -12307,18 +12703,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LocalTaskDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LocalTaskDto
+    for crate::api::live::tasks::LocalTaskDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LocalTaskDto>
-    for crate::api::live::LocalTaskDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::tasks::LocalTaskDto>
+    for crate::api::live::tasks::LocalTaskDto
 {
-    fn into_into_dart(self) -> crate::api::live::LocalTaskDto {
+    fn into_into_dart(self) -> crate::api::live::tasks::LocalTaskDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::LocalTasksResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::tasks::LocalTasksResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -12328,13 +12724,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::LocalTasksResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::LocalTasksResponse
+    for crate::api::live::tasks::LocalTasksResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::LocalTasksResponse>
-    for crate::api::live::LocalTasksResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::tasks::LocalTasksResponse>
+    for crate::api::live::tasks::LocalTasksResponse
 {
-    fn into_into_dart(self) -> crate::api::live::LocalTasksResponse {
+    fn into_into_dart(self) -> crate::api::live::tasks::LocalTasksResponse {
         self
     }
 }
@@ -12384,7 +12780,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::MutationResponse>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::NetworkAccountDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::network_account::NetworkAccountDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.net_fee_minor.into_into_dart().into_dart(),
@@ -12401,18 +12797,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::NetworkAccountDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::NetworkAccountDto
+    for crate::api::live::network_account::NetworkAccountDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::NetworkAccountDto>
-    for crate::api::live::NetworkAccountDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::network_account::NetworkAccountDto>
+    for crate::api::live::network_account::NetworkAccountDto
 {
-    fn into_into_dart(self) -> crate::api::live::NetworkAccountDto {
+    fn into_into_dart(self) -> crate::api::live::network_account::NetworkAccountDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::NetworkAccountResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::network_account::NetworkAccountResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -12422,18 +12818,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::NetworkAccountResponse 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::NetworkAccountResponse
+    for crate::api::live::network_account::NetworkAccountResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::NetworkAccountResponse>
-    for crate::api::live::NetworkAccountResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::network_account::NetworkAccountResponse>
+    for crate::api::live::network_account::NetworkAccountResponse
 {
-    fn into_into_dart(self) -> crate::api::live::NetworkAccountResponse {
+    fn into_into_dart(self) -> crate::api::live::network_account::NetworkAccountResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::NetworkTrafficProductDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::network_account::NetworkTrafficProductDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.product_name.into_into_dart().into_dart(),
@@ -12446,18 +12842,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::NetworkTrafficProductDt
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::NetworkTrafficProductDto
+    for crate::api::live::network_account::NetworkTrafficProductDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::NetworkTrafficProductDto>
-    for crate::api::live::NetworkTrafficProductDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::network_account::NetworkTrafficProductDto>
+    for crate::api::live::network_account::NetworkTrafficProductDto
 {
-    fn into_into_dart(self) -> crate::api::live::NetworkTrafficProductDto {
+    fn into_into_dart(self) -> crate::api::live::network_account::NetworkTrafficProductDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::NoticeDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::NoticeDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.title.into_into_dart().into_dart(),
@@ -12468,16 +12864,19 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::NoticeDto {
         .into_dart()
     }
 }
-impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::live::NoticeDto {}
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::NoticeDto>
-    for crate::api::live::NoticeDto
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::campus_info::NoticeDto
 {
-    fn into_into_dart(self) -> crate::api::live::NoticeDto {
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::NoticeDto>
+    for crate::api::live::campus_info::NoticeDto
+{
+    fn into_into_dart(self) -> crate::api::live::campus_info::NoticeDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::NoticesResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::campus_info::NoticesResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -12487,13 +12886,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::NoticesResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::NoticesResponse
+    for crate::api::live::campus_info::NoticesResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::NoticesResponse>
-    for crate::api::live::NoticesResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::campus_info::NoticesResponse>
+    for crate::api::live::campus_info::NoticesResponse
 {
-    fn into_into_dart(self) -> crate::api::live::NoticesResponse {
+    fn into_into_dart(self) -> crate::api::live::campus_info::NoticesResponse {
         self
     }
 }
@@ -12521,7 +12920,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::reminder_planning::PlannedRem
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::PortalMetricDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::network_account::PortalMetricDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.value.into_into_dart().into_dart(),
@@ -12531,13 +12930,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::PortalMetricDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::PortalMetricDto
+    for crate::api::live::network_account::PortalMetricDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::PortalMetricDto>
-    for crate::api::live::PortalMetricDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::network_account::PortalMetricDto>
+    for crate::api::live::network_account::PortalMetricDto
 {
-    fn into_into_dart(self) -> crate::api::live::PortalMetricDto {
+    fn into_into_dart(self) -> crate::api::live::network_account::PortalMetricDto {
         self
     }
 }
@@ -12564,7 +12963,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::QueryDates>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::ReadingRoomDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::library::ReadingRoomDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.name.into_into_dart().into_dart(),
@@ -12574,13 +12973,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::ReadingRoomDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::ReadingRoomDto
+    for crate::api::live::library::ReadingRoomDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::ReadingRoomDto>
-    for crate::api::live::ReadingRoomDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::library::ReadingRoomDto>
+    for crate::api::live::library::ReadingRoomDto
 {
-    fn into_into_dart(self) -> crate::api::live::ReadingRoomDto {
+    fn into_into_dart(self) -> crate::api::live::library::ReadingRoomDto {
         self
     }
 }
@@ -12878,7 +13277,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::SessionState>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleRunDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::ShuttleRunDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.index.into_into_dart().into_dart(),
@@ -12889,18 +13288,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleRunDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::ShuttleRunDto
+    for crate::api::live::public_catalog::ShuttleRunDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::ShuttleRunDto>
-    for crate::api::live::ShuttleRunDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::ShuttleRunDto>
+    for crate::api::live::public_catalog::ShuttleRunDto
 {
-    fn into_into_dart(self) -> crate::api::live::ShuttleRunDto {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::ShuttleRunDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleSectionDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::ShuttleSectionDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.label.into_into_dart().into_dart(),
@@ -12911,18 +13310,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleSectionDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::ShuttleSectionDto
+    for crate::api::live::public_catalog::ShuttleSectionDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::ShuttleSectionDto>
-    for crate::api::live::ShuttleSectionDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::ShuttleSectionDto>
+    for crate::api::live::public_catalog::ShuttleSectionDto
 {
-    fn into_into_dart(self) -> crate::api::live::ShuttleSectionDto {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::ShuttleSectionDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleTableDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::ShuttleTableDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.left.into_into_dart().into_dart(),
@@ -12933,18 +13332,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleTableDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::ShuttleTableDto
+    for crate::api::live::public_catalog::ShuttleTableDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::ShuttleTableDto>
-    for crate::api::live::ShuttleTableDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::ShuttleTableDto>
+    for crate::api::live::public_catalog::ShuttleTableDto
 {
-    fn into_into_dart(self) -> crate::api::live::ShuttleTableDto {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::ShuttleTableDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleTimetableDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::ShuttleTimetableDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.tables.into_into_dart().into_dart(),
@@ -12955,18 +13354,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleTimetableDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::ShuttleTimetableDto
+    for crate::api::live::public_catalog::ShuttleTimetableDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::ShuttleTimetableDto>
-    for crate::api::live::ShuttleTimetableDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::ShuttleTimetableDto>
+    for crate::api::live::public_catalog::ShuttleTimetableDto
 {
-    fn into_into_dart(self) -> crate::api::live::ShuttleTimetableDto {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::ShuttleTimetableDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleTimetableResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::public_catalog::ShuttleTimetableResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -12976,18 +13375,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::ShuttleTimetableRespons
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::ShuttleTimetableResponse
+    for crate::api::live::public_catalog::ShuttleTimetableResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::ShuttleTimetableResponse>
-    for crate::api::live::ShuttleTimetableResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::public_catalog::ShuttleTimetableResponse>
+    for crate::api::live::public_catalog::ShuttleTimetableResponse
 {
-    fn into_into_dart(self) -> crate::api::live::ShuttleTimetableResponse {
+    fn into_into_dart(self) -> crate::api::live::public_catalog::ShuttleTimetableResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::SnapshotImportResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::snapshots::SnapshotImportResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.imported.into_into_dart().into_dart(),
@@ -12997,13 +13396,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::SnapshotImportResponse 
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::SnapshotImportResponse
+    for crate::api::live::snapshots::SnapshotImportResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::SnapshotImportResponse>
-    for crate::api::live::SnapshotImportResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::snapshots::SnapshotImportResponse>
+    for crate::api::live::snapshots::SnapshotImportResponse
 {
-    fn into_into_dart(self) -> crate::api::live::SnapshotImportResponse {
+    fn into_into_dart(self) -> crate::api::live::snapshots::SnapshotImportResponse {
         self
     }
 }
@@ -13030,7 +13429,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::reminder_planning::TaskRemind
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::TeachingEvaluationDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::evaluation::TeachingEvaluationDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.task_id.into_into_dart().into_dart(),
@@ -13045,18 +13444,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::TeachingEvaluationDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::TeachingEvaluationDto
+    for crate::api::live::evaluation::TeachingEvaluationDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::TeachingEvaluationDto>
-    for crate::api::live::TeachingEvaluationDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::evaluation::TeachingEvaluationDto>
+    for crate::api::live::evaluation::TeachingEvaluationDto
 {
-    fn into_into_dart(self) -> crate::api::live::TeachingEvaluationDto {
+    fn into_into_dart(self) -> crate::api::live::evaluation::TeachingEvaluationDto {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::TeachingEvaluationResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::evaluation::TeachingEvaluationResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -13066,13 +13465,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::TeachingEvaluationRespo
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::TeachingEvaluationResponse
+    for crate::api::live::evaluation::TeachingEvaluationResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::TeachingEvaluationResponse>
-    for crate::api::live::TeachingEvaluationResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::evaluation::TeachingEvaluationResponse>
+    for crate::api::live::evaluation::TeachingEvaluationResponse
 {
-    fn into_into_dart(self) -> crate::api::live::TeachingEvaluationResponse {
+    fn into_into_dart(self) -> crate::api::live::evaluation::TeachingEvaluationResponse {
         self
     }
 }
@@ -13124,7 +13523,7 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::TodayResponse>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::UpdateResponse {
+impl flutter_rust_bridge::IntoDart for crate::api::live::updates::UpdateResponse {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.data.into_into_dart().into_dart(),
@@ -13134,18 +13533,18 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::UpdateResponse {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::UpdateResponse
+    for crate::api::live::updates::UpdateResponse
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::UpdateResponse>
-    for crate::api::live::UpdateResponse
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::updates::UpdateResponse>
+    for crate::api::live::updates::UpdateResponse
 {
-    fn into_into_dart(self) -> crate::api::live::UpdateResponse {
+    fn into_into_dart(self) -> crate::api::live::updates::UpdateResponse {
         self
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
-impl flutter_rust_bridge::IntoDart for crate::api::live::UpdateSummaryDto {
+impl flutter_rust_bridge::IntoDart for crate::api::live::updates::UpdateSummaryDto {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
             self.current.into_into_dart().into_dart(),
@@ -13160,13 +13559,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::live::UpdateSummaryDto {
     }
 }
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
-    for crate::api::live::UpdateSummaryDto
+    for crate::api::live::updates::UpdateSummaryDto
 {
 }
-impl flutter_rust_bridge::IntoIntoDart<crate::api::live::UpdateSummaryDto>
-    for crate::api::live::UpdateSummaryDto
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::updates::UpdateSummaryDto>
+    for crate::api::live::updates::UpdateSummaryDto
 {
-    fn into_into_dart(self) -> crate::api::live::UpdateSummaryDto {
+    fn into_into_dart(self) -> crate::api::live::updates::UpdateSummaryDto {
         self
     }
 }
@@ -13178,15 +13577,18 @@ impl SseEncode for String {
     }
 }
 
-impl SseEncode for crate::api::live::AcademicDataDto {
+impl SseEncode for crate::api::live::graduate::AcademicDataDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::GraduateSectionDto>>::sse_encode(self.sections, serializer);
+        <Vec<crate::api::live::graduate::GraduateSectionDto>>::sse_encode(
+            self.sections,
+            serializer,
+        );
         <Option<String>>::sse_encode(self.notice, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::AndroidDownloadDto {
+impl SseEncode for crate::api::live::updates::AndroidDownloadDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.version, serializer);
@@ -13208,7 +13610,7 @@ impl SseEncode for crate::api::live::BackgroundReminderRead {
     }
 }
 
-impl SseEncode for crate::api::live::BookHitDto {
+impl SseEncode for crate::api::live::public_catalog::BookHitDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.bib_id, serializer);
@@ -13223,7 +13625,7 @@ impl SseEncode for crate::api::live::BookHitDto {
     }
 }
 
-impl SseEncode for crate::api::live::BookHoldingDto {
+impl SseEncode for crate::api::live::public_catalog::BookHoldingDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.call_no, serializer);
@@ -13234,30 +13636,32 @@ impl SseEncode for crate::api::live::BookHoldingDto {
     }
 }
 
-impl SseEncode for crate::api::live::BookHoldingsResponse {
+impl SseEncode for crate::api::live::public_catalog::BookHoldingsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::BookHoldingDto>>>::sse_encode(self.data, serializer);
+        <Option<Vec<crate::api::live::public_catalog::BookHoldingDto>>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::BookPageDto {
+impl SseEncode for crate::api::live::public_catalog::BookPageDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.page, serializer);
         <i64>::sse_encode(self.page_size, serializer);
         <i64>::sse_encode(self.total, serializer);
         <i64>::sse_encode(self.actual_total, serializer);
-        <Vec<crate::api::live::BookHitDto>>::sse_encode(self.items, serializer);
+        <Vec<crate::api::live::public_catalog::BookHitDto>>::sse_encode(self.items, serializer);
         <bool>::sse_encode(self.has_more, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::BookPageResponse {
+impl SseEncode for crate::api::live::public_catalog::BookPageResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::BookPageDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::public_catalog::BookPageDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -13269,36 +13673,42 @@ impl SseEncode for bool {
     }
 }
 
-impl SseEncode for crate::api::live::BykcCatalogDto {
+impl SseEncode for crate::api::live::bykc::BykcCatalogDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::BykcSemesterDto>>::sse_encode(self.terms, serializer);
-        <Vec<crate::api::live::BykcCourseDto>>::sse_encode(self.courses, serializer);
-        <Option<crate::api::live::BykcSemesterDto>>::sse_encode(self.current_term, serializer);
+        <Vec<crate::api::live::bykc::BykcSemesterDto>>::sse_encode(self.terms, serializer);
+        <Vec<crate::api::live::bykc::BykcCourseDto>>::sse_encode(self.courses, serializer);
+        <Option<crate::api::live::bykc::BykcSemesterDto>>::sse_encode(
+            self.current_term,
+            serializer,
+        );
     }
 }
 
-impl SseEncode for crate::api::live::BykcCatalogResponse {
+impl SseEncode for crate::api::live::bykc::BykcCatalogResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::BykcCatalogDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::bykc::BykcCatalogDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::BykcChosenCoursesDto {
+impl SseEncode for crate::api::live::bykc::BykcChosenCoursesDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::BykcSemesterDto>>::sse_encode(self.term, serializer);
-        <Option<Vec<crate::api::live::BykcChosenRecordDto>>>::sse_encode(self.courses, serializer);
+        <Option<crate::api::live::bykc::BykcSemesterDto>>::sse_encode(self.term, serializer);
+        <Option<Vec<crate::api::live::bykc::BykcChosenRecordDto>>>::sse_encode(
+            self.courses,
+            serializer,
+        );
     }
 }
 
-impl SseEncode for crate::api::live::BykcChosenRecordDto {
+impl SseEncode for crate::api::live::bykc::BykcChosenRecordDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.id, serializer);
-        <crate::api::live::BykcCourseDto>::sse_encode(self.course, serializer);
+        <crate::api::live::bykc::BykcCourseDto>::sse_encode(self.course, serializer);
         <Option<String>>::sse_encode(self.selected_at, serializer);
         <Option<i64>>::sse_encode(self.checkin, serializer);
         <Option<i64>>::sse_encode(self.passed, serializer);
@@ -13306,15 +13716,15 @@ impl SseEncode for crate::api::live::BykcChosenRecordDto {
     }
 }
 
-impl SseEncode for crate::api::live::BykcChosenResponse {
+impl SseEncode for crate::api::live::bykc::BykcChosenResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::BykcChosenCoursesDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::bykc::BykcChosenCoursesDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::BykcCourseDetailsDto {
+impl SseEncode for crate::api::live::bykc::BykcCourseDetailsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.start, serializer);
@@ -13332,7 +13742,7 @@ impl SseEncode for crate::api::live::BykcCourseDetailsDto {
     }
 }
 
-impl SseEncode for crate::api::live::BykcCourseDto {
+impl SseEncode for crate::api::live::bykc::BykcCourseDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.id, serializer);
@@ -13341,11 +13751,14 @@ impl SseEncode for crate::api::live::BykcCourseDto {
         <Option<String>>::sse_encode(self.position, serializer);
         <Option<String>>::sse_encode(self.category, serializer);
         <Option<String>>::sse_encode(self.subcategory, serializer);
-        <Option<crate::api::live::BykcCourseDetailsDto>>::sse_encode(self.details, serializer);
+        <Option<crate::api::live::bykc::BykcCourseDetailsDto>>::sse_encode(
+            self.details,
+            serializer,
+        );
     }
 }
 
-impl SseEncode for crate::api::live::BykcSemesterDto {
+impl SseEncode for crate::api::live::bykc::BykcSemesterDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13355,15 +13768,15 @@ impl SseEncode for crate::api::live::BykcSemesterDto {
     }
 }
 
-impl SseEncode for crate::api::live::BykcStatisticsDto {
+impl SseEncode for crate::api::live::bykc::BykcStatisticsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<i64>>::sse_encode(self.valid_course_count, serializer);
-        <Vec<crate::api::live::BykcStatisticsEntryDto>>::sse_encode(self.entries, serializer);
+        <Vec<crate::api::live::bykc::BykcStatisticsEntryDto>>::sse_encode(self.entries, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::BykcStatisticsEntryDto {
+impl SseEncode for crate::api::live::bykc::BykcStatisticsEntryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.category, serializer);
@@ -13373,32 +13786,37 @@ impl SseEncode for crate::api::live::BykcStatisticsEntryDto {
     }
 }
 
-impl SseEncode for crate::api::live::BykcStatisticsResponse {
+impl SseEncode for crate::api::live::bykc::BykcStatisticsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::BykcStatisticsDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::bykc::BykcStatisticsDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CampusActivitiesDto {
+impl SseEncode for crate::api::live::campus_info::CampusActivitiesDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.page, serializer);
-        <Vec<crate::api::live::CampusActivityDto>>::sse_encode(self.activities, serializer);
+        <Vec<crate::api::live::campus_info::CampusActivityDto>>::sse_encode(
+            self.activities,
+            serializer,
+        );
         <String>::sse_encode(self.fetched_at, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CampusActivitiesResponse {
+impl SseEncode for crate::api::live::campus_info::CampusActivitiesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::CampusActivitiesDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::campus_info::CampusActivitiesDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CampusActivityDto {
+impl SseEncode for crate::api::live::campus_info::CampusActivityDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13411,7 +13829,7 @@ impl SseEncode for crate::api::live::CampusActivityDto {
     }
 }
 
-impl SseEncode for crate::api::live::CampusCardBalanceResponse {
+impl SseEncode for crate::api::live::campus_info::CampusCardBalanceResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<i64>>::sse_encode(self.balance_minor, serializer);
@@ -13421,7 +13839,7 @@ impl SseEncode for crate::api::live::CampusCardBalanceResponse {
     }
 }
 
-impl SseEncode for crate::api::live::CareerEventDto {
+impl SseEncode for crate::api::live::campus_info::CareerEventDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13436,43 +13854,46 @@ impl SseEncode for crate::api::live::CareerEventDto {
     }
 }
 
-impl SseEncode for crate::api::live::CareerEventsDto {
+impl SseEncode for crate::api::live::campus_info::CareerEventsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.month, serializer);
-        <Vec<crate::api::live::CareerEventDto>>::sse_encode(self.events, serializer);
+        <Vec<crate::api::live::campus_info::CareerEventDto>>::sse_encode(self.events, serializer);
         <String>::sse_encode(self.fetched_at, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CareerEventsResponse {
+impl SseEncode for crate::api::live::campus_info::CareerEventsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::CareerEventsDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::campus_info::CareerEventsDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CgyyActionResultDto {
+impl SseEncode for crate::api::live::cgyy::CgyyActionResultDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.state, serializer);
         <String>::sse_encode(self.message, serializer);
-        <Option<crate::api::live::CgyyBookingOptionsDto>>::sse_encode(self.options, serializer);
-        <Option<crate::api::live::CgyyChallengeDto>>::sse_encode(self.challenge, serializer);
-        <Option<crate::api::live::CgyyReviewDto>>::sse_encode(self.review, serializer);
+        <Option<crate::api::live::cgyy::CgyyBookingOptionsDto>>::sse_encode(
+            self.options,
+            serializer,
+        );
+        <Option<crate::api::live::cgyy::CgyyChallengeDto>>::sse_encode(self.challenge, serializer);
+        <Option<crate::api::live::cgyy::CgyyReviewDto>>::sse_encode(self.review, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CgyyActionResultResponse {
+impl SseEncode for crate::api::live::cgyy::CgyyActionResultResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::CgyyActionResultDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::cgyy::CgyyActionResultDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CgyyBookingChoiceDto {
+impl SseEncode for crate::api::live::cgyy::CgyyBookingChoiceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.space_id, serializer);
@@ -13482,16 +13903,16 @@ impl SseEncode for crate::api::live::CgyyBookingChoiceDto {
     }
 }
 
-impl SseEncode for crate::api::live::CgyyBookingOptionsDto {
+impl SseEncode for crate::api::live::cgyy::CgyyBookingOptionsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::CgyyBookingChoiceDto>>::sse_encode(self.choices, serializer);
-        <Vec<crate::api::live::CgyyPurposeDto>>::sse_encode(self.purposes, serializer);
+        <Vec<crate::api::live::cgyy::CgyyBookingChoiceDto>>::sse_encode(self.choices, serializer);
+        <Vec<crate::api::live::cgyy::CgyyPurposeDto>>::sse_encode(self.purposes, serializer);
         <bool>::sse_encode(self.uses_fallback_purposes, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CgyyChallengeDto {
+impl SseEncode for crate::api::live::cgyy::CgyyChallengeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13500,29 +13921,29 @@ impl SseEncode for crate::api::live::CgyyChallengeDto {
     }
 }
 
-impl SseEncode for crate::api::live::CgyyDayDto {
+impl SseEncode for crate::api::live::cgyy::CgyyDayDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.site_id, serializer);
         <String>::sse_encode(self.date, serializer);
         <Vec<String>>::sse_encode(self.dates, serializer);
-        <Vec<crate::api::live::CgyySpaceDto>>::sse_encode(self.spaces, serializer);
+        <Vec<crate::api::live::cgyy::CgyySpaceDto>>::sse_encode(self.spaces, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CgyyLoadResponse {
+impl SseEncode for crate::api::live::cgyy::CgyyLoadResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::CgyySiteDto>>>::sse_encode(self.venues, serializer);
-        <Option<crate::api::live::CgyyDayDto>>::sse_encode(self.day, serializer);
-        <Option<Vec<crate::api::live::CgyyOrderDto>>>::sse_encode(self.orders, serializer);
-        <Option<crate::api::live::CgyyOrderDto>>::sse_encode(self.order, serializer);
-        <Option<crate::api::live::CgyyLockCodeDto>>::sse_encode(self.lock_code, serializer);
+        <Option<Vec<crate::api::live::cgyy::CgyySiteDto>>>::sse_encode(self.venues, serializer);
+        <Option<crate::api::live::cgyy::CgyyDayDto>>::sse_encode(self.day, serializer);
+        <Option<Vec<crate::api::live::cgyy::CgyyOrderDto>>>::sse_encode(self.orders, serializer);
+        <Option<crate::api::live::cgyy::CgyyOrderDto>>::sse_encode(self.order, serializer);
+        <Option<crate::api::live::cgyy::CgyyLockCodeDto>>::sse_encode(self.lock_code, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CgyyLockCodeDto {
+impl SseEncode for crate::api::live::cgyy::CgyyLockCodeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.qr_code, serializer);
@@ -13539,7 +13960,7 @@ impl SseEncode for crate::api::live::CgyyLockCodeDto {
     }
 }
 
-impl SseEncode for crate::api::live::CgyyOrderDto {
+impl SseEncode for crate::api::live::cgyy::CgyyOrderDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<i64>>::sse_encode(self.order_status, serializer);
@@ -13553,7 +13974,7 @@ impl SseEncode for crate::api::live::CgyyOrderDto {
     }
 }
 
-impl SseEncode for crate::api::live::CgyyPurposeDto {
+impl SseEncode for crate::api::live::cgyy::CgyyPurposeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.id, serializer);
@@ -13561,15 +13982,15 @@ impl SseEncode for crate::api::live::CgyyPurposeDto {
     }
 }
 
-impl SseEncode for crate::api::live::CgyyReviewDto {
+impl SseEncode for crate::api::live::cgyy::CgyyReviewDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
-        <Vec<crate::api::live::CgyyOrderDto>>::sse_encode(self.orders, serializer);
+        <Vec<crate::api::live::cgyy::CgyyOrderDto>>::sse_encode(self.orders, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CgyySiteDto {
+impl SseEncode for crate::api::live::cgyy::CgyySiteDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i64>::sse_encode(self.id, serializer);
@@ -13582,7 +14003,7 @@ impl SseEncode for crate::api::live::CgyySiteDto {
     }
 }
 
-impl SseEncode for crate::api::live::CgyySlotDto {
+impl SseEncode for crate::api::live::cgyy::CgyySlotDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.time, serializer);
@@ -13590,11 +14011,11 @@ impl SseEncode for crate::api::live::CgyySlotDto {
     }
 }
 
-impl SseEncode for crate::api::live::CgyySpaceDto {
+impl SseEncode for crate::api::live::cgyy::CgyySpaceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
-        <Vec<crate::api::live::CgyySlotDto>>::sse_encode(self.slots, serializer);
+        <Vec<crate::api::live::cgyy::CgyySlotDto>>::sse_encode(self.slots, serializer);
     }
 }
 
@@ -13674,7 +14095,7 @@ impl SseEncode for crate::api::mirror::CheckInStatus {
     }
 }
 
-impl SseEncode for crate::api::live::CheckinLoadProgressDto {
+impl SseEncode for crate::api::live::checkin::CheckinLoadProgressDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.phase, serializer);
@@ -13682,10 +14103,12 @@ impl SseEncode for crate::api::live::CheckinLoadProgressDto {
     }
 }
 
-impl SseEncode for crate::api::live::CheckinLoadProgressResponse {
+impl SseEncode for crate::api::live::checkin::CheckinLoadProgressResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::CheckinLoadProgressDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::checkin::CheckinLoadProgressDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -13753,7 +14176,7 @@ impl SseEncode for crate::api::mirror::ClassroomSort {
     }
 }
 
-impl SseEncode for crate::api::live::CountPairDto {
+impl SseEncode for crate::api::live::library::CountPairDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.available, serializer);
@@ -13761,25 +14184,30 @@ impl SseEncode for crate::api::live::CountPairDto {
     }
 }
 
-impl SseEncode for crate::api::live::CourseAnnouncementDetailDto {
+impl SseEncode for crate::api::live::learning::CourseAnnouncementDetailDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.title, serializer);
         <Option<String>>::sse_encode(self.content, serializer);
-        <Vec<crate::api::live::LearningAttachmentDto>>::sse_encode(self.attachments, serializer);
+        <Vec<crate::api::live::learning::LearningAttachmentDto>>::sse_encode(
+            self.attachments,
+            serializer,
+        );
     }
 }
 
-impl SseEncode for crate::api::live::CourseAnnouncementDetailResponse {
+impl SseEncode for crate::api::live::learning::CourseAnnouncementDetailResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::CourseAnnouncementDetailDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::learning::CourseAnnouncementDetailDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CourseAnnouncementDto {
+impl SseEncode for crate::api::live::learning::CourseAnnouncementDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13788,15 +14216,17 @@ impl SseEncode for crate::api::live::CourseAnnouncementDto {
     }
 }
 
-impl SseEncode for crate::api::live::CourseAnnouncementsResponse {
+impl SseEncode for crate::api::live::learning::CourseAnnouncementsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::CourseAnnouncementDto>>>::sse_encode(self.data, serializer);
+        <Option<Vec<crate::api::live::learning::CourseAnnouncementDto>>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CourseAssessmentDto {
+impl SseEncode for crate::api::live::learning::CourseAssessmentDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13808,10 +14238,12 @@ impl SseEncode for crate::api::live::CourseAssessmentDto {
     }
 }
 
-impl SseEncode for crate::api::live::CourseAssessmentsResponse {
+impl SseEncode for crate::api::live::learning::CourseAssessmentsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::CourseAssessmentDto>>>::sse_encode(self.data, serializer);
+        <Option<Vec<crate::api::live::learning::CourseAssessmentDto>>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -13827,7 +14259,7 @@ impl SseEncode for crate::api::reminder_planning::CourseReminderSeed {
     }
 }
 
-impl SseEncode for crate::api::live::CourseResourceDto {
+impl SseEncode for crate::api::live::learning::CourseResourceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13839,19 +14271,21 @@ impl SseEncode for crate::api::live::CourseResourceDto {
     }
 }
 
-impl SseEncode for crate::api::live::CourseResourcePageDto {
+impl SseEncode for crate::api::live::learning::CourseResourcePageDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::CourseResourceDto>>::sse_encode(self.items, serializer);
+        <Vec<crate::api::live::learning::CourseResourceDto>>::sse_encode(self.items, serializer);
         <u32>::sse_encode(self.page, serializer);
         <bool>::sse_encode(self.has_next, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::CourseResourcePageResponse {
+impl SseEncode for crate::api::live::learning::CourseResourcePageResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::CourseResourcePageDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::learning::CourseResourcePageDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -13865,7 +14299,7 @@ impl SseEncode for crate::api::mirror::DemoScope {
     }
 }
 
-impl SseEncode for crate::api::live::EvaluationCourseDto {
+impl SseEncode for crate::api::live::evaluation::EvaluationCourseDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13873,18 +14307,21 @@ impl SseEncode for crate::api::live::EvaluationCourseDto {
         <Option<String>>::sse_encode(self.teacher_name, serializer);
         <Option<String>>::sse_encode(self.questionnaire_name, serializer);
         <Option<String>>::sse_encode(self.category, serializer);
-        <crate::api::live::EvaluationCourseStatusDto>::sse_encode(self.status, serializer);
+        <crate::api::live::evaluation::EvaluationCourseStatusDto>::sse_encode(
+            self.status,
+            serializer,
+        );
     }
 }
 
-impl SseEncode for crate::api::live::EvaluationCourseStatusDto {
+impl SseEncode for crate::api::live::evaluation::EvaluationCourseStatusDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::live::EvaluationCourseStatusDto::Pending => 0,
-                crate::api::live::EvaluationCourseStatusDto::Completed => 1,
-                crate::api::live::EvaluationCourseStatusDto::Unknown => 2,
+                crate::api::live::evaluation::EvaluationCourseStatusDto::Pending => 0,
+                crate::api::live::evaluation::EvaluationCourseStatusDto::Completed => 1,
+                crate::api::live::evaluation::EvaluationCourseStatusDto::Unknown => 2,
                 _ => {
                     unimplemented!("");
                 }
@@ -13930,7 +14367,7 @@ impl SseEncode for crate::api::mirror::FailureCode {
     }
 }
 
-impl SseEncode for crate::api::live::FinanceIncomeEntryDto {
+impl SseEncode for crate::api::live::finance::FinanceIncomeEntryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -13946,19 +14383,24 @@ impl SseEncode for crate::api::live::FinanceIncomeEntryDto {
     }
 }
 
-impl SseEncode for crate::api::live::FinanceIncomeReportDto {
+impl SseEncode for crate::api::live::finance::FinanceIncomeReportDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::FinanceIncomeEntryDto>>::sse_encode(self.entries, serializer);
+        <Vec<crate::api::live::finance::FinanceIncomeEntryDto>>::sse_encode(
+            self.entries,
+            serializer,
+        );
         <u32>::sse_encode(self.total, serializer);
         <String>::sse_encode(self.fetched_at, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::FinanceIncomeResponse {
+impl SseEncode for crate::api::live::finance::FinanceIncomeResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::FinanceIncomeReportDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::finance::FinanceIncomeReportDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -14007,7 +14449,7 @@ impl SseEncode for crate::api::mirror::GradeSummary {
     }
 }
 
-impl SseEncode for crate::api::live::GradeTermsResponse {
+impl SseEncode for crate::api::live::academic::GradeTermsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<crate::api::mirror::ScheduleTerm>>::sse_encode(self.terms, serializer);
@@ -14016,27 +14458,34 @@ impl SseEncode for crate::api::live::GradeTermsResponse {
     }
 }
 
-impl SseEncode for crate::api::live::GraduateCreditMapDto {
+impl SseEncode for crate::api::live::graduate::GraduateCreditMapDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::GraduateCreditNodeDto>>::sse_encode(self.summary, serializer);
-        <Vec<crate::api::live::GraduateCreditNodeDto>>::sse_encode(self.nodes, serializer);
+        <Option<crate::api::live::graduate::GraduateCreditNodeDto>>::sse_encode(
+            self.summary,
+            serializer,
+        );
+        <Vec<crate::api::live::graduate::GraduateCreditNodeDto>>::sse_encode(
+            self.nodes, serializer,
+        );
         <Option<String>>::sse_encode(self.notice, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::GraduateCreditMapResponse {
+impl SseEncode for crate::api::live::graduate::GraduateCreditMapResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::GraduateCreditMapDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::graduate::GraduateCreditMapDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::GraduateCreditMetricsDto {
+impl SseEncode for crate::api::live::graduate::GraduateCreditMetricsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::api::live::GraduateCreditStateDto>::sse_encode(self.state, serializer);
+        <crate::api::live::graduate::GraduateCreditStateDto>::sse_encode(self.state, serializer);
         <Option<f64>>::sse_encode(self.required, serializer);
         <Option<f64>>::sse_encode(self.earned, serializer);
         <Option<f64>>::sse_encode(self.pending, serializer);
@@ -14045,17 +14494,20 @@ impl SseEncode for crate::api::live::GraduateCreditMetricsDto {
     }
 }
 
-impl SseEncode for crate::api::live::GraduateCreditNodeDto {
+impl SseEncode for crate::api::live::graduate::GraduateCreditNodeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <u32>::sse_encode(self.source_index, serializer);
         <String>::sse_encode(self.title, serializer);
-        <Option<crate::api::live::GraduateCreditMetricsDto>>::sse_encode(self.progress, serializer);
-        <Vec<crate::api::live::GraduateCreditRowDto>>::sse_encode(self.rows, serializer);
+        <Option<crate::api::live::graduate::GraduateCreditMetricsDto>>::sse_encode(
+            self.progress,
+            serializer,
+        );
+        <Vec<crate::api::live::graduate::GraduateCreditRowDto>>::sse_encode(self.rows, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::GraduateCreditRowDto {
+impl SseEncode for crate::api::live::graduate::GraduateCreditRowDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
@@ -14067,15 +14519,15 @@ impl SseEncode for crate::api::live::GraduateCreditRowDto {
     }
 }
 
-impl SseEncode for crate::api::live::GraduateCreditStateDto {
+impl SseEncode for crate::api::live::graduate::GraduateCreditStateDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::live::GraduateCreditStateDto::Unknown => 0,
-                crate::api::live::GraduateCreditStateDto::NoMinimum => 1,
-                crate::api::live::GraduateCreditStateDto::Incomplete => 2,
-                crate::api::live::GraduateCreditStateDto::RequirementMet => 3,
+                crate::api::live::graduate::GraduateCreditStateDto::Unknown => 0,
+                crate::api::live::graduate::GraduateCreditStateDto::NoMinimum => 1,
+                crate::api::live::graduate::GraduateCreditStateDto::Incomplete => 2,
+                crate::api::live::graduate::GraduateCreditStateDto::RequirementMet => 3,
                 _ => {
                     unimplemented!("");
                 }
@@ -14085,7 +14537,7 @@ impl SseEncode for crate::api::live::GraduateCreditStateDto {
     }
 }
 
-impl SseEncode for crate::api::live::GraduateProgressDto {
+impl SseEncode for crate::api::live::graduate::GraduateProgressDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<f64>>::sse_encode(self.required, serializer);
@@ -14094,15 +14546,15 @@ impl SseEncode for crate::api::live::GraduateProgressDto {
     }
 }
 
-impl SseEncode for crate::api::live::GraduateResponse {
+impl SseEncode for crate::api::live::graduate::GraduateResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::AcademicDataDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::graduate::AcademicDataDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::GraduateRowDto {
+impl SseEncode for crate::api::live::graduate::GraduateRowDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
@@ -14114,16 +14566,19 @@ impl SseEncode for crate::api::live::GraduateRowDto {
     }
 }
 
-impl SseEncode for crate::api::live::GraduateSectionDto {
+impl SseEncode for crate::api::live::graduate::GraduateSectionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
-        <Vec<crate::api::live::GraduateRowDto>>::sse_encode(self.rows, serializer);
-        <Option<crate::api::live::GraduateProgressDto>>::sse_encode(self.progress, serializer);
+        <Vec<crate::api::live::graduate::GraduateRowDto>>::sse_encode(self.rows, serializer);
+        <Option<crate::api::live::graduate::GraduateProgressDto>>::sse_encode(
+            self.progress,
+            serializer,
+        );
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkAttachmentDto {
+impl SseEncode for crate::api::live::homework::HomeworkAttachmentDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14132,37 +14587,39 @@ impl SseEncode for crate::api::live::HomeworkAttachmentDto {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkCapabilitiesResponse {
+impl SseEncode for crate::api::live::homework::HomeworkCapabilitiesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::HomeworkCapabilityEvidenceDto>>>::sse_encode(
+        <Option<Vec<crate::api::live::homework::HomeworkCapabilityEvidenceDto>>>::sse_encode(
             self.data, serializer,
         );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkCapabilityEvidenceDto {
+impl SseEncode for crate::api::live::homework::HomeworkCapabilityEvidenceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.capability, serializer);
-        <crate::api::live::HomeworkCapabilityStateDto>::sse_encode(self.state, serializer);
+        <crate::api::live::homework::HomeworkCapabilityStateDto>::sse_encode(
+            self.state, serializer,
+        );
         <String>::sse_encode(self.reason, serializer);
         <String>::sse_encode(self.evidence, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkCapabilityStateDto {
+impl SseEncode for crate::api::live::homework::HomeworkCapabilityStateDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::live::HomeworkCapabilityStateDto::Available => 0,
-                crate::api::live::HomeworkCapabilityStateDto::Unknown => 1,
-                crate::api::live::HomeworkCapabilityStateDto::Unsupported => 2,
-                crate::api::live::HomeworkCapabilityStateDto::ProtocolChanged => 3,
-                crate::api::live::HomeworkCapabilityStateDto::TempUnavailable => 4,
-                crate::api::live::HomeworkCapabilityStateDto::AuthRequired => 5,
+                crate::api::live::homework::HomeworkCapabilityStateDto::Available => 0,
+                crate::api::live::homework::HomeworkCapabilityStateDto::Unknown => 1,
+                crate::api::live::homework::HomeworkCapabilityStateDto::Unsupported => 2,
+                crate::api::live::homework::HomeworkCapabilityStateDto::ProtocolChanged => 3,
+                crate::api::live::homework::HomeworkCapabilityStateDto::TempUnavailable => 4,
+                crate::api::live::homework::HomeworkCapabilityStateDto::AuthRequired => 5,
                 _ => {
                     unimplemented!("");
                 }
@@ -14190,7 +14647,7 @@ impl SseEncode for crate::api::rules::HomeworkDeadlineStatus {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkDetailResponse {
+impl SseEncode for crate::api::live::homework::HomeworkDetailResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.source_url, serializer);
@@ -14205,7 +14662,7 @@ impl SseEncode for crate::api::live::HomeworkDetailResponse {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkFileDownloadResponse {
+impl SseEncode for crate::api::live::homework::HomeworkFileDownloadResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.name, serializer);
@@ -14214,10 +14671,12 @@ impl SseEncode for crate::api::live::HomeworkFileDownloadResponse {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkFileWorkspaceResponse {
+impl SseEncode for crate::api::live::homework::HomeworkFileWorkspaceResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::HomeworkWorkspaceDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::homework::HomeworkWorkspaceDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -14239,17 +14698,17 @@ impl SseEncode for crate::api::mirror::HomeworkItem {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkPendingResponse {
+impl SseEncode for crate::api::live::homework::HomeworkPendingResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::HomeworkPendingSubmissionDto>>>::sse_encode(
+        <Option<Vec<crate::api::live::homework::HomeworkPendingSubmissionDto>>>::sse_encode(
             self.data, serializer,
         );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkPendingSubmissionDto {
+impl SseEncode for crate::api::live::homework::HomeworkPendingSubmissionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.handle, serializer);
@@ -14259,7 +14718,7 @@ impl SseEncode for crate::api::live::HomeworkPendingSubmissionDto {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkRecoveryResponse {
+impl SseEncode for crate::api::live::homework::HomeworkRecoveryResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<bool>>::sse_encode(self.configured, serializer);
@@ -14306,7 +14765,7 @@ impl SseEncode for crate::api::mirror::HomeworkStatus {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkUploadReceiptDto {
+impl SseEncode for crate::api::live::homework::HomeworkUploadReceiptDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.handle, serializer);
@@ -14315,15 +14774,17 @@ impl SseEncode for crate::api::live::HomeworkUploadReceiptDto {
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkUploadResponse {
+impl SseEncode for crate::api::live::homework::HomeworkUploadResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::HomeworkUploadReceiptDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::homework::HomeworkUploadReceiptDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::HomeworkWorkspaceDto {
+impl SseEncode for crate::api::live::homework::HomeworkWorkspaceDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.assignment_id, serializer);
@@ -14334,7 +14795,10 @@ impl SseEncode for crate::api::live::HomeworkWorkspaceDto {
         <bool>::sse_encode(self.returned, serializer);
         <Option<String>>::sse_encode(self.submitted_text, serializer);
         <Option<String>>::sse_encode(self.feedback, serializer);
-        <Vec<crate::api::live::HomeworkAttachmentDto>>::sse_encode(self.attachments, serializer);
+        <Vec<crate::api::live::homework::HomeworkAttachmentDto>>::sse_encode(
+            self.attachments,
+            serializer,
+        );
         <bool>::sse_encode(self.can_submit_file, serializer);
         <Option<String>>::sse_encode(self.blocked_reason, serializer);
         <i64>::sse_encode(self.file_limit_bytes, serializer);
@@ -14355,7 +14819,7 @@ impl SseEncode for i64 {
     }
 }
 
-impl SseEncode for crate::api::live::LearningAttachmentDto {
+impl SseEncode for crate::api::live::learning::LearningAttachmentDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14363,43 +14827,57 @@ impl SseEncode for crate::api::live::LearningAttachmentDto {
     }
 }
 
-impl SseEncode for crate::api::live::LearningCapabilitiesDto {
+impl SseEncode for crate::api::live::learning::LearningCapabilitiesDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::api::live::LearningCapabilityStateDto>::sse_encode(self.columns, serializer);
-        <crate::api::live::LearningCapabilityStateDto>::sse_encode(self.announcements, serializer);
-        <crate::api::live::LearningCapabilityStateDto>::sse_encode(self.resources, serializer);
-        <crate::api::live::LearningCapabilityStateDto>::sse_encode(self.assessments, serializer);
-        <crate::api::live::LearningCapabilityStateDto>::sse_encode(
+        <crate::api::live::learning::LearningCapabilityStateDto>::sse_encode(
+            self.columns,
+            serializer,
+        );
+        <crate::api::live::learning::LearningCapabilityStateDto>::sse_encode(
+            self.announcements,
+            serializer,
+        );
+        <crate::api::live::learning::LearningCapabilityStateDto>::sse_encode(
+            self.resources,
+            serializer,
+        );
+        <crate::api::live::learning::LearningCapabilityStateDto>::sse_encode(
+            self.assessments,
+            serializer,
+        );
+        <crate::api::live::learning::LearningCapabilityStateDto>::sse_encode(
             self.resource_download,
             serializer,
         );
-        <crate::api::live::LearningCapabilityStateDto>::sse_encode(
+        <crate::api::live::learning::LearningCapabilityStateDto>::sse_encode(
             self.announcement_download,
             serializer,
         );
     }
 }
 
-impl SseEncode for crate::api::live::LearningCapabilitiesResponse {
+impl SseEncode for crate::api::live::learning::LearningCapabilitiesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::LearningCapabilitiesDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::learning::LearningCapabilitiesDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::LearningCapabilityStateDto {
+impl SseEncode for crate::api::live::learning::LearningCapabilityStateDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::live::LearningCapabilityStateDto::Unknown => 0,
-                crate::api::live::LearningCapabilityStateDto::Available => 1,
-                crate::api::live::LearningCapabilityStateDto::AuthRequired => 2,
-                crate::api::live::LearningCapabilityStateDto::TemporarilyUnavailable => 3,
-                crate::api::live::LearningCapabilityStateDto::ProtocolChanged => 4,
-                crate::api::live::LearningCapabilityStateDto::AccessDenied => 5,
+                crate::api::live::learning::LearningCapabilityStateDto::Unknown => 0,
+                crate::api::live::learning::LearningCapabilityStateDto::Available => 1,
+                crate::api::live::learning::LearningCapabilityStateDto::AuthRequired => 2,
+                crate::api::live::learning::LearningCapabilityStateDto::TemporarilyUnavailable => 3,
+                crate::api::live::learning::LearningCapabilityStateDto::ProtocolChanged => 4,
+                crate::api::live::learning::LearningCapabilityStateDto::AccessDenied => 5,
                 _ => {
                     unimplemented!("");
                 }
@@ -14409,22 +14887,22 @@ impl SseEncode for crate::api::live::LearningCapabilityStateDto {
     }
 }
 
-impl SseEncode for crate::api::live::LearningColumnDto {
+impl SseEncode for crate::api::live::learning::LearningColumnDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.name, serializer);
-        <crate::api::live::LearningColumnKindDto>::sse_encode(self.kind, serializer);
+        <crate::api::live::learning::LearningColumnKindDto>::sse_encode(self.kind, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::LearningColumnKindDto {
+impl SseEncode for crate::api::live::learning::LearningColumnKindDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::live::LearningColumnKindDto::Announcement => 0,
-                crate::api::live::LearningColumnKindDto::Assessment => 1,
+                crate::api::live::learning::LearningColumnKindDto::Announcement => 0,
+                crate::api::live::learning::LearningColumnKindDto::Assessment => 1,
                 _ => {
                     unimplemented!("");
                 }
@@ -14434,15 +14912,17 @@ impl SseEncode for crate::api::live::LearningColumnKindDto {
     }
 }
 
-impl SseEncode for crate::api::live::LearningColumnsResponse {
+impl SseEncode for crate::api::live::learning::LearningColumnsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::LearningColumnDto>>>::sse_encode(self.data, serializer);
+        <Option<Vec<crate::api::live::learning::LearningColumnDto>>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::LearningCourseDto {
+impl SseEncode for crate::api::live::learning::LearningCourseDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14453,15 +14933,17 @@ impl SseEncode for crate::api::live::LearningCourseDto {
     }
 }
 
-impl SseEncode for crate::api::live::LearningCoursesResponse {
+impl SseEncode for crate::api::live::learning::LearningCoursesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::LearningCourseDto>>>::sse_encode(self.data, serializer);
+        <Option<Vec<crate::api::live::learning::LearningCourseDto>>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::LearningSnapshotResponse {
+impl SseEncode for crate::api::live::snapshots::LearningSnapshotResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<Vec<u8>>>::sse_encode(self.bytes, serializer);
@@ -14517,16 +14999,19 @@ impl SseEncode for crate::api::mirror::LibraryBookingsResponse {
     }
 }
 
-impl SseEncode for crate::api::live::LibraryCampusStatsDto {
+impl SseEncode for crate::api::live::library::LibraryCampusStatsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
         <String>::sse_encode(self.name, serializer);
         <i32>::sse_encode(self.people, serializer);
-        <Vec<crate::api::live::ReadingRoomDto>>::sse_encode(self.reading_rooms, serializer);
-        <Option<crate::api::live::CountPairDto>>::sse_encode(self.seats, serializer);
-        <Option<crate::api::live::CountPairDto>>::sse_encode(self.study_rooms, serializer);
-        <Option<crate::api::live::CountPairDto>>::sse_encode(self.lockers, serializer);
+        <Vec<crate::api::live::library::ReadingRoomDto>>::sse_encode(
+            self.reading_rooms,
+            serializer,
+        );
+        <Option<crate::api::live::library::CountPairDto>>::sse_encode(self.seats, serializer);
+        <Option<crate::api::live::library::CountPairDto>>::sse_encode(self.study_rooms, serializer);
+        <Option<crate::api::live::library::CountPairDto>>::sse_encode(self.lockers, serializer);
     }
 }
 
@@ -14541,7 +15026,7 @@ impl SseEncode for crate::api::mirror::LibraryDemoResponse {
     }
 }
 
-impl SseEncode for crate::api::live::LibraryHistoryResponse {
+impl SseEncode for crate::api::live::library::LibraryHistoryResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Vec<crate::api::mirror::LibraryBooking>>::sse_encode(self.bookings, serializer);
@@ -14557,7 +15042,7 @@ impl SseEncode for crate::api::live::LibraryHistoryResponse {
     }
 }
 
-impl SseEncode for crate::api::live::LibraryLoanDto {
+impl SseEncode for crate::api::live::library_loans::LibraryLoanDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -14569,32 +15054,34 @@ impl SseEncode for crate::api::live::LibraryLoanDto {
     }
 }
 
-impl SseEncode for crate::api::live::LibraryLoanPageDto {
+impl SseEncode for crate::api::live::library_loans::LibraryLoanPageDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::LibraryLoanDto>>::sse_encode(self.items, serializer);
+        <Vec<crate::api::live::library_loans::LibraryLoanDto>>::sse_encode(self.items, serializer);
         <u32>::sse_encode(self.page, serializer);
         <u32>::sse_encode(self.total, serializer);
         <bool>::sse_encode(self.has_more, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::LibraryLoansResponse {
+impl SseEncode for crate::api::live::library_loans::LibraryLoansResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::LibraryLoanPageDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::library_loans::LibraryLoanPageDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::LibraryQrKind {
+impl SseEncode for crate::api::live::library::LibraryQrKind {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(
             match self {
-                crate::api::live::LibraryQrKind::LibrarySeat => 0,
-                crate::api::live::LibraryQrKind::BookIsbn => 1,
-                crate::api::live::LibraryQrKind::Unsupported => 2,
+                crate::api::live::library::LibraryQrKind::LibrarySeat => 0,
+                crate::api::live::library::LibraryQrKind::BookIsbn => 1,
+                crate::api::live::library::LibraryQrKind::Unsupported => 2,
                 _ => {
                     unimplemented!("");
                 }
@@ -14604,10 +15091,10 @@ impl SseEncode for crate::api::live::LibraryQrKind {
     }
 }
 
-impl SseEncode for crate::api::live::LibraryQrResolutionResponse {
+impl SseEncode for crate::api::live::library::LibraryQrResolutionResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <crate::api::live::LibraryQrKind>::sse_encode(self.kind, serializer);
+        <crate::api::live::library::LibraryQrKind>::sse_encode(self.kind, serializer);
         <Option<String>>::sse_encode(self.isbn, serializer);
         <Option<String>>::sse_encode(self.area_id, serializer);
         <Option<String>>::sse_encode(self.area_name, serializer);
@@ -14661,19 +15148,22 @@ impl SseEncode for crate::api::mirror::LibrarySlotsResponse {
     }
 }
 
-impl SseEncode for crate::api::live::LibraryStatsDto {
+impl SseEncode for crate::api::live::library::LibraryStatsDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::LibraryCampusStatsDto>>::sse_encode(self.campuses, serializer);
+        <Vec<crate::api::live::library::LibraryCampusStatsDto>>::sse_encode(
+            self.campuses,
+            serializer,
+        );
         <Option<String>>::sse_encode(self.fetched_at, serializer);
         <bool>::sse_encode(self.from_cache, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::LibraryStatsResponse {
+impl SseEncode for crate::api::live::library::LibraryStatsResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::LibraryStatsDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::library::LibraryStatsDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -14710,22 +15200,22 @@ impl SseEncode for Vec<String> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::BookHitDto> {
+impl SseEncode for Vec<crate::api::live::public_catalog::BookHitDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::BookHitDto>::sse_encode(item, serializer);
+            <crate::api::live::public_catalog::BookHitDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::BookHoldingDto> {
+impl SseEncode for Vec<crate::api::live::public_catalog::BookHoldingDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::BookHoldingDto>::sse_encode(item, serializer);
+            <crate::api::live::public_catalog::BookHoldingDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -14740,122 +15230,122 @@ impl SseEncode for Vec<bool> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::BykcChosenRecordDto> {
+impl SseEncode for Vec<crate::api::live::bykc::BykcChosenRecordDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::BykcChosenRecordDto>::sse_encode(item, serializer);
+            <crate::api::live::bykc::BykcChosenRecordDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::BykcCourseDto> {
+impl SseEncode for Vec<crate::api::live::bykc::BykcCourseDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::BykcCourseDto>::sse_encode(item, serializer);
+            <crate::api::live::bykc::BykcCourseDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::BykcSemesterDto> {
+impl SseEncode for Vec<crate::api::live::bykc::BykcSemesterDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::BykcSemesterDto>::sse_encode(item, serializer);
+            <crate::api::live::bykc::BykcSemesterDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::BykcStatisticsEntryDto> {
+impl SseEncode for Vec<crate::api::live::bykc::BykcStatisticsEntryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::BykcStatisticsEntryDto>::sse_encode(item, serializer);
+            <crate::api::live::bykc::BykcStatisticsEntryDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CampusActivityDto> {
+impl SseEncode for Vec<crate::api::live::campus_info::CampusActivityDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CampusActivityDto>::sse_encode(item, serializer);
+            <crate::api::live::campus_info::CampusActivityDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CareerEventDto> {
+impl SseEncode for Vec<crate::api::live::campus_info::CareerEventDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CareerEventDto>::sse_encode(item, serializer);
+            <crate::api::live::campus_info::CareerEventDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CgyyBookingChoiceDto> {
+impl SseEncode for Vec<crate::api::live::cgyy::CgyyBookingChoiceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CgyyBookingChoiceDto>::sse_encode(item, serializer);
+            <crate::api::live::cgyy::CgyyBookingChoiceDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CgyyOrderDto> {
+impl SseEncode for Vec<crate::api::live::cgyy::CgyyOrderDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CgyyOrderDto>::sse_encode(item, serializer);
+            <crate::api::live::cgyy::CgyyOrderDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CgyyPurposeDto> {
+impl SseEncode for Vec<crate::api::live::cgyy::CgyyPurposeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CgyyPurposeDto>::sse_encode(item, serializer);
+            <crate::api::live::cgyy::CgyyPurposeDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CgyySiteDto> {
+impl SseEncode for Vec<crate::api::live::cgyy::CgyySiteDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CgyySiteDto>::sse_encode(item, serializer);
+            <crate::api::live::cgyy::CgyySiteDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CgyySlotDto> {
+impl SseEncode for Vec<crate::api::live::cgyy::CgyySlotDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CgyySlotDto>::sse_encode(item, serializer);
+            <crate::api::live::cgyy::CgyySlotDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CgyySpaceDto> {
+impl SseEncode for Vec<crate::api::live::cgyy::CgyySpaceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CgyySpaceDto>::sse_encode(item, serializer);
+            <crate::api::live::cgyy::CgyySpaceDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -14900,22 +15390,22 @@ impl SseEncode for Vec<crate::api::mirror::ClassroomRow> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CourseAnnouncementDto> {
+impl SseEncode for Vec<crate::api::live::learning::CourseAnnouncementDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CourseAnnouncementDto>::sse_encode(item, serializer);
+            <crate::api::live::learning::CourseAnnouncementDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CourseAssessmentDto> {
+impl SseEncode for Vec<crate::api::live::learning::CourseAssessmentDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CourseAssessmentDto>::sse_encode(item, serializer);
+            <crate::api::live::learning::CourseAssessmentDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -14930,32 +15420,32 @@ impl SseEncode for Vec<crate::api::reminder_planning::CourseReminderSeed> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::CourseResourceDto> {
+impl SseEncode for Vec<crate::api::live::learning::CourseResourceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::CourseResourceDto>::sse_encode(item, serializer);
+            <crate::api::live::learning::CourseResourceDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::EvaluationCourseDto> {
+impl SseEncode for Vec<crate::api::live::evaluation::EvaluationCourseDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::EvaluationCourseDto>::sse_encode(item, serializer);
+            <crate::api::live::evaluation::EvaluationCourseDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::FinanceIncomeEntryDto> {
+impl SseEncode for Vec<crate::api::live::finance::FinanceIncomeEntryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::FinanceIncomeEntryDto>::sse_encode(item, serializer);
+            <crate::api::live::finance::FinanceIncomeEntryDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -14970,62 +15460,64 @@ impl SseEncode for Vec<crate::api::mirror::GradeCourse> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::GraduateCreditNodeDto> {
+impl SseEncode for Vec<crate::api::live::graduate::GraduateCreditNodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::GraduateCreditNodeDto>::sse_encode(item, serializer);
+            <crate::api::live::graduate::GraduateCreditNodeDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::GraduateCreditRowDto> {
+impl SseEncode for Vec<crate::api::live::graduate::GraduateCreditRowDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::GraduateCreditRowDto>::sse_encode(item, serializer);
+            <crate::api::live::graduate::GraduateCreditRowDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::GraduateRowDto> {
+impl SseEncode for Vec<crate::api::live::graduate::GraduateRowDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::GraduateRowDto>::sse_encode(item, serializer);
+            <crate::api::live::graduate::GraduateRowDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::GraduateSectionDto> {
+impl SseEncode for Vec<crate::api::live::graduate::GraduateSectionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::GraduateSectionDto>::sse_encode(item, serializer);
+            <crate::api::live::graduate::GraduateSectionDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::HomeworkAttachmentDto> {
+impl SseEncode for Vec<crate::api::live::homework::HomeworkAttachmentDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::HomeworkAttachmentDto>::sse_encode(item, serializer);
+            <crate::api::live::homework::HomeworkAttachmentDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::HomeworkCapabilityEvidenceDto> {
+impl SseEncode for Vec<crate::api::live::homework::HomeworkCapabilityEvidenceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::HomeworkCapabilityEvidenceDto>::sse_encode(item, serializer);
+            <crate::api::live::homework::HomeworkCapabilityEvidenceDto>::sse_encode(
+                item, serializer,
+            );
         }
     }
 }
@@ -15040,12 +15532,14 @@ impl SseEncode for Vec<crate::api::mirror::HomeworkItem> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::HomeworkPendingSubmissionDto> {
+impl SseEncode for Vec<crate::api::live::homework::HomeworkPendingSubmissionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::HomeworkPendingSubmissionDto>::sse_encode(item, serializer);
+            <crate::api::live::homework::HomeworkPendingSubmissionDto>::sse_encode(
+                item, serializer,
+            );
         }
     }
 }
@@ -15060,32 +15554,32 @@ impl SseEncode for Vec<crate::api::reminder_planning::HomeworkReminderSeed> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::LearningAttachmentDto> {
+impl SseEncode for Vec<crate::api::live::learning::LearningAttachmentDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::LearningAttachmentDto>::sse_encode(item, serializer);
+            <crate::api::live::learning::LearningAttachmentDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::LearningColumnDto> {
+impl SseEncode for Vec<crate::api::live::learning::LearningColumnDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::LearningColumnDto>::sse_encode(item, serializer);
+            <crate::api::live::learning::LearningColumnDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::LearningCourseDto> {
+impl SseEncode for Vec<crate::api::live::learning::LearningCourseDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::LearningCourseDto>::sse_encode(item, serializer);
+            <crate::api::live::learning::LearningCourseDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -15110,22 +15604,22 @@ impl SseEncode for Vec<crate::api::mirror::LibraryBooking> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::LibraryCampusStatsDto> {
+impl SseEncode for Vec<crate::api::live::library::LibraryCampusStatsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::LibraryCampusStatsDto>::sse_encode(item, serializer);
+            <crate::api::live::library::LibraryCampusStatsDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::LibraryLoanDto> {
+impl SseEncode for Vec<crate::api::live::library_loans::LibraryLoanDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::LibraryLoanDto>::sse_encode(item, serializer);
+            <crate::api::live::library_loans::LibraryLoanDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -15160,32 +15654,34 @@ impl SseEncode for Vec<crate::api::mirror::LibraryVenue> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::LocalTaskDto> {
+impl SseEncode for Vec<crate::api::live::tasks::LocalTaskDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::LocalTaskDto>::sse_encode(item, serializer);
+            <crate::api::live::tasks::LocalTaskDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::NetworkTrafficProductDto> {
+impl SseEncode for Vec<crate::api::live::network_account::NetworkTrafficProductDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::NetworkTrafficProductDto>::sse_encode(item, serializer);
+            <crate::api::live::network_account::NetworkTrafficProductDto>::sse_encode(
+                item, serializer,
+            );
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::NoticeDto> {
+impl SseEncode for Vec<crate::api::live::campus_info::NoticeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::NoticeDto>::sse_encode(item, serializer);
+            <crate::api::live::campus_info::NoticeDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -15220,12 +15716,12 @@ impl SseEncode for Vec<u8> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::ReadingRoomDto> {
+impl SseEncode for Vec<crate::api::live::library::ReadingRoomDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::ReadingRoomDto>::sse_encode(item, serializer);
+            <crate::api::live::library::ReadingRoomDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -15280,32 +15776,32 @@ impl SseEncode for Vec<crate::api::mirror::SectionState> {
     }
 }
 
-impl SseEncode for Vec<crate::api::live::ShuttleRunDto> {
+impl SseEncode for Vec<crate::api::live::public_catalog::ShuttleRunDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::ShuttleRunDto>::sse_encode(item, serializer);
+            <crate::api::live::public_catalog::ShuttleRunDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::ShuttleSectionDto> {
+impl SseEncode for Vec<crate::api::live::public_catalog::ShuttleSectionDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::ShuttleSectionDto>::sse_encode(item, serializer);
+            <crate::api::live::public_catalog::ShuttleSectionDto>::sse_encode(item, serializer);
         }
     }
 }
 
-impl SseEncode for Vec<crate::api::live::ShuttleTableDto> {
+impl SseEncode for Vec<crate::api::live::public_catalog::ShuttleTableDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
-            <crate::api::live::ShuttleTableDto>::sse_encode(item, serializer);
+            <crate::api::live::public_catalog::ShuttleTableDto>::sse_encode(item, serializer);
         }
     }
 }
@@ -15339,7 +15835,7 @@ impl SseEncode for crate::api::live::LiveScope {
     }
 }
 
-impl SseEncode for crate::api::live::LocalTaskDto {
+impl SseEncode for crate::api::live::tasks::LocalTaskDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.id, serializer);
@@ -15350,10 +15846,10 @@ impl SseEncode for crate::api::live::LocalTaskDto {
     }
 }
 
-impl SseEncode for crate::api::live::LocalTasksResponse {
+impl SseEncode for crate::api::live::tasks::LocalTasksResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::LocalTaskDto>>>::sse_encode(self.data, serializer);
+        <Option<Vec<crate::api::live::tasks::LocalTaskDto>>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -15377,16 +15873,25 @@ impl SseEncode for crate::api::live::MutationResponse {
     }
 }
 
-impl SseEncode for crate::api::live::NetworkAccountDto {
+impl SseEncode for crate::api::live::network_account::NetworkAccountDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<i64>>::sse_encode(self.net_fee_minor, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.net_fee_failure, serializer);
-        <Option<crate::api::live::PortalMetricDto>>::sse_encode(self.unreturned_books, serializer);
-        <Option<crate::api::live::PortalMetricDto>>::sse_encode(self.unread_mail, serializer);
-        <Option<crate::api::live::PortalMetricDto>>::sse_encode(self.cloud_drive_free, serializer);
+        <Option<crate::api::live::network_account::PortalMetricDto>>::sse_encode(
+            self.unreturned_books,
+            serializer,
+        );
+        <Option<crate::api::live::network_account::PortalMetricDto>>::sse_encode(
+            self.unread_mail,
+            serializer,
+        );
+        <Option<crate::api::live::network_account::PortalMetricDto>>::sse_encode(
+            self.cloud_drive_free,
+            serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.portal_failure, serializer);
-        <Vec<crate::api::live::NetworkTrafficProductDto>>::sse_encode(
+        <Vec<crate::api::live::network_account::NetworkTrafficProductDto>>::sse_encode(
             self.traffic_products,
             serializer,
         );
@@ -15395,15 +15900,17 @@ impl SseEncode for crate::api::live::NetworkAccountDto {
     }
 }
 
-impl SseEncode for crate::api::live::NetworkAccountResponse {
+impl SseEncode for crate::api::live::network_account::NetworkAccountResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::NetworkAccountDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::network_account::NetworkAccountDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::NetworkTrafficProductDto {
+impl SseEncode for crate::api::live::network_account::NetworkTrafficProductDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.product_name, serializer);
@@ -15414,7 +15921,7 @@ impl SseEncode for crate::api::live::NetworkTrafficProductDto {
     }
 }
 
-impl SseEncode for crate::api::live::NoticeDto {
+impl SseEncode for crate::api::live::campus_info::NoticeDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.title, serializer);
@@ -15424,10 +15931,10 @@ impl SseEncode for crate::api::live::NoticeDto {
     }
 }
 
-impl SseEncode for crate::api::live::NoticesResponse {
+impl SseEncode for crate::api::live::campus_info::NoticesResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<Vec<crate::api::live::NoticeDto>>>::sse_encode(self.data, serializer);
+        <Option<Vec<crate::api::live::campus_info::NoticeDto>>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -15442,32 +15949,32 @@ impl SseEncode for Option<String> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::AcademicDataDto> {
+impl SseEncode for Option<crate::api::live::graduate::AcademicDataDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::AcademicDataDto>::sse_encode(value, serializer);
+            <crate::api::live::graduate::AcademicDataDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::AndroidDownloadDto> {
+impl SseEncode for Option<crate::api::live::updates::AndroidDownloadDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::AndroidDownloadDto>::sse_encode(value, serializer);
+            <crate::api::live::updates::AndroidDownloadDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::BookPageDto> {
+impl SseEncode for Option<crate::api::live::public_catalog::BookPageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::BookPageDto>::sse_encode(value, serializer);
+            <crate::api::live::public_catalog::BookPageDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15482,142 +15989,142 @@ impl SseEncode for Option<bool> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::BykcCatalogDto> {
+impl SseEncode for Option<crate::api::live::bykc::BykcCatalogDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::BykcCatalogDto>::sse_encode(value, serializer);
+            <crate::api::live::bykc::BykcCatalogDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::BykcChosenCoursesDto> {
+impl SseEncode for Option<crate::api::live::bykc::BykcChosenCoursesDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::BykcChosenCoursesDto>::sse_encode(value, serializer);
+            <crate::api::live::bykc::BykcChosenCoursesDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::BykcCourseDetailsDto> {
+impl SseEncode for Option<crate::api::live::bykc::BykcCourseDetailsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::BykcCourseDetailsDto>::sse_encode(value, serializer);
+            <crate::api::live::bykc::BykcCourseDetailsDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::BykcSemesterDto> {
+impl SseEncode for Option<crate::api::live::bykc::BykcSemesterDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::BykcSemesterDto>::sse_encode(value, serializer);
+            <crate::api::live::bykc::BykcSemesterDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::BykcStatisticsDto> {
+impl SseEncode for Option<crate::api::live::bykc::BykcStatisticsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::BykcStatisticsDto>::sse_encode(value, serializer);
+            <crate::api::live::bykc::BykcStatisticsDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CampusActivitiesDto> {
+impl SseEncode for Option<crate::api::live::campus_info::CampusActivitiesDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CampusActivitiesDto>::sse_encode(value, serializer);
+            <crate::api::live::campus_info::CampusActivitiesDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CareerEventsDto> {
+impl SseEncode for Option<crate::api::live::campus_info::CareerEventsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CareerEventsDto>::sse_encode(value, serializer);
+            <crate::api::live::campus_info::CareerEventsDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CgyyActionResultDto> {
+impl SseEncode for Option<crate::api::live::cgyy::CgyyActionResultDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CgyyActionResultDto>::sse_encode(value, serializer);
+            <crate::api::live::cgyy::CgyyActionResultDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CgyyBookingOptionsDto> {
+impl SseEncode for Option<crate::api::live::cgyy::CgyyBookingOptionsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CgyyBookingOptionsDto>::sse_encode(value, serializer);
+            <crate::api::live::cgyy::CgyyBookingOptionsDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CgyyChallengeDto> {
+impl SseEncode for Option<crate::api::live::cgyy::CgyyChallengeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CgyyChallengeDto>::sse_encode(value, serializer);
+            <crate::api::live::cgyy::CgyyChallengeDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CgyyDayDto> {
+impl SseEncode for Option<crate::api::live::cgyy::CgyyDayDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CgyyDayDto>::sse_encode(value, serializer);
+            <crate::api::live::cgyy::CgyyDayDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CgyyLockCodeDto> {
+impl SseEncode for Option<crate::api::live::cgyy::CgyyLockCodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CgyyLockCodeDto>::sse_encode(value, serializer);
+            <crate::api::live::cgyy::CgyyLockCodeDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CgyyOrderDto> {
+impl SseEncode for Option<crate::api::live::cgyy::CgyyOrderDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CgyyOrderDto>::sse_encode(value, serializer);
+            <crate::api::live::cgyy::CgyyOrderDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CgyyReviewDto> {
+impl SseEncode for Option<crate::api::live::cgyy::CgyyReviewDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CgyyReviewDto>::sse_encode(value, serializer);
+            <crate::api::live::cgyy::CgyyReviewDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15632,42 +16139,44 @@ impl SseEncode for Option<crate::api::mirror::CheckInResponse> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::CheckinLoadProgressDto> {
+impl SseEncode for Option<crate::api::live::checkin::CheckinLoadProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CheckinLoadProgressDto>::sse_encode(value, serializer);
+            <crate::api::live::checkin::CheckinLoadProgressDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CountPairDto> {
+impl SseEncode for Option<crate::api::live::library::CountPairDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CountPairDto>::sse_encode(value, serializer);
+            <crate::api::live::library::CountPairDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CourseAnnouncementDetailDto> {
+impl SseEncode for Option<crate::api::live::learning::CourseAnnouncementDetailDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CourseAnnouncementDetailDto>::sse_encode(value, serializer);
+            <crate::api::live::learning::CourseAnnouncementDetailDto>::sse_encode(
+                value, serializer,
+            );
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::CourseResourcePageDto> {
+impl SseEncode for Option<crate::api::live::learning::CourseResourcePageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::CourseResourcePageDto>::sse_encode(value, serializer);
+            <crate::api::live::learning::CourseResourcePageDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15692,52 +16201,52 @@ impl SseEncode for Option<crate::api::mirror::FailureCode> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::FinanceIncomeReportDto> {
+impl SseEncode for Option<crate::api::live::finance::FinanceIncomeReportDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::FinanceIncomeReportDto>::sse_encode(value, serializer);
+            <crate::api::live::finance::FinanceIncomeReportDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::GraduateCreditMapDto> {
+impl SseEncode for Option<crate::api::live::graduate::GraduateCreditMapDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::GraduateCreditMapDto>::sse_encode(value, serializer);
+            <crate::api::live::graduate::GraduateCreditMapDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::GraduateCreditMetricsDto> {
+impl SseEncode for Option<crate::api::live::graduate::GraduateCreditMetricsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::GraduateCreditMetricsDto>::sse_encode(value, serializer);
+            <crate::api::live::graduate::GraduateCreditMetricsDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::GraduateCreditNodeDto> {
+impl SseEncode for Option<crate::api::live::graduate::GraduateCreditNodeDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::GraduateCreditNodeDto>::sse_encode(value, serializer);
+            <crate::api::live::graduate::GraduateCreditNodeDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::GraduateProgressDto> {
+impl SseEncode for Option<crate::api::live::graduate::GraduateProgressDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::GraduateProgressDto>::sse_encode(value, serializer);
+            <crate::api::live::graduate::GraduateProgressDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15752,22 +16261,22 @@ impl SseEncode for Option<crate::api::mirror::HomeworkResponse> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::HomeworkUploadReceiptDto> {
+impl SseEncode for Option<crate::api::live::homework::HomeworkUploadReceiptDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::HomeworkUploadReceiptDto>::sse_encode(value, serializer);
+            <crate::api::live::homework::HomeworkUploadReceiptDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::HomeworkWorkspaceDto> {
+impl SseEncode for Option<crate::api::live::homework::HomeworkWorkspaceDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::HomeworkWorkspaceDto>::sse_encode(value, serializer);
+            <crate::api::live::homework::HomeworkWorkspaceDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15792,12 +16301,12 @@ impl SseEncode for Option<i64> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::LearningCapabilitiesDto> {
+impl SseEncode for Option<crate::api::live::learning::LearningCapabilitiesDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::LearningCapabilitiesDto>::sse_encode(value, serializer);
+            <crate::api::live::learning::LearningCapabilitiesDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15812,12 +16321,12 @@ impl SseEncode for Option<crate::api::mirror::LibraryBooking> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::LibraryLoanPageDto> {
+impl SseEncode for Option<crate::api::live::library_loans::LibraryLoanPageDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::LibraryLoanPageDto>::sse_encode(value, serializer);
+            <crate::api::live::library_loans::LibraryLoanPageDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15832,32 +16341,32 @@ impl SseEncode for Option<crate::api::mirror::LibrarySeat> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::LibraryStatsDto> {
+impl SseEncode for Option<crate::api::live::library::LibraryStatsDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::LibraryStatsDto>::sse_encode(value, serializer);
+            <crate::api::live::library::LibraryStatsDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::NetworkAccountDto> {
+impl SseEncode for Option<crate::api::live::network_account::NetworkAccountDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::NetworkAccountDto>::sse_encode(value, serializer);
+            <crate::api::live::network_account::NetworkAccountDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::PortalMetricDto> {
+impl SseEncode for Option<crate::api::live::network_account::PortalMetricDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::PortalMetricDto>::sse_encode(value, serializer);
+            <crate::api::live::network_account::PortalMetricDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15872,22 +16381,22 @@ impl SseEncode for Option<crate::api::live::RouteChoice> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::ShuttleTimetableDto> {
+impl SseEncode for Option<crate::api::live::public_catalog::ShuttleTimetableDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::ShuttleTimetableDto>::sse_encode(value, serializer);
+            <crate::api::live::public_catalog::ShuttleTimetableDto>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<crate::api::live::TeachingEvaluationDto> {
+impl SseEncode for Option<crate::api::live::evaluation::TeachingEvaluationDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::TeachingEvaluationDto>::sse_encode(value, serializer);
+            <crate::api::live::evaluation::TeachingEvaluationDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15902,12 +16411,12 @@ impl SseEncode for Option<u32> {
     }
 }
 
-impl SseEncode for Option<crate::api::live::UpdateSummaryDto> {
+impl SseEncode for Option<crate::api::live::updates::UpdateSummaryDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <crate::api::live::UpdateSummaryDto>::sse_encode(value, serializer);
+            <crate::api::live::updates::UpdateSummaryDto>::sse_encode(value, serializer);
         }
     }
 }
@@ -15922,122 +16431,126 @@ impl SseEncode for Option<Vec<String>> {
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::BookHoldingDto>> {
+impl SseEncode for Option<Vec<crate::api::live::public_catalog::BookHoldingDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::BookHoldingDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::public_catalog::BookHoldingDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::BykcChosenRecordDto>> {
+impl SseEncode for Option<Vec<crate::api::live::bykc::BykcChosenRecordDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::BykcChosenRecordDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::bykc::BykcChosenRecordDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::CgyyOrderDto>> {
+impl SseEncode for Option<Vec<crate::api::live::cgyy::CgyyOrderDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::CgyyOrderDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::cgyy::CgyyOrderDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::CgyySiteDto>> {
+impl SseEncode for Option<Vec<crate::api::live::cgyy::CgyySiteDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::CgyySiteDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::cgyy::CgyySiteDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::CourseAnnouncementDto>> {
+impl SseEncode for Option<Vec<crate::api::live::learning::CourseAnnouncementDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::CourseAnnouncementDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::learning::CourseAnnouncementDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::CourseAssessmentDto>> {
+impl SseEncode for Option<Vec<crate::api::live::learning::CourseAssessmentDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::CourseAssessmentDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::learning::CourseAssessmentDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::HomeworkCapabilityEvidenceDto>> {
+impl SseEncode for Option<Vec<crate::api::live::homework::HomeworkCapabilityEvidenceDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::HomeworkCapabilityEvidenceDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::homework::HomeworkCapabilityEvidenceDto>>::sse_encode(
+                value, serializer,
+            );
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::HomeworkPendingSubmissionDto>> {
+impl SseEncode for Option<Vec<crate::api::live::homework::HomeworkPendingSubmissionDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::HomeworkPendingSubmissionDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::homework::HomeworkPendingSubmissionDto>>::sse_encode(
+                value, serializer,
+            );
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::LearningColumnDto>> {
+impl SseEncode for Option<Vec<crate::api::live::learning::LearningColumnDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::LearningColumnDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::learning::LearningColumnDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::LearningCourseDto>> {
+impl SseEncode for Option<Vec<crate::api::live::learning::LearningCourseDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::LearningCourseDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::learning::LearningCourseDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::LocalTaskDto>> {
+impl SseEncode for Option<Vec<crate::api::live::tasks::LocalTaskDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::LocalTaskDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::tasks::LocalTaskDto>>::sse_encode(value, serializer);
         }
     }
 }
 
-impl SseEncode for Option<Vec<crate::api::live::NoticeDto>> {
+impl SseEncode for Option<Vec<crate::api::live::campus_info::NoticeDto>> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
-            <Vec<crate::api::live::NoticeDto>>::sse_encode(value, serializer);
+            <Vec<crate::api::live::campus_info::NoticeDto>>::sse_encode(value, serializer);
         }
     }
 }
@@ -16062,7 +16575,7 @@ impl SseEncode for crate::api::reminder_planning::PlannedReminder {
     }
 }
 
-impl SseEncode for crate::api::live::PortalMetricDto {
+impl SseEncode for crate::api::live::network_account::PortalMetricDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.value, serializer);
@@ -16079,7 +16592,7 @@ impl SseEncode for crate::api::mirror::QueryDates {
     }
 }
 
-impl SseEncode for crate::api::live::ReadingRoomDto {
+impl SseEncode for crate::api::live::library::ReadingRoomDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.name, serializer);
@@ -16243,7 +16756,7 @@ impl SseEncode for crate::api::live::SessionState {
     }
 }
 
-impl SseEncode for crate::api::live::ShuttleRunDto {
+impl SseEncode for crate::api::live::public_catalog::ShuttleRunDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.index, serializer);
@@ -16252,42 +16765,50 @@ impl SseEncode for crate::api::live::ShuttleRunDto {
     }
 }
 
-impl SseEncode for crate::api::live::ShuttleSectionDto {
+impl SseEncode for crate::api::live::public_catalog::ShuttleSectionDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.label, serializer);
-        <Vec<crate::api::live::ShuttleRunDto>>::sse_encode(self.left, serializer);
-        <Vec<crate::api::live::ShuttleRunDto>>::sse_encode(self.right, serializer);
+        <Vec<crate::api::live::public_catalog::ShuttleRunDto>>::sse_encode(self.left, serializer);
+        <Vec<crate::api::live::public_catalog::ShuttleRunDto>>::sse_encode(self.right, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::ShuttleTableDto {
+impl SseEncode for crate::api::live::public_catalog::ShuttleTableDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.left, serializer);
         <String>::sse_encode(self.right, serializer);
-        <Vec<crate::api::live::ShuttleSectionDto>>::sse_encode(self.sections, serializer);
+        <Vec<crate::api::live::public_catalog::ShuttleSectionDto>>::sse_encode(
+            self.sections,
+            serializer,
+        );
     }
 }
 
-impl SseEncode for crate::api::live::ShuttleTimetableDto {
+impl SseEncode for crate::api::live::public_catalog::ShuttleTimetableDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Vec<crate::api::live::ShuttleTableDto>>::sse_encode(self.tables, serializer);
+        <Vec<crate::api::live::public_catalog::ShuttleTableDto>>::sse_encode(
+            self.tables,
+            serializer,
+        );
         <String>::sse_encode(self.source, serializer);
         <String>::sse_encode(self.live_source, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::ShuttleTimetableResponse {
+impl SseEncode for crate::api::live::public_catalog::ShuttleTimetableResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::ShuttleTimetableDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::public_catalog::ShuttleTimetableDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::SnapshotImportResponse {
+impl SseEncode for crate::api::live::snapshots::SnapshotImportResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<u32>>::sse_encode(self.imported, serializer);
@@ -16304,23 +16825,28 @@ impl SseEncode for crate::api::reminder_planning::TaskReminderSeed {
     }
 }
 
-impl SseEncode for crate::api::live::TeachingEvaluationDto {
+impl SseEncode for crate::api::live::evaluation::TeachingEvaluationDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <Option<String>>::sse_encode(self.task_id, serializer);
         <Option<String>>::sse_encode(self.task_name, serializer);
         <Option<String>>::sse_encode(self.term, serializer);
-        <Vec<crate::api::live::EvaluationCourseDto>>::sse_encode(self.courses, serializer);
+        <Vec<crate::api::live::evaluation::EvaluationCourseDto>>::sse_encode(
+            self.courses,
+            serializer,
+        );
         <String>::sse_encode(self.fetched_at, serializer);
         <bool>::sse_encode(self.from_cache, serializer);
         <bool>::sse_encode(self.stale, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::TeachingEvaluationResponse {
+impl SseEncode for crate::api::live::evaluation::TeachingEvaluationResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::TeachingEvaluationDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::evaluation::TeachingEvaluationDto>>::sse_encode(
+            self.data, serializer,
+        );
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
@@ -16365,15 +16891,15 @@ impl SseEncode for () {
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {}
 }
 
-impl SseEncode for crate::api::live::UpdateResponse {
+impl SseEncode for crate::api::live::updates::UpdateResponse {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        <Option<crate::api::live::UpdateSummaryDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::live::updates::UpdateSummaryDto>>::sse_encode(self.data, serializer);
         <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
     }
 }
 
-impl SseEncode for crate::api::live::UpdateSummaryDto {
+impl SseEncode for crate::api::live::updates::UpdateSummaryDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
         <String>::sse_encode(self.current, serializer);
@@ -16382,7 +16908,10 @@ impl SseEncode for crate::api::live::UpdateSummaryDto {
         <Option<String>>::sse_encode(self.page_url, serializer);
         <Option<String>>::sse_encode(self.notes, serializer);
         <bool>::sse_encode(self.apk_available, serializer);
-        <Option<crate::api::live::AndroidDownloadDto>>::sse_encode(self.download, serializer);
+        <Option<crate::api::live::updates::AndroidDownloadDto>>::sse_encode(
+            self.download,
+            serializer,
+        );
     }
 }
 

@@ -1,7 +1,34 @@
 //! Android release update check independent of school sessions.
 use super::*;
 
-pub(super) async fn check_android_update(current: String) -> UpdateResponse {
+pub struct AndroidDownloadDto {
+    pub version: String,
+    pub name: String,
+    pub url: String,
+    pub api_url: String,
+    /// Upstream only ever publishes a verified asset inside
+    /// `1..=268_435_456`, so widening to a signed 64-bit count is lossless.
+    pub size: i64,
+    pub sha256: String,
+}
+
+pub struct UpdateSummaryDto {
+    pub current: String,
+    pub latest: Option<String>,
+    pub available: bool,
+    pub page_url: Option<String>,
+    pub notes: Option<String>,
+    pub apk_available: bool,
+    pub download: Option<AndroidDownloadDto>,
+}
+
+pub struct UpdateResponse {
+    pub data: Option<UpdateSummaryDto>,
+    pub failure: Option<FailureCode>,
+}
+
+/// Deliberately independent from login, school routes and account caches.
+pub async fn check_android_update(current: String) -> UpdateResponse {
     update_response(ginkgo_runtime::check_update(&current).await)
 }
 

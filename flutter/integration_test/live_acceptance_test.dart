@@ -35,6 +35,10 @@ import 'package:ginkgo_mirror/mirror_service.dart';
 import 'package:ginkgo_mirror/features/notices/notices_page.dart';
 import 'package:ginkgo_mirror/features/settings/settings_page.dart';
 import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/bykc.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/campus_info.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/cgyy.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/graduate.dart' as live;
 import 'package:ginkgo_mirror/src/rust/api/live/auth_challenge.dart'
     as challenge;
 import 'package:ginkgo_mirror/src/rust/api/mirror.dart' as dto;

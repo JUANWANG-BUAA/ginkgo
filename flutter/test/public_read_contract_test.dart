@@ -4,7 +4,8 @@ import 'package:ginkgo_mirror/infrastructure/native_campus_activities.dart';
 import 'package:ginkgo_mirror/infrastructure/native_career.dart';
 import 'package:ginkgo_mirror/infrastructure/library_holdings_decode.dart';
 import 'package:ginkgo_mirror/infrastructure/notices_decode.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/campus_info.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/public_catalog.dart' as live;
 
 void main() {
   const event = live.CareerEventDto(

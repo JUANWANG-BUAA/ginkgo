@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/library_books.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/public_catalog.dart' as live;
 
 BookPageRead decodeBookPage(live.BookPageResponse response) {
   final page = response.data;

@@ -33,6 +33,13 @@ import 'dart:typed_data';
 
 import '../application/mirror_service.dart';
 import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/bykc.dart' as live;
+import '../src/rust/api/live/campus_info.dart' as live;
+import '../src/rust/api/live/cgyy.dart' as live;
+import '../src/rust/api/live/graduate.dart' as live;
+import '../src/rust/api/live/homework.dart' as live;
+import '../src/rust/api/live/library.dart' as live;
+import '../src/rust/api/live/tasks.dart' as live;
 import '../src/rust/api/mirror.dart' as rust;
 
 final class DemoMirrorService

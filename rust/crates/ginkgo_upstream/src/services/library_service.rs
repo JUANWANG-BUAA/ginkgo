@@ -84,6 +84,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     }
 
     async fn login_library(&self, owner: &TrackedOwner) -> Result<String, AppError> {
+        let attempt_gen = owner.generation();
         let first = match library_http::login(&self.session).await {
             Ok(token) => return Ok(token),
             Err(error) => error,
@@ -92,8 +93,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         let routed_cas_expired =
             is_library_login_error(&first) && self.session.route() == RouteMode::WebVpn;
         if is_library_login_error(&first) && !routed_cas_expired {
-            self.silent_login().await?;
-            owner.advance_after_silent_login(self)?;
+            self.recover_silent_login(owner, attempt_gen).await?;
             return library_http::login(&self.session).await;
         }
         if first.detail.as_deref() != Some("webvpn_login_required") && !routed_cas_expired {
@@ -135,6 +135,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         owner: &TrackedOwner,
         code: &str,
     ) -> Result<(String, String), AppError> {
+        let attempt_gen = owner.generation();
         let first = match library_http::resolve_short_seat_code(&self.session, code).await {
             Ok(ids) => return Ok(ids),
             Err(error) => error,
@@ -143,8 +144,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         let routed_cas_expired =
             is_library_login_error(&first) && self.session.route() == RouteMode::WebVpn;
         if is_library_login_error(&first) && !routed_cas_expired {
-            self.silent_login().await?;
-            owner.advance_after_silent_login(self)?;
+            self.recover_silent_login(owner, attempt_gen).await?;
             return library_http::resolve_short_seat_code(&self.session, code).await;
         }
         if first.detail.as_deref() == Some("webvpn_login_required") || routed_cas_expired {

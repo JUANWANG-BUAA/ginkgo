@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/notices.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/campus_info.dart' as live;
 
 /// Native and demo both cross the bridge as the same typed DTO, so they share
 /// one projection and cannot drift apart.

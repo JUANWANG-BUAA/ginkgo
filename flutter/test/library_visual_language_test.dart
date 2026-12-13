@@ -17,7 +17,7 @@ import 'package:ginkgo_mirror/features/library/library_stats_page.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/mirror_service.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart';
+import 'package:ginkgo_mirror/src/rust/api/live/library.dart';
 import 'package:ginkgo_mirror/src/rust/api/mirror.dart';
 import 'package:ginkgo_mirror/application/library_stats.dart';
 import 'package:ginkgo_mirror/application/library_books.dart';

@@ -1,6 +1,6 @@
 import '../application/bykc.dart';
 import '../application/contracts.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/bykc.dart' as live;
 
 BykcSemester _semester(live.BykcSemesterDto dto) =>
     BykcSemester(id: dto.id, name: dto.name, start: dto.start, end: dto.end);

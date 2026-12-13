@@ -1,7 +1,38 @@
 //! Account-bound portal metrics & campus network traffic bridge.
 use super::*;
 
-pub(super) async fn load(expected_account: String) -> NetworkAccountResponse {
+pub struct PortalMetricDto {
+    pub value: String,
+    pub unit: Option<String>,
+}
+
+pub struct NetworkTrafficProductDto {
+    pub product_name: Option<String>,
+    pub used_text: String,
+    pub free_remaining_text: String,
+    pub paid_remaining_text: String,
+    pub package_count: u32,
+}
+
+pub struct NetworkAccountDto {
+    pub net_fee_minor: Option<i64>,
+    pub net_fee_failure: Option<FailureCode>,
+    pub unreturned_books: Option<PortalMetricDto>,
+    pub unread_mail: Option<PortalMetricDto>,
+    pub cloud_drive_free: Option<PortalMetricDto>,
+    pub portal_failure: Option<FailureCode>,
+    pub traffic_products: Vec<NetworkTrafficProductDto>,
+    pub traffic_failure: Option<FailureCode>,
+    pub fetched_at: String,
+}
+
+pub struct NetworkAccountResponse {
+    pub data: Option<NetworkAccountDto>,
+    pub failure: Option<FailureCode>,
+}
+
+/// Explicit on-demand portal metrics & campus network traffic read. No recharge writes.
+pub async fn load_network_account(expected_account: String) -> NetworkAccountResponse {
     let result = with_session_read(|| async {
         let s = bound_service(&expected_account)?;
         s.load_network_account().await

@@ -9,6 +9,7 @@ import '../application/library_stats.dart';
 import '../application/maintenance.dart';
 
 import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/updates.dart' as live;
 import '../src/rust/api/mirror.dart' as bridge;
 
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';

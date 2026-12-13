@@ -1,7 +1,76 @@
 //! Feature implementation behind the stable live API.
 use super::*;
 
-pub(super) async fn load_library_venues(force_refresh: bool) -> LibraryVenuesResponse {
+pub struct LibraryHistoryResponse {
+    pub bookings: Vec<crate::api::mirror::LibraryBooking>,
+    pub page: i32,
+    pub page_size: i32,
+    pub total: Option<i32>,
+    pub has_next: bool,
+    pub fetched_at: Option<String>,
+    pub from_cache: bool,
+    pub stale: bool,
+    pub failure: Option<FailureCode>,
+    pub failure_detail: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LibraryQrKind {
+    LibrarySeat,
+    BookIsbn,
+    Unsupported,
+}
+
+pub struct LibraryQrResolutionResponse {
+    pub kind: LibraryQrKind,
+    pub isbn: Option<String>,
+    pub area_id: Option<String>,
+    pub area_name: Option<String>,
+    pub seat_id: Option<String>,
+    pub seat: Option<crate::api::mirror::LibrarySeat>,
+    pub slots: Vec<crate::api::mirror::LibrarySlot>,
+    pub default_slot_id: Option<String>,
+    pub matched_booking: Option<crate::api::mirror::LibraryBooking>,
+    pub active_bookings: Vec<crate::api::mirror::LibraryBooking>,
+    pub message: String,
+    pub failure: Option<FailureCode>,
+    pub failure_detail: Option<String>,
+}
+
+/// Public counts only. No school identity or library token is serialized.
+pub struct CountPairDto {
+    pub available: i32,
+    pub total: i32,
+}
+
+pub struct ReadingRoomDto {
+    pub name: String,
+    pub people: i32,
+}
+
+pub struct LibraryCampusStatsDto {
+    pub id: String,
+    pub name: String,
+    pub people: i32,
+    pub reading_rooms: Vec<ReadingRoomDto>,
+    /// Absent means the school did not publish that resource, not zero.
+    pub seats: Option<CountPairDto>,
+    pub study_rooms: Option<CountPairDto>,
+    pub lockers: Option<CountPairDto>,
+}
+
+pub struct LibraryStatsDto {
+    pub campuses: Vec<LibraryCampusStatsDto>,
+    pub fetched_at: Option<String>,
+    pub from_cache: bool,
+}
+
+pub struct LibraryStatsResponse {
+    pub data: Option<LibraryStatsDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub async fn load_library_venues(force_refresh: bool) -> LibraryVenuesResponse {
     match with_module_read_service(ModuleAccess::Library, |service| {
         service.load_library_venues(force_refresh)
     })
@@ -33,7 +102,7 @@ pub(super) async fn load_library_venues(force_refresh: bool) -> LibraryVenuesRes
     }
 }
 
-pub(super) async fn load_library_areas(library_id: String) -> LibraryAreasResponse {
+pub async fn load_library_areas(library_id: String) -> LibraryAreasResponse {
     match with_module_read_service(ModuleAccess::Library, |service| async move {
         service.load_library_areas(&library_id).await
     })
@@ -52,7 +121,7 @@ pub(super) async fn load_library_areas(library_id: String) -> LibraryAreasRespon
     }
 }
 
-pub(super) async fn load_library_slots(area_id: String) -> LibrarySlotsResponse {
+pub async fn load_library_slots(area_id: String) -> LibrarySlotsResponse {
     match with_module_read_service(ModuleAccess::Library, |service| async move {
         service.load_library_slots(&area_id).await
     })
@@ -71,7 +140,7 @@ pub(super) async fn load_library_slots(area_id: String) -> LibrarySlotsResponse 
     }
 }
 
-pub(super) async fn load_library_seats(
+pub async fn load_library_seats(
     area_id: String,
     slot_id: String,
     day: String,
@@ -98,7 +167,7 @@ pub(super) async fn load_library_seats(
     }
 }
 
-pub(super) async fn load_library_bookings(force_refresh: bool) -> LibraryBookingsResponse {
+pub async fn load_library_bookings(force_refresh: bool) -> LibraryBookingsResponse {
     match with_module_read_service(ModuleAccess::Library, |service| {
         service.load_library_bookings(force_refresh)
     })
@@ -130,7 +199,7 @@ pub(super) async fn load_library_bookings(force_refresh: bool) -> LibraryBooking
     }
 }
 
-pub(super) async fn load_library_history(page: i32, force_refresh: bool) -> LibraryHistoryResponse {
+pub async fn load_library_history(page: i32, force_refresh: bool) -> LibraryHistoryResponse {
     let result = with_module_read_service(ModuleAccess::Library, |service| {
         service.load_library_history(page, force_refresh)
     })
@@ -175,7 +244,8 @@ pub(super) async fn load_library_history(page: i32, force_refresh: bool) -> Libr
     }
 }
 
-pub(super) fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {
+/// Synthetic page runs the same domain parser as live history.
+pub fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {
     let result = ginkgo_runtime::demo::demo_campus::library_history(page);
     match result {
         Ok(data) => LibraryHistoryResponse {
@@ -205,7 +275,7 @@ pub(super) fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {
     }
 }
 
-pub(super) fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionResponse {
+pub fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionResponse {
     match ginkgo_runtime::demo::demo_library::resolve_qr(&raw) {
         Ok(res) => library_qr_response(res),
         Err(error) => {
@@ -215,7 +285,7 @@ pub(super) fn resolve_demo_library_qr(raw: String) -> LibraryQrResolutionRespons
     }
 }
 
-pub(super) async fn resolve_library_qr(raw: String) -> LibraryQrResolutionResponse {
+pub async fn resolve_library_qr(raw: String) -> LibraryQrResolutionResponse {
     if let Some(isbn) = ginkgo_core::features::library::parse_isbn13(&raw) {
         return library_qr_response(ginkgo_core::features::library::LibraryQrResolution::isbn(
             isbn,
@@ -284,7 +354,7 @@ fn library_qr_failure(
     }
 }
 
-pub(super) async fn load_library_stats(force_refresh: bool) -> LibraryStatsResponse {
+pub async fn load_library_stats(force_refresh: bool) -> LibraryStatsResponse {
     let result = with_public_read(|public| public.load_library_stats(force_refresh)).await;
     match result {
         Ok(outcome) => LibraryStatsResponse {
@@ -331,7 +401,7 @@ fn campus_stats_dto(
     }
 }
 
-pub(super) fn load_demo_library_stats() -> LibraryStatsResponse {
+pub fn load_demo_library_stats() -> LibraryStatsResponse {
     match ginkgo_runtime::demo::demo_campus::library_stats() {
         Ok(campuses) => LibraryStatsResponse {
             data: Some(LibraryStatsDto {
@@ -348,7 +418,7 @@ pub(super) fn load_demo_library_stats() -> LibraryStatsResponse {
     }
 }
 
-pub(super) async fn reserve_library_seat(
+pub async fn reserve_library_seat(
     area_id: String,
     seat_id: String,
     slot: crate::api::mirror::LibrarySlot,
@@ -390,7 +460,7 @@ pub(super) async fn reserve_library_seat(
     }
 }
 
-pub(super) async fn perform_library_action(booking_id: String, action: String) -> MutationResponse {
+pub async fn perform_library_action(booking_id: String, action: String) -> MutationResponse {
     let Ok(_write) = LIBRARY_WRITE.try_lock() else {
         return MutationResponse {
             state: "notSubmitted".into(),

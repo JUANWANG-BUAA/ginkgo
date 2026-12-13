@@ -4,6 +4,8 @@ import '../application/library_holdings.dart';
 import '../application/library_stats.dart';
 import '../application/service_health.dart';
 import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/library.dart' as live;
+import '../src/rust/api/live/public_catalog.dart' as live;
 import 'library_books_decode.dart';
 import 'library_holdings_decode.dart';
 import 'library_stats_decode.dart';

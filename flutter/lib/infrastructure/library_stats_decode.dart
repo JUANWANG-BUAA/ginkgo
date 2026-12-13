@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/library_stats.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/library.dart' as live;
 
 LibraryStatsRead decodeLibraryStats(live.LibraryStatsResponse response) {
   final data = response.data;

@@ -2,7 +2,7 @@ import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/network_account.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/network_account.dart' as live;
 
 PortalMetric? _decodeMetric(live.PortalMetricDto? dto) =>
     dto == null ? null : PortalMetric(value: dto.value, unit: dto.unit);

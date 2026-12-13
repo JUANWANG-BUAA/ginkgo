@@ -1,7 +1,23 @@
 //! Account-isolated local task CRUD behind the stable live API.
 use super::*;
 
-pub(super) async fn edit_tasks(
+pub struct LocalTaskDto {
+    pub id: String,
+    pub title: String,
+    /// Empty means no deadline; a calendar date stays a date.
+    pub due: String,
+    pub completed: bool,
+    /// Set only for a historical record linked to a school assignment.
+    pub source_assignment_id: Option<String>,
+}
+
+pub struct LocalTasksResponse {
+    pub data: Option<Vec<LocalTaskDto>>,
+    pub failure: Option<FailureCode>,
+}
+
+/// Local CRUD only. Account identity comes from Rust, never a Dart-supplied identifier.
+pub async fn edit_tasks(
     root: String,
     demo: bool,
     action: String,

@@ -1,7 +1,89 @@
 //! Feature implementation behind the stable live API.
 use super::*;
 
-pub(super) async fn load_bykc(force_refresh: bool) -> BykcCatalogResponse {
+/// Sanitized domain JSON, never raw upstream data, credentials or tokens.
+pub struct BykcSemesterDto {
+    pub id: String,
+    pub name: String,
+    pub start: Option<String>,
+    pub end: Option<String>,
+}
+
+pub struct BykcCourseDetailsDto {
+    pub start: Option<String>,
+    pub end: Option<String>,
+    pub select_start: Option<String>,
+    pub select_end: Option<String>,
+    pub cancel_end: Option<String>,
+    pub capacity: Option<i64>,
+    pub enrolled: Option<i64>,
+    pub campuses: Vec<String>,
+    pub summary: Option<String>,
+    pub summary_images: Vec<String>,
+    pub selected: Option<bool>,
+    pub has_sign_config: Option<bool>,
+}
+
+pub struct BykcCourseDto {
+    pub id: i64,
+    pub name: String,
+    pub teacher: Option<String>,
+    pub position: Option<String>,
+    pub category: Option<String>,
+    pub subcategory: Option<String>,
+    pub details: Option<BykcCourseDetailsDto>,
+}
+
+pub struct BykcCatalogDto {
+    pub terms: Vec<BykcSemesterDto>,
+    pub courses: Vec<BykcCourseDto>,
+    /// Chosen by the shared Beijing semester policy, not by the device clock.
+    pub current_term: Option<BykcSemesterDto>,
+}
+
+pub struct BykcChosenRecordDto {
+    pub id: i64,
+    pub course: BykcCourseDto,
+    pub selected_at: Option<String>,
+    pub checkin: Option<i64>,
+    pub passed: Option<i64>,
+    pub score: Option<i64>,
+}
+
+pub struct BykcChosenCoursesDto {
+    pub term: Option<BykcSemesterDto>,
+    /// `None` means no valid semester range was available, not zero selections.
+    pub courses: Option<Vec<BykcChosenRecordDto>>,
+}
+
+pub struct BykcStatisticsEntryDto {
+    pub category: String,
+    pub subcategory: String,
+    pub required: i64,
+    pub completed: i64,
+}
+
+pub struct BykcStatisticsDto {
+    pub valid_course_count: Option<i64>,
+    pub entries: Vec<BykcStatisticsEntryDto>,
+}
+
+pub struct BykcCatalogResponse {
+    pub data: Option<BykcCatalogDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct BykcChosenResponse {
+    pub data: Option<BykcChosenCoursesDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct BykcStatisticsResponse {
+    pub data: Option<BykcStatisticsDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub async fn load_bykc(force_refresh: bool) -> BykcCatalogResponse {
     let result = with_session_read_service(|service| service.load_bykc(force_refresh)).await;
     let result = result.and_then(|outcome| {
         Ok(ginkgo_core::application::DataOutcome {
@@ -12,7 +94,7 @@ pub(super) async fn load_bykc(force_refresh: bool) -> BykcCatalogResponse {
     bykc_catalog_response(result)
 }
 
-pub(super) fn load_demo_bykc() -> BykcCatalogResponse {
+pub fn load_demo_bykc() -> BykcCatalogResponse {
     bykc_catalog_response(
         ginkgo_runtime::demo::demo_campus::load_demo_bykc()
             .and_then(ginkgo_core::application::project_catalog)
@@ -20,22 +102,22 @@ pub(super) fn load_demo_bykc() -> BykcCatalogResponse {
     )
 }
 
-pub(super) async fn load_bykc_chosen(force_refresh: bool) -> BykcChosenResponse {
+pub async fn load_bykc_chosen(force_refresh: bool) -> BykcChosenResponse {
     let result = with_session_read_service(|service| service.load_bykc_chosen(force_refresh)).await;
     bykc_chosen_response(result)
 }
 
-pub(super) async fn load_bykc_statistics(force_refresh: bool) -> BykcStatisticsResponse {
+pub async fn load_bykc_statistics(force_refresh: bool) -> BykcStatisticsResponse {
     let result =
         with_session_read_service(|service| service.load_bykc_statistics(force_refresh)).await;
     bykc_statistics_response(result)
 }
 
-pub(super) fn load_demo_bykc_chosen() -> BykcChosenResponse {
+pub fn load_demo_bykc_chosen() -> BykcChosenResponse {
     bykc_chosen_response(ginkgo_runtime::demo::demo_campus::load_demo_bykc_chosen().map(no_failure))
 }
 
-pub(super) fn load_demo_bykc_statistics() -> BykcStatisticsResponse {
+pub fn load_demo_bykc_statistics() -> BykcStatisticsResponse {
     bykc_statistics_response(
         ginkgo_runtime::demo::demo_campus::load_demo_bykc_statistics().map(no_failure),
     )

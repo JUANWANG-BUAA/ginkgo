@@ -1,9 +1,37 @@
 //! Account-bound private library loan queries.
 use super::*;
 
-pub(super) async fn load_library_loans(expected: String, page: u32) -> LibraryLoansResponse {
+/// Public website metadata only. Does not initialize an authenticated session.
+#[flutter_rust_bridge::frb(sync)]
+pub fn library_loans_portal_url() -> String {
+    ginkgo_runtime::library_loans_portal_url()
+}
+
+/// Explicit private read, scoped to the caller's account. No disk cache or writes.
+pub struct LibraryLoanDto {
+    pub id: String,
+    pub title: Option<String>,
+    pub author: Option<String>,
+    pub call_number: Option<String>,
+    pub borrowed_at: Option<String>,
+    pub due_at: Option<String>,
+}
+
+pub struct LibraryLoanPageDto {
+    pub items: Vec<LibraryLoanDto>,
+    pub page: u32,
+    pub total: u32,
+    pub has_more: bool,
+}
+
+pub struct LibraryLoansResponse {
+    pub data: Option<LibraryLoanPageDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub async fn load_library_loans(expected_account: String, page: u32) -> LibraryLoansResponse {
     let result = with_session_read(|| async {
-        let s = bound_service(&expected)?;
+        let s = bound_service(&expected_account)?;
         s.load_library_loans(page).await
     })
     .await;

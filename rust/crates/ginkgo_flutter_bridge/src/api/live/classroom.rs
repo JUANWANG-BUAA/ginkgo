@@ -1,7 +1,7 @@
 //! Feature implementation behind the stable live API.
 use super::*;
 
-pub(super) async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {
+pub async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {
     let input = ClassroomQueryInput {
         campus: scope.campus,
         date: scope.date,

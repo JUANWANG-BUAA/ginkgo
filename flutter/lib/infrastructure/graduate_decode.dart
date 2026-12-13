@@ -1,6 +1,6 @@
 import '../application/contracts.dart';
 import '../application/graduate.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/graduate.dart' as live;
 
 GraduateRead decodeGraduate(live.GraduateResponse response) {
   final data = response.data;

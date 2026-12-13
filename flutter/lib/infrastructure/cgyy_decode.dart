@@ -1,5 +1,5 @@
 import '../application/cgyy_models.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/cgyy.dart' as live;
 
 CgyySite _site(live.CgyySiteDto dto) => CgyySite(
   id: dto.id,

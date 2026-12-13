@@ -51,7 +51,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             return Err(crate::AppError::session_expired());
         }
         if identity.generation == owner.generation
-            || identity.generation == owner.generation.wrapping_add(1)
+            || self.modules.is_silent_login_chain_with_identity(
+                &owner.account,
+                owner.generation,
+                identity.generation,
+                identity.active_route,
+                identity.persisted_started_at_ms,
+            )
         {
             owner.generation = identity.generation;
             Ok(())

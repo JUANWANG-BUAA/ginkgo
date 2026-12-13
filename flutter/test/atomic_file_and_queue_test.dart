@@ -12,7 +12,7 @@ import 'package:ginkgo_mirror/infrastructure/native_learning.dart';
 import 'package:ginkgo_mirror/infrastructure/native_mirror_service.dart';
 import 'package:ginkgo_mirror/infrastructure/offline_cache_store.dart';
 import 'package:ginkgo_mirror/shared/currency_format.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/learning.dart' as live;
 
 class _TestSafeNotifier extends SafeChangeNotifier {
   int value = 0;

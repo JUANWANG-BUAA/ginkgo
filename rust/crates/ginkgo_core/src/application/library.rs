@@ -1,5 +1,8 @@
-//! library application commands depend only on business ports.
+//! Library seat reservation, catalogue search, private loans, and campus stats
+//! commands. Depend only on narrow business ports.
 use super::*;
+use crate::features::library_books::{BookHolding, BookPage};
+use ginkgo_domain::features::library_loans::LibraryLoanPage;
 
 impl<U: LibrarySource> Workspace<U> {
     pub async fn load_library_history(
@@ -64,5 +67,38 @@ impl<U: LibraryMutationSource> Workspace<U> {
         self.upstream
             .perform_library_action(booking_id, action)
             .await
+    }
+}
+
+impl<U: LibraryCatalogSource> Workspace<U> {
+    pub async fn search_library_books(
+        &self,
+        query: String,
+        page: i64,
+        sort: String,
+        descending: bool,
+    ) -> Result<BookPage, AppError> {
+        self.upstream
+            .search_books(query, page, sort, descending)
+            .await
+    }
+
+    pub async fn load_book_holdings(&self, bib_id: String) -> Result<Vec<BookHolding>, AppError> {
+        self.upstream.book_holdings(bib_id).await
+    }
+}
+
+impl<U: LibraryLoansSource> Workspace<U> {
+    pub async fn load_library_loans(&self, page: u32) -> Result<LibraryLoanPage, AppError> {
+        if !(1..=100).contains(&page) {
+            return Err(AppError::invalid());
+        }
+        self.upstream.library_loans(page).await
+    }
+}
+
+impl<U: LibraryStatsSource> Workspace<U> {
+    pub async fn load_library_stats(&self, force: bool) -> Result<LibraryStatsOutcome, AppError> {
+        self.upstream.load_library_stats(force).await
     }
 }

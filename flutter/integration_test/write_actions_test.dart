@@ -2,7 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:ginkgo_mirror/src/rust/frb_generated.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/checkin.dart' as live;
 import 'package:ginkgo_mirror/main.dart' show ginkgoApp;
 import 'package:ginkgo_mirror/mirror_service.dart' show DemoMirrorService;
 import 'package:ginkgo_mirror/features/checkin/checkin_page.dart';

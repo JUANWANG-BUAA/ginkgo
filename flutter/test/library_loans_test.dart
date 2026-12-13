@@ -7,7 +7,7 @@ import 'package:ginkgo_mirror/application/library_loans.dart';
 import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/features/library/library_loans_page.dart';
 import 'package:ginkgo_mirror/infrastructure/native_library_loans.dart';
-import 'package:ginkgo_mirror/src/rust/api/live.dart' as live;
+import 'package:ginkgo_mirror/src/rust/api/live/library_loans.dart' as live;
 import 'package:ginkgo_mirror/widgets/school_links.dart';
 
 const page = LibraryLoanPage(

@@ -4,7 +4,25 @@
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
 import 'api/live.dart';
+import 'api/live/academic.dart';
 import 'api/live/auth_challenge.dart';
+import 'api/live/bykc.dart';
+import 'api/live/campus_info.dart';
+import 'api/live/cgyy.dart';
+import 'api/live/checkin.dart';
+import 'api/live/classroom.dart';
+import 'api/live/evaluation.dart';
+import 'api/live/finance.dart';
+import 'api/live/graduate.dart';
+import 'api/live/homework.dart';
+import 'api/live/learning.dart';
+import 'api/live/library.dart';
+import 'api/live/library_loans.dart';
+import 'api/live/network_account.dart';
+import 'api/live/public_catalog.dart';
+import 'api/live/snapshots.dart';
+import 'api/live/tasks.dart';
+import 'api/live/updates.dart';
 import 'api/mirror.dart';
 import 'api/reminder_planning.dart';
 import 'api/rules.dart';

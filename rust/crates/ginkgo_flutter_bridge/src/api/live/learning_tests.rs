@@ -49,16 +49,16 @@ async fn learning_bridge_missing_identity_fails_closed_without_data() {
     let was_initialized = SERVICE.get().is_some();
     // Empty expected-account capability fails regardless of runtime state. These
     // commands may never infer an account or manufacture a successful empty list.
-    let courses = courses(String::new(), false).await;
+    let courses = learning_courses(String::new(), false).await;
     assert!(courses.data.is_none());
     assert!(courses.failure.is_some());
-    let announcements = announcements(String::new(), "c".into(), true).await;
+    let announcements = course_announcements(String::new(), "c".into(), true).await;
     assert!(announcements.data.is_none());
     assert!(announcements.failure.is_some());
-    let resources = resources(String::new(), "c".into(), Some("f".into()), 1, true).await;
+    let resources = course_resources(String::new(), "c".into(), Some("f".into()), 1, true).await;
     assert!(resources.data.is_none());
     assert!(resources.failure.is_some());
-    let assessments = assessments(String::new(), "c".into(), true).await;
+    let assessments = course_assessments(String::new(), "c".into(), true).await;
     assert!(assessments.data.is_none());
     assert!(assessments.failure.is_some());
     assert_eq!(

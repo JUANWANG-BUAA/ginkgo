@@ -1,7 +1,7 @@
 import '../application/graduate.dart';
 import '../application/graduate_credit_map.dart';
 import '../application/service_health.dart';
-import '../src/rust/api/live.dart' as live;
+import '../src/rust/api/live/graduate.dart' as live;
 import 'graduate_credit_map_payload.dart';
 import 'graduate_decode.dart';
 import 'native_command.dart';

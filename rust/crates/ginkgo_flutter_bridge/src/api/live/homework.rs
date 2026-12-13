@@ -1,9 +1,107 @@
 //! Feature implementation behind the stable live API.
 use super::*;
 
+pub struct HomeworkDetailResponse {
+    pub source_url: Option<String>,
+    pub content: Option<String>,
+    pub published_at: Option<String>,
+    pub due_at: Option<String>,
+    pub score: Option<String>,
+    pub status: String,
+    pub submitted_at: Option<String>,
+    pub stale: bool,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct HomeworkAttachmentDto {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+}
+
+pub struct HomeworkWorkspaceDto {
+    pub assignment_id: String,
+    pub allowed_methods: Vec<String>,
+    pub allowed_extensions: Vec<String>,
+    pub submission_limit: Option<u32>,
+    pub submitted_count: Option<u32>,
+    pub returned: bool,
+    pub submitted_text: Option<String>,
+    pub feedback: Option<String>,
+    pub attachments: Vec<HomeworkAttachmentDto>,
+    pub can_submit_file: bool,
+    pub blocked_reason: Option<String>,
+    /// Widened from `u64`; the 20 MB upload cap keeps this lossless.
+    pub file_limit_bytes: i64,
+}
+
+pub struct HomeworkFileWorkspaceResponse {
+    pub data: Option<HomeworkWorkspaceDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct HomeworkUploadReceiptDto {
+    pub handle: String,
+    pub file_name: String,
+    /// Widened from `u64`; the 20 MB upload cap keeps this lossless.
+    pub size: i64,
+}
+
+pub struct HomeworkUploadResponse {
+    pub data: Option<HomeworkUploadReceiptDto>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct HomeworkFileDownloadResponse {
+    pub name: Option<String>,
+    pub bytes: Option<Vec<u8>>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct HomeworkPendingSubmissionDto {
+    pub handle: String,
+    pub assignment_id: String,
+    pub file_name: String,
+    /// Widened from `u64`; the 20 MB upload cap keeps this lossless.
+    pub size: i64,
+}
+
+pub struct HomeworkPendingResponse {
+    pub data: Option<Vec<HomeworkPendingSubmissionDto>>,
+    pub failure: Option<FailureCode>,
+}
+
+pub enum HomeworkCapabilityStateDto {
+    Available,
+    Unknown,
+    Unsupported,
+    ProtocolChanged,
+    TempUnavailable,
+    AuthRequired,
+}
+
+pub struct HomeworkCapabilityEvidenceDto {
+    pub capability: String,
+    pub state: HomeworkCapabilityStateDto,
+    pub reason: String,
+    pub evidence: String,
+}
+
+pub struct HomeworkCapabilitiesResponse {
+    pub data: Option<Vec<HomeworkCapabilityEvidenceDto>>,
+    pub failure: Option<FailureCode>,
+}
+
+pub struct HomeworkRecoveryResponse {
+    /// `Some(true)` only after the store accepted the private directory.
+    pub configured: Option<bool>,
+    pub failure: Option<FailureCode>,
+}
+
 static HOMEWORK_READ_GATE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-pub(super) async fn load_homework(force_refresh: bool) -> crate::api::mirror::HomeworkResponse {
+/// Real SPOC list, API.md §7.1. Demo remains an explicit separate command.
+pub async fn load_homework(force_refresh: bool) -> crate::api::mirror::HomeworkResponse {
     let result = with_session_read_service(|service| async move {
         let _coalesce = if !force_refresh {
             try_coalesce(&HOMEWORK_READ_GATE).await
@@ -39,7 +137,7 @@ pub(super) fn homework_response(
     }
 }
 
-pub(super) async fn load_homework_detail(
+pub async fn load_homework_detail(
     assignment_id: String,
     force_refresh: bool,
 ) -> HomeworkDetailResponse {
@@ -140,11 +238,15 @@ fn capability_dto(
         evidence: evidence.evidence,
     }
 }
-pub(super) async fn file_workspace(expected: String, id: String) -> HomeworkFileWorkspaceResponse {
+/// Homework business JSON only; raw SPOC payloads never leave upstream.
+pub async fn homework_file_workspace(
+    expected_account: String,
+    assignment_id: String,
+) -> HomeworkFileWorkspaceResponse {
     file_workspace_response(
         with_session_read(|| async {
-            let s = bound_service(&expected)?;
-            s.homework_workspace(&id).await
+            let s = bound_service(&expected_account)?;
+            s.homework_workspace(&assignment_id).await
         })
         .await,
     )
@@ -159,9 +261,9 @@ fn file_workspace_response(
         failure,
     }
 }
-pub(super) async fn upload_file(
-    expected: String,
-    id: String,
+pub async fn upload_homework_file(
+    expected_account: String,
+    assignment_id: String,
     name: String,
     bytes: Vec<u8>,
 ) -> HomeworkUploadResponse {
@@ -174,8 +276,8 @@ pub(super) async fn upload_file(
     };
     upload_response(
         with_session_read_in(std::time::Duration::from_secs(180), || async {
-            let s = bound_service(&expected)?;
-            s.upload_homework_file(&id, &name, bytes).await
+            let s = bound_service(&expected_account)?;
+            s.upload_homework_file(&assignment_id, &name, bytes).await
         })
         .await,
     )
@@ -209,7 +311,19 @@ fn map_submit_outcome(
     }
 }
 
-pub(super) async fn submit_file(
+pub async fn submit_homework_file(
+    expected_account: String,
+    handle: String,
+    confirmed: bool,
+) -> MutationResponse {
+    submit_file(expected_account, handle, confirmed, false).await
+}
+
+pub async fn reconcile_homework_file(expected_account: String, handle: String) -> MutationResponse {
+    submit_file(expected_account, handle, false, true).await
+}
+
+async fn submit_file(
     expected: String,
     handle: String,
     confirmed: bool,
@@ -238,14 +352,15 @@ pub(super) async fn submit_file(
     .await;
     mutation_response(map_submit_outcome(outcome))
 }
-pub(super) async fn download_file(
-    expected: String,
-    id: String,
-    attachment: String,
+pub async fn download_homework_file(
+    expected_account: String,
+    assignment_id: String,
+    attachment_id: String,
 ) -> HomeworkFileDownloadResponse {
     let result = with_session_read(|| async {
-        let s = bound_service(&expected)?;
-        s.download_homework_file(&id, &attachment).await
+        let s = bound_service(&expected_account)?;
+        s.download_homework_file(&assignment_id, &attachment_id)
+            .await
     })
     .await;
     match result {
@@ -262,7 +377,10 @@ pub(super) async fn download_file(
     }
 }
 
-pub(super) async fn configure_recovery(expected: String, root: String) -> HomeworkRecoveryResponse {
+pub async fn configure_homework_recovery(
+    expected_account: String,
+    storage_root: String,
+) -> HomeworkRecoveryResponse {
     let Ok(_write) = tokio::time::timeout(GATE_BUDGET, FILE_WRITE.lock()).await else {
         return HomeworkRecoveryResponse {
             configured: None,
@@ -271,8 +389,8 @@ pub(super) async fn configure_recovery(expected: String, root: String) -> Homewo
     };
     let (data, failure) = split_result(
         with_session_read(|| async {
-            let s = bound_service(&expected)?;
-            tokio::task::spawn_blocking(move || s.configure_homework_recovery(&root))
+            let s = bound_service(&expected_account)?;
+            tokio::task::spawn_blocking(move || s.configure_homework_recovery(&storage_root))
                 .await
                 .map_err(|_| AppError::unavailable())?
         })
@@ -283,15 +401,16 @@ pub(super) async fn configure_recovery(expected: String, root: String) -> Homewo
         failure,
     }
 }
-pub(super) async fn pending_submissions(
-    expected: String,
-    assignment: Option<String>,
+
+pub async fn pending_homework_submissions(
+    expected_account: String,
+    assignment_id: Option<String>,
 ) -> HomeworkPendingResponse {
     let (data, failure) = split_result(
         with_session_read(|| async {
-            let s = bound_service(&expected)?;
+            let s = bound_service(&expected_account)?;
             let mut items = s.pending_homework_submissions().await?;
-            if let Some(id) = assignment {
+            if let Some(id) = assignment_id {
                 items.retain(|item| item.assignment_id == id);
             }
             Ok(items)
@@ -313,11 +432,15 @@ pub(super) async fn pending_submissions(
         failure,
     }
 }
-pub(super) async fn capabilities(expected: String, id: String) -> HomeworkCapabilitiesResponse {
+
+pub async fn homework_capabilities(
+    expected_account: String,
+    assignment_id: String,
+) -> HomeworkCapabilitiesResponse {
     capabilities_response(
         with_session_read(|| async {
-            let s = bound_service(&expected)?;
-            Ok(s.homework_capabilities(&id).await)
+            let s = bound_service(&expected_account)?;
+            Ok(s.homework_capabilities(&assignment_id).await)
         })
         .await,
     )
@@ -470,7 +593,8 @@ mod homework_file_tests {
     async fn configure_recovery_times_out_on_contended_file_write_gate_instead_of_hanging() {
         let held = FILE_WRITE.lock().await;
         let started = tokio::time::Instant::now();
-        let response = configure_recovery("sy2501001".into(), "/tmp/ginkgo-unused".into()).await;
+        let response =
+            configure_homework_recovery("sy2501001".into(), "/tmp/ginkgo-unused".into()).await;
         assert!(response.configured.is_none());
         assert!(matches!(
             response.failure,
