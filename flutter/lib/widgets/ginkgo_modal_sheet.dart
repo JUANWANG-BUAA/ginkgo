@@ -36,11 +36,13 @@ class _GinkgoSwipeDismissSheet extends StatefulWidget {
 class _GinkgoSwipeDismissSheetState extends State<_GinkgoSwipeDismissSheet>
     with SingleTickerProviderStateMixin {
   double _dragOffset = 0;
-  late final AnimationController _snapController = AnimationController(
-    vsync: this,
-    duration: GinkgoMotion.snappy,
-  );
-  Animation<double>? _snapAnimation;
+  late final AnimationController _snapController =
+      AnimationController(vsync: this, duration: GinkgoMotion.snappy)
+        ..addListener(() {
+          final progress = Curves.easeOutCubic.transform(_snapController.value);
+          setState(() => _dragOffset = _snapStart * (1 - progress));
+        });
+  double _snapStart = 0;
 
   @override
   void dispose() {
@@ -57,21 +59,23 @@ class _GinkgoSwipeDismissSheetState extends State<_GinkgoSwipeDismissSheet>
     }
   }
 
-  void _onDragEnd(DragEndDetails details) {
-    final velocity = details.primaryVelocity ?? 0;
-    if (_dragOffset > 96 || velocity > 480) {
-      HapticFeedback.lightImpact();
-      Navigator.of(context).maybePop();
-      return;
+  Future<void> _onDragEnd(DragEndDetails details) async {
+    if (_dragOffset > 96 || (details.primaryVelocity ?? 0) > 480) {
+      final route = ModalRoute.of(context);
+      if (route?.isCurrent != true) return;
+      await Navigator.of(context).maybePop();
+      // maybePop also reports handled when PopScope vetoes dismissal.
+      if (!mounted || !route!.isCurrent) {
+        await HapticFeedback.lightImpact();
+        return;
+      }
     }
-    final start = _dragOffset;
-    if (start == 0) return;
-    _snapAnimation =
-        Tween<double>(begin: start, end: 0).animate(
-          CurvedAnimation(parent: _snapController, curve: Curves.easeOutCubic),
-        )..addListener(() {
-          if (mounted) setState(() => _dragOffset = _snapAnimation!.value);
-        });
+    _snapBack();
+  }
+
+  void _snapBack() {
+    if (_dragOffset == 0) return;
+    _snapStart = _dragOffset;
     _snapController.forward(from: 0);
   }
 
@@ -87,6 +91,7 @@ class _GinkgoSwipeDismissSheetState extends State<_GinkgoSwipeDismissSheet>
         behavior: HitTestBehavior.translucent,
         onVerticalDragUpdate: _onDragUpdate,
         onVerticalDragEnd: _onDragEnd,
+        onVerticalDragCancel: _snapBack,
         child: ClipRRect(
           borderRadius: BorderRadius.vertical(top: radius),
           child: ColoredBox(

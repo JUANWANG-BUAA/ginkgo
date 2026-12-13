@@ -86,7 +86,9 @@ class ScheduleControls extends StatelessWidget {
                   (week) => '第 $week 周',
                   selected: selectedWeek,
                 );
-                if (!context.mounted || value == null || value == selectedWeek) {
+                if (!context.mounted ||
+                    value == null ||
+                    value == selectedWeek) {
                   return;
                 }
                 onSelectWeek(value);
@@ -219,14 +221,13 @@ class ScheduleControls extends StatelessWidget {
       required VoidCallback? onPressed,
       required Widget icon,
       bool active = false,
-    }) => CupertinoButton(
-      key: key,
-      padding: EdgeInsets.zero,
-      minimumSize: const Size(48, 48),
-      onPressed: onPressed,
-      child: Semantics(
-        button: true,
-        label: label,
+    }) => Semantics(
+      label: label,
+      child: CupertinoButton(
+        key: key,
+        padding: EdgeInsets.zero,
+        minimumSize: GinkgoButtonTokens.minTarget,
+        onPressed: onPressed,
         child: Container(
           width: 36,
           height: 36,
@@ -256,15 +257,16 @@ class ScheduleControls extends StatelessWidget {
     final weekNumbers = [for (final week in snapshot.weeks) week.number];
     final weekIdx = weekNumbers.indexOf(selectedWeek);
     final prevWeek = weekIdx > 0 ? weekNumbers[weekIdx - 1] : null;
-    final nextWeek =
-        weekIdx >= 0 && weekIdx < weekNumbers.length - 1
+    final nextWeek = weekIdx >= 0 && weekIdx < weekNumbers.length - 1
         ? weekNumbers[weekIdx + 1]
         : null;
 
     if (GinkgoLayout.isDesktopPlatform(context)) {
       final scope = DesktopContentScope.maybeOf(context);
       final showExpand =
-          scope != null && scope.sidebarCollapsed && scope.onExpandSidebar != null;
+          scope != null &&
+          scope.sidebarCollapsed &&
+          scope.onExpandSidebar != null;
       final actions = [
         if (!examMode)
           AppleToolbarButton(
@@ -390,88 +392,118 @@ class ScheduleControls extends StatelessWidget {
       );
     }
 
+    final tools = [
+      if (!examMode)
+        circleToolButton(
+          key: const Key('schedule-search-toggle'),
+          label: searchActive ? '收起搜索' : '搜索课程',
+          active: searchActive,
+          onPressed: onToggleSearch,
+          icon: Icon(
+            CupertinoIcons.search,
+            size: 18,
+            color: searchActive
+                ? primary
+                : CupertinoColors.label.resolveFrom(context),
+          ),
+        ),
+      if (!examMode && onAddCustomCourse != null)
+        circleToolButton(
+          key: const Key('schedule-add-custom'),
+          label: '新增自建课程',
+          onPressed: busy ? null : onAddCustomCourse,
+          icon: Icon(
+            CupertinoIcons.add,
+            size: 18,
+            color: CupertinoColors.label.resolveFrom(context),
+          ),
+        ),
+      if (!examMode &&
+          onExportIcs != null &&
+          (canExport ?? snapshot.courses.isNotEmpty))
+        circleToolButton(
+          key: const Key('schedule-export-ics'),
+          label: '导出日历',
+          onPressed: busy ? null : onExportIcs,
+          icon: Icon(
+            CupertinoIcons.share,
+            size: 18,
+            color: CupertinoColors.label.resolveFrom(context),
+          ),
+        ),
+      circleToolButton(
+        key: const Key('schedule-refresh-button'),
+        label: examMode ? '刷新考试安排' : '刷新课表',
+        onPressed: busy ? null : onRefresh,
+        icon: busy
+            ? const GinkgoActivity(size: 17)
+            : Icon(
+                CupertinoIcons.refresh,
+                size: 18,
+                color: CupertinoColors.label.resolveFrom(context),
+              ),
+      ),
+    ];
+    final scale = MediaQuery.textScalerOf(context).scale(14) / 14;
     return Padding(
-      padding: EdgeInsets.only(left: canPop ? GinkgoSpacing.xs : GinkgoSpacing.pageInset, top: GinkgoSpacing.xs, right: GinkgoSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+      padding: EdgeInsets.only(
+        left: canPop ? GinkgoSpacing.xs : GinkgoSpacing.pageInset,
+        top: GinkgoSpacing.xs,
+        right: GinkgoSpacing.sm,
+      ),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          // The pane already excludes system insets, sidebars and toolbar padding.
+          final available =
+              constraints.maxWidth -
+              (tools.length + (canPop ? 1 : 0)) * GinkgoSpacing.touchTarget;
+          final titleWidth =
+              (examMode || selectedWeek >= 10 ? 116 : 104) * scale;
+          final stacked = available < titleWidth;
+          final besideTerm =
+              canPop ||
+              (!stacked &&
+                  available <
+                      titleWidth +
+                          (isOnCurrentWeek
+                              ? GinkgoSpacing.touchTarget
+                              : 62 * scale));
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (canPop)
-                CupertinoButton(
-                  key: const Key('schedule-back-button'),
-                  padding: EdgeInsets.zero,
-                  minimumSize: GinkgoButtonTokens.minTarget,
-                  onPressed: () => Navigator.of(context).maybePop(),
-                  child: Semantics(
-                    button: true,
-                    label: '返回',
-                    child: Icon(CupertinoIcons.back, color: primary),
-                  ),
-                ),
-              Expanded(child: examMode ? examTitle : weekButton),
-              if (!examMode && !canPop) currentWeekButton,
-              if (!examMode)
-                circleToolButton(
-                  key: const Key('schedule-search-toggle'),
-                  label: searchActive ? '收起搜索' : '搜索课程',
-                  active: searchActive,
-                  onPressed: onToggleSearch,
-                  icon: Icon(
-                    CupertinoIcons.search,
-                    size: 18,
-                    color: searchActive
-                        ? primary
-                        : CupertinoColors.label.resolveFrom(context),
-                  ),
-                ),
-              if (!examMode && onAddCustomCourse != null)
-                circleToolButton(
-                  key: const Key('schedule-add-custom'),
-                  label: '新增自建课程',
-                  onPressed: busy ? null : onAddCustomCourse,
-                  icon: Icon(
-                    CupertinoIcons.add,
-                    size: 18,
-                    color: CupertinoColors.label.resolveFrom(context),
-                  ),
-                ),
-              if (!examMode &&
-                  onExportIcs != null &&
-                  (canExport ?? snapshot.courses.isNotEmpty))
-                circleToolButton(
-                  key: const Key('schedule-export-ics'),
-                  label: '导出日历',
-                  onPressed: busy ? null : onExportIcs,
-                  icon: Icon(
-                    CupertinoIcons.share,
-                    size: 18,
-                    color: CupertinoColors.label.resolveFrom(context),
-                  ),
-                ),
-              circleToolButton(
-                key: const Key('schedule-refresh-button'),
-                label: examMode ? '刷新考试安排' : '刷新课表',
-                onPressed: busy ? null : onRefresh,
-                icon: busy
-                    ? const GinkgoActivity(size: 17)
-                    : Icon(
-                        CupertinoIcons.refresh,
-                        size: 18,
-                        color: CupertinoColors.label.resolveFrom(context),
+              Row(
+                children: [
+                  if (canPop)
+                    CupertinoButton(
+                      key: const Key('schedule-back-button'),
+                      padding: EdgeInsets.zero,
+                      minimumSize: GinkgoButtonTokens.minTarget,
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      child: Semantics(
+                        button: true,
+                        label: '返回',
+                        child: Icon(CupertinoIcons.back, color: primary),
                       ),
+                    ),
+                  Expanded(child: examMode ? examTitle : weekButton),
+                  if (!examMode && !besideTerm) currentWeekButton,
+                  if (!stacked) ...tools,
+                ],
+              ),
+              if (stacked) Wrap(children: tools),
+              Row(
+                children: [
+                  if (canPop)
+                    const SizedBox(
+                      width: GinkgoSpacing.pageInset - GinkgoSpacing.xs,
+                    ),
+                  Flexible(child: termButton),
+                  if (!examMode && besideTerm) currentWeekButton,
+                ],
               ),
             ],
-          ),
-          Row(
-            children: [
-              if (canPop)
-                const SizedBox(width: GinkgoSpacing.pageInset - GinkgoSpacing.xs),
-              Flexible(child: termButton),
-              if (!examMode && canPop) currentWeekButton,
-            ],
-          ),
-        ],
+          );
+        },
       ),
     );
   }

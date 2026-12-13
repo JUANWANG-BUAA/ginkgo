@@ -12,11 +12,7 @@ import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
 /// Lightweight pointer to the last signed-in account for 0ms offline-first
 /// startup. Never stores credentials, cookies, or tokens.
 class OfflineSessionHint {
-  const OfflineSessionHint({
-    required this.account,
-    this.name,
-    this.route,
-  });
+  const OfflineSessionHint({required this.account, this.name, this.route});
 
   final String account;
   final String? name;
@@ -56,7 +52,10 @@ class OfflineCacheStore {
       final existing = _cachedRootFuture;
       if (existing != null) return existing;
       late final Future<Directory> created;
-      created = _supportDirectory().catchError((Object error, StackTrace stack) {
+      created = _supportDirectory().catchError((
+        Object error,
+        StackTrace stack,
+      ) {
         if (identical(_cachedRootFuture, created)) _cachedRootFuture = null;
         Error.throwWithStackTrace(error, stack);
       });
@@ -166,20 +165,23 @@ class OfflineCacheStore {
     } catch (_) {}
   });
 
-  Future<void> saveToday(String account, TodayResponse value) => _enqueue(() async {
-    if (account.trim().isEmpty || value.failure != null || value.date.isEmpty) {
-      return;
-    }
-    try {
-      final file = await _accountFile(account);
-      final root = Map<String, Object?>.from(
-        await _readAccountRoot(account) ?? const <String, Object?>{'v': 1},
-      );
-      root['today'] = _encodeToday(value);
-      await _atomicWrite(file, root);
-      _accountCache[_accountDigest(account)] = root;
-    } catch (_) {}
-  });
+  Future<void> saveToday(String account, TodayResponse value) =>
+      _enqueue(() async {
+        if (account.trim().isEmpty ||
+            value.failure != null ||
+            value.date.isEmpty) {
+          return;
+        }
+        try {
+          final file = await _accountFile(account);
+          final root = Map<String, Object?>.from(
+            await _readAccountRoot(account) ?? const <String, Object?>{'v': 1},
+          );
+          root['today'] = _encodeToday(value);
+          await _atomicWrite(file, root);
+          _accountCache[_accountDigest(account)] = root;
+        } catch (_) {}
+      });
 
   Future<TodayResponse?> readToday(
     String account, {
@@ -202,7 +204,9 @@ class OfflineCacheStore {
     String? requestedTermId,
     int? requestedWeek,
   }) => _enqueue(() async {
-    if (account.trim().isEmpty || value.failure != null || value.termId.isEmpty) {
+    if (account.trim().isEmpty ||
+        value.failure != null ||
+        value.termId.isEmpty) {
       return;
     }
     try {
@@ -211,24 +215,52 @@ class OfflineCacheStore {
         await _readAccountRoot(account) ?? const <String, Object?>{'v': 1},
       );
       final encoded = _encodeSchedule(value);
-      if (requestedTermId == null && requestedWeek == null) {
-        root['scheduleDefault'] = encoded;
-      }
-      final weeksRaw = root['scheduleWeeks'];
-      final weeks = weeksRaw is Map
-          ? Map<String, Object?>.from(weeksRaw)
-          : <String, Object?>{};
+      final weeks = _scheduleWeeks(root);
       final key = '${value.termId}:${value.weekNumber}';
+      // Keep just one payload per (term, week), including the default week.
+      // Upgrade v1 files without letting a stale duplicate beat a refreshed week.
+      final defaultKey = requestedTermId == null && requestedWeek == null
+          ? key
+          : _defaultKey(root);
+      root.remove('scheduleDefault');
+      if (defaultKey == null) {
+        root.remove('scheduleDefaultKey');
+      } else {
+        root['scheduleDefaultKey'] = defaultKey;
+      }
       weeks.remove(key);
       weeks[key] = encoded;
       while (weeks.length > _maxCachedWeeks) {
-        weeks.remove(weeks.keys.first);
+        weeks.remove(weeks.keys.firstWhere((k) => k != defaultKey));
       }
       root['scheduleWeeks'] = weeks;
       await _atomicWrite(file, root);
       _accountCache[_accountDigest(account)] = root;
     } catch (_) {}
   });
+
+  static String? _defaultKey(Map<String, Object?> root) {
+    final key = root['scheduleDefaultKey'];
+    if (key is String && key.trim().isNotEmpty) return key;
+    final legacy = root['scheduleDefault'];
+    if (legacy is! Map ||
+        legacy['termId'] is! String ||
+        legacy['weekNumber'] is! int) {
+      return null;
+    }
+    return "${legacy['termId']}:${legacy['weekNumber']}";
+  }
+
+  static Map<String, Object?> _scheduleWeeks(Map<String, Object?> root) {
+    final raw = root['scheduleWeeks'];
+    final weeks = raw is Map
+        ? Map<String, Object?>.from(raw)
+        : <String, Object?>{};
+    final legacy = root['scheduleDefault'];
+    final key = _defaultKey(root);
+    if (key != null && legacy is Map) weeks.putIfAbsent(key, () => legacy);
+    return weeks;
+  }
 
   Future<ScheduleResponse?> readSchedule(
     String account, {
@@ -240,28 +272,26 @@ class OfflineCacheStore {
     try {
       final root = await _readAccountRoot(account);
       if (root == null) return null;
-      if (termId == null && week == null) {
-        final raw = root['scheduleDefault'];
-        if (raw is Map) return _decodeSchedule(raw, attachFailure);
-      }
-      final weeks = root['scheduleWeeks'];
-      if (weeks is Map) {
-        if (termId != null && week != null) {
-          final hit = weeks['$termId:$week'];
-          if (hit is Map) return _decodeSchedule(hit, attachFailure);
-        } else if (week != null) {
-          for (final entry in weeks.entries) {
-            if (entry.key.toString().endsWith(':$week') && entry.value is Map) {
-              return _decodeSchedule(entry.value as Map, attachFailure);
-            }
-          }
+      final weeks = _scheduleWeeks(root);
+      final defaultWeek = weeks[_defaultKey(root)];
+      Object? hit;
+      if (week == null && termId == null) {
+        hit = defaultWeek ?? weeks.values.lastOrNull;
+      } else if (week != null) {
+        final term =
+            termId ?? (defaultWeek is Map ? defaultWeek['termId'] : null);
+        if (term != null) {
+          hit = weeks['$term:$week'];
+        } else {
+          final matches = weeks.values.whereType<Map>().where(
+            (entry) => entry['weekNumber'] == week,
+          );
+          if (matches.length == 1) hit = matches.single;
         }
-        if (termId == null && week == null && weeks.isNotEmpty) {
-          final last = weeks.values.last;
-          if (last is Map) return _decodeSchedule(last, attachFailure);
-        }
+      } else if (defaultWeek is Map && defaultWeek['termId'] == termId) {
+        hit = defaultWeek;
       }
-      return null;
+      return hit is Map ? _decodeSchedule(hit, attachFailure) : null;
     } catch (_) {
       return null;
     }
@@ -314,7 +344,10 @@ class OfflineCacheStore {
     ],
   };
 
-  static TodayResponse _decodeToday(Map<dynamic, dynamic> raw, FailureCode? failure) {
+  static TodayResponse _decodeToday(
+    Map<dynamic, dynamic> raw,
+    FailureCode? failure,
+  ) {
     final list = raw['courses'] is List ? raw['courses'] as List : const [];
     return TodayResponse(
       date: raw['date']?.toString() ?? '',
@@ -338,7 +371,8 @@ class OfflineCacheStore {
     'weekNumber': v.weekNumber,
     'fetchedAt': v.fetchedAt,
     'terms': [
-      for (final t in v.terms) {'id': t.id, 'name': t.name, 'selected': t.selected},
+      for (final t in v.terms)
+        {'id': t.id, 'name': t.name, 'selected': t.selected},
     ],
     'weeks': [
       for (final w in v.weeks)
@@ -389,7 +423,9 @@ class OfflineCacheStore {
   ) {
     final termsRaw = raw['terms'] is List ? raw['terms'] as List : const [];
     final weeksRaw = raw['weeks'] is List ? raw['weeks'] as List : const [];
-    final coursesRaw = raw['courses'] is List ? raw['courses'] as List : const [];
+    final coursesRaw = raw['courses'] is List
+        ? raw['courses'] as List
+        : const [];
     final examsRaw = raw['exams'] is List ? raw['exams'] as List : const [];
     return ScheduleResponse(
       termId: raw['termId']?.toString() ?? '',

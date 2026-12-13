@@ -8,6 +8,7 @@ import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/workspace/desktop_command_palette.dart';
 import 'package:ginkgo_mirror/workspace/desktop_workspace_sidebar.dart';
 import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
+import 'package:ginkgo_mirror/workspace/workspace_connection_frame.dart';
 import 'package:ginkgo_mirror/workspace/workspace_shell_controller.dart'
     show WorkspaceShellState;
 
@@ -241,7 +242,10 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                                         destination.id,
                                       ),
                                       builder: (_) => SelectionArea(
-                                        child: destination.build(_contextFor()),
+                                        child: WorkspaceConnectionFrame(
+                                          destination: destination.id,
+                                          child: destination.build(_contextFor()),
+                                        ),
                                       ),
                                     ),
                                   ),

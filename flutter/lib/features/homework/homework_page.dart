@@ -1,7 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:ginkgo_mirror/shared/reminders.dart';
+import 'package:ginkgo_mirror/shared/homework_feed.dart';
+import 'package:ginkgo_mirror/shared/query_cache_scope.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
@@ -9,7 +10,6 @@ import 'package:ginkgo_mirror/widgets/desktop_split_pane.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
-import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
@@ -39,7 +39,7 @@ class HomeworkPage extends StatefulWidget {
 }
 
 class _HomeworkPageState extends State<HomeworkPage> {
-  late final RefreshSection<HomeworkResponse> section;
+  late HomeworkFeed section;
   HomeworkResponse? get data => section.value;
   String? get error => data == null ? section.error : null;
   String? get notice => data != null && section.error != null
@@ -83,38 +83,39 @@ class _HomeworkPageState extends State<HomeworkPage> {
     final all = data?.items ?? <HomeworkItem>[];
     final personal = personalHomeworkItems(all, range);
     final clock = _clock;
-    activePending = personal
-        .where(
-          (item) =>
-              item.status == HomeworkStatus.pending &&
-              !isHomeworkOverdue(item.dueAt, clock),
-        )
-        .length;
-    submitted = personal
-        .where((item) => item.status == HomeworkStatus.submitted)
-        .length;
-    overdue = personal
-        .where((item) => isHomeworkOverdue(item.dueAt, clock))
-        .length;
-    overduePending = personal
-        .where(
-          (item) =>
-              item.status == HomeworkStatus.pending &&
-              isHomeworkOverdue(item.dueAt, clock),
-        )
-        .length;
-    unknown = personal
-        .where((item) => item.status == HomeworkStatus.unknown)
-        .length;
+    activePending = submitted = overduePending = unknown = overdue = 0;
+    // Classify each deadline once per projection, including shared deadlines.
+    final deadlines = <String?, bool>{};
+    bool expired(HomeworkItem item) => deadlines.putIfAbsent(
+      item.dueAt,
+      () => isHomeworkOverdue(item.dueAt, clock),
+    );
+    for (final item in personal) {
+      final isLate = expired(item);
+      if (isLate) overdue++;
+      switch (item.status) {
+        case HomeworkStatus.pending:
+          if (isLate) {
+            overduePending++;
+          } else {
+            activePending++;
+          }
+        case HomeworkStatus.submitted:
+          submitted++;
+        case HomeworkStatus.unknown:
+          unknown++;
+      }
+    }
     final query = search.trim().toLowerCase();
     final scoped = includeTeaching
         ? all.where(
-            (item) => !(range?.hidden('spoc', item.courseId ?? item.id) ?? false),
+            (item) =>
+                !(range?.hidden('spoc', item.courseId ?? item.id) ?? false),
           )
         : personal;
     visible = scoped
         .where((item) {
-          final isOverdue = isHomeworkOverdue(item.dueAt, clock);
+          final isOverdue = expired(item);
           return switch (filter) {
             0 => item.status == HomeworkStatus.pending && !isOverdue,
             1 => item.status == HomeworkStatus.submitted,
@@ -133,24 +134,22 @@ class _HomeworkPageState extends State<HomeworkPage> {
               ].any((s) => s.toLowerCase().contains(query)),
         )
         .toList();
-    if (filter == 0 && visible.length > 1) {
-      final indexed = [for (var i = 0; i < visible.length; i++) (i, visible[i])]
-        ..sort((a, b) {
-          final cmp = todayCompareDue(a.$2.dueAt, b.$2.dueAt);
-          return cmp != 0 ? cmp : a.$1.compareTo(b.$1);
-        });
-      visible = [for (final entry in indexed) entry.$2];
-    }
+    if (filter == 0) sortHomeworkByDue(visible);
+  }
+
+  void _homeworkChanged() {
+    if (mounted) setState(prepare);
   }
 
   @override
   void initState() {
     super.initState();
     filter = widget.initialFilter;
-    section = RefreshSection<HomeworkResponse>()
-      ..addListener(() {
-        if (mounted) setState(prepare);
-      });
+    section = QueryCacheScope.homework(
+      context,
+      widget.service,
+      _homeworkChanged,
+    );
     load();
   }
 
@@ -158,11 +157,12 @@ class _HomeworkPageState extends State<HomeworkPage> {
   void didUpdateWidget(HomeworkPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service != widget.service) {
-      section
-        ..invalidate()
-        ..value = null
-        ..error = null
-        ..loading = false;
+      section.detach(_homeworkChanged);
+      section = QueryCacheScope.homework(
+        context,
+        widget.service,
+        _homeworkChanged,
+      );
       _selectedItem = null;
       search = '';
       searchController.clear();
@@ -176,46 +176,13 @@ class _HomeworkPageState extends State<HomeworkPage> {
 
   @override
   void dispose() {
-    section.dispose();
+    section.detach(_homeworkChanged);
     searchController.dispose();
     super.dispose();
   }
 
-  Future<void> load({bool force = false}) {
-    final service = widget.service;
-    return section.refresh(
-      () async {
-        final result = await service.homework(forceRefresh: force);
-        if (!mounted || service != widget.service) {
-          return const SectionResult<HomeworkResponse>();
-        }
-        final reminders = ReminderScope.read(context);
-        reminders?.updateHomework(result);
-        if (reminders != null) {
-          reminders.markRead('homework');
-          unawaited(reminders.reconcile());
-        }
-        if (result.failure != null && data == null && result.termCode.isEmpty) {
-          return SectionResult(
-            error: failureMessage(
-              result.failure,
-              detail: result.failureDetail,
-            ),
-          );
-        }
-        return SectionResult(
-          value: result.failure != null && result.termCode.isEmpty
-              ? null
-              : result,
-          error: result.failure == null
-              ? null
-              : failureMessage(result.failure, detail: result.failureDetail),
-        );
-      },
-      fallbackError: failureMessage(null),
-      force: force,
-    );
-  }
+  Future<void> load({bool force = false}) =>
+      section.load(context, force: force, markRead: true);
 
   @override
   Widget build(BuildContext context) {
@@ -250,12 +217,27 @@ class _HomeworkPageState extends State<HomeworkPage> {
               children: [
                 Padding(
                   padding: GinkgoSpacing.edgeInsetsCard,
-                  child: Text(
-                    notice!,
-                    style: TextStyle(
-                      fontSize: GinkgoTypography.subheadline.fontSize,
-                      color: AppleDesign.statusPending.resolveFrom(context),
-                    ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          notice!,
+                          style: GinkgoTypography.subheadline.copyWith(
+                            color: AppleDesign.statusPending.resolveFrom(
+                              context,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: GinkgoSpacing.sm),
+                      CupertinoButton(
+                        key: const Key('homework-retry-stale'),
+                        minimumSize: GinkgoButtonTokens.minTarget,
+                        padding: EdgeInsets.zero,
+                        onPressed: busy ? null : () => load(force: true),
+                        child: const Text('重试'),
+                      ),
+                    ],
                   ),
                 ),
               ],
@@ -353,7 +335,11 @@ class _HomeworkPageState extends State<HomeworkPage> {
       SliverToBoxAdapter(
         child: GinkgoCard(
           key: const Key('homework-course-range'),
-          margin: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.sm, right: GinkgoSpacing.pageInset),
+          margin: const EdgeInsets.only(
+            left: GinkgoSpacing.pageInset,
+            top: GinkgoSpacing.sm,
+            right: GinkgoSpacing.pageInset,
+          ),
           padding: GinkgoSpacing.edgeInsetsListTile,
           onTap: () => Navigator.of(context).push(
             CupertinoPageRoute<void>(
@@ -399,7 +385,11 @@ class _HomeworkPageState extends State<HomeworkPage> {
     SliverToBoxAdapter(
       key: const Key('homework-status-summary'),
       child: Padding(
-        padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.base, right: GinkgoSpacing.pageInset),
+        padding: const EdgeInsets.only(
+          left: GinkgoSpacing.pageInset,
+          top: GinkgoSpacing.md,
+          right: GinkgoSpacing.pageInset,
+        ),
         child: MediaQuery.textScalerOf(context).scale(14) > 20
             ? ApplePickerTile<int>(
                 title: '作业状态',
@@ -418,66 +408,53 @@ class _HomeworkPageState extends State<HomeworkPage> {
                   prepare();
                 }),
                 children: {
-                  0: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: GinkgoSpacing.small,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '待提交 $activePending',
-                        key: const Key('homework-filter-pending'),
+                  for (final (index, id, text) in [
+                    (0, 'pending', '待提交 $activePending'),
+                    (1, 'submitted', '已提交 $submitted'),
+                    (2, 'overdue', '已截止 $overduePending'),
+                    (3, 'all', '全部'),
+                  ])
+                    index: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: GinkgoLayout.isDesktopPlatform(context)
+                            ? 0
+                            : GinkgoSpacing.touchTarget,
+                      ),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Text(text, key: Key('homework-filter-$id')),
+                        ),
                       ),
                     ),
-                  ),
-                  1: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: GinkgoSpacing.small,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '已提交 $submitted',
-                        key: const Key('homework-filter-submitted'),
-                      ),
-                    ),
-                  ),
-                  2: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: GinkgoSpacing.small,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        '已截止 $overduePending',
-                        key: const Key('homework-filter-overdue'),
-                      ),
-                    ),
-                  ),
-                  3: const Padding(
-                    padding: EdgeInsets.symmetric(
-                      vertical: GinkgoSpacing.small,
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text('全部', key: Key('homework-filter-all')),
-                    ),
-                  ),
                 },
               ),
       ),
     ),
     SliverToBoxAdapter(
       child: Padding(
-        padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.md, right: GinkgoSpacing.pageInset),
-        child: CupertinoSearchTextField(
-          key: const Key('homework-search'),
-          controller: searchController,
-          placeholder: '搜索作业、课程或教师',
-          onChanged: (value) => setState(() {
-            search = value;
-            prepare();
-          }),
+        padding: const EdgeInsets.only(
+          left: GinkgoSpacing.pageInset,
+          top: GinkgoSpacing.md,
+          right: GinkgoSpacing.pageInset,
+        ),
+        child: ConstrainedBox(
+          constraints: BoxConstraints(
+            minHeight: GinkgoLayout.isDesktopPlatform(context)
+                ? 0
+                : GinkgoSpacing.touchTarget,
+          ),
+          child: CupertinoSearchTextField(
+            key: const Key('homework-search'),
+            controller: searchController,
+            placeholder: '搜索作业、课程或教师',
+            onChanged: (value) => setState(() {
+              search = value;
+              prepare();
+            }),
+          ),
         ),
       ),
     ),

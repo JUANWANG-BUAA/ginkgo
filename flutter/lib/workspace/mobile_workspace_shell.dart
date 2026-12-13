@@ -10,6 +10,7 @@ import 'package:ginkgo_mirror/widgets/reminder_badge.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
 import 'package:ginkgo_mirror/workspace/workspace_back_guard.dart';
 import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
+import 'package:ginkgo_mirror/workspace/workspace_connection_frame.dart';
 import 'package:ginkgo_mirror/workspace/workspace_shell_controller.dart'
     show WorkspaceShellState;
 import 'package:ginkgo_mirror/workspace/workspace_tab_transition.dart';
@@ -193,8 +194,9 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
                       atWorkspace: tabs.index == 0,
                       goToWorkspace: () => tabs.index = 0,
                     ),
-                    child: destinations[index].build(
-                      _contextFor(navigatorContext),
+                    child: WorkspaceConnectionFrame(
+                      destination: destinations[index].id,
+                      child: destinations[index].build(_contextFor(navigatorContext)),
                     ),
                   ),
                 ),

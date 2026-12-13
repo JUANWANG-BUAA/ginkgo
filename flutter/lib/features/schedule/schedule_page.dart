@@ -54,6 +54,8 @@ class _SchedulePageState extends State<SchedulePage> {
   ScheduleResponse? data;
   String? error;
   String? notice;
+  String? _localFeedback;
+  bool _localError = false;
   bool busy = false;
   int selectedWeek = 0;
   String? selectedTerm;
@@ -69,6 +71,7 @@ class _SchedulePageState extends State<SchedulePage> {
   ScheduleCourse? _inspectedCourse;
   Future<void>? _customCoursesRestore;
   bool _customCoursesLoadFailed = false;
+  bool _editorOpen = false;
   Map<int, List<ScheduleCourse>> days = {};
   Map<int, ScheduleWeek> weeks = {};
   Map<String, ScheduleTerm> terms = {};
@@ -91,6 +94,8 @@ class _SchedulePageState extends State<SchedulePage> {
       data = null;
       error = null;
       notice = null;
+      _localFeedback = null;
+      _localError = false;
       busy = false;
       selectedWeek = 0;
       selectedTerm = null;
@@ -121,8 +126,13 @@ class _SchedulePageState extends State<SchedulePage> {
       final raw = await store.read(account, kCustomScheduleNamespace);
       if (!mounted || epoch != _accountEpoch) return;
       setState(() {
-        _customCourses = CustomScheduleCourse.decodeList(raw);
-        _customCoursesLoadFailed = false;
+        final decoded = CustomScheduleCourse.tryDecodeList(raw);
+        _customCourses = decoded ?? const [];
+        if (_customCoursesLoadFailed && decoded != null) {
+          _localFeedback = null;
+          _localError = false;
+        }
+        _customCoursesLoadFailed = decoded == null;
         if (data != null) _rebuildMergedCourses(data!);
       });
     } catch (_) {
@@ -130,28 +140,12 @@ class _SchedulePageState extends State<SchedulePage> {
     }
   }
 
-  void _persistCustomCourses(List<CustomScheduleCourse> items) {
-    final store = widget.service.isDemo
-        ? null
-        : widget.fileActions.localFeatureStore;
-    final account = widget.accountId?.trim();
-    if (store == null || account == null || account.isEmpty) return;
-    unawaited(
-      store
-          .write(
-            account,
-            kCustomScheduleNamespace,
-            CustomScheduleCourse.encodeList(items),
-          )
-          .catchError((Object _) {}),
-    );
-  }
-
   void _rebuildMergedCourses(ScheduleResponse snapshot) {
     sorted = mergeWithCustomCourses(
       snapshot.courses,
       _customCourses,
       snapshot.weekNumber,
+      termId: snapshot.termId,
     );
     filter();
   }
@@ -185,6 +179,7 @@ class _SchedulePageState extends State<SchedulePage> {
       busy = true;
       error = null;
       notice = null;
+      _localFeedback = null;
     });
     try {
       final result = await widget.service.schedule(
@@ -263,7 +258,10 @@ class _SchedulePageState extends State<SchedulePage> {
       (w) => w.number == selectedWeek,
     );
     if (currentIndex < 0) return;
-    final nextIndex = (currentIndex + delta).clamp(0, snapshot.weeks.length - 1);
+    final nextIndex = (currentIndex + delta).clamp(
+      0,
+      snapshot.weeks.length - 1,
+    );
     if (nextIndex == currentIndex) return;
     selectWeek(snapshot.weeks[nextIndex].number);
   }
@@ -272,62 +270,94 @@ class _SchedulePageState extends State<SchedulePage> {
     final snapshot = data;
     final saver = widget.fileActions.learningFileSaver;
     if (snapshot == null || saver == null || sorted.isEmpty) return;
+    final epoch = _accountEpoch;
+    final courses = sorted;
+    bool current() => mounted && epoch == _accountEpoch && data == snapshot;
     unawaited(HapticFeedback.lightImpact());
     final choice = await showScheduleExportSheet(
       context,
-      courses: sorted,
+      courses: courses,
       weekNumber: snapshot.weekNumber,
     );
-    if (choice == null || !mounted) return;
+    if (choice == null || !current()) return;
     try {
       final download = buildScheduleExportDownload(
         snapshot: snapshot,
-        courses: sorted,
+        courses: courses,
         choice: choice,
       );
-      final saved = await saver(download, () => mounted);
-      if (saved != null && mounted) {
+      final saved = await saver(download, current);
+      if (saved != null && current()) {
+        _localError = false;
         setState(
-          () => notice = choice.format == ScheduleExportFormat.ics
+          () => _localFeedback = choice.format == ScheduleExportFormat.ics
               ? '已导出第 ${snapshot.weekNumber} 周日历文件 (.ics)'
               : '已导出第 ${snapshot.weekNumber} 周 WakeUp 兼容课表文件',
         );
       }
     } catch (_) {
-      if (mounted) setState(() => notice = '导出课表失败，请重试');
+      if (current()) {
+        setState(() {
+          _localError = true;
+          _localFeedback = '导出课表失败，请重新导出';
+        });
+      }
     }
   }
 
   Future<void> _openCustomCourseEditor({CustomScheduleCourse? existing}) async {
     final snapshot = data;
-    if (snapshot == null) return;
-    final epoch = _accountEpoch;
-    await _customCoursesRestore;
-    if (!mounted || epoch != _accountEpoch) return;
-    if (_customCoursesLoadFailed) {
-      setState(() => notice = '未能读取已有自建课程，为避免覆盖旧记录，已暂停修改。');
-      return;
+    if (_editorOpen || busy || snapshot == null) return;
+    _editorOpen = true;
+    try {
+      final epoch = _accountEpoch;
+      if (_customCoursesLoadFailed) {
+        _customCoursesRestore = _restoreCustomCourses();
+      }
+      await _customCoursesRestore;
+      if (!mounted || epoch != _accountEpoch || data != snapshot) return;
+      final store = widget.fileActions.localFeatureStore;
+      final account = widget.accountId?.trim();
+      if (store == null || account == null || account.isEmpty) return;
+      if (_customCoursesLoadFailed) {
+        setState(() {
+          _localError = true;
+          _localFeedback = '无法读取自建课程，已暂停修改以保护旧记录。请重新点按新增按钮重试。';
+        });
+        return;
+      }
+      await showCustomCourseEditorSheet(
+        context,
+        initialWeek: snapshot.weekNumber,
+        termId: snapshot.termId,
+        existing: existing,
+        commit: (outcome) async {
+          if (!mounted || epoch != _accountEpoch) return;
+          final id = outcome.deletedId ?? outcome.saved!.id;
+          final next = [
+            for (final item in _customCourses)
+              if (item.id != id) item,
+            ?outcome.saved,
+          ];
+          await store.write(
+            account,
+            kCustomScheduleNamespace,
+            CustomScheduleCourse.encodeList(next),
+          );
+          if (!mounted || epoch != _accountEpoch) return;
+          setState(() {
+            _customCourses = next;
+            _rebuildMergedCourses(data ?? snapshot);
+            _localError = false;
+            _localFeedback = outcome.deletedId != null
+                ? '已删除本机自建课程'
+                : '已保存本机自建课程';
+          });
+        },
+      );
+    } finally {
+      _editorOpen = false;
     }
-    final outcome = await showCustomCourseEditorSheet(
-      context,
-      initialWeek: snapshot.weekNumber,
-      existing: existing,
-    );
-    if (outcome == null || !mounted || epoch != _accountEpoch) return;
-    final next = List<CustomScheduleCourse>.of(_customCourses);
-    if (outcome.deletedId != null) {
-      next.removeWhere((c) => c.id == outcome.deletedId);
-    } else if (outcome.saved != null) {
-      next.removeWhere((c) => c.id == outcome.saved!.id);
-      next.add(outcome.saved!);
-    }
-    final latestSnapshot = data ?? snapshot;
-    setState(() {
-      _customCourses = next;
-      _rebuildMergedCourses(latestSnapshot);
-      notice = outcome.deletedId != null ? '已删除本机自建课程' : '已保存本机自建课程';
-    });
-    _persistCustomCourses(next);
   }
 
   Future<void> _showConflictCourses(List<ScheduleCourse> overlap) async {
@@ -354,7 +384,12 @@ class _SchedulePageState extends State<SchedulePage> {
                 ..._content(data!, inlineViewMode: splitDesktop)
               else ...[
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
+                  padding: const EdgeInsets.fromLTRB(
+                    GinkgoSpacing.pageInset,
+                    GinkgoSpacing.sm,
+                    GinkgoSpacing.pageInset,
+                    GinkgoSpacing.xs,
+                  ),
                   child: Text(
                     '课表',
                     style: GinkgoTypography.title.copyWith(
@@ -462,14 +497,17 @@ class _SchedulePageState extends State<SchedulePage> {
         canExport: sorted.isNotEmpty,
         onAddCustomCourse:
             widget.service.isDemo ||
-                widget.fileActions.localFeatureStore == null
+                widget.fileActions.localFeatureStore == null ||
+                widget.accountId?.trim().isNotEmpty != true
             ? null
             : _openCustomCourseEditor,
         onExportIcs: widget.fileActions.learningFileSaver == null
             ? null
             : _exportSchedule,
         examMode: isExam,
-        desktopViewModeBar: inlineViewMode ? _viewModeSwitch(compact: true) : null,
+        desktopViewModeBar: inlineViewMode
+            ? _viewModeSwitch(compact: true)
+            : null,
       ),
       if (snapshot.weeks.isNotEmpty && !isExam)
         ScheduleWeekStrip(
@@ -478,6 +516,8 @@ class _SchedulePageState extends State<SchedulePage> {
           onSelected: selectWeek,
         ),
       if (notice != null) _noticeBanner(),
+      if (_localFeedback != null)
+        ScheduleLocalFeedback(message: _localFeedback!, error: _localError),
       if (!inlineViewMode) _viewModeSwitch(),
       if (viewMode == ScheduleViewMode.weekGrid ||
           viewMode == ScheduleViewMode.dayList)
@@ -504,7 +544,9 @@ class _SchedulePageState extends State<SchedulePage> {
       else
         ScheduleExamList(
           exams: snapshot.exams,
-          graduatePortal: _scheduleGraduateTermPattern.hasMatch(snapshot.termId.trim()),
+          graduatePortal: _scheduleGraduateTermPattern.hasMatch(
+            snapshot.termId.trim(),
+          ),
         ),
       SummaryLine(
         isExam ? '考试安排' : '本周课表',

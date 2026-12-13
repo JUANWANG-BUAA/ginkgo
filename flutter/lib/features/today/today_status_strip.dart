@@ -148,7 +148,7 @@ class TodayStatusStrip extends StatelessWidget {
         final trailingLabel = captivePortal && onOpenWifiSettings != null
             ? '去认证'
             : isOffline && retryRestore != null
-            ? '重试连接'
+            ? reauthScope!.restoreLabel
             : sessionExpired && reauth != null
             ? '重新登录'
             : onOpenDiagnostics != null

@@ -17,6 +17,7 @@
 - [workspace/service_search.dart](#workspaceservicesearchdart) (5)
 - [workspace/workspace_back_guard.dart](#workspaceworkspacebackguarddart) (3)
 - [workspace/workspace_catalog.dart](#workspaceworkspacecatalogdart) (2)
+- [workspace/workspace_connection_frame.dart](#workspaceworkspaceconnectionframedart) (1)
 - [workspace/workspace_shell.dart](#workspaceworkspaceshelldart) (1)
 - [workspace/workspace_shell_controller.dart](#workspaceworkspaceshellcontrollerdart) (2)
 - [workspace/workspace_shortcut_preferences.dart](#workspaceworkspaceshortcutpreferencesdart) (1)
@@ -32,10 +33,10 @@
 ## workspace/desktop_workspace_shell.dart
 
 - `class DesktopWorkspaceShell extends StatefulWidget` — 桌面侧栏壳：侧栏 + IndexedStack 惰性挂载各目的地。选中状态、已访问
-  <sub>class · workspace/desktop_workspace_shell.dart:20</sub>
-    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:21</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:38</sub>
-    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:41</sub>
+  <sub>class · workspace/desktop_workspace_shell.dart:21</sub>
+    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:22</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:39</sub>
+    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:42</sub>
 
 ## workspace/desktop_workspace_sidebar.dart
 
@@ -53,11 +54,11 @@
 ## workspace/mobile_workspace_shell.dart
 
 - `class MobileWorkspaceShell extends StatefulWidget` — 移动标签壳：底部导航 + 每个目的地一个常驻导航栈。选中状态与导航栈
-  <sub>class · workspace/mobile_workspace_shell.dart:19</sub>
-    - `const MobileWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, this.externalDestinations, this.takeInitialDestination, });`  <sub>:20</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:38</sub>
-    - `final Future<String?> Function()? takeInitialDestination;`  <sub>:40</sub>
-    - `State<MobileWorkspaceShell> createState() => …`  <sub>:42</sub>
+  <sub>class · workspace/mobile_workspace_shell.dart:20</sub>
+    - `const MobileWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, this.externalDestinations, this.takeInitialDestination, });`  <sub>:21</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:39</sub>
+    - `final Future<String?> Function()? takeInitialDestination;`  <sub>:41</sub>
+    - `State<MobileWorkspaceShell> createState() => …`  <sub>:43</sub>
 
 ## workspace/more_hub_cards.dart
 
@@ -129,14 +130,21 @@
 - `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
   <sub>function · workspace/workspace_catalog.dart:371</sub>
 
+## workspace/workspace_connection_frame.dart
+
+- `class WorkspaceConnectionFrame extends StatelessWidget` — Restored tabs can be the first screen a user sees. Keep the navigation
+  <sub>class · workspace/workspace_connection_frame.dart:10</sub>
+    - `const WorkspaceConnectionFrame({ super.key, required this.destination, required this.child, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:21</sub>
+
 ## workspace/workspace_shell.dart
 
 - `class GinkgoApp extends StatelessWidget` — 工作区外壳：只负责会话切换、移动/桌面布局与功能登记表的消费，
   <sub>class · workspace/workspace_shell.dart:35</sub>
-    - `const GinkgoApp({ super.key, required this.service, this.platformActions = const PlatformActions(), this.brightness, this.preferences, this.startupUpdate, this.accountName, this.accountId, this.route, this.offlineState = WorkspaceOfflineState.online, this.offlineMessage, this.onRetryRestore, this.onSignOut, this.onReauthenticate, });`  <sub>:36</sub>
-    - `final Future<void> Function()? onRetryRestore;`  <sub>:65</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:66</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:69</sub>
+    - `const GinkgoApp({ super.key, required this.service, this.platformActions = const PlatformActions(), this.brightness, this.preferences, this.startupUpdate, this.accountName, this.accountId, this.route, this.offlineState = WorkspaceOfflineState.online, this.offlineMessage, this.offlineReauthNeeded = false, this.onRetryRestore, this.onSignOut, this.onReauthenticate, });`  <sub>:36</sub>
+    - `final Future<void> Function()? onRetryRestore;`  <sub>:67</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:68</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:71</sub>
 
 ## workspace/workspace_shell_controller.dart
 

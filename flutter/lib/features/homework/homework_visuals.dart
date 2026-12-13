@@ -5,7 +5,7 @@ import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 /// Compact interactive progress card for HomeworkPage built on [GinkgoCard].
 ///
-/// Surfaces actionable counts (`待提交`, `已截止`, `已完成`) with a proportional
+/// Surfaces actionable counts (`待提交`, `已截止`, `已提交`) with a proportional
 /// progress track; tapping any metric switches directly to that segment.
 class HomeworkTelemetryCard extends StatelessWidget {
   const HomeworkTelemetryCard({
@@ -42,7 +42,8 @@ class HomeworkTelemetryCard extends StatelessWidget {
     final completionRatio = total == 0
         ? 0.0
         : (submitted / total).clamp(0.0, 1.0);
-    final pct = (completionRatio * 100).round();
+    final complete = total > 0 && submitted == total;
+    final pct = complete ? 100 : (completionRatio * 100).round().clamp(0, 99);
 
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
@@ -52,9 +53,37 @@ class HomeworkTelemetryCard extends StatelessWidget {
     final activeColor = AppleDesign.statusPending.resolveFrom(context);
     final urgentColor = GinkgoColors.statusDanger.resolveFrom(context);
 
+    final separateProgress = MediaQuery.textScalerOf(context).scale(14) > 20;
+    final progressBadge = DecoratedBox(
+      decoration: BoxDecoration(
+        color: (complete ? doneColor : activeColor).withValues(
+          alpha: GinkgoBadgeTokens.fillAlpha(dark),
+        ),
+        borderRadius: BorderRadius.circular(GinkgoBadgeTokens.radius),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(
+          horizontal: GinkgoSpacing.sm,
+          vertical: GinkgoSpacing.xs,
+        ),
+        child: Text(
+          total == 0 ? '无作业' : '$pct%',
+          style: GinkgoTypography.caption.copyWith(
+            color: complete ? doneColor : activeColor,
+            fontWeight: FontWeight.w700,
+            fontFeatures: GinkgoTypography.tabularDigits,
+          ),
+        ),
+      ),
+    );
     return GinkgoCard(
       key: const Key('homework-telemetry-card'),
-      margin: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
+      margin: const EdgeInsets.fromLTRB(
+        GinkgoSpacing.pageInset,
+        GinkgoSpacing.sm,
+        GinkgoSpacing.pageInset,
+        GinkgoSpacing.xs,
+      ),
       padding: const EdgeInsets.symmetric(
         horizontal: GinkgoSpacing.pageInset,
         vertical: GinkgoSpacing.md,
@@ -93,7 +122,7 @@ class HomeworkTelemetryCard extends StatelessWidget {
               Expanded(
                 child: _MetricChip(
                   dotColor: doneColor,
-                  label: '已完成',
+                  label: '已提交',
                   value: '$submitted',
                   valueColor: labelColor,
                   labelColor: secondary,
@@ -103,34 +132,11 @@ class HomeworkTelemetryCard extends StatelessWidget {
                       : () => onSelectFilter!(1),
                 ),
               ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color:
-                      (activePending == 0 && total > 0
-                              ? doneColor
-                              : activeColor)
-                          .withValues(alpha: GinkgoBadgeTokens.fillAlpha(dark)),
-                  borderRadius: BorderRadius.circular(GinkgoBadgeTokens.radius),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: GinkgoSpacing.sm,
-                    vertical: GinkgoSpacing.xs,
-                  ),
-                  child: Text(
-                    total == 0 ? '无作业' : '$pct%',
-                    style: GinkgoTypography.caption.copyWith(
-                      color: activePending == 0 && total > 0
-                          ? doneColor
-                          : activeColor,
-                      fontWeight: FontWeight.w700,
-                      fontFeatures: GinkgoTypography.tabularDigits,
-                    ),
-                  ),
-                ),
-              ),
+              if (!separateProgress) progressBadge,
             ],
           ),
+          if (separateProgress)
+            Align(alignment: Alignment.centerRight, child: progressBadge),
           const SizedBox(height: GinkgoSpacing.sm),
           ClipRRect(
             borderRadius: BorderRadius.circular(GinkgoRadii.pill),

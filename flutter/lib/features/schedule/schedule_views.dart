@@ -115,7 +115,7 @@ class ScheduleCourseBrowser extends StatelessWidget {
               children: [
                 if (grid)
                   Padding(
-                    padding: const EdgeInsets.only(left: GinkgoSpacing.md, top: GinkgoSpacing.xs, right: GinkgoSpacing.md),
+                    padding: const EdgeInsets.only(left: GinkgoSpacing.sm, top: GinkgoSpacing.xs, right: GinkgoSpacing.sm),
                     child: ScheduleGrid(
                       courses: courses,
                       weekStart: weekStart,

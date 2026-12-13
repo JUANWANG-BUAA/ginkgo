@@ -1,5 +1,11 @@
 # Rust + Flutter 镜像实施现状
 
+2026-12-13 课表与工作台改进（工作树，未发布）
+
+- 课表默认周和指定周共用同一份离线记录，兼容旧缓存。新增或重新保存的自建课程只在对应学期展示，旧版无学期记录保留原行为。写入失败保留草稿，读到损坏数据时暂停写入。编辑器在读取前防止重复打开，退场动画结束后释放输入控制器。
+- 今天页隐藏时暂停计时，返回时按需补读跨日数据。今天与作业页按工作区和服务实例共用作业快照与刷新队列，保留各页独立的筛选条件。离线横幅根据实际操作显示重试连接或重新登录。课表工具栏按可用栏宽排列，主界面保持 Cupertino 样式与默认字号。
+- 仅在显式指定 Android ARM64、未分 ABI 构建且未禁用 ABI 过滤时收窄原生库筛选。构建产物、真机和真实校园账号仍待验证。详见[工作台回归与性能记录](_audit/2026-12-13-cupertino-workspace.md)。
+
 2026-12-13 工作树（未发布，零冻结文件改动）：在保持 Beta.9 网络冻结清单与 `docs/network-freeze.json` 零改动的前提下，完成第二阶段 Rust 深度解耦与 Flutter 大文件拆分。
 - **Rust 并发无感续期合流、Core 收口与 Bridge 按域拆分**：`ginkgo_upstream` 在非冻结 `services/module_state.rs` 新增有界 `SilentLoginLedger`（64 条上限 + `InFlightSilentLoginGuard`）与 `silent_login_gate`，在 `services/recovery.rs` 实现 `TrackedOwner::reconcile` 与 `SchoolClient::recover_silent_login`，并发调用共享单次同会话无感续期并在退出、换账号、换线或 `A -> B -> A` 场景严格闭失败；`ginkgo_core/src/application/` 将薄转发文件收口为 `academic.rs`、`campus.rs`、`library.rs`、`learning.rs`、`session.rs`（保留全部核心逻辑模块与 `Workspace<U>` 命令签名）；`ginkgo_flutter_bridge/src/api/live.rs` 精简为会话与公共 DTO 入口，对外公开 18 个 `api/live/<domain>.rs` 域子模块并重新生成对应的 `flutter/lib/src/rust/api/live/*.dart` 绑定及 Dart 导入。
 - **Flutter 会话壳与扫码弹窗拆分**：`flutter/lib/main.dart` 瘦身为薄入口与基础设施装配，根会话生命周期状态机与壳层连接拆出至 `flutter/lib/app/ginkgo_session_controller.dart`（`GinkgoSessionController`）与 `flutter/lib/app/ginkgo_session_shell.dart`（`GinkgoSessionShell`）；`flutter/lib/features/library/library_scan_sheet.dart` 的纯展示组件拆出至 `flutter/lib/features/library/library_scan_widgets.dart`，保留原有预约同步与单次写入回查边界。本次同样仅覆盖离线与宿主自动化基线及 Android NDK Rust 交叉 Clippy，不含真实校园账号、真机运行、学校写入或 Windows 主机验收，Android 正式发布 readiness 仍为 `blocked`。

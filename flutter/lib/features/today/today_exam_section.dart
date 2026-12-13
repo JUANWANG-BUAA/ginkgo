@@ -35,7 +35,7 @@ class TodayExamSection extends StatefulWidget {
 class _TodayExamSectionState extends State<TodayExamSection> {
   late RefreshSection<ScheduleResponse> exams;
   bool _lastVisible = false;
-  int? _lastWeekNumber;
+  late DateTime _readDay;
 
   @override
   void initState() {
@@ -51,19 +51,19 @@ class _TodayExamSectionState extends State<TodayExamSection> {
   void _changed() {
     if (!mounted) return;
     _notifyVisibility();
-    _notifyWeekNumber();
+    if (!exams.loading) _notifyWeekNumber();
     setState(() {});
   }
 
   void _notifyWeekNumber() {
     final week = exams.value?.weekNumber;
-    final normalized = (week != null && week > 0) ? week : null;
-    if (normalized == _lastWeekNumber) return;
-    _lastWeekNumber = normalized;
     final callback = widget.onWeekNumberChanged;
-    if (callback == null) return;
+    if (callback == null || exams.error != null) return;
+    final readDay = _readDay;
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) callback(_lastWeekNumber);
+      if (mounted && readDay == _readDay) {
+        callback(week != null && week > 0 ? week : null);
+      }
     });
   }
 
@@ -105,19 +105,27 @@ class _TodayExamSectionState extends State<TodayExamSection> {
     }
   }
 
-  Future<void> _load({bool force = false}) => exams.refresh(
-    () async {
-      final result = await widget.service.schedule(forceRefresh: force);
-      return SectionResult(
-        value: result.failure == null || result.fetchedAt != null
-            ? result
-            : null,
-        error: result.failure == null ? null : failureMessage(result.failure),
-      );
-    },
-    fallbackError: '考试安排暂不可用',
-    force: force,
-  );
+  Future<void> _load({bool force = false}) {
+    // A hidden tab can rebuild with today's clock before its refresh arrives.
+    // Compare against the last query, not the previous widget's wall time.
+    final now = widget.now;
+    final day = DateTime.utc(now.year, now.month, now.day);
+    if (force && _readDay != day) exams.invalidate();
+    _readDay = day;
+    return exams.refresh(
+      () async {
+        final result = await widget.service.schedule(forceRefresh: force);
+        return SectionResult(
+          value: result.failure == null || result.fetchedAt != null
+              ? result
+              : null,
+          error: result.failure == null ? null : failureMessage(result.failure),
+        );
+      },
+      fallbackError: '考试安排暂不可用',
+      force: force,
+    );
+  }
 
   @override
   void dispose() {

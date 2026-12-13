@@ -160,9 +160,8 @@ class ScheduleCourseRow extends StatelessWidget {
         children: [
           Expanded(
             child: DefaultTextStyle(
-              style: DefaultTextStyle.of(context).style.copyWith(
-                color: CupertinoColors.label.resolveFrom(context),
-              ),
+              style: DefaultTextStyle.of(context).style
+                  .copyWith(color: CupertinoColors.label.resolveFrom(context)),
               child: large
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -240,9 +239,8 @@ class ScheduleChevronRow extends StatelessWidget {
       children: [
         Expanded(
           child: DefaultTextStyle(
-            style: DefaultTextStyle.of(context).style.copyWith(
-              color: CupertinoColors.label.resolveFrom(context),
-            ),
+            style: DefaultTextStyle.of(context).style
+                .copyWith(color: CupertinoColors.label.resolveFrom(context)),
             child: child,
           ),
         ),
@@ -361,9 +359,20 @@ class ScheduleViewModeSwitch extends StatelessWidget {
       onValueChanged: (value) => onChanged(value ?? ScheduleViewMode.weekGrid),
       children: {
         for (final mode in modes)
-          mode: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(scheduleViewModeLabel(mode)),
+          mode: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: compact || GinkgoLayout.isDesktopPlatform(context)
+                  ? 0
+                  : GinkgoSpacing.touchTarget,
+            ),
+            child: Center(
+              widthFactor: 1,
+              heightFactor: 1,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(scheduleViewModeLabel(mode)),
+              ),
+            ),
           ),
       },
     );
@@ -375,6 +384,35 @@ class ScheduleViewModeSwitch extends StatelessWidget {
         bottom: GinkgoSpacing.xs,
       ),
       child: SizedBox(width: double.infinity, child: control),
+    );
+  }
+}
+
+/// A local edit or file export should never offer a network refresh as retry.
+class ScheduleLocalFeedback extends StatelessWidget {
+  const ScheduleLocalFeedback({
+    super.key,
+    required this.message,
+    required this.error,
+  });
+
+  final String message;
+  final bool error;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = error ? AppleDesign.statusDanger : AppleDesign.statusSuccess;
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: GinkgoSpacing.edgeInsetsPage,
+        child: Text(
+          message,
+          style: GinkgoTypography.footnote.copyWith(
+            color: color.resolveFrom(context),
+          ),
+        ),
+      ),
     );
   }
 }

@@ -101,20 +101,23 @@
 
 ## features/today/today_homework_section.dart
 
-- `List<HomeworkItem> todayVisibleHomework( HomeworkResponse? data, CourseVisibility? visibility, DateTime now, ) {…}` — The exact rows rendered on the dashboard, also used to avoid hiding an
-  <sub>function · features/today/today_homework_section.dart:18</sub>
+- `class TodayHomeworkSummary` — The exact rows rendered on the dashboard, also used to avoid hiding an
+  <sub>class · features/today/today_homework_section.dart:18</sub>
+    - `final pending = <HomeworkItem>[];`  <sub>:33</sub>
+    - `int unknownCount = 0;`  <sub>:34</sub>
+    - `late final visible = pending.take(3).toList(growable: false);`  <sub>:35</sub>
 - `class TodayHomeworkSection extends StatelessWidget` — A separate read can finish before or after today's timetable.
-  <sub>class · features/today/today_homework_section.dart:40</sub>
-    - `const TodayHomeworkSection({ super.key, required this.section, required this.onRetry, this.onOpen, this.onOpenItem, this.now, });`  <sub>:41</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:58</sub>
+  <sub>class · features/today/today_homework_section.dart:43</sub>
+    - `const TodayHomeworkSection({ super.key, required this.section, this.summary, required this.onRetry, this.onOpen, this.onOpenItem, this.now, });`  <sub>:44</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:63</sub>
 
 ## features/today/today_page.dart
 
 - `class TodayPage extends StatefulWidget`
-  <sub>class · features/today/today_page.dart:35</sub>
-    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:36</sub>
-    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:60</sub>
-    - `State<TodayPage> createState() => …`  <sub>:62</sub>
+  <sub>class · features/today/today_page.dart:36</sub>
+    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:37</sub>
+    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:61</sub>
+    - `State<TodayPage> createState() => …`  <sub>:63</sub>
 
 ## features/today/today_page_actions.dart
 

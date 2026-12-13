@@ -854,7 +854,14 @@ void main() {
     expect(find.text('作业一'), findsOneWidget);
     expect(find.text('作业二'), findsOneWidget);
     expect(find.text('已提交 · 截止'), findsNothing);
-    expect(find.text('已提交'), findsOneWidget);
+    // The summary and the submitted row use the same status vocabulary.
+    expect(
+      find.descendant(
+        of: find.byKey(const Key('homework-spoc:a')),
+        matching: find.text('已提交'),
+      ),
+      findsOneWidget,
+    );
 
     await tester.enterText(find.byKey(const Key('homework-search')), '张三');
     await tester.pumpAndSettle();

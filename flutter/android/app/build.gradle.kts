@@ -18,6 +18,17 @@ android {
 
     defaultConfig {
         applicationId = "cn.edu.buaa.ginkgo.ginkgo_mirror"
+        // Flutter includes three ABIs by default, even for transitive scanner
+        // libraries in a single-target APK. Leave emulators and splits alone.
+        if (project.findProperty("target-platform") == "android-arm64" &&
+            project.findProperty("split-per-abi")?.toString()?.toBoolean() != true &&
+            project.findProperty("disable-abi-filtering")?.toString()?.toBoolean() != true
+        ) {
+            ndk {
+                abiFilters.clear()
+                abiFilters.add("arm64-v8a")
+            }
+        }
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION

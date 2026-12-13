@@ -494,22 +494,22 @@ native/demo 适配器、运行时与持久化实现。
 
 - `class OfflineSessionHint` — Lightweight pointer to the last signed-in account for 0ms offline-first
   <sub>class · infrastructure/offline_cache_store.dart:14</sub>
-    - `const OfflineSessionHint({ required this.account, this.name, this.route, });`  <sub>:15</sub>
-    - `SessionResponse toPlaceholderSession() => …`  <sub>:25</sub>
+    - `const OfflineSessionHint({required this.account, this.name, this.route});`  <sub>:15</sub>
+    - `SessionResponse toPlaceholderSession() => …`  <sub>:21</sub>
 - `class OfflineCacheStore` — Account-isolated read-only disk cache for core daily snapshots (schedule,
-  <sub>class · infrastructure/offline_cache_store.dart:37</sub>
-    - `static final shared = OfflineCacheStore();`  <sub>:41</sub>
-    - `final Future<Directory> Function() _supportDirectory;`  <sub>:45</sub>
-    - `Future<OfflineSessionHint?> readSessionHint() => …`  <sub>:112</sub>
-    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:136</sub>
-    - `Future<void> clearSessionHint() => …`  <sub>:148</sub>
-    - `Future<void> clearAccount(String? account) => …`  <sub>:155</sub>
-    - `Future<void> saveToday(String account, TodayResponse value) => …`  <sub>:169</sub>
-    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) => …`  <sub>:184</sub>
-    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) => …`  <sub>:199</sub>
-    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) => …`  <sub>:233</sub>
-    - `Future<void> saveHomework(String account, HomeworkResponse value) => …`  <sub>:270</sub>
-    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) => …`  <sub>:288</sub>
+  <sub>class · infrastructure/offline_cache_store.dart:33</sub>
+    - `static final shared = OfflineCacheStore();`  <sub>:37</sub>
+    - `final Future<Directory> Function() _supportDirectory;`  <sub>:41</sub>
+    - `Future<OfflineSessionHint?> readSessionHint() => …`  <sub>:111</sub>
+    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:135</sub>
+    - `Future<void> clearSessionHint() => …`  <sub>:147</sub>
+    - `Future<void> clearAccount(String? account) => …`  <sub>:154</sub>
+    - `Future<void> saveToday(String account, TodayResponse value) => …`  <sub>:168</sub>
+    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) => …`  <sub>:186</sub>
+    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) => …`  <sub>:201</sub>
+    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) => …`  <sub>:265</sub>
+    - `Future<void> saveHomework(String account, HomeworkResponse value) => …`  <sub>:300</sub>
+    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) => …`  <sub>:318</sub>
 
 ## infrastructure/reminder_store.dart
 

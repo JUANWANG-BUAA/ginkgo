@@ -36,7 +36,7 @@ class LibraryBentoGrid extends StatelessWidget {
       _BentoTileData(
         key: const Key('library-books'),
         title: '查书目与馆藏',
-        subtitle: '公开检索与复本状态',
+        subtitle: '查找图书与可借数量',
         icon: CupertinoIcons.book_fill,
         color: GinkgoColors.resourceTeal,
         onTap: onOpenBooks,
@@ -45,7 +45,7 @@ class LibraryBentoGrid extends StatelessWidget {
         _BentoTileData(
           key: const Key('library-loans-entry'),
           title: '本人借阅',
-          subtitle: '查看在借书目与应还日期',
+          subtitle: '查看借阅与应还日期',
           icon: CupertinoIcons.bookmark_fill,
           color: GinkgoColors.resourcePurple,
           onTap: onOpenLoans!,
@@ -53,7 +53,7 @@ class LibraryBentoGrid extends StatelessWidget {
       _BentoTileData(
         key: const Key('library-live-stats'),
         title: '在馆实时人数',
-        subtitle: '两校区液位拥挤度',
+        subtitle: '查看两校区拥挤程度',
         icon: CupertinoIcons.chart_bar_alt_fill,
         color: GinkgoColors.accent,
         onTap: onOpenStats,
@@ -61,7 +61,12 @@ class LibraryBentoGrid extends StatelessWidget {
     ];
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.md, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
+      padding: const EdgeInsets.fromLTRB(
+        GinkgoSpacing.pageInset,
+        GinkgoSpacing.sm,
+        GinkgoSpacing.pageInset,
+        GinkgoSpacing.xs,
+      ),
       child: LayoutBuilder(
         builder: (context, constraints) {
           final singleColumn =
@@ -136,14 +141,9 @@ class _BentoTile extends StatelessWidget {
   static const double _iconSize = 34.0;
   static const double _minTileHeight = 92.0;
   static const double _minTouchTarget = 48.0;
-  static const double _hairline = 0.75;
 
   @override
   Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final surface = CupertinoColors.secondarySystemGroupedBackground
-        .resolveFrom(context);
-    final border = data.color.withValues(alpha: dark ? 0.28 : 0.18);
     final label = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
@@ -153,19 +153,9 @@ class _BentoTile extends StatelessWidget {
       minimumSize: const Size(_minTouchTarget, _minTileHeight),
       onPressed: data.onTap,
       child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: surface,
-          borderRadius: BorderRadius.circular(GinkgoRadii.group),
-          border: Border.all(color: border, width: _hairline),
-          boxShadow: dark
-              ? null
-              : [
-                  BoxShadow(
-                    color: data.color.withValues(alpha: 0.08),
-                    blurRadius: GinkgoSpacing.md,
-                    offset: const Offset(0, GinkgoSpacing.xs),
-                  ),
-                ],
+        decoration: GinkgoSurfaceTokens.cardDecoration(
+          context,
+          elevated: false,
         ),
         child: Padding(
           padding: const EdgeInsets.all(GinkgoSpacing.md),

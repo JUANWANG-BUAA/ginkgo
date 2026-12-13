@@ -40,6 +40,7 @@ class TodayVisualSection extends StatelessWidget {
     ),
     child: AppleSection(
       animateSize: false,
+      compactHeader: header != null,
       header: header == null
           ? null
           : DefaultTextStyle.merge(

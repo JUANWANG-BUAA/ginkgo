@@ -2,12 +2,11 @@ import 'package:flutter/widgets.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart' show RouteChoice;
 
-typedef SessionReauthCallback =
-    Future<void> Function({
-      String? reason,
-      RouteChoice? targetRoute,
-      String? accountHint,
-    });
+typedef SessionReauthCallback = Future<void> Function({
+  String? reason,
+  RouteChoice? targetRoute,
+  String? accountHint,
+});
 
 /// Non-blocking status of background session restoration when the workspace
 /// opened immediately from an account-scoped offline cache.
@@ -22,6 +21,7 @@ class SessionReauthScope extends InheritedWidget {
     required this.onReauthenticate,
     this.offlineState = WorkspaceOfflineState.online,
     this.offlineMessage,
+    this.offlineReauthNeeded = false,
     this.onRetryRestore,
     required super.child,
   });
@@ -29,7 +29,10 @@ class SessionReauthScope extends InheritedWidget {
   final SessionReauthCallback? onReauthenticate;
   final WorkspaceOfflineState offlineState;
   final String? offlineMessage;
+  final bool offlineReauthNeeded;
   final Future<void> Function()? onRetryRestore;
+
+  String get restoreLabel => offlineReauthNeeded ? '重新登录' : '重试连接';
 
   static SessionReauthCallback? of(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<SessionReauthScope>()
@@ -48,5 +51,6 @@ class SessionReauthScope extends InheritedWidget {
       oldWidget.onReauthenticate != onReauthenticate ||
       oldWidget.offlineState != offlineState ||
       oldWidget.offlineMessage != offlineMessage ||
+      oldWidget.offlineReauthNeeded != offlineReauthNeeded ||
       oldWidget.onRetryRestore != onRetryRestore;
 }

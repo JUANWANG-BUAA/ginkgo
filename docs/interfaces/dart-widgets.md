@@ -113,12 +113,12 @@
     - `Widget build(BuildContext context) => …`  <sub>:224</sub>
 - `class AppleSection extends StatelessWidget` — Modern inset groups use a continuous corner, a quiet content surface and
   <sub>class · widgets/apple_surfaces.dart:268</sub>
-    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, });`  <sub>:269</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:280</sub>
+    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, this.compactHeader = false, });`  <sub>:269</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:282</sub>
 - `class AppleListTile extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:369</sub>
-    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:370</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:387</sub>
+  <sub>class · widgets/apple_surfaces.dart:373</sub>
+    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:374</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:391</sub>
 
 ## widgets/collection_toolbar.dart
 
@@ -472,6 +472,6 @@
     - `const TodayVisualSection({ super.key, required this.children, this.header, this.footer, });`  <sub>:26</sub>
     - `Widget build(BuildContext context) => …`  <sub>:37</sub>
 - `class TodaySectionHeader extends StatelessWidget` — A structured section header with theme icon, bold title, count capsule badge,
-  <sub>class · widgets/visual_section.dart:67</sub>
-    - `const TodaySectionHeader({ super.key, required this.title, this.icon, this.iconColor, this.badge, this.actionLabel, this.actionKey, this.onAction, });`  <sub>:68</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:88</sub>
+  <sub>class · widgets/visual_section.dart:68</sub>
+    - `const TodaySectionHeader({ super.key, required this.title, this.icon, this.iconColor, this.badge, this.actionLabel, this.actionKey, this.onAction, });`  <sub>:69</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:89</sub>

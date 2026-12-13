@@ -13,6 +13,9 @@ class ScheduleGridCourseBlock extends StatelessWidget {
     required this.onTap,
     this.overlapCount = 1,
   });
+  static final _roomPattern = RegExp(
+    r'^(.+?[一-龥])\s*([A-Za-z]?\d{2,4}[A-Za-z]?)$',
+  );
   final ScheduleCourse course;
   final VoidCallback onTap;
   final int overlapCount;
@@ -21,16 +24,27 @@ class ScheduleGridCourseBlock extends StatelessWidget {
   Widget build(BuildContext context) {
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final color = courseColor(context, course.color, course.name);
+    final roomColor = Color.lerp(
+      color,
+      CupertinoColors.label.resolveFrom(context),
+      dark ? 0.50 : 0.43,
+    )!;
     final span = course.endSection - course.startSection + 1;
     final place = course.place?.trim() ?? '';
+    // Keep the room number legible instead of shrinking building and room
+    // together to fit a single narrow column.
+    final room = span > 1 && place.length > 4 && place.length <= 10
+        ? place.replaceFirstMapped(_roomPattern, (m) => '${m[1]}\n${m[2]}')
+        : place;
     return Semantics(
       button: true,
       label:
           '${course.name}，${weekdayNames[course.day - 1]}，${courseDetail(course)}'
+          '${place.isEmpty ? '' : '，$place'}'
           '${overlapCount > 1 ? '，另有 ${overlapCount - 1} 门重叠课程' : ''}',
       child: CupertinoButton(
         key: Key('schedule-grid-course-${course.id}'),
-        padding: EdgeInsets.zero,
+        padding: const EdgeInsets.symmetric(horizontal: 1.5),
         minimumSize: Size.zero,
         onPressed: onTap,
         child: SizedBox.expand(
@@ -51,7 +65,10 @@ class ScheduleGridCourseBlock extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Container(height: GinkgoSpacing.opticalIconInset + 1, color: color),
+                      Container(
+                        height: GinkgoSpacing.opticalIconInset + 1,
+                        color: color,
+                      ),
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.all(GinkgoSpacing.xs),
@@ -61,7 +78,7 @@ class ScheduleGridCourseBlock extends StatelessWidget {
                               Expanded(
                                 child: Text(
                                   course.name,
-                                  maxLines: span >= 3 ? 5 : (span == 2 ? 3 : 2),
+                                  maxLines: span >= 3 ? 5 : (span == 2 ? 4 : 2),
                                   overflow: TextOverflow.ellipsis,
                                   style: GinkgoTypography.caption.copyWith(
                                     height: 1.18,
@@ -73,19 +90,19 @@ class ScheduleGridCourseBlock extends StatelessWidget {
                                 ),
                               ),
                               if (place.isNotEmpty)
-                                place.length <= 7
+                                (room.contains('\n') || place.length <= 7)
                                     ? FittedBox(
                                         fit: BoxFit.scaleDown,
                                         alignment: Alignment.centerLeft,
                                         child: Text(
-                                          place,
-                                          maxLines: 1,
+                                          room,
+                                          maxLines: span > 1 ? 2 : 1,
                                           softWrap: false,
                                           style: GinkgoTypography.caption2
                                               .copyWith(
                                                 height: 1.12,
                                                 fontWeight: FontWeight.w600,
-                                                color: color,
+                                                color: roomColor,
                                               ),
                                         ),
                                       )
@@ -97,7 +114,7 @@ class ScheduleGridCourseBlock extends StatelessWidget {
                                             .copyWith(
                                               height: 1.12,
                                               fontWeight: FontWeight.w600,
-                                              color: color,
+                                              color: roomColor,
                                             ),
                                       ),
                             ],

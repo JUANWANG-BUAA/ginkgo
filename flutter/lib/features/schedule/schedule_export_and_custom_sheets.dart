@@ -12,10 +12,7 @@ import 'schedule_widgets.dart';
 enum ScheduleExportFormat { ics, wakeup }
 
 class ScheduleExportChoice {
-  const ScheduleExportChoice({
-    required this.format,
-    required this.selectedIds,
-  });
+  const ScheduleExportChoice({required this.format, required this.selectedIds});
 
   final ScheduleExportFormat format;
   final Set<String> selectedIds;
@@ -74,7 +71,8 @@ Future<ScheduleExportChoice?> showScheduleExportSheet(
                           ),
                           CupertinoButton(
                             key: const Key('schedule-export-toggle-all'),
-                            padding: GinkgoSpacing.edgeInsetsPickerCompactAction,
+                            padding:
+                                GinkgoSpacing.edgeInsetsPickerCompactAction,
                             minimumSize: const Size(48, 48),
                             onPressed: () => setSheetState(() {
                               if (selected.length == courses.length) {
@@ -87,7 +85,9 @@ Future<ScheduleExportChoice?> showScheduleExportSheet(
                             }),
                             child: Text(
                               selected.length == courses.length ? '全不选' : '全选',
-                              style: AppleDesign.callout.copyWith(color: accent),
+                              style: AppleDesign.callout.copyWith(
+                                color: accent,
+                              ),
                             ),
                           ),
                         ],
@@ -95,18 +95,19 @@ Future<ScheduleExportChoice?> showScheduleExportSheet(
                       const SizedBox(height: GinkgoSpacing.md),
                       SizedBox(
                         width: double.infinity,
-                        child: CupertinoSlidingSegmentedControl<
-                          ScheduleExportFormat
-                        >(
-                          groupValue: format,
-                          onValueChanged: (v) {
-                            if (v != null) setSheetState(() => format = v);
-                          },
-                          children: const {
-                            ScheduleExportFormat.ics: Text('系统日历 (.ics)'),
-                            ScheduleExportFormat.wakeup: Text('WakeUp 兼容'),
-                          },
-                        ),
+                        child:
+                            CupertinoSlidingSegmentedControl<
+                              ScheduleExportFormat
+                            >(
+                              groupValue: format,
+                              onValueChanged: (v) {
+                                if (v != null) setSheetState(() => format = v);
+                              },
+                              children: const {
+                                ScheduleExportFormat.ics: Text('系统日历 (.ics)'),
+                                ScheduleExportFormat.wakeup: Text('WakeUp 兼容'),
+                              },
+                            ),
                       ),
                     ],
                   ),
@@ -172,31 +173,94 @@ Future<ScheduleExportChoice?> showScheduleExportSheet(
 }
 
 /// Modal editor for adding, editing, or deleting a local-only custom course.
-Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
+Future<void> showCustomCourseEditorSheet(
   BuildContext context, {
   required int initialWeek,
+  required String termId,
+  required Future<void> Function(CustomCourseEditorOutcome) commit,
   CustomScheduleCourse? existing,
-}) async {
-  final nameCtrl = TextEditingController(text: existing?.name ?? '');
-  final placeCtrl = TextEditingController(text: existing?.place ?? '');
-  final teacherCtrl = TextEditingController(text: existing?.teacher ?? '');
-  var day = existing?.day ?? 1;
-  var startSection = existing?.startSection ?? 1;
-  var endSection = existing?.endSection ?? 2;
-  var startWeek = existing?.startWeek ?? initialWeek.clamp(1, 30);
-  var endWeek = existing?.endWeek ?? initialWeek.clamp(1, 30);
-  String? validationError;
+}) => showGinkgoModalSheet<void>(
+  context: context,
+  builder: (_) => _CustomCourseEditor(
+    initialWeek: initialWeek,
+    termId: termId,
+    existing: existing,
+    commit: commit,
+  ),
+);
 
-  final outcome = await showGinkgoModalSheet<CustomCourseEditorOutcome>(
-    context: context,
-    builder: (sheetContext) => StatefulBuilder(
-      builder: (sheetContext, setSheetState) {
-        final danger = AppleDesign.statusDanger.resolveFrom(sheetContext);
-        return SafeArea(
+class _CustomCourseEditor extends StatefulWidget {
+  const _CustomCourseEditor({
+    required this.initialWeek,
+    required this.termId,
+    required this.existing,
+    required this.commit,
+  });
+  final int initialWeek;
+  final String termId;
+  final CustomScheduleCourse? existing;
+  final Future<void> Function(CustomCourseEditorOutcome) commit;
+
+  @override
+  State<_CustomCourseEditor> createState() => _CustomCourseEditorState();
+}
+
+class _CustomCourseEditorState extends State<_CustomCourseEditor> {
+  late final existing = widget.existing;
+  late final nameCtrl = TextEditingController(text: existing?.name);
+  late final placeCtrl = TextEditingController(text: existing?.place);
+  late final teacherCtrl = TextEditingController(text: existing?.teacher);
+  late int day = existing?.day ?? 1;
+  late int startSection = existing?.startSection ?? 1;
+  late int endSection = existing?.endSection ?? 2;
+  late int startWeek = existing?.startWeek ?? widget.initialWeek.clamp(1, 30);
+  late int endWeek = existing?.endWeek ?? widget.initialWeek.clamp(1, 30);
+  String? validationError;
+  bool saving = false;
+
+  @override
+  void dispose() {
+    nameCtrl.dispose();
+    placeCtrl.dispose();
+    teacherCtrl.dispose();
+    super.dispose();
+  }
+
+  Future<void> save(CustomCourseEditorOutcome change) async {
+    if (saving) return;
+    setState(() {
+      saving = true;
+      validationError = null;
+    });
+    try {
+      await widget.commit(change);
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        saving = false;
+        validationError = change.deletedId == null
+            ? '保存失败，内容已保留，请重试'
+            : '删除失败，课程已保留，请重试';
+      });
+      return;
+    }
+    if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final danger = AppleDesign.statusDanger.resolveFrom(context);
+    return PopScope(
+      canPop: !saving,
+      child: AbsorbPointer(
+        absorbing: saving,
+        child: SafeArea(
           top: false,
           child: SingleChildScrollView(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.viewInsetsOf(sheetContext).bottom,
+              bottom: MediaQuery.viewInsetsOf(context).bottom,
             ),
             child: Padding(
               padding: GinkgoSpacing.edgeInsetsCard,
@@ -207,7 +271,7 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                   Text(
                     existing == null ? '新增本机自建课程' : '编辑本机自建课程',
                     style: AppleDesign.headline.copyWith(
-                      color: CupertinoColors.label.resolveFrom(sheetContext),
+                      color: CupertinoColors.label.resolveFrom(context),
                     ),
                   ),
                   const SizedBox(height: GinkgoSpacing.md),
@@ -234,7 +298,7 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                     value: day,
                     values: const [1, 2, 3, 4, 5, 6, 7],
                     label: (d) => '星期${_weekdayChar(d)}',
-                    onSelected: (v) => setSheetState(() => day = v),
+                    onSelected: (v) => setState(() => day = v),
                   ),
                   const SizedBox(height: GinkgoSpacing.xs),
                   Row(
@@ -245,7 +309,7 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                           value: startSection,
                           values: [for (var i = 1; i <= 14; i++) i],
                           format: (s) => '第 $s 节',
-                          onSelected: (v) => setSheetState(() {
+                          onSelected: (v) => setState(() {
                             startSection = v;
                             if (endSection < startSection) {
                               endSection = startSection;
@@ -260,8 +324,7 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                           value: endSection,
                           values: [for (var i = startSection; i <= 14; i++) i],
                           format: (s) => '第 $s 节',
-                          onSelected: (v) =>
-                              setSheetState(() => endSection = v),
+                          onSelected: (v) => setState(() => endSection = v),
                         ),
                       ),
                     ],
@@ -273,9 +336,9 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                         child: _CompactWheelField<int>(
                           label: '起始周',
                           value: startWeek,
-                          values: [for (var i = 1; i <= 25; i++) i],
+                          values: [for (var i = 1; i <= 30; i++) i],
                           format: (w) => '第 $w 周',
-                          onSelected: (v) => setSheetState(() {
+                          onSelected: (v) => setState(() {
                             startWeek = v;
                             if (endWeek < startWeek) endWeek = startWeek;
                           }),
@@ -286,9 +349,9 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                         child: _CompactWheelField<int>(
                           label: '结束周',
                           value: endWeek,
-                          values: [for (var i = startWeek; i <= 25; i++) i],
+                          values: [for (var i = startWeek; i <= 30; i++) i],
                           format: (w) => '第 $w 周',
-                          onSelected: (v) => setSheetState(() => endWeek = v),
+                          onSelected: (v) => setState(() => endWeek = v),
                         ),
                       ),
                     ],
@@ -303,20 +366,23 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                   const SizedBox(height: GinkgoSpacing.md),
                   CupertinoButton.filled(
                     key: const Key('custom-course-save'),
-                    onPressed: () {
+                    onPressed: () async {
                       final trimmed = nameCtrl.text.trim();
                       if (trimmed.isEmpty) {
-                        setSheetState(() => validationError = '请填写课程或活动名称');
+                        setState(() => validationError = '请填写课程或活动名称');
                         return;
                       }
                       final id =
                           existing?.id ??
                           '$kCustomCourseIdPrefix${DateTime.now().microsecondsSinceEpoch}';
-                      Navigator.of(sheetContext).pop(
+                      await save(
                         CustomCourseEditorOutcome(
                           saved: CustomScheduleCourse(
                             id: id,
                             name: trimmed,
+                            termId: CustomScheduleCourse.normalizeTerm(
+                              widget.termId,
+                            ),
                             day: day,
                             startSection: startSection,
                             endSection: endSection,
@@ -332,14 +398,16 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
                         ),
                       );
                     },
-                    child: const Text('保存自建课程'),
+                    child: saving
+                        ? const CupertinoActivityIndicator()
+                        : const Text('保存自建课程'),
                   ),
                   if (existing != null) ...[
                     const SizedBox(height: GinkgoSpacing.sm),
                     CupertinoButton(
                       key: const Key('custom-course-delete'),
-                      onPressed: () => Navigator.of(sheetContext).pop(
-                        CustomCourseEditorOutcome(deletedId: existing.id),
+                      onPressed: () => save(
+                        CustomCourseEditorOutcome(deletedId: existing!.id),
                       ),
                       child: Text(
                         '删除该自建课程',
@@ -351,14 +419,10 @@ Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet(
               ),
             ),
           ),
-        );
-      },
-    ),
-  );
-  nameCtrl.dispose();
-  placeCtrl.dispose();
-  teacherCtrl.dispose();
-  return outcome;
+        ),
+      ),
+    );
+  }
 }
 
 String _weekdayChar(int day) => switch (day) {

@@ -21,6 +21,7 @@ class CustomScheduleCourse {
     required this.endWeek,
     this.place,
     this.teacher,
+    this.termId,
   });
 
   final String id;
@@ -32,6 +33,8 @@ class CustomScheduleCourse {
   final int endWeek;
   final String? place;
   final String? teacher;
+  // Legacy entries were saved without a term. Keep them visible until edited.
+  final String? termId;
 
   bool appliesToWeek(int week) => week >= startWeek && week <= endWeek;
 
@@ -49,27 +52,42 @@ class CustomScheduleCourse {
     'id': id,
     'name': name,
     'day': day,
+    if (termId != null) 'termId': termId,
     'startSection': startSection,
     'endSection': endSection,
     'startWeek': startWeek,
     'endWeek': endWeek,
     if (place != null && place!.trim().isNotEmpty) 'place': place!.trim(),
-    if (teacher != null && teacher!.trim().isNotEmpty) 'teacher': teacher!.trim(),
+    if (teacher != null && teacher!.trim().isNotEmpty)
+      'teacher': teacher!.trim(),
   };
+
+  static String? normalizeTerm(String? value) {
+    final term = value?.trim();
+    return term == null || term.isEmpty ? null : term;
+  }
 
   static CustomScheduleCourse? fromJson(Object? raw) {
     if (raw is! Map<String, dynamic>) return null;
-    final id = (raw['id'] as String?)?.trim();
-    final name = (raw['name'] as String?)?.trim();
+    final id = raw['id'];
+    final name = raw['name'];
+    final place = raw['place'];
+    final teacher = raw['teacher'];
+    final term = raw['termId'];
+    if (id is! String ||
+        name is! String ||
+        place is! String? ||
+        teacher is! String? ||
+        term is! String?) {
+      return null;
+    }
     final day = raw['day'];
     final startSection = raw['startSection'];
     final endSection = raw['endSection'];
     final startWeek = raw['startWeek'];
     final endWeek = raw['endWeek'];
-    if (id == null ||
-        !id.startsWith(kCustomCourseIdPrefix) ||
-        name == null ||
-        name.isEmpty ||
+    if (!id.trim().startsWith(kCustomCourseIdPrefix) ||
+        name.trim().isEmpty ||
         day is! int ||
         startSection is! int ||
         endSection is! int ||
@@ -88,15 +106,16 @@ class CustomScheduleCourse {
       return null;
     }
     return CustomScheduleCourse(
-      id: id,
-      name: name,
+      id: id.trim(),
+      name: name.trim(),
       day: day,
+      termId: normalizeTerm(term),
       startSection: startSection,
       endSection: endSection,
       startWeek: startWeek,
       endWeek: endWeek,
-      place: (raw['place'] as String?)?.trim(),
-      teacher: (raw['teacher'] as String?)?.trim(),
+      place: place?.trim(),
+      teacher: teacher?.trim(),
     );
   }
 
@@ -105,25 +124,29 @@ class CustomScheduleCourse {
     'items': [for (final item in items) item.toJson()],
   });
 
-  static List<CustomScheduleCourse> decodeList(String? raw) {
-    if (raw == null || raw.trim().isEmpty) return const [];
+  static List<CustomScheduleCourse> decodeList(String? raw) =>
+      tryDecodeList(raw) ?? const [];
+
+  /// A corrupt or newer file must not be overwritten by the next edit.
+  static List<CustomScheduleCourse>? tryDecodeList(String? raw) {
+    if (raw == null) return const [];
     try {
       final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) return const [];
-      if (decoded['version'] != 1) return const [];
+      if (decoded is! Map<String, dynamic> || decoded['version'] != 1) {
+        return null;
+      }
       final items = decoded['items'];
-      if (items is! List) return const [];
+      if (items is! List) return null;
       final out = <CustomScheduleCourse>[];
       final seen = <String>{};
       for (final entry in items) {
         final parsed = fromJson(entry);
-        if (parsed != null && seen.add(parsed.id)) {
-          out.add(parsed);
-        }
+        if (parsed == null || !seen.add(parsed.id)) return null;
+        out.add(parsed);
       }
       return out;
     } catch (_) {
-      return const [];
+      return null;
     }
   }
 }
@@ -133,12 +156,16 @@ class CustomScheduleCourse {
 List<ScheduleCourse> mergeWithCustomCourses(
   List<ScheduleCourse> official,
   List<CustomScheduleCourse> custom,
-  int weekNumber,
-) {
+  int weekNumber, {
+  String? termId,
+}) {
+  final term = CustomScheduleCourse.normalizeTerm(termId);
   final merged = <ScheduleCourse>[
     ...official,
     for (final item in custom)
-      if (item.appliesToWeek(weekNumber)) item.toScheduleCourse(),
+      if ((item.termId == null || item.termId == term) &&
+          item.appliesToWeek(weekNumber))
+        item.toScheduleCourse(),
   ];
   merged.sort((a, b) {
     final day = a.day.compareTo(b.day);

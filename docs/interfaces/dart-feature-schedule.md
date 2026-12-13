@@ -19,7 +19,7 @@
 - [features/schedule/schedule_style.dart](#featuresscheduleschedulestyledart) (6)
 - [features/schedule/schedule_views.dart](#featuresschedulescheduleviewsdart) (3)
 - [features/schedule/schedule_week_strip.dart](#featuresschedulescheduleweekstripdart) (1)
-- [features/schedule/schedule_widgets.dart](#featuresscheduleschedulewidgetsdart) (10)
+- [features/schedule/schedule_widgets.dart](#featuresscheduleschedulewidgetsdart) (11)
 
 ## features/schedule/schedule_controls.dart
 
@@ -57,18 +57,18 @@
   <sub>enum · features/schedule/schedule_export_and_custom_sheets.dart:12</sub>
 - `class ScheduleExportChoice`
   <sub>class · features/schedule/schedule_export_and_custom_sheets.dart:14</sub>
-    - `const ScheduleExportChoice({ required this.format, required this.selectedIds, });`  <sub>:15</sub>
+    - `const ScheduleExportChoice({required this.format, required this.selectedIds});`  <sub>:15</sub>
 - `class CustomCourseEditorOutcome`
-  <sub>class · features/schedule/schedule_export_and_custom_sheets.dart:24</sub>
-    - `const CustomCourseEditorOutcome({this.saved, this.deletedId});`  <sub>:25</sub>
+  <sub>class · features/schedule/schedule_export_and_custom_sheets.dart:21</sub>
+    - `const CustomCourseEditorOutcome({this.saved, this.deletedId});`  <sub>:22</sub>
 - `Future<ScheduleExportChoice?> showScheduleExportSheet( BuildContext context, { required List<ScheduleCourse> courses, required int weekNumber, }) {…}` — Modal sheet letting the user choose export format (`.ics` or WakeUp) and
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:33</sub>
-- `Future<CustomCourseEditorOutcome?> showCustomCourseEditorSheet( BuildContext context, { required int initialWeek, CustomScheduleCourse? existing, }) async {…}` — Modal editor for adding, editing, or deleting a local-only custom course.
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:175</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:30</sub>
+- `Future<void> showCustomCourseEditorSheet( BuildContext context, { required int initialWeek, required String termId, required Future<void> Function(CustomCourseEditorOutcome) commit, CustomScheduleCourse? existing, }) => …` — Modal editor for adding, editing, or deleting a local-only custom course.
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:176</sub>
 - `LearningDownload buildScheduleExportDownload({ required ScheduleResponse snapshot, required List<ScheduleCourse> courses, required ScheduleExportChoice choice, }) => …` — Builds the exported `.ics` or WakeUp download payload for [choice].
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:458</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:522</sub>
 - `Future<ScheduleCourse?> showScheduleConflictSheet( BuildContext context, List<ScheduleCourse> overlap, ) => …` — Modal picker shown when multiple courses overlap in the same timetable slot.
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:482</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:546</sub>
 
 ## features/schedule/schedule_grid.dart
 
@@ -82,7 +82,7 @@
 - `class ScheduleGridCourseBlock extends StatelessWidget` — Pastel iOS timetable block with a saturated top accent bar and room tag.
   <sub>class · features/schedule/schedule_grid_course_block.dart:9</sub>
     - `const ScheduleGridCourseBlock({ super.key, required this.course, required this.onTap, this.overlapCount = 1, });`  <sub>:10</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:21</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:24</sub>
 
 ## features/schedule/schedule_grid_layout.dart
 
@@ -147,26 +147,30 @@
     - `const ScheduleCourseRow({super.key, required this.course, this.onTap});`  <sub>:49</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:54</sub>
 - `class ScheduleDetailLine extends StatelessWidget` — One label/value line in the pushed course detail page.
-  <sub>class · features/schedule/schedule_widgets.dart:212</sub>
-    - `const ScheduleDetailLine({ super.key, required this.label, required this.value, });`  <sub>:213</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:220</sub>
+  <sub>class · features/schedule/schedule_widgets.dart:211</sub>
+    - `const ScheduleDetailLine({ super.key, required this.label, required this.value, });`  <sub>:212</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:219</sub>
 - `class ScheduleChevronRow extends StatelessWidget` — A tappable row that reveals the next screen, with a trailing chevron.
-  <sub>class · features/schedule/schedule_widgets.dart:225</sub>
-    - `const ScheduleChevronRow({ super.key, required this.child, required this.onTap, });`  <sub>:226</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:235</sub>
+  <sub>class · features/schedule/schedule_widgets.dart:224</sub>
+    - `const ScheduleChevronRow({ super.key, required this.child, required this.onTap, });`  <sub>:225</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:234</sub>
 - `class ScheduleSection extends StatelessWidget` — A group of rows under an optional section title.
-  <sub>class · features/schedule/schedule_widgets.dart:261</sub>
-    - `const ScheduleSection({ super.key, required this.children, this.title, this.footer, });`  <sub>:262</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:273</sub>
+  <sub>class · features/schedule/schedule_widgets.dart:259</sub>
+    - `const ScheduleSection({ super.key, required this.children, this.title, this.footer, });`  <sub>:260</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:271</sub>
 - `class ScheduleLoadingSection extends StatelessWidget` — A section that reports the first load of a snapshot.
-  <sub>class · features/schedule/schedule_widgets.dart:281</sub>
-    - `const ScheduleLoadingSection({super.key, this.label = '正在读取课表…'});`  <sub>:282</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:286</sub>
+  <sub>class · features/schedule/schedule_widgets.dart:279</sub>
+    - `const ScheduleLoadingSection({super.key, this.label = '正在读取课表…'});`  <sub>:280</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:284</sub>
 - `class ScheduleNoticeBanner extends StatelessWidget` — Non-fatal schedule status/stale notice banner with retry action.
-  <sub>class · features/schedule/schedule_widgets.dart:291</sub>
-    - `const ScheduleNoticeBanner({ super.key, required this.message, required this.busy, required this.onRetry, });`  <sub>:292</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:304</sub>
+  <sub>class · features/schedule/schedule_widgets.dart:289</sub>
+    - `const ScheduleNoticeBanner({ super.key, required this.message, required this.busy, required this.onRetry, });`  <sub>:290</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:302</sub>
 - `class ScheduleViewModeSwitch extends StatelessWidget` — Switches between week grid, day list, semester overview, and exam list,
-  <sub>class · features/schedule/schedule_widgets.dart:331</sub>
-    - `const ScheduleViewModeSwitch({ super.key, required this.viewMode, required this.onChanged, this.compact = false, });`  <sub>:332</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:344</sub>
+  <sub>class · features/schedule/schedule_widgets.dart:329</sub>
+    - `const ScheduleViewModeSwitch({ super.key, required this.viewMode, required this.onChanged, this.compact = false, });`  <sub>:330</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:342</sub>
+- `class ScheduleLocalFeedback extends StatelessWidget` — A local edit or file export should never offer a network refresh as retry.
+  <sub>class · features/schedule/schedule_widgets.dart:392</sub>
+    - `const ScheduleLocalFeedback({ super.key, required this.message, required this.error, });`  <sub>:393</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:403</sub>

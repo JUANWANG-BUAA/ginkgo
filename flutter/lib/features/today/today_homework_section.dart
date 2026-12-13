@@ -15,21 +15,24 @@ import 'today_presentation.dart';
 
 /// The exact rows rendered on the dashboard, also used to avoid hiding an
 /// associated local task when its assignment is not actually visible.
-List<HomeworkItem> todayVisibleHomework(
-  HomeworkResponse? data,
-  CourseVisibility? visibility,
-  DateTime now,
-) {
-  final pending =
-      personalHomeworkItems(data?.items ?? [], visibility)
-          .where(
-            (item) =>
-                item.status == HomeworkStatus.pending &&
-                !isHomeworkOverdue(item.dueAt, now),
-          )
-          .toList()
-        ..sort((a, b) => todayCompareDue(a.dueAt, b.dueAt));
-  return pending.take(3).toList(growable: false);
+class TodayHomeworkSummary {
+  TodayHomeworkSummary(
+    HomeworkResponse? data,
+    CourseVisibility? visibility,
+    DateTime now,
+  ) {
+    for (final item in personalHomeworkItems(data?.items ?? [], visibility)) {
+      if (item.status == HomeworkStatus.unknown) unknownCount++;
+      if (item.status == HomeworkStatus.pending &&
+          !isHomeworkOverdue(item.dueAt, now)) {
+        pending.add(item);
+      }
+    }
+    sortHomeworkByDue(pending);
+  }
+  final pending = <HomeworkItem>[];
+  int unknownCount = 0;
+  late final visible = pending.take(3).toList(growable: false);
 }
 
 /// A separate read can finish before or after today's timetable.
@@ -41,12 +44,14 @@ class TodayHomeworkSection extends StatelessWidget {
   const TodayHomeworkSection({
     super.key,
     required this.section,
+    this.summary,
     required this.onRetry,
     this.onOpen,
     this.onOpenItem,
     this.now,
   });
   final RefreshSection<HomeworkResponse> section;
+  final TodayHomeworkSummary? summary;
   final VoidCallback onRetry;
   final VoidCallback? onOpen;
   final ValueChanged<HomeworkItem>? onOpenItem;
@@ -57,35 +62,20 @@ class TodayHomeworkSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = section.value;
-    final personal = personalHomeworkItems(
-      data?.items ?? [],
-      CourseVisibilityScope.of(context),
-    );
     final clock = now ?? todaySchoolNow(DateTime.now());
-    final pending =
-        personal
-            .where(
-              (item) =>
-                  item.status == HomeworkStatus.pending &&
-                  !isHomeworkOverdue(item.dueAt, clock),
-            )
-            .toList()
-          ..sort((a, b) => todayCompareDue(a.dueAt, b.dueAt));
-    final unknown = personal.where(
-      (item) => item.status == HomeworkStatus.unknown,
-    );
+    final view =
+        summary ??
+        TodayHomeworkSummary(data, CourseVisibilityScope.of(context), clock);
+    final pending = view.pending;
+    final unknown = view.unknownCount;
     if (data != null &&
         data.rolesComplete == true &&
         section.error == null &&
         pending.isEmpty &&
-        unknown.isEmpty) {
+        unknown == 0) {
       return const SizedBox.shrink();
     }
-    final visible = todayVisibleHomework(
-      data,
-      CourseVisibilityScope.of(context),
-      clock,
-    );
+    final visible = view.visible;
     return TodayVisualSection(
       key: const Key('today-homework'),
       header: TodaySectionHeader(
@@ -120,7 +110,7 @@ class TodayHomeworkSection extends StatelessWidget {
                     summary: true,
                     title: data.rolesComplete == false
                         ? '作业结果不完整'
-                        : section.error != null || unknown.isNotEmpty
+                        : section.error != null || unknown > 0
                         ? '作业状态尚未确认'
                         : data.rolesComplete != true
                         ? '作业范围待确认'
@@ -129,22 +119,20 @@ class TodayHomeworkSection extends StatelessWidget {
                         ? '课程身份未能全部核对，请进入作业复核'
                         : section.error != null
                         ? '学校作业未能更新，请重试核对。'
-                        : unknown.isNotEmpty
-                        ? '${unknown.length} 项状态待确认，请进入作业核对'
+                        : unknown > 0
+                        ? '$unknown 项状态待确认，请进入作业核对'
                         : data.rolesComplete != true
                         ? '尚未确认课程身份范围，请进入作业复核'
                         : '打开作业查看完整结果',
                     onTap: onOpen,
                   ),
                 if (pending.isNotEmpty &&
-                    (data.rolesComplete == false || unknown.isNotEmpty))
+                    (data.rolesComplete == false || unknown > 0))
                   TodayActionRow(
                     summary: true,
-                    title: data.rolesComplete == false
-                        ? '作业结果不完整'
-                        : '作业状态尚未确认',
+                    title: data.rolesComplete == false ? '作业结果不完整' : '作业状态尚未确认',
                     subtitle: [
-                      if (unknown.isNotEmpty) '${unknown.length} 项状态待确认',
+                      if (unknown > 0) '$unknown 项状态待确认',
                       if (data.rolesComplete == false) '课程身份范围未全部核对',
                       '进入作业复核',
                     ].join(' · '),
@@ -153,7 +141,7 @@ class TodayHomeworkSection extends StatelessWidget {
                 for (var i = 0; i < visible.length; i++) ...[
                   if (i > 0 ||
                       (pending.isNotEmpty &&
-                          (data.rolesComplete == false || unknown.isNotEmpty)))
+                          (data.rolesComplete == false || unknown > 0)))
                     const TodayVisualDivider(),
                   GinkgoProgressiveRow(
                     key: Key('today-homework-item-${visible[i].id}'),

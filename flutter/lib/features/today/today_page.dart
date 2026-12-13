@@ -14,7 +14,8 @@ import 'package:ginkgo_mirror/shared/checkin_visibility.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
-import 'package:ginkgo_mirror/shared/reminders.dart';
+import 'package:ginkgo_mirror/shared/homework_feed.dart';
+import 'package:ginkgo_mirror/shared/query_cache_scope.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
@@ -69,6 +70,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   final navigator = TodayNavigator();
 
   bool? _active;
+  bool _foreground = true;
   bool _internalRouteInactive = false;
   bool _coursesExpanded = false;
   bool _captivePortal = false;
@@ -94,16 +96,32 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     super.didChangeDependencies();
     final active = TickerMode.valuesOf(context).enabled;
     final returning = _active == false && active;
-    _active = active;
+    if (_active != active) {
+      _active = active;
+      if (active && _foreground) {
+        _startClock();
+      } else {
+        _clock?.cancel();
+      }
+    }
     if (!active && navigator.opening) _internalRouteInactive = true;
     final internalReturn = returning && _internalRouteInactive;
     if (returning) _internalRouteInactive = false;
-    if (returning && !internalReturn && !navigator.opening) {
+    if (returning &&
+        ((!internalReturn && !navigator.opening) ||
+            _lastActiveDate != _dateKey(_now))) {
       final generation = _generation;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted && generation == _generation && _active == true) {
+        if (mounted &&
+            generation == _generation &&
+            _active == true &&
+            _foreground) {
           setState(() => _gradeNoticeToken++);
-          unawaited(_loadTasks());
+          if (_lastActiveDate != _dateKey(_now)) {
+            _checkDate();
+          } else {
+            unawaited(_loadTasks());
+          }
         }
       });
     }
@@ -116,7 +134,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   DateTime get _now => todaySchoolNow((widget.now ?? DateTime.now)());
   late RefreshSection<TodayTasksSnapshot> tasks;
   late RefreshSection<TodayResponse> courses;
-  late RefreshSection<HomeworkResponse> homework;
+  late HomeworkFeed homework;
   late RefreshSection<CheckInResponse> checkin;
   TodayResponse? get data => courses.value;
   String? get error => courses.error;
@@ -128,36 +146,45 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     super.initState();
     _lastActiveDate = _dateKey(_now);
     WidgetsBinding.instance.addObserver(this);
-    _startClock();
     _createSection();
   }
 
   void _startClock() {
     _clock?.cancel();
-    // Local labels only: no timer-driven requests or background polling.
+    // Only a date transition can trigger a read. Other ticks update labels.
     _clock = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted && TickerMode.valuesOf(context).enabled) setState(() {});
+      if (mounted && TickerMode.valuesOf(context).enabled) _checkDate();
     });
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.resumed) {
+    _foreground = state == AppLifecycleState.resumed;
+    if (_foreground && _active == true) {
       _startClock();
-      final currentDay = _dateKey(_now);
-      final crossedMidnight =
-          (_lastActiveDate != null && _lastActiveDate != currentDay) ||
-          (data != null &&
-              data!.date.isNotEmpty &&
-              data!.date != currentDay);
-      _lastActiveDate = currentDay;
-      if (crossedMidnight && !busy) {
-        unawaited(load(force: true));
-      } else {
-        _changed();
-      }
+      _checkDate(resumed: true);
     } else {
       _clock?.cancel();
+    }
+  }
+
+  void _checkDate({bool resumed = false}) {
+    final day = _dateKey(_now);
+    final changed = _lastActiveDate != day;
+    final stale = data?.date.isNotEmpty == true && data!.date != day;
+    _lastActiveDate = day;
+    if (changed) {
+      courses.invalidate();
+      _weekNumber = null;
+      checkin.dispose();
+      checkin = RefreshSection<CheckInResponse>()..addListener(_changed);
+    }
+    if (changed || (resumed && stale && !courses.loading)) {
+      // Each section coalesces its own pending refresh. A slow homework
+      // request must never prevent today's courses from advancing.
+      unawaited(load(force: true, includeCheckIn: false));
+    } else {
+      _changed();
     }
   }
 
@@ -168,7 +195,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     _weekNumber = null;
     tasks = RefreshSection<TodayTasksSnapshot>()..addListener(_changed);
     courses = RefreshSection<TodayResponse>()..addListener(_changed);
-    homework = RefreshSection<HomeworkResponse>()..addListener(_changed);
+    homework = QueryCacheScope.homework(context, widget.service, _changed);
     checkin = RefreshSection<CheckInResponse>()..addListener(_changed);
     load();
   }
@@ -186,7 +213,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         oldWidget.storageRoot != widget.storageRoot) {
       tasks.dispose();
       courses.dispose();
-      homework.dispose();
+      homework.detach(_changed);
       checkin.dispose();
       _createSection();
     }
@@ -199,12 +226,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     tasks.dispose();
     courses.dispose();
-    homework.dispose();
+    homework.detach(_changed);
     checkin.dispose();
     super.dispose();
   }
 
-  Future<void> load({bool force = false}) async {
+  Future<void> load({bool force = false, bool includeCheckIn = true}) async {
+    final day = _lastActiveDate;
     final generation = _generation;
     examRefreshToken++;
     final today = DateTime.utc(_now.year, _now.month, _now.day);
@@ -214,7 +242,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         todayDate(data!.date) == today &&
         data!.courses.isEmpty;
     final eagerCheckIn =
-        force && (!confirmedNoClassesToday || checkin.value != null);
+        force &&
+        includeCheckIn &&
+        (!confirmedNoClassesToday || checkin.value != null);
     await Future.wait([
       _loadCourses(force: force),
       _loadHomework(force: force),
@@ -222,6 +252,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       if (eagerCheckIn) _loadCheckIn(force: true),
     ]);
     if (force &&
+        includeCheckIn &&
+        day == _lastActiveDate &&
         !eagerCheckIn &&
         mounted &&
         generation == _generation &&
@@ -278,28 +310,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     force: force,
   );
 
-  Future<void> _loadHomework({bool force = false}) {
-    final service = widget.service;
-    final generation = _generation;
-    return homework.refresh(
-      () async {
-        final result = await service.homework(forceRefresh: force);
-        if (mounted && generation == _generation) {
-          final reminders = ReminderScope.read(context);
-          reminders?.updateHomework(result);
-          if (reminders != null) unawaited(reminders.reconcile());
-        }
-        return SectionResult(
-          value: result.failure == null || result.fetchedAt != null
-              ? result
-              : null,
-          error: result.failure == null ? null : failureMessage(result.failure),
-        );
-      },
-      fallbackError: '本地服务暂时不可用，请重试',
-      force: force,
-    );
-  }
+  Future<void> _loadHomework({bool force = false}) =>
+      homework.load(context, force: force);
 
   Future<String> _tasksRoot() async =>
       widget.storageRoot ?? await TaskStorageScope.read(context)();
@@ -496,7 +508,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         }
       },
     );
+    final homeworkSummary = TodayHomeworkSummary(
+      homework.value,
+      visibility,
+      _now,
+    );
     final homeworkSection = TodayHomeworkSection(
+      summary: homeworkSummary,
       section: homework,
       now: _now,
       onOpenItem: _openHomework,
@@ -508,11 +526,9 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final tasksSection = TodayTasksSection(
       section: tasks,
       now: _now,
-      visibleHomeworkIds: todayVisibleHomework(
-        homework.value,
-        visibility,
-        _now,
-      ).map((item) => item.id).toSet(),
+      visibleHomeworkIds: homeworkSummary.visible
+          .map((item) => item.id)
+          .toSet(),
       onRetry: _loadTasks,
       onOpen: _openTasks,
     );

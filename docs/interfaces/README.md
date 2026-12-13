@@ -21,12 +21,12 @@
 | [桥接（ginkgo_flutter_bridge）](rust-bridge.md) | `rust-bridge.md` | 372 |
 | [Dart 应用接口（flutter/lib/application）](dart-application.md) | `dart-application.md` | 267 |
 | [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 82 |
-| [跨域共享状态（flutter/lib/shared）](dart-shared.md) | `dart-shared.md` | 44 |
+| [跨域共享状态（flutter/lib/shared）](dart-shared.md) | `dart-shared.md` | 46 |
 | [平台集成（flutter/lib/platform）](dart-platform.md) | `dart-platform.md` | 14 |
 | [共享呈现组件（flutter/lib/widgets）](dart-widgets.md) | `dart-widgets.md` | 85 |
 | [设计系统（flutter/lib/design）](dart-design.md) | `dart-design.md` | 14 |
 | [应用外壳组件（flutter/lib/app）](dart-app.md) | `dart-app.md` | 10 |
-| [工作区壳层（flutter/lib/workspace）](dart-workspace.md) | `dart-workspace.md` | 34 |
+| [工作区壳层（flutter/lib/workspace）](dart-workspace.md) | `dart-workspace.md` | 35 |
 | [Flutter 功能域：academic](dart-feature-academic.md) | `dart-feature-academic.md` | 4 |
 | [Flutter 功能域：auth](dart-feature-auth.md) | `dart-feature-auth.md` | 13 |
 | [Flutter 功能域：bykc](dart-feature-bykc.md) | `dart-feature-bykc.md` | 13 |
@@ -45,7 +45,7 @@
 | [Flutter 功能域：library](dart-feature-library.md) | `dart-feature-library.md` | 36 |
 | [Flutter 功能域：network_account](dart-feature-network_account.md) | `dart-feature-network_account.md` | 6 |
 | [Flutter 功能域：notices](dart-feature-notices.md) | `dart-feature-notices.md` | 1 |
-| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 35 |
+| [Flutter 功能域：schedule](dart-feature-schedule.md) | `dart-feature-schedule.md` | 36 |
 | [Flutter 功能域：settings](dart-feature-settings.md) | `dart-feature-settings.md` | 19 |
 | [Flutter 功能域：shuttle](dart-feature-shuttle.md) | `dart-feature-shuttle.md` | 8 |
 | [Flutter 功能域：tasks](dart-feature-tasks.md) | `dart-feature-tasks.md` | 6 |

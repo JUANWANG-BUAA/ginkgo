@@ -199,7 +199,7 @@
 | `features/schedule/schedule_style.dart` | scheduleSecondary → dart-feature-schedule.md<br>courseColor → dart-feature-schedule.md<br>courseDetail → dart-feature-schedule.md<br>shortDate → dart-feature-schedule.md<br>scheduleTodayColumn → dart-feature-schedule.md<br>scheduleDayTitle → dart-feature-schedule.md |
 | `features/schedule/schedule_views.dart` | ScheduleCourseBrowser → dart-feature-schedule.md<br>ScheduleSemesterWeeks → dart-feature-schedule.md<br>ScheduleExamList → dart-feature-schedule.md |
 | `features/schedule/schedule_week_strip.dart` | ScheduleWeekStrip → dart-feature-schedule.md |
-| `features/schedule/schedule_widgets.dart` | ScheduleViewMode → dart-feature-schedule.md<br>scheduleViewModeLabel → dart-feature-schedule.md<br>scheduleViewModeDescription → dart-feature-schedule.md<br>ScheduleCourseRow → dart-feature-schedule.md<br>ScheduleDetailLine → dart-feature-schedule.md<br>ScheduleChevronRow → dart-feature-schedule.md<br>ScheduleSection → dart-feature-schedule.md<br>ScheduleLoadingSection → dart-feature-schedule.md<br>ScheduleNoticeBanner → dart-feature-schedule.md<br>ScheduleViewModeSwitch → dart-feature-schedule.md |
+| `features/schedule/schedule_widgets.dart` | ScheduleViewMode → dart-feature-schedule.md<br>scheduleViewModeLabel → dart-feature-schedule.md<br>scheduleViewModeDescription → dart-feature-schedule.md<br>ScheduleCourseRow → dart-feature-schedule.md<br>ScheduleDetailLine → dart-feature-schedule.md<br>ScheduleChevronRow → dart-feature-schedule.md<br>ScheduleSection → dart-feature-schedule.md<br>ScheduleLoadingSection → dart-feature-schedule.md<br>ScheduleNoticeBanner → dart-feature-schedule.md<br>ScheduleViewModeSwitch → dart-feature-schedule.md<br>ScheduleLocalFeedback → dart-feature-schedule.md |
 | `features/settings/accent_theme_preview.dart` | AccentThemePicker → dart-feature-settings.md<br>AccentCoursePreview → dart-feature-settings.md |
 | `features/settings/gateway_challenge_page.dart` | GatewayChallengePage → dart-feature-settings.md |
 | `features/settings/maintenance_pages.dart` | SoftwareUpdatePage → dart-feature-settings.md<br>DiagnosticsPage → dart-feature-settings.md |
@@ -222,7 +222,7 @@
 | `features/today/today_desktop_board.dart` | TodayDesktopBoard → dart-feature-today.md |
 | `features/today/today_exam_section.dart` | TodayExamSection → dart-feature-today.md |
 | `features/today/today_grade_notice_banner.dart` | TodayGradeNoticeBanner → dart-feature-today.md |
-| `features/today/today_homework_section.dart` | todayVisibleHomework → dart-feature-today.md<br>TodayHomeworkSection → dart-feature-today.md |
+| `features/today/today_homework_section.dart` | TodayHomeworkSummary → dart-feature-today.md<br>TodayHomeworkSection → dart-feature-today.md |
 | `features/today/today_page.dart` | TodayPage → dart-feature-today.md |
 | `features/today/today_page_actions.dart` | TodayNavigator → dart-feature-today.md<br>isAllQuietToday → dart-feature-today.md |
 | `features/today/today_page_header.dart` | TodayPageHeader → dart-feature-today.md<br>TodayDateContext → dart-feature-today.md<br>TodayAllQuietView → dart-feature-today.md |
@@ -519,7 +519,8 @@
 | `shared/checkin_visibility.dart` | checkinCourseKey → dart-shared.md<br>normalizeCheckinCourseName → dart-shared.md<br>nonStudentCourseNamesFromHomework → dart-shared.md<br>personalCheckInCourses → dart-shared.md<br>matchCheckInForTodayCourse → dart-shared.md |
 | `shared/course_visibility.dart` | CourseVisibility → dart-shared.md<br>CourseVisibilityScope → dart-shared.md |
 | `shared/currency_format.dart` | formatCnyMinor → dart-shared.md |
-| `shared/homework_projection.dart` | classifyHomeworkDeadline → dart-shared.md<br>isHomeworkOverdue → dart-shared.md<br>homeworkRelativeDeadline → dart-shared.md<br>homeworkCompactDeadline → dart-shared.md<br>homeworkCountdownBadge → dart-shared.md<br>homeworkDueSummary → dart-shared.md<br>homeworkDeadlineTint → dart-shared.md |
+| `shared/homework_feed.dart` | HomeworkFeed → dart-shared.md |
+| `shared/homework_projection.dart` | classifyHomeworkDeadline → dart-shared.md<br>isHomeworkOverdue → dart-shared.md<br>homeworkRelativeDeadline → dart-shared.md<br>homeworkCompactDeadline → dart-shared.md<br>homeworkCountdownBadge → dart-shared.md<br>homeworkDueSummary → dart-shared.md<br>homeworkDeadlineTint → dart-shared.md<br>sortHomeworkByDue → dart-shared.md |
 | `shared/homework_visibility.dart` | isNonStudentCourseRole → dart-shared.md<br>homeworkCourseRoleLabel → dart-shared.md<br>personalHomeworkItems → dart-shared.md |
 | `shared/isbn.dart` | normalizeIsbn13 → dart-shared.md |
 | `shared/query_cache_scope.dart` | QueryCacheScope → dart-shared.md |
@@ -576,6 +577,7 @@
 | `workspace/service_search.dart` | ServiceArea → dart-workspace.md<br>ServiceDescriptor → dart-workspace.md<br>searchableServices → dart-workspace.md<br>openServiceDescriptor → dart-workspace.md<br>ServiceSearchContent → dart-workspace.md |
 | `workspace/workspace_back_guard.dart` | WorkspaceBackController → dart-workspace.md<br>WorkspaceBackHint → dart-workspace.md<br>guardWorkspaceBack → dart-workspace.md |
 | `workspace/workspace_catalog.dart` | destinationById → dart-workspace.md<br>sidebarDestinations → dart-workspace.md |
+| `workspace/workspace_connection_frame.dart` | WorkspaceConnectionFrame → dart-workspace.md |
 | `workspace/workspace_shell.dart` | GinkgoApp → dart-workspace.md |
 | `workspace/workspace_shell_controller.dart` | WorkspaceShell → dart-workspace.md<br>WorkspaceShellState → dart-workspace.md |
 | `workspace/workspace_shortcut_preferences.dart` | WorkspaceShortcutPreferences → dart-workspace.md |

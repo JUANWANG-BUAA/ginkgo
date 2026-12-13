@@ -364,15 +364,17 @@
   <sub>function · application/custom_schedule.dart:8</sub>
 - `class CustomScheduleCourse` — A local, user-authored custom course stored separately from official school
   <sub>class · application/custom_schedule.dart:13</sub>
-    - `const CustomScheduleCourse({ required this.id, required this.name, required this.day, required this.startSection, required this.endSection, required this.startWeek, required this.endWeek, this.place, this.teacher, });`  <sub>:14</sub>
-    - `bool appliesToWeek(int week) => …`  <sub>:36</sub>
-    - `ScheduleCourse toScheduleCourse() => …`  <sub>:38</sub>
-    - `Map<String, Object?> toJson() => …`  <sub>:48</sub>
-    - `static CustomScheduleCourse? fromJson(Object? raw) {…}`  <sub>:60</sub>
-    - `static String encodeList(List<CustomScheduleCourse> items) => …`  <sub>:103</sub>
-    - `static List<CustomScheduleCourse> decodeList(String? raw) {…}`  <sub>:108</sub>
-- `List<ScheduleCourse> mergeWithCustomCourses( List<ScheduleCourse> official, List<CustomScheduleCourse> custom, int weekNumber, ) {…}` — Merges official school courses with active local custom courses for
-  <sub>function · application/custom_schedule.dart:133</sub>
+    - `const CustomScheduleCourse({ required this.id, required this.name, required this.day, required this.startSection, required this.endSection, required this.startWeek, required this.endWeek, this.place, this.teacher, this.termId, });`  <sub>:14</sub>
+    - `bool appliesToWeek(int week) => …`  <sub>:39</sub>
+    - `ScheduleCourse toScheduleCourse() => …`  <sub>:41</sub>
+    - `Map<String, Object?> toJson() => …`  <sub>:51</sub>
+    - `static String? normalizeTerm(String? value) {…}`  <sub>:65</sub>
+    - `static CustomScheduleCourse? fromJson(Object? raw) {…}`  <sub>:70</sub>
+    - `static String encodeList(List<CustomScheduleCourse> items) => …`  <sub>:122</sub>
+    - `static List<CustomScheduleCourse> decodeList(String? raw) => …`  <sub>:127</sub>
+    - `static List<CustomScheduleCourse>? tryDecodeList(String? raw) {…}` — A corrupt or newer file must not be overwritten by the next edit.  <sub>:131</sub>
+- `List<ScheduleCourse> mergeWithCustomCourses( List<ScheduleCourse> official, List<CustomScheduleCourse> custom, int weekNumber, { String? termId, }) {…}` — Merges official school courses with active local custom courses for
+  <sub>function · application/custom_schedule.dart:156</sub>
 
 ## application/diagnostic_log.dart
 
@@ -1120,18 +1122,19 @@
 
 ## application/session_reauth.dart
 
-- `typedef SessionReauthCallback =`
+- `typedef SessionReauthCallback = Future<void> Function(`
   <sub>typedef · application/session_reauth.dart:5</sub>
 - `enum WorkspaceOfflineState { online, syncing, offline }` — Non-blocking status of background session restoration when the workspace
-  <sub>enum · application/session_reauth.dart:14</sub>
+  <sub>enum · application/session_reauth.dart:13</sub>
 - `class SessionReauthScope extends InheritedWidget` — Provides a non-destructive return to the login screen when an upstream
-  <sub>class · application/session_reauth.dart:19</sub>
-    - `const SessionReauthScope({ super.key, required this.onReauthenticate, this.offlineState = WorkspaceOfflineState.online, this.offlineMessage, this.onRetryRestore, required super.child, });`  <sub>:20</sub>
-    - `final Future<void> Function()? onRetryRestore;`  <sub>:32</sub>
-    - `static SessionReauthCallback? of(BuildContext context) => …`  <sub>:34</sub>
-    - `static SessionReauthCallback? read(BuildContext context) => …` — Non-subscribing lookup safe inside event callbacks and async handlers.  <sub>:39</sub>
-    - `static SessionReauthScope? scopeOf(BuildContext context) => …`  <sub>:43</sub>
-    - `bool updateShouldNotify(SessionReauthScope oldWidget) => …`  <sub>:47</sub>
+  <sub>class · application/session_reauth.dart:18</sub>
+    - `const SessionReauthScope({ super.key, required this.onReauthenticate, this.offlineState = WorkspaceOfflineState.online, this.offlineMessage, this.offlineReauthNeeded = false, this.onRetryRestore, required super.child, });`  <sub>:19</sub>
+    - `final Future<void> Function()? onRetryRestore;`  <sub>:33</sub>
+    - `String get restoreLabel => …`  <sub>:35</sub>
+    - `static SessionReauthCallback? of(BuildContext context) => …`  <sub>:37</sub>
+    - `static SessionReauthCallback? read(BuildContext context) => …` — Non-subscribing lookup safe inside event callbacks and async handlers.  <sub>:42</sub>
+    - `static SessionReauthScope? scopeOf(BuildContext context) => …`  <sub>:46</sub>
+    - `bool updateShouldNotify(SessionReauthScope oldWidget) => …`  <sub>:50</sub>
 
 ## application/shuttle.dart
 

@@ -196,6 +196,7 @@ class _GinkgoSessionShellState extends State<GinkgoSessionShell> {
           route: _controller.session?.route,
           offlineState: _controller.offlineState,
           offlineMessage: _controller.offlineMessage,
+          offlineReauthNeeded: _controller.offlineReauthNeeded,
           onRetryRestore: _controller.offlineReauthNeeded
               ? () => _controller.reauthenticate(
                   reason: _controller.offlineMessage,

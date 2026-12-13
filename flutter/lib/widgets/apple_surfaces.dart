@@ -272,14 +272,18 @@ class AppleSection extends StatelessWidget {
     this.header,
     this.footer,
     this.animateSize = true,
+    this.compactHeader = false,
   });
   final List<Widget> children;
   final Widget? header, footer;
   final bool animateSize;
+  final bool compactHeader;
   @override
   Widget build(BuildContext context) => Padding(
     padding: GinkgoLayout.isDesktopPlatform(context)
         ? GinkgoSpacing.edgeInsetsDesktopSectionStart
+        : compactHeader
+        ? const EdgeInsets.only(top: GinkgoSpacing.sm)
         : GinkgoSpacing.edgeInsetsSectionStart,
     // The section is a semantic boundary with explicit children. Without it
     // Flutter folds every row, header and footer of the section into one

@@ -1,3 +1,4 @@
+import 'package:ginkgo_mirror/application/contracts.dart' show HomeworkItem;
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/school_rules.dart';
@@ -267,4 +268,21 @@ CupertinoDynamicColor homeworkDeadlineTint(
   }
 
   return AppleDesign.statusPending;
+}
+
+/// Stable ordering, with invalid or absent deadlines last. Parse each date only
+/// once instead of crossing the parser boundary for every sort comparison.
+void sortHomeworkByDue(List<HomeworkItem> items) {
+  if (items.length < 2) return;
+  final dates = [for (final item in items) todayDue(item.dueAt)];
+  final order = List<int>.generate(items.length, (i) => i)
+    ..sort((a, b) {
+      final left = dates[a], right = dates[b];
+      if (left == null) return right == null ? a.compareTo(b) : 1;
+      if (right == null) return -1;
+      final comparison = left.compareTo(right);
+      return comparison == 0 ? a.compareTo(b) : comparison;
+    });
+  final sorted = [for (final index in order) items[index]];
+  items.setAll(0, sorted);
 }

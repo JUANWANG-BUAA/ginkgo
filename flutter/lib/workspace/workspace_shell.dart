@@ -45,6 +45,7 @@ class GinkgoApp extends StatelessWidget {
     this.route,
     this.offlineState = WorkspaceOfflineState.online,
     this.offlineMessage,
+    this.offlineReauthNeeded = false,
     this.onRetryRestore,
     this.onSignOut,
     this.onReauthenticate,
@@ -62,6 +63,7 @@ class GinkgoApp extends StatelessWidget {
   final RouteChoice? route;
   final WorkspaceOfflineState offlineState;
   final String? offlineMessage;
+  final bool offlineReauthNeeded;
   final Future<void> Function()? onRetryRestore;
   final Future<void> Function()? onSignOut;
   final SessionReauthCallback? onReauthenticate;
@@ -74,6 +76,7 @@ class GinkgoApp extends StatelessWidget {
       onReauthenticate: onReauthenticate,
       offlineState: offlineState,
       offlineMessage: offlineMessage,
+      offlineReauthNeeded: offlineReauthNeeded,
       onRetryRestore: onRetryRestore,
       child: CourseVisibilityScope(
       key: ValueKey(service.isDemo ? 'demo' : accountId ?? 'account'),

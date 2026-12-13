@@ -12,7 +12,8 @@
 - [shared/checkin_visibility.dart](#sharedcheckinvisibilitydart) (5)
 - [shared/course_visibility.dart](#sharedcoursevisibilitydart) (2)
 - [shared/currency_format.dart](#sharedcurrencyformatdart) (1)
-- [shared/homework_projection.dart](#sharedhomeworkprojectiondart) (7)
+- [shared/homework_feed.dart](#sharedhomeworkfeeddart) (1)
+- [shared/homework_projection.dart](#sharedhomeworkprojectiondart) (8)
 - [shared/homework_visibility.dart](#sharedhomeworkvisibilitydart) (3)
 - [shared/isbn.dart](#sharedisbndart) (1)
 - [shared/query_cache_scope.dart](#sharedquerycachescopedart) (1)
@@ -112,22 +113,32 @@
 - `String formatCnyMinor( int? minor, { bool visible = true, String empty = '--', bool spaced = true, }) {…}` — Formats a CNY amount stored in minor units (fen, 1/100 yuan) for display.
   <sub>function · shared/currency_format.dart:6</sub>
 
+## shared/homework_feed.dart
+
+- `class HomeworkFeed extends RefreshSection<HomeworkResponse>` — Today and Homework observe the same successful snapshot and refresh queue.
+  <sub>class · shared/homework_feed.dart:13</sub>
+    - `final void Function(HomeworkFeed)? onUnused;`  <sub>:16</sub>
+    - `void detach(VoidCallback listener) {…}`  <sub>:18</sub>
+    - `Future<void> load( BuildContext context, { bool force = false, bool markRead = false, }) async {…}`  <sub>:26</sub>
+
 ## shared/homework_projection.dart
 
 - `HomeworkDeadlineStatus classifyHomeworkDeadline( String? dueAt, [ DateTime? beijingNow, ]) => …` — Classify a homework deadline against Beijing wall clock time.
-  <sub>function · shared/homework_projection.dart:17</sub>
+  <sub>function · shared/homework_projection.dart:18</sub>
 - `bool isHomeworkOverdue(String? dueAt, [DateTime? beijingNow]) => …` — Helper to test if a deadline is strictly classified as overdue.
-  <sub>function · shared/homework_projection.dart:26</sub>
+  <sub>function · shared/homework_projection.dart:27</sub>
 - `String? homeworkRelativeDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Returns an intuitive relative deadline countdown with 00:00 midnight warning.
-  <sub>function · shared/homework_projection.dart:37</sub>
+  <sub>function · shared/homework_projection.dart:38</sub>
 - `String homeworkCompactDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Produces a strict single-line, unambiguous deadline string (under 22 chars).
-  <sub>function · shared/homework_projection.dart:103</sub>
+  <sub>function · shared/homework_projection.dart:104</sub>
 - `String homeworkCountdownBadge(String? dueAt, [DateTime? beijingNow]) {…}` — Crisp short countdown label for a status pill (e.g. "剩 35 天", "仅剩 6 小时",
-  <sub>function · shared/homework_projection.dart:175</sub>
+  <sub>function · shared/homework_projection.dart:176</sub>
 - `String? homeworkDueSummary(String? dueAt, [DateTime? beijingNow]) {…}` — Concise clock/date deadline string paired next to [homeworkCountdownBadge].
-  <sub>function · shared/homework_projection.dart:212</sub>
+  <sub>function · shared/homework_projection.dart:213</sub>
 - `CupertinoDynamicColor homeworkDeadlineTint( String? dueAt, [ DateTime? beijingNow, ]) {…}` — Color for the deadline status:
-  <sub>function · shared/homework_projection.dart:244</sub>
+  <sub>function · shared/homework_projection.dart:245</sub>
+- `void sortHomeworkByDue(List<HomeworkItem> items) {…}` — Stable ordering, with invalid or absent deadlines last. Parse each date only
+  <sub>function · shared/homework_projection.dart:275</sub>
 
 ## shared/homework_visibility.dart
 
@@ -146,10 +157,11 @@
 ## shared/query_cache_scope.dart
 
 - `class QueryCacheScope extends StatefulWidget` — Reset retained pages only after Rust has finished clearing its snapshots.
-  <sub>class · shared/query_cache_scope.dart:5</sub>
-    - `const QueryCacheScope({super.key, required this.child});`  <sub>:6</sub>
-    - `static void invalidate(BuildContext context) => …`  <sub>:9</sub>
-    - `State<QueryCacheScope> createState() => …`  <sub>:13</sub>
+  <sub>class · shared/query_cache_scope.dart:7</sub>
+    - `const QueryCacheScope({super.key, required this.child});`  <sub>:8</sub>
+    - `static HomeworkFeed homework( BuildContext context, AcademicGateway service, VoidCallback listener, ) {…}` — Share reads only within the current account subtree and gateway instance.  <sub>:12</sub>
+    - `static void invalidate(BuildContext context) => …`  <sub>:34</sub>
+    - `State<QueryCacheScope> createState() => …`  <sub>:38</sub>
 
 ## shared/reminder_controller.dart
 

@@ -99,17 +99,23 @@ class TodayCourseFocus extends StatelessWidget {
     }
     final (course, window) = focus;
     final running = !now.isBefore(window.starts);
+    final until = (running ? window.ends : window.starts).difference(now);
+    // The chosen event is strictly in the future, even in its last microsecond.
     final minutes =
-        ((running ? window.ends : window.starts).difference(now).inSeconds / 60)
-            .ceil();
+        1 + (until.inMicroseconds - 1) ~/ Duration.microsecondsPerMinute;
     final matchedCheckIn = matchCheckInForTodayCourse(course, checkinCourses);
     final accent = running
         ? AppleDesign.statusSuccess.resolveFrom(context)
         : CupertinoTheme.of(context).primaryColor;
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final remaining = minutes < 60
+        ? '$minutes 分钟'
+        : minutes % 60 == 0
+        ? '${minutes ~/ 60} 小时'
+        : '${minutes ~/ 60} 小时 ${minutes % 60} 分钟';
     final statusText =
-        '${stale ? '上次课表 · ' : ''}${running ? '正在上课 · 约 $minutes 分钟后结束' : '下一节课 · $minutes 分钟后开始'}';
+        '${stale ? '上次课表 · ' : ''}${running ? '正在上课 · 约 $remaining后结束' : '下一节课 · $remaining后开始'}';
 
     final timeBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -150,10 +156,7 @@ class TodayCourseFocus extends StatelessWidget {
               ),
             ),
             if (matchedCheckIn != null)
-              _InlineCheckInPill(
-                course: matchedCheckIn,
-                onTap: onOpenCheckIn,
-              ),
+              _InlineCheckInPill(course: matchedCheckIn, onTap: onOpenCheckIn),
           ],
         ),
         const SizedBox(height: GinkgoSpacing.sm),

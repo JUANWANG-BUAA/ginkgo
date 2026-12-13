@@ -179,13 +179,12 @@ class _ScheduleGridState extends State<ScheduleGrid> {
                   return Positioned(
                     left:
                         scheduleGridAxisWidth +
-                        (primaryCourse.day - 1) * columnWidth +
-                        1.5,
+                        (primaryCourse.day - 1) * columnWidth,
                     top:
                         scheduleGridHeaderHeight +
                         (minStart - 1) * scheduleGridCellHeight +
                         1.5,
-                    width: columnWidth - 3,
+                    width: columnWidth,
                     height:
                         (maxEnd - minStart + 1) * scheduleGridCellHeight - 3,
                     child: ScheduleGridCourseBlock(
