@@ -18,6 +18,11 @@ jobs:
         with:
           toolchain: 1.99.0
 
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: windows-release-x64-1.99.0
+
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.0

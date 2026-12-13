@@ -143,19 +143,56 @@ cd flutter
 flutter analyze --no-pub
 run_local_no_proxy flutter test --no-pub -j "$flutter_jobs" test
 cd ..
+frb_drift_hash() {
+  python3 - <<'PY'
+import hashlib
+from pathlib import Path
+
+h = hashlib.sha256()
+roots = [
+    Path("flutter/flutter_rust_bridge.yaml"),
+    Path("rust/crates/ginkgo_flutter_bridge/src"),
+    Path("flutter/lib/src/rust"),
+]
+files = []
+for root in roots:
+    if root.is_file():
+        files.append(root)
+    elif root.is_dir():
+        for p in sorted(root.rglob("*")):
+            if p.is_file():
+                files.append(p)
+for p in sorted(set(files)):
+    h.update(str(p).encode("utf-8"))
+    h.update(b"\0")
+    h.update(p.read_bytes())
+    h.update(b"\0")
+print(h.hexdigest())
+PY
+}
+
 # Keep the local baseline as strong as CI: regenerate the FRB bindings when the
 # pinned codegen is already installed and fail if anything drifts. CI (bindings
-# job) installs the codegen itself; locally we only check when it is present.
+# job) installs the codegen itself; locally we skip redundant codegen when inputs
+# and outputs are unchanged since the last pass (set GINKGO_FORCE_FRB_CHECK=1 to force).
 if command -v flutter_rust_bridge_codegen >/dev/null 2>&1; then
-  # Compare generation with the current tree, not HEAD: uncommitted API changes
-  # legitimately change bindings, but a second generation must be identical.
-  bindings_before="$(mktemp -d)"
-  trap 'rm -rf "$bindings_before"' EXIT
-  cp -R flutter/lib/src/rust "$bindings_before/dart"
-  cp rust/crates/ginkgo_flutter_bridge/src/frb_generated.rs "$bindings_before/frb_generated.rs"
-  bash scripts/generate-mirror-bridge.sh
-  diff -r "$bindings_before/dart" flutter/lib/src/rust
-  diff "$bindings_before/frb_generated.rs" rust/crates/ginkgo_flutter_bridge/src/frb_generated.rs
+  frb_stamp="$bridge_target/.frb-drift.passed.sha256"
+  frb_hash="$(frb_drift_hash)"
+  if [[ -z "${CI:-}" && -z "${GINKGO_FORCE_FRB_CHECK:-}" && -f "$frb_stamp" && "$(cat "$frb_stamp")" == "$frb_hash" ]]; then
+    echo "FRB bindings unchanged since last verified pass (set GINKGO_FORCE_FRB_CHECK=1 to re-run)."
+  else
+    # Compare generation with the current tree, not HEAD: uncommitted API changes
+    # legitimately change bindings, but a second generation must be identical.
+    bindings_before="$(mktemp -d)"
+    trap 'rm -rf "$bindings_before"' EXIT
+    cp -R flutter/lib/src/rust "$bindings_before/dart"
+    cp rust/crates/ginkgo_flutter_bridge/src/frb_generated.rs "$bindings_before/frb_generated.rs"
+    bash scripts/generate-mirror-bridge.sh
+    diff -r "$bindings_before/dart" flutter/lib/src/rust
+    diff "$bindings_before/frb_generated.rs" rust/crates/ginkgo_flutter_bridge/src/frb_generated.rs
+    mkdir -p "$bridge_target"
+    printf '%s\n' "$frb_hash" > "$frb_stamp"
+  fi
 else
   echo 'flutter_rust_bridge_codegen not installed locally; FRB drift check runs in CI only.'
 fi

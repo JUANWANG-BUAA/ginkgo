@@ -11,6 +11,7 @@ name: Android Release
 on:
   push:
     tags: ['android-v*']
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,7 +19,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 50
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -30,6 +31,11 @@ jobs:
           toolchain: 1.99.0
           targets: aarch64-linux-android
 
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: android-release-arm64-1.99.0
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -39,6 +45,16 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358'
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-release-${{ runner.os }}-${{ hashFiles('flutter/android/gradle/wrapper/gradle-wrapper.properties', 'flutter/android/**/*.gradle*', 'flutter/pubspec.lock') }}
+          restore-keys: |
+            gradle-release-${{ runner.os }}-
+            gradle-${{ runner.os }}-
 
       - uses: subosito/flutter-action@v2
         with:
@@ -73,66 +89,20 @@ jobs:
           } > "$properties"
           echo "GINKGO_ANDROID_SIGNING_PROPERTIES=$properties" >> "$GITHUB_ENV"
 
-      # --pub is deliberate: --no-pub skips production plugin regeneration and
-      # produced a GeneratedPluginRegistrant referencing integration_test in a
-      # previous release attempt (see docs/_audit/2026-10-23-android-alpha7-release.md).
-      - name: Build release APK from the production entrypoint
-        working-directory: flutter
-        run: flutter build apk --release --target-platform android-arm64 --target lib/main.dart --pub
-
-      - name: Verify the built APK
-        working-directory: flutter
+      - name: Build and verify signed ARM64 release APK
+        env:
+          GINKGO_EXPECTED_TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
         run: |
-          set -euo pipefail
-          version="${GITHUB_REF_NAME#android-v}"
-          apk="build/app/outputs/flutter-apk/app-release.apk"
-          [ -f "$apk" ]
-
-          pubspec_version="$(grep -m1 '^version:' pubspec.yaml | sed 's/version: //')"
-          if [ "${pubspec_version%%+*}" != "$version" ]; then
-            echo "::error::pubspec version ${pubspec_version%%+*} does not match tag $version"
-            exit 1
-          fi
-
-          # The production entrypoint must not drag the test driver in.
-          registrant="android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java"
-          if grep -q "integration_test" "$registrant"; then
-            echo "::error::GeneratedPluginRegistrant references integration_test; the APK is not a production build."
-            exit 1
-          fi
-
-          build_tools="$ANDROID_HOME/build-tools/36.0.0"
-          badging="$("$build_tools/aapt" dump badging "$apk")"
-
-          package_line="$(printf '%s\n' "$badging" | grep -m1 "^package:")"
-          echo "$package_line"
-          printf '%s\n' "$package_line" | grep -q "versionName='$version'" \
-            || { echo "::error::APK versionName does not match tag $version"; exit 1; }
-          if printf '%s\n' "$badging" | grep -q "^application-debuggable"; then
-            echo "::error::Release APK is debuggable."
-            exit 1
-          fi
-          native="$(printf '%s\n' "$badging" | grep -m1 "^native-code:" | sed 's/^native-code: //')"
-          echo "native-code: $native"
-          [ "$native" = "'arm64-v8a'" ] \
-            || { echo "::error::Expected only arm64-v8a, got: $native"; exit 1; }
-
-          "$build_tools/zipalign" -c -P 16 -v 4 "$apk" > /dev/null
-          "$build_tools/apksigner" verify --print-certs "$apk"
-
-          artifact="Ginkgo-$version-android-arm64.apk"
-          cp "$apk" "../$artifact"
-          sha256="$(sha256sum "../$artifact" | cut -d' ' -f1)"
-          echo "$sha256  $artifact" | tee ../checksums.txt
-
-          echo "artifact=$artifact" >> "$GITHUB_ENV"
-          echo "sha256=$sha256" >> "$GITHUB_ENV"
+          bash scripts/build-android-release-apk.sh "$PWD/dist-android"
+          apk="$(ls dist-android/Ginkgo-*-android-arm64.apk | head -n 1)"
+          echo "artifact=$(basename "$apk")" >> "$GITHUB_ENV"
 
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.artifact }}
           path: |
-            ${{ env.artifact }}
-            checksums.txt
+            dist-android/Ginkgo-*-android-arm64.apk
+            dist-android/Ginkgo-*-android-arm64.apk.sha256
+            dist-android/checksums.txt
           if-no-files-found: error

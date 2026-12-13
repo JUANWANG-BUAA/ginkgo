@@ -3,8 +3,10 @@ name: iOS
 on:
   push:
     branches: [main]
+    paths: ['BUAA-Assistant/**', 'BUAA-Assistant-iOS/**', 'BUAA-AssistantTests/**', 'fixtures/**', '.github/workflows/ios.yml']
   pull_request:
     branches: [main]
+    paths: ['BUAA-Assistant/**', 'BUAA-Assistant-iOS/**', 'BUAA-AssistantTests/**', 'fixtures/**', '.github/workflows/ios.yml']
   workflow_dispatch:
 
 concurrency:

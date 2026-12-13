@@ -1,5 +1,12 @@
 # 发布说明
 
+## Ginkgo Android & Desktop 0.1.0-beta.13（2026-12-13，Android + macOS + Windows 三端公开试用）
+
+- **图书馆扫码能力上线**：新增图书馆扫码查书与座位扫码入口，延续二次确认与只读回查保护。
+- **课表与工作台可靠性升级**：默认周与指定周共用单份离线缓存并兼容旧记录；本机自建课程按学期绑定、写入失败保留草稿、损坏文件只读保护；修复单节重叠课 `+N` 标记遮挡课名与宽/窄屏工具栏排版；离线直达非首页主标签直接展示连接状态与重连/重登入口。
+- **跨页同步与底层加固**：今天页与作业页共享作业缓存源并优化截止排序，跨午夜按模块独立刷新且不自动轮询签到；Rust 核心升级至 Edition 2024 并完成并发无感续期合流与会话栈加固；Android ARM64 安装包收窄为纯 `arm64-v8a` 单 ABI。
+- **三端同步发包与 CI/CD 提速**：提供签名 Android ARM64 APK、macOS Universal DMG、Windows x64 安装器 EXE 与便携 ZIP；详情与 SHA-256 见 [releases/android-beta13.md](releases/android-beta13.md)、[releases/desktop-beta13.md](releases/desktop-beta13.md) 与 [发布审计](_audit/2026-12-13-beta13-publication.md)。
+
 ## Ginkgo Desktop 0.1.0-beta.12（2026-12-07，macOS + Windows 公开试用）
 
 - **桌面端 Stage 1 + Stage 2 全面重构**：启用全新银杏品牌 `.icns` / `.ico` 图标、macOS 透明标题栏与 `1280×800` 默认窗口；引入 `⌘K / Ctrl+K` 全局命令面板，重做今日 7:5 Bento 双栏、周课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏以及学业成绩可排序多列表格。

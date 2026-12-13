@@ -188,10 +188,10 @@ wait "$SMOKE_PID" 2>/dev/null || true
 echo "Smoke test passed (process stayed alive 4s with clean log)."
 rm -rf "$SMOKE_DIR"
 
-OUT_DIR="$ROOT/artifacts/local/beta12-desktop"
+OUT_DIR="${GINKGO_MACOS_OUT_DIR:-$ROOT/artifacts/local/macos-release}"
 mkdir -p "$OUT_DIR"
 OUT_DMG="$OUT_DIR/Ginkgo-${VERSION}-macos-${ARCH_LABEL}.dmg"
-rm -f "$OUT_DMG"
+rm -f "$OUT_DMG" "${OUT_DMG}.sha256"
 
 STAGE_DIR="$(mktemp -d)"
 cleanup_stage() {
@@ -218,5 +218,7 @@ codesign --verify --deep --strict -vv "$MOUNT_POINT/Ginkgo.app"
 hdiutil detach "$MOUNT_POINT"
 rmdir "$MOUNT_POINT"
 
+shasum -a 256 "$OUT_DMG" | awk -v name="$(basename "$OUT_DMG")" '{print $1 "  " name}' > "${OUT_DMG}.sha256"
 echo "Successfully built and verified: $OUT_DMG"
+cat "${OUT_DMG}.sha256"
 ls -lh "$OUT_DMG"

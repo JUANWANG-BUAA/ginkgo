@@ -1,7 +1,7 @@
 # 宣传文案与关键词
 
 > 用途：GitHub 仓库信息、社区发帖、社交分享的统一口径。发布时直接复制，避免各文档说法不一致。
-> **三端统一（Android + macOS + Windows）**：桌面端公开版本 `desktop-v0.1.0-beta.12`（macOS Universal DMG + Windows x64 EXE/ZIP），Android 公开版本 `android-v0.1.0-beta.12`（ARM64 APK）；早期 SwiftUI macOS / iOS 源码已冻结归档（停在 `0.1.0-alpha.7`）。
+> **三端统一（Android + macOS + Windows）**：桌面端公开版本 `desktop-v0.1.0-beta.13`（macOS Universal DMG + Windows x64 EXE/ZIP），Android 公开版本 `android-v0.1.0-beta.13`（单 ARM64 ABI 签名 APK）；早期 SwiftUI macOS / iOS 源码已冻结归档（停在 `0.1.0-alpha.7`）。
 
 ## 当前口径（三端统一工作台）
 
@@ -9,12 +9,12 @@
 
 | 平台 | 状态与入口 |
 |------|----------------|
-| **Android** | **公开试用（Beta）**。公开版本 `0.1.0-beta.12`（build 22），Android 7.0+ / ARM64 APK；覆盖工作台、课表与考试、SPOC 作业与学习、实时签到码、图书馆选座与借阅、研讨室与门锁码、空教室、博雅、研究生与本科生教务、校园卡、网费流量、财务收入只读、评教状态检查、校车、宣讲、校园通知、`.ics` 导出与桌面小组件 |
-| **macOS（Flutter + Rust）** | **公开试用（Beta）**。公开版本 `desktop-v0.1.0-beta.12`，Apple Silicon + Intel 通用 DMG；搭载银杏新图标、透明标题栏、`⌘K` 全局命令面板、今日 7:5 Bento 看板、课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏与成绩排序表格 |
-| **Windows（Flutter + Rust）** | **公开试用（Beta）**。公开版本 `desktop-v0.1.0-beta.12`，x64 Inno Setup 安装器 + 便携 ZIP；与 macOS 共享全套桌面大屏交互 |
+| **Android** | **公开试用（Beta）**。公开版本 `0.1.0-beta.13`（build 23），Android 7.0+ / 单 ARM64 ABI 签名 APK；覆盖工作台、课表与考试（含按学期绑定本机自建课与 `.ics`/WakeUp 导出）、SPOC 作业共享同步与学习、实时签到码、图书馆扫码查书/座位扫码与选座、研讨室与门锁码、空教室、博雅、研究生与本科生教务、校园卡、网费流量、财务收入只读、评教状态检查、校车、宣讲、校园通知、离线首屏缓存与桌面小组件 |
+| **macOS（Flutter + Rust）** | **公开试用（Beta）**。公开版本 `desktop-v0.1.0-beta.13`，Apple Silicon + Intel 通用 DMG；搭载银杏图标、透明标题栏、`⌘K` 全局命令面板、今日 7:5 Bento 看板、课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏、成绩排序表格及 Beta.13 稳定性与离线恢复优化 |
+| **Windows（Flutter + Rust）** | **公开试用（Beta）**。公开版本 `desktop-v0.1.0-beta.13`，x64 Inno Setup 安装器 + 便携 ZIP；与 macOS 共享全套桌面大屏交互与 Beta.13 稳定性优化 |
 | SwiftUI macOS / iOS | **历史归档（已冻结）**。保留早期的原生 SwiftUI 源码与 `v0.1.0-alpha.7` 归档，不再排期新功能 |
 
-下载链接分别指向 `desktop-v0.1.0-beta.12`（macOS / Windows）与 `android-v0.1.0-beta.12`（Android）；官网宣传页会根据 GitHub Release API 自动更新三端链接与版本号。国内下载速度取决于 GitHub 连通性，页面提供第三方代理备用入口并提示核对 SHA-256。**不夸大未验收能力**：所有尚未完成真实学校账号核对的写入或新模块仍标注为按待办推进验收；对外致谢开源项目（`BUAASubnet/UBAA`、`fontlos/buaa-api`、`CoolwindHF/Auto-BUAA-icw`）时仅表达致谢。主页与 README 素材均来自**离线演示模式**的合成数据，不含真实账号信息。
+下载链接分别指向 `desktop-v0.1.0-beta.13`（macOS / Windows）与 `android-v0.1.0-beta.13`（Android）；官网宣传页会根据 GitHub Release API 自动更新三端链接与版本号。国内下载速度取决于 GitHub 连通性，页面提供第三方代理备用入口并提示核对 SHA-256。**不夸大未验收能力**：所有尚未完成真实学校账号核对的写入或新模块仍标注为按待办推进验收；对外致谢开源项目（`BUAASubnet/UBAA`、`fontlos/buaa-api`、`CoolwindHF/Auto-BUAA-icw`）时仅表达致谢。主页与 README 素材均来自**离线演示模式**的合成数据，不含真实账号信息。
 
 ## 命名与品牌
 
@@ -40,40 +40,40 @@
 
 ## 一句话介绍
 
-- **极简版**：把北航的一天，装进手机。
-- **完整版**：Ginkgo 把北航课表、作业、签到、图书馆座位与研讨室收进一个 Android 工作台；免费开源，直连学校系统，不经过项目自建中转服务器。
+- **极简版**：把北航的一天，收进三端工作台。
+- **完整版**：Ginkgo 把北航课表、作业、签到、图书馆扫码选座与研讨室收进 Android / macOS / Windows 三端统一工作台；免费开源，本地直连学校系统，不经过项目自建中转服务器。
 
 ## 长介绍（README / 仓库首屏）
 
 > 打开就知道今天要关注什么。
 >
-> Ginkgo 把北航常用的几个系统收进一个 Android 应用：**课表**（周视图与当日清单、学期与周次、考试安排）、**作业**（SPOC 列表与详情、截止倒计时、个人文件提交需确认）、**签到**（iclass 状态逐课核对，手动提交并回查）、**预约**（图书馆座位与在馆人数、教学楼研讨室 CGYY 与门锁密码），另外还有成绩与参考绩点、研究生教务学分地图、博雅课程、空教室、SPOC 学习、本人借阅、校园通知和本机待办。
+> Ginkgo 把北航常用的校园系统收进三端统一工作台：**课表**（周视图与每日清单、学期与周次、考试安排、按学期绑定的本机自建课程与 `.ics`/WakeUp 导出）、**作业**（SPOC 列表与详情、截止倒计时、跨页共享同步、个人文件提交需确认）、**签到**（iclass 状态逐课核对，课前实时签到码与只读回查）、**预约**（图书馆座位、扫码查书与座位扫码、教学楼研讨室 CGYY 与门锁密码），另外还有成绩与 GPA 本地试算、研究生教务学分地图、博雅课程、评教状态检查、空教室、SPOC 学习、本人借阅、校园卡与网费流量、财务收入只读、校园通知和本机待办。
 >
-> Flutter + Rust 同一套工程，手机底部标签导航、平板与宽屏自动展开为侧栏。查询在设备进程内直连学校系统或经北航官方 WebVPN，不经过项目自建中转服务器；密码可选存入 Android Keystore，个人待办按账号保存在本机。普通查询快照目前主要在进程内保留，不宣传重启后的完整离线能力。
+> Flutter + Rust（Edition 2024）同一套工程，手机底部标签导航、桌面端自动展开为侧栏与双栏工作台（含 `⌘K / Ctrl+K` 命令面板）。查询在设备进程内直连学校系统或经北航官方 WebVPN，不经过项目自建中转服务器；密码可选存入系统安全存储（Android Keystore / macOS Keychain / Windows Credential Manager），个人待办与日常离线快照按账号隔离保存在本机。
 
 ## 社交分享文案
 
 **论坛标题（V2EX / 少数派 / 北航社区）**：
 
 ```
-[开源] Ginkgo：北航 Android 校园工作台（Flutter + Rust，本地直连无中转）
+[开源] Ginkgo：北航三端校园工作台（Android / macOS / Windows，Flutter + Rust 本地直连）
 ```
 
 **正文模板**：
 
 ```
-分享一个自己写的北航校园工作台：Ginkgo（Android，Flutter + Rust）。
+分享一个自己写的北航校园工作台：Ginkgo（Android / macOS / Windows，Flutter + Rust）。
 
-它把北航常用的系统收进一个手机应用：
-- 工作台：当天课程、签到状态、近期作业和个人待办
-- 课表：周视图 / 当日清单、学期与周次切换、考试安排
-- 作业：SPOC 列表与详情、截止倒计时，个人文件提交前需确认
-- 预约：图书馆座位、教学楼研讨室（CGYY）与空教室
-- 账户与其它：成绩、博雅、研究生学分地图、SPOC 学习、校园卡余额、校园通知和本机待办
+它把北航常用的校园系统收进三端统一工作台：
+- 工作台：当天课程、签到码、近期作业、近期考试和个人待办，支持跨午夜自动刷新与离线首屏缓存
+- 课表：周视图 / 每日清单、学期与周次切换、按学期绑定的本机自建课程、考试安排及 .ics / WakeUp 导出
+- 作业：SPOC 列表与详情、截止倒计时，跨页共享同步，个人文件提交前需确认
+- 空间：图书馆扫码查书与选座、教学楼研讨室（CGYY）与空教室
+- 账户与其它：成绩与 GPA 本地试算、博雅、研究生学分地图、评教状态检查、SPOC 学习、校园卡、网费流量、财务收入只读、校园通知和本机待办
 
-请求在手机本地直连学校系统或走北航官方 WebVPN，不经过自建中转服务器；密码只有勾选后才存入 Android Keystore。
+请求在本机直连学校系统或走北航官方 WebVPN，不经过自建中转服务器；密码只有勾选后才存入系统安全存储（Keystore / Keychain / Credential Manager）。
 
-当前公开测试版为 0.1.0-beta.12（Android 7.0+ / ARM64）。签到、预约和作业提交都会先确认，结果不明时只回查、不自动重发；部分真实写入场景仍在验收，重要信息请以学校官方系统为准。反馈请勿附密码、Cookie、真实学号或未打码截图。
+当前公开测试版为 0.1.0-beta.13（Android 7.0+ ARM64 APK / macOS Universal DMG / Windows x64 安装器与便携 ZIP）。签到、预约和作业提交都会先确认，结果不明时只回查、不自动重发；部分真实写入场景仍在验收，重要信息请以学校官方系统为准。反馈请勿附密码、Cookie、真实学号或未打码截图。
 
 GitHub: https://github.com/JUANWANG-BUAA/ginkgo
 项目主页（含截图与演示录屏）: https://juanwang-buaa.github.io/ginkgo/
@@ -82,9 +82,9 @@ GitHub: https://github.com/JUANWANG-BUAA/ginkgo
 **朋友圈 / 小红书短文案**：
 
 ```
-写了个北航用的 Android 校园工作台：课表、作业、签到、图书馆座位一个应用看完。
+写了个北航用的三端校园工作台（Android / macOS / Windows）：课表、作业、签到、图书馆扫码选座一个应用看完。
 Flutter + Rust 本地直连学校系统，不经过自建中转服务器；开源在 GitHub，北航同学自取。
-当前 Beta 公开试用中，重要信息请以学校官方记录为准。
+当前 Beta.13 公开试用中，重要信息请以学校官方记录为准。
 （非官方项目，与学校无隶属关系；使用请遵守学校相关服务条款）
 ```
 

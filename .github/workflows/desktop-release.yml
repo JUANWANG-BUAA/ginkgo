@@ -1,0 +1,182 @@
+# Unified Desktop Release workflow for macOS (Universal DMG) and Windows (x64 EXE + ZIP).
+# Triggered by `desktop-v*` tags or manual workflow_dispatch.
+name: Desktop Release (macOS + Windows)
+
+on:
+  push:
+    tags: ['desktop-v*']
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Upload assets to a GitHub prerelease when run manually'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.0
+          targets: aarch64-apple-darwin,x86_64-apple-darwin
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: macos-universal-1.99.0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+
+      - name: Verify tag matches pubspec version
+        if: github.ref_type == 'tag'
+        run: |
+          tag_version="${GITHUB_REF_NAME#desktop-v}"
+          pubspec_version="$(sed -n 's/^version: *//p' flutter/pubspec.yaml | head -n 1 | tr -d '[:space:]')"
+          marketing="${pubspec_version%%+*}"
+          [ "$marketing" = "$tag_version" ] || { echo "::error::pubspec version $marketing != tag $tag_version"; exit 1; }
+
+      - name: Import macOS signing certificate (optional)
+        env:
+          MACOS_CERT_P12: ${{ secrets.MACOS_CERT_P12 }}
+          MACOS_CERT_PASSWORD: ${{ secrets.MACOS_CERT_PASSWORD }}
+        if: env.MACOS_CERT_P12 != ''
+        run: |
+          echo "$MACOS_CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p ci "$RUNNER_TEMP/build.keychain"
+          security set-keychain-settings -lut 3600 "$RUNNER_TEMP/build.keychain"
+          security unlock-keychain -p ci "$RUNNER_TEMP/build.keychain"
+          security import "$RUNNER_TEMP/cert.p12" -k "$RUNNER_TEMP/build.keychain" -P "$MACOS_CERT_PASSWORD" -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k ci "$RUNNER_TEMP/build.keychain"
+          security list-keychains -d user -s "$RUNNER_TEMP/build.keychain" $(security list-keychains -d user | tr -d '"')
+          security find-identity -p codesigning "$RUNNER_TEMP/build.keychain" | grep "Ginkgo Local Signing"
+
+      - name: Build, sign, smoke-test, and package Universal DMG
+        env:
+          GINKGO_MACOS_OUT_DIR: ${{ github.workspace }}/dist-macos
+        run: bash scripts/build-macos-flutter-dmg.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-macos-dmg
+          path: |
+            dist-macos/Ginkgo-*-macos-*.dmg
+            dist-macos/Ginkgo-*-macos-*.dmg.sha256
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: 1.99.0
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: windows-release-x64-1.99.0
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+
+      - name: Verify tag matches pubspec version
+        if: github.ref_type == 'tag'
+        shell: pwsh
+        run: |
+          $tagVersion = $env:GITHUB_REF_NAME -replace '^desktop-v', ''
+          $line = Get-Content -LiteralPath 'flutter\pubspec.yaml' | Where-Object { $_ -match '^version:' } | Select-Object -First 1
+          $marketing = ($line -replace '^version:\s*', '') -replace '\+.*$', ''
+          if ($marketing.Trim() -ne $tagVersion) { throw "pubspec version $marketing != tag $tagVersion" }
+
+      - name: Check Windows PowerShell plugin paths
+        shell: powershell
+        run: scripts/check-mirror-windows-paths.ps1
+
+      - name: Resolve locked dependencies
+        working-directory: flutter
+        run: flutter pub get
+
+      - name: Run Windows widget & integration tests
+        working-directory: flutter
+        run: |
+          flutter test --no-pub test
+          flutter test --no-pub integration_test/windows_test.dart -d windows
+
+      - name: Install Inno Setup
+        shell: pwsh
+        run: choco install innosetup --yes --no-progress
+
+      - name: Build and verify Windows x64 installer and portable ZIP
+        shell: pwsh
+        run: |
+          & scripts/build-windows-release.ps1 -OutDir "$PWD\dist-windows" -VerifyInstaller
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: desktop-windows-bundles
+          path: |
+            dist-windows/Ginkgo-*-windows-x64-setup.exe
+            dist-windows/Ginkgo-*-windows-x64.zip
+          if-no-files-found: error
+
+  publish:
+    needs: [macos, windows]
+    if: github.ref_type == 'tag' || inputs.publish_release == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: desktop-*
+          merge-multiple: true
+          path: dist-desktop
+
+      - name: Assemble unified SHA-256 checksums and release notes
+        run: |
+          set -euo pipefail
+          cd dist-desktop
+          sha256sum Ginkgo-*-macos-*.dmg Ginkgo-*-windows-x64-setup.exe Ginkgo-*-windows-x64.zip > checksums.txt
+          cat checksums.txt
+          cd ..
+          pubspec_version="$(sed -n 's/^version: *//p' flutter/pubspec.yaml | head -n 1 | tr -d '[:space:]')"
+          marketing="${pubspec_version%%+*}"
+          slug="$(printf '%s' "$marketing" | sed -E 's/^0\.1\.0-beta\.([0-9]+)$/beta\1/')"
+          curated="docs/releases/desktop-${slug}.md"
+          if [ -f "$curated" ]; then
+            cp "$curated" release-notes.md
+          else
+            printf 'Ginkgo Desktop %s（macOS + Windows）公开试用版。\n' "$marketing" > release-notes.md
+          fi
+
+      - name: Publish Desktop prerelease
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Ginkgo Desktop ${{ github.ref_name }}
+          body_path: release-notes.md
+          draft: false
+          prerelease: true
+          fail_on_unmatched_files: true
+          files: |
+            dist-desktop/Ginkgo-*-macos-*.dmg
+            dist-desktop/Ginkgo-*-windows-x64-setup.exe
+            dist-desktop/Ginkgo-*-windows-x64.zip
+            dist-desktop/checksums.txt

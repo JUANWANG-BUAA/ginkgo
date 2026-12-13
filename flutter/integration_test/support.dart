@@ -72,17 +72,14 @@ Future<void> show(
         .first;
     final position = tester.state<ScrollableState>(scrollable).position;
     final available = position.pixels - position.minScrollExtent;
-    await tester.drag(
-      scrollable,
-      Offset(
-        0,
-        (visibleTop - rect.top + 20).clamp(
-          0.0,
-          available.clamp(0.0, double.infinity),
-        ),
-      ),
+    final dy = (visibleTop - rect.top + 20).clamp(
+      0.0,
+      available.clamp(0.0, double.infinity),
     );
-    await settle(tester);
+    if (dy > 0) {
+      await tester.drag(scrollable, Offset(0, dy));
+      await settle(tester);
+    }
   }
 }
 

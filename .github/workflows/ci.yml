@@ -3,8 +3,10 @@ name: CI
 on:
   push:
     branches: [main]
+    paths: ['BUAA-Assistant/**', 'BUAA-AssistantTests/**', 'BUAA-Assistant.xcodeproj/**', 'fixtures/**', '.github/workflows/ci.yml']
   pull_request:
     branches: [main]
+    paths: ['BUAA-Assistant/**', 'BUAA-AssistantTests/**', 'BUAA-Assistant.xcodeproj/**', 'fixtures/**', '.github/workflows/ci.yml']
   workflow_dispatch:
 
 concurrency:

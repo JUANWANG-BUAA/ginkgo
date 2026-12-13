@@ -4,6 +4,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:ginkgo_mirror/application/school_rules.dart';
+import 'package:ginkgo_mirror/infrastructure/native_school_rules.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/mirror_service.dart';
@@ -27,6 +29,7 @@ void main() {
       reason: 'Rust DLL must be bundled next to the Windows executable',
     );
     await RustLib.init();
+    schoolRules = const NativeSchoolRules();
   });
 
   testWidgets('desktop secure storage and independent workspace navigation', (
@@ -54,6 +57,10 @@ void main() {
     await show(tester, find.text('加权平均'), scrollKey: 'grades-scroll');
     expect(find.text('90.3'), findsOneWidget);
     await tester.tap(find.byKey(const Key('desktop-sidebar-homework')));
+    await settle(tester);
+    final allFilter = find.byKey(const Key('homework-filter-all'));
+    await show(tester, allFilter, scrollKey: 'homework-scroll');
+    await tester.tap(allFilter);
     await settle(tester);
     final homework = find.byKey(const Key('homework-spoc:a'));
     await show(tester, homework, scrollKey: 'homework-scroll');

@@ -3,10 +3,14 @@ name: Rust Flutter mirror
 on:
   push:
     branches: [main]
-    paths: ['rust/**', 'flutter/**', 'fixtures/**', 'scripts/**', 'docs/**', '.github/workflows/**']
+    paths: ['rust/**', 'flutter/**', 'fixtures/**', 'scripts/**', 'docs/**', '.github/workflows/mirror.yml']
   pull_request:
-    paths: ['rust/**', 'flutter/**', 'fixtures/**', 'scripts/**', 'docs/**', '.github/workflows/**']
+    paths: ['rust/**', 'flutter/**', 'fixtures/**', 'scripts/**', 'docs/**', '.github/workflows/mirror.yml']
   workflow_dispatch:
+
+concurrency:
+  group: mirror-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   contracts:
@@ -20,10 +24,15 @@ jobs:
         with:
           toolchain: 1.99.0
           components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: contracts-1.99.0
       - run: python3 scripts/check-mirror-architecture.py
       - run: python3 scripts/check-mirror-architecture-test.py
       - run: python3 scripts/generate-interface-index-test.py
       - run: python3 scripts/check-design-tokens.py
+      - run: python3 scripts/check-ui-language.py
       - run: python3 scripts/generate-interface-index.py --check
       - run: python3 scripts/architecture/check_snapshot.py
       - run: python3 scripts/check-api-doc-test.py
@@ -37,6 +46,9 @@ jobs:
       - run: cargo test --manifest-path rust/Cargo.toml -p ginkgo_core --no-default-features --locked
       - run: cargo test --manifest-path rust/Cargo.toml -p ginkgo_upstream --features network --locked
       - name: Reject known session regressions without school networking
+        env:
+          CARGO_INCREMENTAL: 0
+          CARGO_PROFILE_DEV_DEBUG: line-tables-only
         run: python3 scripts/check-session-regressions.py
       - run: cargo test --manifest-path rust/Cargo.toml --workspace --locked
       - run: git diff --exit-code -- rust/Cargo.lock
@@ -71,8 +83,19 @@ jobs:
           flutter-version: 3.47.0
           channel: stable
           cache: true
-      - run: cargo install flutter_rust_bridge_codegen --version 2.12.0 --locked
-      - run: cargo install cargo-expand --version 1.0.127 --locked
+      - name: Cache pinned FRB codegen and cargo-expand binaries
+        id: frb-tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/flutter_rust_bridge_codegen
+            ~/.cargo/bin/cargo-expand
+          key: frb-tools-${{ runner.os }}-rust1.99.0-frb2.12.0-expand1.0.127
+      - name: Install pinned FRB codegen tools on cache miss
+        if: steps.frb-tools.outputs.cache-hit != 'true'
+        run: |
+          cargo install flutter_rust_bridge_codegen --version 2.12.0 --locked
+          cargo install cargo-expand --version 1.0.127 --locked
       - run: flutter pub get
         working-directory: flutter
       - name: Resolve standalone Cargokit analyzer dependencies
@@ -82,9 +105,9 @@ jobs:
       - run: git diff --exit-code -- flutter/lib/src/rust rust/crates/ginkgo_flutter_bridge/src/frb_generated.rs
       - run: git diff --exit-code -- flutter/pubspec.lock flutter/rust_builder/cargokit/build_tool/pubspec.lock
       - run: python3 scripts/check-mirror-windows-cmake.py
-      - run: flutter analyze
+      - run: flutter analyze --no-pub
         working-directory: flutter
-      - run: flutter test test
+      - run: flutter test --no-pub test
         working-directory: flutter
 
   android:
@@ -96,6 +119,10 @@ jobs:
         with:
           toolchain: 1.99.0
           targets: aarch64-linux-android
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: android-arm64-1.99.0
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -104,13 +131,29 @@ jobs:
       - uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
         with:
           packages: 'platform-tools platforms;android-36 build-tools;36.0.0 ndk;28.2.13676358'
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('flutter/android/gradle/wrapper/gradle-wrapper.properties', 'flutter/android/**/*.gradle*', 'flutter/pubspec.lock') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.0
           channel: stable
           cache: true
-      - run: flutter build apk --debug --target-platform android-arm64
+      - run: flutter pub get
         working-directory: flutter
+      - run: flutter build apk --debug --no-pub --target-platform android-arm64 --target lib/main.dart
+        working-directory: flutter
+      - name: Verify single ARM64 ABI in debug APK
+        working-directory: flutter
+        run: |
+          native="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging build/app/outputs/flutter-apk/app-debug.apk | grep -m1 "^native-code:" | sed 's/^native-code: //')"
+          echo "native-code: $native"
+          [ "$native" = "'arm64-v8a'" ] || { echo "::error::Expected only arm64-v8a, got: $native"; exit 1; }
       # A build must never rewrite the dependency lock it was verified against.
       - run: git diff --exit-code -- flutter/pubspec.lock
       - run: git diff --exit-code --check
@@ -118,6 +161,7 @@ jobs:
         with:
           name: ginkgo-android-debug
           path: flutter/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 7
 
   windows:
     runs-on: windows-latest
@@ -127,6 +171,10 @@ jobs:
       - uses: dtolnay/rust-toolchain@master
         with:
           toolchain: 1.99.0
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: windows-x64-1.99.0
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.0
@@ -135,17 +183,17 @@ jobs:
       - name: Check Windows PowerShell plugin paths
         shell: powershell
         run: scripts/check-mirror-windows-paths.ps1
-      - run: flutter build windows --debug
+      - run: flutter pub get
         working-directory: flutter
-      - run: flutter test test
+      - run: flutter test --no-pub test
         working-directory: flutter
       # Keep desktop acceptance independent of the known, unbounded classroom
       # interaction flow. This smoke also exercises Windows Credential Manager.
-      - run: flutter test integration_test/windows_test.dart -d windows
+      - run: flutter test --no-pub integration_test/windows_test.dart -d windows
         working-directory: flutter
       # Integration tests rebuild the runner with their own Dart entrypoint.
       # Restore the product main.dart before publishing a runnable artifact.
-      - run: flutter build windows --debug --target lib/main.dart
+      - run: flutter build windows --debug --no-pub --target lib/main.dart
         working-directory: flutter
       - name: Verify Windows application bundle
         shell: pwsh
@@ -160,4 +208,5 @@ jobs:
         with:
           name: ginkgo-windows-debug
           path: flutter/build/windows/x64/runner/Debug/
+          retention-days: 7
           if-no-files-found: error

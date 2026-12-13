@@ -1,6 +1,6 @@
 # Flutter 与 Apple 客户端功能对照
 
-更新：2026-11-03；对象为当前源码，功能/接口统一索引见 [功能和接口协议](FEATURES-AND-PROTOCOLS.md)。公开基线为 [Android Beta.9](releases/android-beta9.md) 与 Windows Alpha.6；后台提醒与恢复错误处理尚未发布。Apple SwiftUI 已冻结，Android / Windows 使用 Rust + Flutter；iOS 仅作为既有交互语义参考，不做 Apple 功能对齐；Windows 保持共享工程可编译。代码接入不等于真实业务或逐像素验收。
+更新：2026-12-13；对象为当前源码，功能/接口统一索引见 [功能和接口协议](FEATURES-AND-PROTOCOLS.md)。公开版本为 [Android Beta.13](releases/android-beta13.md) 与 [Desktop Beta.13](releases/desktop-beta13.md)（macOS Universal DMG + Windows x64 安装器/便携 ZIP）。早期原生 Apple SwiftUI 已冻结归档，Android / macOS / Windows 均统一使用 Rust + Flutter；iOS 仅作为既有交互语义参考，不做 Apple 功能对齐。代码接入不等于真实业务或逐像素验收。
 
 本轮Today 2.0、作业转待办、常用入口/配色/动效及CGYY闭环纳入Android Alpha.7源码，读命令超时上界与上游账号复检随 Alpha.8 公开；[用户说明](releases/android-alpha7.md) 与 [Alpha.7记录](_audit/2026-10-23-android-alpha7-release.md) 单列发布、签名与升级边界，不改变Apple/Windows公开包状态。当前工作树已移除作业详情转待办入口，新增公开查书/馆藏与应用内校车等；不能按沿用版本号认定这些后续改动已发布。
 
@@ -11,8 +11,8 @@
 | 今天 / 课表 | Today/、Schedule/ | 本科 BYXT 与研究生 GSMIS、今日正在/下一节焦点、默认折叠全天课程、近期作业直达与个人待办独立分区、周网格 / 清单、学期 / 周次 / 搜索 / 课程详情；有数据时展示考试 | 提醒、真实逐门核对、本科账号、跨午夜与设备缓存场景；研究生不伪造考试 |
 | 作业 | Homework/SpocHomeworkClient.swift、HomeworkView.swift | SPOC 列表 / 详情、课程身份与范围、截止前提醒和未读角标；个人文件保存、确认后单次提交与待核实保护已接入 | 个人文件真实分片/提交/回查、学生 / 助教范围仍需人工核对；小组/文本/链接作答及希冀未开放 |
 | 签到 | CheckIn/CheckInClient.swift、CheckInSummaryView.swift | 当天 / 按日历史、冲突合并、按账号课程范围、确认后单次提交与回查；前台刷新及课前门禁；工作树增加周期后台发现 | 真实写入与厂商后台/省电仍待验收；后台不是实时常驻，短签到窗口可能错过；iClass 身份不能套用 SPOC 的 `kcid` |
-| 图书馆 | Library/LibraryClient.swift、LibraryView.swift | 馆→区→时段→座位、当前 / 历史预约和公共人数；分区独立加载；确认、单次写入、回查；根页状态由 LibraryController 管理 | 真实多页历史、趋势及真实写入；原有座位页通知根页的回调已保留并集中强制回查 |
-| 公开查书 / 馆藏 | Apple 当前未迁移此查询页 | 匿名关键词检索、相关度/出版年/题名排序及升降序、按需查看馆藏复本原始状态；Rust 内受限解码 | 真实排序/分页/限流全分支、本人非空借阅；不含续借/预约 |
+| 图书馆 | Library/LibraryClient.swift、LibraryView.swift | 馆→区→时段→座位、当前 / 历史预约、公共人数与扫码直达座位；分区独立加载；确认、单次写入、回查；根页状态由 LibraryController 管理 | 真实多页历史、趋势、扫码真机相机及真实写入；原有座位页通知根页的回调已保留并集中强制回查 |
+| 公开查书 / 馆藏 | Apple 当前未迁移此查询页 | 匿名关键词检索、ISBN 扫码查书、相关度/出版年/题名排序及升降序、按需查看馆藏复本原始状态；Rust 内受限解码 | 真实排序/分页/限流全分支、本人非空借阅；不含续借/预约 |
 | 校车时刻表 | Apple 当前未迁移此查询页 | 应用内读取官方公开时刻表、双向班次及计划可乘人数、官方页面入口 | 真实设备与官方临时调整对照；不代理购票、不显示实时余票 |
 | 博雅 | BYKC/BykcClient.swift、BykcView.swift | 目录 / 已选 / 统计独立快照，按需分段、懒列表、详情、类别完成进度 | 非空已选实网、选退课与博雅签到 |
 | 研究生教务 | Graduate/GraduateAcademicClient.swift、GraduateAcademicView.swift | 学籍 / 执行报告独立加载；概览 / 要求 / 课程、认定 / 待考核 / 缺口、在修学分聚合与严格学分地图、课程筛选与详情 | 真实字段逐项核对及成绩 / 考试组合仍未齐 |
@@ -22,7 +22,7 @@
 | 校园通知 | Campus/CampusNoticesClient.swift | 列表、摘要和原文链接 | 外部浏览器往返与全量读屏 |
 | CGYY | Venue/CgyyClient.swift、CgyyView.swift | 场馆 / 校区 / 容量、日期时段、订单详情与门锁码；完整摘要确认、手动验证、单次提交 / 取消、审批状态；账号绑定、跨重启待核实保护 | 真实预约 / 取消 / 门锁码往返未验收；非空订单和场馆日期覆盖仍需补 |
 | 导航 / 设置 | Auth/、Settings/、Core/Network/UpstreamRoute.swift | 760px 切换手机/桌面布局、独立导航栈、返回保护、外观与阅读、账号级常用入口、通知/后台状态、账号隐私与更新；登录验证码与网关挑战已接入；恢复暂时失败提供重试 | 其他认证场景、物理设备与读屏仍待验收；Windows 不新增系统通知/后台能力；Android 后台工作树修复未发布 |
-| Windows | 原生 macOS 作为行为参照 | 当前公开 Alpha.6（Alpha.4 为首发），未签名 x64 单文件安装器与便携 ZIP；Parallels Windows 11 ARM 上的 Release、保险库、独立详情栈、宽窄切换、固定桌面页头、Tab / Enter 与返回栈回归已通过 | [首发边界](archive/mirror/MIRROR-WINDOWS-ALPHA4.md)：物理 x64、干净系统依赖、读屏、真实业务、签名与更新仍待验收 |
+| 桌面端（macOS / Windows） | 原生 macOS 作为行为参照 | 公开 [Desktop Beta.13](releases/desktop-beta13.md)：macOS Universal DMG（本地签名、独立启动冒烟通过）与 Windows x64 未签名安装器/便携 ZIP；支持 7:5 Bento 今日看板、课表右侧详情抽屉、作业/通知 Master-Detail、成绩可排序表格与 `⌘K / Ctrl+K` 命令面板；Parallels Windows 11 上集成测试与 Release 构建已通过 | 物理 x64 Windows、Apple 公证、读屏、真实校园业务、签名与更新仍待验收 |
 
 当前状态色在 [AppleDesign](../flutter/lib/design/apple_design.dart) 集中定义，覆盖签到、作业、图书馆与场馆的成功 / 待处理 / 待核实 / 错误 / 未激活呈现。文字仍保留具体业务状态，不由颜色反推“可签到 / 可预约”。
 

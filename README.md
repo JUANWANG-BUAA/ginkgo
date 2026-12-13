@@ -3,8 +3,8 @@
 > 课表、作业、签到码、图书馆选座、研讨室与校园账户查询，收进 **Android、macOS 与 Windows** 三端统一工作台。
 > Flutter + Rust 本地直连学校系统或北航官方 WebVPN，不经过自建中转服务器；余额与发放记录在进页时优先使用有效缓存，未命中则自动读取，默认显示金额，可一键遮挡，记录不落盘。
 
-[![下载 Android 版](https://img.shields.io/badge/Android-Beta%200.1.0--beta.12-2f7d4a?style=flat-square)](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.12)
-[![下载桌面版](https://img.shields.io/badge/macOS%20%2F%20Windows-Beta%200.1.0--beta.12-3d603d?style=flat-square)](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.12)
+[![下载 Android 版](https://img.shields.io/badge/Android-Beta%200.1.0--beta.13-2f7d4a?style=flat-square)](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.13)
+[![下载桌面版](https://img.shields.io/badge/macOS%20%2F%20Windows-Beta%200.1.0--beta.13-3d603d?style=flat-square)](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.13)
 [![项目主页](https://img.shields.io/badge/项目主页-juanwang--buaa.github.io%2Fginkgo-2f7d4a?style=flat-square)](https://juanwang-buaa.github.io/ginkgo/)
 [![架构设计](https://img.shields.io/badge/架构-Flutter%20%2B%20Rust%20窄接口-3d603d?style=flat-square)](docs/ARCHITECTURE-TOPOLOGY.md)
 [![许可](https://img.shields.io/badge/许可-MIT-2f7d4a?style=flat-square)](LICENSE)
@@ -13,9 +13,9 @@
 
 ## 当前版本与平台范围
 
-- **三端统一工作台（Android + macOS + Windows）**：共用同一套 Flutter UI + Rust 协议核心。移动端保留单手流畅体验，桌面端完成 **Stage 1 + Stage 2 大屏重构**：左侧栏导航、`⌘K / Ctrl+K` 全局命令面板、今日 7:5 Bento 看板、课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏以及成绩可排序多列表格，并统一更换为银杏品牌桌面图标与 macOS 透明标题栏。
-- **桌面端公开版本**：**Desktop 0.1.0-beta.12**（`desktop-v0.1.0-beta.12`）· [macOS Universal DMG](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-macos-universal.dmg) · [Windows x64 安装器](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64-setup.exe) · [便携 ZIP](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-windows-x64.zip) · [桌面发布说明](docs/releases/desktop-beta12.md)
-- **Android 公开版本**：**Android 0.1.0-beta.12**（`0.1.0-beta.12+22`）· [下载 ARM64 APK](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/android-v0.1.0-beta.12/Ginkgo-0.1.0-beta.12-android-arm64.apk) · [Android 发布说明](docs/releases/android-beta12.md)
+- **三端统一工作台（Android + macOS + Windows）**：共用同一套 Flutter UI + Rust（Edition 2024）协议核心。移动端保留单手流畅体验，桌面端提供左侧栏导航、`⌘K / Ctrl+K` 全局命令面板、今日 7:5 Bento 看板、课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏以及成绩可排序多列表格；Beta.13 新增**图书馆扫码查书与座位扫码**，全面加固 Rust 并发无感续期与会话栈，并完成课表离线缓存去重、自建课程按学期绑定与损坏保护、跨日按模块刷新、跨页共享作业缓存源以及离线主标签重连横幅等体验优化。
+- **桌面端公开版本**：**Desktop 0.1.0-beta.13**（`desktop-v0.1.0-beta.13`）· [macOS Universal DMG](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.13/Ginkgo-0.1.0-beta.13-macos-universal.dmg) · [Windows x64 安装器](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.13/Ginkgo-0.1.0-beta.13-windows-x64-setup.exe) · [便携 ZIP](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/desktop-v0.1.0-beta.13/Ginkgo-0.1.0-beta.13-windows-x64.zip) · [桌面发布说明](docs/releases/desktop-beta13.md)
+- **Android 公开版本**：**Android 0.1.0-beta.13**（`0.1.0-beta.13+23`）· [下载 ARM64 APK](https://github.com/JUANWANG-BUAA/ginkgo/releases/download/android-v0.1.0-beta.13/Ginkgo-0.1.0-beta.13-android-arm64.apk) · [Android 发布说明](docs/releases/android-beta13.md)
 - **验收与冻结说明**：真机账号与写入验收进度见 [MIRROR-TODO](docs/MIRROR-TODO.md)；共享网络与认证链保持 [Beta.9 冻结基线](docs/NETWORK-FREEZE.md)。
 - **历史原生工程**：早期独立开发的 SwiftUI macOS / iOS 源码已冻结归档（分别位于 `BUAA-Assistant/` 与 `BUAA-Assistant-iOS/`），不再排期新功能。
 - **问题反馈**：[提交试用反馈](https://github.com/JUANWANG-BUAA/ginkgo/issues/new?template=android-beta.md)（请勿附密码、Cookie、真实学号或未打码截图）。
@@ -68,16 +68,16 @@
 ### 1. 工作台与日常
 | 功能模块 | 入口 | 能力与边界 |
 | --- | --- | --- |
-| **登录与会话** | 启动页 / 设置 | 统一身份认证与验证码；支持自动 / 直连 / 官方 WebVPN 路线；勾选记住密码后写入 Android Keystore |
-| **今天（工作台）** | 底部「今天」 | 汇总当日课程、近期截止作业、校园通知与个人待办 |
+| **登录与会话** | 启动页 / 设置 | 统一身份认证与验证码；支持自动 / 直连 / 官方 WebVPN 路线；并发无感续期合流；勾选记住密码后写入系统安全存储（Android Keystore / macOS Keychain / Windows Credential Manager）；离线直达主标签时提供连接状态条与重连/重登入口 |
+| **今天（工作台）** | 底部「今天」 | 汇总当日课程、近期截止作业、近期考试、校园通知与个人待办；跨午夜按模块独立刷新且不自动轮询签到 |
 | **课程签到** | 工作台 / 更多 → 课程签到 | 查询当天与历史签到状态；课前窗口生成实时签到二维码，支持保存至相册并只读回查 |
 | **个人待办** | 工作台 / 更多 → 待办 | 本机按账号隔离存储，不等同于学校作业提交；清除查询缓存不会删除个人待办 |
 
 ### 2. 学业与教务
 | 功能模块 | 入口 | 能力与边界 |
 | --- | --- | --- |
-| **课表与考试** | 底部「课表」 | 周视图与每日清单切换、学期/周次选择、全周搜索、本科考试安排展示 |
-| **学校作业** | 底部「作业」 | SPOC 作业列表、详情与附件下载；个人文件提交须本人确认、单次提交，结果不明时只允许回查 |
+| **课表与考试** | 底部「课表」 | 周视图与每日清单切换、学期/周次选择、全周搜索、本科考试安排展示、按学期绑定的本机自建课程（损坏保护与草稿保留）及局部 `.ics` / WakeUp 导出；默认周与指定周共享去重离线缓存 |
+| **学校作业** | 底部「作业」 | SPOC 作业列表、详情与附件下载；与工作台共享作业刷新队列减少重复请求；个人文件提交须本人确认、单次提交，结果不明时只允许回查 |
 | **SPOC 学习** | 更多 → SPOC 学习 | 课程、公告详情、资料下载与测验列表只读；不触发网页已读状态或测验作答 |
 | **成绩与绩点** | 更多 → 成绩 | 按学期查看原始成绩与本地汇总参考（不替代教务正式认定） |
 | **研究生教务** | 更多 → 研究生教务 | 学籍信息、培养方案执行报告与分层学分地图（未知不补零、重叠课组不重复累加） |
@@ -87,9 +87,9 @@
 ### 3. 空间预约与图书
 | 功能模块 | 入口 | 能力与边界 |
 | --- | --- | --- |
-| **图书馆座位** | 底部「图书馆」 | 实时在馆人数（匿名会话）、楼馆 → 分区 → 时段 → 座位查询；预约、签到、暂离、退座均须二次确认 |
-| **公开书目与馆藏** | 图书馆 → 查书目与馆藏 | 匿名检索 OPAC 目录与馆藏状态，不携带个人登录 Cookie |
-| **本人借阅** | 更多 → 本人借阅 | 按需读取个人当前借阅，离页、切后台或换账号时清空内存，不落盘、不接续借 |
+| **图书馆座位与扫码** | 底部「图书馆」 | 实时在馆人数（匿名会话）、楼馆 → 分区 → 时段 → 座位查询、扫码直达座位与 ISBN 扫码查书；预约、签到、暂离、退座均须二次确认 |
+| **公开书目与馆藏** | 图书馆 → 查书目与馆藏 | 匿名检索 OPAC 目录与馆藏状态（支持扫码识别图书条码），不携带个人登录 Cookie |
+| **本人借阅** | 更多 → 本人借阅 | 进页时未命中有效缓存则自动读取个人当前借阅，使用 5 分钟会话内存缓存，退出/换号/清缓存即清空，不落盘、不接续借 |
 | **教学楼研讨室** | 更多 → 研讨室 | 场地空档、我的订单、门锁密码查询，以及手动滑块预约/取消与本地待核实保护锁 |
 | **空教室查询** | 更多 → 空教室 | 按校区、日期、节次与楼栋筛选空闲教室 |
 
@@ -134,11 +134,12 @@ flutter pub get
 flutter devices
 flutter run -d emulator-5554
 
-# 3. 运行桌面端（macOS / Windows）或打包发布产物
+# 3. 运行桌面端（macOS / Windows）或一键打包三端发布产物
 flutter run -d macos --target lib/main.dart
 bash scripts/generate-desktop-icons.sh          # 生成 macOS .icns 与 Windows .ico 品牌图标
-bash scripts/build-macos-flutter-dmg.sh         # 构建通用架构（arm64 + x86_64）macOS DMG
-flutter build windows --release --target lib/main.dart   # Windows 上构建 Release，再由 packaging/windows/Ginkgo.iss 生成安装包
+bash scripts/build-macos-flutter-dmg.sh         # 构建通用架构（arm64 + x86_64）macOS DMG 并做隔离冷启动冒烟
+bash scripts/build-android-release-apk.sh       # 外部签名构建 Android ARM64 Release APK 并做 ABI/对齐/签名核验
+# Windows 上执行：powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-windows-release.ps1 -VerifyInstaller
 
 # 4. 构建正常入口 Android ARM64 安装包
 flutter build apk --debug --target-platform android-arm64 --target lib/main.dart
@@ -152,9 +153,9 @@ flutter build apk --debug --target-platform android-arm64 --target lib/main.dart
 
 | 平台 | 当前状态 | 说明 |
 | --- | --- | --- |
-| **Android** | **Beta 公开试用 · 持续开发** | 当前公开版本 `0.1.0-beta.12`（ARM64 APK）；新模块与真实设备验收持续推进中 |
-| **macOS（Flutter + Rust）** | **Beta 公开试用 · 桌面重构完成** | 当前公开版本 `desktop-v0.1.0-beta.12`（Apple Silicon + Intel Universal DMG）；含 Stage 1+2 双栏/命令面板/透明标题栏 |
-| **Windows（Flutter + Rust）** | **Beta 公开试用 · 桌面重构完成** | 当前公开版本 `desktop-v0.1.0-beta.12`（x64 Inno Setup EXE + 便携 ZIP）；与 macOS / Android 共享统一代码库 |
+| **Android** | **Beta 公开试用 · 持续开发** | 当前公开版本 `0.1.0-beta.13`（build 23，单 ARM64 ABI 签名 APK）；新模块与真实设备验收持续推进中 |
+| **macOS（Flutter + Rust）** | **Beta 公开试用 · 三端同步发版** | 当前公开版本 `desktop-v0.1.0-beta.13`（Apple Silicon + Intel Universal DMG）；含桌面多栏工作台、命令面板与本轮稳定性优化 |
+| **Windows（Flutter + Rust）** | **Beta 公开试用 · 三端同步发版** | 当前公开版本 `desktop-v0.1.0-beta.13`（x64 Inno Setup EXE + 便携 ZIP）；与 macOS / Android 共享统一代码库 |
 | SwiftUI macOS / iOS | 已冻结归档 | 早期原生 SwiftUI 源码保留于 `BUAA-Assistant/` 与 `BUAA-Assistant-iOS/`（停在 `v0.1.0-alpha.7`），详见 [docs/IOS.md](docs/IOS.md) 与 [平台对照](docs/MIRROR-PARITY.md) |
 
 平台演进策略见 [多平台路线](docs/MULTI-PLATFORM-STRATEGY.md)；待办事项唯一入口为 [docs/MIRROR-TODO.md](docs/MIRROR-TODO.md)。
@@ -177,9 +178,10 @@ flutter build apk --debug --target-platform android-arm64 --target lib/main.dart
 
 ## 持续集成与发布流水线
 
-- [`.github/workflows/mirror.yml`](.github/workflows/mirror.yml)：架构与网络冻结门禁、FRB 绑定零漂移、Rust 全工作区测试、Flutter 分析测试、Android ARM64 构建与 Windows 构建校验。
-- [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml)：`android-v*` 标签触发的签名 Release 构建、SHA-256 校验与门禁核验。
-- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) / [`.github/workflows/ios.yml`](.github/workflows/ios.yml)：Apple 冻结基线被动编译守护。
+- [`.github/workflows/mirror.yml`](.github/workflows/mirror.yml)：带 `concurrency` 取消旧运行与 Rust/Gradle/FRB 工具缓存的架构、UI 规范与网络冻结门禁、FRB 绑定零漂移、Rust 全工作区测试、Flutter 分析测试、Android 单 ABI 校验与 Windows 集成构建。
+- [`.github/workflows/android-release.yml`](.github/workflows/android-release.yml)：`android-v*` 标签触发的外部签名 ARM64 Release 构建，复用 `scripts/build-android-release-apk.sh` 完成非调试、单 ABI、`zipalign`、签名与 `.sha256` 校验。
+- [`.github/workflows/desktop-release.yml`](.github/workflows/desktop-release.yml)：`desktop-v*` 标签触发的双端并行发布流水线，分别在 macOS / Windows runner 上构建 Universal DMG 与 x64 安装器/便携 ZIP，并汇聚统一 `checksums.txt` 自动创建 GitHub Prerelease。
+- [`.github/workflows/ci.yml`](.github/workflows/ci.yml) / [`.github/workflows/ios.yml`](.github/workflows/ios.yml)：按 Apple 路径精确过滤触发的冻结基线被动编译守护。
 
 ---
 
