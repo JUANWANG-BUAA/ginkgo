@@ -1,4 +1,7 @@
 //! Application facade over replaceable business ports. No school session/HTTP dependency.
+pub use crate::cgyy_pending_store::{
+    CgyyPendingStore, Pending as CgyyPendingState, PendingStore, SyncFileCgyyPendingStore,
+};
 use crate::{
     features::{
         library::{LibraryArea, LibrarySeat, LibrarySlot},

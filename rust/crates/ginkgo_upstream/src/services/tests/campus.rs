@@ -16,6 +16,7 @@ async fn bykc_failure_retains_cached_catalog_and_logout_isolates_account() {
     )
     .expect("catalog");
     service
+        .modules
         .snapshots
         .bykc
         .lock()
@@ -66,7 +67,7 @@ async fn bykc_queued_cache_misses_reuse_snapshots_filled_while_waiting() {
     };
     let statistics = bykc::parse_statistics(&fixture("bykc", "statistics-normal-v1.json")["input"])
         .expect("statistics");
-    let access = service.bykc_access.lock().await;
+    let access = service.modules.bykc_access.lock().await;
     let mut catalog_read = std::pin::pin!(service.load_bykc(false));
     let mut chosen_read = std::pin::pin!(service.load_bykc_chosen(false));
     let mut statistics_read = std::pin::pin!(service.load_bykc_statistics(false));
@@ -78,16 +79,19 @@ async fn bykc_queued_cache_misses_reuse_snapshots_filled_while_waiting() {
     })
     .await;
     service
+        .modules
         .snapshots
         .bykc
         .lock()
         .insert("catalog".into(), catalog);
     service
+        .modules
         .snapshots
         .bykc_chosen
         .lock()
         .insert("chosen".into(), chosen);
     service
+        .modules
         .snapshots
         .bykc_statistics
         .lock()
@@ -148,11 +152,13 @@ async fn bykc_learning_caches_are_independent_preserve_failures_and_clear_for_id
     let statistics = bykc::parse_statistics(&fixture("bykc", "statistics-normal-v1.json")["input"])
         .expect("statistics");
     service
+        .modules
         .snapshots
         .bykc_chosen
         .lock()
         .insert("chosen".into(), chosen);
     service
+        .modules
         .snapshots
         .bykc_statistics
         .lock()
@@ -184,7 +190,7 @@ async fn bykc_learning_caches_are_independent_preserve_failures_and_clear_for_id
         "fresh reads send no requests"
     );
     // Cached data remains available while another BYKC read holds the SSO guard.
-    let access = service.bykc_access.lock().await;
+    let access = service.modules.bykc_access.lock().await;
     std::future::poll_fn(|cx| {
         let mut read = std::pin::pin!(service.load_bykc_statistics(false));
         assert!(std::future::Future::poll(read.as_mut(), cx).is_ready());
@@ -213,12 +219,14 @@ async fn bykc_learning_caches_are_independent_preserve_failures_and_clear_for_id
     assert_eq!(statistics.data.entries[2].completed, 3);
     service.clear_caches();
     assert!(service
+        .modules
         .snapshots
         .bykc_chosen
         .lock()
         .any(&"chosen".into())
         .is_none());
     assert!(service
+        .modules
         .snapshots
         .bykc_statistics
         .lock()
@@ -385,5 +393,5 @@ async fn cgyy_direct_public_login_day_orders_and_stale_snapshot() {
         assert!(req.method == HttpMethod::Get || req.url.ends_with("/api/login"));
     }
     service.clear_snapshots();
-    assert!(service.identity.lock().cgyy_token.is_none());
+    assert!(service.with_module_tokens(|tokens| tokens.cgyy_token.is_none()));
 }

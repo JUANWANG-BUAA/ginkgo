@@ -3,13 +3,13 @@
 //! Request sequencing, auth-page classification and parse hand-off only; the
 //! domain rules live in codecs::checkin. The app session stays in memory and
 //! never crosses the bridge.
+use super::gateway::{
+    is_gateway_login, resolve_gateway_aware_redirect, upgrade_http_to_https, webvpn_login_required,
+};
 use crate::{
-    auth::{cas, redirect, session::Session},
+    auth::{cas, session::Session},
     codecs::checkin::{self, CheckInCourse, IClassSession},
-    foundation::{
-        http::{HttpRequest, HttpResponse, HttpTransport},
-        webvpn,
-    },
+    foundation::http::{HttpRequest, HttpResponse, HttpTransport},
     AppError, ErrorCode,
 };
 
@@ -38,10 +38,7 @@ pub async fn resolve_login_name<T: HttpTransport>(
             return Err(AppError::session_expired());
         }
         if is_gateway_login(&response) {
-            return Err(AppError::with_detail(
-                ErrorCode::AccessPolicyDenied,
-                "webvpn_login_required",
-            ));
+            return Err(webvpn_login_required());
         }
         if (300..400).contains(&response.status) {
             let Some(location) = response.header("location") else {
@@ -138,10 +135,7 @@ fn classify_json(response: &HttpResponse, html_tag: &'static str) -> Result<(), 
         ));
     }
     if is_gateway_login(response) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
+        return Err(webvpn_login_required());
     }
     if !(200..300).contains(&response.status) {
         return Err(AppError::unavailable());
@@ -157,59 +151,24 @@ enum RedirectStep {
     NextUrl(String),
 }
 
-fn is_gateway_login_url(raw: &str) -> bool {
-    url::Url::parse(raw).is_ok_and(|url| {
-        url.host_str()
-            .is_some_and(|host| host.eq_ignore_ascii_case(webvpn::GATEWAY_HOST))
-            && url.path().trim_end_matches('/').ends_with("/login")
-    })
-}
-
-fn is_gateway_login(response: &HttpResponse) -> bool {
-    if is_gateway_login_url(&response.final_url) {
-        return true;
-    }
-    if matches!(response.status, 301 | 302 | 303 | 307 | 308) {
-        if let Some(location) = response.header("location") {
-            let trimmed = location.trim();
-            let joined = url::Url::parse(&response.final_url)
-                .and_then(|base| base.join(trimmed))
-                .ok();
-            if is_gateway_login_url(trimmed)
-                || joined.is_some_and(|u| is_gateway_login_url(u.as_str()))
-            {
-                return true;
-            }
-        }
-    }
-    false
-}
-
 /// Resolve an iClass/SSO redirect hop. Extracts `loginName` directly from any
 /// trusted `iclass.buaa.edu.cn` redirect target without sending a plaintext
 /// HTTP request, and upgrades known `http://iclass.buaa.edu.cn(:8346)` or
 /// `http://sso.buaa.edu.cn/login` intermediate hops to HTTPS.
 fn resolve_iclass_redirect(location: &str, base: &str) -> Result<RedirectStep, AppError> {
-    let resolved = webvpn::resolve_redirect(location, base).ok_or_else(AppError::changed)?;
-    if is_gateway_login_url(&resolved) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
-    }
-    redirect::reject_reported_error(&resolved)?;
-    let mut parsed = url::Url::parse(&resolved).map_err(|_| AppError::changed())?;
-    if !parsed.username().is_empty() || parsed.password().is_some() {
-        return Err(AppError::with_detail(
-            ErrorCode::ChangedResponse,
-            "insecure_redirect",
-        ));
-    }
+    let mut parsed = resolve_gateway_aware_redirect(
+        location,
+        base,
+        AppError::changed,
+        AppError::changed,
+        || AppError::with_detail(ErrorCode::ChangedResponse, "insecure_redirect"),
+    )?;
     let host = parsed.host_str().unwrap_or_default().to_ascii_lowercase();
-    if host == "iclass.buaa.edu.cn" && matches!(parsed.scheme(), "https" | "http") {
-        if let Some(login_name) = checkin::login_name_from_url(&resolved) {
-            return Ok(RedirectStep::LoginName(login_name));
-        }
+    if host == "iclass.buaa.edu.cn"
+        && matches!(parsed.scheme(), "https" | "http")
+        && let Some(login_name) = checkin::login_name_from_url(parsed.as_str())
+    {
+        return Ok(RedirectStep::LoginName(login_name));
     }
     let allowed = match parsed.scheme() {
         "https" => match host.as_str() {
@@ -236,15 +195,7 @@ fn resolve_iclass_redirect(location: &str, base: &str) -> Result<RedirectStep, A
         };
         return Err(AppError::with_detail(ErrorCode::ChangedResponse, tag));
     }
-    if parsed.scheme() == "http" {
-        let port = parsed.port();
-        parsed
-            .set_scheme("https")
-            .map_err(|()| AppError::changed())?;
-        if port == Some(80) {
-            parsed.set_port(None).map_err(|()| AppError::changed())?;
-        }
-    }
+    upgrade_http_to_https(&mut parsed)?;
     Ok(RedirectStep::NextUrl(parsed.into()))
 }
 
@@ -316,6 +267,7 @@ pub fn classroom_qr_url(course_id: &str, timestamp: &str) -> Result<String, AppE
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::foundation::webvpn;
     use crate::{
         foundation::http::{HttpMethod, TransportError},
         test_support::MockTransport,

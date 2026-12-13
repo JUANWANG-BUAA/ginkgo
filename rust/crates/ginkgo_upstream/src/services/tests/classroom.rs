@@ -18,19 +18,19 @@ async fn classroom_reads_cache_for_five_minutes_and_keeps_a_stale_snapshot() {
         .expect("signed in");
 
     let first = service.load_classrooms(&input()).await.expect("first");
-    assert_eq!(first.result.summary.room_count, 2);
+    assert_eq!(first.data.summary.room_count, 2);
     assert!(!first.from_cache);
     assert!(first.failure.is_none());
 
     let second = service.load_classrooms(&input()).await.expect("cached");
-    assert_eq!(second.result.summary.room_count, 2);
+    assert_eq!(second.data.summary.room_count, 2);
     assert!(second.from_cache);
     assert!(!second.stale);
 
     let mut forced = input();
     forced.force_refresh = true;
     let third = service.load_classrooms(&forced).await.expect("stale");
-    assert_eq!(third.result.summary.room_count, 2);
+    assert_eq!(third.data.summary.room_count, 2);
     assert!(third.from_cache && third.stale);
     assert_eq!(
         third.failure.expect("failure").code,
@@ -79,7 +79,7 @@ async fn classroom_session_expiry_recovers_once_with_the_saved_password() {
         .expect("signed in");
 
     let result = service.load_classrooms(&input()).await.expect("recovered");
-    assert_eq!(result.result.summary.room_count, 2);
+    assert_eq!(result.data.summary.room_count, 2);
     assert_eq!(
         transport
             .requests()

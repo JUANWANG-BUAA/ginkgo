@@ -91,16 +91,19 @@ object CredentialVault {
     @JvmStatic
     @Synchronized
     fun load(account: String): String? = try {
-        val context = appContext ?: return null
+        val context = checkNotNull(appContext)
         val blob = prefs(context).getString(hash(account), null) ?: return null
-        val plaintext = decrypt(blob) ?: return null
+        val plaintext = decrypt(blob) ?: throw IllegalStateException("Corrupt credential blob")
         val separator = plaintext.indexOf('\n')
-        if (separator <= 0) return null
-        if (plaintext.substring(0, separator) != account) return null
+        if (separator <= 0 || plaintext.substring(0, separator) != account) {
+            throw IllegalStateException("Corrupt credential record")
+        }
         plaintext.substring(separator + 1)
     } catch (t: Throwable) {
         Log.e(TAG, "credential load failed: ${t.javaClass.simpleName}")
-        null
+        // JNI translates this sanitized exception to CredentialStore. Null
+        // means only "no saved credential", never a Keystore/prefs failure.
+        throw IllegalStateException("Credential storage unavailable")
     }
 
     @JvmStatic
@@ -128,16 +131,6 @@ object CredentialVault {
     } catch (t: Throwable) {
         Log.e(TAG, "credential listing failed")
         null
-    }
-
-    @JvmStatic
-    @Synchronized
-    fun clear(): Boolean = try {
-        val context = appContext ?: return false
-        prefs(context).edit().clear().commit()
-    } catch (t: Throwable) {
-        Log.e(TAG, "credential clear failed")
-        false
     }
 
     /** Store Rust's opaque, versioned cookie snapshot with its own Keystore key. */
@@ -211,11 +204,11 @@ object CredentialVault {
     @JvmStatic
     @Synchronized
     fun hasSession(): Boolean = try {
-        val context = appContext ?: return false
+        val context = checkNotNull(appContext)
         sessionPrefs(context).contains(SESSION_SLOT)
     } catch (t: Throwable) {
         Log.e(TAG, "session check failed")
-        false
+        throw IllegalStateException("Session storage unavailable")
     }
 
     private fun prefs(context: Context): SharedPreferences =

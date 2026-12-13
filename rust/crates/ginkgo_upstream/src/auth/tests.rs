@@ -1,4 +1,10 @@
-use super::{cas, login::fetch_login_page, session::Session, vault::MemoryVault, *};
+use super::{
+    cas,
+    login::fetch_login_page,
+    session::{RouteMode, Session},
+    vault::MemoryVault,
+    *,
+};
 use crate::{
     foundation::http::{HttpMethod, HttpResponse, TransportError},
     test_support::MockTransport,
@@ -1106,5 +1112,83 @@ async fn automatic_fallback_does_not_retry_unavailable_or_mutate_route_when_fall
         assert_eq!(result.unwrap_err().code, ErrorCode::NetworkUnreachable);
         assert_eq!(transport.request_count(), 2);
         assert_eq!(session.route(), SessionRoute::Automatic);
+    }
+}
+
+#[tokio::test]
+async fn auth_login_and_uc_activation_reject_untrusted_external_https_redirects() {
+    // 1. CAS POST redirect to an external host must fail closed without leaking ticket.
+    let transport = MockTransport::with_responses(vec![
+        login_page(),
+        HttpResponse::new(302, LOGIN_URL, "")
+            .with_header("Location", "https://attacker.example/cb?ticket=ST-secret")
+            .with_set_cookie("CASTGC=TGT-fixture; Path=/; Secure"),
+        HttpResponse::new(200, "https://attacker.example/cb", "pwned"),
+    ]);
+    let session = Session::new(transport.clone());
+    let error = login(&session, &credentials())
+        .await
+        .expect_err("CAS redirect to untrusted host must be rejected");
+    assert_eq!(error.code, ErrorCode::ChangedResponse);
+    assert_eq!(error.detail.as_deref(), Some("untrusted_redirect"));
+    assert_eq!(transport.request_count(), 2);
+
+    // 2. UC activation redirect to an external host must fail closed before contacting it.
+    let transport = MockTransport::with_responses(vec![
+        HttpResponse::new(302, UC_ACTIVATION_URL, "")
+            .with_header("Location", "https://attacker.example/steal?ticket=ST-uc"),
+        HttpResponse::new(200, "https://attacker.example/steal", "pwned"),
+    ]);
+    let session = Session::new(transport.clone());
+    let error = activate_uc(&session)
+        .await
+        .expect_err("UC activation redirect to untrusted host must be rejected");
+    assert_eq!(error.code, ErrorCode::ChangedResponse);
+    assert_eq!(error.detail.as_deref(), Some("untrusted_redirect"));
+    assert_eq!(transport.request_count(), 1);
+}
+
+#[tokio::test]
+async fn webvpn_proxied_relative_login_redirect_is_classified_as_session_expired() {
+    let wrapped_uc = crate::foundation::webvpn::wrap(UC_STATUS_URL).expect("wrap UC");
+    let transport = MockTransport::with_responses(vec![
+        HttpResponse::new(302, &wrapped_uc, "").with_header("Location", "/login")
+    ]);
+    let session = Session::new(transport);
+    session.set_route(RouteMode::WebVpn);
+    let error = validate_session(&session)
+        .await
+        .expect_err("gateway relative /login redirect must be SessionExpired");
+    assert_eq!(error.code, ErrorCode::SessionExpired);
+}
+
+#[tokio::test]
+async fn automatic_fallback_does_not_pin_webvpn_when_gateway_answers_503_or_483() {
+    for (status, body) in [(503, "gateway down"), (502, "bad gateway"), (483, "denied")] {
+        for is_auth in [false, true] {
+            let transport = MockTransport::with_results(vec![
+                Err(TransportError::Unreachable),
+                Ok(HttpResponse::new(status, LOGIN_URL, body)),
+            ]);
+            let session = Session::new(transport.clone());
+            let response = if is_auth {
+                session
+                    .send_auth(HttpRequest::get(LOGIN_URL))
+                    .await
+                    .unwrap()
+            } else {
+                session
+                    .send_with_fallback(HttpRequest::get("https://byxt.buaa.edu.cn/start"))
+                    .await
+                    .unwrap()
+            };
+            assert_eq!(response.status, status);
+            assert_eq!(transport.request_count(), 2);
+            assert_eq!(
+                session.route(),
+                SessionRoute::Automatic,
+                "unhealthy gateway status {status} must not permanently pin WebVPN"
+            );
+        }
     }
 }

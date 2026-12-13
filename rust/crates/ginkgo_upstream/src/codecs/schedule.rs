@@ -315,29 +315,19 @@ fn require_success(value: &Value) -> Result<(), AppError> {
 }
 
 fn required_string(row: &Value, key: &str) -> Result<String, AppError> {
-    optional_string(row, key)
-        .filter(|value| !value.trim().is_empty())
-        .ok_or_else(AppError::changed)
+    crate::codecs::json::required_string(row, key)
 }
 
 fn optional_string(row: &Value, key: &str) -> Option<String> {
-    match row.get(key)? {
-        Value::String(value) => Some(value.clone()),
-        Value::Number(number) => Some(number.to_string()),
-        _ => None,
-    }
+    crate::codecs::json::optional_string(row, key)
 }
 
 fn required_integer(row: &Value, key: &str) -> Result<i64, AppError> {
-    optional_integer(row, key).ok_or_else(AppError::changed)
+    crate::codecs::json::required_i64(row, key)
 }
 
 fn optional_integer(row: &Value, key: &str) -> Option<i64> {
-    match row.get(key)? {
-        Value::Number(number) => number.as_i64(),
-        Value::String(value) => value.parse().ok(),
-        _ => None,
-    }
+    crate::codecs::json::optional_i64(row, key)
 }
 
 fn required_date(row: &Value, key: &str) -> Result<NaiveDate, AppError> {

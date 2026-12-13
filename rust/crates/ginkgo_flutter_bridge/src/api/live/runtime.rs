@@ -16,6 +16,8 @@ pub(super) static CGYY_ACCESS: tokio::sync::RwLock<()> = tokio::sync::RwLock::co
 
 pub(super) static SERVICE: OnceLock<LiveService> = OnceLock::new();
 static SERVICE_INIT: std::sync::Mutex<()> = std::sync::Mutex::new(());
+pub(super) static PUBLIC_SERVICE: OnceLock<ginkgo_runtime::PublicService> = OnceLock::new();
+static PUBLIC_SERVICE_INIT: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// The session gate is a process-wide static, so the tests that take it
 /// must not overlap: one test's hold would look like another's queue.
@@ -58,7 +60,7 @@ impl ModuleAccess {
 /// login or a stuck write never returned, and the Dart future stayed pending
 /// forever. Every gate is now taken under its own budget, so a command can
 /// only fail as unavailable — it can never hang.
-const GATE_BUDGET: std::time::Duration = std::time::Duration::from_secs(45);
+pub(super) const GATE_BUDGET: std::time::Duration = std::time::Duration::from_secs(45);
 
 /// Session commands get a wider gate budget: the CAS chain they run under
 /// the same lock is already slow, and a queued sign-in should still be able
@@ -156,16 +158,74 @@ where
     bounded_session(body()).await
 }
 
+/// Coalesces fast concurrent startup reads within a short window so healthy
+/// requests share one cache fill, without letting a stalled upstream hold
+/// `SESSION_ACCESS.read()` on an unbounded mutex wait.
+pub(super) async fn try_coalesce(
+    gate: &'static tokio::sync::Mutex<()>,
+) -> Option<tokio::sync::MutexGuard<'static, ()>> {
+    tokio::time::timeout(std::time::Duration::from_secs(3), gate.lock())
+        .await
+        .ok()
+}
+
+/// Take the session read gate and run a read against the lazy native service,
+/// preserving the real initialization error instead of collapsing it.
+pub(super) async fn with_session_read_service<T, F, Fut>(body: F) -> Result<T, AppError>
+where
+    F: FnOnce(&'static LiveService) -> Fut + Send,
+    Fut: std::future::Future<Output = Result<T, AppError>> + Send,
+{
+    with_session_read(|| async {
+        let service = service()?;
+        body(service).await
+    })
+    .await
+}
+
+/// Run an anonymous public read against the lightweight `PublicService`
+/// without initializing account sessions or touching the credential vault.
+pub(super) async fn with_public_read<T, F, Fut>(body: F) -> Result<T, AppError>
+where
+    F: FnOnce(&'static ginkgo_runtime::PublicService) -> Fut,
+    Fut: std::future::Future<Output = Result<T, AppError>> + Send,
+{
+    let public = public_service()?;
+    bounded_read(body(public)).await
+}
+
 /// Take the session read gate and run a submitted write under the submit
-/// budget. A dropped submit yields no outcome: the caller reports the result
-/// as unknown instead of resubmitting.
-pub(super) async fn with_session_submit<T, F, Fut>(body: F) -> Option<T>
+/// budget. Waiting for the local session gate never touches the school, so a
+/// gate timeout yields `GateTimeout` (`notSubmitted`) instead of `uncertain`.
+pub(super) async fn with_session_submit<T, F, Fut>(body: F) -> SubmitOutcome<T>
 where
     F: FnOnce() -> Fut,
     Fut: std::future::Future<Output = T> + Send,
 {
-    let _access = gate_read(GATE_BUDGET).await.ok()?;
-    bounded_submit(body()).await
+    let Ok(_access) = gate_read(GATE_BUDGET).await else {
+        return SubmitOutcome::GateTimeout;
+    };
+    match bounded_submit(body()).await {
+        Some(value) => SubmitOutcome::Completed(value),
+        None => SubmitOutcome::InFlightTimeout,
+    }
+}
+
+/// Take the session read gate and a module read gate, then run a read against
+/// the lazy native service while preserving initialization errors.
+pub(super) async fn with_module_read_service<T, F, Fut>(
+    module: ModuleAccess,
+    body: F,
+) -> Result<T, AppError>
+where
+    F: FnOnce(&'static LiveService) -> Fut + Send,
+    Fut: std::future::Future<Output = Result<T, AppError>> + Send,
+{
+    with_module_read(module, || async {
+        let service = service()?;
+        body(service).await
+    })
+    .await
 }
 
 /// Take the session read gate and a module read gate, then run a read.
@@ -215,6 +275,93 @@ where
 
 pub(super) fn service() -> Result<&'static LiveService, AppError> {
     ginkgo_runtime::get_or_retry(&SERVICE, &SERVICE_INIT, ginkgo_runtime::create_service)
+}
+
+pub(super) fn public_service() -> Result<&'static ginkgo_runtime::PublicService, AppError> {
+    ginkgo_runtime::get_or_retry(&PUBLIC_SERVICE, &PUBLIC_SERVICE_INIT, || {
+        let public = ginkgo_runtime::create_public_service()?;
+        if let Some(live) = SERVICE.get() {
+            public.set_route(live.status().route);
+        }
+        Ok(public)
+    })
+}
+
+pub(super) fn route_preference(route: RouteChoice) -> ginkgo_core::application::RoutePreference {
+    match route {
+        RouteChoice::Automatic => ginkgo_core::application::RoutePreference::Automatic,
+        RouteChoice::Direct => ginkgo_core::application::RoutePreference::Direct,
+        RouteChoice::WebVpn => ginkgo_core::application::RoutePreference::WebVpn,
+    }
+}
+
+pub(super) fn sync_public_route(route: RouteChoice) {
+    if let Some(public) = PUBLIC_SERVICE.get() {
+        public.set_route(route_preference(route));
+    }
+}
+
+pub(super) fn clear_public_cache() {
+    if let Some(public) = PUBLIC_SERVICE.get() {
+        public.clear_snapshots();
+    }
+}
+
+/// Validates an account-bound command against the live session.
+///
+/// Rejects blank `expected` BEFORE calling `service()` so missing capabilities
+/// never trigger lazy network/vault initialization. Matches accounts with
+/// uniform ASCII case-insensitivity.
+pub(super) fn bound_service(expected: &str) -> Result<&'static LiveService, AppError> {
+    let expected = expected.trim();
+    if expected.is_empty() {
+        return Err(AppError::session_expired());
+    }
+    let service = service()?;
+    if !service
+        .status()
+        .account
+        .as_deref()
+        .is_some_and(|account| account.eq_ignore_ascii_case(expected))
+    {
+        return Err(AppError::session_expired());
+    }
+    Ok(service)
+}
+
+/// Same account binding check as [`bound_service`], but never creates a new
+/// service when the session is not yet initialized.
+pub(super) fn bound_existing_service(expected: &str) -> Result<&'static LiveService, AppError> {
+    let expected = expected.trim();
+    if expected.is_empty() {
+        return Err(AppError::session_expired());
+    }
+    let service = SERVICE.get().ok_or_else(AppError::session_expired)?;
+    if !service
+        .status()
+        .account
+        .as_deref()
+        .is_some_and(|account| account.eq_ignore_ascii_case(expected))
+    {
+        return Err(AppError::session_expired());
+    }
+    Ok(service)
+}
+
+pub(super) fn split_result<T>(result: Result<T, AppError>) -> (Option<T>, Option<FailureCode>) {
+    match result {
+        Ok(value) => (Some(value), None),
+        Err(error) => (None, Some(error.code.into())),
+    }
+}
+
+pub(super) fn split_outcome<T>(
+    result: Result<ginkgo_core::application::DataOutcome<T>, AppError>,
+) -> (Option<T>, Option<FailureCode>) {
+    match result {
+        Ok(v) => (Some(v.data), v.failure.map(|e| e.code.into())),
+        Err(e) => (None, Some(e.code.into())),
+    }
 }
 
 #[cfg(test)]
@@ -296,17 +443,53 @@ mod gate_budget_tests {
     }
 
     #[tokio::test(start_paused = true)]
-    async fn a_submit_queued_behind_a_write_gate_yields_no_outcome() {
+    async fn a_submit_queued_behind_a_write_gate_yields_gate_timeout() {
         let _serial = TEST_GATE.lock().await;
         // A submit takes the read gate, so only an exclusive writer (a sign-in
         // or a sign-out) can make it queue.
         let write = SESSION_ACCESS.write().await;
         let outcome = with_session_submit(|| async { 5i32 }).await;
         assert!(
-            outcome.is_none(),
-            "a queued submit must not report a fabricated outcome"
+            matches!(outcome, SubmitOutcome::GateTimeout),
+            "a queued submit must distinguish local gate timeout from in-flight timeout"
         );
         drop(write);
+
+        let in_flight = with_session_submit(std::future::pending::<i32>).await;
+        assert!(matches!(in_flight, SubmitOutcome::InFlightTimeout));
+    }
+
+    #[tokio::test]
+    async fn bound_service_rejects_empty_or_whitespace_account_without_initializing_runtime() {
+        let _serial = TEST_GATE.lock().await;
+        let was_initialized = SERVICE.get().is_some();
+        for blank in ["", "   ", "\t\n"] {
+            let err = bound_service(blank).err().expect("blank account rejected");
+            assert_eq!(err.code, ginkgo_core::ErrorCode::SessionExpired);
+            let existing_err = bound_existing_service(blank)
+                .err()
+                .expect("blank account rejected");
+            assert_eq!(existing_err.code, ginkgo_core::ErrorCode::SessionExpired);
+        }
+        assert_eq!(
+            SERVICE.get().is_some(),
+            was_initialized,
+            "blank expected account must never initialize the live service"
+        );
+    }
+
+    #[tokio::test]
+    async fn public_service_initializes_without_initializing_live_account_service() {
+        let _serial = TEST_GATE.lock().await;
+        let was_initialized = SERVICE.get().is_some();
+        let public = public_service().expect("public service");
+        assert!(PUBLIC_SERVICE.get().is_some());
+        public.clear_snapshots();
+        assert_eq!(
+            SERVICE.get().is_some(),
+            was_initialized,
+            "initializing PublicService must never trigger account/vault AppService creation"
+        );
     }
 
     #[tokio::test(start_paused = true)]

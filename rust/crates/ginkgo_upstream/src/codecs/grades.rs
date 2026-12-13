@@ -61,11 +61,7 @@ pub fn parse_courses(value: Value) -> Result<Vec<GradeCourse>, AppError> {
 }
 
 fn text(value: Option<&Value>) -> Option<String> {
-    match value? {
-        Value::String(text) => Some(text.clone()),
-        Value::Number(number) => Some(number.to_string()),
-        _ => None,
-    }
+    value.and_then(crate::codecs::json::scalar_string)
 }
 
 #[cfg(test)]

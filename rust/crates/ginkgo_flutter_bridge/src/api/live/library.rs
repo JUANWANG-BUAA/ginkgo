@@ -2,17 +2,7 @@
 use super::*;
 
 pub(super) async fn load_library_venues(force_refresh: bool) -> LibraryVenuesResponse {
-    let Ok(service) = service() else {
-        return LibraryVenuesResponse {
-            venues: vec![],
-            fetched_at: None,
-            from_cache: false,
-            stale: false,
-            failure: Some(FailureCode::CredentialStore),
-            failure_detail: None,
-        };
-    };
-    match with_module_read(ModuleAccess::Library, || {
+    match with_module_read_service(ModuleAccess::Library, |service| {
         service.load_library_venues(force_refresh)
     })
     .await
@@ -24,7 +14,7 @@ pub(super) async fn load_library_venues(force_refresh: bool) -> LibraryVenuesRes
                 .map(failure)
                 .unwrap_or((None, None));
             LibraryVenuesResponse {
-                venues: outcome.venues.into_iter().map(library_venue).collect(),
+                venues: outcome.data.into_iter().map(library_venue).collect(),
                 fetched_at: Some(outcome.fetched_at),
                 from_cache: outcome.from_cache,
                 stale: outcome.stale,
@@ -44,16 +34,8 @@ pub(super) async fn load_library_venues(force_refresh: bool) -> LibraryVenuesRes
 }
 
 pub(super) async fn load_library_areas(library_id: String) -> LibraryAreasResponse {
-    let _module_marker = ();
-    let Ok(service) = service() else {
-        return LibraryAreasResponse {
-            areas: vec![],
-            failure: Some(FailureCode::CredentialStore),
-            failure_detail: None,
-        };
-    };
-    match with_module_read(ModuleAccess::Library, || {
-        service.load_library_areas(&library_id)
+    match with_module_read_service(ModuleAccess::Library, |service| async move {
+        service.load_library_areas(&library_id).await
     })
     .await
     {
@@ -71,16 +53,8 @@ pub(super) async fn load_library_areas(library_id: String) -> LibraryAreasRespon
 }
 
 pub(super) async fn load_library_slots(area_id: String) -> LibrarySlotsResponse {
-    let _module_marker = ();
-    let Ok(service) = service() else {
-        return LibrarySlotsResponse {
-            slots: vec![],
-            failure: Some(FailureCode::CredentialStore),
-            failure_detail: None,
-        };
-    };
-    match with_module_read(ModuleAccess::Library, || {
-        service.load_library_slots(&area_id)
+    match with_module_read_service(ModuleAccess::Library, |service| async move {
+        service.load_library_slots(&area_id).await
     })
     .await
     {
@@ -104,16 +78,10 @@ pub(super) async fn load_library_seats(
     start: String,
     end: String,
 ) -> LibrarySeatsResponse {
-    let _module_marker = ();
-    let Ok(service) = service() else {
-        return LibrarySeatsResponse {
-            seats: vec![],
-            failure: Some(FailureCode::CredentialStore),
-            failure_detail: None,
-        };
-    };
-    match with_module_read(ModuleAccess::Library, || {
-        service.load_library_seats(&area_id, &slot_id, &day, &start, &end)
+    match with_module_read_service(ModuleAccess::Library, |service| async move {
+        service
+            .load_library_seats(&area_id, &slot_id, &day, &start, &end)
+            .await
     })
     .await
     {
@@ -131,18 +99,7 @@ pub(super) async fn load_library_seats(
 }
 
 pub(super) async fn load_library_bookings(force_refresh: bool) -> LibraryBookingsResponse {
-    let _module_marker = ();
-    let Ok(service) = service() else {
-        return LibraryBookingsResponse {
-            bookings: vec![],
-            fetched_at: None,
-            from_cache: false,
-            stale: false,
-            failure: Some(FailureCode::CredentialStore),
-            failure_detail: None,
-        };
-    };
-    match with_module_read(ModuleAccess::Library, || {
+    match with_module_read_service(ModuleAccess::Library, |service| {
         service.load_library_bookings(force_refresh)
     })
     .await
@@ -154,7 +111,7 @@ pub(super) async fn load_library_bookings(force_refresh: bool) -> LibraryBooking
                 .map(failure)
                 .unwrap_or((None, None));
             LibraryBookingsResponse {
-                bookings: outcome.bookings.into_iter().map(library_booking).collect(),
+                bookings: outcome.data.into_iter().map(library_booking).collect(),
                 fetched_at: Some(outcome.fetched_at),
                 from_cache: outcome.from_cache,
                 stale: outcome.stale,
@@ -174,16 +131,10 @@ pub(super) async fn load_library_bookings(force_refresh: bool) -> LibraryBooking
 }
 
 pub(super) async fn load_library_history(page: i32, force_refresh: bool) -> LibraryHistoryResponse {
-    let _module_marker = ();
-    let result = match service() {
-        Ok(service) => {
-            with_module_read(ModuleAccess::Library, || {
-                service.load_library_history(page, force_refresh)
-            })
-            .await
-        }
-        Err(error) => Err(error),
-    };
+    let result = with_module_read_service(ModuleAccess::Library, |service| {
+        service.load_library_history(page, force_refresh)
+    })
+    .await;
     match result {
         Ok(outcome) => {
             let (failure, failure_detail) = outcome
@@ -229,10 +180,10 @@ pub(super) fn load_demo_library_history(page: i32) -> LibraryHistoryResponse {
     match result {
         Ok(data) => LibraryHistoryResponse {
             bookings: data.bookings.into_iter().map(library_booking).collect(),
-            page,
-            page_size: 40,
-            total: Some(2),
-            has_next: false,
+            page: data.page,
+            page_size: data.page_size,
+            total: data.total.and_then(|n| i32::try_from(n).ok()),
+            has_next: data.has_next,
             fetched_at: None,
             from_cache: false,
             stale: false,
@@ -270,11 +221,10 @@ pub(super) async fn resolve_library_qr(raw: String) -> LibraryQrResolutionRespon
             isbn,
         ));
     }
-    let Ok(service) = service() else {
-        return library_qr_failure(Some(FailureCode::CredentialStore), None);
-    };
-    let result =
-        with_module_read(ModuleAccess::Library, || service.resolve_library_qr(&raw)).await;
+    let result = with_module_read_service(ModuleAccess::Library, |service| async move {
+        service.resolve_library_qr(&raw).await
+    })
+    .await;
     match result {
         Ok(res) => library_qr_response(res),
         Err(error) => {
@@ -335,14 +285,11 @@ fn library_qr_failure(
 }
 
 pub(super) async fn load_library_stats(force_refresh: bool) -> LibraryStatsResponse {
-    let result = match service() {
-        Ok(service) => with_session_read(|| service.load_library_stats(force_refresh)).await,
-        Err(error) => Err(error),
-    };
+    let result = with_public_read(|public| public.load_library_stats(force_refresh)).await;
     match result {
         Ok(outcome) => LibraryStatsResponse {
             data: Some(LibraryStatsDto {
-                campuses: outcome.campuses.into_iter().map(campus_stats_dto).collect(),
+                campuses: outcome.data.into_iter().map(campus_stats_dto).collect(),
                 fetched_at: Some(outcome.fetched_at),
                 from_cache: outcome.from_cache,
             }),
@@ -505,5 +452,19 @@ mod library_stats_tests {
         // A resource the school did not publish stays absent, not zero.
         assert!(dto.study_rooms.is_none());
         assert!(dto.lockers.is_none());
+    }
+
+    #[test]
+    fn demo_library_history_reflects_returned_pagination_fields() {
+        let page1 = load_demo_library_history(1);
+        let expected = ginkgo_runtime::demo::demo_campus::library_history(1).expect("demo history");
+        assert!(page1.failure.is_none());
+        assert_eq!(page1.page, expected.page);
+        assert_eq!(page1.page_size, expected.page_size);
+        assert_eq!(
+            page1.total,
+            expected.total.and_then(|n| i32::try_from(n).ok())
+        );
+        assert_eq!(page1.has_next, expected.has_next);
     }
 }

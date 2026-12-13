@@ -3,22 +3,17 @@ use super::*;
 
 pub(super) async fn load_graduate_part(report: bool, force_refresh: bool) -> GraduateResponse {
     use ginkgo_core::application::GraduatePart;
-    let result = match service() {
-        Ok(service) => {
-            with_session_read(|| {
-                service.load_graduate_part(
-                    if report {
-                        GraduatePart::Report
-                    } else {
-                        GraduatePart::Status
-                    },
-                    force_refresh,
-                )
-            })
-            .await
-        }
-        Err(error) => Err(error),
-    };
+    let result = with_session_read_service(|service| {
+        service.load_graduate_part(
+            if report {
+                GraduatePart::Report
+            } else {
+                GraduatePart::Status
+            },
+            force_refresh,
+        )
+    })
+    .await;
     graduate_response(result)
 }
 
@@ -88,10 +83,7 @@ fn graduate_response(
 
 pub(super) async fn credit_map(expected: String, force: bool) -> GraduateCreditMapResponse {
     let result = with_session_read(|| async {
-        let s = service()?;
-        if expected.is_empty() || s.status().account.as_deref() != Some(&expected) {
-            return Err(AppError::session_expired());
-        }
+        let s = bound_service(&expected)?;
         s.load_graduate_credit_map(force).await
     })
     .await;

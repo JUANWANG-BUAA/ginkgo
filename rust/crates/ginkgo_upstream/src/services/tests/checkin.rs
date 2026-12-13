@@ -19,8 +19,8 @@ async fn checkin_concurrent_cold_reads_share_authentication_and_the_day_snapshot
     let (first, page) = tokio::join!(service.load_checkin(false), service.load_checkin(false));
     let first = first.expect("first caller");
     let page = page.expect("check-in page");
-    assert_eq!(first.courses.len(), 2);
-    assert_eq!(page.courses.len(), 2);
+    assert_eq!(first.data.courses.len(), 2);
+    assert_eq!(page.data.courses.len(), 2);
     assert_ne!(first.from_cache, page.from_cache);
     assert_eq!(first.fetched_at, page.fetched_at);
     assert_eq!(transport.request_count(), 8);
@@ -103,7 +103,7 @@ async fn checkin_retry_after_a_failed_day_read_keeps_the_successful_app_login() 
             expected
         );
         let retry = service.load_checkin(true).await.expect("retry day only");
-        assert_eq!(retry.courses.len(), 2);
+        assert_eq!(retry.data.courses.len(), 2);
         assert!(!retry.from_cache);
         assert_eq!(transport.request_count(), 9);
         assert_eq!(
@@ -137,6 +137,7 @@ async fn checkin_day_gates_only_serialize_reads_for_the_same_date() {
     let date = "2026-01-01".to_owned();
     let other_date = "2026-01-02".to_owned();
     let timestamp = service
+        .modules
         .snapshots
         .checkin
         .lock()
@@ -189,20 +190,20 @@ async fn checkin_reads_the_day_then_reuses_the_five_minute_snapshot() {
 
     let first = service.load_checkin(false).await.expect("checkin");
     assert_eq!(
-        first.date,
+        first.data.date,
         crate::foundation::school_time::beijing_day(&crate::services::cache::now_shanghai())
             .expect("day")
             .local_date
     );
-    assert_eq!(first.courses.len(), 2);
-    assert_eq!(first.courses[0].status, CheckInStatus::NotSigned);
-    assert_eq!(first.courses[0].merged_record_count, 2);
-    assert_eq!(first.courses[1].status, CheckInStatus::Signed);
+    assert_eq!(first.data.courses.len(), 2);
+    assert_eq!(first.data.courses[0].status, CheckInStatus::NotSigned);
+    assert_eq!(first.data.courses[0].merged_record_count, 2);
+    assert_eq!(first.data.courses[1].status, CheckInStatus::Signed);
     assert!(!first.from_cache);
 
     let cached = service.load_checkin(false).await.expect("cached checkin");
     assert!(cached.from_cache && !cached.stale);
-    assert_eq!(cached.courses.len(), 2);
+    assert_eq!(cached.data.courses.len(), 2);
     assert_eq!(transport.request_count(), 8);
 }
 
@@ -220,7 +221,7 @@ async fn checkin_status_two_is_an_empty_day_without_an_error() {
         .await
         .expect("signed in");
     let outcome = service.load_checkin(false).await.expect("empty day");
-    assert!(outcome.courses.is_empty());
+    assert!(outcome.data.courses.is_empty());
     assert!(outcome.failure.is_none());
 }
 
@@ -244,7 +245,7 @@ async fn checkin_business_rejection_rebuilds_the_app_session_once_then_keeps_the
 
     let stale = service.load_checkin(true).await.expect("stale checkin");
     assert!(stale.from_cache && stale.stale);
-    assert_eq!(stale.courses.len(), 2);
+    assert_eq!(stale.data.courses.len(), 2);
     assert_eq!(
         stale.failure.expect("failure").code,
         ErrorCode::BusinessRejected
@@ -273,7 +274,7 @@ async fn checkin_expired_school_session_recovers_once() {
     service.load_checkin(false).await.expect("first");
 
     let recovered = service.load_checkin(true).await.expect("recovered");
-    assert_eq!(recovered.courses.len(), 2);
+    assert_eq!(recovered.data.courses.len(), 2);
     assert!(recovered.failure.is_none());
     assert_eq!(
         transport
@@ -335,13 +336,13 @@ async fn checkin_history_is_cached_per_date_and_failure_preserves_only_that_day(
         .load_checkin_on_date(Some("2026-09-01".into()), false)
         .await
         .expect("history");
-    assert_eq!(first.date, "2026-09-01");
-    assert_eq!(first.courses.len(), 2);
+    assert_eq!(first.data.date, "2026-09-01");
+    assert_eq!(first.data.courses.len(), 2);
     let empty = service
         .load_checkin_on_date(Some("2026-09-02".into()), false)
         .await
         .expect("empty");
-    assert!(empty.courses.is_empty());
+    assert!(empty.data.courses.is_empty());
     let cached = service
         .load_checkin_on_date(Some("2026-09-01".into()), false)
         .await
@@ -352,7 +353,7 @@ async fn checkin_history_is_cached_per_date_and_failure_preserves_only_that_day(
         .await
         .expect("stale");
     assert!(stale.stale && stale.failure.is_some());
-    assert_eq!(stale.courses, first.courses);
+    assert_eq!(stale.data.courses, first.data.courses);
     let before = transport.request_count();
     for date in ["2026-02-30", "20260901", "2099-01-01"] {
         assert!(service
@@ -507,7 +508,7 @@ async fn checkin_business_401_rebuilds_module_without_password_login() {
     service.load_checkin(true).await.unwrap();
     let recovered = service.load_checkin(true).await.unwrap();
     assert!(recovered.failure.is_none());
-    assert!(!recovered.courses.is_empty());
+    assert!(!recovered.data.courses.is_empty());
     assert_eq!(
         transport
             .requests()
@@ -572,9 +573,11 @@ async fn current_webvpn_iclass_401_rebuilds_once_without_school_reauth() {
             },
         );
         if cached {
-            service.identity.lock().iclass = Some(crate::codecs::checkin::IClassSession {
-                user_id: "1001".into(),
-                session_id: "old".into(),
+            service.with_module_tokens(|tokens| {
+                tokens.iclass = Some(crate::codecs::checkin::IClassSession {
+                    user_id: "1001".into(),
+                    session_id: "old".into(),
+                });
             });
         }
         let result = service
@@ -582,11 +585,11 @@ async fn current_webvpn_iclass_401_rebuilds_once_without_school_reauth() {
             .await;
         if repeated {
             assert_eq!(result.unwrap_err().code, ErrorCode::ModuleAuthRequired);
-            assert!(service.identity.lock().iclass.is_none());
+            assert!(service.with_module_tokens(|tokens| tokens.iclass.is_none()));
         } else {
             let result = result.unwrap();
             assert!(result.failure.is_none() && !result.from_cache);
-            assert_eq!(result.courses.len(), 2);
+            assert_eq!(result.data.courses.len(), 2);
         }
         assert!(service.status().signed_in());
         assert_eq!(service.session.route(), route);

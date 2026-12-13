@@ -42,7 +42,7 @@ pub(crate) struct HomeworkFiles {
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     /// Root of the restart journal, read under the lock but never guessed.
     fn journal_root(&self) -> Result<std::path::PathBuf, AppError> {
-        let files = self.homework_files.lock();
+        let files = self.modules.homework_files.lock();
         journal::root_of(&files)
     }
 
@@ -55,7 +55,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         let read = tokio::task::spawn_blocking(move || journal::read_records(&root, &owner_copy))
             .await
             .unwrap_or_else(|_| Err(AppError::unavailable()))?;
-        journal::apply_restore(&mut self.homework_files.lock(), owner, read)
+        journal::apply_restore(&mut self.modules.homework_files.lock(), owner, read)
     }
 }
 
@@ -104,21 +104,22 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 return false;
             }
         }
-        // Snapshot the deletion target under the lock; delete outside it on a
-        // blocking thread so file removal and directory fsync never stall async workers.
+        // Snapshot only the raw deletion target under the lock (zero disk I/O);
+        // resolve the account directory, remove the file, and fsync on a blocking thread.
         let target = {
-            let files = self.homework_files.lock();
+            let files = self.modules.homework_files.lock();
             if !files.uploads.get(handle).is_some_and(|u| u.owner == *owner) {
                 return false;
             }
             journal::clear_target(&files, handle)
         };
-        let Ok((path, file, assignment)) = target else {
+        let Ok(target) = target else {
             return false;
         };
         let handle_owned = handle.to_owned();
         let cleared = tokio::task::spawn_blocking(move || {
-            journal::clear_record(&path, &handle_owned, &file, &assignment)
+            let path = journal::record_path(&target.root, &target.account, &target.assignment)?;
+            journal::clear_record(&path, &handle_owned, &target.file, &target.assignment)
         })
         .await
         .unwrap_or_else(|_| Err(AppError::unavailable()));
@@ -136,7 +137,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 return false;
             }
         }
-        let mut files = self.homework_files.lock();
+        let mut files = self.modules.homework_files.lock();
         if let Some(upload) = files
             .uploads
             .get_mut(handle)
@@ -149,8 +150,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         }
     }
     fn invalidate_homework(&self) {
-        self.snapshots.homework.lock().clear();
-        self.snapshots.homework_details.lock().clear();
+        self.modules.snapshots.homework.lock().clear();
+        self.modules.snapshots.homework_details.lock().clear();
     }
 }
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSource
@@ -160,15 +161,15 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         // Validate the private directory before taking the lock: this is a
         // syscall pair, not shared state.
         let path = journal::prepare_root(root)?;
-        journal::adopt_root(&mut self.homework_files.lock(), &path)
+        journal::adopt_root(&mut self.modules.homework_files.lock(), &path)
     }
     async fn pending_homework_submissions(
         &self,
     ) -> Result<Vec<HomeworkPendingSubmission>, AppError> {
-        let _gate = self.homework_file_gate.lock().await;
+        let _gate = self.modules.homework_file_gate.lock().await;
         let owner = self.homework_owner()?;
         self.restore_journal(&owner).await?;
-        let files = self.homework_files.lock();
+        let files = self.modules.homework_files.lock();
         let result = files
             .uploads
             .iter()
@@ -188,7 +189,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         self.diagnose_homework(id).await
     }
     async fn homework_workspace(&self, id: &str) -> Result<HomeworkWorkspace, AppError> {
-        let _gate = self.homework_file_gate.lock().await;
+        let _gate = self.modules.homework_file_gate.lock().await;
         let owner = self.homework_owner()?;
         let context = self
             .homework_context(id.strip_prefix("spoc:").unwrap_or(id))
@@ -203,6 +204,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         bytes: Vec<u8>,
     ) -> Result<HomeworkUploadReceipt, AppError> {
         let _gate = self
+            .modules
             .homework_file_gate
             .try_lock()
             .map_err(|_| AppError::invalid())?;
@@ -212,6 +214,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         self.restore_journal(&owner).await?;
         let id = id.strip_prefix("spoc:").unwrap_or(id);
         if self
+            .modules
             .homework_files
             .lock()
             .uploads
@@ -231,7 +234,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         let course = protocol::course_id(&context)?;
         // Reserve capacity before side effects. Never evict an unresolved submission.
         {
-            let mut files = self.homework_files.lock();
+            let mut files = self.modules.homework_files.lock();
             files.uploads.retain(|_, u| {
                 u.owner == owner
                     && (u.state == State::Sent || u.created.elapsed() < Duration::from_secs(900))
@@ -256,7 +259,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
             rand::random::<u128>()
         );
         let size = bytes.len() as u64;
-        self.homework_files.lock().uploads.insert(
+        self.modules.homework_files.lock().uploads.insert(
             handle.clone(),
             Upload {
                 owner,
@@ -280,7 +283,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         if !confirmed {
             return MutationOutcome::not_submitted("请先确认作业和文件");
         }
-        let Ok(_gate) = self.homework_file_gate.try_lock() else {
+        let Ok(_gate) = self.modules.homework_file_gate.try_lock() else {
             return MutationOutcome::not_submitted("作业操作正在处理，请勿重复提交");
         };
         let Ok(owner) = self.homework_owner() else {
@@ -292,7 +295,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
             );
         }
         let data = {
-            let files = self.homework_files.lock();
+            let files = self.modules.homework_files.lock();
             match files.uploads.get(handle) {
                 Some(u)
                     if u.owner == owner
@@ -313,6 +316,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
             return MutationOutcome::not_submitted("上传凭据过期、已使用或结果待核实，请勿重发");
         };
         if self
+            .modules
             .homework_files
             .lock()
             .uploads
@@ -348,7 +352,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         // Snapshot the record under the lock, then fsync outside it: writing and
         // syncing a file blocks the OS thread, which must not hold the journal.
         let (record_root, record) = {
-            let files = self.homework_files.lock();
+            let files = self.modules.homework_files.lock();
             match (
                 journal::root_of(&files),
                 journal::record(&files, handle, baseline),
@@ -369,7 +373,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
             );
         }
         {
-            let mut files = self.homework_files.lock();
+            let mut files = self.modules.homework_files.lock();
             let Some(upload) = files.uploads.get_mut(handle) else {
                 return MutationOutcome::not_submitted("上传凭据已失效，尚未提交");
             };
@@ -403,7 +407,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         }
     }
     async fn reconcile_homework_file(&self, handle: &str) -> MutationOutcome {
-        let _gate = self.homework_file_gate.lock().await;
+        let _gate = self.modules.homework_file_gate.lock().await;
         let Ok(owner) = self.homework_owner() else {
             return MutationOutcome::uncertain();
         };
@@ -426,6 +430,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
                 return MutationOutcome::uncertain();
             }
             if self
+                .modules
                 .homework_files
                 .lock()
                 .uploads
@@ -436,7 +441,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
             }
         }
         let data = {
-            let files = self.homework_files.lock();
+            let files = self.modules.homework_files.lock();
             files
                 .uploads
                 .get(handle)
@@ -480,7 +485,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSubmissionSourc
         id: &str,
         attachment_id: &str,
     ) -> Result<HomeworkDownload, AppError> {
-        let _gate = self.homework_file_gate.lock().await;
+        let _gate = self.modules.homework_file_gate.lock().await;
         let owner = self.homework_owner()?;
         let context = protocol::load(&self.session, id.strip_prefix("spoc:").unwrap_or(id)).await?;
         self.check_homework_owner(&owner)?;

@@ -1,87 +1,31 @@
 //! On-demand portal metrics & campus network traffic service: memory-only, no disk persistence.
-use super::{session_service::SchoolClient, AppError};
+use super::{
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+    AppError,
+};
 use crate::{
     adapters::network_account_http, auth::CredentialVault, foundation::http::HttpTransport,
 };
 use ginkgo_domain::{features::network_account::NetworkAccountReport, ports::NetworkAccountSource};
 
-impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
-    async fn read_portal_with_recovery(
-        &self,
-        owner: &mut super::session_service::AccountOwner,
-    ) -> Result<network_account_http::PortalMetricsSnapshot, AppError> {
-        let first = network_account_http::fetch_portal_metrics(&self.session, || {
-            self.check_account_owner(owner)
-        })
-        .await;
-        match first {
-            Err(err) if err.detail.as_deref() == Some("webvpn_login_required") => {
-                self.check_account_owner(owner)?;
-                self.ensure_webvpn_session().await?;
-                self.check_account_owner(owner)?;
-                network_account_http::fetch_portal_metrics(&self.session, || {
-                    self.check_account_owner(owner)
-                })
-                .await
-            }
-            Err(err) if err.detail.is_none() && err.code == crate::ErrorCode::SessionExpired => {
-                self.check_account_owner(owner)?;
-                self.silent_login().await?;
-                // Silent recovery increments identity generation once for the
-                // same account; a sign-out or account switch still fails closed.
-                owner.generation = owner.generation.wrapping_add(1);
-                self.check_account_owner(owner)?;
-                network_account_http::fetch_portal_metrics(&self.session, || {
-                    self.check_account_owner(owner)
-                })
-                .await
-            }
-            other => other,
-        }
-    }
-
-    async fn read_traffic_with_recovery(
-        &self,
-        owner: &mut super::session_service::AccountOwner,
-    ) -> Result<Vec<ginkgo_domain::features::network_account::NetworkTrafficProduct>, AppError>
-    {
-        let first =
-            network_account_http::fetch_traffic(&self.session, || self.check_account_owner(owner))
-                .await;
-        match first {
-            Err(err) if err.detail.as_deref() == Some("webvpn_login_required") => {
-                self.check_account_owner(owner)?;
-                self.ensure_webvpn_session().await?;
-                self.check_account_owner(owner)?;
-                network_account_http::fetch_traffic(&self.session, || {
-                    self.check_account_owner(owner)
-                })
-                .await
-            }
-            Err(err) if err.detail.is_none() && err.code == crate::ErrorCode::SessionExpired => {
-                self.check_account_owner(owner)?;
-                self.silent_login().await?;
-                owner.generation = owner.generation.wrapping_add(1);
-                self.check_account_owner(owner)?;
-                network_account_http::fetch_traffic(&self.session, || {
-                    self.check_account_owner(owner)
-                })
-                .await
-            }
-            other => other,
-        }
-    }
-}
-
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> NetworkAccountSource
     for SchoolClient<T, V>
 {
     async fn network_account(&self) -> Result<NetworkAccountReport, AppError> {
-        let mut owner = self.account_owner()?;
-        let portal_res = self.read_portal_with_recovery(&mut owner).await;
-        self.check_account_owner(&owner)?;
-        let traffic_res = self.read_traffic_with_recovery(&mut owner).await;
-        self.check_account_owner(&owner)?;
+        let owner = TrackedOwner::capture(self)?;
+        let portal_res = self
+            .run_with_recovery(&owner, RecoveryPolicy::WEBVPN_AND_BARE_SESSION, || {
+                network_account_http::fetch_portal_metrics(&self.session, || owner.check(self))
+            })
+            .await;
+        owner.check(self)?;
+        let traffic_res = self
+            .run_with_recovery(&owner, RecoveryPolicy::WEBVPN_AND_BARE_SESSION, || {
+                network_account_http::fetch_traffic(&self.session, || owner.check(self))
+            })
+            .await;
+        owner.check(self)?;
 
         match (portal_res, traffic_res) {
             (Err(portal_err), Err(traffic_err)) => {

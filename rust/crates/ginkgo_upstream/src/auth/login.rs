@@ -49,16 +49,16 @@ pub(crate) async fn follow_redirects_and_check_error<T: HttpTransport>(
 ) -> Result<(), AppError> {
     let mut skipped_expiry = false;
     for hop in 0..=10 {
-        if (300..400).contains(&response.status) {
-            if let Some(location) = response.header("location") {
-                if hop == 10 {
-                    return Err(AppError::new(ErrorCode::RedirectLimit));
-                }
-                let target = redirect::resolve_navigation_get(location, &current_url)?;
-                response = session.send_auth(HttpRequest::get(&target)).await?;
-                current_url = target;
-                continue;
+        if (300..400).contains(&response.status)
+            && let Some(location) = response.header("location")
+        {
+            if hop == 10 {
+                return Err(AppError::new(ErrorCode::RedirectLimit));
             }
+            let target = redirect::resolve_navigation_get(location, &current_url)?;
+            response = session.send_auth(HttpRequest::get(&target)).await?;
+            current_url = target;
+            continue;
         }
         if cas::is_password_expiry_page(&response.body) {
             if skipped_expiry {

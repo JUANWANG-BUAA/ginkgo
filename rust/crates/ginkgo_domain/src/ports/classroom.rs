@@ -16,14 +16,7 @@ pub struct ClassroomQueryInput {
     pub sort: Sort,
 }
 
-#[derive(Debug)]
-pub struct ClassroomOutcome {
-    pub result: FilterResult,
-    pub fetched_at: String,
-    pub from_cache: bool,
-    pub stale: bool,
-    pub failure: Option<AppError>,
-}
+pub type ClassroomOutcome = super::ReadSnapshot<FilterResult>;
 
 pub trait ClassroomSource: Send + Sync {
     fn load_classrooms(

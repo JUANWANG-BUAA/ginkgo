@@ -1,19 +1,60 @@
 //! Authentication GET redirect policy. Never rewrite a password POST target.
 use crate::{foundation::webvpn, AppError, ErrorCode};
 
+pub(crate) fn is_allowed_redirect_host(target: &str, initial_host: Option<&str>) -> bool {
+    let Ok(url) = url::Url::parse(target) else {
+        return false;
+    };
+    let Some(host) = url.host_str().map(str::to_ascii_lowercase) else {
+        return false;
+    };
+    if host == "buaa.edu.cn" || host.ends_with(".buaa.edu.cn") {
+        return true;
+    }
+    initial_host.is_some_and(|initial| host.eq_ignore_ascii_case(initial))
+}
+
 /// UC has been observed returning this exact legacy CAS login endpoint over
 /// HTTP. Its HTTPS endpoint exists. Change only the scheme before sending the
 /// next GET, retaining the raw query, order, duplicate keys and escape bytes.
 /// Every other insecure target fails before a request or cookie is sent.
 pub(crate) fn resolve_get(location: &str, base: &str) -> Result<String, AppError> {
-    let target = resolve_navigation_get(location, base)?;
+    resolve_get_for_host(location, base, None)
+}
+
+/// Resolve a business GET redirect allowing campus hosts plus the request's
+/// own explicit `initial_host` (e.g. `pass.cc-pay.cn` for campus card).
+pub(crate) fn resolve_get_for_host(
+    location: &str,
+    base: &str,
+    initial_host: Option<&str>,
+) -> Result<String, AppError> {
+    let target = resolve_https_redirect(location, base)?;
+    if !is_allowed_redirect_host(&target, initial_host) {
+        return Err(AppError::with_detail(
+            ErrorCode::ChangedResponse,
+            "untrusted_redirect",
+        ));
+    }
     reject_reported_error(&target)?;
     Ok(target)
 }
 
 /// Navigation itself does not classify CAS error queries. UBAA checks them
 /// only on the completed CAS submission chain, not during UC activation.
+/// Auth navigation hops are restricted strictly to `buaa.edu.cn` / `*.buaa.edu.cn`.
 pub(crate) fn resolve_navigation_get(location: &str, base: &str) -> Result<String, AppError> {
+    let target = resolve_https_redirect(location, base)?;
+    if !is_allowed_redirect_host(&target, None) {
+        return Err(AppError::with_detail(
+            ErrorCode::ChangedResponse,
+            "untrusted_redirect",
+        ));
+    }
+    Ok(target)
+}
+
+fn resolve_https_redirect(location: &str, base: &str) -> Result<String, AppError> {
     let target = webvpn::resolve_redirect(location, base).ok_or_else(AppError::changed)?;
     let parsed = url::Url::parse(&target).map_err(|_| AppError::changed())?;
     let has_raw_userinfo = target

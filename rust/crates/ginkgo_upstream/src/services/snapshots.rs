@@ -79,7 +79,8 @@ impl ReadSnapshots {
     /// A non-zero value means a panic interrupted a snapshot update. The
     /// snapshot was kept, but the event stays visible to the caller.
     pub fn poison_events(&self) -> u64 {
-        self.classrooms.poison_count()
+        self.learning.poison_events()
+            + self.classrooms.poison_count()
             + self.schedules.poison_count()
             + self.cgyy.poison_count()
             + self.notices.poison_count()

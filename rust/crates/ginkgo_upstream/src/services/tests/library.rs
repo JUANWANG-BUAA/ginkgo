@@ -28,7 +28,7 @@ async fn an_expired_library_token_is_rebuilt_once_and_the_read_recovers() {
         .load_library_venues(false)
         .await
         .expect("venues recover");
-    assert_eq!(venues.venues.len(), 2);
+    assert_eq!(venues.data.len(), 2);
     assert!(!venues.from_cache);
     let logins = transport
         .requests()
@@ -61,8 +61,8 @@ async fn library_venues_and_bookings_use_the_five_minute_snapshot() {
         .expect("signed in");
 
     let venues = service.load_library_venues(false).await.expect("venues");
-    assert_eq!(venues.venues.len(), 2);
-    assert_eq!(venues.venues[0].name, "学院路馆");
+    assert_eq!(venues.data.len(), 2);
+    assert_eq!(venues.data[0].name, "学院路馆");
     assert!(!venues.from_cache);
     assert_eq!(transport.request_count(), 8);
 
@@ -74,12 +74,12 @@ async fn library_venues_and_bookings_use_the_five_minute_snapshot() {
         .load_library_bookings(false)
         .await
         .expect("bookings");
-    assert_eq!(bookings.bookings.len(), 2);
-    assert_eq!(bookings.bookings[0].title, "学院路馆 · A区 · 12号");
+    assert_eq!(bookings.data.len(), 2);
+    assert_eq!(bookings.data[0].title, "学院路馆 · A区 · 12号");
 
     let stale = service.load_library_venues(true).await.expect("stale");
     assert!(stale.from_cache && stale.stale);
-    assert_eq!(stale.venues.len(), 2);
+    assert_eq!(stale.data.len(), 2);
     assert_eq!(
         stale.failure.expect("failure").code,
         ErrorCode::ServiceUnavailable
@@ -162,7 +162,7 @@ async fn library_token_expiry_relogs_exactly_once() {
         .expect("signed in");
 
     let venues = service.load_library_venues(false).await.expect("relogin");
-    assert_eq!(venues.venues.len(), 2);
+    assert_eq!(venues.data.len(), 2);
     let exchanges = transport
         .requests()
         .iter()
@@ -189,11 +189,11 @@ async fn library_auth_failure_preserves_the_previous_snapshot() {
     // No reusable memory credential (for example, a restored identity).
     service.identity.lock().session_credentials = None;
     let first = service.load_library_venues(false).await.unwrap();
-    service.identity.lock().library_token = None;
+    service.with_module_tokens(|tokens| tokens.library_token = None);
     let stale = service.load_library_venues(true).await.unwrap();
     assert!(stale.stale && stale.from_cache);
-    assert_eq!(stale.venues.len(), first.venues.len());
-    assert!(!stale.venues.is_empty());
+    assert_eq!(stale.data.len(), first.data.len());
+    assert!(!stale.data.is_empty());
     assert_eq!(stale.failure.unwrap().code, ErrorCode::SessionExpired);
 }
 
@@ -228,8 +228,8 @@ async fn concurrent_library_reads_share_one_cas_exchange() {
         service.load_library_venues(true),
         service.load_library_venues(true)
     );
-    assert!(!first.unwrap().venues.is_empty());
-    assert!(!second.unwrap().venues.is_empty());
+    assert!(!first.unwrap().data.is_empty());
+    assert!(!second.unwrap().data.is_empty());
     assert_eq!(
         transport
             .requests()
@@ -348,8 +348,9 @@ async fn library_public_stats_are_cookie_isolated_cached_and_preserved_on_failur
         .session
         .set_route(crate::auth::session::RouteMode::WebVpn);
     let first = service.load_library_stats(false).await.expect("public");
-    assert_eq!(first.campuses.len(), 2);
-    assert_eq!(first.campuses[0].people, 120);
+    assert_eq!(first.data.len(), 2);
+    assert_eq!(first.data[0].people, 120);
+    assert!(!first.stale);
     assert!(
         service
             .load_library_stats(false)
@@ -359,7 +360,8 @@ async fn library_public_stats_are_cookie_isolated_cached_and_preserved_on_failur
     );
     let old = service.load_library_stats(true).await.expect("old");
     assert!(old.failure.is_some());
-    assert_eq!(old.campuses, first.campuses);
+    assert!(old.stale && old.from_cache);
+    assert_eq!(old.data, first.data);
     let requests = transport.requests();
     let stats: Vec<_> = requests.iter().filter(|r| r.url == endpoint).collect();
     assert_eq!(stats.len(), 2);
@@ -371,8 +373,8 @@ async fn library_write_failure_is_not_replayed_or_route_switched() {
     use crate::{
         adapters::library_http,
         auth::session::{RouteMode, Session},
-        codecs::mutation::MutationState,
     };
+    use ginkgo_domain::features::mutation::MutationState;
     let transport = MockTransport::with_results(vec![Err(TransportError::Unavailable)]);
     let session = Session::new(transport.clone());
     let outcome = library_http::mutate(
@@ -389,7 +391,8 @@ async fn library_write_failure_is_not_replayed_or_route_switched() {
 
 #[tokio::test]
 async fn library_reserve_rechecks_slot_and_seat_then_submits_once() {
-    use crate::codecs::{library::LibrarySlot, mutation::MutationState};
+    use crate::codecs::library::LibrarySlot;
+    use ginkgo_domain::features::mutation::MutationState;
     let mut responses = login_chain("sy2501001", "fixture");
     responses.extend([
         library_login_redirect(), library_token_response(),
@@ -432,7 +435,7 @@ async fn library_reserve_rechecks_slot_and_seat_then_submits_once() {
 
 #[tokio::test]
 async fn library_cancel_revalidates_kind_and_never_cancels_an_ended_booking() {
-    use crate::codecs::mutation::MutationState;
+    use ginkgo_domain::features::mutation::MutationState;
     for (day, expected, posts) in [
         ("2099-10-20", MutationState::Accepted, 1),
         ("2000-01-01", MutationState::NotSubmitted, 0),
@@ -513,7 +516,8 @@ async fn an_account_change_during_the_library_venues_read_rejects_its_result() {
 /// longer depends on the FFI layer holding a shared gate.
 #[tokio::test]
 async fn library_writes_reject_an_account_switch_before_dispatch() {
-    use crate::codecs::{library::LibrarySlot, mutation::MutationState};
+    use crate::codecs::library::LibrarySlot;
+    use ginkgo_domain::features::mutation::MutationState;
     let mut responses = login_chain("sy2501001", "fixture");
     responses.extend([
         library_login_redirect(),
@@ -635,7 +639,7 @@ async fn library_school_expiry_recovers_with_current_unsaved_credentials() {
         .unwrap();
     let result = service.load_library_venues(true).await.unwrap();
     assert!(result.failure.is_none());
-    assert!(!result.venues.is_empty());
+    assert!(!result.data.is_empty());
     assert!(service.vault.accounts().unwrap().is_empty());
     assert_eq!(
         transport
@@ -686,7 +690,7 @@ async fn current_webvpn_library_gateway_challenge_retries_only_the_read_once() {
                 name: "fixture".into(),
             },
         );
-        service.identity.lock().library_token = Some("cached".into());
+        service.with_module_tokens(|tokens| tokens.library_token = Some("cached".into()));
         let result = service.load_library_bookings(true).await;
         if repeated {
             assert_eq!(
@@ -696,7 +700,7 @@ async fn current_webvpn_library_gateway_challenge_retries_only_the_read_once() {
         } else {
             let result = result.unwrap();
             assert!(result.failure.is_none() && !result.from_cache);
-            assert_eq!(result.bookings.len(), 2);
+            assert_eq!(result.data.len(), 2);
         }
         assert!(service.status().signed_in());
         assert_eq!(service.session.route(), route);
@@ -706,7 +710,8 @@ async fn current_webvpn_library_gateway_challenge_retries_only_the_read_once() {
 
 #[tokio::test]
 async fn library_mutations_succeed_after_silent_login_bumps_generation_and_still_reject_aba() {
-    use crate::codecs::{library::LibrarySlot, mutation::MutationState};
+    use crate::codecs::library::LibrarySlot;
+    use ginkgo_domain::features::mutation::MutationState;
 
     // 1. reserve_library_seat triggers silent_login during slot check -> must still submit.
     let mut responses = login_chain("sy2501001", "fixture");
@@ -841,7 +846,7 @@ async fn library_mutations_succeed_after_silent_login_bumps_generation_and_still
         name: "李文".into(),
     };
     service.set_authenticated("sy2501001".into(), profile_a());
-    service.identity.lock().library_token = Some("tok-a".into());
+    service.with_module_tokens(|tokens| tokens.library_token = Some("tok-a".into()));
     let (outcome, ()) = tokio::join!(
         service.reserve_library_seat(
             "a1",
@@ -863,7 +868,7 @@ async fn library_mutations_succeed_after_silent_login_bumps_generation_and_still
                 },
             );
             service.set_authenticated("sy2501001".into(), profile_a());
-            service.identity.lock().library_token = Some("tok-a2".into());
+            service.with_module_tokens(|tokens| tokens.library_token = Some("tok-a2".into()));
             resume.notify_one();
         }
     );
@@ -1023,7 +1028,7 @@ async fn resolve_library_qr_handles_isbn_unsupported_short_link_booking_match_an
             name: "李文".into(),
         },
     );
-    zero_service.identity.lock().library_token = Some("tok".into());
+    zero_service.with_module_tokens(|tokens| tokens.library_token = Some("tok".into()));
     let zero_res = zero_service
         .resolve_library_qr("https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081")
         .await
@@ -1132,7 +1137,7 @@ async fn resolve_library_qr_handles_isbn_unsupported_short_link_booking_match_an
             name: "李文".into(),
         },
     );
-    vpn_service.identity.lock().library_token = Some("tok".into());
+    vpn_service.with_module_tokens(|tokens| tokens.library_token = Some("tok".into()));
     let vpn_res = vpn_service
         .resolve_library_qr("https://booking.lib.buaa.edu.cn/reserve/s/8irDuP")
         .await
@@ -1179,7 +1184,7 @@ async fn resolve_library_qr_handles_isbn_unsupported_short_link_booking_match_an
             name: "李文".into(),
         },
     );
-    resilient_service.identity.lock().library_token = Some("tok".into());
+    resilient_service.with_module_tokens(|tokens| tokens.library_token = Some("tok".into()));
     let resilient = resilient_service
         .resolve_library_qr("https://booking.lib.buaa.edu.cn/h5/#/booking?area_id=23&seat_id=5081")
         .await

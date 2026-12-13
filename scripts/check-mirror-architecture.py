@@ -250,26 +250,32 @@ def sync_lock_await_violations(root):
     """Custom synchronous guards must be dropped before an async suspension."""
     errors = []
     declaration = re.compile(r'\blet\s+(?:mut\s+)?(\w+)\s*=\s*[^;]*\.lock\(\)\s*;')
-    for file in (root / 'rust/crates/ginkgo_upstream/src').rglob('*.rs'):
-        lines = file.read_text().splitlines()
-        depth = 0
-        guards = {}
-        for number, line in enumerate(lines, 1):
-            code = re.sub(r'//.*$', '', line)
-            match = declaration.search(code)
-            if match:
-                guards[match.group(1)] = (depth, number)
-            for name, (scope, start) in list(guards.items()):
-                if re.search(rf'\bdrop\s*\(\s*{re.escape(name)}\s*\)', code):
-                    del guards[name]
-                elif '.await' in code:
-                    errors.append(
-                        f'{file.relative_to(root)}:{start}: synchronous guard `{name}` crosses await at line {number}')
-                    del guards[name]
-            depth += code.count('{') - code.count('}')
-            for name, (scope, _) in list(guards.items()):
-                if depth < scope:
-                    del guards[name]
+    crates_root = root / 'rust/crates'
+    if not crates_root.exists():
+        return errors
+    for src_dir in sorted(crates_root.glob('*/src')):
+        for file in sorted(src_dir.rglob('*.rs')):
+            if file.name == 'frb_generated.rs':
+                continue
+            lines = file.read_text().splitlines()
+            depth = 0
+            guards = {}
+            for number, line in enumerate(lines, 1):
+                code = re.sub(r'//.*$', '', line)
+                match = declaration.search(code)
+                if match:
+                    guards[match.group(1)] = (depth, number)
+                for name, (scope, start) in list(guards.items()):
+                    if re.search(rf'\bdrop\s*\(\s*{re.escape(name)}\s*\)', code):
+                        del guards[name]
+                    elif '.await' in code:
+                        errors.append(
+                            f'{file.relative_to(root)}:{start}: synchronous guard `{name}` crosses await at line {number}')
+                        del guards[name]
+                depth += code.count('{') - code.count('}')
+                for name, (scope, _) in list(guards.items()):
+                    if depth < scope:
+                        del guards[name]
     return errors
 
 

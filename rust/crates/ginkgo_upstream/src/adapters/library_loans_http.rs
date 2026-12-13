@@ -1,4 +1,5 @@
 //! API §6.2. Uses the account cookie session, not the anonymous catalogue jar.
+use super::gateway::check_gateway_response;
 use crate::{
     auth::session::Session,
     foundation::http::{HttpRequest, HttpResponse, HttpTransport},
@@ -43,15 +44,8 @@ async fn get<T: HttpTransport + Sync>(
             HttpRequest::get(next).header("Accept", "application/json, text/plain, */*");
         request.response_limit = Some(LIMIT);
         let r = session.send_with_fallback(request).await?;
+        check_gateway_response(&r)?;
         let final_url = url::Url::parse(&r.final_url).map_err(|_| AppError::changed())?;
-        if final_url.host_str() == Some(crate::foundation::webvpn::GATEWAY_HOST)
-            && final_url.path().trim_end_matches('/').ends_with("/login")
-        {
-            return Err(AppError::with_detail(
-                ErrorCode::AccessPolicyDenied,
-                "webvpn_login_required",
-            ));
-        }
         if !trusted(&final_url) {
             return Err(AppError::session_expired());
         }
@@ -105,4 +99,37 @@ pub async fn load<T: HttpTransport + Sync>(
     }
     let value = serde_json::from_str(&r.body).map_err(|_| AppError::changed())?;
     crate::codecs::library_loans::page(&value, page)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::test_support::MockTransport;
+
+    #[tokio::test]
+    async fn gateway_host_case_and_redirect_location_trigger_webvpn_login_required() {
+        let cases = [
+            HttpResponse::new(200, "https://D.BUAA.EDU.CN/login", "<form/>"),
+            HttpResponse::new(
+                302,
+                "https://space.lib.buaa.edu.cn/meta-local/opac/cas/rosetta",
+                "",
+            )
+            .with_header("Location", "https://D.BUAA.EDU.CN/login"),
+            HttpResponse::new(
+                302,
+                "https://d.buaa.edu.cn/https/77726476706e/meta-local/opac/cas/rosetta",
+                "",
+            )
+            .with_header("Location", "/login"),
+        ];
+        for resp in cases {
+            let session = Session::new(MockTransport::with_responses(vec![resp]));
+            let err = establish(&session)
+                .await
+                .expect_err("gateway login must fail closed");
+            assert_eq!(err.code, ErrorCode::AccessPolicyDenied);
+            assert_eq!(err.detail.as_deref(), Some("webvpn_login_required"));
+        }
+    }
 }

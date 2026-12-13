@@ -1,8 +1,8 @@
 //! Public career events snapshot; failure preserves the old snapshot and time.
-use super::SchoolClient;
+use super::{public_client, SchoolClient};
 use crate::{
-    adapters::career_http, auth::CredentialVault, foundation::http::HttpTransport,
-    services::cache::SnapshotCache, AppError,
+    auth::CredentialVault, foundation::http::HttpTransport, services::cache::SnapshotCache,
+    AppError,
 };
 use ginkgo_domain::{features::career::CareerEvents, ports::*};
 
@@ -14,14 +14,12 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CareerEventsSource for 
         month: &str,
         force: bool,
     ) -> Result<CareerEventsOutcome, AppError> {
-        career_http::validate_month(month)?;
-        super::cache::read_with_snapshot(&self.snapshots.career, month.to_owned(), force, async {
-            let data = career_http::load(&self.session, month).await?;
-            Ok(CareerEvents {
-                fetched_at: super::cache::now_shanghai(),
-                ..data
-            })
-        })
+        public_client::load_career_events_on(
+            &self.session,
+            &self.modules.snapshots.career,
+            month,
+            force,
+        )
         .await
     }
 }

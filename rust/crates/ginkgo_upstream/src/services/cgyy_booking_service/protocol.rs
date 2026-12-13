@@ -115,13 +115,12 @@ pub(super) fn purposes(value: &Value) -> Vec<Purpose> {
                 }
             }
             Value::Object(items) => {
-                if let Some(name) = text(&value["name"]).filter(|n| n.contains('类')) {
-                    if let Some(id) = number(&value["key"])
+                if let Some(name) = text(&value["name"]).filter(|n| n.contains('类'))
+                    && let Some(id) = number(&value["key"])
                         .or_else(|| number(&value["value"]))
                         .or_else(|| number(&value["id"]))
-                    {
-                        result.entry(id).or_insert_with(|| name.into());
-                    }
+                {
+                    result.entry(id).or_insert_with(|| name.into());
                 }
                 for item in items.values() {
                     visit(item, result);

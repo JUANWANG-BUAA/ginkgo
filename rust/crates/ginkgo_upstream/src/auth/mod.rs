@@ -24,7 +24,7 @@ use crate::{
 pub use login::fetch_login_page;
 use serde::{Deserialize, Serialize};
 pub use session::PersistedSession;
-use session::{RouteMode, Session};
+use session::Session;
 pub use uc::{activate_uc, validate_session};
 
 pub const LOGIN_URL: &str = "https://sso.buaa.edu.cn/login";
@@ -261,34 +261,6 @@ pub(crate) fn directory_unavailable(error: &AppError) -> bool {
         error.code,
         ErrorCode::ServiceUnavailable | ErrorCode::NetworkUnreachable
     )
-}
-
-/// Load credentials from the platform vault, then log in. This is the only
-/// entry point the bridge should expose for real accounts.
-pub async fn login_with_store<T: HttpTransport, C: CredentialSource + ?Sized>(
-    session: &Session<T>,
-    store: &C,
-    account: &str,
-) -> Result<LoginResult, AppError> {
-    let credentials = store.load(account)?.ok_or_else(AppError::session_expired)?;
-    login(session, &credentials).await
-}
-
-/// Explicitly establish a WebVPN session before routed campus traffic. The
-/// direct cookie jar remains untouched.
-pub async fn establish_webvpn_session<T: HttpTransport>(
-    session: &Session<T>,
-    credentials: &Credentials,
-) -> Result<(), AppError> {
-    session.set_route(RouteMode::WebVpn);
-    match login(session, credentials).await? {
-        LoginResult::SignedIn(_) if session.webvpn_cookie_present() => Ok(()),
-        LoginResult::SignedIn(_) => Err(AppError::session_expired()),
-        LoginResult::CaptchaRequired { challenge, .. } => Err(AppError::with_detail(
-            crate::ErrorCode::CaptchaRequired,
-            challenge.id,
-        )),
-    }
 }
 
 pub use session::RouteMode as SessionRoute;

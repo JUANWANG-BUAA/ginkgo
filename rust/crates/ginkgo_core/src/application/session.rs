@@ -64,6 +64,9 @@ impl<U: SessionSource> Workspace<U> {
     pub async fn purge_credentials(&self) {
         self.upstream.purge_credentials().await
     }
+    pub async fn saved_credential(&self) -> Result<Option<(String, String)>, AppError> {
+        self.upstream.saved_credential().await
+    }
     pub fn clear_snapshots(&self) {
         self.upstream.clear_snapshots()
     }

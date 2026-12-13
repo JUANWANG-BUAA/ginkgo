@@ -1,7 +1,10 @@
-use super::session_service::SchoolClient;
+use super::{
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+};
 use crate::{
     adapters::graduate_http, auth::CredentialVault, codecs::graduate::AcademicData,
-    foundation::http::HttpTransport, AppError, ErrorCode,
+    foundation::http::HttpTransport, AppError,
 };
 pub use ginkgo_domain::ports::GraduateOutcome;
 pub use ginkgo_domain::ports::GraduatePart;
@@ -55,11 +58,11 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         force: bool,
     ) -> Result<GraduateOutcome, AppError> {
         let key = part.map(part_key).unwrap_or("execution").to_owned();
-        // A fresh snapshot needs no GSMIS activation. Do not let an unrelated
-        // slow report block an already cached status (or the reverse).
-        self.current_account()?;
+        // Capture AccountOwner BEFORE checking cache or awaiting the gate so an
+        // account switch while queued fails closed instead of returning User B's data.
+        let owner = TrackedOwner::capture(self)?;
         if !force {
-            let cache = self.snapshots.graduate.lock();
+            let cache = self.modules.snapshots.graduate.lock();
             if let Some(entry) = cache.fresh(&key) {
                 return Ok(GraduateOutcome {
                     data: entry.value.clone(),
@@ -69,10 +72,10 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         }
         // GSMIS applications share cookies and recovery. Stage only network
         // chains, then recheck: an earlier request may have filled this cache.
-        let _gate = self.graduate_request_gate.lock().await;
-        let account = self.current_account()?;
+        let _gate = self.modules.graduate_request_gate.lock().await;
+        owner.check(self)?;
         if !force {
-            let cache = self.snapshots.graduate.lock();
+            let cache = self.modules.snapshots.graduate.lock();
             if let Some(entry) = cache.fresh(&key) {
                 return Ok(GraduateOutcome {
                     data: entry.value.clone(),
@@ -80,32 +83,16 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 });
             }
         }
-        let snapshot = super::cache::read_with_snapshot_checked(
-            &self.snapshots.graduate,
-            key,
-            true,
-            async {
-                let mut result = load_part(part, &self.session, &account).await;
-                if result
-                    .as_ref()
-                    .is_err_and(|e| e.code == ErrorCode::SessionExpired)
-                {
-                    result = match self.silent_login().await {
-                        Ok(()) => load_part(part, &self.session, &account).await,
-                        Err(e) => Err(e),
-                    };
-                }
-                result
-            },
-            || {
-                if self.current_account()? == account {
-                    Ok(())
-                } else {
-                    Err(AppError::session_expired())
-                }
-            },
-        )
-        .await?;
+        let snapshot = self
+            .read_snapshot_with_recovery(
+                &self.modules.snapshots.graduate,
+                key,
+                true,
+                &owner,
+                RecoveryPolicy::SESSION_ONLY,
+                || load_part(part, &self.session, owner.account()),
+            )
+            .await?;
         Ok(GraduateOutcome {
             data: snapshot.data,
             failure: snapshot.failure,
@@ -116,7 +103,9 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{auth::session::Session, auth::vault::MemoryVault, test_support::MockTransport};
+    use crate::{
+        auth::session::Session, auth::vault::MemoryVault, test_support::MockTransport, ErrorCode,
+    };
     use std::{future::Future, task::Poll};
 
     #[tokio::test]
@@ -142,7 +131,7 @@ mod tests {
                 name: "synthetic".into(),
             },
         );
-        service.snapshots.graduate.lock().insert(
+        service.modules.snapshots.graduate.lock().insert(
             "report".into(),
             AcademicData {
                 sections: vec![],
@@ -180,6 +169,7 @@ mod tests {
         );
         assert_eq!(
             service
+                .modules
                 .snapshots
                 .graduate
                 .lock()
@@ -205,14 +195,14 @@ mod tests {
                 name: "synthetic".into(),
             },
         );
-        service.snapshots.graduate.lock().insert(
+        service.modules.snapshots.graduate.lock().insert(
             "status".into(),
             AcademicData {
                 sections: vec![],
                 notice: Some("synthetic snapshot".into()),
             },
         );
-        let gate = service.graduate_request_gate.lock().await;
+        let gate = service.modules.graduate_request_gate.lock().await;
         let mut cached = Box::pin(service.load_graduate_part(GraduatePart::Status, false));
         let polled = std::future::poll_fn(|cx| Poll::Ready(cached.as_mut().poll(cx))).await;
         match polled {
@@ -247,14 +237,14 @@ mod tests {
                 name: "synthetic".into(),
             },
         );
-        let gate = service.graduate_request_gate.lock().await;
+        let gate = service.modules.graduate_request_gate.lock().await;
         let mut waiting = Box::pin(service.load_graduate_part(GraduatePart::Status, false));
         assert!(
             std::future::poll_fn(|cx| Poll::Ready(waiting.as_mut().poll(cx)))
                 .await
                 .is_pending()
         );
-        service.snapshots.graduate.lock().insert(
+        service.modules.snapshots.graduate.lock().insert(
             "status".into(),
             AcademicData {
                 sections: vec![],
@@ -306,6 +296,7 @@ mod tests {
         assert_eq!(error.code, ErrorCode::SessionExpired);
         assert!(
             service
+                .modules
                 .snapshots
                 .graduate
                 .lock()
@@ -313,5 +304,46 @@ mod tests {
                 .is_none(),
             "a rejected read must not populate the graduate snapshot"
         );
+    }
+
+    #[tokio::test]
+    async fn account_switch_while_queued_on_graduate_gate_fails_closed() {
+        let transport = MockTransport::default();
+        let service = SchoolClient::new(Session::new(transport.clone()), MemoryVault::default());
+        service.set_authenticated(
+            "sy2501001".into(),
+            crate::auth::UserProfile {
+                school_id: "sy2501001".into(),
+                name: "User A".into(),
+            },
+        );
+        let gate = service.modules.graduate_request_gate.lock().await;
+        let mut queued = Box::pin(service.load_graduate_part(GraduatePart::Status, false));
+        assert!(
+            std::future::poll_fn(|cx| Poll::Ready(queued.as_mut().poll(cx)))
+                .await
+                .is_pending()
+        );
+        // Switch from User A -> User B while User A is queued on the gate.
+        service.set_authenticated(
+            "sy2501002".into(),
+            crate::auth::UserProfile {
+                school_id: "sy2501002".into(),
+                name: "User B".into(),
+            },
+        );
+        service.modules.snapshots.graduate.lock().insert(
+            "status".into(),
+            AcademicData {
+                sections: vec![],
+                notice: Some("User B private snapshot".into()),
+            },
+        );
+        drop(gate);
+        let err = queued
+            .await
+            .expect_err("User A queued before switch must never see User B data");
+        assert_eq!(err.code, ErrorCode::SessionExpired);
+        assert_eq!(transport.request_count(), 0);
     }
 }

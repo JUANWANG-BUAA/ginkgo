@@ -1,5 +1,8 @@
 //! Explicit private reads: no snapshots, background fetch, profile fetch or disk.
-use super::SchoolClient;
+use super::{
+    recovery::{RecoveryPolicy, TrackedOwner},
+    SchoolClient,
+};
 use crate::{
     adapters::library_loans_http, auth::CredentialVault, foundation::http::HttpTransport, AppError,
 };
@@ -7,13 +10,13 @@ use ginkgo_domain::{features::library_loans::LibraryLoanPage, ports::LibraryLoan
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     async fn read_library_loans_once(
         &self,
-        owner: &super::session_service::AccountOwner,
+        owner: &TrackedOwner,
         page: u32,
     ) -> Result<LibraryLoanPage, AppError> {
         library_loans_http::establish(&self.session).await?;
-        self.check_account_owner(owner)?;
+        owner.check(self)?;
         let result = library_loans_http::load(&self.session, page).await;
-        self.check_account_owner(owner)?;
+        owner.check(self)?;
         result
     }
 }
@@ -23,14 +26,10 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryLoansSource for 
         if !(1..=100).contains(&page) {
             return Err(AppError::invalid());
         }
-        let owner = self.account_owner()?;
-        match self.read_library_loans_once(&owner, page).await {
-            Err(error) if error.detail.as_deref() == Some("webvpn_login_required") => {
-                self.ensure_webvpn_session().await?;
-                self.check_account_owner(&owner)?;
-                self.read_library_loans_once(&owner, page).await
-            }
-            other => other,
-        }
+        let owner = TrackedOwner::capture(self)?;
+        self.run_with_recovery(&owner, RecoveryPolicy::WEBVPN_ONLY, || {
+            self.read_library_loans_once(&owner, page)
+        })
+        .await
     }
 }

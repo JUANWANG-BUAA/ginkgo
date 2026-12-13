@@ -48,8 +48,14 @@ impl HttpRequest {
         request
     }
 
-    pub fn header(mut self, name: &str, value: &str) -> Self {
+    pub fn set_header(&mut self, name: &str, value: &str) {
+        self.headers
+            .retain(|existing, _| !existing.eq_ignore_ascii_case(name));
         self.headers.insert(name.into(), value.into());
+    }
+
+    pub fn header(mut self, name: &str, value: &str) -> Self {
+        self.set_header(name, value);
         self
     }
 
@@ -62,7 +68,7 @@ impl HttpRequest {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct HttpResponse {
     pub status: u16,
     /// URL of the response after any transport-level redirect handling.
@@ -140,5 +146,43 @@ impl std::fmt::Debug for HttpRequest {
             .field("body_bytes", &self.body.as_ref().map(String::len))
             .field("binary_bytes", &self.binary_body.as_ref().map(Vec::len))
             .finish_non_exhaustive()
+    }
+}
+
+// Responses may carry Set-Cookie secrets (CASTGC) and private school payloads.
+impl std::fmt::Debug for HttpResponse {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("HttpResponse")
+            .field("status", &self.status)
+            .field("final_url", &self.final_url)
+            .field("header_count", &self.headers.len())
+            .field("set_cookie_count", &self.set_cookies.len())
+            .field("body_bytes", &self.body.len())
+            .field("binary_bytes", &self.bytes.as_ref().map(Vec::len))
+            .finish_non_exhaustive()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn request_headers_deduplicate_case_insensitively_and_response_debug_is_redacted() {
+        let req = HttpRequest::get("https://sso.buaa.edu.cn/login")
+            .header("User-Agent", "old-agent")
+            .header("user-agent", "new-agent");
+        assert_eq!(req.headers.len(), 1);
+        assert_eq!(req.header_value("User-Agent"), Some("new-agent"));
+        assert!(req.headers.contains_key("user-agent"));
+
+        let response = HttpResponse::new(200, "https://sso.buaa.edu.cn/login", "secret-body")
+            .with_header("Authorization", "Bearer top-secret")
+            .with_set_cookie("CASTGC=TGT-top-secret; Path=/; Secure");
+        let debug = format!("{response:?}");
+        assert!(debug.contains("status: 200"));
+        assert!(!debug.contains("TGT-top-secret"));
+        assert!(!debug.contains("secret-body"));
+        assert!(!debug.contains("top-secret"));
     }
 }

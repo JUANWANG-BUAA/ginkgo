@@ -1,5 +1,8 @@
 //! Real read-only classroom use case with the mirror's five-minute snapshot.
-use super::session_service::SchoolClient;
+use super::{
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+};
 use crate::{
     adapters::classroom_http::query_classrooms,
     auth::CredentialVault,
@@ -50,38 +53,22 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> ClassroomSource for Sch
         &self,
         input: &ClassroomQueryInput,
     ) -> Result<ClassroomOutcome, AppError> {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         validate(input)?;
         let key = (input.campus, input.date.clone());
 
-        let snapshot = super::cache::read_with_snapshot_checked(
-            &self.snapshots.classrooms,
-            key,
-            input.force_refresh,
-            async {
-                match query_classrooms(&self.session, input.campus, &input.date).await {
-                    Err(error) if error.code == crate::ErrorCode::SessionExpired => {
-                        match self.silent_login().await {
-                            Ok(()) => {
-                                query_classrooms(&self.session, input.campus, &input.date).await
-                            }
-                            Err(error) => Err(error),
-                        }
-                    }
-                    other => other,
-                }
-            },
-            || {
-                if self.current_account()? == account {
-                    Ok(())
-                } else {
-                    Err(AppError::session_expired())
-                }
-            },
-        )
-        .await?;
+        let snapshot = self
+            .read_snapshot_with_recovery(
+                &self.modules.snapshots.classrooms,
+                key,
+                input.force_refresh,
+                &owner,
+                RecoveryPolicy::SESSION_ONLY,
+                || query_classrooms(&self.session, input.campus, &input.date),
+            )
+            .await?;
         Ok(ClassroomOutcome {
-            result: filter(snapshot.data, input)?,
+            data: filter(snapshot.data, input)?,
             fetched_at: snapshot.fetched_at,
             from_cache: snapshot.from_cache,
             stale: snapshot.stale,

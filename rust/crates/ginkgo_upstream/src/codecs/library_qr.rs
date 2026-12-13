@@ -40,16 +40,15 @@ fn extract_seat_params_from_url(url: &url::Url) -> Option<(String, String)> {
     }
     let mut area_id: Option<String> = None;
     let mut seat_id: Option<String> = None;
-    if let Some(fragment) = url.fragment() {
-        if let Some((route, query)) = fragment.split_once('?') {
-            if route == "/booking" || route == "booking" {
-                for (key, value) in url::form_urlencoded::parse(query.as_bytes()) {
-                    if key == "area_id" {
-                        area_id = Some(value.into_owned());
-                    } else if key == "seat_id" {
-                        seat_id = Some(value.into_owned());
-                    }
-                }
+    if let Some(fragment) = url.fragment()
+        && let Some((route, query)) = fragment.split_once('?')
+        && (route == "/booking" || route == "booking")
+    {
+        for (key, value) in url::form_urlencoded::parse(query.as_bytes()) {
+            if key == "area_id" {
+                area_id = Some(value.into_owned());
+            } else if key == "seat_id" {
+                seat_id = Some(value.into_owned());
             }
         }
     }
@@ -81,12 +80,12 @@ pub fn parse_qr_input(raw: &str) -> ParsedQrInput {
     if !is_trusted_library_url(&url) {
         return ParsedQrInput::Unsupported;
     }
-    if url.query().is_none() && url.fragment().is_none() {
-        if let Some(code) = url.path().strip_prefix("/reserve/s/") {
-            if is_valid_short_code(code) {
-                return ParsedQrInput::ShortSeatCode(code.to_owned());
-            }
-        }
+    if url.query().is_none()
+        && url.fragment().is_none()
+        && let Some(code) = url.path().strip_prefix("/reserve/s/")
+        && is_valid_short_code(code)
+    {
+        return ParsedQrInput::ShortSeatCode(code.to_owned());
     }
     if let Some((area_id, seat_id)) = extract_seat_params_from_url(&url) {
         return ParsedQrInput::DirectSeat { area_id, seat_id };

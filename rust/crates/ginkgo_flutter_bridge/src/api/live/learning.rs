@@ -1,33 +1,10 @@
 //! Business mapping and lifecycle gates only.
 use super::*;
 
-fn bound(expected: &str) -> Result<&'static LiveService, AppError> {
-    // Reject an absent account capability before creating the native runtime.
-    // Invalid reads must not initialize real networking or platform storage.
-    if expected.is_empty() {
-        return Err(AppError::session_expired());
-    }
-    let s = service()?;
-    if s.status().account.as_deref() != Some(expected) {
-        return Err(AppError::session_expired());
-    }
-    Ok(s)
-}
-
-/// Splits a data outcome into its typed value and boundary failure. A failure
-/// may accompany data only when it is a previous successful snapshot.
-fn outcome<D>(
-    result: Result<ginkgo_core::application::DataOutcome<D>, AppError>,
-) -> (Option<D>, Option<FailureCode>) {
-    match result {
-        Ok(v) => (Some(v.data), v.failure.map(|e| e.code.into())),
-        Err(e) => (None, Some(e.code.into())),
-    }
-}
-
 pub(super) async fn courses(expected: String, force: bool) -> LearningCoursesResponse {
-    let (data, failure) = outcome(
-        with_session_read(|| async { bound(&expected)?.learning_courses(force).await }).await,
+    let (data, failure) = split_outcome(
+        with_session_read(|| async { bound_service(&expected)?.learning_courses(force).await })
+            .await,
     );
     LearningCoursesResponse {
         data: data.map(|courses| {
@@ -51,9 +28,11 @@ pub(super) async fn announcements(
     course: String,
     force: bool,
 ) -> CourseAnnouncementsResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            bound(&expected)?.course_announcements(&course, force).await
+            bound_service(&expected)?
+                .course_announcements(&course, force)
+                .await
         })
         .await,
     );
@@ -80,7 +59,7 @@ pub(super) async fn resources(
 ) -> CourseResourcePageResponse {
     resources_response(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_resources(&course, folder.as_deref(), page, force)
                 .await
         })
@@ -94,7 +73,7 @@ fn resources_response(
         AppError,
     >,
 ) -> CourseResourcePageResponse {
-    let (data, failure) = outcome(result);
+    let (data, failure) = split_outcome(result);
     CourseResourcePageResponse {
         data: data.map(resource_page_dto),
         failure,
@@ -106,9 +85,13 @@ pub(super) async fn assessments(
     course: String,
     force: bool,
 ) -> CourseAssessmentsResponse {
-    let (data, failure) = outcome(
-        with_session_read(|| async { bound(&expected)?.course_assessments(&course, force).await })
-            .await,
+    let (data, failure) = split_outcome(
+        with_session_read(|| async {
+            bound_service(&expected)?
+                .course_assessments(&course, force)
+                .await
+        })
+        .await,
     );
     CourseAssessmentsResponse {
         data: data.map(|rows| {
@@ -132,9 +115,9 @@ pub(super) async fn announcement_detail(
     course: String,
     id: String,
 ) -> CourseAnnouncementDetailResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            let data = bound(&expected)?
+            let data = bound_service(&expected)?
                 .course_announcement_detail(&course, &id)
                 .await?;
             Ok(ginkgo_core::application::DataOutcome {
@@ -176,7 +159,7 @@ pub(super) async fn resource_download(
 ) -> HomeworkFileDownloadResponse {
     download(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_resource_download(&course, folder.as_deref(), page, &id)
                 .await
         })
@@ -192,7 +175,7 @@ pub(super) async fn announcement_attachment(
 ) -> HomeworkFileDownloadResponse {
     download(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_announcement_attachment(&course, &id, &file)
                 .await
         })
@@ -205,9 +188,9 @@ pub(super) async fn columns(
     course: String,
     force: bool,
 ) -> LearningColumnsResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_learning_columns(&course, force)
                 .await
         })
@@ -235,9 +218,9 @@ pub(super) async fn columns(
 }
 
 pub(super) async fn capabilities(expected: String, course: String) -> LearningCapabilitiesResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            let data = bound(&expected)?
+            let data = bound_service(&expected)?
                 .course_learning_capabilities(&course)
                 .await?;
             Ok(ginkgo_core::application::DataOutcome {
@@ -259,9 +242,9 @@ pub(super) async fn announcements_in(
     column: String,
     force: bool,
 ) -> CourseAnnouncementsResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_announcements_in(&course, &column, force)
                 .await
         })
@@ -287,9 +270,9 @@ pub(super) async fn assessments_in(
     column: String,
     force: bool,
 ) -> CourseAssessmentsResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_assessments_in(&course, &column, force)
                 .await
         })
@@ -318,9 +301,9 @@ pub(super) async fn detail_in(
     column: String,
     id: String,
 ) -> CourseAnnouncementDetailResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            let data = bound(&expected)?
+            let data = bound_service(&expected)?
                 .course_announcement_detail_in(&course, &column, &id)
                 .await?;
             Ok(ginkgo_core::application::DataOutcome {
@@ -345,7 +328,7 @@ pub(super) async fn attachment_in(
 ) -> HomeworkFileDownloadResponse {
     download(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_announcement_attachment_in(&course, &column, &id, &file)
                 .await
         })
@@ -360,9 +343,9 @@ pub(super) async fn resources_at(
     page: u32,
     force: bool,
 ) -> CourseResourcePageResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_outcome(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_resources_at(&course, &path, page, force)
                 .await
         })
@@ -383,7 +366,7 @@ pub(super) async fn download_at(
 ) -> HomeworkFileDownloadResponse {
     download(
         with_session_read(|| async {
-            bound(&expected)?
+            bound_service(&expected)?
                 .course_resource_download_at(&course, &path, page, &id)
                 .await
         })

@@ -35,7 +35,7 @@ pub fn prepare_qr(
         return Err(AppError::invalid());
     }
     let payload = format!("ginkgo-demo-checkin:{course_id}");
-    let (matrix_size, modules) = encode_qr_matrix(&payload).map_err(|()| AppError::invalid())?;
+    let (matrix_size, modules) = encode_qr_matrix(&payload)?;
     Ok(CheckInQrTicket {
         course_id: course_id.to_owned(),
         fetched_at: "2026-10-20T08:00:00+08:00".into(),

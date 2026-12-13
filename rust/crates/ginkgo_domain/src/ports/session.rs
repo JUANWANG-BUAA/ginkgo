@@ -107,6 +107,12 @@ pub trait SessionSource: Send + Sync {
     fn sign_out(&self) -> impl std::future::Future<Output = ()> + Send;
     /// Remove every saved password. Local platform storage; may block.
     fn purge_credentials(&self) -> impl std::future::Future<Output = ()> + Send;
+    /// Read the single saved credential serialized with vault purges/writes.
+    fn saved_credential(
+        &self,
+    ) -> impl std::future::Future<Output = Result<Option<(String, String)>, AppError>> + Send {
+        async { Ok(None) }
+    }
     fn clear_snapshots(&self);
     fn account(&self) -> Result<String, AppError>;
 }

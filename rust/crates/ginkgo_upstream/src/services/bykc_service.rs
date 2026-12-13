@@ -1,9 +1,14 @@
-use super::{cache::SnapshotCache, session_service::SchoolClient, DataOutcome};
+use super::{
+    cache::SnapshotCache,
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+    DataOutcome,
+};
 use crate::{
     adapters::bykc_http,
     auth::CredentialVault,
     foundation::{http::HttpTransport, mutex::Mutex},
-    AppError, ErrorCode,
+    AppError,
 };
 use ginkgo_domain::ports::*;
 use std::future::Future;
@@ -26,7 +31,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         F: Fn() -> Fut,
         Fut: Future<Output = Result<D, AppError>>,
     {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         let key = key.to_owned();
         let cached = || {
             snapshots.lock().fresh(&key).map(|entry| DataOutcome {
@@ -34,56 +39,46 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 failure: None,
             })
         };
-        if !force {
-            if let Some(outcome) = cached() {
-                return Ok(outcome);
-            }
+        if !force && let Some(outcome) = cached() {
+            return Ok(outcome);
         }
-        let _access = self.bykc_access.lock().await;
+        let _access = self.modules.bykc_access.lock().await;
         // A preceding request may have populated the snapshot while we waited.
-        self.current_account()?;
-        if !force {
-            if let Some(outcome) = cached() {
-                return Ok(outcome);
-            }
+        owner.check(self)?;
+        if !force && let Some(outcome) = cached() {
+            return Ok(outcome);
         }
         let ticket = snapshots.lock().begin(&key);
-        let mut result = read().await;
-        if result
-            .as_ref()
-            .is_err_and(|error| error.code == ErrorCode::SessionExpired)
-        {
-            result = match self.silent_login().await {
-                Ok(()) => read().await,
-                Err(error) => Err(error),
-            };
-        }
-        if self.current_account()? != account {
-            return Err(AppError::session_expired());
-        }
+        let result = self
+            .run_with_recovery(&owner, RecoveryPolicy::SESSION_ONLY, read)
+            .await;
+        owner.check(self)?;
         snapshots.lock().resolve_current(key, ticket, result)
     }
 }
 
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> BykcSource for SchoolClient<T, V> {
     async fn load_bykc(&self, force: bool) -> Result<BykcOutcome, AppError> {
-        self.read_bykc_snapshot("catalog", &self.snapshots.bykc, force, || {
+        self.read_bykc_snapshot("catalog", &self.modules.snapshots.bykc, force, || {
             bykc_http::load(&self.session)
         })
         .await
     }
 
     async fn load_bykc_chosen(&self, force: bool) -> Result<BykcChosenOutcome, AppError> {
-        self.read_bykc_snapshot("chosen", &self.snapshots.bykc_chosen, force, || {
+        self.read_bykc_snapshot("chosen", &self.modules.snapshots.bykc_chosen, force, || {
             bykc_http::load_chosen(&self.session)
         })
         .await
     }
 
     async fn load_bykc_statistics(&self, force: bool) -> Result<BykcStatisticsOutcome, AppError> {
-        self.read_bykc_snapshot("statistics", &self.snapshots.bykc_statistics, force, || {
-            bykc_http::load_statistics(&self.session)
-        })
+        self.read_bykc_snapshot(
+            "statistics",
+            &self.modules.snapshots.bykc_statistics,
+            force,
+            || bykc_http::load_statistics(&self.session),
+        )
         .await
     }
 }
@@ -94,6 +89,7 @@ mod tests {
     use crate::{
         auth::{session::Session, vault::MemoryVault, UserProfile},
         test_support::MockTransport,
+        ErrorCode,
     };
     use std::{
         sync::atomic::{AtomicUsize, Ordering},
@@ -119,7 +115,7 @@ mod tests {
             reads.fetch_add(1, Ordering::SeqCst);
             Ok(vec![9])
         };
-        let gate = service.bykc_access.lock().await;
+        let gate = service.modules.bykc_access.lock().await;
         let mut pending = Box::pin(service.read_bykc_snapshot("scope", &cache, false, read));
         assert!(
             std::future::poll_fn(|cx| Poll::Ready(pending.as_mut().poll(cx)))

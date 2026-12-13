@@ -44,11 +44,7 @@ pub fn parse_courses(value: Value) -> Result<Vec<TodayCourse>, AppError> {
 }
 
 fn optional_string(row: &Value, key: &str) -> Option<String> {
-    match row.get(key)? {
-        Value::String(value) => Some(value.clone()),
-        Value::Number(number) => Some(number.to_string()),
-        _ => None,
-    }
+    crate::codecs::json::optional_string(row, key)
 }
 
 #[cfg(test)]

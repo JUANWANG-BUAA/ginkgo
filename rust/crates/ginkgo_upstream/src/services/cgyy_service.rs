@@ -9,26 +9,35 @@ use ginkgo_domain::ports::{CgyyData, CgyyQuery};
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     pub(super) async fn cgyy_token(&self, renew: bool) -> Result<String, AppError> {
         let owner = self.account_owner()?;
+        if !renew
+            && let Some(token) =
+                self.with_owner_module_tokens(&owner, |tokens| tokens.cgyy_token.clone())?
         {
-            let identity = self.identity.lock();
-            if identity.generation != owner.generation {
-                return Err(AppError::session_expired());
-            }
-            if !renew {
-                if let Some(token) = identity.cgyy_token.clone() {
-                    return Ok(token);
-                }
-            }
+            return Ok(token);
         }
-        let credentials = self.vault.load(&owner.account)?;
-        let token = cgyy_http::login(&self.session, credentials.as_ref()).await?;
+        // Single-flight gate prevents concurrent CGYY reads from stampeding
+        // cgyy_http::login and credential vault loads.
+        let _gate = self.modules.cgyy_token_gate.lock().await;
+        if !renew
+            && let Some(token) =
+                self.with_owner_module_tokens(&owner, |tokens| tokens.cgyy_token.clone())?
+        {
+            return Ok(token);
+        }
         self.check_account_owner(&owner)?;
-        let mut identity = self.identity.lock();
-        // Recheck while holding the publication lock.
-        if identity.generation != owner.generation {
-            return Err(AppError::session_expired());
-        }
-        identity.cgyy_token = Some(token.clone());
+        let credentials = {
+            let _vault_gate = self.credential_vault_gate.lock().await;
+            let vault = std::sync::Arc::clone(&self.vault);
+            let account = owner.account.clone();
+            tokio::task::spawn_blocking(move || vault.load(&account))
+                .await
+                .map_err(|_| AppError::credential_store())??
+        };
+        self.check_account_owner(&owner)?;
+        let token = cgyy_http::login(&self.session, credentials.as_ref()).await?;
+        self.with_owner_module_tokens(&owner, |tokens| {
+            tokens.cgyy_token = Some(token.clone());
+        })?;
         Ok(token)
     }
 
@@ -37,21 +46,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         owner: &super::session_service::AccountOwner,
         rejected: Option<&str>,
     ) -> Result<(), AppError> {
-        let mut identity = self.identity.lock();
-        if identity.generation != owner.generation
-            || !identity
-                .authenticated
-                .as_ref()
-                .is_some_and(|user| user.account == owner.account)
-        {
-            return Err(AppError::session_expired());
-        }
-        if let Some(rejected) = rejected {
-            if identity.cgyy_token.as_deref() == Some(rejected) {
-                identity.cgyy_token = None;
+        self.with_owner_module_tokens(owner, |tokens| {
+            if let Some(rejected) = rejected
+                && tokens.cgyy_token.as_deref() == Some(rejected)
+            {
+                tokens.cgyy_token = None;
             }
-        }
-        Ok(())
+        })
     }
 }
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> CgyySource for SchoolClient<T, V> {
@@ -91,15 +92,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CgyySource for SchoolCl
             });
         }
         let key = format!("{kind}:{site}:{date}");
-        if !force {
-            if let Some(entry) = self.snapshots.cgyy.lock().fresh(&key) {
-                return Ok(CgyyOutcome {
-                    data: entry.value.clone(),
-                    failure: None,
-                });
-            }
+        if !force && let Some(entry) = self.modules.snapshots.cgyy.lock().fresh(&key) {
+            return Ok(CgyyOutcome {
+                data: entry.value.clone(),
+                failure: None,
+            });
         }
-        let ticket = self.snapshots.cgyy.lock().begin(&key);
+        let ticket = self.modules.snapshots.cgyy.lock().begin(&key);
         let result = async {
             let token = if kind == "venues" {
                 None
@@ -141,7 +140,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CgyySource for SchoolCl
         if let Some(owner) = owner.as_ref() {
             self.check_account_owner(owner)?;
         }
-        self.snapshots
+        self.modules
+            .snapshots
             .cgyy
             .lock()
             .resolve_current(key, ticket, result)
@@ -197,7 +197,7 @@ mod tests {
             MemoryVault::default(),
         );
         service.set_authenticated("sy2501001".into(), profile("sy2501001", "李文"));
-        service.identity.lock().cgyy_token = Some("tok-a".into());
+        service.with_module_tokens(|tokens| tokens.cgyy_token = Some("tok-a".into()));
 
         let (result, ()) = tokio::join!(service.load_cgyy(CgyyQuery::Orders, true), async {
             entered.notified().await;
@@ -211,6 +211,7 @@ mod tests {
         assert_eq!(err.code, ErrorCode::SessionExpired);
         assert!(
             service
+                .modules
                 .snapshots
                 .cgyy
                 .lock()
@@ -228,13 +229,13 @@ mod tests {
         let owner = service.account_owner().expect("owner");
 
         // Concurrent peer already refreshed to `fresh-tok`; stale `old-tok` must not wipe it.
-        service.identity.lock().cgyy_token = Some("fresh-tok".into());
+        service.with_module_tokens(|tokens| tokens.cgyy_token = Some("fresh-tok".into()));
         service
             .invalidate_cgyy_token(&owner, Some("old-tok"))
             .expect("same owner");
         assert_eq!(
-            service.identity.lock().cgyy_token.as_deref(),
-            Some("fresh-tok")
+            service.with_module_tokens(|tokens| tokens.cgyy_token.clone()),
+            Some("fresh-tok".into())
         );
         assert_eq!(
             service.cgyy_token(false).await.expect("reuse fresh token"),
@@ -246,11 +247,11 @@ mod tests {
         service
             .invalidate_cgyy_token(&owner, Some("fresh-tok"))
             .expect("clear matching token");
-        assert!(service.identity.lock().cgyy_token.is_none());
+        assert!(service.with_module_tokens(|tokens| tokens.cgyy_token.is_none()));
 
         // Account switch rejects invalidation and leaves new account's token untouched.
         service.set_authenticated("sy2501002".into(), profile("sy2501002", "张三"));
-        service.identity.lock().cgyy_token = Some("new-account-tok".into());
+        service.with_module_tokens(|tokens| tokens.cgyy_token = Some("new-account-tok".into()));
         assert_eq!(
             service
                 .invalidate_cgyy_token(&owner, Some("new-account-tok"))
@@ -259,8 +260,106 @@ mod tests {
             ErrorCode::SessionExpired
         );
         assert_eq!(
-            service.identity.lock().cgyy_token.as_deref(),
-            Some("new-account-tok")
+            service.with_module_tokens(|tokens| tokens.cgyy_token.clone()),
+            Some("new-account-tok".into())
+        );
+    }
+
+    #[tokio::test]
+    async fn concurrent_cgyy_token_acquisitions_are_serialized_and_offload_vault_load() {
+        use crate::auth::{CredentialSource, Credentials};
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        struct CountingVault {
+            loads: Arc<AtomicUsize>,
+            caller_thread: std::thread::ThreadId,
+            offloaded_to_blocking_thread: Arc<std::sync::atomic::AtomicBool>,
+        }
+        impl CredentialSource for CountingVault {
+            fn load(&self, _account: &str) -> Result<Option<Credentials>, AppError> {
+                self.loads.fetch_add(1, Ordering::SeqCst);
+                self.offloaded_to_blocking_thread.store(
+                    std::thread::current().id() != self.caller_thread,
+                    Ordering::SeqCst,
+                );
+                Ok(None)
+            }
+        }
+        impl CredentialVault for CountingVault {
+            fn save(&self, _account: &str, _credentials: &Credentials) -> Result<(), AppError> {
+                Ok(())
+            }
+            fn delete(&self, _account: &str) -> Result<(), AppError> {
+                Ok(())
+            }
+            fn accounts(&self) -> Result<Vec<String>, AppError> {
+                Ok(vec![])
+            }
+        }
+
+        struct GateTransport {
+            inner: MockTransport,
+            entered: Arc<tokio::sync::Notify>,
+            resume: Arc<tokio::sync::Notify>,
+        }
+        impl HttpTransport for GateTransport {
+            async fn send(&self, request: HttpRequest) -> Result<HttpResponse, TransportError> {
+                if request.url.contains("/sso/manageLogin") {
+                    self.entered.notify_one();
+                    self.resume.notified().await;
+                }
+                self.inner.send(request).await
+            }
+        }
+
+        let loads = Arc::new(AtomicUsize::new(0));
+        let offloaded_to_blocking_thread = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let entered = Arc::new(tokio::sync::Notify::new());
+        let resume = Arc::new(tokio::sync::Notify::new());
+        let inner = MockTransport::with_responses(vec![
+            HttpResponse::new(
+                200,
+                "https://cgyy.buaa.edu.cn/venue-zhjs-server/sso/manageLogin",
+                "ok",
+            )
+            .with_set_cookie("sso_buaa_zhjs_token=sso-1; Path=/"),
+            HttpResponse::new(
+                200,
+                "https://cgyy.buaa.edu.cn/venue-zhjs-server/api/login",
+                r#"{"code":200,"data":{"token":{"access_token":"single-flight-tok"}}}"#,
+            ),
+        ]);
+        let service = SchoolClient::new(
+            Session::new(GateTransport {
+                inner: inner.clone(),
+                entered: entered.clone(),
+                resume: resume.clone(),
+            }),
+            CountingVault {
+                loads: loads.clone(),
+                caller_thread: std::thread::current().id(),
+                offloaded_to_blocking_thread: offloaded_to_blocking_thread.clone(),
+            },
+        );
+        service.set_authenticated("sy2501001".into(), profile("sy2501001", "李文"));
+
+        let (first, second, ()) = tokio::join!(
+            service.cgyy_token(false),
+            async {
+                entered.notified().await;
+                let fut = service.cgyy_token(false);
+                resume.notify_one();
+                fut.await
+            },
+            async {}
+        );
+        assert_eq!(first.expect("first token"), "single-flight-tok");
+        assert_eq!(second.expect("reused token"), "single-flight-tok");
+        assert_eq!(loads.load(Ordering::SeqCst), 1, "single-flight vault load");
+        assert_eq!(inner.request_count(), 2, "single-flight CGYY login");
+        assert!(
+            offloaded_to_blocking_thread.load(Ordering::SeqCst),
+            "vault.load must run on spawn_blocking worker, not the async worker thread"
         );
     }
 }

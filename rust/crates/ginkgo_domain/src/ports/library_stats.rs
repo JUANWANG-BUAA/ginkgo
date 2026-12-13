@@ -1,12 +1,6 @@
 //! Stable library_stats business capability and values.
 use crate::{features::library_stats::CampusStats, AppError};
-#[derive(Debug, PartialEq, Eq)]
-pub struct LibraryStatsOutcome {
-    pub campuses: Vec<CampusStats>,
-    pub fetched_at: String,
-    pub from_cache: bool,
-    pub failure: Option<AppError>,
-}
+pub type LibraryStatsOutcome = super::ReadSnapshot<Vec<CampusStats>>;
 
 pub trait LibraryStatsSource: Send + Sync {
     fn load_library_stats(

@@ -3,146 +3,195 @@ use crate::{
     tasks_store, AppError,
 };
 use std::path::Path;
-/// Account is derived by the bridge from the authenticated Rust session.
-/// Demo has a separate namespace and never touches real-account documents.
-/// For `add_homework`, `id` is a stable assignment ID (for example `spoc:123`),
+
+/// Typed local task CRUD command.
+/// For `AddHomework`, `assignment_id` is a stable assignment ID (for example `spoc:123`),
 /// not a local task ID. Repeated adds return the existing task in the task list.
 /// An empty `due` means no deadline; other deadlines are dates or RFC3339 instants.
-#[allow(clippy::too_many_arguments)] // Coarse CRUD command mirrors the bridge input.
-pub fn edit(
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum TaskCommand<'a> {
+    Load,
+    Add {
+        title: &'a str,
+        due: &'a str,
+    },
+    AddHomework {
+        assignment_id: &'a str,
+        title: &'a str,
+        due: &'a str,
+    },
+    Update {
+        id: &'a str,
+        title: &'a str,
+        due: &'a str,
+    },
+    Toggle {
+        id: &'a str,
+        completed: bool,
+    },
+    Delete {
+        id: &'a str,
+    },
+}
+
+impl<'a> TaskCommand<'a> {
+    pub fn parse(
+        action: &str,
+        id: Option<&'a str>,
+        title: Option<&'a str>,
+        due: Option<&'a str>,
+        completed: Option<bool>,
+    ) -> Result<Self, AppError> {
+        match action {
+            "load" => Ok(Self::Load),
+            "add" => Ok(Self::Add {
+                title: title.ok_or_else(AppError::invalid)?,
+                due: due.ok_or_else(AppError::invalid)?,
+            }),
+            "add_homework" => Ok(Self::AddHomework {
+                assignment_id: id.ok_or_else(AppError::invalid)?,
+                title: title.ok_or_else(AppError::invalid)?,
+                due: due.ok_or_else(AppError::invalid)?,
+            }),
+            "update" => Ok(Self::Update {
+                id: id.ok_or_else(AppError::invalid)?,
+                title: title.ok_or_else(AppError::invalid)?,
+                due: due.ok_or_else(AppError::invalid)?,
+            }),
+            "toggle" => Ok(Self::Toggle {
+                id: id.ok_or_else(AppError::invalid)?,
+                completed: completed.ok_or_else(AppError::invalid)?,
+            }),
+            "delete" => Ok(Self::Delete {
+                id: id.ok_or_else(AppError::invalid)?,
+            }),
+            _ => Err(AppError::invalid()),
+        }
+    }
+}
+
+/// Account is derived by the bridge from the authenticated Rust session.
+/// Demo has a separate namespace and never touches real-account documents.
+pub fn execute(
     root: &Path,
     account: &str,
-    action: &str,
-    id: Option<&str>,
-    title: Option<&str>,
-    due: Option<&str>,
-    completed: Option<bool>,
+    command: TaskCommand<'_>,
 ) -> Result<Vec<Task>, AppError> {
-    if root.as_os_str().is_empty() || account.is_empty() {
+    if !root.is_absolute() || account.trim().is_empty() {
         return Err(AppError::invalid());
     }
     tasks_store::transact(root, account, |tasks| {
-        match action {
-            "load" => {}
-            "add" | "add_homework" | "update" => {
-                let title = title.ok_or_else(AppError::invalid)?.trim();
-                let due = due.ok_or_else(AppError::invalid)?;
+        match command {
+            TaskCommand::Load => {}
+            TaskCommand::Add { title, due } => {
+                let title = title.trim();
                 tasks::validate(title, due)?;
-                let source = if action == "add_homework" {
-                    Some(TaskSource::homework(id.ok_or_else(AppError::invalid)?)?)
-                } else {
-                    None
-                };
+                tasks.push(Task {
+                    id: format!("{:032x}", rand::random::<u128>()),
+                    title: title.into(),
+                    due: due.into(),
+                    completed: false,
+                    source: None,
+                });
+            }
+            TaskCommand::AddHomework {
+                assignment_id,
+                title,
+                due,
+            } => {
+                let title = title.trim();
+                tasks::validate(title, due)?;
+                let source = Some(TaskSource::homework(assignment_id)?);
                 // Check under the same storage lock as load/save. Repeated adds
                 // must not refresh user edits or reset local completion.
-                if source.is_some() && tasks.iter().any(|task| task.source == source) {
+                if tasks.iter().any(|task| task.source == source) {
                     return Ok(());
                 }
-                if action != "update" {
-                    tasks.push(Task {
-                        id: format!("{:032x}", rand::random::<u128>()),
-                        title: title.into(),
-                        due: due.into(),
-                        completed: false,
-                        source,
-                    });
-                } else {
-                    let task = tasks
-                        .iter_mut()
-                        .find(|t| Some(t.id.as_str()) == id)
-                        .ok_or_else(AppError::invalid)?;
-                    task.title = title.into();
-                    task.due = due.into();
-                }
+                tasks.push(Task {
+                    id: format!("{:032x}", rand::random::<u128>()),
+                    title: title.into(),
+                    due: due.into(),
+                    completed: false,
+                    source,
+                });
             }
-            "toggle" => {
+            TaskCommand::Update { id, title, due } => {
+                let title = title.trim();
+                tasks::validate(title, due)?;
+                let task = tasks
+                    .iter_mut()
+                    .find(|t| t.id == id)
+                    .ok_or_else(AppError::invalid)?;
+                task.title = title.into();
+                task.due = due.into();
+            }
+            TaskCommand::Toggle { id, completed } => {
                 tasks
                     .iter_mut()
-                    .find(|t| Some(t.id.as_str()) == id)
+                    .find(|t| t.id == id)
                     .ok_or_else(AppError::invalid)?
-                    .completed = completed.ok_or_else(AppError::invalid)?;
+                    .completed = completed;
             }
-            "delete" => {
-                let id = id.ok_or_else(AppError::invalid)?;
+            TaskCommand::Delete { id } => {
                 tasks.retain(|t| t.id != id);
             }
-            _ => return Err(AppError::invalid()),
         }
         Ok(())
     })
 }
 
 impl<U: super::SessionSource> super::Workspace<U> {
-    pub fn edit_tasks(
-        &self,
-        root: &Path,
-        action: &str,
-        id: Option<&str>,
-        title: Option<&str>,
-        due: Option<&str>,
-        completed: Option<bool>,
-    ) -> Result<Vec<Task>, AppError> {
-        edit(
-            root,
-            &self.upstream.account()?,
-            action,
-            id,
-            title,
-            due,
-            completed,
-        )
+    pub fn edit_tasks(&self, root: &Path, command: TaskCommand<'_>) -> Result<Vec<Task>, AppError> {
+        execute(root, &self.upstream.account()?, command)
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
     #[test]
     fn tasks_persist_crud_isolate_accounts_and_protect_corruption() {
         let root = std::env::temp_dir().join(format!("ginkgo-tasks-{:x}", rand::random::<u64>()));
-        let added = edit(
+        let added = execute(
             &root,
             "synthetic-a",
-            "add",
-            None,
-            Some(" 合成待办 "),
-            Some("2026-10-20"),
-            None,
+            TaskCommand::Add {
+                title: " 合成待办 ",
+                due: "2026-10-20",
+            },
         )
         .unwrap();
         let id = &added[0].id;
         assert_eq!(added[0].title, "合成待办");
-        assert!(edit(&root, "synthetic-b", "load", None, None, None, None)
+        assert!(execute(&root, "synthetic-b", TaskCommand::Load)
             .unwrap()
             .is_empty());
-        edit(
+        execute(
             &root,
             "synthetic-a",
-            "update",
-            Some(id),
-            Some("修改待办"),
-            Some("2026-10-21"),
-            None,
+            TaskCommand::Update {
+                id,
+                title: "修改待办",
+                due: "2026-10-21",
+            },
         )
         .unwrap();
         assert!(
-            edit(
+            execute(
                 &root,
                 "synthetic-a",
-                "toggle",
-                Some(id),
-                None,
-                None,
-                Some(true)
+                TaskCommand::Toggle {
+                    id,
+                    completed: true,
+                },
             )
             .unwrap()[0]
                 .completed
         );
-        assert!(
-            edit(&root, "synthetic-a", "delete", Some(id), None, None, None)
-                .unwrap()
-                .is_empty()
-        );
+        assert!(execute(&root, "synthetic-a", TaskCommand::Delete { id })
+            .unwrap()
+            .is_empty());
         let file = std::fs::read_dir(&root)
             .unwrap()
             .next()
@@ -150,17 +199,31 @@ mod tests {
             .unwrap()
             .path();
         std::fs::write(&file, b"broken").unwrap();
-        assert!(edit(
+        assert!(execute(
             &root,
             "synthetic-a",
-            "add",
-            None,
-            Some("不得覆盖"),
-            Some("2026-10-20"),
-            None
+            TaskCommand::Add {
+                title: "不得覆盖",
+                due: "2026-10-20",
+            },
         )
         .is_err());
         assert_eq!(std::fs::read(&file).unwrap(), b"broken");
         std::fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn execute_rejects_relative_root_and_whitespace_account() {
+        assert_eq!(
+            execute(Path::new("relative"), "synthetic-a", TaskCommand::Load),
+            Err(AppError::invalid())
+        );
+        let root =
+            std::env::temp_dir().join(format!("ginkgo-tasks-ws-{:x}", rand::random::<u64>()));
+        assert_eq!(
+            execute(&root, "   ", TaskCommand::Load),
+            Err(AppError::invalid())
+        );
+        assert!(!root.exists());
     }
 }

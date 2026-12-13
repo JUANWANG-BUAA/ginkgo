@@ -89,8 +89,7 @@ impl CheckInQrSource for SyntheticQrSource {
     ) -> Result<CheckInQrTicket, AppError> {
         let (matrix_size, modules) = encode_qr_matrix(&format!(
             "synthetic:{course_id}:{revalidate_course}:{offset_ms}"
-        ))
-        .map_err(|()| AppError::invalid())?;
+        ))?;
         Ok(CheckInQrTicket {
             course_id: course_id.to_owned(),
             fetched_at: "2026-11-23T11:30:00+08:00".into(),
@@ -159,6 +158,7 @@ impl SessionSource for LocalIdentity {
 
 #[tokio::test]
 async fn local_tasks_follow_the_injected_identity_and_remain_account_isolated() {
+    use ginkgo_core::application::tasks_service::TaskCommand;
     let root = std::env::temp_dir().join(format!("ginkgo-port-{:x}", rand::random::<u64>()));
     let account = Arc::new(Mutex::new(Some("sy2501001".into())));
     let app = Workspace::new(LocalIdentity {
@@ -166,28 +166,27 @@ async fn local_tasks_follow_the_injected_identity_and_remain_account_isolated() 
     });
     app.edit_tasks(
         &root,
-        "add",
-        None,
-        Some("合成待办"),
-        Some("2026-10-22"),
-        None,
+        TaskCommand::Add {
+            title: "合成待办",
+            due: "2026-10-22",
+        },
     )
     .expect("add");
     *account.lock().expect("switch identity") = Some("sy2501002".into());
     assert!(app
-        .edit_tasks(&root, "load", None, None, None, None)
+        .edit_tasks(&root, TaskCommand::Load)
         .expect("other account")
         .is_empty());
     *account.lock().expect("switch back") = Some("sy2501001".into());
     assert_eq!(
-        app.edit_tasks(&root, "load", None, None, None, None)
+        app.edit_tasks(&root, TaskCommand::Load)
             .expect("first account")[0]
             .title,
         "合成待办"
     );
     app.sign_out().await;
     assert_eq!(
-        app.edit_tasks(&root, "load", None, None, None, None)
+        app.edit_tasks(&root, TaskCommand::Load)
             .expect_err("signed out"),
         AppError::session_expired()
     );
@@ -198,6 +197,7 @@ async fn local_tasks_follow_the_injected_identity_and_remain_account_isolated() 
 /// document: these are the user's own records, not cached school data.
 #[tokio::test]
 async fn clearing_snapshots_and_signing_out_preserve_local_task_documents() {
+    use ginkgo_core::application::tasks_service::TaskCommand;
     let root = std::env::temp_dir().join(format!("ginkgo-port-{:x}", rand::random::<u64>()));
     let account = Arc::new(Mutex::new(Some("sy2501001".into())));
     let app = Workspace::new(LocalIdentity {
@@ -205,17 +205,16 @@ async fn clearing_snapshots_and_signing_out_preserve_local_task_documents() {
     });
     app.edit_tasks(
         &root,
-        "add",
-        None,
-        Some("退登后仍在的待办"),
-        Some("2026-10-22"),
-        None,
+        TaskCommand::Add {
+            title: "退登后仍在的待办",
+            due: "2026-10-22",
+        },
     )
     .expect("add");
 
     app.clear_snapshots();
     assert_eq!(
-        app.edit_tasks(&root, "load", None, None, None, None)
+        app.edit_tasks(&root, TaskCommand::Load)
             .expect("tasks survive clear_snapshots")[0]
             .title,
         "退登后仍在的待办"
@@ -224,7 +223,7 @@ async fn clearing_snapshots_and_signing_out_preserve_local_task_documents() {
     app.sign_out().await;
     *account.lock().expect("sign back in") = Some("sy2501001".into());
     assert_eq!(
-        app.edit_tasks(&root, "load", None, None, None, None)
+        app.edit_tasks(&root, TaskCommand::Load)
             .expect("tasks survive sign_out")[0]
             .title,
         "退登后仍在的待办"

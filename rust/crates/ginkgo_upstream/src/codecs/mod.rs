@@ -4,14 +4,14 @@ pub mod checkin;
 pub mod classroom;
 pub mod grades;
 pub mod homework;
+pub(crate) mod html;
+pub(crate) mod json;
 pub mod library;
 pub mod library_qr;
 pub mod schedule;
 pub mod today;
 
 pub mod graduate;
-
-pub mod tasks;
 
 pub mod cgyy;
 pub mod notices;
@@ -22,8 +22,6 @@ pub mod library_stats;
 pub mod shuttle;
 
 pub mod updates;
-
-pub mod mutation;
 
 pub mod library_mutation;
 

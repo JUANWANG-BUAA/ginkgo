@@ -358,13 +358,11 @@ fn homework_plans(input: &HomeworkReminderInput, now: DateTime<Utc>) -> Vec<Loca
         };
         // Inside the last 24 hours only the close-in plan is new; the 48-hour
         // stage would fire for a moment that has already passed.
-        if hours == 48 {
-            let inner = due.checked_sub_signed(Duration::hours(24));
-            if let Some(inner) = inner {
-                if now >= inner {
-                    continue;
-                }
-            }
+        if hours == 48
+            && let Some(inner) = due.checked_sub_signed(Duration::hours(24))
+            && now >= inner
+        {
+            continue;
         }
         plans.push(LocalReminderPlan {
             key: format!(

@@ -294,7 +294,7 @@ async fn signed_in_switch_changes_preference_only_after_same_owner_probe() {
                 .unwrap();
             assert_eq!(client.status().route, RoutePreference::Automatic);
             assert_eq!(client.verified_route(), Some(explicit(original)));
-            client.identity.lock().library_token = Some("fixture".into());
+            client.with_module_tokens(|tokens| tokens.library_token = Some("fixture".into()));
             client.remember_session_credentials(&Credentials {
                 username: ACCOUNT.into(),
                 password: "synthetic-only".into(),
@@ -313,15 +313,15 @@ async fn signed_in_switch_changes_preference_only_after_same_owner_probe() {
                 assert_eq!(client.status().route, explicit(target));
                 assert_eq!(client.verified_route(), Some(explicit(target)));
                 assert_eq!(after.route, target);
-                assert!(client.identity.lock().library_token.is_none());
+                assert!(client.with_module_tokens(|tokens| tokens.library_token.is_none()));
             } else {
                 assert!(result.is_err());
                 assert_eq!(client.session.route(), original);
                 assert_eq!(client.status().route, RoutePreference::Automatic);
                 assert_eq!(client.verified_route(), Some(explicit(original)));
                 assert_eq!(
-                    client.identity.lock().library_token.as_deref(),
-                    Some("fixture")
+                    client.with_module_tokens(|tokens| tokens.library_token.clone()),
+                    Some("fixture".into())
                 );
                 assert_eq!(
                     serde_json::to_value(client.session.cookie_snapshot()).unwrap(),

@@ -3,37 +3,23 @@ use super::*;
 
 static HOMEWORK_READ_GATE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
 
-/// Coalesces fast concurrent startup reads within a short window so healthy
-/// requests share one cache fill, without letting a stalled upstream hold
-/// `SESSION_ACCESS.read()` on an unbounded mutex wait.
-async fn try_coalesce_homework() -> Option<tokio::sync::MutexGuard<'static, ()>> {
-    tokio::time::timeout(std::time::Duration::from_secs(3), HOMEWORK_READ_GATE.lock())
-        .await
-        .ok()
-}
-
 pub(super) async fn load_homework(force_refresh: bool) -> crate::api::mirror::HomeworkResponse {
-    let result = match service() {
-        Ok(service) => {
-            with_session_read(|| async {
-                let _coalesce = if !force_refresh {
-                    try_coalesce_homework().await
-                } else {
-                    None
-                };
-                service.load_homework(force_refresh).await
-            })
-            .await
-        }
-        Err(error) => Err(error),
-    };
+    let result = with_session_read_service(|service| async move {
+        let _coalesce = if !force_refresh {
+            try_coalesce(&HOMEWORK_READ_GATE).await
+        } else {
+            None
+        };
+        service.load_homework(force_refresh).await
+    })
+    .await;
     homework_response(result)
 }
 
 pub(super) fn homework_response(
     result: Result<ginkgo_core::application::HomeworkOutcome, AppError>,
 ) -> crate::api::mirror::HomeworkResponse {
-    use crate::api::mirror::{HomeworkItem, HomeworkResponse, HomeworkStatus};
+    use crate::api::mirror::HomeworkResponse;
     match result {
         Ok(outcome) => HomeworkResponse {
             fetched_at: Some(outcome.fetched_at),
@@ -44,42 +30,12 @@ pub(super) fn homework_response(
                 .data
                 .items
                 .into_iter()
-                .map(|item| HomeworkItem {
-                    course_role: item.course_role,
-                    id: item.id,
-                    course_id: item.course_id,
-                    course_name: item.course_name,
-                    teacher_name: item.teacher_name,
-                    title: item.title,
-                    published_at: item.published_at,
-                    due_at: item.due_at,
-                    status: match item.status {
-                        ginkgo_core::features::homework::HomeworkStatus::Pending => {
-                            HomeworkStatus::Pending
-                        }
-                        ginkgo_core::features::homework::HomeworkStatus::Submitted => {
-                            HomeworkStatus::Submitted
-                        }
-                        ginkgo_core::features::homework::HomeworkStatus::Unknown => {
-                            HomeworkStatus::Unknown
-                        }
-                    },
-                    status_detail: item.status_detail,
-                    score: item.score,
-                })
+                .map(crate::api::dto_mappers::homework_item)
                 .collect(),
             failure_detail: outcome.failure.as_ref().and_then(|e| e.detail.clone()),
             failure: outcome.failure.map(|e| e.code.into()),
         },
-        Err(error) => HomeworkResponse {
-            fetched_at: None,
-            roles_complete: None,
-            term_name: String::new(),
-            term_code: String::new(),
-            items: vec![],
-            failure_detail: error.detail,
-            failure: Some(error.code.into()),
-        },
+        Err(error) => crate::api::dto_mappers::homework_failure(&error),
     }
 }
 
@@ -87,12 +43,16 @@ pub(super) async fn load_homework_detail(
     assignment_id: String,
     force_refresh: bool,
 ) -> HomeworkDetailResponse {
-    let result = match service() {
-        Ok(service) => {
-            with_session_read(|| service.load_homework_detail(&assignment_id, force_refresh)).await
-        }
-        Err(error) => Err(error),
-    };
+    let result = with_session_read_service(|service| {
+        service.load_homework_detail(&assignment_id, force_refresh)
+    })
+    .await;
+    homework_detail_response(result)
+}
+
+fn homework_detail_response(
+    result: Result<ginkgo_core::application::HomeworkDetailOutcome, AppError>,
+) -> HomeworkDetailResponse {
     match result {
         Ok(outcome) => HomeworkDetailResponse {
             source_url: outcome.data.source_url,
@@ -106,7 +66,7 @@ pub(super) async fn load_homework_detail(
                 ginkgo_core::features::homework::HomeworkStatus::Submitted => "已提交".into(),
                 ginkgo_core::features::homework::HomeworkStatus::Unknown => "待确认".into(),
             },
-            stale: outcome.failure.is_some(),
+            stale: outcome.stale,
             failure: outcome.failure.map(|e| e.code.into()),
         },
         Err(error) => HomeworkDetailResponse {
@@ -124,19 +84,6 @@ pub(super) async fn load_homework_detail(
 }
 
 static FILE_WRITE: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
-fn bound_service(expected: &str) -> Result<&'static LiveService, AppError> {
-    let service = service()?;
-    if expected.trim().is_empty() || service.status().account.as_deref() != Some(expected) {
-        return Err(AppError::session_expired());
-    }
-    Ok(service)
-}
-fn outcome<T>(result: Result<T, AppError>) -> (Option<T>, Option<FailureCode>) {
-    match result {
-        Ok(value) => (Some(value), None),
-        Err(error) => (None, Some(error.code.into())),
-    }
-}
 
 fn workspace_dto(workspace: ginkgo_core::application::HomeworkWorkspace) -> HomeworkWorkspaceDto {
     HomeworkWorkspaceDto {
@@ -206,7 +153,7 @@ pub(super) async fn file_workspace(expected: String, id: String) -> HomeworkFile
 fn file_workspace_response(
     result: Result<ginkgo_core::application::HomeworkWorkspace, AppError>,
 ) -> HomeworkFileWorkspaceResponse {
-    let (data, failure) = outcome(result);
+    let (data, failure) = split_result(result);
     HomeworkFileWorkspaceResponse {
         data: data.map(workspace_dto),
         failure,
@@ -237,7 +184,7 @@ pub(super) async fn upload_file(
 fn upload_response(
     result: Result<ginkgo_core::application::HomeworkUploadReceipt, AppError>,
 ) -> HomeworkUploadResponse {
-    let (data, failure) = outcome(result);
+    let (data, failure) = split_result(result);
     HomeworkUploadResponse {
         data: data.map(|receipt| HomeworkUploadReceiptDto {
             handle: receipt.handle,
@@ -248,6 +195,20 @@ fn upload_response(
         failure,
     }
 }
+
+fn map_submit_outcome(
+    outcome: SubmitOutcome<ginkgo_core::features::mutation::MutationOutcome>,
+) -> ginkgo_core::features::mutation::MutationOutcome {
+    use ginkgo_core::features::mutation::MutationOutcome;
+    match outcome {
+        SubmitOutcome::Completed(outcome) => outcome,
+        SubmitOutcome::GateTimeout => {
+            MutationOutcome::not_submitted("当前会话忙，未提交作业，请稍后重试")
+        }
+        SubmitOutcome::InFlightTimeout => MutationOutcome::uncertain(),
+    }
+}
+
 pub(super) async fn submit_file(
     expected: String,
     handle: String,
@@ -275,9 +236,7 @@ pub(super) async fn submit_file(
         }
     })
     .await;
-    mutation_response(
-        outcome.unwrap_or_else(ginkgo_core::features::mutation::MutationOutcome::uncertain),
-    )
+    mutation_response(map_submit_outcome(outcome))
 }
 pub(super) async fn download_file(
     expected: String,
@@ -304,11 +263,18 @@ pub(super) async fn download_file(
 }
 
 pub(super) async fn configure_recovery(expected: String, root: String) -> HomeworkRecoveryResponse {
-    let _write = FILE_WRITE.lock().await;
-    let (data, failure) = outcome(
+    let Ok(_write) = tokio::time::timeout(GATE_BUDGET, FILE_WRITE.lock()).await else {
+        return HomeworkRecoveryResponse {
+            configured: None,
+            failure: Some(FailureCode::ServiceUnavailable),
+        };
+    };
+    let (data, failure) = split_result(
         with_session_read(|| async {
             let s = bound_service(&expected)?;
-            s.configure_homework_recovery(&root)
+            tokio::task::spawn_blocking(move || s.configure_homework_recovery(&root))
+                .await
+                .map_err(|_| AppError::unavailable())?
         })
         .await,
     );
@@ -321,7 +287,7 @@ pub(super) async fn pending_submissions(
     expected: String,
     assignment: Option<String>,
 ) -> HomeworkPendingResponse {
-    let (data, failure) = outcome(
+    let (data, failure) = split_result(
         with_session_read(|| async {
             let s = bound_service(&expected)?;
             let mut items = s.pending_homework_submissions().await?;
@@ -360,7 +326,7 @@ pub(super) async fn capabilities(expected: String, id: String) -> HomeworkCapabi
 fn capabilities_response(
     result: Result<Vec<ginkgo_core::application::HomeworkCapabilityEvidence>, AppError>,
 ) -> HomeworkCapabilitiesResponse {
-    let (data, failure) = outcome(result);
+    let (data, failure) = split_result(result);
     HomeworkCapabilitiesResponse {
         data: data.map(|rows| rows.into_iter().map(capability_dto).collect()),
         failure,
@@ -436,18 +402,96 @@ mod homework_file_tests {
         assert_eq!(response.size, 20 * 1024 * 1024);
     }
 
+    #[test]
+    fn homework_detail_uses_outcome_stale_flag_not_failure_presence() {
+        use ginkgo_core::application::HomeworkDetailOutcome;
+        use ginkgo_core::features::homework::{HomeworkDetail, HomeworkStatus};
+        let fresh_with_warning = homework_detail_response(Ok(HomeworkDetailOutcome {
+            data: HomeworkDetail {
+                source_url: None,
+                content: Some("合成内容".into()),
+                published_at: None,
+                due_at: None,
+                score: None,
+                status: HomeworkStatus::Pending,
+                status_detail: None,
+                submitted_at: None,
+            },
+            fetched_at: "2026-11-23T12:00:00+08:00".into(),
+            from_cache: false,
+            stale: false,
+            failure: Some(AppError::unavailable()),
+        }));
+        assert!(
+            !fresh_with_warning.stale,
+            "stale must reflect outcome.stale rather than failure.is_some()"
+        );
+        assert!(matches!(
+            fresh_with_warning.failure,
+            Some(FailureCode::ServiceUnavailable)
+        ));
+
+        let stale_without_failure = homework_detail_response(Ok(HomeworkDetailOutcome {
+            data: HomeworkDetail {
+                source_url: None,
+                content: Some("旧内容".into()),
+                published_at: None,
+                due_at: None,
+                score: None,
+                status: HomeworkStatus::Submitted,
+                status_detail: None,
+                submitted_at: None,
+            },
+            fetched_at: "2026-11-23T11:00:00+08:00".into(),
+            from_cache: true,
+            stale: true,
+            failure: None,
+        }));
+        assert!(stale_without_failure.stale);
+        assert!(stale_without_failure.failure.is_none());
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn submit_file_distinguishes_gate_timeout_from_in_flight_timeout() {
+        let _serial = TEST_GATE.lock().await;
+        let write = SESSION_ACCESS.write().await;
+        let queued = submit_file("sy2501001".into(), "handle-1".into(), true, false).await;
+        assert_eq!(
+            queued.state, "notSubmitted",
+            "local gate timeout before HTTP must never falsely report uncertain"
+        );
+        drop(write);
+
+        let in_flight = mutation_response(map_submit_outcome(SubmitOutcome::InFlightTimeout));
+        assert_eq!(in_flight.state, "uncertain");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn configure_recovery_times_out_on_contended_file_write_gate_instead_of_hanging() {
+        let held = FILE_WRITE.lock().await;
+        let started = tokio::time::Instant::now();
+        let response = configure_recovery("sy2501001".into(), "/tmp/ginkgo-unused".into()).await;
+        assert!(response.configured.is_none());
+        assert!(matches!(
+            response.failure,
+            Some(FailureCode::ServiceUnavailable)
+        ));
+        assert_eq!(started.elapsed(), GATE_BUDGET);
+        drop(held);
+    }
+
     #[tokio::test(start_paused = true)]
     async fn homework_coalescing_gate_times_out_instead_of_waiting_forever() {
         let held = HOMEWORK_READ_GATE.lock().await;
         let started = tokio::time::Instant::now();
         assert!(
-            try_coalesce_homework().await.is_none(),
+            try_coalesce(&HOMEWORK_READ_GATE).await.is_none(),
             "stalled peer must not block homework coalescing indefinitely"
         );
         assert_eq!(started.elapsed(), std::time::Duration::from_secs(3));
         drop(held);
         assert!(
-            try_coalesce_homework().await.is_some(),
+            try_coalesce(&HOMEWORK_READ_GATE).await.is_some(),
             "uncontended homework read acquires coalescing gate immediately"
         );
     }

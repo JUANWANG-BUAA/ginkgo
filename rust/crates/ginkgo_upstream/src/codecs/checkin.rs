@@ -446,8 +446,8 @@ mod tests {
 }
 
 /// Match Apple STATUS + result.stuSignStatus confirmation, never assume HTTP 200.
-pub fn parse_sign_in(value: &Value) -> super::mutation::MutationOutcome {
-    use super::mutation::{MutationOutcome as Outcome, MutationState};
+pub fn parse_sign_in(value: &Value) -> ginkgo_domain::features::mutation::MutationOutcome {
+    use ginkgo_domain::features::mutation::{MutationOutcome as Outcome, MutationState};
     let Some(status) = text(value, "STATUS") else {
         return Outcome::uncertain();
     };
@@ -484,7 +484,7 @@ pub fn parse_sign_in(value: &Value) -> super::mutation::MutationOutcome {
 #[cfg(test)]
 mod mutation_tests {
     use super::*;
-    use crate::codecs::mutation::MutationState;
+    use ginkgo_domain::features::mutation::MutationState;
     #[test]
     fn sign_in_requires_business_and_student_confirmation() {
         assert_eq!(

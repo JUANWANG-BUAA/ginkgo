@@ -1,4 +1,8 @@
-use super::{session_service::SchoolClient, AppError};
+use super::{
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+    AppError,
+};
 use crate::{adapters::campus_card_http, auth::CredentialVault, foundation::http::HttpTransport};
 use ginkgo_domain::{features::campus_card::CampusCardBalance, ports::CampusCardBalanceSource};
 
@@ -18,20 +22,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CampusCardBalanceSource
     for SchoolClient<T, V>
 {
     async fn campus_card_balance(&self) -> Result<CampusCardBalance, AppError> {
-        let mut owner = self.account_owner()?;
-        let result = match self.fetch_campus_card_balance().await {
-            Err(error) if error.code == crate::ErrorCode::SessionExpired => {
-                self.check_account_owner(&owner)?;
-                self.silent_login().await?;
-                // Silent recovery increments identity generation once for the
-                // same account; a sign-out or account switch still fails closed.
-                owner.generation = owner.generation.wrapping_add(1);
-                self.check_account_owner(&owner)?;
-                self.fetch_campus_card_balance().await
-            }
-            other => other,
-        };
-        self.check_account_owner(&owner)?;
+        let owner = TrackedOwner::capture(self)?;
+        let result = self
+            .run_with_recovery(&owner, RecoveryPolicy::SESSION_ONLY, || {
+                self.fetch_campus_card_balance()
+            })
+            .await;
+        owner.check(self)?;
         result
     }
 }

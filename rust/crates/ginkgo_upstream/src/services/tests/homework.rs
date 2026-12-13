@@ -273,6 +273,7 @@ async fn homework_changed_body_preserves_cached_text_and_native_ids_share_cache(
         homework::parse_detail(&fixture("homework", "spoc-detail-normal-v1.json")["input"])
             .expect("synthetic detail");
     service
+        .modules
         .snapshots
         .homework_details
         .lock()

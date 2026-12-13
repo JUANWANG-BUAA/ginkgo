@@ -55,6 +55,9 @@ pub struct PersistedSession {
 
 impl PersistedSession {
     pub const MAX_AGE_MS: i64 = 24 * 60 * 60 * 1000;
+    /// Tolerate minor backward NTP clock adjustments without discarding a valid
+    /// persisted session, while still rejecting tampered far-future timestamps.
+    pub const MAX_CLOCK_SKEW_MS: i64 = 5 * 60 * 1000;
 
     pub fn new(
         account: String,
@@ -81,9 +84,10 @@ impl PersistedSession {
             // Never guess which jar owns their authenticated identity.
             && self.route != RouteMode::Automatic
             && (route == RouteMode::Automatic || self.route == route)
-            && self.saved_at_ms <= now_ms
+            && self.saved_at_ms <= now_ms.saturating_add(Self::MAX_CLOCK_SKEW_MS)
             && now_ms.saturating_sub(self.saved_at_ms) <= Self::MAX_AGE_MS
-            && (!self.cookies.direct.is_empty() || !self.cookies.webvpn.is_empty())
+            && (self.cookies.direct.has_live_cookies(now_ms)
+                || self.cookies.webvpn.has_live_cookies(now_ms))
             && self.cookies.direct.is_sane()
             && self.cookies.webvpn.is_sane()
     }
@@ -245,24 +249,23 @@ impl<T: HttpTransport> Session<T> {
     }
 
     async fn persist_cookie_update(&self) {
+        let _ = self.persist_cookie_update_checked().await;
+    }
+
+    pub(super) async fn persist_cookie_update_checked(&self) -> Result<(), AppError> {
         let persistor = self
             .cookie_persistor
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
             .clone();
         let Some(persistor) = persistor else {
-            return;
+            return Ok(());
         };
         let gate = Arc::clone(&self.cookie_persist_gate).lock_owned().await;
         if let Some(persist) = persistor(self.cookie_snapshot()) {
-            // Keep the gate held until the blocking vault write completes,
-            // even if a caller deadline cancels this future.
-            let _ = tokio::spawn(async move {
-                let _gate = gate;
-                persist.await;
-            })
-            .await;
+            spawn_serialized(gate, persist).await?;
         }
+        Ok(())
     }
 
     /// Serialize an explicit session-snapshot save through the same gate as
@@ -278,12 +281,7 @@ impl<T: HttpTransport> Session<T> {
     {
         let gate = Arc::clone(&self.cookie_persist_gate).lock_owned().await;
         let fut = write(self.cookie_snapshot())?;
-        tokio::spawn(async move {
-            let _gate = gate;
-            fut.await
-        })
-        .await
-        .map_err(|_| AppError::credential_store())?
+        spawn_serialized(gate, fut).await?
     }
 
     /// How often one of the cookie-jar locks was recovered from a poisoned
@@ -294,11 +292,11 @@ impl<T: HttpTransport> Session<T> {
     }
 
     pub fn webvpn_cookie_present(&self) -> bool {
-        !self.webvpn_jar.lock().is_empty()
+        self.webvpn_jar.lock().has_live_cookies(CookieJar::now_ms())
     }
 
     pub fn direct_cookie_present(&self) -> bool {
-        !self.direct_jar.lock().is_empty()
+        self.direct_jar.lock().has_live_cookies(CookieJar::now_ms())
     }
 
     /// CGYY is direct-only. Never mutate the shared route across an await.
@@ -306,15 +304,16 @@ impl<T: HttpTransport> Session<T> {
         self.send_routed(request, RouteMode::Direct).await
     }
 
-    /// Rust-only access for CGYY's documented SSO cookie; never bridged to Dart.
-    pub(crate) fn cgyy_sso_token(&self) -> Option<String> {
-        let header = self.direct_jar.lock().header_for(
-            "https://cgyy.buaa.edu.cn/venue-zhjs-server/",
-            CookieJar::now_ms(),
-        )?;
+    /// Rust-only lookup of one live cookie from the direct jar; never bridged to Dart.
+    pub(crate) fn direct_cookie_value(&self, url: &str, name: &str) -> Option<String> {
+        let header = self
+            .direct_jar
+            .lock()
+            .header_for(url, CookieJar::now_ms())?;
+        let prefix = format!("{name}=");
         header.split(';').map(str::trim).find_map(|part| {
-            part.strip_prefix("sso_buaa_zhjs_token=")
-                .filter(|v| !v.is_empty())
+            part.strip_prefix(&prefix)
+                .filter(|value| !value.is_empty())
                 .map(str::to_owned)
         })
     }
@@ -358,13 +357,11 @@ impl<T: HttpTransport> Session<T> {
             let Some(location) = response.header("location") else {
                 return Ok(response);
             };
-            let next = redirect::resolve_get(location, &response.final_url)?;
-            if !is_allowed_redirect_host(&next, initial_host.as_deref()) {
-                return Err(AppError::with_detail(
-                    crate::ErrorCode::ChangedResponse,
-                    "untrusted_redirect",
-                ));
-            }
+            let next = redirect::resolve_get_for_host(
+                location,
+                &response.final_url,
+                initial_host.as_deref(),
+            )?;
             current = HttpRequest::get(next);
             current.response_limit = response_limit;
             current.binary_response = binary_response;
@@ -393,19 +390,43 @@ impl<T: HttpTransport> Session<T> {
     /// Send once, then retry a safe GET once through WebVPN when automatic
     /// mode sees a school access-policy block. POST bodies are never replayed.
     pub async fn send_with_fallback(&self, request: HttpRequest) -> Result<HttpResponse, AppError> {
-        let safe_to_retry = request.method == HttpMethod::Get;
         // Capture the route actually used by this attempt. Another concurrent
         // read may switch Automatic -> WebVpn while this direct request waits.
         let (attempted_route, epoch, owner) = self.route_attempt();
         let response = self
             .send_routed_at(request.clone(), attempted_route, epoch)
             .await;
-        if attempted_route == RouteMode::Direct && automatic_route::can_migrate(&request, &response)
+        if attempted_route == RouteMode::Direct
+            && automatic_route::can_migrate(&request, &response)
+            && let Some(owner) = owner
         {
-            if let Some(owner) = owner {
-                return self.verified_business_fallback(request, epoch, owner).await;
-            }
+            return self.verified_business_fallback(request, epoch, owner).await;
         }
+        self.retry_automatic_via_webvpn(request, attempted_route, response)
+            .await
+    }
+
+    /// Authentication GETs may probe WebVPN once after a direct failure.
+    /// Password POSTs use `send` and are never replayed by this helper.
+    pub async fn send_auth(&self, mut request: HttpRequest) -> Result<HttpResponse, AppError> {
+        if request.header_value("Accept").is_none() {
+            request.set_header("Accept", "application/json");
+        }
+        let attempted_route = self.route();
+        let response = self.send_routed(request.clone(), attempted_route).await;
+        self.retry_automatic_via_webvpn(request, attempted_route, response)
+            .await
+    }
+
+    async fn retry_automatic_via_webvpn(
+        &self,
+        request: HttpRequest,
+        attempted_route: RouteMode,
+        response: Result<HttpResponse, AppError>,
+    ) -> Result<HttpResponse, AppError> {
+        let safe_to_retry = request.method == HttpMethod::Get;
+        // A safe read that cannot reach the campus or is blocked by campus
+        // access policy is retried once through WebVPN; POSTs are never replayed.
         let should_fallback = match &response {
             Ok(response) => response.status == 483 || cas::is_access_policy_denied(&response.body),
             Err(error) => safe_to_retry && error.code == crate::ErrorCode::NetworkUnreachable,
@@ -419,39 +440,15 @@ impl<T: HttpTransport> Session<T> {
             return response;
         }
         let fallback = self.send_routed(request, RouteMode::WebVpn).await;
-        if fallback.is_ok() {
-            self.activate_automatic_webvpn_fallback();
-        }
-        fallback
-    }
-
-    /// Authentication GETs may probe WebVPN once after a direct failure.
-    /// Password POSTs use `send` and are never replayed by this helper.
-    pub async fn send_auth(&self, mut request: HttpRequest) -> Result<HttpResponse, AppError> {
-        if request.header_value("Accept").is_none() {
-            request
-                .headers
-                .insert("Accept".into(), "application/json".into());
-        }
-        let attempted_route = self.route();
-        let response = self.send_routed(request.clone(), attempted_route).await;
-        let safe_to_retry = request.method == HttpMethod::Get;
-        // A safe read that cannot reach the campus is the signal that opened
-        // the gateway in the first place: retrying it through WebVPN is also
-        // what establishes the gateway session the later module reads need.
-        // POSTs are still never replayed, so the password is submitted once.
-        let blocked = match &response {
-            Ok(response) => response.status == 483 || cas::is_access_policy_denied(&response.body),
-            Err(error) => safe_to_retry && error.code == crate::ErrorCode::NetworkUnreachable,
-        };
-        if !blocked || !safe_to_retry || attempted_route != RouteMode::Automatic {
-            return response;
-        }
-        if !matches!(self.route(), RouteMode::Automatic | RouteMode::WebVpn) {
-            return response;
-        }
-        let fallback = self.send_routed(request, RouteMode::WebVpn).await;
-        if fallback.is_ok() {
+        // Only commit Automatic -> WebVpn when the gateway itself answered
+        // healthily; a 483 / 5xx gateway outage must not pin WebVPN permanently.
+        if matches!(
+            &fallback,
+            Ok(resp)
+                if resp.status != 483
+                    && !(500..600).contains(&resp.status)
+                    && !cas::is_access_policy_denied(&resp.body)
+        ) {
             self.activate_automatic_webvpn_fallback();
         }
         fallback
@@ -600,19 +597,86 @@ mod persisted_session_tests {
             Some("gateway=GW-fixture".into())
         );
     }
+
+    #[test]
+    fn persisted_session_tolerates_minor_backward_clock_skew_and_rejects_expired_only_jars() {
+        let now = CookieJar::now_ms();
+        let mut direct = CookieJar::new();
+        direct.store(
+            "https://sso.buaa.edu.cn/login",
+            "CASTGC=TGT-short; Max-Age=60; Path=/; Secure",
+            now,
+        );
+        let record = PersistedSession::new(
+            "sy2501001".into(),
+            "合成用户".into(),
+            RouteMode::Direct,
+            SessionCookies {
+                direct,
+                webvpn: CookieJar::new(),
+            },
+        );
+        let saved_at = record.saved_at_ms;
+        // 4 minutes of backward NTP clock skew stays usable; > 5 minutes is rejected.
+        assert!(record.is_usable_for(RouteMode::Automatic, saved_at - 4 * 60 * 1000));
+        assert!(!record.is_usable_for(RouteMode::Automatic, saved_at - 6 * 60 * 1000));
+        // Once all cookies in the jar have expired at `now_ms`, the snapshot is unusable.
+        assert!(!record.is_usable_for(RouteMode::Automatic, saved_at + 120 * 1000));
+    }
 }
 
 fn normalize_gateway_response(mut response: HttpResponse) -> HttpResponse {
+    let raw_final_url = response.final_url.clone();
     response.final_url = webvpn::unwrap(&response.final_url);
     if let Some(location) = response.headers.get("location").cloned() {
-        if let Some(resolved) = webvpn::resolve_redirect(&location, &response.final_url) {
-            // Gateway-owned pages (/login, /faq) have no upstream equivalent.
-            if !is_gateway(&resolved) {
-                response.headers.insert("location".into(), resolved);
+        if is_gateway(&raw_final_url) && is_gateway_owned_relative_location(&location) {
+            if let Ok(resolved) = url::Url::parse(&format!(
+                "https://{}{}",
+                webvpn::GATEWAY_HOST,
+                location.trim()
+            )) {
+                response.headers.insert("location".into(), resolved.into());
             }
+        } else if let Some(resolved) = webvpn::resolve_redirect(&location, &response.final_url)
+            && !is_gateway(&resolved)
+        {
+            // Gateway-owned pages (/login, /faq) have no upstream equivalent.
+            response.headers.insert("location".into(), resolved);
         }
     }
     response
+}
+
+fn is_gateway_owned_relative_location(location: &str) -> bool {
+    let trimmed = location.trim();
+    let path = trimmed.split(['?', '#']).next().unwrap_or("");
+    path.trim_end_matches('/') == "/login"
+}
+
+/// Keep the persistence gate held until the blocking vault write finishes,
+/// even if a caller deadline cancels this future; fall back safely when polled
+/// outside a Tokio runtime so `Session` never panics on non-Tokio executors.
+pub(super) async fn spawn_serialized<R, Fut>(
+    gate: tokio::sync::OwnedMutexGuard<()>,
+    fut: Fut,
+) -> Result<R, AppError>
+where
+    R: Send + 'static,
+    Fut: Future<Output = R> + Send + 'static,
+{
+    match tokio::runtime::Handle::try_current() {
+        Ok(handle) => handle
+            .spawn(async move {
+                let _gate = gate;
+                fut.await
+            })
+            .await
+            .map_err(|_| AppError::credential_store()),
+        Err(_) => {
+            let _gate = gate;
+            Ok(fut.await)
+        }
+    }
 }
 
 fn is_gateway(url: &str) -> bool {
@@ -620,19 +684,6 @@ fn is_gateway(url: &str) -> bool {
         .ok()
         .and_then(|url| url.host_str().map(str::to_ascii_lowercase))
         .is_some_and(|host| host == webvpn::GATEWAY_HOST)
-}
-
-fn is_allowed_redirect_host(target: &str, initial_host: Option<&str>) -> bool {
-    let Ok(url) = url::Url::parse(target) else {
-        return false;
-    };
-    let Some(host) = url.host_str().map(str::to_ascii_lowercase) else {
-        return false;
-    };
-    if host == "buaa.edu.cn" || host.ends_with(".buaa.edu.cn") {
-        return true;
-    }
-    initial_host.is_some_and(|initial| host == initial)
 }
 
 #[cfg(test)]

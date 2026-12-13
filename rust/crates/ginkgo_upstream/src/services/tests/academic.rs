@@ -201,7 +201,7 @@ async fn today_reads_caches_and_keeps_the_last_timeline() {
         .expect("signed in");
 
     let first = service.load_today(false).await.expect("today");
-    assert_eq!(first.courses.len(), 2);
+    assert_eq!(first.data.courses.len(), 2);
     assert!(!first.from_cache);
     let second = service.load_today(false).await.expect("cached today");
     assert!(second.from_cache);
@@ -209,7 +209,7 @@ async fn today_reads_caches_and_keeps_the_last_timeline() {
 
     let stale = service.load_today(true).await.expect("stale today");
     assert!(stale.stale && stale.from_cache);
-    assert_eq!(stale.courses.len(), 2);
+    assert_eq!(stale.data.courses.len(), 2);
     assert_eq!(
         stale.failure.expect("failure").code,
         ErrorCode::ServiceUnavailable
@@ -242,10 +242,10 @@ async fn grades_discover_the_selected_term_and_summarize() {
         .expect("signed in");
 
     let first = service.load_grades(None, false).await.expect("grades");
-    assert_eq!(first.term_id, "2026-2027-1");
-    assert_eq!(first.courses.len(), 2);
-    assert!((first.summary.credit_total - 7.0).abs() < 0.001);
-    assert!(first.summary.weighted_average.is_some());
+    assert_eq!(first.data.term_id, "2026-2027-1");
+    assert_eq!(first.data.courses.len(), 2);
+    assert!((first.data.summary.credit_total - 7.0).abs() < 0.001);
+    assert!(first.data.summary.weighted_average.is_some());
     assert!(!first.from_cache);
     assert_eq!(transport.request_count(), 9);
 
@@ -279,7 +279,7 @@ async fn explicit_grade_term_skips_schedule_discovery() {
         .load_grades(Some("2026-2027-1"), false)
         .await
         .expect("grades");
-    assert_eq!(grades.term_id, "2026-2027-1");
+    assert_eq!(grades.data.term_id, "2026-2027-1");
     assert_eq!(transport.request_count(), 7);
 }
 
@@ -550,7 +550,7 @@ async fn confirmed_undergraduate_portal_propagates_byxt_failure_without_hitting_
         .expect_err("confirmed undergraduate must surface BYXT error directly");
     assert_eq!(error.code, ErrorCode::ServiceUnavailable);
     assert_eq!(error.detail, None);
-    assert!(!service.identity.lock().graduate_schedule);
+    assert!(!service.with_module_tokens(|tokens| tokens.graduate_schedule));
     assert_eq!(
         transport.request_count(),
         count_after_login + 2,

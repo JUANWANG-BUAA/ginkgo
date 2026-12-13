@@ -1,12 +1,14 @@
 //! API.md §6I read-only portal metrics (`it.buaa.edu.cn`) & campus network traffic
 //! (`zfw.buaa.edu.cn`). Reuses shared SSO cookies, never submits passwords or recharge forms.
+use super::{
+    gateway::{check_gateway_response, resolve_gateway_aware_redirect, upgrade_http_to_https},
+    headers::DESKTOP_UA,
+    redirect_chain::{follow_get_redirects, RedirectOutcome, RedirectStep},
+};
 use crate::{
     auth::{cas, session::Session},
     codecs::network_account::{self, KEY_BOOK_NUM, KEY_CLOUD_DRIVE, KEY_MAIL_UNREAD, KEY_NET_FEE},
-    foundation::{
-        http::{HttpRequest, HttpResponse, HttpTransport},
-        webvpn,
-    },
+    foundation::http::{HttpRequest, HttpTransport},
     AppError, ErrorCode,
 };
 use ginkgo_domain::features::network_account::{NetworkTrafficProduct, PortalMetricValue};
@@ -26,7 +28,6 @@ pub const ZFW_HOME: &str = "https://zfw.buaa.edu.cn/home";
 
 const JSON_LIMIT: usize = 512 * 1024;
 const HTML_LIMIT: usize = 4 * 1024 * 1024;
-const DESKTOP_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0";
 
 pub(crate) struct PortalMetricsSnapshot {
     pub net_fee_minor: Option<i64>,
@@ -36,56 +37,18 @@ pub(crate) struct PortalMetricsSnapshot {
     pub cloud_drive_free: Option<PortalMetricValue>,
 }
 
-fn is_gateway_login_url(raw: &str) -> bool {
-    url::Url::parse(raw).is_ok_and(|url| {
-        url.host_str()
-            .is_some_and(|h| h.eq_ignore_ascii_case(webvpn::GATEWAY_HOST))
-            && url.path().trim_end_matches('/').ends_with("/login")
-    })
-}
-
-fn check_gateway_response(response: &HttpResponse) -> Result<(), AppError> {
-    if is_gateway_login_url(&response.final_url) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
-    }
-    if matches!(response.status, 301 | 302 | 303 | 307 | 308) {
-        if let Some(location) = response.header("location") {
-            let joined = url::Url::parse(&response.final_url)
-                .and_then(|base| base.join(location.trim()))
-                .ok();
-            if is_gateway_login_url(location.trim())
-                || joined.is_some_and(|u| is_gateway_login_url(u.as_str()))
-            {
-                return Err(AppError::with_detail(
-                    ErrorCode::AccessPolicyDenied,
-                    "webvpn_login_required",
-                ));
-            }
-        }
-    }
-    Ok(())
-}
-
 fn resolve_https_target(
     location: &str,
     base: &str,
     allowed_host: &str,
 ) -> Result<url::Url, AppError> {
-    let resolved = webvpn::resolve_redirect(location, base).ok_or_else(AppError::changed)?;
-    if is_gateway_login_url(&resolved) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
-    }
-    crate::auth::redirect::reject_reported_error(&resolved)?;
-    let mut parsed = url::Url::parse(&resolved).map_err(|_| AppError::changed())?;
-    if !parsed.username().is_empty() || parsed.password().is_some() {
-        return Err(AppError::changed());
-    }
+    let mut parsed = resolve_gateway_aware_redirect(
+        location,
+        base,
+        AppError::changed,
+        AppError::changed,
+        AppError::changed,
+    )?;
     let valid_port = match parsed.scheme() {
         "https" => parsed.port_or_known_default() == Some(443),
         "http" => {
@@ -108,12 +71,7 @@ fn resolve_https_target(
     if !allowed {
         return Err(AppError::changed());
     }
-    if parsed.scheme() == "http" {
-        parsed
-            .set_scheme("https")
-            .map_err(|()| AppError::changed())?;
-        parsed.set_port(None).map_err(|()| AppError::changed())?;
-    }
+    upgrade_http_to_https(&mut parsed)?;
     Ok(parsed)
 }
 
@@ -154,46 +112,47 @@ async fn portal_json_get<T: HttpTransport>(
 pub(crate) async fn bootstrap_portal<T: HttpTransport>(
     session: &Session<T>,
 ) -> Result<(), AppError> {
-    let mut current = PORTAL_LOGIN_START.to_owned();
-    let mut landed_portal = false;
-    for _ in 0..10 {
-        let mut req = HttpRequest::get(&current)
-            .header("User-Agent", DESKTOP_UA)
-            .header("Accept", "text/html,*/*")
-            .header("Referer", PORTAL_HOME);
-        req.response_limit = Some(HTML_LIMIT);
-        let resp = session.send_with_fallback(req).await?;
-        check_gateway_response(&resp)?;
-        if matches!(resp.status, 301 | 302 | 303 | 307 | 308) {
-            let location = resp.header("location").ok_or_else(AppError::changed)?;
-            current = resolve_https_target(location, &resp.final_url, "it.buaa.edu.cn")?.into();
-            continue;
-        }
-        if resp.status == 401 {
-            return Err(AppError::session_expired());
-        }
-        if resp.status == 403 {
-            return Err(AppError::module_auth_required());
-        }
-        if resp.status != 200 {
-            return Err(AppError::unavailable());
-        }
-        let landed = url::Url::parse(&resp.final_url).map_err(|_| AppError::changed())?;
-        if landed.host_str() == Some("sso.buaa.edu.cn")
-            || cas::is_login_redirect(&resp.final_url, &resp.body)
-        {
-            return Err(AppError::session_expired());
-        }
-        if landed.host_str() == Some("it.buaa.edu.cn")
-            && !landed.path().starts_with("/manage/common/login")
-        {
-            landed_portal = true;
-            break;
-        }
-        return Err(AppError::changed());
+    let resp = match follow_get_redirects(
+        session,
+        PORTAL_LOGIN_START.to_owned(),
+        10,
+        |current| {
+            let mut req = HttpRequest::get(current)
+                .header("User-Agent", DESKTOP_UA)
+                .header("Accept", "text/html,*/*")
+                .header("Referer", PORTAL_HOME);
+            req.response_limit = Some(HTML_LIMIT);
+            req
+        },
+        |location, base| {
+            let next = resolve_https_target(location, base, "it.buaa.edu.cn")?;
+            Ok(RedirectStep::Continue(next.into()))
+        },
+    )
+    .await?
+    {
+        RedirectOutcome::Response(resp) => resp,
+        RedirectOutcome::ShortCircuit(()) => unreachable!(),
+    };
+    if resp.status == 401 {
+        return Err(AppError::session_expired());
     }
-    if !landed_portal {
-        return Err(AppError::new(ErrorCode::RedirectLimit));
+    if resp.status == 403 {
+        return Err(AppError::module_auth_required());
+    }
+    if resp.status != 200 {
+        return Err(AppError::unavailable());
+    }
+    let landed = url::Url::parse(&resp.final_url).map_err(|_| AppError::changed())?;
+    if landed.host_str() == Some("sso.buaa.edu.cn")
+        || cas::is_login_redirect(&resp.final_url, &resp.body)
+    {
+        return Err(AppError::session_expired());
+    }
+    if landed.host_str() != Some("it.buaa.edu.cn")
+        || landed.path().starts_with("/manage/common/login")
+    {
+        return Err(AppError::changed());
     }
     let info_val = portal_json_get(session, PORTAL_INFO).await?;
     network_account::parse_portal_info(&info_val)
@@ -291,44 +250,50 @@ pub(crate) async fn fetch_portal_metrics<T: HttpTransport>(
 }
 
 pub(crate) async fn bootstrap_zfw<T: HttpTransport>(session: &Session<T>) -> Result<(), AppError> {
-    let mut current = ZFW_CAS_START.to_owned();
-    for _ in 0..10 {
-        let mut req = HttpRequest::get(&current)
-            .header("User-Agent", DESKTOP_UA)
-            .header("Accept", "text/html,*/*")
-            .header("Referer", ZFW_HOME);
-        req.response_limit = Some(HTML_LIMIT);
-        let resp = session.send_with_fallback(req).await?;
-        check_gateway_response(&resp)?;
-        if matches!(resp.status, 301 | 302 | 303 | 307 | 308) {
-            let location = resp.header("location").ok_or_else(AppError::changed)?;
-            current = resolve_https_target(location, &resp.final_url, "zfw.buaa.edu.cn")?.into();
-            continue;
-        }
-        if resp.status == 401 {
-            return Err(AppError::session_expired());
-        }
-        if resp.status == 403 {
-            return Err(AppError::module_auth_required());
-        }
-        if resp.status != 200 {
-            return Err(AppError::unavailable());
-        }
-        let landed = url::Url::parse(&resp.final_url).map_err(|_| AppError::changed())?;
-        if landed.host_str() == Some("sso.buaa.edu.cn")
-            || cas::is_login_redirect(&resp.final_url, &resp.body)
-        {
-            return Err(AppError::session_expired());
-        }
-        if landed.host_str() == Some("zfw.buaa.edu.cn")
-            && landed.path().trim_end_matches('/') != "/login"
-            && !resp.body.contains("/sso/cas/index")
-        {
-            return Ok(());
-        }
+    let resp = match follow_get_redirects(
+        session,
+        ZFW_CAS_START.to_owned(),
+        10,
+        |current| {
+            let mut req = HttpRequest::get(current)
+                .header("User-Agent", DESKTOP_UA)
+                .header("Accept", "text/html,*/*")
+                .header("Referer", ZFW_HOME);
+            req.response_limit = Some(HTML_LIMIT);
+            req
+        },
+        |location, base| {
+            let next = resolve_https_target(location, base, "zfw.buaa.edu.cn")?;
+            Ok(RedirectStep::Continue(next.into()))
+        },
+    )
+    .await?
+    {
+        RedirectOutcome::Response(resp) => resp,
+        RedirectOutcome::ShortCircuit(()) => unreachable!(),
+    };
+    if resp.status == 401 {
+        return Err(AppError::session_expired());
+    }
+    if resp.status == 403 {
         return Err(AppError::module_auth_required());
     }
-    Err(AppError::new(ErrorCode::RedirectLimit))
+    if resp.status != 200 {
+        return Err(AppError::unavailable());
+    }
+    let landed = url::Url::parse(&resp.final_url).map_err(|_| AppError::changed())?;
+    if landed.host_str() == Some("sso.buaa.edu.cn")
+        || cas::is_login_redirect(&resp.final_url, &resp.body)
+    {
+        return Err(AppError::session_expired());
+    }
+    if landed.host_str() == Some("zfw.buaa.edu.cn")
+        && landed.path().trim_end_matches('/') != "/login"
+        && !resp.body.contains("/sso/cas/index")
+    {
+        return Ok(());
+    }
+    Err(AppError::module_auth_required())
 }
 
 async fn read_zfw_home_once<T: HttpTransport>(
@@ -388,6 +353,7 @@ pub(crate) async fn fetch_traffic<T: HttpTransport>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::foundation::http::HttpResponse;
     use crate::test_support::MockTransport;
     use serde_json::json;
 

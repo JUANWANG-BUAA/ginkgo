@@ -34,13 +34,17 @@ async fn main() {
         std::process::exit(2);
     }
     let mut input = String::new();
-    io::stdin().read_to_string(&mut input).unwrap();
+    io::stdin()
+        .read_to_string(&mut input)
+        .expect("read credentials from stdin");
     let mut parts = input.lines();
     let account = parts.next().unwrap_or("").to_owned();
     let password = parts.next().unwrap_or("").to_owned();
     drop(input);
     let service = SchoolClient::new(
-        Session::new(Trace(ReqwestTransport::new().unwrap())),
+        Session::new(Trace(
+            ReqwestTransport::new().expect("create reqwest transport"),
+        )),
         MemoryVault::default(),
     );
     if std::env::args().any(|a| a == "--webvpn") {
@@ -72,6 +76,6 @@ async fn main() {
     service.sign_out().await;
     tokio::task::spawn_blocking(move || drop(service))
         .await
-        .unwrap();
+        .expect("drop service on blocking thread");
     println!("DONE read-only; no upload or submission calls");
 }

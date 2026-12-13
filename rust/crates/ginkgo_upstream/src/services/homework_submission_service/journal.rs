@@ -109,6 +109,13 @@ fn root(files: &HomeworkFiles) -> Result<&Path, AppError> {
         )
     })
 }
+pub(super) fn record_path(
+    root: &Path,
+    account: &str,
+    assignment: &str,
+) -> Result<PathBuf, AppError> {
+    path(root, account, assignment)
+}
 fn path(root: &Path, account: &str, assignment: &str) -> Result<PathBuf, AppError> {
     Ok(account_directory(root, account)?.join(format!("{}.json", digest(assignment))))
 }
@@ -241,18 +248,23 @@ pub(super) fn write_record(root: &Path, account: &str, record: &Record) -> Resul
         .map_err(|_| AppError::unavailable())?;
     sync_directory(path.parent().ok_or_else(AppError::invalid)?)
 }
-/// The facts `clear` needs, snapshotted under the lock so the deletion itself
-/// can run outside it.
-pub(super) fn clear_target(
-    files: &HomeworkFiles,
-    handle: &str,
-) -> Result<(PathBuf, String, String), AppError> {
+/// The facts `clear` needs, snapshotted under the lock with zero filesystem I/O
+/// so directory validation, file removal, and fsync all run outside the lock.
+pub(super) struct ClearTarget {
+    pub root: PathBuf,
+    pub account: String,
+    pub assignment: String,
+    pub file: String,
+}
+
+pub(super) fn clear_target(files: &HomeworkFiles, handle: &str) -> Result<ClearTarget, AppError> {
     let upload = files.uploads.get(handle).ok_or_else(AppError::invalid)?;
-    Ok((
-        path(root(files)?, &upload.owner.0, &upload.assignment)?,
-        upload.file.clone(),
-        upload.assignment.clone(),
-    ))
+    Ok(ClearTarget {
+        root: root(files)?.to_path_buf(),
+        account: upload.owner.0.clone(),
+        assignment: upload.assignment.clone(),
+        file: upload.file.clone(),
+    })
 }
 
 /// Delete only the exact positive-verified record, never acknowledge a negative/unknown read.
@@ -358,5 +370,34 @@ mod phase_tests {
         std::os::unix::fs::symlink(&root, &link).unwrap();
         assert!(prepare_root(link.to_str().unwrap()).is_err());
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn clear_target_performs_zero_filesystem_io_under_lock() {
+        let missing_root = std::env::temp_dir().join("ginkgo-definitely-missing-journal-root");
+        let mut files = HomeworkFiles::default();
+        adopt_root(&mut files, &missing_root).unwrap();
+        files.uploads.insert(
+            "handle-1".into(),
+            Upload {
+                owner: ("sy2501001".into(), 1),
+                assignment: "work-1".into(),
+                course: "course-1".into(),
+                file: "file-1".into(),
+                name: "report.pdf".into(),
+                size: 12,
+                created: Instant::now(),
+                state: State::Sent,
+                baseline: 0,
+            },
+        );
+        // Must succeed purely from memory without touching `missing_root` on disk.
+        let target = clear_target(&files, "handle-1").expect("memory-only clear target");
+        assert_eq!(target.root, missing_root);
+        assert_eq!(target.account, "sy2501001");
+        assert_eq!(target.assignment, "work-1");
+        assert_eq!(target.file, "file-1");
+        // Disk validation only happens later inside record_path on spawn_blocking.
+        assert!(record_path(&target.root, &target.account, &target.assignment).is_err());
     }
 }

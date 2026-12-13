@@ -1,5 +1,6 @@
 //! Domain outcome to FFI value mapping.
 use super::*;
+use crate::api::dto_mappers;
 
 pub(super) fn mutation_response(
     outcome: ginkgo_core::features::mutation::MutationOutcome,
@@ -24,26 +25,13 @@ pub(super) fn grade_response(outcome: GradeOutcome) -> GradeResponse {
         .map(failure)
         .unwrap_or((None, None));
     GradeResponse {
-        term_id: outcome.term_id,
-        summary: GradeSummary {
-            course_count: outcome.summary.course_count,
-            credit_total: outcome.summary.credit_total,
-            weighted_average: outcome.summary.weighted_average,
-            grade_point_average: outcome.summary.grade_point_average,
-        },
+        term_id: outcome.data.term_id,
+        summary: dto_mappers::grade_summary(outcome.data.summary),
         courses: outcome
+            .data
             .courses
             .into_iter()
-            .map(|course| GradeCourse {
-                id: course.id,
-                name: course.name,
-                code: course.code,
-                credit: course.credit,
-                score: course.score,
-                score_value: course.score_value,
-                score_type: course.score_type,
-                course_type: course.course_type,
-            })
+            .map(dto_mappers::grade_course)
             .collect(),
         fetched_at: Some(outcome.fetched_at),
         failure,
@@ -52,19 +40,7 @@ pub(super) fn grade_response(outcome: GradeOutcome) -> GradeResponse {
 }
 
 pub(super) fn grade_failure(failure: FailureCode, detail: Option<String>) -> GradeResponse {
-    GradeResponse {
-        term_id: String::new(),
-        courses: vec![],
-        summary: GradeSummary {
-            course_count: 0,
-            credit_total: 0.0,
-            weighted_average: None,
-            grade_point_average: None,
-        },
-        fetched_at: None,
-        failure: Some(failure),
-        failure_detail: detail,
-    }
+    dto_mappers::grade_failure(failure, detail)
 }
 
 pub(super) fn checkin_response(outcome: CheckInOutcome) -> CheckInResponse {
@@ -74,34 +50,12 @@ pub(super) fn checkin_response(outcome: CheckInOutcome) -> CheckInResponse {
         .map(failure)
         .unwrap_or((None, None));
     CheckInResponse {
-        date: outcome.date,
+        date: outcome.data.date,
         courses: outcome
+            .data
             .courses
             .into_iter()
-            .map(|course| CheckInCourseDto {
-                id: course.id,
-                course_id: course.course_id,
-                course_num: course.course_num,
-                course_name: course.course_name,
-                begins_at: course.begins_at,
-                ends_at: course.ends_at,
-                status: match course.status {
-                    ginkgo_core::features::checkin::CheckInStatus::NotSigned => {
-                        CheckInStatusDto::NotSigned
-                    }
-                    ginkgo_core::features::checkin::CheckInStatus::Signed => {
-                        CheckInStatusDto::Signed
-                    }
-                    ginkgo_core::features::checkin::CheckInStatus::Unknown => {
-                        CheckInStatusDto::Unknown
-                    }
-                },
-                teacher_name: course.teacher_name,
-                classroom_name: course.classroom_name,
-                merged_record_count: course.merged_record_count as i32,
-                conflicting: course.conflicting,
-                sign_in_allowed: Some(course.sign_in_allowed),
-            })
+            .map(dto_mappers::checkin_course)
             .collect(),
         fetched_at: Some(outcome.fetched_at),
         from_cache: outcome.from_cache,
@@ -112,15 +66,7 @@ pub(super) fn checkin_response(outcome: CheckInOutcome) -> CheckInResponse {
 }
 
 pub(super) fn checkin_failure(failure: FailureCode, detail: Option<String>) -> CheckInResponse {
-    CheckInResponse {
-        date: String::new(),
-        courses: vec![],
-        fetched_at: None,
-        from_cache: false,
-        stale: false,
-        failure: Some(failure),
-        failure_detail: detail,
-    }
+    dto_mappers::checkin_failure(failure, detail)
 }
 
 pub(super) fn today_response(outcome: TodayOutcome) -> TodayResponse {
@@ -130,16 +76,12 @@ pub(super) fn today_response(outcome: TodayOutcome) -> TodayResponse {
         .map(failure)
         .unwrap_or((None, None));
     TodayResponse {
-        date: outcome.date,
+        date: outcome.data.date,
         courses: outcome
+            .data
             .courses
             .into_iter()
-            .map(|course| TodayCourse {
-                name: course.name,
-                place: course.place,
-                time: course.time,
-                short_name: course.short_name,
-            })
+            .map(dto_mappers::today_course)
             .collect(),
         fetched_at: Some(outcome.fetched_at),
         failure,
@@ -158,22 +100,13 @@ pub(super) fn schedule_response(outcome: ScheduleOutcome) -> ScheduleResponse {
             .data
             .terms
             .into_iter()
-            .map(|term| ScheduleTerm {
-                id: term.id,
-                name: term.name,
-                selected: term.selected,
-            })
+            .map(dto_mappers::schedule_term)
             .collect(),
         weeks: outcome
             .data
             .weeks
             .into_iter()
-            .map(|week| ScheduleWeek {
-                number: week.number,
-                start_date: week.start_date.to_string(),
-                end_date: week.end_date.to_string(),
-                current: week.current,
-            })
+            .map(dto_mappers::schedule_week)
             .collect(),
         term_id: outcome.data.term_id,
         week_number: outcome.data.week_number,
@@ -181,37 +114,13 @@ pub(super) fn schedule_response(outcome: ScheduleOutcome) -> ScheduleResponse {
             .data
             .courses
             .into_iter()
-            .map(|course| ScheduleCourse {
-                id: course.id,
-                name: course.name,
-                day: course.day,
-                start_section: course.start_section,
-                end_section: course.end_section,
-                start_time: course.start_time,
-                end_time: course.end_time,
-                place: course.place,
-                teacher: course.teacher,
-                color: course.color,
-            })
+            .map(dto_mappers::schedule_course)
             .collect(),
         exams: outcome
             .data
             .exams
             .into_iter()
-            .map(|exam| ScheduleExam {
-                id: exam.id,
-                course_name: exam.course_name,
-                course_no: exam.course_no,
-                exam_time_description: exam.exam_time_description,
-                exam_date: exam.exam_date,
-                start_time: exam.start_time,
-                end_time: exam.end_time,
-                exam_place: exam.exam_place,
-                exam_seat_no: exam.exam_seat_no,
-                week: exam.week,
-                exam_status: exam.exam_status,
-                exam_type: exam.exam_type,
-            })
+            .map(dto_mappers::schedule_exam)
             .collect(),
         fetched_at: Some(outcome.fetched_at),
         failure,
@@ -220,65 +129,20 @@ pub(super) fn schedule_response(outcome: ScheduleOutcome) -> ScheduleResponse {
 }
 
 pub(super) fn schedule_failure(failure: FailureCode, detail: Option<String>) -> ScheduleResponse {
-    ScheduleResponse {
-        terms: vec![],
-        weeks: vec![],
-        term_id: String::new(),
-        week_number: 0,
-        courses: vec![],
-        exams: vec![],
-        fetched_at: None,
-        failure: Some(failure),
-        failure_detail: detail,
-    }
+    dto_mappers::schedule_failure(failure, detail)
 }
 
 pub(super) fn classroom_response(outcome: ClassroomOutcome) -> ClassroomResponse {
-    let (failure, failure_detail) = outcome
-        .failure
-        .as_ref()
-        .map(failure)
-        .unwrap_or((None, None));
-    ClassroomResponse {
-        buildings: outcome
-            .result
-            .buildings
-            .into_iter()
-            .map(|(name, rooms)| ClassroomBuilding {
-                name,
-                rooms: rooms
-                    .into_iter()
-                    .map(|room| ClassroomRow {
-                        section_states: room
-                            .section_states()
-                            .into_iter()
-                            .map(|(number, available)| SectionState { number, available })
-                            .collect(),
-                        id: room.room.id,
-                        name: room.room.name,
-                        floor: room.room.floorid,
-                        sections: room.sections,
-                        longest_run: room.longest_run as i32,
-                    })
-                    .collect(),
-            })
-            .collect(),
-        room_count: outcome.result.summary.room_count as i32,
-        building_count: outcome.result.summary.building_count as i32,
-        free_slot_count: outcome.result.summary.free_slot_count as i32,
-        fetched_at: Some(outcome.fetched_at),
-        from_cache: outcome.from_cache,
-        failure,
-        failure_detail,
-    }
+    dto_mappers::classroom_response_from_filter(
+        outcome.data,
+        Some(outcome.fetched_at),
+        outcome.from_cache,
+        outcome.failure.as_ref(),
+    )
 }
 
 pub(super) fn classroom_sort(sort: ClassroomSort) -> classroom_domain::Sort {
-    match sort {
-        ClassroomSort::Name => classroom_domain::Sort::Name,
-        ClassroomSort::Availability => classroom_domain::Sort::Availability,
-        ClassroomSort::Consecutive => classroom_domain::Sort::Consecutive,
-    }
+    dto_mappers::classroom_sort(sort)
 }
 
 pub(super) fn outcome_response(
@@ -345,12 +209,13 @@ pub(super) fn signed_out() -> SessionResponse {
 }
 
 pub(super) fn failure(error: &AppError) -> (Option<FailureCode>, Option<String>) {
-    (Some(error.code.clone().into()), error.detail.clone())
+    dto_mappers::failure(error)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::api::mirror::CheckInStatus as CheckInStatusDto;
     #[test]
     fn mutation_states_map_one_to_one_and_uncertainty_never_reads_accepted() {
         use ginkgo_core::features::mutation::{MutationOutcome, MutationState};
@@ -376,7 +241,7 @@ mod tests {
 
     #[test]
     fn checkin_status_maps_per_variant_and_copies_course_fields() {
-        use ginkgo_core::application::CheckInOutcome;
+        use ginkgo_core::application::{CheckInData, CheckInOutcome};
         use ginkgo_core::features::checkin::{CheckInCourse, CheckInStatus};
         let course = |status: CheckInStatus| CheckInCourse {
             id: format!("course-{status:?}"),
@@ -398,8 +263,10 @@ mod tests {
             (CheckInStatus::Unknown, CheckInStatusDto::Unknown),
         ];
         let outcome = CheckInOutcome {
-            date: "2026-10-25".into(),
-            courses: cases.iter().map(|(status, _)| course(*status)).collect(),
+            data: CheckInData {
+                date: "2026-10-25".into(),
+                courses: cases.iter().map(|(status, _)| course(*status)).collect(),
+            },
             fetched_at: "2026-10-25 08:00:00".into(),
             from_cache: true,
             stale: false,

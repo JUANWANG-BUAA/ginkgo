@@ -253,15 +253,15 @@ async fn read_modules(
         assert_eq!(checkin.unwrap_err().code, *code);
     } else {
         let checkin = checkin.unwrap();
-        assert_eq!(checkin.courses.len(), 1);
-        assert_eq!(checkin.courses[0].course_name, "软件工程");
+        assert_eq!(checkin.data.courses.len(), 1);
+        assert_eq!(checkin.data.courses[0].course_name, "软件工程");
         assert!(checkin.failure.is_none());
     }
     if let Some(("library", code)) = &failure {
         assert_eq!(library.unwrap_err().code, *code);
     } else {
         let library = library.unwrap();
-        assert_eq!(library.venues.len(), 1);
+        assert_eq!(library.data.len(), 1);
         assert!(library.failure.is_none());
     }
     assert_eq!(

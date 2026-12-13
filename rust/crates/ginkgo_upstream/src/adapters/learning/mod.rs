@@ -174,17 +174,15 @@ pub(super) async fn binary_request<T: HttpTransport>(
     {
         return Err(AppError::session_expired());
     }
-    if bytes.len() <= 8192 {
-        if let Ok(value) = serde_json::from_slice::<Value>(&bytes) {
-            if value.is_object()
-                && value.get("code").is_some()
-                && (value.get("content").is_some() || value.get("msg").is_some())
-            {
-                // A recognized school error envelope is not a file, even with
-                // an attachment header. Ordinary JSON documents remain valid.
-                crate::codecs::homework::content(&value)?;
-            }
-        }
+    if bytes.len() <= 8192
+        && let Ok(value) = serde_json::from_slice::<Value>(&bytes)
+        && value.is_object()
+        && value.get("code").is_some()
+        && (value.get("content").is_some() || value.get("msg").is_some())
+    {
+        // A recognized school error envelope is not a file, even with
+        // an attachment header. Ordinary JSON documents remain valid.
+        crate::codecs::homework::content(&value)?;
     }
     Ok(bytes)
 }

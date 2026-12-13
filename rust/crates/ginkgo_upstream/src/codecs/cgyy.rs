@@ -3,7 +3,7 @@ use crate::AppError;
 pub use ginkgo_domain::features::cgyy::*;
 use serde_json::Value;
 pub fn number(v: &Value) -> Option<i64> {
-    v.as_i64().or_else(|| v.as_str()?.parse().ok())
+    crate::codecs::json::i64_value(v)
 }
 fn text(v: &Value) -> String {
     v.as_str()
@@ -163,16 +163,15 @@ pub fn week_start(value: &Value) -> Option<String> {
 }
 /// Conservative local cancellation gate; the mutation service rechecks fresh data.
 pub(crate) fn can_cancel(row: &Value) -> bool {
-    let start = chrono::NaiveDateTime::parse_from_str(
-        &text(&row["reservationStartDate"]),
-        "%Y-%m-%d %H:%M:%S",
-    )
-    .ok();
+    let start = text(&row["reservationStartDate"]);
     let now: chrono::DateTime<chrono::Utc> = std::time::SystemTime::now().into();
     let now = now.with_timezone(&chrono_tz::Asia::Shanghai).naive_local();
-    matches!(number(&row["orderStatus"]), Some(1 | 3))
-        && number(&row["checkStatus"]).is_some_and(|s| (0..=6).contains(&s))
-        && start.is_some_and(|start| now < start - chrono::Duration::hours(4))
+    ginkgo_domain::features::cgyy::can_cancel_order(
+        number(&row["orderStatus"]),
+        number(&row["checkStatus"]),
+        Some(start.as_str()),
+        now,
+    )
 }
 pub fn orders(value: &Value) -> Result<Vec<Order>, AppError> {
     order_page(value).map(|(orders, _)| orders)

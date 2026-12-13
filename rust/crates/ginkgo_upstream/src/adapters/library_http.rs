@@ -1,14 +1,12 @@
 //! booking.lib v4 HTTP. Read recovery and single-attempt mutations are separate (API.md §5).
+use super::gateway::{is_gateway_login, webvpn_login_required as webvpn_required};
 use crate::{
     auth::{cas, session::Session},
     codecs::{
         library::{self, LibraryArea, LibraryBooking, LibrarySeat, LibrarySlot, LibraryVenue},
         library_qr,
     },
-    foundation::{
-        http::{HttpMethod, HttpRequest, HttpResponse, HttpTransport},
-        webvpn,
-    },
+    foundation::http::{HttpMethod, HttpRequest, HttpResponse, HttpTransport},
     AppError, ErrorCode,
 };
 use serde_json::{json, Value};
@@ -21,10 +19,6 @@ const USER_AGENT: &str =
 
 fn library_auth_error() -> AppError {
     AppError::with_detail(ErrorCode::SessionExpired, "library_login")
-}
-
-fn webvpn_required() -> AppError {
-    AppError::with_detail(ErrorCode::AccessPolicyDenied, "webvpn_login_required")
 }
 
 /// Walk the library CAS chain manually (API.md §5.1: at most eight hops, the
@@ -52,7 +46,15 @@ pub async fn login<T: HttpTransport>(session: &Session<T>) -> Result<String, App
             let Some(location) = response.header("location") else {
                 return Err(AppError::changed());
             };
-            let next = crate::auth::redirect::resolve_get(location, &response.final_url)?;
+            let next = crate::auth::redirect::resolve_get(location, &response.final_url).map_err(
+                |error| {
+                    if error.detail.as_deref() == Some("untrusted_redirect") {
+                        library_auth_error()
+                    } else {
+                        error
+                    }
+                },
+            )?;
             let Ok(parsed) = url::Url::parse(&next) else {
                 return Err(library_auth_error());
             };
@@ -182,7 +184,6 @@ pub async fn resolve_short_seat_code<T: HttpTransport>(
     }
     Err(AppError::unavailable())
 }
-
 
 pub async fn seats<T: HttpTransport>(
     session: &Session<T>,
@@ -320,14 +321,6 @@ pub fn parse_envelope(response: &HttpResponse) -> Result<Value, AppError> {
     Ok(value)
 }
 
-fn is_gateway_login(response: &HttpResponse) -> bool {
-    url::Url::parse(&response.final_url).is_ok_and(|url| {
-        url.host_str()
-            .is_some_and(|host| host.eq_ignore_ascii_case(webvpn::GATEWAY_HOST))
-            && url.path().trim_end_matches('/').ends_with("/login")
-    })
-}
-
 fn is_day(value: &str) -> bool {
     value.len() == 10 && chrono::NaiveDate::parse_from_str(value, "%Y-%m-%d").is_ok()
 }
@@ -371,8 +364,9 @@ pub async fn mutate<T: HttpTransport>(
     token: &str,
     path: &str,
     body: &Value,
-) -> crate::codecs::mutation::MutationOutcome {
-    use crate::codecs::{library_mutation, mutation::MutationOutcome};
+) -> ginkgo_domain::features::mutation::MutationOutcome {
+    use crate::codecs::library_mutation;
+    use ginkgo_domain::features::mutation::MutationOutcome;
     let response = session
         .send(json_request(
             &format!("{BASE}/v4/{path}"),
@@ -545,6 +539,7 @@ mod tests {
         );
         assert_eq!(cas_token("https://x/?next=1"), None);
     }
+
     #[tokio::test]
     async fn short_seat_code_resolves_fragment_and_webvpn_redirects_safely() {
         let transport = MockTransport::with_responses(vec![HttpResponse::new(

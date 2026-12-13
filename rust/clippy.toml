@@ -1,0 +1,6 @@
+# Workspace Clippy configuration shared across all five Rust crates.
+# Compiler-checked guard against holding custom synchronous mutex guards across `.await`.
+await-holding-invalid-types = ["ginkgo_upstream::foundation::mutex::Guard"]
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+future-size-threshold = 16384

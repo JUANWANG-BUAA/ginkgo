@@ -26,7 +26,7 @@ fn error_state(error: &AppError) -> HomeworkCapabilityState {
 }
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     pub(super) async fn diagnose_homework(&self, id: &str) -> Vec<HomeworkCapabilityEvidence> {
-        let _gate = self.homework_file_gate.lock().await;
+        let _gate = self.modules.homework_file_gate.lock().await;
         let mut entries = vec![
             evidence(
                 "textSubmit",
@@ -55,7 +55,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             self.check_homework_owner(&owner)?;
             self.restore_journal(&owner).await?;
             let pending = {
-                let files = self.homework_files.lock();
+                let files = self.modules.homework_files.lock();
                 files.uploads.values().any(|u| {
                     u.owner == owner
                         && u.assignment == id.strip_prefix("spoc:").unwrap_or(id)

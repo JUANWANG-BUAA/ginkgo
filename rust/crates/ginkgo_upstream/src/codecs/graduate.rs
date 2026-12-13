@@ -16,11 +16,7 @@ fn progress(required: &Value, earned: &Value, pending: &Value) -> CreditProgress
     }
 }
 fn text(v: &Value) -> Option<String> {
-    match v {
-        Value::String(s) if !s.trim().is_empty() => Some(s.trim().to_owned()),
-        Value::Number(n) => Some(n.to_string()),
-        _ => None,
-    }
+    crate::codecs::json::trimmed_scalar(v)
 }
 fn number(v: &Value) -> String {
     text(v).unwrap_or_else(|| "未确认".into())

@@ -356,6 +356,27 @@ class BoundaryTests(unittest.TestCase):
 ''')
             self.assertEqual(BOUNDARY.sync_lock_await_violations(root), [])
 
+    def test_synchronous_mutex_guard_check_covers_all_workspace_crates(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            for crate in ('ginkgo_core', 'ginkgo_runtime', 'ginkgo_flutter_bridge'):
+                source = root / f'rust/crates/{crate}/src/example.rs'
+                source.parent.mkdir(parents=True)
+                source.write_text('''async fn unsafe_op(&self) {
+    let guard = self.state.lock();
+    self.step().await;
+    drop(guard);
+}
+''')
+            generated = root / 'rust/crates/ginkgo_flutter_bridge/src/frb_generated.rs'
+            generated.write_text('async fn gen() { let g = m.lock(); f().await; }\n')
+            errors = BOUNDARY.sync_lock_await_violations(root)
+            self.assertEqual(len(errors), 3)
+            self.assertTrue(any('ginkgo_core' in e for e in errors))
+            self.assertTrue(any('ginkgo_runtime' in e for e in errors))
+            self.assertTrue(any('ginkgo_flutter_bridge/src/example.rs' in e for e in errors))
+            self.assertFalse(any('frb_generated.rs' in e for e in errors))
+
     def test_presentation_pages_cannot_import_adapters(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)

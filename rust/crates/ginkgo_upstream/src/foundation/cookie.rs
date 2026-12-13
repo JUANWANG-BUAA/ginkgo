@@ -3,6 +3,10 @@
 //! CAS login depends on `CASTGC` and UC cookies staying inside Rust; the UI
 //! never sees or forwards them. This jar implements the RFC 6265 subset the
 //! campus hosts need: domain/path/secure matching, `Max-Age` and `Expires`.
+use super::{
+    cookie_date::parse_cookie_expires_ms,
+    cookie_domain::{domain_matches_host, is_public_suffix, is_valid_domain},
+};
 use serde::{Deserialize, Serialize};
 use std::{
     fmt,
@@ -13,7 +17,6 @@ use url::Url;
 const MAX_COOKIES: usize = 512;
 const MAX_NAME_LEN: usize = 256;
 const MAX_VALUE_LEN: usize = 4096;
-const MAX_DOMAIN_LEN: usize = 253;
 const MAX_PATH_LEN: usize = 1024;
 
 #[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -67,7 +70,7 @@ impl Cookie {
         let domain_matches = if self.host_only {
             host == self.domain
         } else {
-            host == self.domain || host.ends_with(&format!(".{}", self.domain))
+            domain_matches_host(&host, &self.domain)
         };
         domain_matches && path_matches(url.path(), &self.path)
     }
@@ -135,11 +138,18 @@ impl CookieJar {
             };
             match key.to_ascii_lowercase().as_str() {
                 "domain" => {
-                    let candidate = value.trim_start_matches('.').to_ascii_lowercase();
+                    let candidate = value
+                        .strip_prefix('.')
+                        .unwrap_or(value)
+                        .to_ascii_lowercase();
+                    if !value.is_empty() && candidate.is_empty() {
+                        // Dot-only Domain values such as `Domain=.` are malformed; reject.
+                        return;
+                    }
                     if !candidate.is_empty()
                         && !is_public_suffix(&candidate)
                         && is_valid_domain(&candidate)
-                        && (host == candidate || host.ends_with(&format!(".{candidate}")))
+                        && domain_matches_host(&host, &candidate)
                     {
                         domain_attribute = Some(candidate);
                     } else if !candidate.is_empty() {
@@ -185,7 +195,7 @@ impl CookieJar {
             return;
         }
         let expires_at_ms = match max_age {
-            Some(seconds) if seconds <= 0 => Some(now_ms - 1),
+            Some(seconds) if seconds <= 0 => Some(now_ms.saturating_sub(1)),
             Some(seconds) => Some(now_ms.saturating_add(seconds.saturating_mul(1000))),
             None => expires,
         };
@@ -223,11 +233,13 @@ impl CookieJar {
                 self.cookies.retain(|existing| !existing.is_expired(now_ms));
             }
             while self.cookies.len() >= MAX_COOKIES {
-                if let Some((index, _)) = self
-                    .cookies
-                    .iter()
-                    .enumerate()
-                    .min_by_key(|(_, existing)| (existing.name == "CASTGC", existing.sequence))
+                if let Some((index, _)) =
+                    self.cookies.iter().enumerate().min_by_key(|(_, existing)| {
+                        (
+                            is_protected_session_cookie(&existing.name),
+                            existing.sequence,
+                        )
+                    })
                 {
                     self.cookies.remove(index);
                 } else {
@@ -262,7 +274,13 @@ impl CookieJar {
     }
 
     pub fn contains(&self, name: &str) -> bool {
-        self.cookies.iter().any(|cookie| cookie.name == name)
+        self.contains_live(name, Self::now_ms())
+    }
+
+    pub fn contains_live(&self, name: &str, now_ms: i64) -> bool {
+        self.cookies
+            .iter()
+            .any(|cookie| cookie.name == name && !cookie.is_expired(now_ms))
     }
 
     /// Changes on every accepted Set-Cookie, including rotation and deletion.
@@ -271,11 +289,22 @@ impl CookieJar {
     }
 
     pub fn len(&self) -> usize {
-        self.cookies.len()
+        self.live_len(Self::now_ms())
+    }
+
+    pub fn live_len(&self, now_ms: i64) -> usize {
+        self.cookies
+            .iter()
+            .filter(|cookie| !cookie.is_expired(now_ms))
+            .count()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.cookies.is_empty()
+        !self.has_live_cookies(Self::now_ms())
+    }
+
+    pub fn has_live_cookies(&self, now_ms: i64) -> bool {
+        self.cookies.iter().any(|cookie| !cookie.is_expired(now_ms))
     }
 
     pub fn clear(&mut self) {
@@ -290,10 +319,15 @@ impl CookieJar {
                 is_valid_name(&cookie.name)
                     && is_valid_value(&cookie.value)
                     && is_valid_domain(&cookie.domain)
+                    && (cookie.host_only || !is_public_suffix(&cookie.domain))
                     && is_valid_path(&cookie.path)
                     && cookie.sequence < self.sequence
             })
     }
+}
+
+fn is_protected_session_cookie(name: &str) -> bool {
+    name == "CASTGC" || name.starts_with("wengine_vpn_ticket")
 }
 
 fn is_valid_name(name: &str) -> bool {
@@ -308,45 +342,10 @@ fn is_valid_value(value: &str) -> bool {
     value.len() <= MAX_VALUE_LEN && !value.bytes().any(|byte| byte <= 0x20 || byte >= 0x7f)
 }
 
-fn is_valid_domain(domain: &str) -> bool {
-    !domain.is_empty()
-        && domain.len() <= MAX_DOMAIN_LEN
-        && domain == domain.to_ascii_lowercase()
-        && domain
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || byte == b'.' || byte == b'-')
-}
-
 fn is_valid_path(path: &str) -> bool {
     path.starts_with('/')
         && path.len() <= MAX_PATH_LEN
         && !path.bytes().any(|byte| byte <= 0x20 || byte >= 0x7f)
-}
-
-fn is_public_suffix(domain: &str) -> bool {
-    if !domain.contains('.') || domain.ends_with('.') || domain.contains("..") {
-        return true;
-    }
-    matches!(
-        domain,
-        "edu.cn"
-            | "com.cn"
-            | "org.cn"
-            | "net.cn"
-            | "gov.cn"
-            | "ac.cn"
-            | "mil.cn"
-            | "co.uk"
-            | "org.uk"
-            | "ac.uk"
-            | "gov.uk"
-            | "com.hk"
-            | "edu.hk"
-            | "com.tw"
-            | "edu.tw"
-            | "co.jp"
-            | "ac.jp"
-    )
 }
 
 fn default_path(request_path: &str) -> String {
@@ -354,91 +353,6 @@ fn default_path(request_path: &str) -> String {
         Some(0) | None => "/".to_string(),
         Some(index) => request_path[..index].to_string(),
     }
-}
-
-fn parse_cookie_expires_ms(raw: &str) -> Option<i64> {
-    let trimmed = raw.trim();
-    if trimmed.is_empty() {
-        return None;
-    }
-    if let Ok(time) = httpdate::parse_http_date(trimmed) {
-        return Some(match time.duration_since(UNIX_EPOCH) {
-            Ok(duration) => i64::try_from(duration.as_millis()).unwrap_or(i64::MAX),
-            Err(_) => -1,
-        });
-    }
-    // Netscape/RFC 6265 cookies frequently hyphenate DD-Mon-YYYY; normalize to
-    // IMF-fixdate spacing and retry httpdate for >= 1970 dates.
-    let normalized = trimmed.replace('-', " ");
-    if let Ok(time) = httpdate::parse_http_date(&normalized) {
-        return Some(match time.duration_since(UNIX_EPOCH) {
-            Ok(duration) => i64::try_from(duration.as_millis()).unwrap_or(i64::MAX),
-            Err(_) => -1,
-        });
-    }
-    // `httpdate::parse_http_date` rejects years before 1970; map valid
-    // pre-1970 HTTP/cookie dates to `-1` (expired) instead of session cookies.
-    if is_valid_pre_1970_date(&normalized) {
-        return Some(-1);
-    }
-    None
-}
-
-fn is_valid_pre_1970_date(normalized: &str) -> bool {
-    let mut has_month = false;
-    let mut has_day = false;
-    let mut has_time = false;
-    let mut pre_1970_year = false;
-    for raw_token in normalized.split_whitespace() {
-        let token = raw_token.trim_matches(',');
-        if token.len() == 3
-            && matches!(
-                token.to_ascii_lowercase().as_str(),
-                "jan"
-                    | "feb"
-                    | "mar"
-                    | "apr"
-                    | "may"
-                    | "jun"
-                    | "jul"
-                    | "aug"
-                    | "sep"
-                    | "oct"
-                    | "nov"
-                    | "dec"
-            )
-        {
-            has_month = true;
-            continue;
-        }
-        if let Some((hh, rest)) = token.split_once(':') {
-            if let Some((mm, ss)) = rest.split_once(':') {
-                if matches!(hh.parse::<u8>(), Ok(0..=23))
-                    && matches!(mm.parse::<u8>(), Ok(0..=59))
-                    && matches!(ss.parse::<u8>(), Ok(0..=60))
-                {
-                    has_time = true;
-                    continue;
-                }
-            }
-        }
-        if token.len() == 4 && token.bytes().all(|b| b.is_ascii_digit()) {
-            if let Ok(year) = token.parse::<u16>() {
-                if (1601..1970).contains(&year) {
-                    pre_1970_year = true;
-                    continue;
-                }
-            }
-        }
-        if (1..=2).contains(&token.len()) && token.bytes().all(|b| b.is_ascii_digit()) {
-            if let Ok(day) = token.parse::<u8>() {
-                if (1..=31).contains(&day) {
-                    has_day = true;
-                }
-            }
-        }
-    }
-    has_month && has_day && has_time && pre_1970_year
 }
 
 fn path_matches(request_path: &str, cookie_path: &str) -> bool {
@@ -721,5 +635,132 @@ mod tests {
         assert!(formatted.contains("CASTGC"));
         assert!(formatted.contains("<redacted>"));
         assert!(!formatted.contains("TGT-super-secret-value"));
+    }
+
+    #[test]
+    fn ipv4_suffix_domain_dot_only_domain_and_persisted_public_suffix_are_rejected() {
+        let mut jar = CookieJar::new();
+        jar.store("http://127.0.0.1/login", "BAD=1; Domain=0.1; Path=/", NOON);
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "DOT=1; Domain=.; Path=/; Secure",
+            NOON,
+        );
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "DOTS=1; Domain=...; Path=/; Secure",
+            NOON,
+        );
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "DDOT=1; Domain=..buaa.edu.cn; Path=/; Secure",
+            NOON,
+        );
+        assert!(!jar.has_live_cookies(NOON));
+
+        // Exact IP match is accepted as host-only or exact IP domain, never suffix.
+        jar.store("http://127.0.0.1/login", "LOCAL=1; Path=/", NOON);
+        assert_eq!(
+            jar.header_for("http://127.0.0.1/app", NOON).as_deref(),
+            Some("LOCAL=1")
+        );
+
+        // Tampered persisted jar with a public-suffix domain cookie or bad dots fails `is_sane`.
+        for bad_domain in ["edu.cn", ".buaa.edu.cn", "buaa.edu.cn.", "buaa..edu.cn"] {
+            let tampered = CookieJar {
+                cookies: vec![Cookie {
+                    name: "EVIL".into(),
+                    value: "1".into(),
+                    domain: bad_domain.into(),
+                    host_only: false,
+                    path: "/".into(),
+                    secure: true,
+                    http_only: true,
+                    expires_at_ms: None,
+                    created_at_ms: NOON,
+                    sequence: 0,
+                }],
+                sequence: 1,
+            };
+            assert!(
+                !tampered.is_sane(),
+                "is_sane must reject tampered domain {bad_domain:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn rfc6265_utc_single_digit_day_and_two_digit_year_expires_are_parsed() {
+        for expired in [
+            "Thu, 01 Jan 1970 00:00:00 UTC",
+            "Thu, 1 Jan 1970 00:00:00 GMT",
+            "Thu, 01-Jan-70 00:00:00 GMT",
+            "Tue, 31-Dec-99 23:59:59 GMT",
+        ] {
+            let mut jar = CookieJar::new();
+            jar.store(
+                "https://sso.buaa.edu.cn/login",
+                "SESSION=live; Path=/; Secure",
+                NOON,
+            );
+            jar.store(
+                "https://sso.buaa.edu.cn/login",
+                &format!("SESSION=gone; Path=/; Expires={expired}; Secure"),
+                NOON,
+            );
+            assert!(
+                !jar.contains_live("SESSION", NOON),
+                "must delete for Expires={expired}"
+            );
+        }
+
+        // Valid future RFC 6265 dates (UTC, 1-digit day, 2-digit year 2035) stay live.
+        let mut jar = CookieJar::new();
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "FUTURE1=a; Path=/; Expires=Sun, 1 Jan 2099 08:09:07 UTC; Secure",
+            NOON,
+        );
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "FUTURE2=b; Path=/; Expires=Mon, 01-Jan-35 00:00:00 GMT; Secure",
+            NOON,
+        );
+        assert!(jar.contains_live("FUTURE1", NOON));
+        assert!(jar.contains_live("FUTURE2", NOON));
+        assert_eq!(jar.live_len(NOON), 2);
+    }
+
+    #[test]
+    fn expired_cookies_are_excluded_from_live_checks_and_webvpn_ticket_survives_eviction() {
+        let mut jar = CookieJar::new();
+        jar.store(
+            "https://sso.buaa.edu.cn/login",
+            "SHORT=1; Max-Age=1; Path=/; Secure",
+            NOON,
+        );
+        assert!(jar.has_live_cookies(NOON));
+        assert!(jar.contains_live("SHORT", NOON));
+        assert_eq!(jar.live_len(NOON), 1);
+        assert!(!jar.has_live_cookies(NOON + 2_000));
+        assert!(!jar.contains_live("SHORT", NOON + 2_000));
+        assert_eq!(jar.live_len(NOON + 2_000), 0);
+
+        // Eviction under 512 cap protects WebVPN ticket cookies alongside CASTGC.
+        let mut vpn_jar = CookieJar::new();
+        vpn_jar.store(
+            "https://d.buaa.edu.cn/login",
+            "wengine_vpn_ticketwebvpn_buaa_edu_cn=VPN-KEEP; Path=/; Secure",
+            NOON,
+        );
+        for index in 0..600 {
+            vpn_jar.store(
+                "https://d.buaa.edu.cn/login",
+                &format!("M{index}=v{index}; Path=/; Secure"),
+                NOON + index as i64,
+            );
+        }
+        assert!(vpn_jar.contains_live("wengine_vpn_ticketwebvpn_buaa_edu_cn", NOON + 1000));
+        assert!(vpn_jar.is_sane());
     }
 }

@@ -1,13 +1,15 @@
 //! API.md §6J read-only SPOC teaching evaluation status adapter (`spoc.buaa.edu.cn/pjxt`).
 //!
 //! Strictly read-only: physically omits `getQuestionnaireTopic` and `submitSaveEvaluation`.
+use super::{
+    gateway::{check_gateway_response, resolve_gateway_aware_redirect, upgrade_http_to_https},
+    headers::DESKTOP_UA,
+    redirect_chain::{follow_get_redirects, RedirectOutcome, RedirectStep},
+};
 use crate::{
     auth::{cas, session::Session},
     codecs::evaluation,
-    foundation::{
-        http::{HttpRequest, HttpResponse, HttpTransport},
-        webvpn,
-    },
+    foundation::http::{HttpRequest, HttpTransport},
     AppError, ErrorCode,
 };
 use ginkgo_domain::features::evaluation::TeachingEvaluationReport;
@@ -25,48 +27,15 @@ pub const REVIEWS_URL: &str =
 
 const RESPONSE_LIMIT: usize = 2 * 1024 * 1024;
 const MAX_QUESTIONNAIRES: usize = 20;
-const DESKTOP_UA: &str = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36 Edg/130.0.0.0";
-
-fn is_gateway_login_url(raw: &str) -> bool {
-    url::Url::parse(raw).is_ok_and(|url| {
-        url.host_str()
-            .is_some_and(|h| h.eq_ignore_ascii_case(webvpn::GATEWAY_HOST))
-            && url.path().trim_end_matches('/').ends_with("/login")
-    })
-}
-
-fn check_gateway_response(response: &HttpResponse) -> Result<(), AppError> {
-    if is_gateway_login_url(&response.final_url) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
-    }
-    if matches!(response.status, 301 | 302 | 303 | 307 | 308) {
-        if let Some(location) = response.header("location") {
-            if is_gateway_login_url(location.trim()) {
-                return Err(AppError::with_detail(
-                    ErrorCode::AccessPolicyDenied,
-                    "webvpn_login_required",
-                ));
-            }
-        }
-    }
-    Ok(())
-}
 
 fn resolve_pjxt_redirect(location: &str, base: &str) -> Result<url::Url, AppError> {
-    let resolved = webvpn::resolve_redirect(location, base).ok_or_else(AppError::changed)?;
-    if is_gateway_login_url(&resolved) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
-    }
-    let mut parsed = url::Url::parse(&resolved).map_err(|_| AppError::changed())?;
-    if !parsed.username().is_empty() || parsed.password().is_some() {
-        return Err(AppError::changed());
-    }
+    let mut parsed = resolve_gateway_aware_redirect(
+        location,
+        base,
+        AppError::changed,
+        AppError::changed,
+        AppError::changed,
+    )?;
     let valid_port = match parsed.scheme() {
         "https" => parsed.port_or_known_default() == Some(443),
         "http" => {
@@ -88,12 +57,7 @@ fn resolve_pjxt_redirect(location: &str, base: &str) -> Result<url::Url, AppErro
     if !allowed {
         return Err(AppError::changed());
     }
-    if parsed.scheme() == "http" {
-        parsed
-            .set_scheme("https")
-            .map_err(|()| AppError::changed())?;
-        parsed.set_port(None).map_err(|()| AppError::changed())?;
-    }
+    upgrade_http_to_https(&mut parsed)?;
     Ok(parsed)
 }
 
@@ -106,55 +70,60 @@ pub(crate) enum BootstrapOutcome {
 pub(crate) async fn bootstrap<T: HttpTransport>(
     session: &Session<T>,
 ) -> Result<BootstrapOutcome, AppError> {
-    let mut current = CAS_START.to_owned();
     let mut saw_cas_ticket = false;
-    for _ in 0..10 {
-        if current.contains("ticket=") {
-            saw_cas_ticket = true;
-        }
-        let mut req = HttpRequest::get(&current)
-            .header("User-Agent", DESKTOP_UA)
-            .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8");
-        req.response_limit = Some(RESPONSE_LIMIT);
-        let resp = session.send_with_fallback(req).await?;
-        check_gateway_response(&resp)?;
-        if matches!(resp.status, 301 | 302 | 303 | 307 | 308) {
-            let location = resp.header("location").ok_or_else(AppError::changed)?;
-            let next = resolve_pjxt_redirect(location, &resp.final_url)?;
-            if next.path() == "/pjxt/authentication/require" {
-                return Ok(BootstrapOutcome::NoEvaluationAccount);
+    let resp = match follow_get_redirects(
+        session,
+        CAS_START.to_owned(),
+        10,
+        |current| {
+            if current.contains("ticket=") {
+                saw_cas_ticket = true;
             }
-            current = next.into();
-            continue;
-        }
-        if resp.status == 401 {
-            return Err(AppError::session_expired());
-        }
-        if resp.status == 403 {
-            return Err(AppError::module_auth_required());
-        }
-        let landed = url::Url::parse(&resp.final_url).map_err(|_| AppError::changed())?;
-        if landed.host_str() == Some("sso.buaa.edu.cn")
-            || cas::is_login_redirect(&resp.final_url, &resp.body)
-        {
-            return Err(AppError::session_expired());
-        }
-        if landed.host_str() == Some("spoc.buaa.edu.cn")
-            && (landed.path() == "/pjxt/authentication/require"
-                || resp.body.contains("/pjxt/authentication/require")
-                || (saw_cas_ticket && (500..600).contains(&resp.status)))
-        {
-            return Ok(BootstrapOutcome::NoEvaluationAccount);
-        }
-        if !matches!(resp.status, 200 | 404) {
-            return Err(AppError::unavailable());
-        }
-        if landed.host_str() == Some("spoc.buaa.edu.cn") {
-            return Ok(BootstrapOutcome::Ready);
-        }
-        return Err(AppError::changed());
+            let mut req = HttpRequest::get(current)
+                .header("User-Agent", DESKTOP_UA)
+                .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8");
+            req.response_limit = Some(RESPONSE_LIMIT);
+            req
+        },
+        |location, base| {
+            let next = resolve_pjxt_redirect(location, base)?;
+            if next.path() == "/pjxt/authentication/require" {
+                return Ok(RedirectStep::Stop(BootstrapOutcome::NoEvaluationAccount));
+            }
+            Ok(RedirectStep::Continue(next.into()))
+        },
+    )
+    .await?
+    {
+        RedirectOutcome::ShortCircuit(outcome) => return Ok(outcome),
+        RedirectOutcome::Response(resp) => resp,
+    };
+    if resp.status == 401 {
+        return Err(AppError::session_expired());
     }
-    Err(AppError::new(ErrorCode::RedirectLimit))
+    if resp.status == 403 {
+        return Err(AppError::module_auth_required());
+    }
+    let landed = url::Url::parse(&resp.final_url).map_err(|_| AppError::changed())?;
+    if landed.host_str() == Some("sso.buaa.edu.cn")
+        || cas::is_login_redirect(&resp.final_url, &resp.body)
+    {
+        return Err(AppError::session_expired());
+    }
+    if landed.host_str() == Some("spoc.buaa.edu.cn")
+        && (landed.path() == "/pjxt/authentication/require"
+            || resp.body.contains("/pjxt/authentication/require")
+            || (saw_cas_ticket && (500..600).contains(&resp.status)))
+    {
+        return Ok(BootstrapOutcome::NoEvaluationAccount);
+    }
+    if !matches!(resp.status, 200 | 404) {
+        return Err(AppError::unavailable());
+    }
+    if landed.host_str() == Some("spoc.buaa.edu.cn") {
+        return Ok(BootstrapOutcome::Ready);
+    }
+    Err(AppError::changed())
 }
 
 async fn pjxt_json_get<T: HttpTransport>(
@@ -168,13 +137,13 @@ async fn pjxt_json_get<T: HttpTransport>(
     let resp = session.send_with_fallback(req).await?;
     check_gateway_response(&resp)?;
     if matches!(resp.status, 301 | 302 | 303 | 307 | 308) || resp.status == 401 {
-        if let Some(loc) = resp.header("location") {
-            if loc.contains("/pjxt/authentication/require") {
-                return Err(AppError::with_detail(
-                    ErrorCode::ServiceUnavailable,
-                    "pjxt_no_account",
-                ));
-            }
+        if let Some(loc) = resp.header("location")
+            && loc.contains("/pjxt/authentication/require")
+        {
+            return Err(AppError::with_detail(
+                ErrorCode::ServiceUnavailable,
+                "pjxt_no_account",
+            ));
         }
         return Err(AppError::with_detail(
             ErrorCode::ModuleAuthRequired,
@@ -331,7 +300,7 @@ pub(crate) async fn load<T: HttpTransport>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::MockTransport;
+    use crate::{foundation::http::HttpResponse, test_support::MockTransport};
     use ginkgo_domain::features::evaluation::EvaluationCourseStatus;
     use serde_json::json;
 
@@ -428,5 +397,28 @@ mod tests {
         let session = Session::new(transport);
         let err = load(&session, "SY2501001", || Ok(())).await.unwrap_err();
         assert_eq!(err.code, ErrorCode::ServiceUnavailable);
+    }
+
+    #[tokio::test]
+    async fn relative_webvpn_login_redirect_and_cas_reported_error_are_detected() {
+        use crate::foundation::http::HttpResponse;
+        let wrapped = crate::foundation::webvpn::wrap(CAS_START).expect("wrapped");
+        let transport = MockTransport::with_responses(vec![
+            HttpResponse::new(302, &wrapped, "").with_header("Location", "/login")
+        ]);
+        let session = Session::new(transport);
+        let err = bootstrap(&session)
+            .await
+            .expect_err("relative /login must demand webvpn login");
+        assert_eq!(err.code, ErrorCode::AccessPolicyDenied);
+        assert_eq!(err.detail.as_deref(), Some("webvpn_login_required"));
+
+        let err = resolve_pjxt_redirect(
+            "https://sso.buaa.edu.cn/login?exception.message=account_locked",
+            CAS_START,
+        )
+        .expect_err("reported CAS error must fail closed");
+        assert_eq!(err.code, ErrorCode::PreLoginTip);
+        assert_eq!(err.detail.as_deref(), Some("account_locked"));
     }
 }

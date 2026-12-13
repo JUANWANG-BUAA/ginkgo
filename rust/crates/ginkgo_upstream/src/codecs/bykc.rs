@@ -274,11 +274,13 @@ fn extract_whitelisted_images(html: &str) -> Vec<String> {
     while let Some(rel) = lower[cursor..].find("<img") {
         let start = cursor + rel;
         let after_name = start + 4;
-        if let Some(ch) = html[after_name..].chars().next() {
-            if !ch.is_ascii_whitespace() && ch != '>' && ch != '/' {
-                cursor = after_name;
-                continue;
-            }
+        if let Some(ch) = html[after_name..].chars().next()
+            && !ch.is_ascii_whitespace()
+            && ch != '>'
+            && ch != '/'
+        {
+            cursor = after_name;
+            continue;
         }
         let Some(end_rel) = html[after_name..].find('>') else {
             break;
@@ -286,14 +288,12 @@ fn extract_whitelisted_images(html: &str) -> Vec<String> {
         let tag = &html[after_name..after_name + end_rel];
         if let Some(src) =
             extract_img_attr(tag, "src").or_else(|| extract_img_attr(tag, "data-src"))
+            && let Some(safe) = normalize_whitelisted_image(&src)
+            && !out.contains(&safe)
         {
-            if let Some(safe) = normalize_whitelisted_image(&src) {
-                if !out.contains(&safe) {
-                    out.push(safe);
-                    if out.len() >= MAX_SUMMARY_IMAGES {
-                        break;
-                    }
-                }
+            out.push(safe);
+            if out.len() >= MAX_SUMMARY_IMAGES {
+                break;
             }
         }
         cursor = after_name + end_rel + 1;
@@ -324,7 +324,7 @@ fn extract_img_attr(tag: &str, attr_name: &str) -> Option<String> {
                 if quote == b'"' || quote == b'\'' {
                     let value_start = j + 1;
                     let value_end = tag[value_start..].find(quote as char)?;
-                    return Some(decode_basic_entities(
+                    return Some(crate::codecs::html::decode_entities(
                         tag[value_start..value_start + value_end].trim(),
                     ));
                 }
@@ -332,7 +332,7 @@ fn extract_img_attr(tag: &str, attr_name: &str) -> Option<String> {
                 let value_end = tag[value_start..]
                     .find(|c: char| c.is_ascii_whitespace() || c == '/')
                     .unwrap_or(tag.len() - value_start);
-                return Some(decode_basic_entities(
+                return Some(crate::codecs::html::decode_entities(
                     tag[value_start..value_start + value_end].trim(),
                 ));
             }
@@ -415,7 +415,7 @@ fn strip_html_to_text(without_blocks: &str) -> String {
             out.push(ch);
         }
     }
-    let decoded = decode_basic_entities(&out);
+    let decoded = crate::codecs::html::decode_entities(&out);
     let mut lines = Vec::new();
     let mut blank_run = 0usize;
     for raw_line in decoded.lines() {
@@ -437,30 +437,7 @@ fn strip_html_to_text(without_blocks: &str) -> String {
 }
 
 fn strip_ignored_blocks(html: &str) -> String {
-    let mut result = html.to_owned();
-    while let Some(start) = result.find("<!--") {
-        let end = result[start..]
-            .find("-->")
-            .map(|rel| start + rel + 3)
-            .unwrap_or(result.len());
-        result.replace_range(start..end, "");
-    }
-    for tag in ["script", "style"] {
-        loop {
-            let lower = result.to_ascii_lowercase();
-            let open = format!("<{tag}");
-            let close = format!("</{tag}>");
-            let Some(start) = lower.find(&open) else {
-                break;
-            };
-            let end = lower[start..]
-                .find(&close)
-                .map(|rel| start + rel + close.len())
-                .unwrap_or(result.len());
-            result.replace_range(start..end, "");
-        }
-    }
-    result
+    crate::codecs::html::strip_ignored_blocks(html)
 }
 
 fn is_line_break_tag(tag: &str) -> bool {
@@ -473,17 +450,6 @@ fn is_line_break_tag(tag: &str) -> bool {
         name,
         "br" | "p" | "div" | "li" | "tr" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"
     )
-}
-
-fn decode_basic_entities(input: &str) -> String {
-    input
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&apos;", "'")
 }
 
 #[cfg(test)]

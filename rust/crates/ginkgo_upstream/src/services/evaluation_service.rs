@@ -1,69 +1,12 @@
 //! Read-only teaching evaluation status service with 5-minute snapshot cache.
 //! Never submits evaluation forms; preserves stale snapshot on transient failure.
-use super::{session_service::SchoolClient, AppError};
-use crate::{adapters::evaluation_http, auth::CredentialVault, foundation::http::HttpTransport};
-use ginkgo_domain::{
-    features::evaluation::TeachingEvaluationReport,
-    ports::{TeachingEvaluationOutcome, TeachingEvaluationSource},
+use super::{
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+    AppError,
 };
-
-use std::sync::atomic::{AtomicU64, Ordering};
-
-impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
-    async fn fetch_teaching_evaluation_with_recovery(
-        &self,
-        account: &str,
-        expected_generation: &AtomicU64,
-    ) -> Result<TeachingEvaluationReport, AppError> {
-        let current_owner = || super::session_service::AccountOwner {
-            account: account.to_owned(),
-            generation: expected_generation.load(Ordering::Acquire),
-        };
-        let canonical_id = self
-            .identity
-            .lock()
-            .authenticated
-            .as_ref()
-            .filter(|u| u.account == account)
-            .map(|u| u.profile.school_id.trim().to_owned())
-            .filter(|s| !s.is_empty())
-            .unwrap_or_else(|| account.to_owned());
-        let first = evaluation_http::load(&self.session, &canonical_id, || {
-            self.check_account_owner(&current_owner())
-        })
-        .await;
-        match first {
-            Err(err) if err.detail.as_deref() == Some("webvpn_login_required") => {
-                self.check_account_owner(&current_owner())?;
-                self.ensure_webvpn_session().await?;
-                self.check_account_owner(&current_owner())?;
-                evaluation_http::load(&self.session, &canonical_id, || {
-                    self.check_account_owner(&current_owner())
-                })
-                .await
-            }
-            Err(err) if err.detail.is_none() && err.code == crate::ErrorCode::SessionExpired => {
-                let owner = current_owner();
-                self.check_account_owner(&owner)?;
-                self.silent_login().await?;
-                // Silent recovery increments identity generation once for the
-                // same account; a sign-out or account switch still fails closed.
-                let next_gen = owner.generation.wrapping_add(1);
-                let next_owner = super::session_service::AccountOwner {
-                    account: account.to_owned(),
-                    generation: next_gen,
-                };
-                self.check_account_owner(&next_owner)?;
-                expected_generation.store(next_gen, Ordering::Release);
-                evaluation_http::load(&self.session, &canonical_id, || {
-                    self.check_account_owner(&current_owner())
-                })
-                .await
-            }
-            other => other,
-        }
-    }
-}
+use crate::{adapters::evaluation_http, auth::CredentialVault, foundation::http::HttpTransport};
+use ginkgo_domain::ports::{TeachingEvaluationOutcome, TeachingEvaluationSource};
 
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> TeachingEvaluationSource
     for SchoolClient<T, V>
@@ -72,21 +15,24 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> TeachingEvaluationSourc
         &self,
         force_refresh: bool,
     ) -> Result<TeachingEvaluationOutcome, AppError> {
-        let initial_owner = self.account_owner()?;
-        let key = initial_owner.account.to_ascii_lowercase();
-        let account = initial_owner.account;
-        let expected_generation = AtomicU64::new(initial_owner.generation);
-        super::cache::read_with_snapshot_checked(
-            &self.snapshots.evaluation,
+        let owner = TrackedOwner::capture(self)?;
+        let key = owner.account().to_ascii_lowercase();
+        let canonical_id = self
+            .identity
+            .lock()
+            .authenticated
+            .as_ref()
+            .filter(|u| u.account == owner.account())
+            .map(|u| u.profile.school_id.trim().to_owned())
+            .filter(|s| !s.is_empty())
+            .unwrap_or_else(|| owner.account().to_owned());
+        self.read_snapshot_with_recovery(
+            &self.modules.snapshots.evaluation,
             key,
             force_refresh,
-            self.fetch_teaching_evaluation_with_recovery(&account, &expected_generation),
-            || {
-                self.check_account_owner(&super::session_service::AccountOwner {
-                    account: account.clone(),
-                    generation: expected_generation.load(Ordering::Acquire),
-                })
-            },
+            &owner,
+            RecoveryPolicy::WEBVPN_AND_BARE_SESSION,
+            || evaluation_http::load(&self.session, &canonical_id, || owner.check(self)),
         )
         .await
     }

@@ -9,23 +9,9 @@ use crate::{
     },
     AppError,
 };
-#[derive(Debug, Clone)]
-pub struct LibraryVenuesOutcome {
-    pub venues: Vec<LibraryVenue>,
-    pub fetched_at: String,
-    pub from_cache: bool,
-    pub stale: bool,
-    pub failure: Option<AppError>,
-}
+pub type LibraryVenuesOutcome = super::ReadSnapshot<Vec<LibraryVenue>>;
 
-#[derive(Debug, Clone)]
-pub struct LibraryBookingsOutcome {
-    pub bookings: Vec<LibraryBooking>,
-    pub fetched_at: String,
-    pub from_cache: bool,
-    pub stale: bool,
-    pub failure: Option<AppError>,
-}
+pub type LibraryBookingsOutcome = super::ReadSnapshot<Vec<LibraryBooking>>;
 
 pub type LibraryHistoryOutcome = super::ReadSnapshot<crate::features::library::LibraryHistoryPage>;
 

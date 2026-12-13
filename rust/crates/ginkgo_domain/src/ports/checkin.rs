@@ -3,16 +3,14 @@ use crate::{
     features::checkin::{CheckInCourse, CheckInQrTicket},
     AppError,
 };
-#[derive(Debug, Clone)]
-pub struct CheckInOutcome {
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckInData {
     /// School-local date, yyyy-MM-dd.
     pub date: String,
     pub courses: Vec<CheckInCourse>,
-    pub fetched_at: String,
-    pub from_cache: bool,
-    pub stale: bool,
-    pub failure: Option<AppError>,
 }
+
+pub type CheckInOutcome = super::ReadSnapshot<CheckInData>;
 
 #[derive(Debug, Clone, serde::Serialize)]
 #[serde(rename_all = "camelCase")]

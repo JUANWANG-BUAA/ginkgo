@@ -7,7 +7,7 @@ use ginkgo_upstream::{
         session::Session,
         CredentialVault,
     },
-    services::session_service::SchoolClient,
+    services::{public_client::PublicClient, session_service::SchoolClient},
 };
 use std::sync::{Arc, Mutex, OnceLock};
 
@@ -30,7 +30,36 @@ pub fn get_or_retry<'a, T>(
     cell.get().ok_or_else(AppError::unavailable)
 }
 
-pub type AppService = Workspace<SchoolClient<ReqwestTransport, PlatformVault>>;
+pub type AppService = Workspace<SchoolClient<SharedReqwestTransport, PlatformVault>>;
+
+/// Anonymous public campus service sharing the static `ReqwestTransport`
+/// without initializing account sessions or credential vaults.
+pub struct PublicService {
+    client: PublicClient<SharedReqwestTransport>,
+    workspace: Workspace<PublicClient<SharedReqwestTransport>>,
+}
+
+impl PublicService {
+    pub fn set_route(&self, preference: ginkgo_core::application::RoutePreference) {
+        self.client.set_route(preference);
+    }
+
+    pub fn clear_snapshots(&self) {
+        self.client.clear_caches();
+    }
+}
+
+impl std::ops::Deref for PublicService {
+    type Target = Workspace<PublicClient<SharedReqwestTransport>>;
+
+    fn deref(&self) -> &Self::Target {
+        &self.workspace
+    }
+}
+
+/// Serializes direct cold-start vault operations (`has_saved_accounts`,
+/// `load_saved_credential`, `purge_platform_vault`) before `AppService` exists.
+static COLD_VAULT_LOCK: Mutex<()> = Mutex::new(());
 
 pub fn library_loans_portal_url() -> String {
     ginkgo_upstream::adapters::library_loans_http::portal_url()
@@ -41,12 +70,24 @@ pub fn student_service_url(id: &str) -> Option<String> {
 }
 
 /// Called lazily on the first command, never while Flutter initializes.
+/// Shares the single process-wide cookieless `ReqwestTransport` so foreground,
+/// background, and update checks avoid spawning redundant Tokio runtimes while
+/// keeping all cookies strictly isolated per `Session`.
 pub fn create_service() -> Result<AppService, AppError> {
-    let transport = ReqwestTransport::new().map_err(|_| AppError::unavailable())?;
+    let transport = shared_transport()?;
     Ok(Workspace::new(SchoolClient::new(
         Session::new(transport),
         platform_vault()?,
     )))
+}
+
+/// Builds a lightweight anonymous public workspace sharing the process-wide
+/// `ReqwestTransport` without touching the platform credential vault.
+pub fn create_public_service() -> Result<PublicService, AppError> {
+    let transport = shared_transport()?;
+    let client = PublicClient::new(transport);
+    let workspace = Workspace::new(client.clone());
+    Ok(PublicService { client, workspace })
 }
 
 /// Shared transport handle backed by a process-wide `ReqwestTransport`.
@@ -103,12 +144,18 @@ pub fn create_empty_background_service() -> Result<BackgroundService, AppError> 
 }
 
 pub fn has_saved_accounts() -> Result<bool, AppError> {
+    let _guard = COLD_VAULT_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let vault = platform_vault()?;
     Ok(vault.has_session()? || !vault.accounts()?.is_empty())
 }
 
 pub fn load_saved_credential() -> Result<Option<(String, String)>, AppError> {
     use ginkgo_upstream::auth::CredentialSource;
+    let _guard = COLD_VAULT_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
     let vault = platform_vault()?;
     let Some(account) = vault.accounts()?.into_iter().next() else {
         return Ok(None);
@@ -122,6 +169,31 @@ pub fn load_saved_credential() -> Result<Option<(String, String)>, AppError> {
         credentials.username
     };
     Ok(Some((username, credentials.password)))
+}
+
+/// Purge persisted session and every saved account from a credential vault.
+fn purge_vault<V: CredentialVault>(vault: &V) {
+    if vault.supports_session_persistence() && vault.delete_session().is_err() {
+        let _ = vault.delete_session();
+    }
+    let accounts = vault.accounts().unwrap_or_default();
+    for account in accounts {
+        if vault.delete(&account).is_err() {
+            let _ = vault.delete(&account);
+        }
+    }
+}
+
+/// Purge persisted session and every saved account directly from the platform
+/// vault when `sign_out` runs before `AppService` has been initialized.
+pub fn purge_platform_vault() {
+    let _guard = COLD_VAULT_LOCK
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    let Ok(vault) = platform_vault() else {
+        return;
+    };
+    purge_vault(&vault);
 }
 
 pub fn verify_credential_storage(account: &str, secret: &str) -> bool {
@@ -146,11 +218,17 @@ pub use ginkgo_upstream::auth::platform::jni_on_load;
 mod composition_tests {
     use super::*;
 
+    /// Serializes tests that observe the process-wide `TRANSPORT` Arc refcount.
+    static TRANSPORT_TEST_LOCK: Mutex<()> = Mutex::new(());
+
     /// The composition root must assemble without touching the network. A
     /// freshly assembled service is signed out; targets without a supported
     /// platform vault fail closed rather than using plaintext storage.
     #[test]
     fn composition_root_is_signed_out_or_fails_closed() {
+        let _serial = TRANSPORT_TEST_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         #[cfg(any(target_os = "android", target_os = "windows", target_os = "macos"))]
         {
             let service = create_service().expect("composition root must assemble off the network");
@@ -197,6 +275,9 @@ mod composition_tests {
 
     #[test]
     fn shared_transport_reuses_one_static_runtime_across_background_services() {
+        let _serial = TRANSPORT_TEST_LOCK
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
         let first = shared_transport().expect("first shared transport");
         let second = shared_transport().expect("second shared transport");
         assert!(Arc::ptr_eq(&first.0, &second.0));
@@ -205,5 +286,68 @@ mod composition_tests {
         assert!(Arc::strong_count(&first.0) >= 3);
         drop(second);
         assert!(Arc::strong_count(&first.0) >= 2);
+        let before_bg = Arc::strong_count(&first.0);
+        let background =
+            create_empty_background_service().expect("background service shares static transport");
+        assert_eq!(Arc::strong_count(&first.0), before_bg + 1);
+        drop(background);
+        assert_eq!(Arc::strong_count(&first.0), before_bg);
+        let public = create_public_service().expect("public service shares static transport");
+        assert_eq!(Arc::strong_count(&first.0), before_bg + 1);
+        drop(public);
+        assert_eq!(Arc::strong_count(&first.0), before_bg);
+        #[cfg(any(target_os = "android", target_os = "windows", target_os = "macos"))]
+        {
+            let before = Arc::strong_count(&first.0);
+            let foreground = create_service().expect("foreground service shares static transport");
+            assert_eq!(Arc::strong_count(&first.0), before + 1);
+            drop(foreground);
+            assert_eq!(Arc::strong_count(&first.0), before);
+        }
+    }
+
+    #[test]
+    fn cold_vault_purge_removes_persisted_session_and_all_saved_accounts() {
+        use ginkgo_upstream::{
+            auth::{
+                session::{PersistedSession, RouteMode, SessionCookies},
+                vault::MemoryVault,
+                Credentials,
+            },
+            foundation::cookie::CookieJar,
+        };
+        let vault = MemoryVault::with(
+            "sy2501001",
+            Credentials {
+                username: "sy2501001".into(),
+                password: "synthetic-password".into(),
+                captcha_text: None,
+            },
+        );
+        let mut direct = CookieJar::new();
+        direct.store(
+            "https://sso.buaa.edu.cn/login",
+            "CASTGC=TGT-cold; Path=/; Secure",
+            CookieJar::now_ms(),
+        );
+        vault
+            .save_session(&PersistedSession::new(
+                "sy2501001".into(),
+                "synthetic".into(),
+                RouteMode::Direct,
+                SessionCookies {
+                    direct,
+                    webvpn: CookieJar::new(),
+                },
+            ))
+            .unwrap();
+        assert!(vault.has_session().unwrap());
+        assert_eq!(vault.accounts().unwrap(), vec!["sy2501001"]);
+
+        purge_vault(&vault);
+
+        assert!(!vault.has_session().unwrap());
+        assert!(vault.load_session().unwrap().is_none());
+        assert!(vault.accounts().unwrap().is_empty());
     }
 }

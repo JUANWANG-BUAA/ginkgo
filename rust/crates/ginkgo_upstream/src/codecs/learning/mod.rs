@@ -5,15 +5,10 @@ pub mod announcements;
 pub mod assessments;
 pub mod resources;
 pub fn optional(v: &Value, k: &str) -> Result<Option<String>, AppError> {
-    match v.get(k) {
-        None | Some(Value::Null) => Ok(None),
-        Some(Value::String(s)) => Ok((!s.trim().is_empty()).then(|| s.clone())),
-        Some(Value::Number(n)) => Ok(Some(n.to_string())),
-        _ => Err(AppError::changed()),
-    }
+    crate::codecs::json::strict_optional_scalar(v, k)
 }
 pub fn required(v: &Value, k: &str) -> Result<String, AppError> {
-    optional(v, k)?.ok_or_else(AppError::changed)
+    crate::codecs::json::strict_required_scalar(v, k)
 }
 pub fn rows(v: &Value) -> Result<&Vec<Value>, AppError> {
     let rows = v.as_array().ok_or_else(AppError::changed)?;

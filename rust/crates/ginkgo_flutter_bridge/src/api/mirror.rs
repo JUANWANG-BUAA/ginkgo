@@ -303,27 +303,6 @@ pub struct CheckInResponse {
     pub failure_detail: Option<String>,
 }
 
-fn checkin_course(course: ginkgo_core::features::checkin::CheckInCourse) -> CheckInCourse {
-    CheckInCourse {
-        id: course.id,
-        course_id: course.course_id,
-        course_num: course.course_num,
-        course_name: course.course_name,
-        begins_at: course.begins_at,
-        ends_at: course.ends_at,
-        status: match course.status {
-            ginkgo_core::features::checkin::CheckInStatus::NotSigned => CheckInStatus::NotSigned,
-            ginkgo_core::features::checkin::CheckInStatus::Signed => CheckInStatus::Signed,
-            ginkgo_core::features::checkin::CheckInStatus::Unknown => CheckInStatus::Unknown,
-        },
-        teacher_name: course.teacher_name,
-        classroom_name: course.classroom_name,
-        merged_record_count: course.merged_record_count as i32,
-        conflicting: course.conflicting,
-        sign_in_allowed: Some(course.sign_in_allowed),
-    }
-}
-
 pub struct CheckInQrResponse {
     pub course_id: String,
     pub fetched_at: Option<String>,
@@ -427,61 +406,6 @@ pub struct LibraryDemoResponse {
     pub slots: Vec<LibrarySlot>,
     pub seats: Vec<LibrarySeat>,
     pub bookings: Vec<LibraryBooking>,
-}
-
-pub(super) fn library_venue(value: ginkgo_core::features::library::LibraryVenue) -> LibraryVenue {
-    LibraryVenue {
-        id: value.id,
-        name: value.name,
-        free: value.free,
-        total: value.total,
-    }
-}
-
-pub(super) fn library_area(value: ginkgo_core::features::library::LibraryArea) -> LibraryArea {
-    LibraryArea {
-        id: value.id,
-        name: value.name,
-        free: value.free,
-        total: value.total,
-    }
-}
-
-pub(super) fn library_slot(value: ginkgo_core::features::library::LibrarySlot) -> LibrarySlot {
-    LibrarySlot {
-        id: value.id,
-        day: value.day,
-        start: value.start,
-        end: value.end,
-    }
-}
-
-pub(super) fn library_seat(value: ginkgo_core::features::library::LibrarySeat) -> LibrarySeat {
-    LibrarySeat {
-        id: value.id,
-        name: value.name,
-        status_name: value.status_name,
-        available: value.available,
-    }
-}
-
-pub(super) fn library_booking(
-    value: ginkgo_core::features::library::LibraryBooking,
-) -> LibraryBooking {
-    let actions = Some(ginkgo_core::features::library::current_actions(&value));
-    LibraryBooking {
-        actions,
-        id: value.id,
-        title: value.title,
-        area_name: value.area_name,
-        seat_number: value.seat_number,
-        seat_id: value.seat_id,
-        area_id: value.area_id,
-        day: value.day,
-        start_time: value.start_time,
-        end_time: value.end_time,
-        status_name: value.status_name,
-    }
 }
 
 pub fn load_demo_library() -> LibraryDemoResponse {

@@ -75,9 +75,14 @@ impl Drop for ReqwestTransport {
 impl ReqwestTransport {
     pub fn new() -> Result<Self, TransportError> {
         let client = builder().build().map_err(|_| TransportError::Unavailable)?;
-        let scoped_client = reqwest::Certificate::from_pem(INCOMPLETE_CHAIN_INTERMEDIATE)
-            .ok()
-            .and_then(|anchor| builder().add_root_certificate(anchor).build().ok());
+        let anchor = reqwest::Certificate::from_pem(INCOMPLETE_CHAIN_INTERMEDIATE)
+            .map_err(|_| TransportError::Unavailable)?;
+        let scoped_client = Some(
+            builder()
+                .add_root_certificate(anchor)
+                .build()
+                .map_err(|_| TransportError::Unavailable)?,
+        );
         let runtime = Builder::new_multi_thread()
             .worker_threads(2)
             .enable_all()
@@ -133,36 +138,53 @@ impl Drop for AbortOnDrop {
 mod lifecycle_tests;
 
 /// A failure before any response arrived is a network-path problem, not a
-/// school outage: DNS, TCP connect, TLS handshake or the request deadline.
-/// Reporting it as `Unavailable` tells an offline user to keep waiting for a
-/// server that was never reached.
-fn classify(error: &reqwest::Error) -> TransportError {
-    if error.is_connect() || error.is_timeout() {
-        TransportError::Unreachable
-    } else {
-        TransportError::Unavailable
+/// school outage: DNS, TCP connect, TLS handshake or a GET request deadline.
+/// For POST requests, a timeout after connection establishment (header wait)
+/// means the body may already have been received by the server and must be
+/// surfaced as `Unavailable` (uncertain), never `Unreachable`.
+fn classify(method: HttpMethod, error: &reqwest::Error) -> TransportError {
+    if error.is_connect() {
+        return TransportError::Unreachable;
     }
+    if error.is_timeout() {
+        return match method {
+            HttpMethod::Get => TransportError::Unreachable,
+            HttpMethod::Post => TransportError::Unavailable,
+        };
+    }
+    TransportError::Unavailable
 }
 
 async fn execute(client: Client, request: HttpRequest) -> Result<HttpResponse, TransportError> {
-    let method = match request.method {
+    let request_method = request.method;
+    let method = match request_method {
         HttpMethod::Get => Method::GET,
         HttpMethod::Post => Method::POST,
     };
     if request.body.is_some() && request.binary_body.is_some() {
         return Err(TransportError::Unavailable);
     }
-    let mut builder = client.request(method, &request.url);
+    let mut header_map = reqwest::header::HeaderMap::new();
     for (name, value) in &request.headers {
-        builder = builder.header(name, value);
+        let header_name = reqwest::header::HeaderName::from_bytes(name.as_bytes())
+            .map_err(|_| TransportError::Unavailable)?;
+        let header_value = reqwest::header::HeaderValue::from_str(value)
+            .map_err(|_| TransportError::Unavailable)?;
+        // `HeaderMap::insert` deduplicates case-insensitively so mixed-case keys
+        // in `HttpRequest::headers` never append duplicate wire headers.
+        header_map.insert(header_name, header_value);
     }
+    let mut builder = client.request(method, &request.url).headers(header_map);
     if let Some(body) = request.body {
         builder = builder.body(body);
     }
     if let Some(body) = request.binary_body {
         builder = builder.body(body);
     }
-    let mut response = builder.send().await.map_err(|error| classify(&error))?;
+    let mut response = builder
+        .send()
+        .await
+        .map_err(|error| classify(request_method, &error))?;
     let status = response.status().as_u16();
     let final_url = response.url().to_string();
     let mut headers = BTreeMap::new();
@@ -211,14 +233,20 @@ fn decode_header_value(value: &reqwest::header::HeaderValue) -> Option<String> {
     if let Ok(text) = value.to_str() {
         return Some(text.to_string());
     }
-    let text = std::str::from_utf8(value.as_bytes()).ok()?;
-    if text
-        .bytes()
-        .any(|byte| (byte < 0x20 && byte != b'\t') || byte == 0x7f)
+    let bytes = value.as_bytes();
+    if bytes
+        .iter()
+        .any(|&byte| (byte < 0x20 && byte != b'\t') || byte == 0x7f)
     {
         return None;
     }
-    Some(text.to_string())
+    if let Ok(text) = std::str::from_utf8(bytes) {
+        return Some(text.to_string());
+    }
+    // RFC 7230 obs-text / legacy campus server headers (e.g. non-UTF-8
+    // Content-Disposition filenames): preserve bytes losslessly as Latin-1
+    // instead of silently dropping the header.
+    Some(bytes.iter().map(|&byte| byte as char).collect())
 }
 
 #[cfg(test)]
@@ -294,5 +322,10 @@ mod incomplete_chain_tests {
         ] {
             assert!(!super::requires_incomplete_chain_anchor(url), "{url}");
         }
+        let transport = super::ReqwestTransport::new().expect("transport with scoped client");
+        assert!(
+            transport.scoped_client.is_some(),
+            "incomplete-chain anchor client must always be initialized"
+        );
     }
 }

@@ -3,10 +3,7 @@
 //! A rejected business token is rebuilt once. A gateway challenge on a read
 //! uses the shared WebVPN recovery instead: the gateway did not reject the
 //! library token. Failed refreshes retain the previous snapshot.
-use super::{
-    cache::now_shanghai,
-    session_service::{is_library_login_error, SchoolClient},
-};
+use super::{cache::now_shanghai, recovery::TrackedOwner, session_service::SchoolClient};
 use crate::{
     adapters::library_http,
     auth::{session::RouteMode, CredentialVault},
@@ -15,7 +12,7 @@ use crate::{
         library_qr::{self, ParsedQrInput},
     },
     foundation::{http::HttpTransport, school_time},
-    AppError,
+    AppError, ErrorCode,
 };
 use ginkgo_domain::{
     features::library::{
@@ -33,102 +30,126 @@ pub use ginkgo_domain::ports::LibraryBookingsOutcome;
 
 pub use ginkgo_domain::ports::LibraryHistoryOutcome;
 
+/// booking.lib answers 200 with its own login-expired message; that only means
+/// the business token is stale, not that the school session is gone.
+pub(crate) fn is_library_login_error(error: &AppError) -> bool {
+    error.code == ErrorCode::SessionExpired && error.detail.as_deref() == Some("library_login")
+}
+
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     pub(crate) async fn library_token(&self) -> Result<String, AppError> {
-        let cached = { self.identity.lock().library_token.clone() };
+        let cached = self.with_module_tokens(|tokens| tokens.library_token.clone());
         if let Some(token) = cached {
             return Ok(token);
         }
-        // Match UBAA loginMutex: only one CAS exchange may build the token.
-        let _login = self.library_login_gate.lock().await;
-        if let Some(token) = self.identity.lock().library_token.clone() {
+        let owner = TrackedOwner::capture(self)?;
+        self.library_token_for(&owner).await
+    }
+
+    async fn library_token_for(&self, owner: &TrackedOwner) -> Result<String, AppError> {
+        if let Some(token) =
+            owner.with_module_tokens(self, |tokens| tokens.library_token.clone())?
+        {
             return Ok(token);
         }
-        let account = self.current_account()?;
-        let token = self.login_library().await?;
-        if self.current_account()? != account {
-            return Err(AppError::session_expired());
+        // Match UBAA loginMutex: only one CAS exchange may build the token.
+        let _login = self.modules.library_login_gate.lock().await;
+        if let Some(token) =
+            owner.with_module_tokens(self, |tokens| tokens.library_token.clone())?
+        {
+            return Ok(token);
         }
-        self.identity.lock().library_token = Some(token.clone());
+        let token = self.login_library(owner).await?;
+        owner.with_module_tokens(self, |tokens| tokens.library_token = Some(token.clone()))?;
         Ok(token)
     }
 
+    #[cfg(test)]
     fn invalidate_library_token(&self, rejected: &str) {
-        let mut identity = self.identity.lock();
-        let token = &mut identity.library_token;
-        // A late failure only invalidates the credential actually used by that
-        // request. A peer may already have completed a successful recovery.
-        if token.as_deref() == Some(rejected) {
-            *token = None;
-        }
+        self.with_module_tokens(|tokens| {
+            // A late failure only invalidates the credential actually used by that
+            // request. A peer may already have completed a successful recovery.
+            if tokens.library_token.as_deref() == Some(rejected) {
+                tokens.library_token = None;
+            }
+        });
     }
 
-    async fn login_library(&self) -> Result<String, AppError> {
+    fn invalidate_library_token_for(&self, owner: &TrackedOwner, rejected: &str) {
+        let _ = owner.with_module_tokens(self, |tokens| {
+            if tokens.library_token.as_deref() == Some(rejected) {
+                tokens.library_token = None;
+            }
+        });
+    }
+
+    async fn login_library(&self, owner: &TrackedOwner) -> Result<String, AppError> {
         let first = match library_http::login(&self.session).await {
             Ok(token) => return Ok(token),
             Err(error) => error,
         };
+        owner.check(self)?;
         let routed_cas_expired =
             is_library_login_error(&first) && self.session.route() == RouteMode::WebVpn;
         if is_library_login_error(&first) && !routed_cas_expired {
             self.silent_login().await?;
+            owner.advance_after_silent_login(self)?;
             return library_http::login(&self.session).await;
         }
         if first.detail.as_deref() != Some("webvpn_login_required") && !routed_cas_expired {
             return Err(first);
         }
         self.ensure_webvpn_session().await?;
+        owner.check(self)?;
         library_http::login(&self.session).await
     }
 
     /// Retry only a business read, and only once. A library rejection invalidates
     /// the token used (never a peer's replacement). A gateway challenge leaves
     /// that token alone and recovers the already-selected WebVPN route.
-    async fn library_retry<R, F, Fut>(&self, call: F) -> Result<R, AppError>
+    async fn library_retry<R, F, Fut>(&self, owner: &TrackedOwner, call: F) -> Result<R, AppError>
     where
         F: Fn(String) -> Fut,
         Fut: std::future::Future<Output = Result<R, AppError>>,
     {
-        let token = self.library_token().await?;
+        let token = self.library_token_for(owner).await?;
         match call(token.clone()).await {
-            Err(error) if is_library_login_error(&error) => self.invalidate_library_token(&token),
+            Err(error) if is_library_login_error(&error) => {
+                self.invalidate_library_token_for(owner, &token);
+            }
             Err(error)
                 if error.detail.as_deref() == Some("webvpn_login_required")
                     && self.session.route() == RouteMode::WebVpn =>
             {
+                owner.check(self)?;
                 self.ensure_webvpn_session().await?;
+                owner.check(self)?;
             }
             other => return other,
         }
-        call(self.library_token().await?).await
+        call(self.library_token_for(owner).await?).await
     }
 
     async fn resolve_short_seat_code_with_recovery(
         &self,
-        account: &str,
+        owner: &TrackedOwner,
         code: &str,
     ) -> Result<(String, String), AppError> {
         let first = match library_http::resolve_short_seat_code(&self.session, code).await {
             Ok(ids) => return Ok(ids),
             Err(error) => error,
         };
-        if self.current_account()? != account {
-            return Err(AppError::session_expired());
-        }
+        owner.check(self)?;
         let routed_cas_expired =
             is_library_login_error(&first) && self.session.route() == RouteMode::WebVpn;
         if is_library_login_error(&first) && !routed_cas_expired {
             self.silent_login().await?;
-            if self.current_account()? != account {
-                return Err(AppError::session_expired());
-            }
+            owner.advance_after_silent_login(self)?;
             return library_http::resolve_short_seat_code(&self.session, code).await;
         }
         if first.detail.as_deref() == Some("webvpn_login_required") || routed_cas_expired {
             self.ensure_webvpn_session().await?;
-            if self.current_account()? != account {
-                return Err(AppError::session_expired());
-            }
+            owner.check(self)?;
             return library_http::resolve_short_seat_code(&self.session, code).await;
         }
         Err(first)
@@ -141,92 +162,68 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibrarySource for Schoo
         page: i32,
         force_refresh: bool,
     ) -> Result<LibraryHistoryOutcome, AppError> {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         if page < 1 {
             return Err(AppError::invalid());
         }
-        let snapshot = super::cache::read_with_snapshot_checked(
-            &self.snapshots.library_history,
+        super::cache::read_with_snapshot_checked(
+            &self.modules.snapshots.library_history,
             page,
             force_refresh,
-            self.library_retry(|token| async move {
+            self.library_retry(&owner, |token| async move {
                 library_http::history(&self.session, &token, page, 40).await
             }),
-            || {
-                if self.current_account()? == account {
-                    Ok(())
-                } else {
-                    Err(AppError::session_expired())
-                }
-            },
+            || owner.check(self),
         )
-        .await?;
-        Ok(snapshot)
+        .await
     }
 
     async fn load_library_venues(
         &self,
         force_refresh: bool,
     ) -> Result<LibraryVenuesOutcome, AppError> {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         let day = school_time::beijing_day(&now_shanghai())?.local_date;
-        let snapshot = super::cache::read_with_snapshot_checked(
-            &self.snapshots.library_venues,
+        super::cache::read_with_snapshot_checked(
+            &self.modules.snapshots.library_venues,
             VENUES_KEY.to_owned(),
             force_refresh,
-            self.library_retry(|token| {
+            self.library_retry(&owner, |token| {
                 let day = day.clone();
                 async move { library_http::venues(&self.session, &token, &day).await }
             }),
-            || {
-                if self.current_account()? == account {
-                    Ok(())
-                } else {
-                    Err(AppError::session_expired())
-                }
-            },
+            || owner.check(self),
         )
-        .await?;
-        Ok(LibraryVenuesOutcome {
-            venues: snapshot.data,
-            fetched_at: snapshot.fetched_at,
-            from_cache: snapshot.from_cache,
-            stale: snapshot.stale,
-            failure: snapshot.failure,
-        })
+        .await
     }
 
     async fn load_library_areas(&self, library_id: &str) -> Result<Vec<LibraryArea>, AppError> {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         if library_id.trim().is_empty() {
             return Err(AppError::invalid());
         }
         let day = school_time::beijing_day(&now_shanghai())?.local_date;
         let result = self
-            .library_retry(|token| {
+            .library_retry(&owner, |token| {
                 let day = day.clone();
                 async move { library_http::areas(&self.session, &token, library_id, &day).await }
             })
             .await;
-        if self.current_account()? != account {
-            return Err(AppError::session_expired());
-        }
+        owner.check(self)?;
         result
     }
 
     async fn load_library_slots(&self, area_id: &str) -> Result<Vec<LibrarySlot>, AppError> {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         if area_id.trim().is_empty() {
             return Err(AppError::invalid());
         }
         let result = self
-            .library_retry(|token| async move {
+            .library_retry(&owner, |token| async move {
                 library_http::slots(&self.session, &token, area_id).await
             })
             .await;
-        if self.current_account()? != account {
-            return Err(AppError::session_expired());
-        }
+        owner.check(self)?;
         result
     }
 
@@ -238,7 +235,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibrarySource for Schoo
         start: &str,
         end: &str,
     ) -> Result<Vec<LibrarySeat>, AppError> {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         let slot = LibrarySlot {
             id: slot_id.trim().to_owned(),
             day: day.trim().to_owned(),
@@ -254,14 +251,12 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibrarySource for Schoo
             return Err(AppError::invalid());
         }
         let result = self
-            .library_retry(|token| {
+            .library_retry(&owner, |token| {
                 let slot = slot.clone();
                 async move { library_http::seats(&self.session, &token, area_id, &slot).await }
             })
             .await;
-        if self.current_account()? != account {
-            return Err(AppError::session_expired());
-        }
+        owner.check(self)?;
         result
     }
 
@@ -269,64 +264,47 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibrarySource for Schoo
         &self,
         force_refresh: bool,
     ) -> Result<LibraryBookingsOutcome, AppError> {
-        let account = self.current_account()?;
-        let snapshot = super::cache::read_with_snapshot_checked(
-            &self.snapshots.library_bookings,
+        let owner = TrackedOwner::capture(self)?;
+        super::cache::read_with_snapshot_checked(
+            &self.modules.snapshots.library_bookings,
             BOOKINGS_KEY.to_owned(),
             force_refresh,
-            self.library_retry(|token| async move {
+            self.library_retry(&owner, |token| async move {
                 library_http::bookings(&self.session, &token).await
             }),
-            || {
-                if self.current_account()? == account {
-                    Ok(())
-                } else {
-                    Err(AppError::session_expired())
-                }
-            },
+            || owner.check(self),
         )
-        .await?;
-        Ok(LibraryBookingsOutcome {
-            bookings: snapshot.data,
-            fetched_at: snapshot.fetched_at,
-            from_cache: snapshot.from_cache,
-            stale: snapshot.stale,
-            failure: snapshot.failure,
-        })
+        .await
     }
 
     async fn resolve_library_qr(&self, raw: &str) -> Result<LibraryQrResolution, AppError> {
-        let (area_id, seat_id, account) = match library_qr::parse_qr_input(raw) {
+        let (area_id, seat_id, owner) = match library_qr::parse_qr_input(raw) {
             ParsedQrInput::BookIsbn(isbn) => return Ok(LibraryQrResolution::isbn(isbn)),
             ParsedQrInput::Unsupported => return Ok(LibraryQrResolution::unsupported()),
             ParsedQrInput::ShortSeatCode(code) => {
-                let account = self.current_account()?;
+                let owner = TrackedOwner::capture(self)?;
                 let resolved = self
-                    .resolve_short_seat_code_with_recovery(&account, &code)
+                    .resolve_short_seat_code_with_recovery(&owner, &code)
                     .await;
-                if self.current_account()? != account {
-                    return Err(AppError::session_expired());
-                }
+                owner.check(self)?;
                 let (area_id, seat_id) = resolved?;
-                (area_id, seat_id, account)
+                (area_id, seat_id, owner)
             }
             ParsedQrInput::DirectSeat { area_id, seat_id } => {
-                (area_id, seat_id, self.current_account()?)
+                (area_id, seat_id, TrackedOwner::capture(self)?)
             }
         };
 
         let (map_result, bookings_result) = tokio::join!(
-            self.library_retry(|token| {
+            self.library_retry(&owner, |token| {
                 let area_id = area_id.clone();
                 async move { library_http::area_map(&self.session, &token, &area_id).await }
             }),
-            self.library_retry(|token| async move {
+            self.library_retry(&owner, |token| async move {
                 library_http::bookings(&self.session, &token).await
             }),
         );
-        if self.current_account()? != account {
-            return Err(AppError::session_expired());
-        }
+        owner.check(self)?;
         let bookings = bookings_result?;
 
         let now = chrono::DateTime::parse_from_rfc3339(&now_shanghai())
@@ -359,15 +337,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibrarySource for Schoo
         let default_slot = pick_default_slot(&slots, now).cloned();
         let seat = if let Some(ref slot) = default_slot {
             let seats = self
-                .library_retry(|token| {
+                .library_retry(&owner, |token| {
                     let area_id = area_id.clone();
                     let slot = slot.clone();
                     async move { library_http::seats(&self.session, &token, &area_id, &slot).await }
                 })
                 .await;
-            if self.current_account()? != account {
-                return Err(AppError::session_expired());
-            }
+            owner.check(self)?;
             match seats {
                 Ok(items) => items.into_iter().find(|item| item.id == seat_id),
                 Err(err)
@@ -432,15 +408,94 @@ mod token_recovery_tests {
         let service = SchoolClient::new(Session::new(transport.clone()), MemoryVault::default());
         // Two reads used old-token. The first has already recovered; the late
         // response from the second is only evidence against old-token.
-        service.identity.lock().library_token = Some("synthetic-new-token".into());
+        service.with_module_tokens(|tokens| {
+            tokens.library_token = Some("synthetic-new-token".into());
+        });
         service.invalidate_library_token("synthetic-old-token");
         let token = service.library_token().await.expect("reuse peer recovery");
         assert_eq!(token, "synthetic-new-token");
         assert_eq!(transport.request_count(), 0);
         service.invalidate_library_token("synthetic-new-token");
-        assert!(service.identity.lock().library_token.is_none());
+        assert!(service.with_module_tokens(|tokens| tokens.library_token.is_none()));
         // An earlier token cannot invalidate the absence of a token either.
         service.invalidate_library_token("synthetic-old-token");
-        assert!(service.identity.lock().library_token.is_none());
+        assert!(service.with_module_tokens(|tokens| tokens.library_token.is_none()));
+    }
+
+    #[tokio::test]
+    async fn library_token_rejects_a_to_b_to_a_relogin_generation_change() {
+        use crate::{
+            auth::UserProfile,
+            foundation::http::{HttpRequest, HttpResponse, TransportError},
+        };
+        use std::sync::Arc;
+
+        struct PausingLibraryTransport {
+            inner: MockTransport,
+            entered: Arc<tokio::sync::Notify>,
+            resume: Arc<tokio::sync::Notify>,
+        }
+        impl HttpTransport for PausingLibraryTransport {
+            async fn send(&self, request: HttpRequest) -> Result<HttpResponse, TransportError> {
+                if request.url == library_http::LOGIN_USER {
+                    self.entered.notify_one();
+                    self.resume.notified().await;
+                }
+                self.inner.send(request).await
+            }
+        }
+
+        let entered = Arc::new(tokio::sync::Notify::new());
+        let resume = Arc::new(tokio::sync::Notify::new());
+        let service = SchoolClient::new(
+            Session::new(PausingLibraryTransport {
+                inner: MockTransport::with_responses(vec![
+                    HttpResponse::new(302, library_http::LOGIN_START, "").with_header(
+                        "Location",
+                        "https://booking.lib.buaa.edu.cn/v4/login/cas?cas=tok",
+                    ),
+                    HttpResponse::new(
+                        200,
+                        library_http::LOGIN_USER,
+                        r#"{"code":0,"data":{"member":{"token":"stale-gen-tok"}}}"#,
+                    ),
+                ]),
+                entered: entered.clone(),
+                resume: resume.clone(),
+            }),
+            MemoryVault::default(),
+        );
+        service.set_authenticated(
+            "sy2501001".into(),
+            UserProfile {
+                school_id: "sy2501001".into(),
+                name: "User A".into(),
+            },
+        );
+        let (result, ()) = tokio::join!(service.library_token(), async {
+            entered.notified().await;
+            service.set_authenticated(
+                "sy2501002".into(),
+                UserProfile {
+                    school_id: "sy2501002".into(),
+                    name: "User B".into(),
+                },
+            );
+            service.set_authenticated(
+                "sy2501001".into(),
+                UserProfile {
+                    school_id: "sy2501001".into(),
+                    name: "User A".into(),
+                },
+            );
+            resume.notify_one();
+        });
+        assert_eq!(
+            result
+                .expect_err("A->B->A generation drift must fail closed")
+                .code,
+            ErrorCode::SessionExpired
+        );
+        assert!(service.with_module_tokens(|tokens| tokens.library_token.is_none()));
     }
 }

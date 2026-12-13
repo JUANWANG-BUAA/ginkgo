@@ -23,7 +23,10 @@ struct RecordingTransport {
 }
 impl HttpTransport for RecordingTransport {
     async fn send(&self, request: HttpRequest) -> Result<HttpResponse, TransportError> {
-        self.requests.lock().unwrap().push(request.clone());
+        self.requests
+            .lock()
+            .expect("recording transport mutex")
+            .push(request.clone());
         Ok(HttpResponse::new(200, request.url, self.body))
     }
 }

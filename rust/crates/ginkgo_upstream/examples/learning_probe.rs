@@ -97,18 +97,18 @@ async fn main() {
         for course in courses.data.iter().take(1) {
             let notices = service.course_announcements(&course.id, true).await;
             report("announcements", &notices);
-            if let Ok(notices) = notices {
-                if let Some(first) = notices.data.first() {
-                    match service
-                        .course_announcement_detail(&course.id, &first.id)
-                        .await
-                    {
-                        Ok(v) => println!(
-                            "announcement_detail type=object attachments={}",
-                            v.attachments.len()
-                        ),
-                        Err(e) => println!("announcement_detail failure={:?}", e.code),
-                    }
+            if let Ok(notices) = notices
+                && let Some(first) = notices.data.first()
+            {
+                match service
+                    .course_announcement_detail(&course.id, &first.id)
+                    .await
+                {
+                    Ok(v) => println!(
+                        "announcement_detail type=object attachments={}",
+                        v.attachments.len()
+                    ),
+                    Err(e) => println!("announcement_detail failure={:?}", e.code),
                 }
             }
             let assessments = service.course_assessments(&course.id, true).await;
@@ -120,18 +120,17 @@ async fn main() {
                         v.data.items.len(),
                         v.failure.as_ref().map(|e| &e.code)
                     );
-                    if download_pending {
-                        if let Some(file) =
+                    if download_pending
+                        && let Some(file) =
                             v.data.items.iter().find(|r| !r.folder && r.downloadable)
+                    {
+                        download_pending = false;
+                        match service
+                            .course_resource_download(&course.id, None, 1, &file.id)
+                            .await
                         {
-                            download_pending = false;
-                            match service
-                                .course_resource_download(&course.id, None, 1, &file.id)
-                                .await
-                            {
-                                Ok(v) => println!("download type=bytes count={}", v.bytes.len()),
-                                Err(e) => println!("download failure={:?}", e.code),
-                            }
+                            Ok(v) => println!("download type=bytes count={}", v.bytes.len()),
+                            Err(e) => println!("download failure={:?}", e.code),
                         }
                     }
                     if let Some(folder) = v.data.items.iter().find(|r| r.folder) {

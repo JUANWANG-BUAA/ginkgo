@@ -1,44 +1,71 @@
 //! CGYY commands depend only on business ports and a minimal local restart guard.
 use super::*;
-use crate::cgyy_pending_store::{Pending, PendingStore};
+use crate::cgyy_pending_store::{CgyyPendingStore, Pending, SyncFileCgyyPendingStore};
 use ginkgo_domain::features::cgyy_booking::{CgyyActionResult, CgyyCommand};
+use serde::Deserialize;
 use std::path::Path;
+
+/// Deserializes a field that was explicitly present in the JSON envelope as a
+/// non-empty string. When the key is omitted, `#[serde(default)]` produces `None`
+/// without invoking this function, so explicit `null`, non-strings, and blank
+/// strings are all rejected with `AppError::invalid()`.
+fn deserialize_present_non_empty<'de, D>(deserializer: D) -> Result<Option<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    let value = String::deserialize(deserializer)?;
+    if value.trim().is_empty() {
+        return Err(serde::de::Error::custom("empty envelope field"));
+    }
+    Ok(Some(value))
+}
+
+#[derive(Deserialize)]
+struct CgyyEnvelope {
+    #[serde(flatten)]
+    command: CgyyCommand,
+    #[serde(default, deserialize_with = "deserialize_present_non_empty")]
+    storage_root: Option<String>,
+    #[serde(default, deserialize_with = "deserialize_present_non_empty")]
+    expected_account: Option<String>,
+}
 
 impl<U: CgyyMutationSource + SessionSource> Workspace<U> {
     pub async fn execute_cgyy_json(&self, envelope: &str) -> Result<CgyyActionResult, AppError> {
-        let envelope: serde_json::Value =
-            serde_json::from_str(envelope).map_err(|_| AppError::invalid())?;
-        let command = serde_json::from_value::<CgyyCommand>(envelope.clone())
-            .map_err(|_| AppError::invalid())?;
-        let root = match envelope.get("storage_root") {
-            None => None,
-            Some(serde_json::Value::String(root)) if !root.trim().is_empty() => {
-                Some(Path::new(root))
-            }
-            _ => return Err(AppError::invalid()),
-        };
-        let expected_account = match envelope.get("expected_account") {
-            None => None,
-            Some(serde_json::Value::String(account)) if !account.trim().is_empty() => {
-                Some(account.as_str())
-            }
-            _ => return Err(AppError::invalid()),
-        };
-        self.execute_cgyy_stored(command, root, expected_account)
+        self.execute_cgyy_json_with_store(envelope, &SyncFileCgyyPendingStore)
             .await
+    }
+
+    pub async fn execute_cgyy_json_with_store<S: CgyyPendingStore>(
+        &self,
+        envelope: &str,
+        store: &S,
+    ) -> Result<CgyyActionResult, AppError> {
+        let parsed: CgyyEnvelope =
+            serde_json::from_str(envelope).map_err(|_| AppError::invalid())?;
+        let root = parsed.storage_root.as_deref().map(Path::new);
+        self.execute_cgyy_stored(
+            parsed.command,
+            root,
+            parsed.expected_account.as_deref(),
+            store,
+        )
+        .await
     }
 
     /// Legacy typed entry: only reads are allowed without an application-support root.
     /// Mutating callers must use the JSON envelope so they cannot bypass the restart guard.
     pub async fn execute_cgyy(&self, command: CgyyCommand) -> Result<CgyyActionResult, AppError> {
-        self.execute_cgyy_stored(command, None, None).await
+        self.execute_cgyy_stored(command, None, None, &SyncFileCgyyPendingStore)
+            .await
     }
 
-    async fn execute_cgyy_stored(
+    async fn execute_cgyy_stored<S: CgyyPendingStore>(
         &self,
         command: CgyyCommand,
         root: Option<&Path>,
         expected_account: Option<&str>,
+        store: &S,
     ) -> Result<CgyyActionResult, AppError> {
         let read_only = matches!(command, CgyyCommand::Options { .. } | CgyyCommand::Review);
         if !read_only && !root.is_some_and(Path::is_absolute) {
@@ -61,10 +88,12 @@ impl<U: CgyyMutationSource + SessionSource> Workspace<U> {
         let root = root.ok_or_else(AppError::invalid)?;
         // Never use an account provided by the JSON caller.
         let account = account.ok_or_else(AppError::session_expired)?;
-        let store = PendingStore::new(root, &account)?;
+        if account.trim().is_empty() {
+            return Err(AppError::invalid());
+        }
         match command {
             CgyyCommand::Status => {
-                let pending = store.inspect()?;
+                let pending = store.inspect(root, &account).await?;
                 let result = self.upstream.execute_cgyy(command).await;
                 if pending != Pending::Missing {
                     // Disk evidence remains authoritative even if the status port fails.
@@ -78,26 +107,30 @@ impl<U: CgyyMutationSource + SessionSource> Workspace<U> {
                 // Do not clear corrupt files, or report ready, before that validation.
                 let mut result = self.upstream.execute_cgyy(command).await?;
                 if matches!(result.state.as_str(), "reviewed" | "ready") {
-                    store.clear()?;
+                    store.clear(root, &account).await?;
                     result.state = "ready".into();
                 }
                 Ok(result)
             }
             CgyyCommand::Prepare { .. } | CgyyCommand::Cancel { .. } => {
-                if !store.create()? {
+                if !store.create(root, &account).await? {
                     return Ok(pending_result());
                 }
-                self.execute_cgyy_marked(command, &store).await
+                self.execute_cgyy_marked(command, store, root, &account)
+                    .await
             }
             CgyyCommand::Submit { .. } => {
-                match store.inspect()? {
+                match store.inspect(root, &account).await? {
                     Pending::Locked => return Ok(pending_result()),
-                    Pending::Missing if !store.create()? => return Ok(pending_result()),
+                    Pending::Missing if !store.create(root, &account).await? => {
+                        return Ok(pending_result())
+                    }
                     _ => {}
                 }
                 // A valid existing marker is expected for prepare -> submit. Upstream's
                 // one-shot, in-memory context rejects stale/replayed/restarted challenges.
-                self.execute_cgyy_marked(command, &store).await
+                self.execute_cgyy_marked(command, store, root, &account)
+                    .await
             }
             // Statically unreachable today; a future CgyyCommand variant must fail
             // closed instead of aborting the FFI process.
@@ -105,10 +138,12 @@ impl<U: CgyyMutationSource + SessionSource> Workspace<U> {
         }
     }
 
-    async fn execute_cgyy_marked(
+    async fn execute_cgyy_marked<S: CgyyPendingStore>(
         &self,
         command: CgyyCommand,
-        store: &PendingStore,
+        store: &S,
+        root: &Path,
+        account: &str,
     ) -> Result<CgyyActionResult, AppError> {
         // No sync lock is held across await. Whole-workflow serialization is supplied
         // by the FFI global write gate; direct concurrent clients need their own gate.
@@ -117,7 +152,7 @@ impl<U: CgyyMutationSource + SessionSource> Workspace<U> {
             result.state.as_str(),
             "accepted" | "rejected" | "notSubmitted" | "not_submitted"
         ) {
-            store.clear()?;
+            store.clear(root, account).await?;
         }
         // Err, challenge, uncertain and every unknown state leave the marker intact.
         Ok(result)

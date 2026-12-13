@@ -32,33 +32,37 @@ fn a_poisoned_identity_is_kept_and_the_recovery_is_observable() {
 fn a_poisoned_snapshot_is_kept_and_can_be_populated_again() {
     let (service, _) = build_service(vec![], MemoryVault::default());
     let panic = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-        let mut cache = service.snapshots.checkin.lock();
+        let mut cache = service.modules.snapshots.checkin.lock();
         cache.insert("2026-10-21".into(), vec![]);
         panic!("synthetic interrupted cache update");
     }));
     assert!(panic.is_err());
     // The interrupted snapshot survives the panic instead of being dropped.
     assert!(service
+        .modules
         .snapshots
         .checkin
         .lock()
         .any(&"2026-10-21".into())
         .is_some());
-    assert_eq!(service.snapshots.checkin.poison_count(), 1);
+    assert_eq!(service.modules.snapshots.checkin.poison_count(), 1);
     // An explicit cache clear still empties it.
     service.clear_snapshots();
     assert!(service
+        .modules
         .snapshots
         .checkin
         .lock()
         .any(&"2026-10-21".into())
         .is_none());
     service
+        .modules
         .snapshots
         .checkin
         .lock()
         .insert("2026-10-21".into(), vec![]);
     assert!(service
+        .modules
         .snapshots
         .checkin
         .lock()
@@ -126,14 +130,16 @@ fn replacing_or_clearing_identity_drops_every_business_credential() {
                 },
             }),
             pending_login: None,
-            iclass: Some(crate::codecs::checkin::IClassSession {
-                user_id: "synthetic".into(),
-                session_id: "synthetic".into(),
-            }),
-            library_token: Some("synthetic".into()),
-            cgyy_token: Some("synthetic".into()),
             ..Identity::default()
         };
+        service.with_module_tokens(|tokens| {
+            tokens.iclass = Some(crate::codecs::checkin::IClassSession {
+                user_id: "synthetic".into(),
+                session_id: "synthetic".into(),
+            });
+            tokens.library_token = Some("synthetic".into());
+            tokens.cgyy_token = Some("synthetic".into());
+        });
         if clear_by_route {
             service.set_route(RoutePreference::Direct);
         } else {
@@ -145,10 +151,12 @@ fn replacing_or_clearing_identity_drops_every_business_credential() {
                 },
             );
         }
+        service.with_module_tokens(|tokens| {
+            assert!(tokens.iclass.is_none());
+            assert!(tokens.library_token.is_none());
+            assert!(tokens.cgyy_token.is_none());
+        });
         let identity = service.identity.lock();
-        assert!(identity.iclass.is_none());
-        assert!(identity.library_token.is_none());
-        assert!(identity.cgyy_token.is_none());
         assert!(identity.pending_login.is_none());
         assert_eq!(identity.authenticated.is_none(), clear_by_route);
     }
@@ -963,10 +971,16 @@ async fn in_memory_credentials_take_priority_and_never_reuse_captcha() {
         password: "new-synthetic-secret".into(),
         captcha_text: Some("old-answer".into()),
     });
-    let credentials = service.recovery_credentials("sy2501001").unwrap();
+    let credentials = service
+        .load_recovery_credentials("sy2501001")
+        .await
+        .unwrap();
     assert_eq!(credentials.password, "new-synthetic-secret");
     assert!(credentials.captcha_text.is_none());
-    assert!(service.recovery_credentials("another-account").is_err());
+    assert!(service
+        .load_recovery_credentials("another-account")
+        .await
+        .is_err());
 }
 
 #[tokio::test]
@@ -1462,4 +1476,524 @@ async fn persist_active_session_serializes_with_drain_cookie_writes() {
         .await
         .unwrap();
     assert!(inner.load_session().unwrap().is_some());
+}
+
+#[tokio::test]
+async fn restore_and_saved_credential_drain_pending_purge_and_cancellation_preserves_purge() {
+    use std::{
+        future::{poll_fn, Future},
+        sync::{mpsc, Arc, Mutex as StdMutex},
+        task::Poll,
+        time::Duration,
+    };
+
+    // Case 1: restore() called after sign_out() BEFORE purge_credentials() runs
+    // must execute the pending purge first and return SignedOut (never resurrect A).
+    let vault = MemoryVault::default();
+    let mut responses = login_chain("sy2501001", "user-a");
+    responses.push(uc_ok("sy2501001", "user-a"));
+    let (service, _) = build_service(responses, vault.clone());
+    service
+        .sign_in("sy2501001", "secret-a", None, true)
+        .await
+        .unwrap();
+    service.sign_out().await;
+    assert!(vault.load("sy2501001").unwrap().is_some());
+    assert!(vault.load_session().unwrap().is_some());
+
+    let outcome = service.restore().await.unwrap();
+    assert!(matches!(outcome, SessionOutcome::SignedOut));
+    assert!(!service.status().signed_in());
+    assert!(vault.load("sy2501001").unwrap().is_none());
+    assert!(vault.load_session().unwrap().is_none());
+
+    // Case 2: saved_credential() called after sign_out() BEFORE purge_credentials()
+    // must also drain pending_purge and return None.
+    let vault = MemoryVault::default();
+    let (service, _) = build_service(login_chain("sy2501001", "user-a"), vault.clone());
+    service
+        .sign_in("sy2501001", "secret-a", None, true)
+        .await
+        .unwrap();
+    service.sign_out().await;
+    assert!(service.saved_credential().await.unwrap().is_none());
+    assert!(vault.names().is_empty());
+
+    // Case 3: Cancelling purge_credentials() while waiting on drain_cookie_writes
+    // must NOT lose pending_purge; a subsequent purge or restore still wipes vault.
+    let vault = MemoryVault::default();
+    let mut responses = login_chain("sy2501001", "user-a");
+    responses.push(
+        HttpResponse::new(200, "https://sso.buaa.edu.cn/refresh", "ok")
+            .with_set_cookie("CASTGC=TGT-rot; Path=/; Secure"),
+    );
+    let (service, _) = build_service(responses, vault.clone());
+    service
+        .sign_in("sy2501001", "secret-a", None, true)
+        .await
+        .unwrap();
+    let started = Arc::new(tokio::sync::Notify::new());
+    let entered = Arc::clone(&started);
+    let (tx, rx) = mpsc::channel();
+    let rx = StdMutex::new(Some(rx));
+    let vault_ref = Arc::clone(&service.vault);
+    service.session.set_cookie_persistor(move |cookies| {
+        let rx = rx.lock().unwrap().take()?;
+        let mut record = vault_ref.load_session().unwrap().unwrap();
+        record.cookies = cookies;
+        let vault_ref = Arc::clone(&vault_ref);
+        let entered = Arc::clone(&entered);
+        Some(Box::pin(async move {
+            tokio::task::spawn_blocking(move || {
+                entered.notify_one();
+                rx.recv_timeout(Duration::from_secs(3)).unwrap();
+                vault_ref.save_session(&record).unwrap();
+            })
+            .await
+            .unwrap();
+        }))
+    });
+    tokio::select! {
+        _ = service.session.send(HttpRequest::get("https://sso.buaa.edu.cn/refresh")) => {
+            panic!("should still be blocked on cookie write");
+        }
+        () = started.notified() => (),
+    }
+    service.sign_out().await;
+    {
+        let mut cancelled_purge = Box::pin(service.purge_credentials());
+        assert!(poll_fn(|cx| Poll::Ready(cancelled_purge.as_mut().poll(cx).is_pending())).await);
+        // Drop cancelled_purge before drain completes.
+    }
+    assert!(
+        service.pending_purge.lock().is_some(),
+        "cancelling purge_credentials must preserve pending_purge"
+    );
+    tx.send(()).unwrap();
+    let outcome = service.restore().await.unwrap();
+    assert!(matches!(outcome, SessionOutcome::SignedOut));
+    assert!(vault.load_session().unwrap().is_none());
+    assert!(vault.names().is_empty());
+}
+
+#[tokio::test]
+async fn concurrent_sign_out_during_in_flight_sign_in_and_silent_login_never_resurrects_or_leaks() {
+    use std::sync::{mpsc, Arc, Mutex as StdMutex};
+
+    struct PausingVault {
+        inner: MemoryVault,
+        pause_save: bool,
+        pause_load: bool,
+        entered: Arc<tokio::sync::Notify>,
+        resume: StdMutex<Option<mpsc::Receiver<()>>>,
+    }
+    impl CredentialSource for PausingVault {
+        fn load(&self, account: &str) -> Result<Option<Credentials>, crate::AppError> {
+            if self.pause_load
+                && let Some(rx) = self.resume.lock().unwrap().take()
+            {
+                self.entered.notify_one();
+                let _ = rx.recv_timeout(std::time::Duration::from_secs(5));
+            }
+            self.inner.load(account)
+        }
+    }
+    impl CredentialVault for PausingVault {
+        fn save(&self, account: &str, credentials: &Credentials) -> Result<(), crate::AppError> {
+            if self.pause_save
+                && let Some(rx) = self.resume.lock().unwrap().take()
+            {
+                self.entered.notify_one();
+                let _ = rx.recv_timeout(std::time::Duration::from_secs(5));
+            }
+            self.inner.save(account, credentials)
+        }
+        fn delete(&self, account: &str) -> Result<(), crate::AppError> {
+            self.inner.delete(account)
+        }
+        fn accounts(&self) -> Result<Vec<String>, crate::AppError> {
+            self.inner.accounts()
+        }
+        fn save_session(
+            &self,
+            session: &crate::auth::session::PersistedSession,
+        ) -> Result<(), crate::AppError> {
+            self.inner.save_session(session)
+        }
+        fn load_session(
+            &self,
+        ) -> Result<Option<crate::auth::session::PersistedSession>, crate::AppError> {
+            self.inner.load_session()
+        }
+        fn delete_session(&self) -> Result<(), crate::AppError> {
+            self.inner.delete_session()
+        }
+    }
+
+    // Case 1: sign_out runs after complete_login_verified returns Ok(SignedIn)
+    // while sign_in is inside vault.save -> must reject with SessionExpired,
+    // roll back the saved password, never authenticate, and clear cookies.
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let (tx, rx) = mpsc::channel();
+    let inner_vault = MemoryVault::default();
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(MockTransport::with_responses(login_chain(
+            "sy2501001",
+            "user-a",
+        ))),
+        PausingVault {
+            inner: inner_vault.clone(),
+            pause_save: true,
+            pause_load: false,
+            entered: Arc::clone(&entered),
+            resume: StdMutex::new(Some(rx)),
+        },
+    );
+    let (sign_in_res, ()) = tokio::join!(
+        service.sign_in("sy2501001", "secret-a", None, true),
+        async {
+            entered.notified().await;
+            service.sign_out().await;
+            let _ = tx.send(());
+        }
+    );
+    assert_eq!(sign_in_res.unwrap_err().code, ErrorCode::SessionExpired);
+    assert!(!service.status().signed_in());
+    assert!(!service.session.direct_cookie_present());
+    assert!(inner_vault.names().is_empty());
+    assert!(inner_vault.load_session().unwrap().is_none());
+
+    // Case 2: sign_out runs while silent_login is awaiting load_recovery_credentials
+    // -> auth::login then runs and writes CASTGC after sign_out -> stale_signed_out
+    // must detect the generation change and clear the late CASTGC cookie.
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let (tx, rx) = mpsc::channel();
+    let mut responses = vec![super::uc_expired()];
+    responses.extend(login_chain("sy2501001", "user-a"));
+    let inner_vault = seeded("sy2501001");
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(MockTransport::with_responses(responses)),
+        PausingVault {
+            inner: inner_vault,
+            pause_save: false,
+            pause_load: true,
+            entered: Arc::clone(&entered),
+            resume: StdMutex::new(Some(rx)),
+        },
+    );
+    service.set_authenticated(
+        "sy2501001".into(),
+        UserProfile {
+            school_id: "sy2501001".into(),
+            name: "user-a".into(),
+        },
+    );
+    let (silent_res, ()) = tokio::join!(service.silent_login(), async {
+        entered.notified().await;
+        service.sign_out().await;
+        let _ = tx.send(());
+    });
+    assert_eq!(silent_res.unwrap_err().code, ErrorCode::SessionExpired);
+    assert!(!service.status().signed_in());
+    assert!(
+        !service.session.direct_cookie_present(),
+        "stale cookies written by aborted silent_login after sign_out must be cleared"
+    );
+}
+
+#[tokio::test]
+async fn failed_cold_restore_does_not_pollute_subsequent_sign_in_with_stale_cookies() {
+    use crate::auth::session::{PersistedSession, RouteMode, SessionCookies};
+    use crate::foundation::cookie::CookieJar;
+
+    let mut direct = CookieJar::new();
+    direct.store(
+        LOGIN_URL,
+        "CASTGC=TGT-account-a; Path=/; Secure; HttpOnly",
+        CookieJar::now_ms(),
+    );
+    let vault = MemoryVault::default();
+    vault
+        .save_session(&PersistedSession::new(
+            "sy2501001".into(),
+            "user-a".into(),
+            RouteMode::Direct,
+            SessionCookies {
+                direct,
+                webvpn: CookieJar::new(),
+            },
+        ))
+        .unwrap();
+
+    let mut results: Vec<Result<HttpResponse, TransportError>> =
+        vec![Err(TransportError::Unreachable)];
+    results.extend(login_chain("sy2501002", "user-b").into_iter().map(Ok));
+    let transport = MockTransport::with_results(results);
+    let service = SchoolClient::new(crate::auth::session::Session::new(transport.clone()), vault);
+
+    assert_eq!(
+        service.restore().await.unwrap_err().code,
+        ErrorCode::NetworkUnreachable
+    );
+    assert!(!service.status().signed_in());
+
+    // Subsequent manual sign_in as Account B must NOT send Account A's leftover CASTGC.
+    let outcome = service
+        .sign_in("sy2501002", "secret-b", None, false)
+        .await
+        .expect("fresh login for account B must succeed");
+    assert!(matches!(outcome, SessionOutcome::SignedIn { .. }));
+    let login_get = &transport.requests()[1];
+    assert_eq!(login_get.url, LOGIN_URL);
+    assert_eq!(
+        login_get.header_value("Cookie"),
+        None,
+        "stale cookies from failed cold restore must be cleared before fresh sign_in"
+    );
+}
+
+#[tokio::test]
+async fn restore_propagates_password_vault_errors_instead_of_silently_signing_out() {
+    struct LockedDesktopVault;
+    impl CredentialSource for LockedDesktopVault {
+        fn load(&self, _: &str) -> Result<Option<Credentials>, crate::AppError> {
+            Err(crate::AppError::credential_store())
+        }
+    }
+    impl CredentialVault for LockedDesktopVault {
+        fn supports_session_persistence(&self) -> bool {
+            false
+        }
+        fn save(&self, _: &str, _: &Credentials) -> Result<(), crate::AppError> {
+            Err(crate::AppError::credential_store())
+        }
+        fn delete(&self, _: &str) -> Result<(), crate::AppError> {
+            Err(crate::AppError::credential_store())
+        }
+        fn accounts(&self) -> Result<Vec<String>, crate::AppError> {
+            Err(crate::AppError::credential_store())
+        }
+    }
+
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(MockTransport::default()),
+        LockedDesktopVault,
+    );
+    assert_eq!(
+        service.restore().await.unwrap_err().code,
+        ErrorCode::CredentialStore
+    );
+}
+
+#[tokio::test]
+async fn concurrent_route_changes_and_captcha_sign_in_respect_lock_hierarchy() {
+    use std::time::Duration;
+    let captcha_responses: Vec<_> = (0..16)
+        .map(|index| local_challenge_page(&format!("cap-{index}"), "char"))
+        .collect();
+    let (service, _) = build_service(captcha_responses, MemoryVault::default());
+    let service = std::sync::Arc::new(service);
+    let runner = async {
+        let s1 = std::sync::Arc::clone(&service);
+        let s2 = std::sync::Arc::clone(&service);
+        let t1 = tokio::spawn(async move {
+            for _ in 0..8 {
+                let _ = s1.sign_in("sy2501001", "synthetic", None, false).await;
+            }
+        });
+        let t2 = tokio::spawn(async move {
+            for i in 0..32 {
+                s2.set_route(if i % 2 == 0 {
+                    RoutePreference::Automatic
+                } else {
+                    RoutePreference::Direct
+                });
+                tokio::task::yield_now().await;
+            }
+        });
+        let _ = tokio::join!(t1, t2);
+    };
+    tokio::time::timeout(Duration::from_secs(5), runner)
+        .await
+        .expect("lock hierarchy must never deadlock");
+}
+
+#[tokio::test]
+async fn concurrent_sign_out_during_restore_never_resurrects_or_plants_pending_login() {
+    use crate::auth::session::{PersistedSession, RouteMode, SessionCookies};
+    use crate::foundation::cookie::CookieJar;
+    use std::sync::{mpsc, Arc, Mutex as StdMutex};
+
+    struct PausingLoadVault {
+        inner: MemoryVault,
+        entered: Arc<tokio::sync::Notify>,
+        resume: StdMutex<Option<mpsc::Receiver<()>>>,
+    }
+    impl CredentialSource for PausingLoadVault {
+        fn load(&self, account: &str) -> Result<Option<Credentials>, crate::AppError> {
+            if let Some(rx) = self.resume.lock().unwrap().take() {
+                self.entered.notify_one();
+                let _ = rx.recv_timeout(std::time::Duration::from_secs(5));
+            }
+            self.inner.load(account)
+        }
+    }
+    impl CredentialVault for PausingLoadVault {
+        fn save(&self, account: &str, credentials: &Credentials) -> Result<(), crate::AppError> {
+            self.inner.save(account, credentials)
+        }
+        fn delete(&self, account: &str) -> Result<(), crate::AppError> {
+            self.inner.delete(account)
+        }
+        fn accounts(&self) -> Result<Vec<String>, crate::AppError> {
+            self.inner.accounts()
+        }
+        fn save_session(&self, session: &PersistedSession) -> Result<(), crate::AppError> {
+            self.inner.save_session(session)
+        }
+        fn load_session(&self) -> Result<Option<PersistedSession>, crate::AppError> {
+            self.inner.load_session()
+        }
+        fn delete_session(&self) -> Result<(), crate::AppError> {
+            self.inner.delete_session()
+        }
+    }
+
+    // Case 1: Persisted-session Ok(profile) branch — gate-timeout sign_out runs
+    // while restore() awaits is_account_remembered() -> must fail closed with
+    // SessionExpired, never resurrect identity, clear cookies, and allow
+    // purge_credentials() to finish wiping vault.
+    let mut direct = CookieJar::new();
+    direct.store(
+        LOGIN_URL,
+        "CASTGC=TGT-persisted; Path=/; Secure; HttpOnly",
+        CookieJar::now_ms(),
+    );
+    let inner_vault = seeded("sy2501001");
+    inner_vault
+        .save_session(&PersistedSession::new(
+            "sy2501001".into(),
+            "user-a".into(),
+            RouteMode::Direct,
+            SessionCookies {
+                direct,
+                webvpn: CookieJar::new(),
+            },
+        ))
+        .unwrap();
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let (tx, rx) = mpsc::channel();
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(MockTransport::with_responses(vec![uc_ok(
+            "sy2501001",
+            "user-a",
+        )])),
+        PausingLoadVault {
+            inner: inner_vault.clone(),
+            entered: Arc::clone(&entered),
+            resume: StdMutex::new(Some(rx)),
+        },
+    );
+    let (restore_res, ()) = tokio::join!(service.restore(), async {
+        entered.notified().await;
+        service.sign_out().await;
+        let _ = tx.send(());
+    });
+    assert_eq!(restore_res.unwrap_err().code, ErrorCode::SessionExpired);
+    assert!(!service.status().signed_in());
+    assert!(!service.session.direct_cookie_present());
+    service.purge_credentials().await;
+    assert!(
+        inner_vault.load_session().unwrap().is_none(),
+        "aborted persisted-session restore must not re-persist session or break purge_credentials"
+    );
+    assert!(inner_vault.names().is_empty());
+
+    // Case 2: Saved-password Ok(LoginResult::SignedIn) branch — sign_out runs
+    // after GET /login stores its cookie (inside persist_cookie_update) so
+    // complete_login still executes on the new epoch, writes CASTGC, and
+    // returns Ok(SignedIn) -> restore()'s post-complete_login guard must reject
+    // with SessionExpired, clear the late CASTGC cookie, and never authenticate.
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let resume = Arc::new(tokio::sync::Notify::new());
+    let paused = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let inner_vault = seeded("sy2501001");
+    let mut responses = login_chain("sy2501001", "user-a");
+    responses[0] = responses[0]
+        .clone()
+        .with_set_cookie("JSESSIONID=pre; Path=/");
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(MockTransport::with_responses(responses)),
+        inner_vault.clone(),
+    );
+    {
+        let entered = Arc::clone(&entered);
+        let resume = Arc::clone(&resume);
+        let paused = Arc::clone(&paused);
+        service.session.set_cookie_persistor(move |_| {
+            if paused.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                return None;
+            }
+            let entered = Arc::clone(&entered);
+            let resume = Arc::clone(&resume);
+            Some(Box::pin(async move {
+                entered.notify_one();
+                resume.notified().await;
+            }))
+        });
+    }
+    let (restore_res, ()) = tokio::join!(service.restore(), async {
+        entered.notified().await;
+        service.sign_out().await;
+        resume.notify_one();
+    });
+    assert_eq!(restore_res.unwrap_err().code, ErrorCode::SessionExpired);
+    assert!(!service.status().signed_in());
+    assert!(
+        !service.session.direct_cookie_present(),
+        "late CASTGC cookie written after sign_out during restore must be cleared"
+    );
+    assert!(inner_vault.load_session().unwrap().is_none());
+
+    // Case 3: Saved-password Ok(LoginResult::CaptchaRequired) branch — sign_out
+    // runs while GET /login finishes persist_cookie_update so complete_login
+    // returns Ok(CaptchaRequired) -> must fail closed with SessionExpired,
+    // clear cookies, and never install pending_login.
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let resume = Arc::new(tokio::sync::Notify::new());
+    let paused = Arc::new(std::sync::atomic::AtomicBool::new(false));
+    let inner_vault = seeded("sy2501001");
+    let captcha_responses =
+        vec![local_challenge_page("cap-restore", "char").with_set_cookie("JSESSIONID=pre; Path=/")];
+    let service = SchoolClient::new(
+        crate::auth::session::Session::new(MockTransport::with_responses(captcha_responses)),
+        inner_vault,
+    );
+    {
+        let entered = Arc::clone(&entered);
+        let resume = Arc::clone(&resume);
+        let paused = Arc::clone(&paused);
+        service.session.set_cookie_persistor(move |_| {
+            if paused.swap(true, std::sync::atomic::Ordering::SeqCst) {
+                return None;
+            }
+            let entered = Arc::clone(&entered);
+            let resume = Arc::clone(&resume);
+            Some(Box::pin(async move {
+                entered.notify_one();
+                resume.notified().await;
+            }))
+        });
+    }
+    let (restore_res, ()) = tokio::join!(service.restore(), async {
+        entered.notified().await;
+        service.sign_out().await;
+        resume.notify_one();
+    });
+    assert_eq!(restore_res.unwrap_err().code, ErrorCode::SessionExpired);
+    assert!(
+        service.identity.lock().pending_login.is_none(),
+        "aborted restore must never plant pending_login after sign_out"
+    );
+    assert!(!service.session.direct_cookie_present());
 }

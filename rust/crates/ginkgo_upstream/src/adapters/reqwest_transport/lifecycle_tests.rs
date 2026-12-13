@@ -232,3 +232,60 @@ async fn dropping_reqwest_transport_inside_async_context_does_not_panic() {
     let transport = ReqwestTransport::new().unwrap();
     drop(transport);
 }
+
+#[test]
+fn post_header_wait_timeout_is_unavailable_not_unreachable() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/slow-post", listener.local_addr().unwrap());
+    let (done_tx, done_rx) = mpsc::channel();
+    let server = std::thread::spawn(move || {
+        let (socket, bytes) = accept_request(&listener);
+        assert!(bytes.ends_with(b"a=1"));
+        let _ = done_rx.recv_timeout(Duration::from_secs(2));
+        drop(socket);
+    });
+    let transport = timed_transport();
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    assert_eq!(
+        runtime.block_on(transport.send(HttpRequest::post_form(url, "a=1"))),
+        Err(TransportError::Unavailable),
+        "POST timeout after sending body must be Unavailable (uncertain), never Unreachable"
+    );
+    let _ = done_tx.send(());
+    server.join().unwrap();
+}
+
+#[test]
+fn non_utf8_latin1_header_is_preserved_and_mixed_case_request_headers_deduplicate() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let url = format!("http://{}/headers", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        let (mut socket, bytes) = accept_request(&listener);
+        let head = String::from_utf8_lossy(&bytes);
+        let x_test_count = head
+            .lines()
+            .filter(|line| line.to_ascii_lowercase().starts_with("x-test:"))
+            .count();
+        assert_eq!(
+            x_test_count, 1,
+            "duplicate mixed-case header must not hit wire: {head}"
+        );
+        let mut resp =
+            b"HTTP/1.1 200 OK\r\nContent-Disposition: attachment; filename=\"caf".to_vec();
+        resp.push(0xe9);
+        resp.extend_from_slice(b".pdf\"\r\nContent-Length: 2\r\nConnection: close\r\n\r\nok");
+        socket.write_all(&resp).unwrap();
+    });
+    let transport = ReqwestTransport::new().unwrap();
+    let runtime = tokio::runtime::Runtime::new().unwrap();
+    let mut request = HttpRequest::get(url);
+    // Simulate direct map insertion of mixed-case duplicates.
+    request.headers.insert("X-Test".into(), "first".into());
+    request.headers.insert("x-test".into(), "second".into());
+    let response = runtime.block_on(transport.send(request)).unwrap();
+    server.join().unwrap();
+    assert_eq!(
+        response.header("content-disposition"),
+        Some("attachment; filename=\"caf\u{00e9}.pdf\"")
+    );
+}

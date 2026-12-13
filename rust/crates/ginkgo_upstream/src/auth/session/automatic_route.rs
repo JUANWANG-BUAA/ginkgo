@@ -32,6 +32,15 @@ impl AutomaticRouteState {
     }
 }
 
+fn automatic_route_failure_ttl(code: &ErrorCode) -> Duration {
+    match code {
+        // Transient network/service blips (e.g. Wi-Fi -> cellular handoff)
+        // only need short burst deduplication, not a 60s fallback blackout.
+        ErrorCode::NetworkUnreachable | ErrorCode::ServiceUnavailable => Duration::from_secs(5),
+        _ => Duration::from_secs(60),
+    }
+}
+
 pub(super) fn can_migrate(
     request: &HttpRequest,
     response: &Result<HttpResponse, AppError>,
@@ -183,24 +192,7 @@ impl<T: HttpTransport> Session<T> {
         if target != source {
             // Serialize with earlier cookie writes. The persistor reads the
             // current owner and its original lifetime, never a cached secret.
-            let gate = Arc::clone(&self.cookie_persist_gate).lock_owned().await;
-            let write = self
-                .cookie_persistor
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .as_ref()
-                .and_then(|persist| persist(self.cookie_snapshot()));
-            if let Some(write) = write {
-                // A bridge deadline may drop the caller but cannot cancel a
-                // vault write already running on a blocking worker. The task
-                // holds the gate until that worker actually finishes.
-                tokio::spawn(async move {
-                    let _gate = gate;
-                    write.await;
-                })
-                .await
-                .map_err(|_| AppError::credential_store())?;
-            }
+            self.persist_cookie_update_checked().await?;
             if self.automatic_route.lock().epoch != committed_epoch {
                 return Err(AppError::module_auth_required());
             }
@@ -232,10 +224,10 @@ impl<T: HttpTransport> Session<T> {
                 if automatic.epoch != attempted_epoch || self.route() != RouteMode::Direct {
                     return Err(AppError::module_auth_required());
                 }
-                if let Some((at, error)) = &automatic.failure {
-                    if at.elapsed() < Duration::from_secs(60) {
-                        return Err(error.clone());
-                    }
+                if let Some((at, error)) = &automatic.failure
+                    && at.elapsed() < automatic_route_failure_ttl(&error.code)
+                {
+                    return Err(error.clone());
                 }
                 Some(automatic.epoch)
             }
@@ -326,5 +318,26 @@ impl<T: HttpTransport> Session<T> {
             ));
         }
         self.send_routed_at(request, RouteMode::WebVpn, epoch).await
+    }
+}
+
+#[cfg(test)]
+mod ttl_tests {
+    use super::*;
+
+    #[test]
+    fn transient_probe_failures_use_short_ttl_not_60s_blackout() {
+        assert_eq!(
+            automatic_route_failure_ttl(&ErrorCode::NetworkUnreachable),
+            Duration::from_secs(5)
+        );
+        assert_eq!(
+            automatic_route_failure_ttl(&ErrorCode::ServiceUnavailable),
+            Duration::from_secs(5)
+        );
+        assert_eq!(
+            automatic_route_failure_ttl(&ErrorCode::ModuleAuthRequired),
+            Duration::from_secs(60)
+        );
     }
 }

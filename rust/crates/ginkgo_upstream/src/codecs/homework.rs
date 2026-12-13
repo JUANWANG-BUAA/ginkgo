@@ -51,13 +51,13 @@ pub fn parse_page(value: Value) -> Result<HomeworkPage, AppError> {
         } else {
             raw_page_num
         };
-    if let (Some(has_next), Some(pages)) = (has_next, pages) {
-        if has_next != (page_num < pages) {
-            return Err(AppError::with_detail(
-                crate::ErrorCode::ChangedResponse,
-                "spoc_page_hasnext",
-            ));
-        }
+    if let (Some(has_next), Some(pages)) = (has_next, pages)
+        && has_next != (page_num < pages)
+    {
+        return Err(AppError::with_detail(
+            crate::ErrorCode::ChangedResponse,
+            "spoc_page_hasnext",
+        ));
     }
     if pages.is_none() && has_next.is_none()
         || page_num < 1
@@ -183,11 +183,7 @@ fn required_string(row: &Value, key: &str) -> Result<String, AppError> {
 }
 
 fn optional_string(row: &Value, key: &str) -> Option<String> {
-    match row.get(key)? {
-        Value::String(value) => Some(value.clone()),
-        Value::Number(number) => Some(number.to_string()),
-        _ => None,
-    }
+    crate::codecs::json::optional_string(row, key)
 }
 
 /// SPOC envelope success is 200 (API.md §7.1), independent of other portals.
@@ -244,12 +240,7 @@ pub fn parse_detail(value: &Value) -> Result<HomeworkDetail, AppError> {
                     _ => {}
                 }
             }
-            out.replace("&nbsp;", " ")
-                .replace("&lt;", "<")
-                .replace("&gt;", ">")
-                .replace("&amp;", "&")
-                .trim()
-                .to_owned()
+            crate::codecs::html::decode_entities(&out).trim().to_owned()
         })
         .filter(|s| !s.is_empty());
     Ok(HomeworkDetail {

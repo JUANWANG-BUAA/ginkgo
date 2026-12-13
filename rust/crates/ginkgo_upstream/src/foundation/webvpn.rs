@@ -15,6 +15,9 @@ pub fn should_route(url: &str) -> bool {
     let Ok(url) = Url::parse(url) else {
         return false;
     };
+    if !matches!(url.scheme(), "http" | "https") {
+        return false;
+    }
     let Some(host) = url.host_str() else {
         return false;
     };
@@ -24,6 +27,9 @@ pub fn should_route(url: &str) -> bool {
 
 pub fn wrap(upstream: &str) -> Result<String, WebVpnError> {
     let url = Url::parse(upstream).map_err(|_| WebVpnError::InvalidUrl)?;
+    if !matches!(url.scheme(), "http" | "https" | "ws" | "wss") {
+        return Err(WebVpnError::InvalidUrl);
+    }
     let host = url.host_str().ok_or(WebVpnError::InvalidUrl)?;
     if host.eq_ignore_ascii_case(GATEWAY_HOST) {
         return Ok(upstream.to_string());
@@ -35,7 +41,7 @@ pub fn wrap(upstream: &str) -> Result<String, WebVpnError> {
         (scheme, Some(port)) => format!("{scheme}-{port}"),
         (scheme, None) => scheme.to_string(),
     };
-    let encoded_host = encrypt_host(host)?;
+    let encoded_host = encrypt_host(host);
     // URL normalizes a missing path to '/', while Ktor preserves the empty
     // path used by UBAA's library Origin and Referer. Retain that distinction.
     let explicit_path = upstream
@@ -127,7 +133,18 @@ pub fn resolve_redirect(location: &str, base: &str) -> Option<String> {
     .iter()
     .any(|prefix| location.starts_with(prefix))
     {
-        return Some(unwrap(&format!("https://{GATEWAY_HOST}{location}")));
+        let gateway_candidate = format!("https://{GATEWAY_HOST}{location}");
+        let unwrapped = unwrap(&gateway_candidate);
+        let base_is_gateway = Url::parse(base).ok().is_some_and(|url| {
+            url.host_str()
+                .is_some_and(|host| host.eq_ignore_ascii_case(GATEWAY_HOST))
+        });
+        // Only treat `/http(s)/...` as gateway-relative if it actually decodes
+        // an encrypted upstream host or the response came directly from the gateway;
+        // otherwise resolve it normally against `base` so direct hosts are never hijacked.
+        if unwrapped != gateway_candidate || base_is_gateway {
+            return Some(unwrapped);
+        }
     }
     Url::parse(base)
         .ok()?
@@ -146,7 +163,7 @@ fn parse_protocol(segment: &str) -> Option<(&str, Option<u16>)> {
     }
 }
 
-fn encrypt_host(host: &str) -> Result<String, WebVpnError> {
+fn encrypt_host(host: &str) -> String {
     let mut buffer = host.as_bytes().to_vec();
     let remainder = buffer.len() % 16;
     if remainder != 0 {
@@ -155,18 +172,19 @@ fn encrypt_host(host: &str) -> Result<String, WebVpnError> {
     let cipher = Aes128CfbEnc::new(KEY.into(), KEY.into());
     cipher.encrypt(&mut buffer);
     buffer.truncate(host.len());
-    Ok(format!("{}{}", hex(KEY), hex(&buffer)))
+    format!("{}{}", hex(KEY), hex(&buffer))
 }
 
 fn decrypt_host(encoded: &str) -> Option<String> {
-    if encoded.len() < 32 || !encoded.len().is_multiple_of(2) {
+    let bytes = encoded.as_bytes();
+    if bytes.len() < 32 || !bytes.len().is_multiple_of(2) {
         return None;
     }
-    let iv = unhex(&encoded[..32])?;
+    let iv = unhex_bytes(&bytes[..32])?;
     if iv.len() != 16 {
         return None;
     }
-    let ciphertext = unhex(&encoded[32..])?;
+    let ciphertext = unhex_bytes(&bytes[32..])?;
     let host_length = ciphertext.len();
     if host_length == 0 || host_length > 253 {
         return None;
@@ -210,14 +228,24 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-fn unhex(text: &str) -> Option<Vec<u8>> {
-    if !text.len().is_multiple_of(2) {
+fn unhex_bytes(bytes: &[u8]) -> Option<Vec<u8>> {
+    let (chunks, remainder) = bytes.as_chunks::<2>();
+    if !remainder.is_empty() {
         return None;
     }
-    (0..text.len())
-        .step_by(2)
-        .map(|index| u8::from_str_radix(&text[index..index + 2], 16).ok())
+    chunks
+        .iter()
+        .map(|&[hi, lo]| Some((hex_nibble(hi)? << 4) | hex_nibble(lo)?))
         .collect()
+}
+
+fn hex_nibble(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -311,7 +339,7 @@ mod tests {
             "trailing.dot.",
             "double..dot",
         ] {
-            let encoded = encrypt_host(bad_host).expect("encrypts");
+            let encoded = encrypt_host(bad_host);
             assert!(
                 decrypt_host(&encoded).is_none(),
                 "must reject decrypted host {bad_host:?}"
@@ -319,5 +347,27 @@ mod tests {
             let gateway = format!("https://{GATEWAY_HOST}/https/{encoded}/path");
             assert_eq!(unwrap(&gateway), gateway);
         }
+    }
+
+    #[test]
+    fn direct_http_prefix_redirect_and_non_http_schemes_are_handled_safely() {
+        // Direct non-WebVPN relative path starting with `/http/` must stay on `base`,
+        // never be hijacked to `https://d.buaa.edu.cn/http/...`.
+        assert_eq!(
+            resolve_redirect("/http/status", "https://app.buaa.edu.cn/home").as_deref(),
+            Some("https://app.buaa.edu.cn/http/status")
+        );
+        // Gateway-origin relative undecodable path still resolves on gateway.
+        assert_eq!(
+            resolve_redirect("/https/0000/bad", "https://d.buaa.edu.cn/login").as_deref(),
+            Some("https://d.buaa.edu.cn/https/0000/bad")
+        );
+        // Non-http(s) schemes are neither routed nor wrapped.
+        assert!(!should_route("javascript://sso.buaa.edu.cn/login"));
+        assert!(!should_route("ftp://sso.buaa.edu.cn/file"));
+        assert!(wrap("javascript://sso.buaa.edu.cn/login").is_err());
+        assert!(wrap("ftp://sso.buaa.edu.cn/file").is_err());
+        // Byte-safe hex decoder rejects non-ASCII input cleanly without panicking.
+        assert!(decrypt_host("中文中文中文中文中文中文中文中文中文中文中文中文").is_none());
     }
 }

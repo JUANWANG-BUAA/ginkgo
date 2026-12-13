@@ -18,14 +18,14 @@ pub struct EvaluationQuestionnaire {
 }
 
 fn pjxt_result(value: &Value) -> Result<&Value, AppError> {
-    if let Some(content) = value.get("content").and_then(Value::as_object) {
-        if let Some(status) = content.get("status").and_then(Value::as_i64) {
-            if status == 401 || status == 403 {
-                return Err(AppError::module_auth_required());
-            }
-            if status >= 400 {
-                return Err(AppError::unavailable());
-            }
+    if let Some(content) = value.get("content").and_then(Value::as_object)
+        && let Some(status) = content.get("status").and_then(Value::as_i64)
+    {
+        if status == 401 || status == 403 {
+            return Err(AppError::module_auth_required());
+        }
+        if status >= 400 {
+            return Err(AppError::unavailable());
         }
     }
     let ok = match value.get("code") {

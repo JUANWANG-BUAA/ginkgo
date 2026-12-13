@@ -6,6 +6,7 @@ pub mod codecs;
 pub mod foundation;
 pub use ginkgo_domain::{AppError, ErrorCode};
 #[cfg(any(test, feature = "test-support"))]
+#[allow(clippy::unwrap_used)]
 #[doc(hidden)]
 pub mod test_support;
 

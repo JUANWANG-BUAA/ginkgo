@@ -1,0 +1,3 @@
+# Keep Edition 2021 formatting style under Rust Edition 2024 so rustfmt stays
+# compatible with FRB-generated bindings and avoids repo-wide formatting churn.
+style_edition = "2021"

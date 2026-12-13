@@ -1,12 +1,12 @@
 //! Shared fixture contract router. One arm per contract family; domain logic
 //! stays in `features` and authentication parsers stay in `auth`.
-use crate::{
+use chrono::{DateTime, NaiveDate};
+use ginkgo_upstream::{
     auth::cas,
     codecs::{bykc, checkin, classroom, grades, homework, library, schedule, today},
     foundation::school_time,
     AppError, ErrorCode,
 };
-use chrono::{DateTime, NaiveDate};
 use serde::{de::DeserializeOwned, Deserialize};
 use serde_json::{json, Value};
 
@@ -20,18 +20,19 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
     }
     let value = match contract {
         "campus_card.balance" => {
-            let card_number = crate::codecs::campus_card::campus_card_number(&input["cards"])?;
+            let card_number =
+                ginkgo_upstream::codecs::campus_card::campus_card_number(&input["cards"])?;
             if card_number.is_empty() {
                 return Err(AppError::changed());
             }
-            json!({"balanceMinor": crate::codecs::campus_card::balance_minor(&input["balance"])?})
+            json!({"balanceMinor": ginkgo_upstream::codecs::campus_card::balance_minor(&input["balance"])?})
         }
         "homework.course_context" => {
             let mut page = homework::parse_page(input["page"].clone())?;
             homework::apply_course_context(&mut page.items, &input["courses"])?;
             serde_json::to_value(page).map_err(|_| AppError::changed())?
         }
-        "updates.android" => serde_json::to_value(crate::codecs::updates::parse(
+        "updates.android" => serde_json::to_value(ginkgo_upstream::codecs::updates::parse(
             &input["releases"].to_string(),
             input["current"].as_str().ok_or_else(AppError::invalid)?,
         )?)
@@ -81,18 +82,18 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
                 .map(|s| s.week_number);
             json!({"courseIDsByWeek": ids, "selectableCachedWeek": selectable})
         }
-        "tasks.document" => serde_json::to_value(crate::codecs::tasks::parse(input)?)
+        "tasks.document" => serde_json::to_value(ginkgo_domain::features::tasks::parse(input)?)
             .map_err(|_| AppError::changed())?,
-        "notices.list" => serde_json::to_value(crate::codecs::notices::parse(
+        "notices.list" => serde_json::to_value(ginkgo_upstream::codecs::notices::parse(
             input["html"].as_str().ok_or_else(AppError::changed)?,
         )?)
         .map_err(|_| AppError::changed())?,
-        "cgyy.venues" => serde_json::to_value(crate::codecs::cgyy::sites(&input)?)
+        "cgyy.venues" => serde_json::to_value(ginkgo_upstream::codecs::cgyy::sites(&input)?)
             .map_err(|_| AppError::changed())?,
         // The shared v1 contract predates live approval/cancellation metadata.
         // Keep its exact named projection, while live APIs retain the richer Order.
         "cgyy.orders" => Value::Array(
-            crate::codecs::cgyy::orders(&input)?
+            ginkgo_upstream::codecs::cgyy::orders(&input)?
                 .into_iter()
                 .map(|order| {
                     json!({"id": order.id, "place": order.place, "date": order.date,
@@ -100,20 +101,20 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
                 })
                 .collect(),
         ),
-        "cgyy.day" => serde_json::to_value(crate::codecs::cgyy::day(
+        "cgyy.day" => serde_json::to_value(ginkgo_upstream::codecs::cgyy::day(
             &input["response"],
             input["site_id"].as_i64().ok_or_else(AppError::invalid)?,
             input["date"].as_str().ok_or_else(AppError::invalid)?,
         )?)
         .map_err(|_| AppError::changed())?,
-        "cgyy.order" => serde_json::to_value(crate::codecs::cgyy::order(&input)?)
+        "cgyy.order" => serde_json::to_value(ginkgo_upstream::codecs::cgyy::order(&input)?)
             .map_err(|_| AppError::changed())?,
-        "cgyy.lockCode" => serde_json::to_value(crate::codecs::cgyy::lock_code(&input)?)
+        "cgyy.lockCode" => serde_json::to_value(ginkgo_upstream::codecs::cgyy::lock_code(&input)?)
             .map_err(|_| AppError::changed())?,
         "graduate.execution" => {
-            json!({"sections":crate::codecs::graduate::parse_execution(&input)?})
+            json!({"sections":ginkgo_upstream::codecs::graduate::parse_execution(&input)?})
         }
-        "bykc.envelope" => crate::adapters::bykc_http::decode_envelope(&input)?,
+        "bykc.envelope" => ginkgo_upstream::adapters::bykc_http::decode_envelope(&input)?,
         "bykc.catalog" => serde_json::to_value(bykc::parse_catalog(
             &input["config"],
             input["pages"].as_array().ok_or_else(AppError::changed)?,
@@ -160,7 +161,7 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
                 body: String,
             }
             let input: UcStatusInput = decode(input)?;
-            match crate::auth::uc::parse_uc_status(&input.body) {
+            match ginkgo_upstream::auth::uc::parse_uc_status(&input.body) {
                 Ok(profile) => json!({
                     "valid": true,
                     "schoolID": profile.school_id,
@@ -349,7 +350,7 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
             let mut results = Vec::with_capacity(input.cases.len());
             for case in input.cases {
                 results.push(
-                    serde_json::to_value(crate::codecs::library_mutation::parse_result(
+                    serde_json::to_value(ginkgo_upstream::codecs::library_mutation::parse_result(
                         &case.value,
                     ))
                     .map_err(|_| AppError::changed())?,
@@ -433,14 +434,14 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
                 status: u16,
             }
             let input: StatsInput = decode(input)?;
-            let response = crate::foundation::http::HttpResponse::new(
+            let response = ginkgo_upstream::foundation::http::HttpResponse::new(
                 input.status,
-                crate::adapters::library_stats_http::URL,
+                ginkgo_upstream::adapters::library_stats_http::URL,
                 input.html,
             );
-            serde_json::to_value(crate::adapters::library_stats_http::parse_response(
-                &response,
-            )?)
+            serde_json::to_value(
+                ginkgo_upstream::adapters::library_stats_http::parse_response(&response)?,
+            )
             .map_err(|_| AppError::changed())?
         }
         "library.history" => {
@@ -455,12 +456,12 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
             let input: HistoryInput = decode(input)?;
             let data = match input.body {
                 Some(body) => {
-                    let response = crate::foundation::http::HttpResponse::new(
+                    let response = ginkgo_upstream::foundation::http::HttpResponse::new(
                         200,
                         "https://booking.lib.buaa.edu.cn/v4/member/seat",
                         body.to_string(),
                     );
-                    crate::adapters::library_http::parse_envelope(&response)?
+                    ginkgo_upstream::adapters::library_http::parse_envelope(&response)?
                         .get("data")
                         .cloned()
                         .unwrap_or(Value::Null)
@@ -473,10 +474,10 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
         "checkin.mutation" => {
             serde_json::to_value(checkin::parse_sign_in(&input)).map_err(|_| AppError::changed())?
         }
-        "library.mutation" => {
-            serde_json::to_value(crate::codecs::library_mutation::parse_result(&input))
-                .map_err(|_| AppError::changed())?
-        }
+        "library.mutation" => serde_json::to_value(
+            ginkgo_upstream::codecs::library_mutation::parse_result(&input),
+        )
+        .map_err(|_| AppError::changed())?,
         "checkin.app_login" => {
             let input: checkin::DayInput = decode(input)?;
             let session = checkin::parse_app_login(&input.body)?;

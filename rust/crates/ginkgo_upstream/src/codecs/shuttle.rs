@@ -4,46 +4,26 @@
 //! `colspan` group headers. Only structure that is actually present is
 //! projected: unknown cells stay empty and a table with no readable runs is
 //! dropped instead of being invented.
-use crate::AppError;
+use crate::{codecs::html, AppError};
 pub use ginkgo_domain::features::shuttle::*;
 use regex::Regex;
-use std::sync::OnceLock;
+use std::sync::LazyLock;
 
 pub const SOURCE_URL: &str = "https://www.buaa.edu.cn/info/1065/1762.htm";
 const MAX_TABLES: usize = 12;
 const MAX_RUNS_PER_SIDE: usize = 200;
 
-fn table_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?is)<table[^>]*>(.*?)</table>").expect("table re"))
-}
-fn row_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?is)<tr[^>]*>(.*?)</tr>").expect("row re"))
-}
-fn cell_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?is)<t[dh]([^>]*)>(.*?)</t[dh]>").expect("cell re"))
-}
-fn tag_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r"(?is)<[^>]+>").expect("tag re"))
-}
-fn colspan_re() -> &'static Regex {
-    static RE: OnceLock<Regex> = OnceLock::new();
-    RE.get_or_init(|| Regex::new(r#"(?i)colspan\s*=\s*"?(\d+)"#).expect("colspan re"))
-}
+static TABLE_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?is)<table[^>]*>(.*?)</table>").expect("table re"));
+static ROW_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?is)<tr[^>]*>(.*?)</tr>").expect("row re"));
+static CELL_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r"(?is)<t[dh]([^>]*)>(.*?)</t[dh]>").expect("cell re"));
+static COLSPAN_RE: LazyLock<Regex> =
+    LazyLock::new(|| Regex::new(r#"(?i)colspan\s*=\s*"?(\d+)"#).expect("colspan re"));
 
 fn text_of(fragment: &str) -> String {
-    let stripped = tag_re().replace_all(fragment, " ");
-    let decoded = stripped
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'");
-    decoded.split_whitespace().collect::<Vec<_>>().join(" ")
+    html::collapse_whitespace(&html::strip_tags_and_decode(fragment, " "))
 }
 
 struct Cell {
@@ -52,11 +32,11 @@ struct Cell {
 }
 
 fn cells_of(row: &str) -> Vec<Cell> {
-    cell_re()
+    CELL_RE
         .captures_iter(row)
         .map(|capture| {
             let attrs = capture.get(1).map(|m| m.as_str()).unwrap_or_default();
-            let span = colspan_re()
+            let span = COLSPAN_RE
                 .captures(attrs)
                 .and_then(|c| c.get(1))
                 .and_then(|m| m.as_str().parse::<usize>().ok())
@@ -85,12 +65,12 @@ fn looks_like_time(text: &str) -> bool {
 
 pub fn parse(html: &str) -> Result<ShuttleTimetable, AppError> {
     let mut tables = Vec::new();
-    for table in table_re().captures_iter(html).take(MAX_TABLES) {
+    for table in TABLE_RE.captures_iter(html).take(MAX_TABLES) {
         let Some(body) = table.get(1) else { continue };
         let mut left = String::new();
         let mut right = String::new();
         let mut sections: Vec<ShuttleSection> = Vec::new();
-        for row in row_re().captures_iter(body.as_str()) {
+        for row in ROW_RE.captures_iter(body.as_str()) {
             let Some(cells) = row.get(1).map(|m| cells_of(m.as_str())) else {
                 continue;
             };

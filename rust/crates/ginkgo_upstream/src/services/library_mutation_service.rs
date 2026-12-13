@@ -2,17 +2,17 @@ use super::{cache::now_shanghai, session_service::SchoolClient};
 use crate::{
     adapters::library_http,
     auth::CredentialVault,
-    codecs::{library::LibrarySlot, library_mutation, mutation::MutationOutcome},
+    codecs::{library::LibrarySlot, library_mutation},
     foundation::http::HttpTransport,
 };
-use ginkgo_domain::ports::*;
+use ginkgo_domain::{features::mutation::MutationOutcome, ports::*};
 use serde_json::json;
 
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     fn invalidate_library_after_write(&self) {
-        self.snapshots.library_bookings.lock().clear();
-        self.snapshots.library_history.lock().clear();
-        self.snapshots.library_venues.lock().clear();
+        self.modules.snapshots.library_bookings.lock().clear();
+        self.modules.snapshots.library_history.lock().clear();
+        self.modules.snapshots.library_venues.lock().clear();
     }
 
     fn library_mutation_owner(
@@ -136,7 +136,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LibraryMutationSource
         if self.refresh_library_owner(&mut owner, started_at).is_err() {
             return MutationOutcome::not_submitted("账号已变化，未提交操作");
         }
-        let Some(booking) = snapshot.bookings.iter().find(|b| b.id == booking_id) else {
+        let Some(booking) = snapshot.data.iter().find(|b| b.id == booking_id) else {
             return MutationOutcome::not_submitted("当前预约已变化，未提交操作");
         };
         let Ok(now) = chrono::DateTime::parse_from_rfc3339(&now_shanghai()) else {

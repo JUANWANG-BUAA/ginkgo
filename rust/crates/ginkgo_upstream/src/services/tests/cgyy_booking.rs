@@ -124,6 +124,7 @@ async fn review_failed_renewal_or_second_get_keeps_pending_without_review_or_cac
         assert!(service.execute_cgyy(CgyyCommand::Review).await.is_err());
         assert!(is_pending(&service));
         assert!(service
+            .modules
             .cgyy_safety
             .lock()
             .get("synthetic")
@@ -264,13 +265,14 @@ async fn options_renewal_failure_preserves_existing_pending_without_review() {
         assert!(result.options.is_none() && result.review.is_none());
         assert!(is_pending(&service));
         assert!(service
+            .modules
             .cgyy_safety
             .lock()
             .get("synthetic")
             .expect("safety")
             .review
             .is_none());
-        assert!(service.identity.lock().cgyy_token.is_none());
+        assert!(service.with_module_tokens(|tokens| tokens.cgyy_token.is_none()));
         assert_eq!(transport.request_count(), expected_requests);
     }
 }
@@ -291,8 +293,8 @@ async fn review_and_options_do_not_retry_5xx_or_parse_errors() {
             assert!(service.execute_cgyy(command).await.is_err());
             assert_eq!(transport.request_count(), 1);
             assert_eq!(
-                service.identity.lock().cgyy_token.as_deref(),
-                Some("synthetic-access-token")
+                service.with_module_tokens(|tokens| tokens.cgyy_token.clone()),
+                Some("synthetic-access-token".into())
             );
         }
     }
@@ -310,13 +312,15 @@ async fn late_read_401_after_account_change_cannot_clear_new_token_or_renew() {
             let (result, ()) = tokio::join!(service.execute_cgyy(command), async {
                 transport.entered.notified().await;
                 authenticate(&service, account);
-                service.identity.lock().cgyy_token = Some("new-generation-token".into());
+                service.with_module_tokens(|tokens| {
+                    tokens.cgyy_token = Some("new-generation-token".into());
+                });
                 transport.resume.notify_one();
             });
             assert!(result.is_err());
             assert_eq!(
-                service.identity.lock().cgyy_token.as_deref(),
-                Some("new-generation-token")
+                service.with_module_tokens(|tokens| tokens.cgyy_token.clone()),
+                Some("new-generation-token".into())
             );
             assert_eq!(transport.inner.request_count(), 1);
         }
@@ -331,13 +335,15 @@ async fn renewed_login_after_account_change_cannot_publish_token_or_send_second_
         let (result, ()) = tokio::join!(service.execute_cgyy(command), async {
             transport.entered.notified().await;
             authenticate(&service, "synthetic-b");
-            service.identity.lock().cgyy_token = Some("new-account-token".into());
+            service.with_module_tokens(|tokens| {
+                tokens.cgyy_token = Some("new-account-token".into());
+            });
             transport.resume.notify_one();
         });
         assert!(result.is_err());
         assert_eq!(
-            service.identity.lock().cgyy_token.as_deref(),
-            Some("new-account-token")
+            service.with_module_tokens(|tokens| tokens.cgyy_token.clone()),
+            Some("new-account-token".into())
         );
         assert_eq!(transport.inner.request_count(), 3);
     }
@@ -471,7 +477,9 @@ fn service(
             name: "合成".into(),
         },
     );
-    service.identity.lock().cgyy_token = Some("synthetic-access-token".into());
+    service.with_module_tokens(|tokens| {
+        tokens.cgyy_token = Some("synthetic-access-token".into());
+    });
     (service, transport)
 }
 fn challenge() -> HttpResponse {
@@ -582,6 +590,7 @@ async fn captcha_context_is_consumed_and_secrets_never_cross_bridge() {
 async fn acknowledgement_requires_successful_order_readback() {
     let (service, _) = service(vec![HttpResponse::new(503, "orders", "")]);
     service
+        .modules
         .cgyy_safety
         .lock()
         .entry("synthetic".into())
@@ -589,6 +598,7 @@ async fn acknowledgement_requires_successful_order_readback() {
         .pending = true;
     assert!(service.execute_cgyy(CgyyCommand::Review).await.is_err());
     assert!(service
+        .modules
         .cgyy_safety
         .lock()
         .get("synthetic")
@@ -679,6 +689,7 @@ async fn acknowledged_submission_requires_matching_order_readback() {
         );
         assert_eq!(
             !service
+                .modules
                 .cgyy_safety
                 .lock()
                 .get("synthetic")
@@ -757,6 +768,7 @@ async fn uncertain_cancellation_sends_once_and_cannot_be_replayed() {
 
 fn mark_pending(service: &SchoolClient<MockTransport, MemoryVault>) {
     service
+        .modules
         .cgyy_safety
         .lock()
         .entry("synthetic".into())
@@ -765,6 +777,7 @@ fn mark_pending(service: &SchoolClient<MockTransport, MemoryVault>) {
 }
 fn is_pending(service: &SchoolClient<MockTransport, MemoryVault>) -> bool {
     service
+        .modules
         .cgyy_safety
         .lock()
         .get("synthetic")
@@ -773,6 +786,7 @@ fn is_pending(service: &SchoolClient<MockTransport, MemoryVault>) -> bool {
 fn seed_caches(service: &SchoolClient<MockTransport, MemoryVault>) {
     for key in ["orders:0:", "day:1:2026-10-25"] {
         service
+            .modules
             .snapshots
             .cgyy
             .lock()
@@ -781,7 +795,13 @@ fn seed_caches(service: &SchoolClient<MockTransport, MemoryVault>) {
 }
 fn assert_caches_empty(service: &SchoolClient<MockTransport, MemoryVault>) {
     for key in ["orders:0:", "day:1:2026-10-25"] {
-        assert!(service.snapshots.cgyy.lock().any(&key.into()).is_none());
+        assert!(service
+            .modules
+            .snapshots
+            .cgyy
+            .lock()
+            .any(&key.into())
+            .is_none());
     }
 }
 fn unknown_responses() -> Vec<HttpResponse> {
@@ -1022,6 +1042,7 @@ async fn expired_review_cannot_unlock() {
         .expect("review")
         .id;
     service
+        .modules
         .cgyy_safety
         .lock()
         .get_mut("synthetic")
@@ -1047,7 +1068,9 @@ fn authenticate<T: crate::foundation::http::HttpTransport + Send + Sync>(
             name: "合成".into(),
         },
     );
-    service.identity.lock().cgyy_token = Some("synthetic-access-token".into());
+    service.with_module_tokens(|tokens| {
+        tokens.cgyy_token = Some("synthetic-access-token".into());
+    });
 }
 #[tokio::test]
 async fn same_account_reauth_and_logout_preserve_pending_but_invalidate_review() {
@@ -1166,9 +1189,10 @@ async fn identity_change_during_draft_cannot_publish_challenge_or_clear_original
         }
     );
     assert!(result.is_err());
-    assert!(service.identity.lock().cgyy_booking.is_none());
+    assert!(service.with_module_tokens(|tokens| tokens.cgyy_booking.is_none()));
     assert!(
         service
+            .modules
             .cgyy_safety
             .lock()
             .get("synthetic")
@@ -1189,6 +1213,7 @@ async fn identity_change_during_review_does_not_mint_credential_for_new_account(
     let (service, transport) =
         paused_service(vec![response(json!({"content":[]}))], "/orders/mine");
     service
+        .modules
         .cgyy_safety
         .lock()
         .entry("synthetic".into())
@@ -1200,8 +1225,13 @@ async fn identity_change_during_review_does_not_mint_credential_for_new_account(
         transport.resume.notify_one();
     });
     assert!(result.is_err());
-    assert!(service.cgyy_safety.lock().get("synthetic-b").is_none());
-    let safety = service.cgyy_safety.lock();
+    assert!(service
+        .modules
+        .cgyy_safety
+        .lock()
+        .get("synthetic-b")
+        .is_none());
+    let safety = service.modules.cgyy_safety.lock();
     let original = safety.get("synthetic").expect("A safety");
     assert!(original.pending && original.review.is_none());
 }
@@ -1263,6 +1293,7 @@ async fn identity_change_during_submit_preserves_original_pending_and_does_not_r
     assert!(result.is_err());
     assert!(
         service
+            .modules
             .cgyy_safety
             .lock()
             .get("synthetic")
@@ -1316,6 +1347,7 @@ async fn dropped_inflight_write_keeps_pending_and_invalidates_caches() {
     drop(request);
     assert!(
         service
+            .modules
             .cgyy_safety
             .lock()
             .get("synthetic")
@@ -1407,7 +1439,7 @@ async fn stale_cgyy_login_cannot_publish_token_into_new_identity() {
         ],
         "/api/login",
     );
-    service.identity.lock().cgyy_token = None;
+    service.with_module_tokens(|tokens| tokens.cgyy_token = None);
     let (result, ()) = tokio::join!(service.execute_cgyy(CgyyCommand::Review), async {
         transport.entered.notified().await;
         authenticate(&service, "synthetic-b");
@@ -1415,8 +1447,8 @@ async fn stale_cgyy_login_cannot_publish_token_into_new_identity() {
     });
     assert!(result.is_err());
     assert_eq!(
-        service.identity.lock().cgyy_token.as_deref(),
-        Some("synthetic-access-token")
+        service.with_module_tokens(|tokens| tokens.cgyy_token.clone()),
+        Some("synthetic-access-token".into())
     );
     assert_eq!(transport.inner.request_count(), 2);
 }

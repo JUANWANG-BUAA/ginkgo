@@ -1,4 +1,21 @@
-use ginkgo_core::{application::tasks_service::edit, features::tasks::Task, AppError};
+use ginkgo_core::{
+    application::tasks_service::{execute, TaskCommand},
+    features::tasks::Task,
+    AppError,
+};
+
+fn edit(
+    root: &Path,
+    account: &str,
+    action: &str,
+    id: Option<&str>,
+    title: Option<&str>,
+    due: Option<&str>,
+    completed: Option<bool>,
+) -> Result<Vec<Task>, AppError> {
+    let command = TaskCommand::parse(action, id, title, due, completed)?;
+    execute(root, account, command)
+}
 use serde_json::{json, Value};
 use sha1::{Digest, Sha1};
 use std::{
@@ -16,14 +33,14 @@ impl Store {
             .join(format!("tasks-{:x}.json", Sha1::digest(account.as_bytes())))
     }
     fn seed(&self, bytes: &[u8]) {
-        std::fs::create_dir_all(&self.0).unwrap();
-        std::fs::write(self.file("synthetic-a"), bytes).unwrap();
+        std::fs::create_dir_all(&self.0).expect("create test store root");
+        std::fs::write(self.file("synthetic-a"), bytes).expect("seed test task file");
     }
 }
 impl Drop for Store {
     fn drop(&mut self) {
         if self.0.exists() {
-            std::fs::remove_dir_all(&self.0).unwrap();
+            std::fs::remove_dir_all(&self.0).expect("cleanup test store root");
         }
     }
 }
@@ -37,10 +54,10 @@ fn add(root: &Path, account: &str, id: &str, title: &str, due: &str) -> Vec<Task
         Some(due),
         Some(true),
     )
-    .unwrap()
+    .expect("add homework task")
 }
 fn value(task: &Task) -> Value {
-    serde_json::to_value(task).unwrap()
+    serde_json::to_value(task).expect("serialize task")
 }
 
 #[test]

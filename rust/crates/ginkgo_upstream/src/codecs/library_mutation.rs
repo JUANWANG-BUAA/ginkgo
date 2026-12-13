@@ -1,11 +1,11 @@
 //! LibraryClient.reserve/perform/cancel and LibraryCrypto, API.md §5.
-use super::mutation::{MutationOutcome, MutationState};
 use crate::AppError;
 use aes::{
     cipher::{BlockEncrypt, KeyInit},
     Aes128,
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
+use ginkgo_domain::features::mutation::{MutationOutcome, MutationState};
 use serde_json::Value;
 
 pub fn encrypt(value: &Value, day: &str) -> Result<String, AppError> {

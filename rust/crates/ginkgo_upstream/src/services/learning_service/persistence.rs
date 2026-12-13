@@ -7,6 +7,39 @@ use sha1::{Digest, Sha1};
 use std::time::{Duration, SystemTime};
 const LIMIT: usize = 512 * 1024;
 const MAX_ROWS: usize = 32;
+
+trait ArchiveQuery: Ord + Clone + Sized {
+    fn to_archive_query(&self) -> Option<String>;
+    fn from_archive_query(raw: &str) -> Option<Self>;
+}
+
+impl ArchiveQuery for CourseKey {
+    fn to_archive_query(&self) -> Option<String> {
+        Some(self.clone())
+    }
+    fn from_archive_query(raw: &str) -> Option<Self> {
+        Some(raw.to_owned())
+    }
+}
+
+impl ArchiveQuery for ColumnScopedKey {
+    fn to_archive_query(&self) -> Option<String> {
+        serde_json::to_string(self).ok()
+    }
+    fn from_archive_query(raw: &str) -> Option<Self> {
+        serde_json::from_str(raw).ok()
+    }
+}
+
+impl ArchiveQuery for ResourceQueryKey {
+    fn to_archive_query(&self) -> Option<String> {
+        serde_json::to_string(self).ok()
+    }
+    fn from_archive_query(raw: &str) -> Option<Self> {
+        serde_json::from_str(raw).ok()
+    }
+}
+
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Row<V> {
@@ -41,17 +74,20 @@ fn age(timestamp: &str) -> Result<Duration, AppError> {
     }
     Ok(Duration::from_millis(millis as u64))
 }
-fn rows<V: Clone>(cache: &Mutex<SnapshotCache<String, V>>, owner: &(String, u64)) -> Vec<Row<V>> {
+fn rows<Q: ArchiveQuery, V: Clone>(
+    cache: &Mutex<SnapshotCache<ScopedKey<Q>, V>>,
+    owner: &(String, u64),
+) -> Vec<Row<V>> {
     cache
         .lock()
         .entries()
         .filter_map(|(key, timed)| {
-            let (entry_owner, query): ((String, u64), String) = serde_json::from_str(key).ok()?;
-            if &entry_owner != owner || age(&timed.timestamp).is_err() {
+            if key.account != owner.0 || key.generation != owner.1 || age(&timed.timestamp).is_err()
+            {
                 return None;
             }
             Some(Row {
-                query,
+                query: key.query.to_archive_query()?,
                 timestamp: timed.timestamp.clone(),
                 value: timed.value.clone(),
             })
@@ -71,8 +107,8 @@ fn validate<V>(rows: &[Row<V>]) -> Result<(), AppError> {
     }
     Ok(())
 }
-fn restore<V>(
-    cache: &Mutex<SnapshotCache<String, V>>,
+fn restore<Q: ArchiveQuery, V>(
+    cache: &Mutex<SnapshotCache<ScopedKey<Q>, V>>,
     rows: Vec<Row<V>>,
     owner: &(String, u64),
 ) -> u32 {
@@ -80,10 +116,12 @@ fn restore<V>(
     let mut count = 0;
     for row in rows {
         // Repeat age check after full validation; a clock/TTL boundary cannot panic.
-        if let (Ok(age), Ok(key)) = (
-            age(&row.timestamp),
-            serde_json::to_string(&(owner, &row.query)),
-        ) {
+        if let (Ok(age), Some(query)) = (age(&row.timestamp), Q::from_archive_query(&row.query)) {
+            let key = ScopedKey {
+                account: owner.0.clone(),
+                generation: owner.1,
+                query,
+            };
             cache.restore(key, row.value, row.timestamp, age);
             count += 1;
         }
@@ -100,7 +138,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LearningSnapshotSource
             .as_ref()
             .ok_or_else(AppError::session_expired)?;
         let owner = (user.account.clone(), identity.generation);
-        let s = &self.snapshots.learning;
+        let s = &self.modules.snapshots.learning;
         let archive = Archive {
             schema: 1,
             account_digest: digest(&owner.0),
@@ -140,7 +178,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LearningSnapshotSource
         validate(&a.resources)?;
         validate(&a.assessments)?;
         let owner = (user.account.clone(), identity.generation);
-        let s = &self.snapshots.learning;
+        let s = &self.modules.snapshots.learning;
         Ok(restore(&s.courses, a.courses, &owner)
             + restore(&s.columns, a.columns, &owner)
             + restore(&s.announcements, a.announcements, &owner)
@@ -170,8 +208,18 @@ mod tests {
         c
     }
     fn seed(c: &SchoolClient<MockTransport, MemoryVault>, value: Vec<LearningCourse>) {
-        let key = serde_json::to_string(&(c.learning_owner().unwrap(), "student")).unwrap();
-        c.snapshots.learning.courses.lock().insert(key, value);
+        let owner = c.account_owner().unwrap();
+        let key = ScopedKey {
+            account: owner.account,
+            generation: owner.generation,
+            query: "student".into(),
+        };
+        c.modules
+            .snapshots
+            .learning
+            .courses
+            .lock()
+            .insert(key, value);
     }
     #[test]
     fn restart_rebind_preserves_timestamp_and_is_fallback_only() {
@@ -181,8 +229,13 @@ mod tests {
         let next = client();
         assert_eq!(next.import_learning_snapshots(&bytes).unwrap(), 1);
         assert_eq!(next.export_learning_snapshots().unwrap(), bytes);
-        let key = serde_json::to_string(&(next.learning_owner().unwrap(), "student")).unwrap();
-        let mut cache = next.snapshots.learning.courses.lock();
+        let owner = next.account_owner().unwrap();
+        let key = ScopedKey {
+            account: owner.account,
+            generation: owner.generation,
+            query: "student".into(),
+        };
+        let mut cache = next.modules.snapshots.learning.courses.lock();
         assert!(cache.fresh(&key).is_none());
         let t = cache.begin(&key);
         let out = cache

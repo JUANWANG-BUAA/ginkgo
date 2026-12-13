@@ -12,6 +12,7 @@ pub mod finance;
 pub mod grades;
 pub mod graduate;
 pub mod homework;
+pub mod learning;
 pub mod library;
 pub mod library_books;
 pub mod library_loans;

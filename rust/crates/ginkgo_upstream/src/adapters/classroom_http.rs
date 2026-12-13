@@ -54,18 +54,23 @@ pub async fn query_classrooms<T: HttpTransport>(
 }
 
 /// Retry a classroom read exactly once after a confirmed expired session.
-/// Sign-in uses the platform credential port; a captcha during silent recovery
-/// surfaces as a typed error instead of retrying blindly.
-pub async fn query_classrooms_with_recovery<T: HttpTransport, C: CredentialSource>(
+/// Sign-in uses the platform credential port on a blocking worker; a captcha
+/// during silent recovery surfaces as a typed error instead of retrying blindly.
+pub async fn query_classrooms_with_recovery<T: HttpTransport, C: CredentialSource + 'static>(
     session: &Session<T>,
-    store: &C,
+    store: std::sync::Arc<C>,
     account: &str,
     campus: i32,
     date: &str,
 ) -> Result<BTreeMap<String, Vec<Room>>, AppError> {
     match query_classrooms(session, campus, date).await {
         Err(error) if error.code == ErrorCode::SessionExpired => {
-            match auth::login_with_store(session, store, account).await? {
+            let account = account.to_owned();
+            let credentials = tokio::task::spawn_blocking(move || store.load(&account))
+                .await
+                .map_err(|_| AppError::credential_store())??
+                .ok_or_else(AppError::session_expired)?;
+            match auth::login(session, &credentials).await? {
                 LoginResult::SignedIn(_) => {}
                 LoginResult::CaptchaRequired { .. } => {
                     return Err(AppError::new(ErrorCode::CaptchaRequired))
@@ -283,10 +288,15 @@ mod tests {
         ]);
         let session = Session::new(transport);
 
-        let rooms =
-            query_classrooms_with_recovery(&session, &Vault, "fixture-account", 2, "2026-10-20")
-                .await
-                .expect("recovered response");
+        let rooms = query_classrooms_with_recovery(
+            &session,
+            std::sync::Arc::new(Vault),
+            "fixture-account",
+            2,
+            "2026-10-20",
+        )
+        .await
+        .expect("recovered response");
         assert_eq!(rooms["主楼"][0].id, "A101");
 
         let requests = session.transport().requests();
@@ -314,10 +324,16 @@ mod tests {
         ]);
         let session = Session::new(transport);
         assert_eq!(
-            query_classrooms_with_recovery(&session, &Vault, "unknown-account", 1, "2026-10-20")
-                .await
-                .expect_err("no credentials")
-                .code,
+            query_classrooms_with_recovery(
+                &session,
+                std::sync::Arc::new(Vault),
+                "unknown-account",
+                1,
+                "2026-10-20",
+            )
+            .await
+            .expect_err("no credentials")
+            .code,
             ErrorCode::SessionExpired
         );
     }

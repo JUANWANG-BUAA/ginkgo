@@ -3,13 +3,14 @@
 //! Reuses the shared SSO cookie session without submitting passwords, unwraps
 //! WebVPN relative redirects, upgrades the documented `icw.buaa.edu.cn` same-path
 //! HTTP callback to HTTPS, and keeps the query JWT strictly in local memory.
+use super::{
+    gateway::{check_gateway_response, resolve_gateway_aware_redirect, upgrade_http_to_https},
+    redirect_chain::{follow_get_redirects, RedirectOutcome, RedirectStep},
+};
 use crate::{
     auth::{cas, session::Session},
     codecs::finance,
-    foundation::{
-        http::{HttpMethod, HttpRequest, HttpResponse, HttpTransport},
-        webvpn,
-    },
+    foundation::http::{HttpMethod, HttpRequest, HttpTransport},
     AppError, ErrorCode,
 };
 use ginkgo_domain::features::finance::FinanceIncomeEntry;
@@ -31,47 +32,15 @@ pub(crate) struct FinanceToken {
     pub token: String,
 }
 
-fn is_gateway_login_url(raw: &str) -> bool {
-    url::Url::parse(raw).is_ok_and(|url| {
-        url.host_str()
-            .is_some_and(|h| h.eq_ignore_ascii_case(webvpn::GATEWAY_HOST))
-            && url.path().trim_end_matches('/').ends_with("/login")
-    })
-}
-
-fn check_gateway_response(response: &HttpResponse) -> Result<(), AppError> {
-    if is_gateway_login_url(&response.final_url) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
-    }
-    if matches!(response.status, 301 | 302 | 303 | 307 | 308) {
-        if let Some(location) = response.header("location") {
-            let joined = url::Url::parse(&response.final_url)
-                .and_then(|base| base.join(location.trim()))
-                .ok();
-            if joined.is_some_and(|u| is_gateway_login_url(u.as_str())) {
-                return Err(AppError::with_detail(
-                    ErrorCode::AccessPolicyDenied,
-                    "webvpn_login_required",
-                ));
-            }
-        }
-    }
-    Ok(())
-}
-
 fn resolve_allowed_target(location: &str, base: &str) -> Result<url::Url, AppError> {
-    let resolved = webvpn::resolve_redirect(location, base).ok_or_else(AppError::changed)?;
-    if is_gateway_login_url(&resolved) {
-        return Err(AppError::with_detail(
-            ErrorCode::AccessPolicyDenied,
-            "webvpn_login_required",
-        ));
-    }
-    let mut parsed = url::Url::parse(&resolved).map_err(|_| AppError::changed())?;
-    if !parsed.username().is_empty() || parsed.password().is_some() || parsed.fragment().is_some() {
+    let mut parsed = resolve_gateway_aware_redirect(
+        location,
+        base,
+        AppError::changed,
+        AppError::changed,
+        AppError::changed,
+    )?;
+    if parsed.fragment().is_some() {
         return Err(AppError::changed());
     }
     let default_port = match parsed.scheme() {
@@ -99,50 +68,53 @@ fn resolve_allowed_target(location: &str, base: &str) -> Result<url::Url, AppErr
     if !allowed {
         return Err(AppError::changed());
     }
-    if parsed.scheme() == "http" {
-        parsed
-            .set_scheme("https")
-            .map_err(|()| AppError::changed())?;
-        parsed.set_port(None).map_err(|()| AppError::changed())?;
-    }
+    upgrade_http_to_https(&mut parsed)?;
     Ok(parsed)
 }
 
 async fn establish_portal<T: HttpTransport>(session: &Session<T>) -> Result<(), AppError> {
-    let mut current = PORTAL_START.to_owned();
-    for _ in 0..12 {
-        let mut request = HttpRequest::get(&current)
-            .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8");
-        request.response_limit = Some(RESPONSE_LIMIT);
-        let response = session.send_with_fallback(request).await?;
-        check_gateway_response(&response)?;
-        if matches!(response.status, 301 | 302 | 303 | 307 | 308) {
-            let location = response.header("location").ok_or_else(AppError::changed)?;
-            current = resolve_allowed_target(location, &response.final_url)?.into();
-            continue;
-        }
-        if response.status == 401 {
-            return Err(AppError::session_expired());
-        }
-        if response.status == 403 {
-            return Err(AppError::module_auth_required());
-        }
-        if response.status != 200 {
-            return Err(AppError::unavailable());
-        }
-        let landed = resolve_allowed_target(&response.final_url, &current)
-            .unwrap_or_else(|_| url::Url::parse(&current).expect("validated URL"));
-        if landed.host_str() == Some("sso.buaa.edu.cn")
-            || cas::is_login_redirect(landed.as_str(), &response.body)
-        {
-            return Err(AppError::session_expired());
-        }
-        if landed.host_str() == Some("icw.buaa.edu.cn") && landed.path() == "/Newindex.aspx" {
-            return Ok(());
-        }
-        return Err(AppError::changed());
+    let mut last_url = PORTAL_START.to_owned();
+    let response = match follow_get_redirects(
+        session,
+        PORTAL_START.to_owned(),
+        12,
+        |current| {
+            last_url = current.to_owned();
+            let mut request = HttpRequest::get(current)
+                .header("Accept", "text/html,application/xhtml+xml,*/*;q=0.8");
+            request.response_limit = Some(RESPONSE_LIMIT);
+            request
+        },
+        |location, base| {
+            let next = resolve_allowed_target(location, base)?;
+            Ok(RedirectStep::Continue(next.into()))
+        },
+    )
+    .await?
+    {
+        RedirectOutcome::Response(resp) => resp,
+        RedirectOutcome::ShortCircuit(()) => return Ok(()),
+    };
+    if response.status == 401 {
+        return Err(AppError::session_expired());
     }
-    Err(AppError::new(ErrorCode::RedirectLimit))
+    if response.status == 403 {
+        return Err(AppError::module_auth_required());
+    }
+    if response.status != 200 {
+        return Err(AppError::unavailable());
+    }
+    let landed = resolve_allowed_target(&response.final_url, &last_url)
+        .unwrap_or_else(|_| url::Url::parse(&last_url).expect("validated URL"));
+    if landed.host_str() == Some("sso.buaa.edu.cn")
+        || cas::is_login_redirect(landed.as_str(), &response.body)
+    {
+        return Err(AppError::session_expired());
+    }
+    if landed.host_str() == Some("icw.buaa.edu.cn") && landed.path() == "/Newindex.aspx" {
+        return Ok(());
+    }
+    Err(AppError::changed())
 }
 
 pub(crate) async fn authenticate<T: HttpTransport>(
@@ -276,7 +248,7 @@ pub(crate) async fn fetch_all_pages<T: HttpTransport>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::test_support::MockTransport;
+    use crate::{foundation::http::HttpResponse, test_support::MockTransport};
     use serde_json::json;
 
     #[tokio::test]
@@ -351,7 +323,7 @@ mod tests {
 
     #[tokio::test]
     async fn webvpn_gateway_login_redirect_is_classified_for_gateway_recovery() {
-        let wrapped = webvpn::wrap(PORTAL_START).expect("wrapped");
+        let wrapped = crate::foundation::webvpn::wrap(PORTAL_START).expect("wrapped");
         let transport = MockTransport::with_responses(vec![
             HttpResponse::new(302, &wrapped, "")
                 .with_header("Location", "https://d.buaa.edu.cn/login"),
@@ -367,6 +339,17 @@ mod tests {
             assert_eq!(err.code, ErrorCode::AccessPolicyDenied);
             assert_eq!(err.detail.as_deref(), Some("webvpn_login_required"));
         }
+    }
+
+    #[test]
+    fn finance_redirect_rejects_cas_reported_exception_message() {
+        let err = resolve_allowed_target(
+            "https://sso.buaa.edu.cn/login?exception.message=finance_sso_blocked",
+            PORTAL_START,
+        )
+        .expect_err("reported CAS error must fail closed");
+        assert_eq!(err.code, ErrorCode::PreLoginTip);
+        assert_eq!(err.detail.as_deref(), Some("finance_sso_blocked"));
     }
 
     #[tokio::test]

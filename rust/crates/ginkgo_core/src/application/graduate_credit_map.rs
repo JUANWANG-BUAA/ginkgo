@@ -2,7 +2,7 @@
 use super::Workspace;
 use ginkgo_domain::{
     features::graduate::{AcademicData, CreditProgress, ReadRow, ReadSection},
-    ports::GraduateSource,
+    ports::{DataOutcome, GraduateSource},
     AppError,
 };
 use serde::{Deserialize, Serialize};
@@ -92,19 +92,15 @@ pub fn project_graduate_credit_map(data: &AcademicData) -> GraduateCreditMap {
         notice: data.notice.clone(),
     }
 }
-#[derive(Debug, Clone, Serialize)]
-#[serde(rename_all = "camelCase")]
-pub struct GraduateCreditMapOutcome {
-    pub data: GraduateCreditMap,
-    pub failure: Option<AppError>,
-}
+pub type GraduateCreditMapOutcome = DataOutcome<GraduateCreditMap>;
+
 impl<U: GraduateSource> Workspace<U> {
     pub async fn load_graduate_credit_map(
         &self,
         force: bool,
-    ) -> Result<GraduateCreditMapOutcome, AppError> {
+    ) -> Result<DataOutcome<GraduateCreditMap>, AppError> {
         let report = self.upstream.load_graduate_execution(force).await?;
-        Ok(GraduateCreditMapOutcome {
+        Ok(DataOutcome {
             data: project_graduate_credit_map(&report.data),
             failure: report.failure,
         })

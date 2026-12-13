@@ -1,3 +1,4 @@
+use crate::AppError;
 use chrono::{DateTime, NaiveDate, NaiveDateTime, TimeZone};
 use serde::{Deserialize, Serialize};
 
@@ -28,13 +29,12 @@ pub fn parse_school_deadline(text: &str) -> Option<DateTime<chrono_tz::Tz>> {
     }
 
     // Try RFC3339 first if there is a timezone indicator
-    if trimmed.ends_with('Z')
+    if (trimmed.ends_with('Z')
         || trimmed.contains('+')
-        || (trimmed.len() > 19 && trimmed[19..].contains('-'))
+        || (trimmed.len() > 19 && trimmed[19..].contains('-')))
+        && let Ok(parsed) = DateTime::parse_from_rfc3339(trimmed)
     {
-        if let Ok(parsed) = DateTime::parse_from_rfc3339(trimmed) {
-            return Some(parsed.with_timezone(&chrono_tz::Asia::Shanghai));
-        }
+        return Some(parsed.with_timezone(&chrono_tz::Asia::Shanghai));
     }
 
     // Unzoned school timestamp formats
@@ -48,13 +48,12 @@ pub fn parse_school_deadline(text: &str) -> Option<DateTime<chrono_tz::Tz>> {
     ];
 
     for fmt in formats {
-        if let Ok(naive) = NaiveDateTime::parse_from_str(trimmed, fmt) {
-            if let Some(instant) = chrono_tz::Asia::Shanghai
+        if let Ok(naive) = NaiveDateTime::parse_from_str(trimmed, fmt)
+            && let Some(instant) = chrono_tz::Asia::Shanghai
                 .from_local_datetime(&naive)
                 .single()
-            {
-                return Some(instant);
-            }
+        {
+            return Some(instant);
         }
     }
 
@@ -88,21 +87,18 @@ pub fn classify_deadline(
         && text.as_bytes()[5..7].iter().all(u8::is_ascii_digit)
         && text.as_bytes()[8..10].iter().all(u8::is_ascii_digit)
     {
-        if let Ok(date) = NaiveDate::parse_from_str(text, "%Y-%m-%d") {
-            if let Some(next_day) = date.succ_opt() {
-                if let Some(next_midnight) = next_day.and_hms_opt(0, 0, 0) {
-                    if let Some(threshold) = chrono_tz::Asia::Shanghai
-                        .from_local_datetime(&next_midnight)
-                        .single()
-                    {
-                        return if beijing_now < threshold {
-                            HomeworkDeadlineStatus::Active
-                        } else {
-                            HomeworkDeadlineStatus::Overdue
-                        };
-                    }
-                }
-            }
+        if let Ok(date) = NaiveDate::parse_from_str(text, "%Y-%m-%d")
+            && let Some(next_day) = date.succ_opt()
+            && let Some(next_midnight) = next_day.and_hms_opt(0, 0, 0)
+            && let Some(threshold) = chrono_tz::Asia::Shanghai
+                .from_local_datetime(&next_midnight)
+                .single()
+        {
+            return if beijing_now < threshold {
+                HomeworkDeadlineStatus::Active
+            } else {
+                HomeworkDeadlineStatus::Overdue
+            };
         }
         return HomeworkDeadlineStatus::Invalid;
     }
@@ -171,6 +167,90 @@ pub struct HomeworkDetail {
     pub status: HomeworkStatus,
     pub status_detail: Option<String>,
     pub submitted_at: Option<String>,
+}
+
+pub const HOMEWORK_FILE_LIMIT: usize = 20 * 1024 * 1024;
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeworkAttachment {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeworkWorkspace {
+    pub assignment_id: String,
+    pub allowed_methods: Vec<String>,
+    pub allowed_extensions: Vec<String>,
+    pub submission_limit: Option<u32>,
+    pub submitted_count: Option<u32>,
+    pub returned: bool,
+    pub submitted_text: Option<String>,
+    pub feedback: Option<String>,
+    pub attachments: Vec<HomeworkAttachment>,
+    pub can_submit_file: bool,
+    pub blocked_reason: Option<String>,
+    pub file_limit_bytes: u64,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeworkUploadReceipt {
+    pub handle: String,
+    pub file_name: String,
+    pub size: u64,
+}
+
+pub struct HomeworkDownload {
+    pub name: String,
+    pub bytes: Vec<u8>,
+}
+
+pub fn validate_homework_file(name: &str, size: usize) -> Result<(), AppError> {
+    if size == 0
+        || size > HOMEWORK_FILE_LIMIT
+        || name.trim().is_empty()
+        || name.len() > 240
+        || name
+            .chars()
+            .any(|c| c.is_control() || [47u32, 92, 34].contains(&(c as u32)))
+    {
+        return Err(AppError::invalid());
+    }
+    Ok(())
+}
+
+/// Evidence about one homework capability, not a claim of a real submitted write.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub enum HomeworkCapabilityState {
+    Available,
+    Unknown,
+    Unsupported,
+    ProtocolChanged,
+    TempUnavailable,
+    AuthRequired,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeworkCapabilityEvidence {
+    pub capability: String,
+    pub state: HomeworkCapabilityState,
+    pub reason: String,
+    pub evidence: String,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct HomeworkPendingSubmission {
+    pub handle: String,
+    pub assignment_id: String,
+    pub file_name: String,
+    pub size: u64,
 }
 
 #[cfg(test)]

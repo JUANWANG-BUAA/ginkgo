@@ -690,3 +690,136 @@ fn synchronous_create_new_has_only_one_initial_winner() {
     assert_eq!(successes, 1);
     assert_eq!(fs::read(root.marker(ACCOUNT)).expect("marker"), MARKER);
 }
+
+#[tokio::test]
+async fn execute_cgyy_json_with_in_memory_store_uses_async_port_without_touching_disk() {
+    use std::collections::BTreeMap;
+
+    #[derive(Default)]
+    struct MemoryPendingStore {
+        entries: Mutex<BTreeMap<(PathBuf, String), Pending>>,
+    }
+
+    impl CgyyPendingStore for MemoryPendingStore {
+        async fn inspect(&self, root: &Path, account: &str) -> Result<Pending, AppError> {
+            Ok(*self
+                .entries
+                .lock()
+                .expect("entries")
+                .get(&(root.to_path_buf(), account.to_owned()))
+                .unwrap_or(&Pending::Missing))
+        }
+
+        async fn create(&self, root: &Path, account: &str) -> Result<bool, AppError> {
+            let mut map = self.entries.lock().expect("entries");
+            let key = (root.to_path_buf(), account.to_owned());
+            if *map.get(&key).unwrap_or(&Pending::Missing) != Pending::Missing {
+                return Ok(false);
+            }
+            map.insert(key, Pending::Present);
+            Ok(true)
+        }
+
+        async fn clear(&self, root: &Path, account: &str) -> Result<(), AppError> {
+            self.entries
+                .lock()
+                .expect("entries")
+                .remove(&(root.to_path_buf(), account.to_owned()));
+            Ok(())
+        }
+    }
+
+    let root = TempRoot::new();
+    let store = MemoryPendingStore::default();
+    // Use a read/write mock that doesn't assert on disk files.
+    struct PortMock {
+        account: String,
+        replies: Mutex<VecDeque<Result<CgyyActionResult, AppError>>>,
+    }
+    impl CgyyMutationSource for PortMock {
+        async fn execute_cgyy(&self, _command: CgyyCommand) -> Result<CgyyActionResult, AppError> {
+            self.replies
+                .lock()
+                .expect("replies")
+                .pop_front()
+                .unwrap_or_else(|| Ok(CgyyActionResult::message("ready", "synthetic")))
+        }
+    }
+    impl SessionSource for PortMock {
+        fn status(&self) -> SessionStatus {
+            SessionStatus {
+                account: Some(self.account.clone()),
+                profile: None,
+                route: RoutePreference::Automatic,
+            }
+        }
+        fn account(&self) -> Result<String, AppError> {
+            Ok(self.account.clone())
+        }
+        fn set_route(&self, _: RoutePreference) {}
+        async fn sign_in(
+            &self,
+            _: &str,
+            _: &str,
+            _: Option<&str>,
+            _: bool,
+        ) -> Result<SessionOutcome, AppError> {
+            Err(AppError::invalid())
+        }
+        async fn restore(&self) -> Result<SessionOutcome, AppError> {
+            Err(AppError::invalid())
+        }
+        async fn sign_out(&self) {}
+        async fn purge_credentials(&self) {}
+        fn clear_snapshots(&self) {}
+    }
+
+    let workspace = Workspace::new(PortMock {
+        account: ACCOUNT.into(),
+        replies: Mutex::new(VecDeque::from([
+            Ok(CgyyActionResult::message("uncertain", "synthetic")),
+            Ok(CgyyActionResult::message("ready", "synthetic")),
+            Ok(CgyyActionResult::message("reviewed", "synthetic")),
+        ])),
+    });
+    let mut cancel = command("cancel");
+    cancel["storage_root"] = json!(root.0);
+    assert_eq!(
+        state(
+            workspace
+                .execute_cgyy_json_with_store(&cancel.to_string(), &store)
+                .await
+        ),
+        "uncertain"
+    );
+    // Pure in-memory store: no marker file created on disk, but status sees Pending::Present.
+    assert!(!root.marker(ACCOUNT).exists());
+    let mut status = command("status");
+    status["storage_root"] = json!(root.0);
+    assert_eq!(
+        state(
+            workspace
+                .execute_cgyy_json_with_store(&status.to_string(), &store)
+                .await
+        ),
+        "uncertain"
+    );
+    let mut ack = command("acknowledge");
+    ack["storage_root"] = json!(root.0);
+    assert_eq!(
+        state(
+            workspace
+                .execute_cgyy_json_with_store(&ack.to_string(), &store)
+                .await
+        ),
+        "ready"
+    );
+    assert_eq!(
+        state(
+            workspace
+                .execute_cgyy_json_with_store(&status.to_string(), &store)
+                .await
+        ),
+        "ready"
+    );
+}

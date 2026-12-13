@@ -2,10 +2,7 @@
 use super::*;
 
 pub(super) async fn load_bykc(force_refresh: bool) -> BykcCatalogResponse {
-    let result = match service() {
-        Ok(service) => with_session_read(|| service.load_bykc(force_refresh)).await,
-        Err(error) => Err(error),
-    };
+    let result = with_session_read_service(|service| service.load_bykc(force_refresh)).await;
     let result = result.and_then(|outcome| {
         Ok(ginkgo_core::application::DataOutcome {
             data: ginkgo_core::application::project_catalog(outcome.data)?,
@@ -24,18 +21,13 @@ pub(super) fn load_demo_bykc() -> BykcCatalogResponse {
 }
 
 pub(super) async fn load_bykc_chosen(force_refresh: bool) -> BykcChosenResponse {
-    let result = match service() {
-        Ok(service) => with_session_read(|| service.load_bykc_chosen(force_refresh)).await,
-        Err(error) => Err(error),
-    };
+    let result = with_session_read_service(|service| service.load_bykc_chosen(force_refresh)).await;
     bykc_chosen_response(result)
 }
 
 pub(super) async fn load_bykc_statistics(force_refresh: bool) -> BykcStatisticsResponse {
-    let result = match service() {
-        Ok(service) => with_session_read(|| service.load_bykc_statistics(force_refresh)).await,
-        Err(error) => Err(error),
-    };
+    let result =
+        with_session_read_service(|service| service.load_bykc_statistics(force_refresh)).await;
     bykc_statistics_response(result)
 }
 

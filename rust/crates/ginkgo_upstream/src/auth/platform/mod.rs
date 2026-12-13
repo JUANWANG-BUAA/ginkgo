@@ -56,4 +56,24 @@ impl CredentialVault for UnsupportedVault {
     fn accounts(&self) -> Result<Vec<String>, AppError> {
         Err(AppError::credential_store())
     }
+
+    fn save_session(&self, _session: &super::session::PersistedSession) -> Result<(), AppError> {
+        Err(AppError::credential_store())
+    }
+
+    fn load_session(&self) -> Result<Option<super::session::PersistedSession>, AppError> {
+        Err(AppError::credential_store())
+    }
+
+    fn delete_session(&self) -> Result<(), AppError> {
+        Err(AppError::credential_store())
+    }
+
+    fn has_session(&self) -> Result<bool, AppError> {
+        Err(AppError::credential_store())
+    }
+
+    fn supports_session_persistence(&self) -> bool {
+        false
+    }
 }

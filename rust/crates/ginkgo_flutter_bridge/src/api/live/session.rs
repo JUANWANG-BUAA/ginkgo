@@ -4,6 +4,9 @@ use super::*;
 #[cfg(test)]
 pub(super) static LOCAL_REVOCATIONS: std::sync::atomic::AtomicUsize =
     std::sync::atomic::AtomicUsize::new(0);
+#[cfg(test)]
+pub(super) static VAULT_PURGES: std::sync::atomic::AtomicUsize =
+    std::sync::atomic::AtomicUsize::new(0);
 
 pub(super) async fn login(
     account: String,
@@ -74,6 +77,32 @@ async fn revoke_locally(service: &LiveService) {
     LOCAL_REVOCATIONS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
 }
 
+async fn run_cold_vault_purge() {
+    // Unit tests must never touch the host developer's real macOS Keychain /
+    // Windows Credential Manager; cold purge logic is unit-tested against
+    // `MemoryVault` in `ginkgo_runtime`.
+    #[cfg(test)]
+    {
+        VAULT_PURGES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+    #[cfg(not(test))]
+    {
+        let _ = tokio::task::spawn_blocking(ginkgo_runtime::purge_platform_vault).await;
+    }
+}
+
+async fn run_service_vault_purge(service: &LiveService) {
+    #[cfg(test)]
+    {
+        let _ = service;
+        VAULT_PURGES.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    }
+    #[cfg(not(test))]
+    {
+        service.purge_credentials().await;
+    }
+}
+
 pub(super) async fn sign_out() -> SessionResponse {
     // Two steps, deliberately split. The exclusive gate guards only the
     // in-memory revocation; the saved-password purge touches platform storage
@@ -81,6 +110,10 @@ pub(super) async fn sign_out() -> SessionResponse {
     // slow Keystore can never queue other commands behind a logout.
     let target = match with_session_write(|| async {
         let Some(service) = SERVICE.get() else {
+            // Cold sign-out before `SERVICE` exists: purge under the exclusive
+            // session gate so concurrent `restore_session`, `load_saved_credential`,
+            // or a subsequent `login` cannot race with the vault wipe.
+            run_cold_vault_purge().await;
             return Ok(None);
         };
         revoke_locally(service).await;
@@ -96,12 +129,13 @@ pub(super) async fn sign_out() -> SessionResponse {
                 revoke_locally(service).await;
                 Some(service)
             } else {
+                run_cold_vault_purge().await;
                 None
             }
         }
     };
     if let Some(service) = target {
-        service.purge_credentials().await;
+        run_service_vault_purge(service).await;
     }
     signed_out()
 }

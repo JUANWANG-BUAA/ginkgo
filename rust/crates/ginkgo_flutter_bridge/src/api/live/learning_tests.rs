@@ -45,10 +45,8 @@ fn learning_bridge_download_never_includes_bytes_or_name_on_failure() {
 }
 #[tokio::test]
 async fn learning_bridge_missing_identity_fails_closed_without_data() {
-    assert!(
-        SERVICE.get().is_none(),
-        "synthetic tests must not create a live runtime"
-    );
+    let _serial = TEST_GATE.lock().await;
+    let was_initialized = SERVICE.get().is_some();
     // Empty expected-account capability fails regardless of runtime state. These
     // commands may never infer an account or manufacture a successful empty list.
     let courses = courses(String::new(), false).await;
@@ -63,8 +61,9 @@ async fn learning_bridge_missing_identity_fails_closed_without_data() {
     let assessments = assessments(String::new(), "c".into(), true).await;
     assert!(assessments.data.is_none());
     assert!(assessments.failure.is_some());
-    assert!(
-        SERVICE.get().is_none(),
+    assert_eq!(
+        SERVICE.get().is_some(),
+        was_initialized,
         "missing identity must fail before runtime creation"
     );
 }

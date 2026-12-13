@@ -299,22 +299,11 @@ fn first_text(row: &Value, keys: &[&str]) -> Option<String> {
 }
 
 fn text(value: &Value) -> Option<String> {
-    match value {
-        Value::String(text) => {
-            let text = text.trim();
-            (!text.is_empty()).then(|| text.to_owned())
-        }
-        Value::Number(number) => Some(number.to_string()),
-        _ => None,
-    }
+    crate::codecs::json::trimmed_scalar(value)
 }
 
 fn integer(value: &Value) -> Option<i32> {
-    match value {
-        Value::Number(number) => number.as_i64().and_then(|value| i32::try_from(value).ok()),
-        Value::String(text) => text.trim().parse::<i32>().ok(),
-        _ => None,
-    }
+    crate::codecs::json::i64_value(value).and_then(|v| i32::try_from(v).ok())
 }
 
 fn split_date_time(value: &str) -> (String, String) {
@@ -323,10 +312,11 @@ fn split_date_time(value: &str) -> (String, String) {
         return (String::new(), String::new());
     }
     for separator in [' ', 'T'] {
-        if let Some((day, time)) = trimmed.split_once(separator) {
-            if day.len() == 10 && !time.is_empty() {
-                return (day.to_owned(), time.to_owned());
-            }
+        if let Some((day, time)) = trimmed.split_once(separator)
+            && day.len() == 10
+            && !time.is_empty()
+        {
+            return (day.to_owned(), time.to_owned());
         }
     }
     (String::new(), trimmed.to_owned())

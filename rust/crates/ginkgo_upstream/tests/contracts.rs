@@ -1,4 +1,7 @@
-use ginkgo_upstream::services::execute_contract;
+#[path = "contracts/router.rs"]
+mod router;
+
+use router::execute_contract;
 use serde::Deserialize;
 use serde_json::{json, Value};
 use std::{fs, path::Path};

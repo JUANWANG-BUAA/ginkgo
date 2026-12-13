@@ -5,7 +5,6 @@ mod campus_card_service;
 pub use bykc_service::{BykcChosenOutcome, BykcOutcome, BykcStatisticsOutcome};
 mod checkin_service;
 mod classroom_service;
-pub mod contracts;
 pub mod demo_checkin;
 pub mod demo_grades;
 pub mod demo_homework;
@@ -24,12 +23,12 @@ use crate::{
     foundation::school_time,
     AppError,
 };
-pub use checkin_service::CheckInOutcome;
+pub use checkin_service::{CheckInData, CheckInOutcome};
 pub use classroom_service::{ClassroomOutcome, ClassroomQueryInput};
-pub use contracts::execute_contract;
 pub use library_service::{LibraryBookingsOutcome, LibraryVenuesOutcome};
 pub use schedule_service::{
-    GradeData, GradeOutcome, ScheduleData, ScheduleOutcome, ScheduleQueryInput, TodayOutcome,
+    GradeData, GradeOutcome, ScheduleData, ScheduleOutcome, ScheduleQueryInput, TodayData,
+    TodayOutcome,
 };
 use serde::Deserialize;
 pub use session_service::{RoutePreference, SchoolClient, SessionOutcome, SessionStatus};
@@ -106,10 +105,13 @@ pub mod updates_service;
 
 mod library_mutation_service;
 
+pub(crate) mod module_state;
+pub mod public_client;
+pub use public_client::PublicClient;
+mod recovery;
 mod snapshots;
 
-mod outcome;
-pub use outcome::DataOutcome;
+pub use ginkgo_domain::ports::DataOutcome;
 
 pub mod demo_campus;
 

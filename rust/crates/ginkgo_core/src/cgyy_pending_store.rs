@@ -7,6 +7,7 @@ use serde::Deserialize;
 use sha1::{Digest, Sha1};
 use std::{
     fs::{self, OpenOptions},
+    future::Future,
     io::{Read, Write},
     path::{Path, PathBuf},
     sync::Mutex,
@@ -16,11 +17,52 @@ static STORAGE: Mutex<()> = Mutex::new(());
 const MARKER: &[u8] = br#"{"version":1,"pending":true}"#;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum Pending {
+pub enum Pending {
     Missing,
     Present,
     /// Malformed, unreadable, or not a regular file: never overwrite or dispatch a write.
     Locked,
+}
+
+/// Async port for persisting the CGYY restart guard off async executor worker threads.
+pub trait CgyyPendingStore: Send + Sync {
+    fn inspect(
+        &self,
+        root: &Path,
+        account: &str,
+    ) -> impl Future<Output = Result<Pending, AppError>> + Send;
+
+    fn create(
+        &self,
+        root: &Path,
+        account: &str,
+    ) -> impl Future<Output = Result<bool, AppError>> + Send;
+
+    fn clear(
+        &self,
+        root: &Path,
+        account: &str,
+    ) -> impl Future<Output = Result<(), AppError>> + Send;
+}
+
+/// Synchronous filesystem implementation for direct callers and core unit tests.
+/// Async runtimes (such as Tokio in the Flutter bridge) should wrap [`PendingStore`]
+/// in a blocking pool adapter implementing [`CgyyPendingStore`].
+#[derive(Debug, Default, Clone, Copy)]
+pub struct SyncFileCgyyPendingStore;
+
+impl CgyyPendingStore for SyncFileCgyyPendingStore {
+    async fn inspect(&self, root: &Path, account: &str) -> Result<Pending, AppError> {
+        PendingStore::new(root, account)?.inspect()
+    }
+
+    async fn create(&self, root: &Path, account: &str) -> Result<bool, AppError> {
+        PendingStore::new(root, account)?.create()
+    }
+
+    async fn clear(&self, root: &Path, account: &str) -> Result<(), AppError> {
+        PendingStore::new(root, account)?.clear()
+    }
 }
 
 #[derive(Deserialize)]
@@ -30,12 +72,12 @@ struct Marker {
     pending: bool,
 }
 
-pub(crate) struct PendingStore {
+pub struct PendingStore {
     file: PathBuf,
 }
 
 impl PendingStore {
-    pub(crate) fn new(root: &Path, account: &str) -> Result<Self, AppError> {
+    pub fn new(root: &Path, account: &str) -> Result<Self, AppError> {
         if !root.is_absolute() || account.trim().is_empty() {
             return Err(AppError::invalid());
         }
@@ -47,7 +89,7 @@ impl PendingStore {
         })
     }
 
-    pub(crate) fn inspect(&self) -> Result<Pending, AppError> {
+    pub fn inspect(&self) -> Result<Pending, AppError> {
         let _lock = STORAGE.lock().map_err(|_| AppError::unavailable())?;
         Ok(self.inspect_unlocked())
     }
@@ -73,7 +115,7 @@ impl PendingStore {
 
     /// Returns true only for the caller that created AND flushed the initial marker.
     /// Failed/partial creation stays on disk and locks future writes rather than being repaired.
-    pub(crate) fn create(&self) -> Result<bool, AppError> {
+    pub fn create(&self) -> Result<bool, AppError> {
         let _lock = STORAGE.lock().map_err(|_| AppError::unavailable())?;
         if self.inspect_unlocked() != Pending::Missing {
             return Ok(false);
@@ -107,7 +149,7 @@ impl PendingStore {
 
     /// Only after a proven terminal mutation or upstream-validated acknowledgment.
     /// In particular acknowledgment may remove an unreadable/malformed regular marker.
-    pub(crate) fn clear(&self) -> Result<(), AppError> {
+    pub fn clear(&self) -> Result<(), AppError> {
         let _lock = STORAGE.lock().map_err(|_| AppError::unavailable())?;
         match fs::remove_file(&self.file) {
             Ok(()) => Ok(()),

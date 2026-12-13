@@ -84,6 +84,17 @@ impl<K: Ord + Clone, V> SnapshotCache<K, V> {
         }
     }
 
+    /// Explicitly release a writer ticket when a caller abandons or migrates
+    /// its key (e.g. after a silent-login generation bump).
+    pub(crate) fn release_ticket(&mut self, key: &K, ticket: u64) {
+        self.take_if_current(key, ticket);
+    }
+
+    #[cfg(test)]
+    pub(crate) fn ticket_count(&self) -> usize {
+        self.tickets.len()
+    }
+
     /// Insert only when no newer request for the same key has started. The
     /// returned timestamp describes this response either way; a superseded
     /// caller reports its own result without touching the cached snapshot.
@@ -106,15 +117,15 @@ impl<K: Ord + Clone, V> SnapshotCache<K, V> {
 
     fn insert_with_timestamp(&mut self, key: K, value: V, timestamp: String) {
         let now = Instant::now();
-        if self.entries.len() >= CAPACITY && !self.entries.contains_key(&key) {
-            if let Some(oldest) = self
+        if self.entries.len() >= CAPACITY
+            && !self.entries.contains_key(&key)
+            && let Some(oldest) = self
                 .entries
                 .iter()
                 .max_by_key(|(_, entry)| entry.age_at(now))
                 .map(|(key, _)| key.clone())
-            {
-                self.entries.remove(&oldest);
-            }
+        {
+            self.entries.remove(&oldest);
         }
         self.entries.insert(
             key,
@@ -216,16 +227,14 @@ where
     F: std::future::Future<Output = Result<V, crate::AppError>>,
     G: FnOnce() -> Result<(), crate::AppError>,
 {
-    if !force {
-        if let Some(entry) = cache.lock().fresh(&key) {
-            return Ok(ginkgo_domain::ports::ReadSnapshot {
-                data: entry.value.clone(),
-                fetched_at: entry.timestamp.clone(),
-                from_cache: true,
-                stale: false,
-                failure: None,
-            });
-        }
+    if !force && let Some(entry) = cache.lock().fresh(&key) {
+        return Ok(ginkgo_domain::ports::ReadSnapshot {
+            data: entry.value.clone(),
+            fetched_at: entry.timestamp.clone(),
+            from_cache: true,
+            stale: false,
+            failure: None,
+        });
     }
     let ticket = cache.lock().begin(&key);
     let result = read.await;

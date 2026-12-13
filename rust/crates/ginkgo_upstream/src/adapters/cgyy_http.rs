@@ -1,4 +1,5 @@
 //! CGYY fixed direct routing, signed read-only endpoints (API §6B).
+use super::redirect_chain::follow_direct_campus_redirects;
 use crate::{
     auth::{cas, session::Session, Credentials},
     codecs::cgyy,
@@ -121,27 +122,9 @@ fn validated_cas_action(base_url: &str, raw_action: Option<&str>) -> Result<url:
 }
 async fn follow<T: HttpTransport>(
     session: &Session<T>,
-    mut response: HttpResponse,
+    response: HttpResponse,
 ) -> Result<HttpResponse, AppError> {
-    for _ in 0..10 {
-        if !(300..400).contains(&response.status) {
-            return Ok(response);
-        }
-        let location = response.header("location").ok_or_else(AppError::changed)?;
-        let next = url::Url::parse(&response.final_url)
-            .and_then(|u| u.join(location))
-            .map_err(|_| AppError::changed())?;
-        // Authentication only follows HTTPS campus origins.
-        if next.scheme() != "https"
-            || !next
-                .host_str()
-                .is_some_and(|h| h == "buaa.edu.cn" || h.ends_with(".buaa.edu.cn"))
-        {
-            return Err(AppError::changed());
-        }
-        response = session.send_direct(HttpRequest::get(next.as_str())).await?;
-    }
-    Err(AppError::new(ErrorCode::RedirectLimit))
+    follow_direct_campus_redirects(session, response, 10).await
 }
 pub async fn login<T: HttpTransport>(
     session: &Session<T>,
@@ -180,7 +163,10 @@ pub async fn login<T: HttpTransport>(
         follow(session, refreshed).await?;
     }
     let sso = session
-        .cgyy_sso_token()
+        .direct_cookie_value(
+            "https://cgyy.buaa.edu.cn/venue-zhjs-server/",
+            "sso_buaa_zhjs_token",
+        )
         .ok_or_else(AppError::session_expired)?;
     let value = decode(
         session,
@@ -315,11 +301,11 @@ pub async fn read_orders<T: HttpTransport>(
         let mut repeated = false;
         for row in page_rows {
             let id = cgyy::number(&row["id"]);
-            if let Some(id) = id {
-                if !seen.insert(id) {
-                    repeated = true;
-                    break;
-                }
+            if let Some(id) = id
+                && !seen.insert(id)
+            {
+                repeated = true;
+                break;
             }
             rows.push(row.clone());
             merged += 1;
@@ -474,6 +460,29 @@ mod tests {
                 validated_cas_action("https://sso.buaa.edu.cn/login", valid).is_ok(),
                 "expected acceptance for {valid:?}"
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn follow_rejects_redirect_with_embedded_userinfo() {
+        use crate::test_support::MockTransport;
+        for hostile in [
+            "https://attacker:secret@cgyy.buaa.edu.cn/venue-zhjs-server/",
+            "https://attacker@sso.buaa.edu.cn/login",
+            "https://:secret@sso.buaa.edu.cn/login",
+        ] {
+            let transport = MockTransport::with_responses(vec![HttpResponse::new(
+                302,
+                format!("{BASE}/sso/manageLogin"),
+                "",
+            )
+            .with_header("Location", hostile)]);
+            let session = Session::new(transport.clone());
+            let err = login(&session, None)
+                .await
+                .expect_err("redirect with userinfo must fail closed");
+            assert_eq!(err.code, ErrorCode::ChangedResponse);
+            assert_eq!(transport.request_count(), 1);
         }
     }
 }

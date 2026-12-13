@@ -6,10 +6,6 @@ use std::sync::LazyLock;
 
 use crate::AppError;
 
-static EXECUTION: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(r#"(?i)<input[^>]*name=["']execution["'][^>]*value=["']([^"']+)["'][^>]*>"#)
-        .expect("execution regex")
-});
 static CAPTCHA: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r#"config\.captcha\s*=\s*\{\s*type:\s*['"]([^'"]+)['"],\s*id:\s*['"]([^'"]+)['"]"#)
         .expect("captcha regex")
@@ -41,7 +37,18 @@ static WHITESPACE: LazyLock<Regex> =
 pub use ginkgo_domain::session::CaptchaChallenge;
 
 pub fn extract_execution(html: &str) -> Option<String> {
-    first_group(&EXECUTION, html, 1)
+    INPUT_TAG.find_iter(html).find_map(|tag| {
+        let attributes = parse_attributes(tag.as_str());
+        let name = attributes.get("name")?.trim();
+        if !name.eq_ignore_ascii_case("execution") {
+            return None;
+        }
+        let value = attributes.get("value")?;
+        if value.is_empty() {
+            return None;
+        }
+        Some(decode_entities(value))
+    })
 }
 
 pub fn extract_login_form_action(html: &str) -> Option<String> {
@@ -265,32 +272,54 @@ fn plain_text(fragment: &str) -> String {
 }
 
 fn decode_entities(text: &str) -> String {
-    let mut decoded = text
-        .replace("&nbsp;", " ")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&apos;", "'")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&amp;", "&");
-    while let Some(start) = decoded.find("&#") {
-        let Some(end_offset) = decoded[start..].find(';') else {
-            break;
-        };
-        let end = start + end_offset;
-        let digits = &decoded[start + 2..end];
-        let value = digits
-            .strip_prefix('x')
-            .or_else(|| digits.strip_prefix('X'))
-            .and_then(|hex| u32::from_str_radix(hex, 16).ok())
-            .or_else(|| digits.parse::<u32>().ok())
-            .and_then(char::from_u32);
-        match value {
-            Some(character) => decoded.replace_range(start..=end, &character.to_string()),
-            None => break,
+    if !text.contains('&') {
+        return text.to_owned();
+    }
+    let mut decoded = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(amp) = rest.find('&') {
+        decoded.push_str(&rest[..amp]);
+        let after_amp = &rest[amp + 1..];
+        let matched = after_amp
+            .find(';')
+            .filter(|&semi| semi > 0 && semi <= 10)
+            .and_then(|semi| {
+                let entity = &after_amp[..semi];
+                decode_entity(entity).map(|ch| (ch, semi))
+            });
+        match matched {
+            Some((ch, semi)) => {
+                decoded.push(ch);
+                rest = &after_amp[semi + 1..];
+            }
+            None => {
+                decoded.push('&');
+                rest = after_amp;
+            }
         }
     }
+    decoded.push_str(rest);
     decoded
+}
+
+fn decode_entity(entity: &str) -> Option<char> {
+    match entity {
+        "nbsp" => Some(' '),
+        "quot" => Some('"'),
+        "apos" => Some('\''),
+        "lt" => Some('<'),
+        "gt" => Some('>'),
+        "amp" => Some('&'),
+        _ => {
+            let digits = entity.strip_prefix('#')?;
+            let code = digits
+                .strip_prefix('x')
+                .or_else(|| digits.strip_prefix('X'))
+                .and_then(|hex| u32::from_str_radix(hex, 16).ok())
+                .or_else(|| digits.parse::<u32>().ok())?;
+            char::from_u32(code)
+        }
+    }
 }
 
 fn encode_component(value: &str) -> String {
@@ -397,6 +426,16 @@ mod tests {
             "https://byxt.buaa.edu.cn/cb?next=https://sso.buaa.edu.cn/login",
             ""
         ));
+    }
+
+    #[test]
+    fn extract_execution_supports_reordered_attributes_and_single_pass_entity_decoding() {
+        let reordered = r#"<input value="tok+1/2=" name="execution" type="hidden" />"#;
+        assert_eq!(extract_execution(reordered).as_deref(), Some("tok+1/2="));
+        // Double-decoding guard: `&amp;#65;` must decode once to `&#65;`, never `A`.
+        assert_eq!(decode_entities("&amp;#65;&amp;lt;"), "&#65;&lt;");
+        // Invalid numeric entity must not abort decoding of subsequent valid entities.
+        assert_eq!(decode_entities("&#bogus; &#65; &#x42;"), "&#bogus; A B");
     }
 }
 

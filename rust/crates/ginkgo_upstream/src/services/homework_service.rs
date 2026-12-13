@@ -1,11 +1,15 @@
 //! SPOC read-only snapshots. Tokens stay inside Rust; no submission endpoints.
-use super::{cache::SnapshotCache, session_service::SchoolClient};
+use super::{
+    cache::SnapshotCache,
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+};
 use crate::{
     adapters::homework_http,
     auth::CredentialVault,
     codecs::homework::{HomeworkData, HomeworkDetail},
     foundation::http::HttpTransport,
-    AppError, ErrorCode,
+    AppError,
 };
 use ginkgo_domain::ports::*;
 
@@ -17,43 +21,16 @@ pub use ginkgo_domain::ports::HomeworkOutcome;
 
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSource for SchoolClient<T, V> {
     async fn load_homework(&self, force: bool) -> Result<HomeworkOutcome, AppError> {
-        let account = self.current_account()?;
-        let key = "current".to_owned();
-        let snapshot = super::cache::read_with_snapshot_checked(
-            &self.snapshots.homework,
-            key,
+        let owner = TrackedOwner::capture(self)?;
+        self.read_snapshot_with_recovery(
+            &self.modules.snapshots.homework,
+            "current".to_owned(),
             force,
-            async {
-                let mut result = homework_http::load(&self.session).await;
-                if result
-                    .as_ref()
-                    .is_err_and(|e| e.detail.as_deref() == Some("webvpn_login_required"))
-                {
-                    result = match self.ensure_webvpn_session().await {
-                        Ok(()) => homework_http::load(&self.session).await,
-                        Err(error) => Err(error),
-                    };
-                } else if result
-                    .as_ref()
-                    .is_err_and(|e| e.code == ErrorCode::SessionExpired)
-                {
-                    result = match self.silent_login().await {
-                        Ok(()) => homework_http::load(&self.session).await,
-                        Err(error) => Err(error),
-                    };
-                }
-                result
-            },
-            || {
-                if self.current_account()? == account {
-                    Ok(())
-                } else {
-                    Err(AppError::session_expired())
-                }
-            },
+            &owner,
+            RecoveryPolicy::WEBVPN_AND_ANY_SESSION,
+            || homework_http::load(&self.session),
         )
-        .await?;
-        Ok(snapshot)
+        .await
     }
 
     async fn load_homework_detail(
@@ -61,47 +38,24 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> HomeworkSource for Scho
         id: &str,
         force: bool,
     ) -> Result<HomeworkDetailOutcome, AppError> {
-        let account = self.current_account()?;
+        let owner = TrackedOwner::capture(self)?;
         // Public item IDs include the source namespace; upstream expects zyid only.
         let id = id.strip_prefix("spoc:").unwrap_or(id);
-        let key = id.to_owned();
-        let snapshot = super::cache::read_with_snapshot_checked(
-            &self.snapshots.homework_details,
-            key,
+        self.read_snapshot_with_recovery(
+            &self.modules.snapshots.homework_details,
+            id.to_owned(),
             force,
-            async {
-                let mut result = homework_http::load_detail(&self.session, id).await;
-                if result
-                    .as_ref()
-                    .is_err_and(|e| e.detail.as_deref() == Some("webvpn_login_required"))
-                {
-                    result = match self.ensure_webvpn_session().await {
-                        Ok(()) => homework_http::load_detail(&self.session, id).await,
-                        Err(error) => Err(error),
-                    };
-                } else if result
-                    .as_ref()
-                    .is_err_and(|e| e.code == ErrorCode::SessionExpired)
-                {
-                    result = match self.silent_login().await {
-                        Ok(()) => homework_http::load_detail(&self.session, id).await,
-                        Err(error) => Err(error),
-                    };
-                }
-                result.map(|mut data| {
-                    data.source_url = Some(crate::endpoints::HOMEWORK_PORTAL.to_owned());
-                    data
-                })
-            },
-            || {
-                if self.current_account()? == account {
-                    Ok(())
-                } else {
-                    Err(AppError::session_expired())
-                }
+            &owner,
+            RecoveryPolicy::WEBVPN_AND_ANY_SESSION,
+            || async {
+                homework_http::load_detail(&self.session, id)
+                    .await
+                    .map(|mut data| {
+                        data.source_url = Some(crate::endpoints::HOMEWORK_PORTAL.to_owned());
+                        data
+                    })
             },
         )
-        .await?;
-        Ok(snapshot)
+        .await
     }
 }

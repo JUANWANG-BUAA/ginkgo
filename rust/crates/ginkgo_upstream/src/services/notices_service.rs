@@ -1,18 +1,10 @@
-use super::SchoolClient;
-use crate::{
-    adapters::notices_http, auth::CredentialVault, foundation::http::HttpTransport, AppError,
-};
+use super::{public_client, SchoolClient};
+use crate::{auth::CredentialVault, foundation::http::HttpTransport, AppError};
 pub use ginkgo_domain::ports::NoticesOutcome;
 use ginkgo_domain::ports::*;
 
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> NoticeSource for SchoolClient<T, V> {
     async fn load_notices(&self, force: bool) -> Result<NoticesOutcome, AppError> {
-        super::cache::read_with_snapshot(
-            &self.snapshots.notices,
-            "public".to_owned(),
-            force,
-            notices_http::load(&self.session),
-        )
-        .await
+        public_client::load_notices_on(&self.session, &self.modules.snapshots.notices, force).await
     }
 }

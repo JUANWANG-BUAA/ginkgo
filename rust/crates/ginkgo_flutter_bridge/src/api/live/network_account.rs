@@ -3,16 +3,7 @@ use super::*;
 
 pub(super) async fn load(expected_account: String) -> NetworkAccountResponse {
     let result = with_session_read(|| async {
-        let s = service()?;
-        if expected_account.is_empty()
-            || !s
-                .status()
-                .account
-                .as_deref()
-                .is_some_and(|a| a.eq_ignore_ascii_case(expected_account.as_str()))
-        {
-            return Err(AppError::session_expired());
-        }
+        let s = bound_service(&expected_account)?;
         s.load_network_account().await
     })
     .await;

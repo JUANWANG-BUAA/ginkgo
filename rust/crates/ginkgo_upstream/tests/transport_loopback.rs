@@ -1,5 +1,6 @@
 //! Execute the production transport against a bounded IPv4 loopback server.
 #![cfg(feature = "network")]
+#![allow(clippy::unwrap_used)]
 use base64::{engine::general_purpose::STANDARD, Engine};
 use ginkgo_upstream::{
     adapters::reqwest_transport::ReqwestTransport,

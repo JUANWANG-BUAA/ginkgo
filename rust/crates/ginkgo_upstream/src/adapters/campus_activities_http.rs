@@ -30,20 +30,11 @@ static ITEM: LazyLock<Regex> = LazyLock::new(|| {
 });
 static TOTAL_PAGES: LazyLock<Regex> =
     LazyLock::new(|| Regex::new(r"/([0-9]+)页").expect("total pages regex"));
-static TAG: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?s)<[^>]+>").expect("tag regex"));
-
 fn text(value: &str) -> String {
-    let plain = TAG.replace_all(value.trim(), "");
-    plain
-        .replace("&nbsp;", " ")
-        .replace("&amp;", "&")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .split_whitespace()
-        .collect::<Vec<_>>()
-        .join(" ")
+    crate::codecs::html::collapse_whitespace(&crate::codecs::html::strip_tags_and_decode(
+        value.trim(),
+        "",
+    ))
 }
 
 pub fn validate_page(page: i32) -> Result<(), AppError> {

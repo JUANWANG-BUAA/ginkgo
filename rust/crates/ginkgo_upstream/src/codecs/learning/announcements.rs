@@ -20,10 +20,10 @@ pub fn detail(v: &Value, id: &str) -> Result<CourseAnnouncementDetail, AppError>
     if !v.is_object() {
         return Err(AppError::changed());
     }
-    if let Some(found) = optional(v, "id")? {
-        if found != id {
-            return Err(AppError::changed());
-        }
+    if let Some(found) = optional(v, "id")?
+        && found != id
+    {
+        return Err(AppError::changed());
     }
     let attachments = match v.get("fjlist") {
         None | Some(Value::Null) => vec![],
@@ -37,15 +37,7 @@ pub fn detail(v: &Value, id: &str) -> Result<CourseAnnouncementDetail, AppError>
             })
             .collect::<Result<_, AppError>>()?,
     };
-    let content = optional(v, "nr")?.map(|s| {
-        regex::Regex::new("<[^>]*>")
-            .expect("constant")
-            .replace_all(&s, " ")
-            .replace("&nbsp;", " ")
-            .replace("&amp;", "&")
-            .trim()
-            .to_owned()
-    });
+    let content = optional(v, "nr")?.map(|s| crate::codecs::html::strip_tags_and_decode(&s, " "));
     Ok(CourseAnnouncementDetail {
         id: id.into(),
         title: required(v, "bt")?,

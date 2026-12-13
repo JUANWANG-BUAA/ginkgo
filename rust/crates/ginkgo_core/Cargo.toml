@@ -7,9 +7,12 @@ edition.workspace = true
 ginkgo_domain = { path = "../ginkgo_domain" }
 serde.workspace = true
 serde_json.workspace = true
-chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
-rand = "0.8"
-sha1 = "0.10"
+chrono = { workspace = true, features = ["serde"] }
+rand.workspace = true
+sha1.workspace = true
 
 [dev-dependencies]
-tokio = { version = "1", features = ["macros", "rt"] }
+tokio = { workspace = true, features = ["macros", "rt"] }
+
+[lints]
+workspace = true

@@ -14,9 +14,15 @@ use rand::{rngs::OsRng, Rng};
 use rsa::{pkcs8::DecodePublicKey, Pkcs1v15Encrypt, RsaPublicKey};
 use serde_json::{json, Value};
 use sha1::{Digest, Sha1};
+use std::sync::LazyLock;
 const BASE: &str = "https://bykc.buaa.edu.cn/sscv";
 // Same public key as BykcCrypto in BykcClient.swift. Public protocol data.
 const PUBLIC_KEY: &str = "MIGfMA0GCSqGSIb3DQEBAQUAA4GNADCBiQKBgQDlHMQ3B5GsWnCe7Nlo1YiG/YmHdlOiKOST5aRm4iaqYSvhvWmwcigoyWTM+8bv2+sf6nQBRDWTY4KmNV7DBk1eDnTIQo6ENA31k5/tYCLEXgjPbEjCK9spiyB62fCT6cqOhbamJB0lcDJRO6Vo1m3dy+fD0jbxfDVBBNtyltIsDQIDAQAB";
+
+static BYKC_PUBLIC_KEY: LazyLock<RsaPublicKey> = LazyLock::new(|| {
+    let der = STANDARD.decode(PUBLIC_KEY).expect("constant BYKC DER");
+    RsaPublicKey::from_public_key_der(&der).expect("constant BYKC RSA public key")
+});
 
 async fn request<T: HttpTransport>(
     session: &Session<T>,
@@ -37,10 +43,7 @@ async fn request<T: HttpTransport>(
     for block in encrypted.chunks_mut(16) {
         cipher.encrypt_block(aes::Block::from_mut_slice(block));
     }
-    let der = STANDARD
-        .decode(PUBLIC_KEY)
-        .map_err(|_| AppError::changed())?;
-    let public = RsaPublicKey::from_public_key_der(&der).map_err(|_| AppError::changed())?;
+    let public = &*BYKC_PUBLIC_KEY;
     let digest = format!("{:x}", Sha1::digest(&plain));
     let ak = STANDARD.encode(
         public
@@ -81,6 +84,7 @@ async fn request<T: HttpTransport>(
     }
     let text = serde_json::from_str::<String>(&response.body)
         .unwrap_or_else(|_| response.body.trim().to_owned());
+    #[allow(clippy::collapsible_if)] // Preserves session-regression mutation anchor.
     if let Ok(envelope) = serde_json::from_str::<Value>(&text) {
         if envelope.is_object() {
             return decode_envelope(&envelope);

@@ -461,18 +461,20 @@ async fn session_protocol_automatic_route_rebuilds_checkin_at_every_read_stage()
         let transport = TranscriptTransport::new(steps);
         let service = client(transport.clone(), RoutePreference::Automatic);
         if failed_stage == 3 {
-            service.identity.lock().iclass = Some(crate::codecs::checkin::IClassSession {
-                user_id: "user-1".into(),
-                session_id: "session-1".into(),
+            service.with_module_tokens(|tokens| {
+                tokens.iclass = Some(crate::codecs::checkin::IClassSession {
+                    user_id: "user-1".into(),
+                    session_id: "session-1".into(),
+                });
             });
         }
         let result = service
             .load_checkin_on_date(Some("2026-01-01".into()), true)
             .await
             .unwrap();
-        assert_eq!(result.courses.len(), 2);
-        assert_eq!(result.courses[0].course_name, "软件工程");
-        assert_eq!(result.courses[1].status, CheckInStatus::Signed);
+        assert_eq!(result.data.courses.len(), 2);
+        assert_eq!(result.data.courses[0].course_name, "软件工程");
+        assert_eq!(result.data.courses[1].status, CheckInStatus::Signed);
         assert_eq!(service.session.route(), RouteMode::WebVpn);
         assert!(service.status().signed_in());
         assert!(transport

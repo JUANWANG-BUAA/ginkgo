@@ -35,13 +35,18 @@ fn course() -> LearningCourse {
 #[tokio::test]
 async fn learning_cache_empty_covers_old_failure_keeps_timestamp_and_hit_skips_fetch() {
     let s = client();
-    let cache = &s.snapshots.learning.courses;
+    let cache = &s.modules.snapshots.learning.courses;
     let old = s
         .learning_cached(cache, "k".into(), true, || async { Ok(vec![course()]) })
         .await
         .unwrap();
     assert_eq!(old.data.len(), 1);
-    let scoped = serde_json::to_string(&(s.learning_owner().unwrap(), "k")).unwrap();
+    let owner = s.account_owner().unwrap();
+    let scoped = ScopedKey {
+        account: owner.account,
+        generation: owner.generation,
+        query: "k".into(),
+    };
     let (at, stamp) = {
         let c = cache.lock();
         let entry = c.any(&scoped).unwrap();
@@ -82,7 +87,7 @@ async fn learning_cache_empty_covers_old_failure_keeps_timestamp_and_hit_skips_f
 #[tokio::test]
 async fn learning_cache_account_generation_and_query_keys_are_isolated() {
     let s = client();
-    let cache = &s.snapshots.learning.courses;
+    let cache = &s.modules.snapshots.learning.courses;
     s.learning_cached(cache, "course-a/folder-a/1".into(), true, || async {
         Ok(vec![course()])
     })
@@ -118,7 +123,7 @@ async fn learning_cache_account_generation_and_query_keys_are_isolated() {
 #[tokio::test]
 async fn learning_late_success_and_failure_never_cross_clear_or_a_b_a() {
     let s = client();
-    let cache = &s.snapshots.learning.courses;
+    let cache = &s.modules.snapshots.learning.courses;
     for fail in [false, true] {
         let r = s
             .learning_cached(cache, "k".into(), true, || async {
@@ -232,7 +237,7 @@ async fn learning_reuses_single_silent_recovery_without_rejecting_same_account()
     );
     let s = SchoolClient::new(Session::new(t.clone()), vault);
     identity(&s, account);
-    let owner = s.learning_owner().unwrap();
+    let owner = s.account_owner().unwrap();
     let calls = AtomicUsize::new(0);
     let result = s
         .learning_read(|| async {
@@ -246,7 +251,9 @@ async fn learning_reuses_single_silent_recovery_without_rejecting_same_account()
         .unwrap();
     assert_eq!(result, 7);
     assert_eq!(calls.load(Ordering::SeqCst), 2);
-    assert_eq!(s.learning_owner().unwrap(), (account.into(), owner.1 + 1));
+    let after = s.account_owner().unwrap();
+    assert_eq!(after.account, account);
+    assert_eq!(after.generation, owner.generation + 1);
     assert_eq!(t.request_count(), 6);
 }
 
@@ -363,8 +370,9 @@ async fn learning_capability_is_passive_scoped_and_records_real_failure_not_stal
         Unknown
     );
     assert_eq!(t.request_count(), 0);
-    let scope = s.learning_scope().unwrap();
-    s.learning_observe("c", &scope, |c| &mut c.resources, None);
+    let owner = TrackedOwner::capture(&s).unwrap();
+    let epoch = s.learning_epoch();
+    s.learning_observe("c", &owner, epoch, |c| &mut c.resources, None);
     assert_eq!(
         s.course_learning_capabilities("c").await.unwrap().resources,
         Available
@@ -379,7 +387,13 @@ async fn learning_capability_is_passive_scoped_and_records_real_failure_not_stal
             data: vec![],
             failure: Some(AppError::new(code)),
         });
-        s.learning_observe("c", &scope, |c| &mut c.resources, outcome_failure(&result));
+        s.learning_observe(
+            "c",
+            &owner,
+            epoch,
+            |c| &mut c.resources,
+            outcome_failure(&result),
+        );
         assert_eq!(
             s.course_learning_capabilities("c").await.unwrap().resources,
             expected
@@ -392,20 +406,110 @@ async fn learning_capability_is_passive_scoped_and_records_real_failure_not_stal
             .resources,
         Unknown
     );
-    s.snapshots.learning.clear();
-    s.learning_observe("c", &scope, |c| &mut c.resources, None);
+    s.modules.snapshots.learning.clear();
+    s.learning_observe("c", &owner, epoch, |c| &mut c.resources, None);
     assert_eq!(
         s.course_learning_capabilities("c").await.unwrap().resources,
         Unknown
     );
     identity(&s, "b");
     identity(&s, "a");
-    s.learning_observe("c", &scope, |c| &mut c.resources, None);
+    s.learning_observe("c", &owner, epoch, |c| &mut c.resources, None);
     assert_eq!(
         s.course_learning_capabilities("c").await.unwrap().resources,
         Unknown
     );
     assert_eq!(t.request_count(), 0);
+}
+
+#[tokio::test]
+async fn silent_login_recovery_releases_original_ticket_and_preserves_observe_telemetry() {
+    use crate::auth::{Credentials, LOGIN_URL, UC_ACTIVATION_URL, UC_STATUS_URL};
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    const FORM_PAGE: &str = r#"<html><form action="/login" method="post"><input type="hidden" name="execution" value="e1s1" /></form></html>"#;
+    let transport = MockTransport::with_responses(vec![
+        HttpResponse::new(200, UC_STATUS_URL, r#"{"code":10600,"data":null}"#),
+        HttpResponse::new(200, LOGIN_URL, FORM_PAGE),
+        HttpResponse::new(302, LOGIN_URL, "")
+            .with_header("Location", "https://sso.buaa.edu.cn/login?ticket=ST-1")
+            .with_set_cookie("CASTGC=TGT-learn; Path=/; Secure; HttpOnly"),
+        HttpResponse::new(200, "https://sso.buaa.edu.cn/login?ticket=ST-1", "ok"),
+        HttpResponse::new(200, UC_ACTIVATION_URL, ""),
+        HttpResponse::new(
+            200,
+            UC_STATUS_URL,
+            json!({"code": 0, "data": {"schoolid": "sy2501001", "name": "李文"}}).to_string(),
+        ),
+    ]);
+    let vault = MemoryVault::with(
+        "sy2501001",
+        Credentials {
+            username: "sy2501001".into(),
+            password: "secret".into(),
+            captcha_text: None,
+        },
+    );
+    let s = SchoolClient::new(Session::new(transport), vault);
+    s.session.set_route(crate::auth::session::RouteMode::Direct);
+    identity(&s, "sy2501001");
+    let before_gen = s.account_owner().unwrap().generation;
+
+    let attempts = AtomicUsize::new(0);
+    let outcome = s
+        .read_observed_cached(
+            "course-1",
+            &s.modules.snapshots.learning.columns,
+            "course-1".into(),
+            true,
+            |c| &mut c.columns,
+            || async {
+                if attempts.fetch_add(1, Ordering::SeqCst) == 0 {
+                    Err(AppError::session_expired())
+                } else {
+                    Ok(vec![LearningColumn {
+                        id: "col-1".into(),
+                        name: "课程公告".into(),
+                        kind: LearningColumnKind::Announcement,
+                    }])
+                }
+            },
+        )
+        .await
+        .expect("silent_login recovery must succeed");
+    assert_eq!(outcome.data.len(), 1);
+    assert_eq!(
+        s.account_owner().unwrap().generation,
+        before_gen.wrapping_add(1)
+    );
+    // Original pre-recovery ticket must be released, leaving zero leaked tickets.
+    assert_eq!(
+        s.modules.snapshots.learning.columns.lock().ticket_count(),
+        0
+    );
+    // Capability telemetry must be recorded under the recovered generation!
+    assert_eq!(
+        s.course_learning_capabilities("course-1")
+            .await
+            .unwrap()
+            .columns,
+        LearningCapabilityState::Available
+    );
+}
+
+#[test]
+fn read_snapshots_poison_events_includes_learning_caches() {
+    let s = client();
+    assert_eq!(s.lock_poison_events(), 0);
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _guard = s.modules.snapshots.learning.courses.lock();
+        panic!("intentional poison");
+    }));
+    let _ = s.modules.snapshots.learning.courses.lock();
+    assert!(
+        s.modules.snapshots.poison_events() >= 1 && s.lock_poison_events() >= 1,
+        "ReadSnapshots::poison_events must report poisoned learning caches"
+    );
 }
 #[tokio::test]
 async fn learning_context_columns_cache_empty_success_and_keep_failure_distinct() {

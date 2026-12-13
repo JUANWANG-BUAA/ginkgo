@@ -25,31 +25,22 @@ pub struct ScheduleQueryInput {
 
 pub type ScheduleOutcome = super::ReadSnapshot<ScheduleData>;
 
-#[derive(Debug, PartialEq, Eq)]
-pub struct TodayOutcome {
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct TodayData {
     pub date: String,
     pub courses: Vec<TodayCourse>,
-    pub fetched_at: String,
-    pub from_cache: bool,
-    pub stale: bool,
-    pub failure: Option<AppError>,
 }
 
-#[derive(Clone)]
+pub type TodayOutcome = super::ReadSnapshot<TodayData>;
+
+#[derive(Clone, Debug, PartialEq)]
 pub struct GradeData {
     pub term_id: String,
     pub courses: Vec<GradeCourse>,
+    pub summary: GradeSummary,
 }
 
-pub struct GradeOutcome {
-    pub term_id: String,
-    pub courses: Vec<GradeCourse>,
-    pub summary: GradeSummary,
-    pub fetched_at: String,
-    pub from_cache: bool,
-    pub stale: bool,
-    pub failure: Option<AppError>,
-}
+pub type GradeOutcome = super::ReadSnapshot<GradeData>;
 
 pub trait ScheduleSource: Send + Sync {
     fn load_schedule(

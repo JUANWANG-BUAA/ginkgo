@@ -1,16 +1,18 @@
 //! Feature implementation behind the stable live API.
 use super::*;
 
+/// Local observation only: never initialize the live runtime or credential vault.
 pub(super) async fn checkin_load_progress() -> CheckinLoadProgressResponse {
-    match service() {
-        Ok(service) => CheckinLoadProgressResponse {
-            data: Some(checkin_progress_dto(service.checkin_load_progress())),
-            failure: None,
+    let data = match SERVICE.get() {
+        Some(service) => checkin_progress_dto(service.checkin_load_progress()),
+        None => CheckinLoadProgressDto {
+            phase: String::new(),
+            elapsed_ms: None,
         },
-        Err(error) => CheckinLoadProgressResponse {
-            data: None,
-            failure: Some(error.code.into()),
-        },
+    };
+    CheckinLoadProgressResponse {
+        data: Some(data),
+        failure: None,
     }
 }
 
@@ -28,15 +30,10 @@ fn checkin_progress_dto(
 }
 
 pub(super) async fn load_checkin_on_date(date: String, force_refresh: bool) -> CheckInResponse {
-    let result = match service() {
-        Ok(service) => {
-            with_module_read(ModuleAccess::CheckIn, || {
-                service.load_checkin_on_date(Some(date), force_refresh)
-            })
-            .await
-        }
-        Err(error) => Err(error),
-    };
+    let result = with_module_read_service(ModuleAccess::CheckIn, |service| {
+        service.load_checkin_on_date(Some(date), force_refresh)
+    })
+    .await;
     match result {
         Ok(outcome) => checkin_response(outcome),
         Err(error) => checkin_failure(error.code.clone().into(), error.detail),
@@ -48,39 +45,13 @@ pub(super) async fn prepare_checkin_qr(
     revalidate_course: bool,
     offset_ms: u32,
 ) -> CheckInQrResponse {
-    let result = match service() {
-        Ok(service) => {
-            with_module_read(ModuleAccess::CheckIn, || {
-                service.prepare_checkin_qr(&course_id, revalidate_course, offset_ms)
-            })
-            .await
-        }
-        Err(error) => Err(error),
-    };
+    let result = with_module_read_service(ModuleAccess::CheckIn, |service| {
+        service.prepare_checkin_qr(&course_id, revalidate_course, offset_ms)
+    })
+    .await;
     match result {
-        Ok(ticket) => CheckInQrResponse {
-            course_id: ticket.course_id,
-            fetched_at: Some(ticket.fetched_at),
-            refresh_seconds: i32::from(ticket.refresh_seconds),
-            matrix_size: i32::from(ticket.matrix_size),
-            modules: ticket.modules,
-            demo: false,
-            failure: None,
-            failure_detail: None,
-        },
-        Err(error) => {
-            let (failure, failure_detail) = mapping::failure(&error);
-            CheckInQrResponse {
-                course_id,
-                fetched_at: None,
-                refresh_seconds: 0,
-                matrix_size: 0,
-                modules: vec![],
-                demo: false,
-                failure,
-                failure_detail,
-            }
-        }
+        Ok(ticket) => crate::api::dto_mappers::checkin_qr_response(ticket, false),
+        Err(error) => crate::api::dto_mappers::checkin_qr_failure(course_id, false, &error),
     }
 }
 
@@ -106,5 +77,19 @@ mod progress_tests {
             stages: Vec::new(),
         });
         assert_eq!(idle.elapsed_ms, None);
+    }
+
+    #[tokio::test]
+    async fn checkin_load_progress_observes_without_initializing_live_service() {
+        let _serial = TEST_GATE.lock().await;
+        let was_initialized = SERVICE.get().is_some();
+        let response = checkin_load_progress().await;
+        assert!(response.failure.is_none());
+        assert!(response.data.is_some());
+        assert_eq!(
+            SERVICE.get().is_some(),
+            was_initialized,
+            "checkin_load_progress must use SERVICE.get() and never initialize the live runtime"
+        );
     }
 }

@@ -677,7 +677,7 @@ async fn session_protocol_checkin_rebuilds_module_without_school_password() {
             .load_checkin_on_date(Some("2026-10-20".into()), true)
             .await
             .unwrap();
-        assert!(result.courses.is_empty());
+        assert!(result.data.courses.is_empty());
         assert!(service.status().signed_in());
         assert_eq!(service.session.route(), route);
         assert!(transport
@@ -837,12 +837,7 @@ async fn session_protocol_library_token_rebuild_preserves_school_identity_and_he
             },
         );
         assert_eq!(
-            service
-                .load_library_venues(true)
-                .await
-                .unwrap()
-                .venues
-                .len(),
+            service.load_library_venues(true).await.unwrap().data.len(),
             2
         );
         assert!(service.status().signed_in());

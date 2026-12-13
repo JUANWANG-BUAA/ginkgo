@@ -26,7 +26,8 @@ static CLASS: OnceLock<GlobalRef> = OnceLock::new();
 /// # Safety
 /// `vm` must be the raw `JavaVM*` supplied by the JVM to `JNI_OnLoad`.
 pub unsafe fn jni_on_load(vm: *mut c_void) -> jint {
-    let Ok(vm) = JavaVM::from_raw(vm.cast()) else {
+    // SAFETY: Caller guarantees `vm` is the valid `JavaVM*` supplied by the JVM to `JNI_OnLoad`.
+    let Ok(vm) = (unsafe { JavaVM::from_raw(vm.cast()) }) else {
         return JNI_ERR;
     };
     let Ok(mut env) = vm.get_env() else {

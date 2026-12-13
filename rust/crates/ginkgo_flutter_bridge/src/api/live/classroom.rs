@@ -2,18 +2,6 @@
 use super::*;
 
 pub(super) async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {
-    let Ok(service) = service() else {
-        return ClassroomResponse {
-            buildings: vec![],
-            room_count: 0,
-            building_count: 0,
-            free_slot_count: 0,
-            fetched_at: None,
-            from_cache: false,
-            failure: Some(FailureCode::CredentialStore),
-            failure_detail: None,
-        };
-    };
     let input = ClassroomQueryInput {
         campus: scope.campus,
         date: scope.date,
@@ -25,20 +13,10 @@ pub(super) async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> 
         building: query.building,
         sort: classroom_sort(query.sort),
     };
-    match with_session_read(|| service.load_classrooms(&input)).await {
+    match with_session_read_service(|service| async move { service.load_classrooms(&input).await })
+        .await
+    {
         Ok(outcome) => classroom_response(outcome),
-        Err(error) => {
-            let (failure, failure_detail) = failure(&error);
-            ClassroomResponse {
-                buildings: vec![],
-                room_count: 0,
-                building_count: 0,
-                free_slot_count: 0,
-                fetched_at: None,
-                from_cache: false,
-                failure,
-                failure_detail,
-            }
-        }
+        Err(error) => crate::api::dto_mappers::classroom_failure(&error),
     }
 }

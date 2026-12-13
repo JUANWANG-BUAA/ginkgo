@@ -126,3 +126,10 @@ pub fn library_stats() -> Result<Vec<crate::codecs::library_stats::CampusStats>,
             .ok_or_else(AppError::changed)?,
     )
 }
+
+pub fn campus_card_balance() -> ginkgo_domain::features::campus_card::CampusCardBalance {
+    ginkgo_domain::features::campus_card::CampusCardBalance {
+        balance_minor: 12345,
+        fetched_at: "2026-10-20T08:00:00+08:00".into(),
+    }
+}

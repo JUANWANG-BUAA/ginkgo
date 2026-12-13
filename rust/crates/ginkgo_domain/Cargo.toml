@@ -6,6 +6,9 @@ edition.workspace = true
 [dependencies]
 serde.workspace = true
 serde_json.workspace = true
-chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
-chrono-tz = "0.10"
+chrono = { workspace = true, features = ["serde"] }
+chrono-tz.workspace = true
 unicode-normalization = "0.1"
+
+[lints]
+workspace = true

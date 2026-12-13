@@ -25,17 +25,8 @@ fn capture(pattern: &Regex, text: &str) -> Option<String> {
         .map(|m| m.as_str().to_owned())
 }
 fn plain(text: &str) -> String {
-    TAGS.replace_all(text, "")
-        .replace("&amp;", "&")
-        .replace("&nbsp;", " ")
-        .replace("&quot;", "\"")
-        .replace("&#39;", "'")
-        .replace("&lt;", "<")
-        .replace("&gt;", ">")
-        .trim()
-        .to_owned()
+    crate::codecs::html::strip_tags_and_decode(text, "")
 }
-static TAGS: LazyLock<Regex> = LazyLock::new(|| Regex::new("<[^>]*>").expect("constant regex"));
 
 pub fn parse(html: &str) -> Result<Vec<Notice>, AppError> {
     let base = &*crate::endpoints::NOTICE_PAGE;

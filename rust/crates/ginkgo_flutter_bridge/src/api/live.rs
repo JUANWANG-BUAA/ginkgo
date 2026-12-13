@@ -1,12 +1,13 @@
 //! Real-account bridge. Cookies, credentials and recovery stay in Rust; these
 //! functions only map coarse use cases to stable DTOs.
+use super::dto_mappers::{
+    library_area, library_booking, library_seat, library_slot, library_venue,
+};
 use super::mirror::{
-    CheckInCourse as CheckInCourseDto, CheckInQrResponse, CheckInResponse,
-    CheckInStatus as CheckInStatusDto, ClassroomBuilding, ClassroomQuery, ClassroomResponse,
-    ClassroomRow, ClassroomSort, FailureCode, GradeCourse, GradeResponse, GradeSummary,
-    LibraryAreasResponse, LibraryBookingsResponse, LibrarySeatsResponse, LibrarySlotsResponse,
-    LibraryVenuesResponse, ScheduleCourse, ScheduleExam, ScheduleResponse, ScheduleTerm,
-    ScheduleWeek, SectionState, TodayCourse, TodayResponse,
+    CheckInQrResponse, CheckInResponse, ClassroomQuery, ClassroomResponse, ClassroomSort,
+    FailureCode, GradeResponse, LibraryAreasResponse, LibraryBookingsResponse,
+    LibrarySeatsResponse, LibrarySlotsResponse, LibraryVenuesResponse, ScheduleResponse,
+    ScheduleTerm, TodayResponse,
 };
 use ginkgo_core::{
     application::{
@@ -19,7 +20,6 @@ use ginkgo_core::{
 };
 use std::sync::OnceLock;
 
-use super::mirror::{library_area, library_booking, library_seat, library_slot, library_venue};
 use mapping::*;
 use runtime::*;
 #[derive(Clone, Copy)]
@@ -78,9 +78,13 @@ pub struct SavedCredentialResponse {
 /// CAS requests a fresh captcha or session re-verification.
 pub async fn load_saved_credential() -> SavedCredentialResponse {
     match with_session_read(|| async {
-        tokio::task::spawn_blocking(ginkgo_runtime::load_saved_credential)
-            .await
-            .map_err(|_| AppError::credential_store())?
+        if let Some(service) = SERVICE.get() {
+            service.saved_credential().await
+        } else {
+            tokio::task::spawn_blocking(ginkgo_runtime::load_saved_credential)
+                .await
+                .map_err(|_| AppError::credential_store())?
+        }
     })
     .await
     {
@@ -117,29 +121,15 @@ pub async fn switch_verified_route(
     expected_account: String,
     route: RouteChoice,
 ) -> Option<FailureCode> {
-    use ginkgo_core::application::RoutePreference;
-    with_session_write(|| async {
-        let service = SERVICE.get().ok_or_else(AppError::session_expired)?;
-        if expected_account.is_empty()
-            || !service
-                .status()
-                .account
-                .as_deref()
-                .is_some_and(|account| account.eq_ignore_ascii_case(&expected_account))
-        {
-            return Err(AppError::session_expired());
-        }
-        service
-            .switch_verified_route(match route {
-                RouteChoice::Automatic => RoutePreference::Automatic,
-                RouteChoice::Direct => RoutePreference::Direct,
-                RouteChoice::WebVpn => RoutePreference::WebVpn,
-            })
-            .await
+    let result = with_session_write(|| async {
+        let service = bound_existing_service(&expected_account)?;
+        service.switch_verified_route(route_preference(route)).await
     })
-    .await
-    .err()
-    .map(|error| FailureCode::from(error.code))
+    .await;
+    if result.is_ok() {
+        sync_public_route(route);
+    }
+    result.err().map(|error| FailureCode::from(error.code))
 }
 
 pub struct BackgroundReminderRead {
@@ -159,15 +149,25 @@ pub async fn read_background_reminders(
 }
 
 pub async fn sign_out() -> SessionResponse {
-    session::sign_out().await
+    let response = session::sign_out().await;
+    clear_public_cache();
+    response
 }
 
 pub async fn set_route(route: RouteChoice) -> SessionResponse {
-    session::set_route(route).await
+    let response = session::set_route(route).await;
+    if response.failure.is_none() {
+        sync_public_route(route);
+    }
+    response
 }
 
 pub async fn clear_cache() -> bool {
-    session::clear_cache().await
+    let cleared = session::clear_cache().await;
+    if cleared {
+        clear_public_cache();
+    }
+    cleared
 }
 
 pub async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {
@@ -510,7 +510,7 @@ pub async fn edit_tasks(
     due: Option<String>,
     completed: Option<bool>,
 ) -> LocalTasksResponse {
-    utilities::edit_tasks(root, demo, action, id, title, due, completed).await
+    tasks::edit_tasks(root, demo, action, id, title, due, completed).await
 }
 
 pub struct NoticeDto {
@@ -527,7 +527,7 @@ pub struct NoticesResponse {
 }
 
 pub async fn load_notices(force_refresh: bool) -> NoticesResponse {
-    utilities::load_notices(force_refresh).await
+    campus_info::load_notices(force_refresh).await
 }
 
 pub struct CampusCardBalanceResponse {
@@ -539,21 +539,21 @@ pub struct CampusCardBalanceResponse {
 
 /// Explicit, user-triggered campus-card balance read. No disk cache or bank data.
 pub async fn load_campus_card_balance() -> CampusCardBalanceResponse {
-    utilities::load_campus_card_balance().await
+    campus_info::load_campus_card_balance().await
 }
 
 /// Synthetic balance for the isolated demo workspace.
 pub fn load_demo_campus_card_balance() -> CampusCardBalanceResponse {
-    utilities::load_demo_campus_card_balance()
+    campus_info::load_demo_campus_card_balance()
 }
 
 pub fn load_demo_notices() -> NoticesResponse {
-    utilities::load_demo_notices()
+    campus_info::load_demo_notices()
 }
 
 /// Public career-calendar events for a school month (YYYY-MM). Read-only.
 pub async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {
-    utilities::load_career_events(month, force_refresh).await
+    campus_info::load_career_events(month, force_refresh).await
 }
 
 pub struct CareerEventDto {
@@ -604,7 +604,7 @@ pub struct CampusActivitiesResponse {
 
 /// Public campus cultural activities (page 1-based). Read-only.
 pub async fn load_campus_activities(page: i32, force_refresh: bool) -> CampusActivitiesResponse {
-    utilities::load_campus_activities(page, force_refresh).await
+    campus_info::load_campus_activities(page, force_refresh).await
 }
 
 pub struct CgyySiteDto {
@@ -718,16 +718,16 @@ pub async fn load_cgyy(
     date: String,
     force_refresh: bool,
 ) -> CgyyLoadResponse {
-    utilities::load_cgyy(kind, site_id, date, force_refresh).await
+    cgyy::load_cgyy(kind, site_id, date, force_refresh).await
 }
 
 /// User-confirmed CGYY commands; payload contains no upstream credentials.
 pub async fn execute_cgyy(command: String) -> CgyyActionResultResponse {
-    utilities::execute_cgyy(command).await
+    cgyy::execute_cgyy(command).await
 }
 
 pub fn load_demo_cgyy(kind: String) -> CgyyLoadResponse {
-    utilities::load_demo_cgyy(kind)
+    cgyy::load_demo_cgyy(kind)
 }
 
 /// Public OPAC search (read-only, anonymous). Payload is the projected page.
@@ -765,7 +765,7 @@ pub async fn load_library_books(
     sort: String,
     descending: bool,
 ) -> BookPageResponse {
-    utilities::load_library_books(query, page, sort, descending).await
+    public_catalog::load_library_books(query, page, sort, descending).await
 }
 
 pub struct ShuttleRunDto {
@@ -799,7 +799,7 @@ pub struct ShuttleTimetableResponse {
 
 /// Published shuttle timetable (official page). Read-only, no ticketing.
 pub async fn load_shuttle_timetable() -> ShuttleTimetableResponse {
-    utilities::load_shuttle_timetable().await
+    public_catalog::load_shuttle_timetable().await
 }
 
 pub struct BookHoldingDto {
@@ -818,7 +818,7 @@ pub struct BookHoldingsResponse {
 
 /// Public holdings for one bib id; the nested JSON string never crosses the bridge.
 pub async fn load_library_holdings(bib_id: String) -> BookHoldingsResponse {
-    utilities::load_library_holdings(bib_id).await
+    public_catalog::load_library_holdings(bib_id).await
 }
 
 /// Transient archive bytes. Hosts must use explicitly opted-in encrypted storage.
@@ -827,13 +827,13 @@ pub struct LearningSnapshotResponse {
     pub failure: Option<FailureCode>,
 }
 pub async fn export_learning_snapshots(expected_account: String) -> LearningSnapshotResponse {
-    utilities::export_learning_snapshots(expected_account).await
+    snapshots::export_learning_snapshots(expected_account).await
 }
 pub async fn import_learning_snapshots(
     expected_account: String,
     bytes: Vec<u8>,
 ) -> SnapshotImportResponse {
-    utilities::import_learning_snapshots(expected_account, bytes).await
+    snapshots::import_learning_snapshots(expected_account, bytes).await
 }
 
 /// Public website metadata only. Does not initialize an authenticated session.
@@ -871,7 +871,7 @@ pub struct LibraryLoansResponse {
 }
 
 pub async fn load_library_loans(expected_account: String, page: u32) -> LibraryLoansResponse {
-    utilities::load_library_loans(expected_account, page).await
+    library_loans::load_library_loans(expected_account, page).await
 }
 
 /// Public counts only. No school identity or library token is serialized.
@@ -942,7 +942,7 @@ pub struct UpdateResponse {
 
 /// Deliberately independent from login, school routes and account caches.
 pub async fn check_android_update(current: String) -> UpdateResponse {
-    utilities::check_android_update(current).await
+    updates::check_android_update(current).await
 }
 /// User-confirmed write. Never retries the mutation and never exposes raw upstream text.
 /// The module gate rejects double taps rather than queuing a second write.
@@ -971,47 +971,13 @@ pub async fn perform_library_action(booking_id: String, action: String) -> Mutat
 }
 
 #[cfg(test)]
-mod lifecycle_tests {
-    use super::*;
-
-    #[tokio::test]
-    async fn sign_out_waits_for_active_bridge_reads() {
-        let _serial = runtime::TEST_GATE.lock().await;
-        let read = SESSION_ACCESS.read().await;
-        let mut logout = Box::pin(sign_out());
-        assert!(
-            tokio::time::timeout(std::time::Duration::from_millis(50), &mut logout)
-                .await
-                .is_err(),
-            "sign-out must wait for the active read"
-        );
-        drop(read);
-        let response = logout.await;
-        assert!(matches!(response.state, SessionState::SignedOut));
-        assert!(SESSION_ACCESS.try_read().is_ok());
-    }
-
-    #[cfg(any(target_os = "android", target_os = "windows", target_os = "macos"))]
-    #[tokio::test(start_paused = true)]
-    async fn sign_out_revokes_locally_when_the_gate_times_out() {
-        let _serial = runtime::TEST_GATE.lock().await;
-        service().expect("supported platform service");
-        let before = session::LOCAL_REVOCATIONS.load(std::sync::atomic::Ordering::SeqCst);
-        let read = SESSION_ACCESS.read().await;
-        let response = sign_out().await;
-        assert!(matches!(response.state, SessionState::SignedOut));
-        assert_eq!(
-            session::LOCAL_REVOCATIONS.load(std::sync::atomic::Ordering::SeqCst),
-            before + 1,
-            "a gate timeout must not skip local identity and cookie revocation"
-        );
-        drop(read);
-    }
-}
+mod lifecycle_tests;
 
 mod academic;
 mod background_reminders;
 mod bykc;
+mod campus_info;
+mod cgyy;
 mod checkin;
 mod classroom;
 mod evaluation;
@@ -1019,11 +985,15 @@ mod finance;
 mod graduate;
 mod homework;
 mod library;
+mod library_loans;
 mod mapping;
 mod network_account;
+mod public_catalog;
 mod runtime;
 mod session;
-mod utilities;
+mod snapshots;
+mod tasks;
+mod updates;
 
 pub struct HomeworkAttachmentDto {
     pub id: String,

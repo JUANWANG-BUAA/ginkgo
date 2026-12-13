@@ -8,41 +8,50 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         outcome: Result<LoginResult, AppError>,
         owner: &AccountOwner,
     ) -> Result<(), AppError> {
-        let mut identity = self.identity.lock();
-        if identity.generation != owner.generation
-            || !identity
-                .authenticated
-                .as_ref()
-                .is_some_and(|user| user.account == owner.account)
-        {
-            return Err(AppError::session_expired());
-        }
-        match outcome {
-            Ok(LoginResult::SignedIn(profile))
-                if profile.school_id.eq_ignore_ascii_case(&owner.account) =>
+        let mut clear_stale_cookies = false;
+        let result = {
+            let mut identity = self.identity.lock();
+            if identity.generation != owner.generation
+                || !identity
+                    .authenticated
+                    .as_ref()
+                    .is_some_and(|user| user.account == owner.account)
             {
-                identity.gateway_pending = None;
-                identity.active_route = Some(RouteMode::WebVpn);
-                Ok(())
+                clear_stale_cookies = identity.authenticated.is_none();
+                Err(AppError::session_expired())
+            } else {
+                match outcome {
+                    Ok(LoginResult::SignedIn(profile))
+                        if profile.school_id.eq_ignore_ascii_case(&owner.account) =>
+                    {
+                        identity.gateway_pending = None;
+                        identity.active_route = Some(RouteMode::WebVpn);
+                        Ok(())
+                    }
+                    Ok(LoginResult::SignedIn(_)) => {
+                        clear_stale_cookies = true;
+                        Err(AppError::session_expired())
+                    }
+                    Ok(LoginResult::CaptchaRequired { challenge, page }) => {
+                        identity.gateway_pending = Some(PendingLogin::new(
+                            page,
+                            RouteMode::WebVpn,
+                            owner.account.clone(),
+                            owner.generation,
+                        ));
+                        Err(AppError::with_detail(
+                            ErrorCode::CaptchaRequired,
+                            challenge.id,
+                        ))
+                    }
+                    Err(error) => Err(error),
+                }
             }
-            Ok(LoginResult::SignedIn(_)) => Err(AppError::session_expired()),
-            Ok(LoginResult::CaptchaRequired { challenge, page }) => {
-                identity.gateway_pending = Some(PendingLogin {
-                    page,
-                    route: RouteMode::WebVpn,
-                    account: owner.account.clone(),
-                    generation: owner.generation,
-                    created: Instant::now(),
-                    revoked: false,
-                    refresh_nonce: 0,
-                });
-                Err(AppError::with_detail(
-                    ErrorCode::CaptchaRequired,
-                    challenge.id,
-                ))
-            }
-            Err(error) => Err(error),
+        };
+        if clear_stale_cookies {
+            self.session.clear_cookies();
         }
+        result
     }
 
     pub(super) async fn read_gateway_challenge(
@@ -52,90 +61,64 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
     ) -> Result<Option<LoginChallengeData>, AppError> {
         let _gate = self.gateway_recovery_gate.lock().await;
         let owner = self.account_owner()?;
-        let page = {
-            let identity = self.identity.lock();
-            let Some(pending) = identity.gateway_pending.as_ref() else {
+        let (page, created, refresh_nonce) = {
+            let mut identity = self.identity.lock();
+            let Some(pending) = identity.gateway_pending.as_mut() else {
                 return Ok(None);
             };
             // Expired answers are rejected, but the owner may explicitly GET
             // a replacement without starting another password authentication.
-            if !pending.belongs_to(&owner.account, owner.generation)
-                || (!refresh && !pending.valid(&owner.account, owner.generation))
-            {
-                return Err(AppError::session_expired());
+            pending.validate_request(
+                &owner.account,
+                owner.generation,
+                expected_id,
+                refresh,
+                AppError::changed(),
+            )?;
+            if refresh {
+                pending.begin_refresh();
             }
-            let LoginPage::Form {
-                captcha: Some(challenge),
-                ..
-            } = &pending.page
-            else {
-                return Err(AppError::changed());
-            };
-            if expected_id.is_some_and(|id| id != challenge.id)
-                || (refresh && expected_id.is_none())
-            {
-                return Err(AppError::session_expired());
-            }
-            pending.page.clone()
+            (pending.page.clone(), pending.created, pending.refresh_nonce)
         };
         let session = self.session.routed(RouteMode::WebVpn);
-        let result = async {
-            let page = if refresh {
-                // Revoke the old execution before contacting the school.
-                if let Some(pending) = self.identity.lock().gateway_pending.as_mut() {
-                    pending.revoked = true;
-                }
-                let page = auth::fetch_login_page(&session).await?;
-                self.check_account_owner(&owner)?;
-                let LoginPage::Form {
-                    captcha: Some(_), ..
-                } = &page
-                else {
-                    return Err(AppError::session_expired());
-                };
-                page
-            } else {
-                page
-            };
+        let page = if refresh {
+            let page = auth::fetch_login_page(&session).await?;
+            self.check_account_owner(&owner)?;
             let LoginPage::Form {
-                captcha: Some(challenge),
-                ..
+                captcha: Some(_), ..
             } = &page
             else {
-                return Err(AppError::changed());
+                return Err(AppError::session_expired());
             };
-            let image = auth::challenge::image(&session, &challenge.id).await?;
-            self.check_account_owner(&owner)?;
-            let result = LoginChallengeData {
-                challenge_id: challenge.id.clone(),
-                challenge_type: challenge.captcha_type.clone(),
-                text_supported: true,
-                image,
-            };
-            if refresh {
-                let mut identity = self.identity.lock();
-                if identity.generation != owner.generation
-                    || !identity
-                        .authenticated
-                        .as_ref()
-                        .is_some_and(|user| user.account == owner.account)
-                {
-                    return Err(AppError::session_expired());
-                }
-                identity.gateway_pending = Some(PendingLogin {
-                    page,
-                    route: RouteMode::WebVpn,
-                    account: owner.account.clone(),
-                    generation: owner.generation,
-                    created: Instant::now(),
-                    revoked: false,
-                    refresh_nonce: 0,
-                });
+            page
+        } else {
+            page
+        };
+        let result = load_challenge_data(&session, &page).await?;
+        self.check_account_owner(&owner)?;
+        if refresh {
+            let mut identity = self.identity.lock();
+            if identity.generation != owner.generation
+                || !identity
+                    .authenticated
+                    .as_ref()
+                    .is_some_and(|user| user.account == owner.account)
+                || identity.gateway_pending.as_ref().is_none_or(|pending| {
+                    !pending.same_slot(&owner.account, owner.generation, created, refresh_nonce)
+                })
+            {
+                return Err(AppError::session_expired());
             }
-            Ok(Some(result))
+            identity.gateway_pending = Some(PendingLogin::refreshed(
+                page,
+                RouteMode::WebVpn,
+                owner.account.clone(),
+                owner.generation,
+                created,
+                true,
+            ));
         }
-        .await;
-        result
+        Ok(Some(result))
     }
 
     pub(super) async fn answer_gateway_challenge(
@@ -157,7 +140,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 .as_ref()
                 .ok_or_else(AppError::session_expired)?;
             if !pending.valid(&owner.account, owner.generation)
-                || !matches!(&pending.page, LoginPage::Form { captcha: Some(challenge), .. } if challenge.id == expected_id)
+                || !matches!(pending.challenge(), Some(challenge) if challenge.id == expected_id)
             {
                 return Err(AppError::session_expired());
             }
@@ -168,6 +151,9 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
                 .ok_or_else(AppError::session_expired)?
                 .page
         };
+        // Consuming the pending challenge releases any cached CaptchaRequired
+        // cooldown so a wrong answer never traps retries for 60s.
+        Self::clear_captcha_cooldown(&self.gateway_login_failure);
         let credentials = auth::Credentials {
             captcha_text: Some(answer.trim().to_owned()),
             ..credentials
@@ -698,5 +684,70 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[tokio::test]
+    async fn wrong_gateway_captcha_answer_allows_immediate_retry_without_60s_lockout() {
+        let (service, transport) = service(
+            vec![
+                page("cap-1"),
+                // Refreshing the pending gateway challenge rotates to `cap-2`.
+                page("cap-2"),
+                image(),
+                page("pre-submit"),
+                HttpResponse::new(
+                    401,
+                    auth::LOGIN_URL,
+                    "<div id=\"errorDiv\">验证码错误</div>",
+                ),
+                // Immediate retry within 60s must probe UC and fetch a fresh challenge `cap-3`.
+                HttpResponse::new(200, auth::UC_STATUS_URL, r#"{"code":10600,"data":null}"#),
+                page("cap-3"),
+                image(),
+            ],
+            true,
+        );
+        let first = service.ensure_webvpn_session().await.unwrap_err();
+        assert_eq!(first.code, ErrorCode::CaptchaRequired);
+        assert_eq!(first.detail.as_deref(), Some("cap-1"));
+
+        let refreshed = service
+            .gateway_challenge(Some("cap-1"), true)
+            .await
+            .unwrap()
+            .expect("refreshed gateway challenge");
+        assert_eq!(refreshed.challenge_id, "cap-2");
+
+        // `ensure_webvpn_session` must report the active refreshed challenge (`cap-2`)
+        // from `gateway_pending`, not a stale cached `cap-1` cooldown in `gateway_login_failure`.
+        let pending_retry = service.ensure_webvpn_session().await.unwrap_err();
+        assert_eq!(pending_retry.code, ErrorCode::CaptchaRequired);
+        assert_eq!(pending_retry.detail.as_deref(), Some("cap-2"));
+
+        let wrong = service
+            .resume_gateway_login("cap-2", "wrong")
+            .await
+            .unwrap_err();
+        assert_eq!(wrong.code, ErrorCode::PreLoginTip);
+
+        // Immediately retrying ensure_webvpn_session must NOT return stale `cap-2`
+        // while gateway_pending is None; it must fetch fresh `cap-3`.
+        let retry = service.ensure_webvpn_session().await.unwrap_err();
+        assert_eq!(retry.code, ErrorCode::CaptchaRequired);
+        assert_eq!(retry.detail.as_deref(), Some("cap-3"));
+        let challenge = service
+            .gateway_challenge(Some("cap-3"), false)
+            .await
+            .unwrap()
+            .expect("fresh gateway challenge must be present");
+        assert_eq!(challenge.challenge_id, "cap-3");
+        assert_eq!(
+            transport
+                .requests()
+                .iter()
+                .filter(|r| r.method == HttpMethod::Post)
+                .count(),
+            1
+        );
     }
 }

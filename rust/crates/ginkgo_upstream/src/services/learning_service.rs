@@ -1,5 +1,9 @@
 //! Learning business orchestration. Protocol modules can change without changing core/UI.
-use super::{cache::SnapshotCache, session_service::SchoolClient};
+use super::{
+    cache::SnapshotCache,
+    recovery::{RecoveryPolicy, TrackedOwner},
+    session_service::SchoolClient,
+};
 use crate::{
     adapters::learning as protocol,
     auth::CredentialVault,
@@ -7,19 +11,45 @@ use crate::{
     AppError,
 };
 use ginkgo_domain::ports::*;
+use std::{
+    collections::BTreeMap,
+    future::Future,
+    sync::atomic::{AtomicBool, AtomicU64, Ordering},
+};
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub(super) struct ScopedKey<Q> {
+    pub account: String,
+    pub generation: u64,
+    pub query: Q,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+struct CapabilityKey {
+    account: String,
+    generation: u64,
+    epoch: u64,
+    course: String,
+}
+
+pub(super) type CourseKey = String;
+pub(super) type ColumnScopedKey = (String, Option<String>);
+pub(super) type ResourceQueryKey = (String, Vec<String>, u32);
+
 #[derive(Default)]
 pub(crate) struct LearningSnapshots {
-    epoch: std::sync::atomic::AtomicU64,
-    courses: Mutex<SnapshotCache<String, Vec<LearningCourse>>>,
-    columns: Mutex<SnapshotCache<String, Vec<LearningColumn>>>,
-    capabilities: Mutex<std::collections::BTreeMap<String, LearningCapabilities>>,
-    announcements: Mutex<SnapshotCache<String, Vec<CourseAnnouncement>>>,
-    resources: Mutex<SnapshotCache<String, CourseResourcePage>>,
-    assessments: Mutex<SnapshotCache<String, Vec<CourseAssessment>>>,
+    epoch: AtomicU64,
+    courses: Mutex<SnapshotCache<ScopedKey<CourseKey>, Vec<LearningCourse>>>,
+    columns: Mutex<SnapshotCache<ScopedKey<CourseKey>, Vec<LearningColumn>>>,
+    capabilities: Mutex<BTreeMap<CapabilityKey, LearningCapabilities>>,
+    announcements: Mutex<SnapshotCache<ScopedKey<ColumnScopedKey>, Vec<CourseAnnouncement>>>,
+    resources: Mutex<SnapshotCache<ScopedKey<ResourceQueryKey>, CourseResourcePage>>,
+    assessments: Mutex<SnapshotCache<ScopedKey<ColumnScopedKey>, Vec<CourseAssessment>>>,
 }
+
 impl LearningSnapshots {
     pub fn clear(&self) {
-        self.epoch.fetch_add(1, std::sync::atomic::Ordering::AcqRel);
+        self.epoch.fetch_add(1, Ordering::AcqRel);
         self.courses.lock().clear();
         self.columns.lock().clear();
         self.capabilities.lock().clear();
@@ -27,115 +57,106 @@ impl LearningSnapshots {
         self.resources.lock().clear();
         self.assessments.lock().clear();
     }
+
+    pub fn poison_events(&self) -> u64 {
+        self.courses.poison_count()
+            + self.columns.poison_count()
+            + self.capabilities.poison_count()
+            + self.announcements.poison_count()
+            + self.resources.poison_count()
+            + self.assessments.poison_count()
+    }
 }
+
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
-    fn learning_owner(&self) -> Result<(String, u64), AppError> {
-        let i = self.identity.lock();
-        Ok((
-            i.authenticated
-                .as_ref()
-                .ok_or_else(AppError::session_expired)?
-                .account
-                .clone(),
-            i.generation,
-        ))
-    }
-    async fn learning_read<R, F, Fut>(&self, fetch: F) -> Result<R, AppError>
-    where
-        F: Fn() -> Fut,
-        Fut: std::future::Future<Output = Result<R, AppError>>,
-    {
-        self.learning_read_owned(fetch).await.map(|(data, _)| data)
-    }
-    async fn learning_read_owned<R, F, Fut>(&self, fetch: F) -> Result<(R, (String, u64)), AppError>
-    where
-        F: Fn() -> Fut,
-        Fut: std::future::Future<Output = Result<R, AppError>>,
-    {
-        let mut owner = self.learning_owner()?;
-        let epoch = self
+    fn learning_epoch(&self) -> u64 {
+        self.modules
             .snapshots
             .learning
             .epoch
-            .load(std::sync::atomic::Ordering::Acquire);
-        let mut result = fetch().await;
-        self.learning_check(&owner, epoch)?;
-        if let Err(error) = &result {
-            if error.detail.as_deref() == Some("webvpn_login_required") {
-                self.ensure_webvpn_session().await?;
-            } else if error.code == crate::ErrorCode::SessionExpired {
-                self.silent_login().await?;
-                // Existing silent recovery increments identity generation once, but a
-                // logout/account switch or cache clear must still invalidate this read.
-                owner.1 = owner.1.wrapping_add(1);
-            } else {
-                return result.map(|data| (data, owner));
-            }
-            self.learning_check(&owner, epoch)?;
-            result = fetch().await;
-        }
-        self.learning_check(&owner, epoch)?;
-        result.map(|data| (data, owner))
+            .load(Ordering::Acquire)
     }
-    fn learning_check(&self, owner: &(String, u64), epoch: u64) -> Result<(), AppError> {
-        if &self.learning_owner()? != owner
-            || self
-                .snapshots
-                .learning
-                .epoch
-                .load(std::sync::atomic::Ordering::Acquire)
-                != epoch
-        {
+
+    fn learning_check(&self, owner: &TrackedOwner, epoch: u64) -> Result<(), AppError> {
+        owner.check(self)?;
+        if self.learning_epoch() != epoch {
             return Err(AppError::session_expired());
         }
         Ok(())
     }
-    async fn learning_cached<R: Clone + Send, F, Fut>(
+
+    async fn learning_read_with_owner<R, F, Fut>(
         &self,
-        cache: &Mutex<SnapshotCache<String, R>>,
-        key: String,
+        owner: &TrackedOwner,
+        epoch: u64,
+        fetch: F,
+    ) -> Result<R, AppError>
+    where
+        F: Fn() -> Fut,
+        Fut: Future<Output = Result<R, AppError>>,
+    {
+        let result = self
+            .run_with_recovery(owner, RecoveryPolicy::WEBVPN_AND_ANY_SESSION, || async {
+                let outcome = fetch().await;
+                self.learning_check(owner, epoch)?;
+                outcome
+            })
+            .await;
+        self.learning_check(owner, epoch)?;
+        result
+    }
+
+    #[cfg(test)]
+    async fn learning_read<R, F, Fut>(&self, fetch: F) -> Result<R, AppError>
+    where
+        F: Fn() -> Fut,
+        Fut: Future<Output = Result<R, AppError>>,
+    {
+        let owner = TrackedOwner::capture(self)?;
+        let epoch = self.learning_epoch();
+        self.learning_read_with_owner(&owner, epoch, fetch).await
+    }
+
+    async fn learning_cached_with_owner<Q, R, F, Fut>(
+        &self,
+        owner: &TrackedOwner,
+        epoch: u64,
+        cache: &Mutex<SnapshotCache<ScopedKey<Q>, R>>,
+        query: Q,
         force: bool,
         fetch: F,
     ) -> Result<DataOutcome<R>, AppError>
     where
+        Q: Ord + Clone,
+        R: Clone + Send,
         F: Fn() -> Fut,
-        Fut: std::future::Future<Output = Result<R, AppError>>,
+        Fut: Future<Output = Result<R, AppError>>,
     {
-        let owner = self.learning_owner()?;
+        let initial_gen = owner.generation();
         // Identity generation prevents even A -> B -> A cache reuse. Do not
         // trust callers to have cleared snapshots before publishing identity.
-        let query = key;
-        let key = serde_json::to_string(&(&owner, &query)).map_err(|_| AppError::invalid())?;
-        let epoch = self
-            .snapshots
-            .learning
-            .epoch
-            .load(std::sync::atomic::Ordering::Acquire);
-        if !force {
-            if let Some(c) = cache.lock().fresh(&key) {
-                return Ok(DataOutcome {
-                    data: c.value.clone(),
-                    failure: None,
-                });
-            }
+        let key = ScopedKey {
+            account: owner.account().to_owned(),
+            generation: initial_gen,
+            query: query.clone(),
+        };
+        if !force && let Some(c) = cache.lock().fresh(&key) {
+            return Ok(DataOutcome {
+                data: c.value.clone(),
+                failure: None,
+            });
         }
         let ticket = cache.lock().begin(&key);
-        let owned = self.learning_read_owned(fetch).await;
-        let accepted_owner = owned.as_ref().ok().map(|(_, owner)| owner.clone());
-        let result = owned.map(|(data, _)| data);
-        if self
-            .snapshots
-            .learning
-            .epoch
-            .load(std::sync::atomic::Ordering::Acquire)
-            != epoch
-        {
+        let result = self.learning_read_with_owner(owner, epoch, fetch).await;
+        if self.learning_epoch() != epoch {
+            cache.lock().release_ticket(&key, ticket);
             return Err(AppError::session_expired());
         }
         if result
             .as_ref()
             .is_err_and(|e| e.code == crate::ErrorCode::SessionExpired)
         {
+            cache.lock().release_ticket(&key, ticket);
             return result.map(|data| DataOutcome {
                 data,
                 failure: None,
@@ -144,37 +165,89 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         // Hold identity through the cache commit: account publication cannot
         // slip between the post-await owner check and snapshot insertion.
         let identity = self.identity.lock();
-        let current = identity
-            .authenticated
-            .as_ref()
-            .ok_or_else(AppError::session_expired)?;
-        let expected_owner = accepted_owner.as_ref().unwrap_or(&owner);
-        if current.account != expected_owner.0
-            || identity.generation != expected_owner.1
-            || self
-                .snapshots
-                .learning
-                .epoch
-                .load(std::sync::atomic::Ordering::Acquire)
-                != epoch
+        let Some(current) = identity.authenticated.as_ref() else {
+            cache.lock().release_ticket(&key, ticket);
+            return Err(AppError::session_expired());
+        };
+        let active_gen = owner.generation();
+        if current.account != owner.account()
+            || identity.generation != active_gen
+            || self.learning_epoch() != epoch
         {
+            cache.lock().release_ticket(&key, ticket);
             return Err(AppError::session_expired());
         }
         let mut cache = cache.lock();
-        if identity.generation == owner.1 {
+        if identity.generation == initial_gen {
             cache.resolve_current(key, ticket, result)
-        } else if result.is_ok() && identity.generation == owner.1.wrapping_add(1) {
-            // The one accepted silent recovery rotates the identity generation.
-            // Publish successful data only under its recovered-owner key.
-            let recovered_key =
-                serde_json::to_string(&((&current.account, identity.generation), query))
-                    .map_err(|_| AppError::invalid())?;
+        } else if result.is_ok() && identity.generation == initial_gen.wrapping_add(1) {
+            // Release the pre-recovery ticket before publishing under the
+            // recovered-owner key so `tickets` never leaks across recoveries.
+            cache.release_ticket(&key, ticket);
+            let recovered_key = ScopedKey {
+                account: current.account.clone(),
+                generation: identity.generation,
+                query,
+            };
             let recovered_ticket = cache.begin(&recovered_key);
             cache.resolve_current(recovered_key, recovered_ticket, result)
         } else {
+            cache.release_ticket(&key, ticket);
             Err(AppError::session_expired())
         }
     }
+
+    #[cfg(test)]
+    async fn learning_cached<Q, R, F, Fut>(
+        &self,
+        cache: &Mutex<SnapshotCache<ScopedKey<Q>, R>>,
+        query: Q,
+        force: bool,
+        fetch: F,
+    ) -> Result<DataOutcome<R>, AppError>
+    where
+        Q: Ord + Clone,
+        R: Clone + Send,
+        F: Fn() -> Fut,
+        Fut: Future<Output = Result<R, AppError>>,
+    {
+        let owner = TrackedOwner::capture(self)?;
+        let epoch = self.learning_epoch();
+        self.learning_cached_with_owner(&owner, epoch, cache, query, force, fetch)
+            .await
+    }
+
+    async fn read_observed_cached<Q, R, F, Fut>(
+        &self,
+        course: &str,
+        cache: &Mutex<SnapshotCache<ScopedKey<Q>, R>>,
+        query: Q,
+        force: bool,
+        field: fn(&mut LearningCapabilities) -> &mut LearningCapabilityState,
+        fetch: F,
+    ) -> Result<DataOutcome<R>, AppError>
+    where
+        Q: Ord + Clone,
+        R: Clone + Send,
+        F: Fn() -> Fut,
+        Fut: Future<Output = Result<R, AppError>>,
+    {
+        let _gate = self.modules.learning_gate.lock().await;
+        let owner = TrackedOwner::capture(self)?;
+        let epoch = self.learning_epoch();
+        let fetched = AtomicBool::new(false);
+        let result = self
+            .learning_cached_with_owner(&owner, epoch, cache, query, force, || {
+                fetched.store(true, Ordering::Relaxed);
+                fetch()
+            })
+            .await;
+        if fetched.load(Ordering::Relaxed) {
+            self.learning_observe(course, &owner, epoch, field, outcome_failure(&result));
+        }
+        result
+    }
+
     async fn learning_auth(
         &self,
         course: &str,
@@ -186,36 +259,26 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         protocol::ensure_course(&self.session, &a, course).await?;
         Ok(a)
     }
-    fn learning_scope(&self) -> Result<((String, u64), u64), AppError> {
-        Ok((
-            self.learning_owner()?,
-            self.snapshots
-                .learning
-                .epoch
-                .load(std::sync::atomic::Ordering::Acquire),
-        ))
-    }
+
     fn learning_observe(
         &self,
         course: &str,
-        scope: &((String, u64), u64),
+        owner: &TrackedOwner,
+        epoch: u64,
         field: fn(&mut LearningCapabilities) -> &mut LearningCapabilityState,
         failure: Option<&AppError>,
     ) {
         // Observation is deliberately passive. No HEAD, synthetic query or writes.
-        // A failed/late old-account call must not publish health for the new one.
+        // A failed/late old-account call must not publish health for the new one,
+        // while a valid in-flight silent_login recovery keeps the updated owner.
         let identity = self.identity.lock();
         let Some(current) = identity.authenticated.as_ref() else {
             return;
         };
-        if current.account != scope.0 .0
-            || identity.generation != scope.0 .1
-            || self
-                .snapshots
-                .learning
-                .epoch
-                .load(std::sync::atomic::Ordering::Acquire)
-                != scope.1
+        let generation = owner.generation();
+        if current.account != owner.account()
+            || identity.generation != generation
+            || self.learning_epoch() != epoch
         {
             return;
         }
@@ -234,47 +297,40 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             Some(crate::ErrorCode::InvalidRequest) => LearningCapabilityState::Unknown,
             Some(_) => LearningCapabilityState::TemporarilyUnavailable,
         };
-        let Ok(key) = serde_json::to_string(&(scope, course)) else {
-            return;
+        let key = CapabilityKey {
+            account: current.account.clone(),
+            generation,
+            epoch,
+            course: course.to_owned(),
         };
-        let mut observations = self.snapshots.learning.capabilities.lock();
+        let mut observations = self.modules.snapshots.learning.capabilities.lock();
         if !observations.contains_key(&key) && observations.len() >= 100 {
             observations.pop_first();
         }
         *field(observations.entry(key).or_default()) = state;
     }
+
     async fn learning_announcements_in(
         &self,
         course: &str,
         selected: Option<&str>,
         force: bool,
     ) -> Result<DataOutcome<Vec<CourseAnnouncement>>, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        let scope = self.learning_scope()?;
-        let key = serde_json::to_string(&(course, selected)).map_err(|_| AppError::invalid())?;
-        let fetched = std::sync::atomic::AtomicBool::new(false);
-        let result = self
-            .learning_cached(
-                &self.snapshots.learning.announcements,
-                key,
-                force,
-                || async {
-                    fetched.store(true, std::sync::atomic::Ordering::Relaxed);
-                    let a = self.learning_auth(course).await?;
-                    protocol::announcements::list_in(&self.session, &a, course, selected).await
-                },
-            )
-            .await;
-        if fetched.load(std::sync::atomic::Ordering::Relaxed) {
-            self.learning_observe(
-                course,
-                &scope,
-                |c| &mut c.announcements,
-                outcome_failure(&result),
-            );
-        }
-        result
+        let query = (course.to_owned(), selected.map(str::to_owned));
+        self.read_observed_cached(
+            course,
+            &self.modules.snapshots.learning.announcements,
+            query,
+            force,
+            |c| &mut c.announcements,
+            || async {
+                let a = self.learning_auth(course).await?;
+                protocol::announcements::list_in(&self.session, &a, course, selected).await
+            },
+        )
+        .await
     }
+
     async fn announcement_checked(
         &self,
         course: &str,
@@ -298,18 +354,22 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         let detail = protocol::announcements::detail(&self.session, &a, id).await?;
         Ok((a, detail))
     }
+
     async fn learning_detail_in(
         &self,
         course: &str,
         selected: Option<&str>,
         id: &str,
     ) -> Result<CourseAnnouncementDetail, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        self.learning_read(|| async {
+        let _gate = self.modules.learning_gate.lock().await;
+        let owner = TrackedOwner::capture(self)?;
+        let epoch = self.learning_epoch();
+        self.learning_read_with_owner(&owner, epoch, || async {
             Ok(self.announcement_checked(course, selected, id).await?.1)
         })
         .await
     }
+
     async fn learning_attachment_in(
         &self,
         course: &str,
@@ -317,10 +377,11 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
         id: &str,
         file: &str,
     ) -> Result<LearningDownload, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        let scope = self.learning_scope()?;
+        let _gate = self.modules.learning_gate.lock().await;
+        let owner = TrackedOwner::capture(self)?;
+        let epoch = self.learning_epoch();
         let result = self
-            .learning_read(|| async {
+            .learning_read_with_owner(&owner, epoch, || async {
                 if file.is_empty() || file.len() > 256 {
                     return Err(AppError::invalid());
                 }
@@ -339,46 +400,43 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> SchoolClient<T, V> {
             .await;
         self.learning_observe(
             course,
-            &scope,
+            &owner,
+            epoch,
             |c| &mut c.announcement_download,
             result.as_ref().err(),
         );
         result
     }
+
     async fn learning_assessments_in(
         &self,
         course: &str,
         selected: Option<&str>,
         force: bool,
     ) -> Result<DataOutcome<Vec<CourseAssessment>>, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        let scope = self.learning_scope()?;
-        let key = serde_json::to_string(&(course, selected)).map_err(|_| AppError::invalid())?;
-        let fetched = std::sync::atomic::AtomicBool::new(false);
-        let result = self
-            .learning_cached(&self.snapshots.learning.assessments, key, force, || async {
-                fetched.store(true, std::sync::atomic::Ordering::Relaxed);
+        let query = (course.to_owned(), selected.map(str::to_owned));
+        self.read_observed_cached(
+            course,
+            &self.modules.snapshots.learning.assessments,
+            query,
+            force,
+            |c| &mut c.assessments,
+            || async {
                 let a = self.learning_auth(course).await?;
                 protocol::assessments::list_in(&self.session, &a, course, selected).await
-            })
-            .await;
-        if fetched.load(std::sync::atomic::Ordering::Relaxed) {
-            self.learning_observe(
-                course,
-                &scope,
-                |c| &mut c.assessments,
-                outcome_failure(&result),
-            );
-        }
-        result
+            },
+        )
+        .await
     }
 }
+
 fn outcome_failure<R>(result: &Result<DataOutcome<R>, AppError>) -> Option<&AppError> {
     match result {
         Ok(outcome) => outcome.failure.as_ref(),
         Err(error) => Some(error),
     }
 }
+
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> LearningCourseSource
     for SchoolClient<T, V>
 {
@@ -386,9 +444,13 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LearningCourseSource
         &self,
         force: bool,
     ) -> Result<DataOutcome<Vec<LearningCourse>>, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        self.learning_cached(
-            &self.snapshots.learning.courses,
+        let _gate = self.modules.learning_gate.lock().await;
+        let owner = TrackedOwner::capture(self)?;
+        let epoch = self.learning_epoch();
+        self.learning_cached_with_owner(
+            &owner,
+            epoch,
+            &self.modules.snapshots.learning.courses,
             "student".into(),
             force,
             || async {
@@ -399,6 +461,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> LearningCourseSource
         .await
     }
 }
+
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseAnnouncementSource
     for SchoolClient<T, V>
 {
@@ -425,6 +488,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseAnnouncementSourc
         self.learning_attachment_in(course, None, id, file).await
     }
 }
+
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseResourceSource
     for SchoolClient<T, V>
 {
@@ -450,6 +514,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseResourceSource
             .await
     }
 }
+
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseAssessmentSource
     for SchoolClient<T, V>
 {
@@ -461,6 +526,7 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseAssessmentSource
         self.learning_assessments_in(course, None, force).await
     }
 }
+
 impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseLearningContextSource
     for SchoolClient<T, V>
 {
@@ -469,25 +535,18 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseLearningContextSo
         course: &str,
         force: bool,
     ) -> Result<DataOutcome<Vec<LearningColumn>>, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        let scope = self.learning_scope()?;
-        let fetched = std::sync::atomic::AtomicBool::new(false);
-        let result = self
-            .learning_cached(
-                &self.snapshots.learning.columns,
-                course.into(),
-                force,
-                || async {
-                    fetched.store(true, std::sync::atomic::Ordering::Relaxed);
-                    let a = self.learning_auth(course).await?;
-                    protocol::columns(&self.session, &a, course).await
-                },
-            )
-            .await;
-        if fetched.load(std::sync::atomic::Ordering::Relaxed) {
-            self.learning_observe(course, &scope, |c| &mut c.columns, outcome_failure(&result));
-        }
-        result
+        self.read_observed_cached(
+            course,
+            &self.modules.snapshots.learning.columns,
+            course.into(),
+            force,
+            |c| &mut c.columns,
+            || async {
+                let a = self.learning_auth(course).await?;
+                protocol::columns(&self.session, &a, course).await
+            },
+        )
+        .await
     }
     async fn course_announcements_in(
         &self,
@@ -532,26 +591,19 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseLearningContextSo
         page: u32,
         force: bool,
     ) -> Result<DataOutcome<CourseResourcePage>, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        let scope = self.learning_scope()?;
-        let key = serde_json::to_string(&(course, path, page)).map_err(|_| AppError::invalid())?;
-        let fetched = std::sync::atomic::AtomicBool::new(false);
-        let result = self
-            .learning_cached(&self.snapshots.learning.resources, key, force, || async {
-                fetched.store(true, std::sync::atomic::Ordering::Relaxed);
+        let query = (course.to_owned(), path.to_vec(), page);
+        self.read_observed_cached(
+            course,
+            &self.modules.snapshots.learning.resources,
+            query,
+            force,
+            |c| &mut c.resources,
+            || async {
                 let a = self.learning_auth(course).await?;
                 protocol::resources::page_at(&self.session, &a, course, path, page).await
-            })
-            .await;
-        if fetched.load(std::sync::atomic::Ordering::Relaxed) {
-            self.learning_observe(
-                course,
-                &scope,
-                |c| &mut c.resources,
-                outcome_failure(&result),
-            );
-        }
-        result
+            },
+        )
+        .await
     }
     async fn course_resource_download_at(
         &self,
@@ -560,10 +612,11 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseLearningContextSo
         page: u32,
         id: &str,
     ) -> Result<LearningDownload, AppError> {
-        let _gate = self.learning_gate.lock().await;
-        let scope = self.learning_scope()?;
+        let _gate = self.modules.learning_gate.lock().await;
+        let owner = TrackedOwner::capture(self)?;
+        let epoch = self.learning_epoch();
         let result = self
-            .learning_read(|| async {
+            .learning_read_with_owner(&owner, epoch, || async {
                 if id.is_empty() || id.len() > 256 {
                     return Err(AppError::invalid());
                 }
@@ -584,7 +637,8 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseLearningContextSo
             .await;
         self.learning_observe(
             course,
-            &scope,
+            &owner,
+            epoch,
             |c| &mut c.resource_download,
             result.as_ref().err(),
         );
@@ -597,9 +651,15 @@ impl<T: HttpTransport + Send + Sync, V: CredentialVault> CourseLearningContextSo
         if course.is_empty() || course.len() > 256 {
             return Err(AppError::invalid());
         }
-        let scope = self.learning_scope()?;
-        let key = serde_json::to_string(&(scope, course)).map_err(|_| AppError::invalid())?;
+        let owner = self.account_owner()?;
+        let key = CapabilityKey {
+            account: owner.account,
+            generation: owner.generation,
+            epoch: self.learning_epoch(),
+            course: course.to_owned(),
+        };
         Ok(self
+            .modules
             .snapshots
             .learning
             .capabilities

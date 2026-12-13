@@ -113,22 +113,22 @@ async fn reference_business_wire_capture() {
                     .load_checkin_on_date(Some(day.clone()), true)
                     .await
                     .map(|outcome| {
-                        if operation == "checkin-nonempty" { values = Some(outcome.courses.iter().map(|course| serde_json::json!({
+                        if operation == "checkin-nonempty" { values = Some(outcome.data.courses.iter().map(|course| serde_json::json!({
                             "id":course.id,"name":course.course_name,"begin":course.begins_at,"end":course.ends_at,
                             "sign_status": match course.status { CheckInStatus::NotSigned => 0, CheckInStatus::Signed => 1, CheckInStatus::Unknown => -1 }
                         })).collect::<Vec<_>>()); }
-                        outcome.courses.len()
+                        outcome.data.courses.len()
                     }),
                 "library" => service
                     .load_library_venues(true)
                     .await
-                    .map(|outcome| outcome.venues.len()),
-                "grades" => service.load_grades(Some("2025-2026-1"), true).await.map(|outcome| outcome.courses.len()),
+                    .map(|outcome| outcome.data.len()),
+                "grades" => service.load_grades(Some("2025-2026-1"), true).await.map(|outcome| outcome.data.courses.len()),
                 "classroom" => service.load_classrooms(&ClassroomQueryInput {
                     campus: 1, date: day.clone(), search: String::new(), section: 0,
                     minimum_free_sections: 0, minimum_consecutive_sections: 0, building: None,
                     sort: Sort::Name, force_refresh: true,
-                }).await.map(|outcome| outcome.result.summary.room_count),
+                }).await.map(|outcome| outcome.data.summary.room_count),
                 _ => unreachable!(),
             };
             assert!(result.is_ok(), "{mode}-{operation}: {result:?}");

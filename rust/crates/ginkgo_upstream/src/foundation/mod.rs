@@ -1,4 +1,6 @@
 pub mod cookie;
+mod cookie_date;
+mod cookie_domain;
 pub mod http;
 #[doc(hidden)]
 pub mod mutex;
