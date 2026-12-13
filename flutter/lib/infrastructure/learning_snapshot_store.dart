@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 
 import '../application/contracts.dart';
 import '../application/query_snapshots.dart';
+import '../application/serial_queue.dart';
 import '../src/rust/api/live.dart' as live;
 
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
@@ -50,15 +51,11 @@ class LearningSnapshotCoordinator {
   final LearningSnapshotStore store;
   final Future<Uint8List> Function(String account) export;
   final Future<void> Function(String account, Uint8List bytes) restore;
-  Future<void> _tail = Future.value();
+  final _queue = SerialTaskQueue();
   String? _adoptedAccount;
   String? message;
   bool? _enabled;
-  Future<T> _serial<T>(Future<T> Function() work) {
-    final result = _tail.then((_) => work());
-    _tail = result.then<void>((_) {}, onError: (Object _, StackTrace _) {});
-    return result;
-  }
+  Future<T> _serial<T>(Future<T> Function() work) => _queue.run(work);
 
   Future<LearningSnapshotStatus> status() => _serial(() async {
     if (!store.supported) return const LearningSnapshotStatus(supported: false);

@@ -1,13 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart' show TargetPlatform, defaultTargetPlatform;
 import 'package:package_info_plus/package_info_plus.dart';
 
+import 'package:ginkgo_mirror/app/ginkgo_app.dart'
+    show ginkgoStartupFailureApp;
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/application/contracts.dart'
     show RouteChoice, SessionResponse, SessionState, FailureCode;
+import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/application/session_reauth.dart';
 import 'package:ginkgo_mirror/infrastructure/display_preferences_file_store.dart';
 import 'package:ginkgo_mirror/infrastructure/mirror_runtime.dart';
@@ -20,18 +22,12 @@ import 'package:ginkgo_mirror/mirror_service.dart';
 import 'package:ginkgo_mirror/startup_page.dart';
 import 'package:ginkgo_mirror/application/startup_update_controller.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
-import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/application/school_rules.dart';
 import 'package:ginkgo_mirror/application/service_capabilities.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
+import 'package:ginkgo_mirror/infrastructure/native_platform_actions.dart';
 import 'package:ginkgo_mirror/infrastructure/native_school_rules.dart';
-import 'package:ginkgo_mirror/infrastructure/checkin_qr_saver.dart';
-import 'package:ginkgo_mirror/infrastructure/homework_file_io.dart';
-import 'package:ginkgo_mirror/infrastructure/learning_file_actions.dart';
-import 'package:ginkgo_mirror/infrastructure/local_feature_file_store.dart';
 import 'package:ginkgo_mirror/infrastructure/maintenance_service.dart';
-import 'package:ginkgo_mirror/platform/android_qr_scanner.dart';
-import 'package:ginkgo_mirror/platform/system_settings_service.dart';
 import 'package:ginkgo_mirror/platform/update_gate.dart';
 import 'package:ginkgo_mirror/workspace/workspace_shell.dart';
 
@@ -73,46 +69,13 @@ Future<void> main() async {
       ),
     );
   } catch (_) {
-    runApp(
-      CupertinoApp(
-        home: CupertinoPageScaffold(
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('本地服务启动失败，请重试'),
-                CupertinoButton(onPressed: main, child: const Text('重新启动')),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    runApp(ginkgoStartupFailureApp(onRetry: main));
   }
 }
 
 /// Chooses between the real-account session and the explicit offline demo.
 /// The workspace itself stays a plain widget so page tests can inject a fake
 /// service without touching Rust or a keychain.
-/// The platform actions the pages may use, bound once for the whole app.
-const _systemSettings = NativeSystemSettingsService();
-
-final _platformActions = PlatformActions(
-  learningFileSaver: saveLearningFile,
-  homeworkFilePicker: pickHomeworkFile,
-  homeworkFileSave: saveAndOpenSchoolFile,
-  checkinQrSaver: saveCheckinQrPng,
-  galleryImageSaver: saveGalleryImagePng,
-  checkinQrHelper: AndroidCheckinQrQuickHelper.shared,
-  maintenance: const NativeMaintenanceService(),
-  networkStatus: _systemSettings.networkStatus,
-  openWifiSettings: _systemSettings.openWifiSettings,
-  localFeatureStore: LocalFeatureFileStore.shared,
-  qrScanner: defaultTargetPlatform == TargetPlatform.android
-      ? scanAndroidQrCode
-      : null,
-);
-
 class GinkgoRoot extends StatefulWidget {
   const GinkgoRoot({
     super.key,
@@ -150,6 +113,7 @@ class _GinkgoRootState extends State<GinkgoRoot> {
   String? message;
   bool captchaRequired = false;
   bool _restorePending = false;
+  int _sessionGeneration = 0;
   Future<void>? _pendingRevocation;
   UpdateGate? blockingGate;
   String? installedVersion;
@@ -159,6 +123,40 @@ class _GinkgoRootState extends State<GinkgoRoot> {
   bool _offlineReauthNeeded = false;
   String? _reauthAccountHint;
   RouteChoice? _reauthTargetRoute;
+
+  // Memoize the account-bound NativeMirrorService so unrelated rebuilds
+  // (such as UpdateGate resolving) preserve identical service identity and
+  // avoid tearing down ReminderScope or resetting open pages.
+  MirrorService? _cachedBoundLiveService;
+  MirrorService? _cachedSourceLiveService;
+  String? _cachedBoundAccount;
+  bool? _cachedOfflineFastPath;
+
+  void _resetBoundLiveService() {
+    _cachedBoundLiveService = null;
+    _cachedSourceLiveService = null;
+    _cachedBoundAccount = null;
+    _cachedOfflineFastPath = null;
+  }
+
+  MirrorService _resolveWorkspaceService() {
+    if (widget.liveService is! NativeMirrorService) return widget.liveService;
+    final account = session?.account;
+    final fastPath = _offlineState != WorkspaceOfflineState.online;
+    if (_cachedBoundLiveService != null &&
+        identical(_cachedSourceLiveService, widget.liveService) &&
+        _cachedBoundAccount == account &&
+        _cachedOfflineFastPath == fastPath) {
+      return _cachedBoundLiveService!;
+    }
+    _cachedSourceLiveService = widget.liveService;
+    _cachedBoundAccount = account;
+    _cachedOfflineFastPath = fastPath;
+    return _cachedBoundLiveService = NativeMirrorService(
+      expectedAccount: account,
+      offlineFastPath: fastPath,
+    );
+  }
 
   @override
   void initState() {
@@ -221,6 +219,7 @@ class _GinkgoRootState extends State<GinkgoRoot> {
   Future<void> restore() async {
     if (!mounted || _restorePending) return;
     _restorePending = true;
+    final generation = ++_sessionGeneration;
     final inCachedWorkspace =
         stage == _Stage.signedIn &&
         _offlineState != WorkspaceOfflineState.online;
@@ -234,9 +233,12 @@ class _GinkgoRootState extends State<GinkgoRoot> {
       }
     });
     try {
-      await _restoreSession(inCachedWorkspace: inCachedWorkspace);
+      await _restoreSession(
+        generation: generation,
+        inCachedWorkspace: inCachedWorkspace,
+      );
     } finally {
-      _restorePending = false;
+      if (generation == _sessionGeneration) _restorePending = false;
     }
   }
 
@@ -250,10 +252,16 @@ class _GinkgoRootState extends State<GinkgoRoot> {
     }
   }
 
-  Future<void> _restoreSession({bool inCachedWorkspace = false}) async {
+  bool _isSessionCurrent(int generation) =>
+      mounted && generation == _sessionGeneration;
+
+  Future<void> _restoreSession({
+    required int generation,
+    bool inCachedWorkspace = false,
+  }) async {
     if (_pendingRevocation != null) {
       await _awaitPendingRevocation();
-      if (!mounted) return;
+      if (!_isSessionCurrent(generation)) return;
     }
     if (_preferences.readFailed) {
       setState(() {
@@ -275,8 +283,8 @@ class _GinkgoRootState extends State<GinkgoRoot> {
     };
     try {
       final result = await widget.liveService.setRoute(route);
+      if (!_isSessionCurrent(generation)) return;
       if (result.failure != null) {
-        if (!mounted) return;
         _handleRestoreFailure(
           inCachedWorkspace: inCachedWorkspace,
           reason: failureMessage(result.failure),
@@ -284,14 +292,14 @@ class _GinkgoRootState extends State<GinkgoRoot> {
         return;
       }
     } catch (_) {
-      if (!mounted) return;
+      if (!_isSessionCurrent(generation)) return;
       _handleRestoreFailure(
         inCachedWorkspace: inCachedWorkspace,
         reason: '网络路线初始化失败，请重试恢复，或手动选择路线登录',
       );
       return;
     }
-    if (!mounted) return;
+    if (!_isSessionCurrent(generation)) return;
 
     // An explicit sign-out persists until the next successful sign-in: the
     // user chose to leave, so a later start shows the login page instead of
@@ -314,7 +322,7 @@ class _GinkgoRootState extends State<GinkgoRoot> {
     }
     try {
       final response = await widget.liveService.restoreSession();
-      if (!mounted) return;
+      if (!_isSessionCurrent(generation)) return;
       if (response.state == SessionState.signedIn) {
         _persistHint(response);
         setState(() {
@@ -357,7 +365,7 @@ class _GinkgoRootState extends State<GinkgoRoot> {
             : failureMessage(response.failure);
       });
     } catch (_) {
-      if (!mounted) return;
+      if (!_isSessionCurrent(generation)) return;
       _handleRestoreFailure(
         inCachedWorkspace: inCachedWorkspace,
         reason: failureMessage(null),
@@ -403,6 +411,10 @@ class _GinkgoRootState extends State<GinkgoRoot> {
     // Recorded and applied to UI immediately so a slow in-flight school read
     // can never trap the user inside the workspace. Backend revocation still
     // runs to completion and serializes ahead of any subsequent login/restore.
+    _sessionGeneration++;
+    _restorePending = false;
+    _resetBoundLiveService();
+    SessionMemoryCache.shared.clearAll();
     final saved = _preferences.setExplicitSignOut(true);
     ServiceHealthTracker.shared.clear();
     if (widget.liveService is NativeMirrorService) {
@@ -437,6 +449,10 @@ class _GinkgoRootState extends State<GinkgoRoot> {
     RouteChoice? targetRoute,
     String? accountHint,
   }) async {
+    final generation = ++_sessionGeneration;
+    _restorePending = false;
+    _resetBoundLiveService();
+    SessionMemoryCache.shared.clearAll();
     ServiceHealthTracker.shared.clear();
     final nextAccount = accountHint ?? session?.account;
     if (targetRoute != null) {
@@ -445,7 +461,7 @@ class _GinkgoRootState extends State<GinkgoRoot> {
         await widget.liveService.setRoute(targetRoute);
       } catch (_) {}
     }
-    if (!mounted) return;
+    if (!_isSessionCurrent(generation)) return;
     setState(() {
       session = null;
       stage = _Stage.signedOut;
@@ -460,8 +476,11 @@ class _GinkgoRootState extends State<GinkgoRoot> {
   }
 
   void signedIn(SessionResponse response) {
+    _sessionGeneration++;
+    _restorePending = false;
+    _resetBoundLiveService();
     ServiceHealthTracker.shared.clear();
-    _preferences.setExplicitSignOut(false);
+    unawaited(_preferences.setExplicitSignOut(false));
     _persistHint(response);
     setState(() {
       session = response;
@@ -499,19 +518,27 @@ class _GinkgoRootState extends State<GinkgoRoot> {
         home: SessionRecoveryPage(
           message: message,
           onRetry: restore,
-          onLogin: () => setState(() {
-            stage = _Stage.signedOut;
-            captchaRequired = false;
-            message = null;
-          }),
+          onLogin: () {
+            _sessionGeneration++;
+            _restorePending = false;
+            setState(() {
+              stage = _Stage.signedOut;
+              captchaRequired = false;
+              message = null;
+            });
+          },
         ),
       ),
       _Stage.demo => GinkgoApp(
         preferences: _preferences,
         service: widget.demoService,
-        platformActions: _platformActions,
+        platformActions: nativePlatformActions,
         startupUpdate: startupUpdate,
-        onSignOut: () async => setState(() => stage = _Stage.signedOut),
+        onSignOut: () async {
+          _sessionGeneration++;
+          _restorePending = false;
+          setState(() => stage = _Stage.signedOut);
+        },
       ),
       _Stage.signedOut => ginkgoApp(
         preferences: _preferences,
@@ -533,22 +560,21 @@ class _GinkgoRootState extends State<GinkgoRoot> {
             widget.liveService,
           ).savedCredential,
           onSignedIn: signedIn,
-          onDemo: () => setState(() {
-            stage = _Stage.demo;
-            captchaRequired = false;
-            message = null;
-          }),
+          onDemo: () {
+            _sessionGeneration++;
+            _restorePending = false;
+            setState(() {
+              stage = _Stage.demo;
+              captchaRequired = false;
+              message = null;
+            });
+          },
         ),
       ),
       _Stage.signedIn => GinkgoApp(
         preferences: _preferences,
-        platformActions: _platformActions,
-        service: widget.liveService is NativeMirrorService
-            ? NativeMirrorService(
-                expectedAccount: session?.account,
-                offlineFastPath: _offlineState != WorkspaceOfflineState.online,
-              )
-            : widget.liveService,
+        platformActions: nativePlatformActions,
+        service: _resolveWorkspaceService(),
         startupUpdate: startupUpdate,
         accountName: session?.name ?? session?.account,
         accountId: session?.account,

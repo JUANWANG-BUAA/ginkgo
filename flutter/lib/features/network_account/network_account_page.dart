@@ -9,11 +9,13 @@ import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/application/student_service_links.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
+import 'package:ginkgo_mirror/shared/currency_format.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/school_links.dart';
+import 'package:ginkgo_mirror/widgets/sensitive_balance_chrome.dart';
 
 import 'network_account_visuals.dart';
 
@@ -110,14 +112,7 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
     });
   }
 
-  String get _netFeeAmount {
-    final minor = _data?.netFeeMinor;
-    if (minor == null) return '--';
-    final cents = minor.abs();
-    final whole = cents ~/ 100;
-    final fraction = (cents % 100).toString().padLeft(2, '0');
-    return '${minor < 0 ? '-' : ''}¥ $whole.$fraction';
-  }
+  String get _netFeeAmount => formatCnyMinor(_data?.netFeeMinor);
 
   Future<void> _openGuide() async {
     final url = widget.officialLinks?.studentServiceUrl(
@@ -133,69 +128,27 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
     if (!opened && mounted) await showSchoolLinkError(context);
   }
 
-  static const Size _toolbarTapSize = Size(48, 48);
+  void _toggleVisibility() {
+    HapticFeedback.selectionClick();
+    final next = !_showBalance;
+    setState(() => _showBalance = next);
+    unawaited(AppPreferencesScope.read(context).setRevealSensitiveAmounts(next));
+  }
 
-  Widget? _buildTrailing({required bool desktop}) {
+  Widget? _buildTrailing(bool desktop) {
     if (widget.gateway == null) return null;
-    final data = _data;
-    Widget button({
-      required Key key,
-      required String label,
-      required VoidCallback? onPressed,
-      required Widget icon,
-      bool busy = false,
-    }) => desktop
-        ? AppleToolbarButton(
-            key: key,
-            label: label,
-            busy: busy,
-            onPressed: onPressed,
-            child: icon,
-          )
-        : CupertinoButton(
-            key: key,
-            padding: EdgeInsets.zero,
-            minimumSize: _toolbarTapSize,
-            onPressed: onPressed,
-            child: icon,
-          );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (data?.netFeeMinor != null) ...[
-          button(
-            key: const Key('network-account-toggle'),
-            label: _showBalance ? '隐藏网费余额' : '显示网费余额',
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              final next = !_showBalance;
-              setState(() => _showBalance = next);
-              unawaited(
-                AppPreferencesScope.of(
-                  context,
-                ).setRevealSensitiveAmounts(next),
-              );
-            },
-            icon: Icon(
-              _showBalance ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-              semanticLabel: _showBalance ? '隐藏网费余额' : '显示网费余额',
-            ),
-          ),
-          if (desktop) const SizedBox(width: GinkgoSpacing.xs),
-        ],
-        button(
-          key: const Key('network-account-read'),
-          label: '查询网费与流量',
-          busy: _busy,
-          onPressed: _busy ? null : _read,
-          icon: _busy
-              ? const CupertinoActivityIndicator(radius: 9)
-              : const Icon(
-                  CupertinoIcons.refresh,
-                  semanticLabel: '查询网费与流量',
-                ),
-        ),
-      ],
+    return SensitiveBalanceToolbar(
+      desktop: desktop,
+      busy: _busy,
+      refreshKey: const Key('network-account-read'),
+      refreshLabel: '查询网费与流量',
+      onRefresh: _read,
+      showToggle: _data?.netFeeMinor != null,
+      revealed: _showBalance,
+      toggleKey: const Key('network-account-toggle'),
+      hideLabel: '隐藏网费余额',
+      showLabel: '显示网费余额',
+      onToggleVisibility: _toggleVisibility,
     );
   }
 
@@ -203,7 +156,6 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
   Widget build(BuildContext context) {
     final data = _data;
     final failure = _failure;
-    final desktop = AppleDesign.desktop(context);
     final children = [
       NetworkAccountInstrumentPanel(
         supported: widget.gateway != null,
@@ -273,7 +225,7 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
               child: Padding(
                 padding: GinkgoSpacing.edgeInsetsBalanceHero,
                 child: Text(
-                  _showBalance ? _netFeeAmount : '¥ ••••',
+                  formatCnyMinor(data?.netFeeMinor, visible: _showBalance),
                   key: const Key('network-fee-balance'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(
@@ -353,35 +305,13 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
       const SizedBox(height: GinkgoSpacing.xxl),
     ];
 
-    if (desktop) {
-      return CupertinoPageScaffold(
-        backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-          context,
-        ),
-        child: CustomScrollView(
-          slivers: [
-            ApplePageHeader(
-              largeTitle: const Text('网络账户'),
-              section: '校园',
-              subtitle: '网费余额与校园网流量明细',
-              icon: CupertinoIcons.wifi,
-              trailing: _buildTrailing(desktop: true),
-            ),
-            SliverList.list(children: children),
-          ],
-        ),
-      );
-    }
-
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-        context,
-      ),
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('网络账户'),
-        trailing: _buildTrailing(desktop: false),
-      ),
-      child: SafeArea(child: ListView(children: children)),
+    return AdaptiveGroupedPageScaffold(
+      title: '网络账户',
+      section: '校园',
+      subtitle: '网费余额与校园网流量明细',
+      icon: CupertinoIcons.wifi,
+      trailingBuilder: _buildTrailing,
+      children: children,
     );
   }
 }

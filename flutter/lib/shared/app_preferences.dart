@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 
 enum AppAppearance {
@@ -52,7 +53,7 @@ typedef PreferencesReader = Future<Map<String, Object?>?> Function();
 /// Device-wide display choices and the session-flow marker only. Credentials
 /// and school data never enter this file. Serial writes prevent a slower old
 /// choice overwriting a newer one.
-class AppPreferences extends ChangeNotifier {
+class AppPreferences extends SafeChangeNotifier {
   /// Defaults to transient state for tests and isolated compositions. The
   /// production entry point injects the platform-backed file store.
   AppPreferences({PreferencesWriter? writer, PreferencesReader? reader})
@@ -66,7 +67,6 @@ class AppPreferences extends ChangeNotifier {
   Future<void> _pending = Future.value();
   int _saveRevision = 0;
   int _restoreRevision = 0;
-  bool _disposed = false;
   bool _readFailed = false;
 
   /// An unreadable settings file cannot establish the saved sign-out choice.
@@ -117,16 +117,14 @@ class AppPreferences extends ChangeNotifier {
 
   static Future<Map<String, Object?>?> _emptyRead() async => null;
 
-  void _notify() {
-    if (!_disposed) notifyListeners();
-  }
+  void _notify() => notifyListeners();
 
   Future<void> restore() async {
-    if (_disposed) return;
+    if (isDisposed) return;
     final revision = ++_restoreRevision;
     final saveRevision = _saveRevision;
     bool current() =>
-        !_disposed &&
+        !isDisposed &&
         revision == _restoreRevision &&
         saveRevision == _saveRevision;
     try {
@@ -221,7 +219,7 @@ class AppPreferences extends ChangeNotifier {
   };
 
   Future<void> _scheduleSave(String failureMessage, {bool notify = true}) {
-    if (_disposed) return Future.value();
+    if (isDisposed) return Future.value();
     final revision = ++_saveRevision;
     final snapshot = _snapshot();
     saveError = null;
@@ -248,12 +246,6 @@ class AppPreferences extends ChangeNotifier {
 
   /// Retries the current local snapshot without changing any setting.
   Future<void> retrySave() => _scheduleSave('本机设置保存失败，请稍后重试');
-
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
-  }
 
   Future<void> update({
     AppAppearance? appearance,
@@ -348,6 +340,13 @@ class AppPreferencesScope extends InheritedNotifier<AppPreferences> {
   static AppPreferences of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<AppPreferencesScope>()
+          ?.notifier ??
+      AppPreferences.shared;
+
+  /// Non-subscribing lookup safe inside event callbacks and async handlers.
+  static AppPreferences read(BuildContext context) =>
+      context
+          .getInheritedWidgetOfExactType<AppPreferencesScope>()
           ?.notifier ??
       AppPreferences.shared;
 }

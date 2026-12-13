@@ -83,3 +83,19 @@ Widget ginkgoApp({
     ),
   );
 }
+
+/// Minimal fallback UI shown if native runtime initialization throws during
+/// cold startup before [GinkgoRoot] mounts.
+Widget ginkgoStartupFailureApp({required VoidCallback onRetry}) => CupertinoApp(
+  home: CupertinoPageScaffold(
+    child: Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Text('本地服务启动失败，请重试'),
+          CupertinoButton(onPressed: onRetry, child: const Text('重新启动')),
+        ],
+      ),
+    ),
+  ),
+);

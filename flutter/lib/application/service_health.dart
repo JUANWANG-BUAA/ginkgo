@@ -1,6 +1,7 @@
-import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart' show FailureCode;
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 
 enum ServiceEndpointId {
   today('今日课表', 'BYXT / GSMIS'),
@@ -74,7 +75,7 @@ class EndpointHealthSnapshot {
 ///
 /// Records only coarse stage, latency, cache hit and [FailureCode]. Never
 /// retains response bodies, URLs or account identifiers, and resets on sign-out.
-class ServiceHealthTracker extends ChangeNotifier {
+class ServiceHealthTracker extends SafeChangeNotifier {
   ServiceHealthTracker({DateTime Function()? clock})
     : _clock = clock ?? DateTime.now;
 
@@ -124,12 +125,35 @@ class ServiceHealthTracker extends ChangeNotifier {
     return latest;
   }
 
+  bool _notifyScheduled = false;
+
+  void _notifySafely() {
+    if (isDisposed) return;
+    SchedulerBinding? binding;
+    try {
+      binding = SchedulerBinding.instance;
+    } on Error {
+      binding = null;
+    }
+    if (binding != null &&
+        binding.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      if (_notifyScheduled) return;
+      _notifyScheduled = true;
+      binding.addPostFrameCallback((_) {
+        _notifyScheduled = false;
+        notifyListeners();
+      });
+      return;
+    }
+    notifyListeners();
+  }
+
   void clear() {
     _epoch++;
     for (final id in ServiceEndpointId.values) {
       _entries[id] = EndpointHealthSnapshot(endpoint: id);
     }
-    notifyListeners();
+    _notifySafely();
   }
 
   Future<T> observe<T>(
@@ -151,7 +175,7 @@ class ServiceHealthTracker extends ChangeNotifier {
       updatedAt: previous.updatedAt,
       inFlight: previous.inFlight + 1,
     );
-    notifyListeners();
+    _notifySafely();
     final watch = Stopwatch()..start();
     try {
       final result = await action();
@@ -171,7 +195,7 @@ class ServiceHealthTracker extends ChangeNotifier {
           updatedAt: _clock(),
           inFlight: nextInFlight,
         );
-        notifyListeners();
+        _notifySafely();
       }
       return result;
     } catch (_) {
@@ -187,7 +211,7 @@ class ServiceHealthTracker extends ChangeNotifier {
           updatedAt: _clock(),
           inFlight: nextInFlight,
         );
-        notifyListeners();
+        _notifySafely();
       }
       rethrow;
     }

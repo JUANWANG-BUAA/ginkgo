@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/cgyy_commands.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/design/tokens/spacing.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
@@ -29,25 +30,15 @@ class CgyyBookingPage extends StatefulWidget {
   State<CgyyBookingPage> createState() => _CgyyBookingPageState();
 }
 
-class _CgyyDraft {
-  _CgyyDraft({
-    required this.phone,
-    required this.theme,
-    required this.count,
-    required this.content,
-    required this.joiners,
-  });
-  final String phone, theme, count, content, joiners;
-}
-
 class _CgyyBookingPageState extends State<CgyyBookingPage> {
-  static final Map<String, _CgyyDraft> _drafts = {};
   String get _draftKey => '${widget.siteId}:${widget.date}';
 
   CgyyBookingOptions? options;
   String? notice;
   bool busy = false, loading = false, review = false;
   bool dirty = false, leaving = false, allowExit = false;
+  bool _restoringDraft = false;
+  int _generation = 0;
   CgyyActionResult? outcome;
   int? space, purpose;
   final times = <int>{};
@@ -58,17 +49,28 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
       content = TextEditingController(),
       joiners = TextEditingController();
   bool philosophy = false, offSchool = false;
+
+  void _restoreDraft() {
+    _restoringDraft = true;
+    try {
+      final saved = SessionMemoryCache.shared.readCgyyDraft(
+        widget.gateway,
+        _draftKey,
+      );
+      phone.text = saved?.phone ?? '';
+      theme.text = saved?.theme ?? '';
+      count.text = saved?.count ?? '1';
+      content.text = saved?.content ?? '';
+      joiners.text = saved?.joiners ?? '';
+    } finally {
+      _restoringDraft = false;
+    }
+  }
+
   @override
   void initState() {
     super.initState();
-    final saved = _drafts[_draftKey];
-    if (saved != null) {
-      phone.text = saved.phone;
-      theme.text = saved.theme;
-      count.text = saved.count;
-      content.text = saved.content;
-      joiners.text = saved.joiners;
-    }
+    _restoreDraft();
     for (final controller in [phone, theme, count, content, joiners]) {
       controller.addListener(markDirty);
     }
@@ -76,27 +78,56 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
   }
 
   @override
+  void didUpdateWidget(covariant CgyyBookingPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.gateway, widget.gateway) ||
+        oldWidget.siteId != widget.siteId ||
+        oldWidget.date != widget.date) {
+      _generation++;
+      options = null;
+      notice = null;
+      busy = loading = review = dirty = leaving = allowExit = false;
+      outcome = null;
+      space = purpose = null;
+      times.clear();
+      consumedChallenges.clear();
+      philosophy = offSchool = false;
+      _restoreDraft();
+      load();
+    }
+  }
+
+  @override
   void dispose() {
+    _generation++;
     if (dirty && !review && outcome == null) {
-      _drafts[_draftKey] = _CgyyDraft(
-        phone: phone.text,
-        theme: theme.text,
-        count: count.text,
-        content: content.text,
-        joiners: joiners.text,
+      SessionMemoryCache.shared.writeCgyyDraft(
+        widget.gateway,
+        _draftKey,
+        CgyyDraftSnapshot(
+          phone: phone.text,
+          theme: theme.text,
+          count: count.text,
+          content: content.text,
+          joiners: joiners.text,
+        ),
       );
     } else {
-      _drafts.remove(_draftKey);
+      SessionMemoryCache.shared.clearCgyyDraft(widget.gateway, _draftKey);
     }
     for (final c in [phone, theme, count, content, joiners]) {
+      c.removeListener(markDirty);
       c.dispose();
     }
     super.dispose();
   }
 
-  Future<CgyyActionResult> execute(CgyyCommand command) async {
+  Future<CgyyActionResult> execute(
+    CgyyCommand command, {
+    CgyyBookingGateway? gateway,
+  }) async {
     try {
-      return await widget.gateway.executeCgyy(command);
+      return await (gateway ?? widget.gateway).executeCgyy(command);
     } on Object {
       // The gateway records the typed failure in the diagnostic log; the
       // page itself only needs to know that no draft exists.
@@ -106,11 +137,13 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
   }
 
   void markDirty() {
+    if (_restoringDraft) return;
     if (mounted && !dirty) setState(() => dirty = true);
   }
 
   Future<void> leave() async {
     if (busy || leaving) return;
+    final epoch = _generation;
     leaving = true;
     try {
       if (dirty && !review) {
@@ -122,19 +155,21 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
           confirmLabel: '放弃并返回',
           destructive: true,
         );
-        if (!mounted || !discard) return;
+        if (!mounted || epoch != _generation || !discard) return;
       }
-      if (!mounted) return;
+      if (!mounted || epoch != _generation) return;
       setState(() => allowExit = true);
       await WidgetsBinding.instance.endOfFrame;
-      if (mounted) Navigator.pop(context, outcome);
+      if (mounted && epoch == _generation) Navigator.pop(context, outcome);
     } finally {
-      leaving = false;
+      if (epoch == _generation) leaving = false;
     }
   }
 
   Future<void> load() async {
     if (busy || loading || review) return;
+    final epoch = _generation;
+    final gateway = widget.gateway;
     setState(() {
       loading = true;
       notice = null;
@@ -142,8 +177,9 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
     try {
       final result = await execute(
         CgyyOptionsCommand(siteId: widget.siteId, date: widget.date),
+        gateway: gateway,
       );
-      if (!mounted) return;
+      if (!mounted || epoch != _generation) return;
       setState(() {
         options = result.options;
         space = choices.isEmpty ? null : choices.first.spaceId;
@@ -151,9 +187,11 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
         times.clear();
       });
     } catch (_) {
-      if (mounted) setState(() => notice = '未能读取可预约时段与用途，请刷新后重试');
+      if (mounted && epoch == _generation) {
+        setState(() => notice = '未能读取可预约时段与用途，请刷新后重试');
+      }
     } finally {
-      if (mounted) setState(() => loading = false);
+      if (mounted && epoch == _generation) setState(() => loading = false);
     }
   }
 
@@ -195,6 +233,8 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
 
   Future<void> prepare() async {
     if (busy || loading || review || leaving) return;
+    final epoch = _generation;
+    final gateway = widget.gateway;
     final selected =
         choices
             .where((c) => c.spaceId == space && times.contains(c.timeId))
@@ -223,22 +263,25 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
         confirmLabel: '继续验证',
         isDefault: true,
       );
-      if (!mounted || !confirmed) return;
+      if (!mounted || epoch != _generation || !confirmed) return;
       requested = true;
-      final result = await execute(CgyyPrepareCommand(draft));
-      if (!mounted) return;
+      final result = await execute(
+        CgyyPrepareCommand(draft),
+        gateway: gateway,
+      );
+      if (!mounted || epoch != _generation) return;
       if (result.isChallenge) {
         final message = await Navigator.of(context).push<CgyyActionResult>(
           CupertinoPageRoute(
             builder: (_) => CgyyCaptchaPage(
-              gateway: widget.gateway,
+              gateway: gateway,
               challenge: result.challenge!,
               summary: bookingSummary,
               consumedChallenges: consumedChallenges,
             ),
           ),
         );
-        if (!mounted) return;
+        if (!mounted || epoch != _generation) return;
         if (message != null) {
           setState(() {
             applyOutcome(message);
@@ -251,7 +294,7 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
         setState(() => applyOutcome(result));
       }
     } catch (_) {
-      if (mounted) {
+      if (mounted && epoch == _generation) {
         setState(() {
           if (requested) {
             applyOutcome(
@@ -263,7 +306,7 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
         });
       }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted && epoch == _generation) setState(() => busy = false);
     }
   }
 
@@ -358,7 +401,8 @@ class _CgyyBookingPageState extends State<CgyyBookingPage> {
                     theme: theme,
                     content: content,
                     joiners: joiners,
-                    participantCount: int.parse(count.text),
+                    participantCount: (int.tryParse(count.text.trim()) ?? 1)
+                        .clamp(1, 100),
                     philosophy: philosophy,
                     offSchool: offSchool,
                     onSelectPurpose: selectPurpose,

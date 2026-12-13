@@ -1,4 +1,5 @@
 import 'gateway_challenge_page.dart';
+import 'settings_route_section.dart';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
@@ -7,7 +8,6 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
-import 'package:ginkgo_mirror/widgets/verified_route_label.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
@@ -58,6 +58,8 @@ class _SettingsPageState extends State<SettingsPage> {
   RouteChoice? _pendingReauthRoute;
   String versionLabel = '读取中…';
   int routeRevision = 0;
+  int _serviceEpoch = 0;
+  int _versionEpoch = 0;
 
   bool get busy => clearingCache || signingOut || changingRoute;
 
@@ -66,11 +68,28 @@ class _SettingsPageState extends State<SettingsPage> {
   LearningSnapshotGateway? get snapshotGateway =>
       capabilities.learningSnapshots;
 
+  void _loadVersion() {
+    final epoch = ++_versionEpoch;
+    widget.maintenance
+        ?.version()
+        .then((value) {
+          if (mounted && epoch == _versionEpoch) {
+            setState(() => versionLabel = value.label);
+          }
+        })
+        .catchError((Object _) {
+          if (mounted && epoch == _versionEpoch) {
+            setState(() => versionLabel = '暂时无法读取');
+          }
+        });
+  }
+
   @override
   void didUpdateWidget(SettingsPage oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service != widget.service ||
         oldWidget.capabilities != widget.capabilities) {
+      _serviceEpoch++;
       capabilities =
           widget.capabilities ?? ServiceCapabilities.resolve(widget.service);
       notice = null;
@@ -80,43 +99,31 @@ class _SettingsPageState extends State<SettingsPage> {
       clearingCache = false;
       signingOut = false;
     }
+    if (oldWidget.maintenance != widget.maintenance) {
+      versionLabel = '读取中…';
+      _loadVersion();
+    }
   }
 
   @override
   void initState() {
     super.initState();
-    widget.maintenance
-        ?.version()
-        .then((value) {
-          if (mounted) setState(() => versionLabel = value.label);
-        })
-        .catchError((Object _) {
-          if (mounted) setState(() => versionLabel = '暂时无法读取');
-        });
+    _loadVersion();
   }
 
   void _open(Widget page) {
     Navigator.of(context).push(CupertinoPageRoute<void>(builder: (_) => page));
   }
 
-  RouteChoice get _route => switch (AppPreferencesScope.of(context).routeMode) {
-    'direct' => RouteChoice.direct,
-    'webVpn' => RouteChoice.webVpn,
-    'automatic' => RouteChoice.automatic,
-    _ => widget.route ?? RouteChoice.automatic,
-  };
+  RouteChoice _routeFrom(AppPreferences preferences) =>
+      switch (preferences.routeMode) {
+        'direct' => RouteChoice.direct,
+        'webVpn' => RouteChoice.webVpn,
+        'automatic' => RouteChoice.automatic,
+        _ => widget.route ?? RouteChoice.automatic,
+      };
 
-  String _routeLabel(RouteChoice route) => switch (route) {
-    RouteChoice.automatic => '自动（直连优先，必要时 WebVPN）',
-    RouteChoice.direct => '仅直连',
-    RouteChoice.webVpn => '仅 WebVPN',
-  };
-
-  String _shortRouteLabel(RouteChoice route) => switch (route) {
-    RouteChoice.automatic => '自动路线',
-    RouteChoice.direct => '仅直连',
-    RouteChoice.webVpn => '仅 WebVPN',
-  };
+  RouteChoice get _route => _routeFrom(AppPreferencesScope.of(context));
 
   Future<bool> _confirm(String title, String message) async {
     final value = await showCupertinoDialog<bool>(
@@ -142,11 +149,12 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _changeRoute(RouteChoice route) async {
-    if (busy || route == _route) return;
+    final preferences = AppPreferencesScope.read(context);
+    if (busy || route == _routeFrom(preferences)) return;
     final gateway = capabilities.verifiedRoute;
     if (gateway == null) return;
+    final epoch = _serviceEpoch;
     final service = widget.service;
-    final preferences = AppPreferencesScope.of(context);
     setState(() {
       changingRoute = true;
       routeNotice = null;
@@ -154,7 +162,9 @@ class _SettingsPageState extends State<SettingsPage> {
     });
     try {
       final failure = await gateway.switchVerifiedRoute(route);
-      if (!mounted || widget.service != service) return;
+      if (!mounted || epoch != _serviceEpoch || widget.service != service) {
+        return;
+      }
       if (failure != null) {
         final needsReauth =
             failure == FailureCode.moduleAuthRequired ||
@@ -170,19 +180,23 @@ class _SettingsPageState extends State<SettingsPage> {
         return;
       }
       await preferences.setRouteMode(route.name);
-      if (!mounted || widget.service != service) return;
+      if (!mounted || epoch != _serviceEpoch || widget.service != service) {
+        return;
+      }
       setState(() {
         routeRevision++;
         _pendingReauthRoute = null;
         routeNotice = preferences.writeError ?? '网络路线已更新';
       });
     } catch (_) {
-      if (!mounted || widget.service != service) return;
+      if (!mounted || epoch != _serviceEpoch || widget.service != service) {
+        return;
+      }
       setState(() {
         routeNotice = failureMessage(null);
       });
     } finally {
-      if (mounted && widget.service == service) {
+      if (mounted && epoch == _serviceEpoch && widget.service == service) {
         setState(() => changingRoute = false);
       }
     }
@@ -190,24 +204,30 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _clearCache() async {
     if (clearingCache || signingOut) return;
+    final epoch = _serviceEpoch;
+    final service = widget.service;
     if (!await _confirm(
       '清除本机查询快照？',
       '清除查询快照与已打开页面的旧结果，然后返回工作台重新读取。账号和本地待办会保留。',
     )) {
       return;
     }
-    if (!mounted) return;
+    if (!mounted || epoch != _serviceEpoch || widget.service != service) return;
     setState(() => clearingCache = true);
     try {
-      final cleared = await widget.service.clearCache();
-      if (!mounted) return;
+      final cleared = await service.clearCache();
+      if (!mounted || epoch != _serviceEpoch || widget.service != service) {
+        return;
+      }
       setState(() {
         clearingCache = false;
         notice = cleared ? '已清除本机查询快照' : failureMessage(null);
       });
       if (cleared) QueryCacheScope.invalidate(context);
     } catch (_) {
-      if (!mounted) return;
+      if (!mounted || epoch != _serviceEpoch || widget.service != service) {
+        return;
+      }
       setState(() {
         clearingCache = false;
         notice = failureMessage(null);
@@ -217,15 +237,18 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Future<void> _signOut() async {
     if (signingOut) return;
+    final epoch = _serviceEpoch;
     if (!await _confirm('退出登录？', '退出后会清除本机会话和已保存的密码。')) return;
-    if (!mounted) return;
+    if (!mounted || epoch != _serviceEpoch) return;
     setState(() => signingOut = true);
     try {
       await widget.onSignOut();
     } catch (_) {
-      if (mounted) setState(() => notice = '退出未完成，请重试');
+      if (mounted && epoch == _serviceEpoch) {
+        setState(() => notice = '退出未完成，请重试');
+      }
     } finally {
-      if (mounted) setState(() => signingOut = false);
+      if (mounted && epoch == _serviceEpoch) setState(() => signingOut = false);
     }
   }
 
@@ -277,7 +300,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       trailing: const CupertinoListTileChevron(),
                       onTap: signingOut
                           ? null
-                          : () => SessionReauthScope.of(context)!(
+                          : () => SessionReauthScope.read(context)?.call(
                               reason: '请核对已保存的账号密码并重新登录。',
                               accountHint: widget.accountId,
                             ),
@@ -342,75 +365,19 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                 ],
               ),
-              AppleSection(
-                header: const Text('网络路线'),
-                children: [
-                  if (capabilities.verifiedRoute case final gateway?)
-                    AppleListTile(
-                      title: const Text('学校会话路线'),
-                      subtitle: VerifiedRouteLabel(
-                        gateway: gateway,
-                        revision: routeRevision,
-                      ),
-                    ),
-                  if (capabilities.gatewayVerification case final gateway?)
-                    AppleListTile(
-                      title: const Text('WebVPN 验证'),
-                      subtitle: const Text('查看并完成学校网关的验证码'),
-                      trailing: const CupertinoListTileChevron(),
-                      onTap: () =>
-                          _open(GatewayChallengePage(gateway: gateway)),
-                    ),
-                  ApplePickerTile<RouteChoice>(
-                    title: '路线',
-                    value: _route,
-                    values: RouteChoice.values,
-                    label: _routeLabel,
-                    enabled: !busy && capabilities.verifiedRoute != null,
-                    onSelected: _changeRoute,
-                  ),
-                  if (changingRoute || routeNotice != null)
-                    AppleListTile(
-                      leading: changingRoute
-                          ? const GinkgoActivity(size: 16)
-                          : const Icon(CupertinoIcons.info_circle, size: 20),
-                      title: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          changingRoute
-                              ? '正在验证目标路线，当前登录会保留…'
-                              : routeNotice!,
-                        ),
-                      ),
-                    ),
-                  if (!changingRoute &&
-                      _pendingReauthRoute != null &&
-                      SessionReauthScope.of(context) != null)
-                    AppleListTile(
-                      key: const Key('settings-switch-route-reauth'),
-                      leading: Icon(
-                        CupertinoIcons.arrow_right_arrow_left_circle_fill,
-                        color: CupertinoTheme.of(context).primaryColor,
-                      ),
-                      title: Text(
-                        '切至「${_shortRouteLabel(_pendingReauthRoute!)}」并重新验证',
-                        style: TextStyle(
-                          color: CupertinoTheme.of(context).primaryColor,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      trailing: const CupertinoListTileChevron(),
-                      onTap: () {
-                        final target = _pendingReauthRoute!;
-                        SessionReauthScope.of(context)!(
-                          targetRoute: target,
-                          accountHint: widget.accountId,
-                          reason:
-                              '已切至${_shortRouteLabel(target)}，已保留记住的账号密码，轻点登录即可完成切换。',
-                        );
-                      },
-                    ),
-                ],
+              SettingsRouteSection(
+                route: _route,
+                routeRevision: routeRevision,
+                busy: busy,
+                changingRoute: changingRoute,
+                routeNotice: routeNotice,
+                pendingReauthRoute: _pendingReauthRoute,
+                accountId: widget.accountId,
+                verifiedRoute: capabilities.verifiedRoute,
+                gatewayVerification: capabilities.gatewayVerification,
+                onChangeRoute: _changeRoute,
+                onOpenGatewayChallenge: (gateway) =>
+                    _open(GatewayChallengePage(gateway: gateway)),
               ),
               AppleSection(
                 header: const Text('数据与存储'),

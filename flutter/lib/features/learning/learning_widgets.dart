@@ -157,14 +157,14 @@ class LearningText extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.xl, vertical: GinkgoSpacing.md),
     child: Text(
       text,
-      style: TextStyle(
-        fontSize: heading ? 22 : 16,
-        height: 1.4,
-        fontWeight: heading ? FontWeight.w600 : null,
-        color: warning
-            ? AppleDesign.statusUncertain.resolveFrom(context)
-            : null,
-      ),
+      style: (heading ? GinkgoTypography.title : GinkgoTypography.callout)
+          .copyWith(
+            height: 1.4,
+            fontWeight: heading ? FontWeight.w600 : null,
+            color: warning
+                ? AppleDesign.statusUncertain.resolveFrom(context)
+                : null,
+          ),
     ),
   );
 }

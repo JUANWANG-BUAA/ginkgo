@@ -286,3 +286,95 @@ class ScheduleLoadingSection extends StatelessWidget {
   Widget build(BuildContext context) =>
       AppleSection(children: [GinkgoLoadingView(label: label)]);
 }
+
+/// Non-fatal schedule status/stale notice banner with retry action.
+class ScheduleNoticeBanner extends StatelessWidget {
+  const ScheduleNoticeBanner({
+    super.key,
+    required this.message,
+    required this.busy,
+    required this.onRetry,
+  });
+
+  final String message;
+  final bool busy;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) => ScheduleSection(
+    children: [
+      Padding(
+        padding: GinkgoSpacing.edgeInsetsCard,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              message,
+              style: TextStyle(
+                color: CupertinoColors.systemOrange.resolveFrom(context),
+              ),
+            ),
+            CupertinoButton(
+              padding: EdgeInsets.zero,
+              onPressed: busy ? null : onRetry,
+              child: const Text('重试'),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
+/// Switches between week grid, day list, semester overview, and exam list,
+/// falling back to a picker tile at very large text scales.
+class ScheduleViewModeSwitch extends StatelessWidget {
+  const ScheduleViewModeSwitch({
+    super.key,
+    required this.viewMode,
+    required this.onChanged,
+    this.compact = false,
+  });
+
+  final ScheduleViewMode viewMode;
+  final ValueChanged<ScheduleViewMode> onChanged;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    const modes = ScheduleViewMode.values;
+    if (!compact && MediaQuery.textScalerOf(context).scale(1) > 1.4) {
+      return ScheduleSection(
+        children: [
+          ApplePickerTile<ScheduleViewMode>(
+            title: '显示方式',
+            value: viewMode,
+            values: modes,
+            label: scheduleViewModeDescription,
+            onSelected: onChanged,
+          ),
+        ],
+      );
+    }
+    final control = CupertinoSlidingSegmentedControl<ScheduleViewMode>(
+      groupValue: viewMode,
+      onValueChanged: (value) => onChanged(value ?? ScheduleViewMode.weekGrid),
+      children: {
+        for (final mode in modes)
+          mode: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(scheduleViewModeLabel(mode)),
+          ),
+      },
+    );
+    if (compact) return control;
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: GinkgoSpacing.md,
+        right: GinkgoSpacing.md,
+        bottom: GinkgoSpacing.xs,
+      ),
+      child: SizedBox(width: double.infinity, child: control),
+    );
+  }
+}

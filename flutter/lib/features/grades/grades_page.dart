@@ -38,6 +38,7 @@ class _GradesPageState extends State<GradesPage> {
   bool busy = false;
   bool simulating = false;
   int requestSerial = 0;
+  int _accountEpoch = 0;
   List<ScheduleTerm> terms = const [];
   String? selectedTerm;
   List<GradeRulePreset> _presets = List<GradeRulePreset>.of(
@@ -60,6 +61,7 @@ class _GradesPageState extends State<GradesPage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service != widget.service ||
         oldWidget.accountId != widget.accountId) {
+      _accountEpoch++;
       requestSerial++;
       data = null;
       error = null;
@@ -82,10 +84,10 @@ class _GradesPageState extends State<GradesPage> {
     final store = widget.localStore;
     final account = widget.accountId?.trim();
     if (store == null || account == null || account.isEmpty) return;
-    final serial = requestSerial;
+    final epoch = _accountEpoch;
     try {
       final raw = await store.read(account, kGradeSimPresetsNamespace);
-      if (!mounted || serial != requestSerial) return;
+      if (!mounted || epoch != _accountEpoch) return;
       final saved = GradeRulePreset.decodeList(raw);
       if (saved.isEmpty) return;
       setState(() {
@@ -171,9 +173,9 @@ class _GradesPageState extends State<GradesPage> {
   }
 
   Future<void> _importPreset(GradeRulePreset preset) async {
-    final serial = requestSerial;
+    final epoch = _accountEpoch;
     await _presetsRestore;
-    if (!mounted || serial != requestSerial) return;
+    if (!mounted || epoch != _accountEpoch) return;
     final customOnly = _presets
         .skip(GradeRulePreset.builtIn.length)
         .where((p) => p.name != preset.name)

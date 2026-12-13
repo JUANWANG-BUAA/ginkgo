@@ -285,7 +285,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       () async {
         final result = await service.homework(forceRefresh: force);
         if (mounted && generation == _generation) {
-          final reminders = ReminderScope.of(context);
+          final reminders = ReminderScope.read(context);
           reminders?.updateHomework(result);
           if (reminders != null) unawaited(reminders.reconcile());
         }
@@ -374,7 +374,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     );
   }
 
-  bool _isAllQuietToday(BuildContext context) => isAllQuietToday(
+  bool _isAllQuietToday(CourseVisibility? visibility) => isAllQuietToday(
     now: _now,
     errorSections: _errorSections,
     examsVisible: _examsVisible,
@@ -382,7 +382,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     homeworkData: homework.value,
     tasksData: tasks.value,
     checkinData: checkin.value,
-    visibility: CourseVisibilityScope.of(context),
+    visibility: visibility,
   );
 
   @override
@@ -510,13 +510,13 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
       now: _now,
       visibleHomeworkIds: todayVisibleHomework(
         homework.value,
-        CourseVisibilityScope.of(context),
+        visibility,
         _now,
       ).map((item) => item.id).toSet(),
       onRetry: _loadTasks,
       onOpen: _openTasks,
     );
-    final allQuiet = _isAllQuietToday(context);
+    final allQuiet = _isAllQuietToday(visibility);
     final allQuietView = TodayAllQuietView(now: _now);
 
     return PageRefreshShortcut(

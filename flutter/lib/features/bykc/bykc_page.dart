@@ -63,6 +63,7 @@ class _BykcSnapshot {
   String? error;
   bool loading = false, attempted = false;
   Future<void>? task;
+  Future<void>? forcedRun;
 
   bool get hasData => catalog != null || chosen != null || statistics != null;
 }
@@ -117,6 +118,7 @@ class _BykcPageState extends State<BykcPage> {
 
   @override
   void dispose() {
+    generation++;
     scrollController.dispose();
     searchController.dispose();
     super.dispose();
@@ -174,10 +176,28 @@ class _BykcPageState extends State<BykcPage> {
 
   Future<void> load(BykcPart part, {bool force = false}) {
     final snapshot = parts[part]!;
-    return snapshot.task ??= _fetch(
-      part,
-      force: force,
-    ).whenComplete(() => snapshot.task = null);
+    final inFlight = snapshot.task;
+    if (inFlight == null) {
+      late final Future<void> run;
+      run = _fetch(part, force: force).whenComplete(() {
+        if (identical(snapshot.task, run)) snapshot.task = null;
+      });
+      return snapshot.task = run;
+    }
+    if (!force) return inFlight;
+    final existingForced = snapshot.forcedRun;
+    if (existingForced != null) return existingForced;
+    final epoch = generation;
+    late final Future<void> chained;
+    chained = inFlight
+        .then((_) async {
+          if (!mounted || epoch != generation) return;
+          await load(part, force: true);
+        })
+        .whenComplete(() {
+          if (identical(snapshot.forcedRun, chained)) snapshot.forcedRun = null;
+        });
+    return snapshot.forcedRun = chained;
   }
 
   Future<BykcPartRead> _request(BykcPart part, bool force) {
@@ -262,9 +282,12 @@ class _BykcPageState extends State<BykcPage> {
     BykcCourse course,
     DateTime remindAt,
   ) async {
+    if (!mounted) return '页面已关闭，请重新打开后再试。';
+    final epoch = generation;
     final tasks = widget.taskService;
     if (tasks == null) return '当前模式暂不支持写入提醒。';
     final root = await TaskStorageScope.read(context)();
+    if (!mounted || epoch != generation) return '账号或页面已切换，未写入提醒。';
     String two(int v) => v.toString().padLeft(2, '0');
     final due =
         '${remindAt.year}-${two(remindAt.month)}-${two(remindAt.day)}'

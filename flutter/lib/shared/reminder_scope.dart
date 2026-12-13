@@ -84,7 +84,7 @@ class _ReminderScopeState extends State<ReminderScope>
   }
 
   void _createController() {
-    final visibility = CourseVisibilityScope.of(context);
+    final visibility = CourseVisibilityScope.read(context);
     controller = widget.controllerFactory(
       widget.service,
       widget.account,

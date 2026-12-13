@@ -72,10 +72,12 @@ class ServiceCapabilities {
     studentServiceLinks: service is StudentServiceLinksGateway ? service : null,
   );
 
-  /// The composition root resolves every optional capability exactly once, so
-  /// no page has to probe the service at runtime.
+  static final _resolved = Expando<ServiceCapabilities>();
+
+  /// The composition root resolves every optional capability once per service
+  /// instance so rebuilds keep stable [ServiceCapabilities] identity.
   static ServiceCapabilities resolve(Object service) =>
-      ServiceCapabilities.of(service);
+      _resolved[service] ??= ServiceCapabilities.of(service);
 
   final AcademicGateway? academic;
   final GatewayVerificationGateway? gatewayVerification;
@@ -99,4 +101,57 @@ class ServiceCapabilities {
   final VerifiedRouteGateway? verifiedRoute;
   final SavedCredentialGateway? savedCredential;
   final StudentServiceLinksGateway? studentServiceLinks;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ServiceCapabilities &&
+          academic == other.academic &&
+          gatewayVerification == other.gatewayVerification &&
+          verifiedRoute == other.verifiedRoute &&
+          savedCredential == other.savedCredential &&
+          careerEvents == other.careerEvents &&
+          campusActivities == other.campusActivities &&
+          courseAnnouncement == other.courseAnnouncement &&
+          courseAssessment == other.courseAssessment &&
+          courseLearningContext == other.courseLearningContext &&
+          courseResource == other.courseResource &&
+          cgyyBooking == other.cgyyBooking &&
+          graduateCreditMap == other.graduateCreditMap &&
+          learningCourse == other.learningCourse &&
+          learningSnapshots == other.learningSnapshots &&
+          libraryLoans == other.libraryLoans &&
+          libraryLoansOfficial == other.libraryLoansOfficial &&
+          campusCard == other.campusCard &&
+          financeIncome == other.financeIncome &&
+          networkAccount == other.networkAccount &&
+          teachingEvaluation == other.teachingEvaluation &&
+          reminderPlanning == other.reminderPlanning &&
+          studentServiceLinks == other.studentServiceLinks;
+
+  @override
+  int get hashCode => Object.hashAll([
+    academic,
+    gatewayVerification,
+    verifiedRoute,
+    savedCredential,
+    careerEvents,
+    campusActivities,
+    courseAnnouncement,
+    courseAssessment,
+    courseLearningContext,
+    courseResource,
+    cgyyBooking,
+    graduateCreditMap,
+    learningCourse,
+    learningSnapshots,
+    libraryLoans,
+    libraryLoansOfficial,
+    campusCard,
+    financeIncome,
+    networkAccount,
+    teachingEvaluation,
+    reminderPlanning,
+    studentServiceLinks,
+  ]);
 }

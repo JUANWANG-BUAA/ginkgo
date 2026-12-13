@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:ginkgo_mirror/application/maintenance.dart';
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 
 enum UpdateDownloadSource {
   automatic('自动选择（含国内镜像回退）'),
@@ -27,7 +28,7 @@ typedef ApkInstaller = Future<String> Function(AndroidDownload asset);
 Future<String> _digest(String path) async =>
     (await sha256.bind(File(path).openRead()).first).toString();
 
-class AndroidUpdateController extends ChangeNotifier {
+class AndroidUpdateController extends SafeChangeNotifier {
   AndroidUpdateController({
     UpdateRoot? root,
     HttpClient Function()? client,
@@ -60,8 +61,19 @@ class AndroidUpdateController extends ChangeNotifier {
   bool _running = false;
   bool installing = false;
   bool get busy => _running || installing;
-  double get progress =>
-      asset == null ? 0 : (received / asset!.size).clamp(0, 1);
+  double get progress {
+    final total = asset?.size ?? 0;
+    if (total <= 0) return 0;
+    return (received / total).clamp(0, 1);
+  }
+
+  @override
+  void dispose() {
+    _pauseRequested = true;
+    _activeClient?.close(force: true);
+    _activeClient = null;
+    super.dispose();
+  }
   void selectSource(UpdateDownloadSource value) {
     if (busy) return;
     source = value;
@@ -74,7 +86,9 @@ class AndroidUpdateController extends ChangeNotifier {
 
   Future<Directory> _directory() async {
     final root = await _root();
-    return Directory('${root.path}/updates')..createSync(recursive: true);
+    final dir = Directory('${root.path}${Platform.pathSeparator}updates');
+    if (!await dir.exists()) await dir.create(recursive: true);
+    return dir;
   }
 
   void pause() {
@@ -84,7 +98,7 @@ class AndroidUpdateController extends ChangeNotifier {
   }
 
   Future<void> download(AndroidDownload next) async {
-    if (busy) return;
+    if (isDisposed || busy) return;
     if (!next.isValid) {
       message = '更新信息不完整，请重新检查更新';
       phase = UpdateDownloadPhase.failed;
@@ -138,8 +152,10 @@ class AndroidUpdateController extends ChangeNotifier {
           notifyListeners();
         }
       }
+      if (isDisposed) return;
       if (_pauseRequested) {
         received = await part.exists() ? await part.length() : 0;
+        if (isDisposed) return;
         phase = UpdateDownloadPhase.paused;
         message = '已暂停，继续下载会保留已有进度';
         return;
@@ -152,12 +168,15 @@ class AndroidUpdateController extends ChangeNotifier {
         received = 0;
         throw const FormatException('Integrity failure');
       }
+      if (isDisposed) return;
       await part.rename(completed.path);
       phase = UpdateDownloadPhase.ready;
       message = '安装包已校验，点击安装后由 Android 确认';
     } catch (_) {
-      phase = UpdateDownloadPhase.failed;
-      message = '下载或校验未完成。可切换官方入口继续；请检查网络并重试。';
+      if (!isDisposed) {
+        phase = UpdateDownloadPhase.failed;
+        message = '下载或校验未完成。可切换官方入口继续；请检查网络并重试。';
+      }
     } finally {
       _activeClient?.close(force: true);
       _activeClient = null;
@@ -282,7 +301,12 @@ class AndroidUpdateController extends ChangeNotifier {
 
   Future<void> install() async {
     final selected = asset;
-    if (busy || selected == null || phase != UpdateDownloadPhase.ready) return;
+    if (isDisposed ||
+        busy ||
+        selected == null ||
+        phase != UpdateDownloadPhase.ready) {
+      return;
+    }
     installing = true;
     notifyListeners();
     try {

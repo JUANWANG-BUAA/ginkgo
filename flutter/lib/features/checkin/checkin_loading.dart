@@ -22,22 +22,44 @@ class CheckInLoading extends StatefulWidget {
 class _CheckInLoadingState extends State<CheckInLoading> {
   Timer? timer;
   bool reading = false;
+  int _generation = 0;
   String label = '正在读取 iClass 课程…';
   int seconds = 0;
   @override
   void initState() {
     super.initState();
+    _syncPolling();
+  }
+
+  void _syncPolling() {
+    timer?.cancel();
+    timer = null;
     if (!widget.isDemo) {
       timer = Timer.periodic(const Duration(seconds: 1), (_) => read());
     }
   }
 
+  @override
+  void didUpdateWidget(covariant CheckInLoading oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isDemo != widget.isDemo ||
+        oldWidget.service != widget.service) {
+      _generation++;
+      reading = false;
+      label = '正在读取 iClass 课程…';
+      seconds = 0;
+      _syncPolling();
+    }
+  }
+
   Future<void> read() async {
     if (reading) return;
+    final epoch = _generation;
+    final service = widget.service;
     reading = true;
     try {
-      final telemetry = (await widget.service.checkinProgress()).data;
-      if (!mounted || telemetry == null) return;
+      final telemetry = (await service.checkinProgress()).data;
+      if (!mounted || epoch != _generation || telemetry == null) return;
       setState(() {
         label = switch (telemetry.phase) {
           'authenticating' => '正在连接学校认证…',
@@ -50,12 +72,13 @@ class _CheckInLoadingState extends State<CheckInLoading> {
     } catch (_) {
       // Optional local telemetry must not interrupt the actual request.
     } finally {
-      reading = false;
+      if (epoch == _generation) reading = false;
     }
   }
 
   @override
   void dispose() {
+    _generation++;
     timer?.cancel();
     super.dispose();
   }

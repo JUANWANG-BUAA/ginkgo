@@ -40,6 +40,22 @@ class LearningAnnouncementPageState extends State<LearningAnnouncementPage> {
     _load();
   }
 
+  @override
+  void didUpdateWidget(covariant LearningAnnouncementPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.service != widget.service ||
+        oldWidget.course != widget.course ||
+        oldWidget.column != widget.column ||
+        oldWidget.announcement.id != widget.announcement.id) {
+      detail
+        ..invalidate()
+        ..value = null
+        ..error = null
+        ..loading = false;
+      _load();
+    }
+  }
+
   void _changed() {
     if (mounted) setState(() {});
   }
@@ -48,35 +64,43 @@ class LearningAnnouncementPageState extends State<LearningAnnouncementPage> {
     final ports = LearningPorts.resolve(widget.service);
     final context = ports.context;
     final gateway = ports.announcements;
-    final value = context != null
+    final column = widget.column;
+    final value = context != null && column != null
         ? await context.courseAnnouncementDetailIn(
             widget.course,
-            widget.column!,
+            column,
             widget.announcement.id,
           )
-        : await gateway!.courseAnnouncementDetail(
+        : gateway != null
+        ? await gateway.courseAnnouncementDetail(
             widget.course,
             widget.announcement.id,
-          );
+          )
+        : throw StateError('公告服务暂不可用');
     if (!widget.isCurrent()) throw StateError('上下文已改变');
     return SectionResult(value: value);
   }, fallbackError: '公告读取失败，请重试或前往官网');
   Future<LearningDownload> _download(String file) {
     final ports = LearningPorts.resolve(widget.service);
     final context = ports.context;
-    if (context != null) {
+    final column = widget.column;
+    if (context != null && column != null) {
       return context.courseAnnouncementAttachmentIn(
         widget.course,
-        widget.column!,
+        column,
         widget.announcement.id,
         file,
       );
     }
-    return ports.announcements!.courseAnnouncementAttachment(
-      widget.course,
-      widget.announcement.id,
-      file,
-    );
+    final gateway = ports.announcements;
+    if (gateway != null) {
+      return gateway.courseAnnouncementAttachment(
+        widget.course,
+        widget.announcement.id,
+        file,
+      );
+    }
+    return Future<LearningDownload>.error(StateError('公告附件服务暂不可用'));
   }
 
   @override

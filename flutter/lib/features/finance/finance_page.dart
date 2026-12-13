@@ -8,10 +8,12 @@ import 'package:ginkgo_mirror/application/finance.dart';
 import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
+import 'package:ginkgo_mirror/shared/currency_format.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/sensitive_balance_chrome.dart';
 
 import 'finance_visuals.dart';
 
@@ -102,15 +104,6 @@ class _FinancePageState extends State<FinancePage> {
     });
   }
 
-  static String _formatMinor(int? minor, {required bool visible}) {
-    if (!visible) return '¥ ••••';
-    if (minor == null) return '--';
-    final cents = minor.abs();
-    final whole = cents ~/ 100;
-    final fraction = (cents % 100).toString().padLeft(2, '0');
-    return '${minor < 0 ? '-' : ''}¥ $whole.$fraction';
-  }
-
   static String _entrySubtitle(
     FinanceIncomeEntry entry, {
     required bool visible,
@@ -137,78 +130,36 @@ class _FinancePageState extends State<FinancePage> {
     if (!hasDeduction) return base;
     final taxLine = <String>[
       if (entry.grossMinor != null)
-        '应发 ${_formatMinor(entry.grossMinor, visible: true)}',
+        '应发 ${formatCnyMinor(entry.grossMinor)}',
       if (entry.taxMinor != null)
-        '税额 ${_formatMinor(entry.taxMinor, visible: true)}',
+        '税额 ${formatCnyMinor(entry.taxMinor)}',
       if (entry.taxRate != null && entry.taxRate!.isNotEmpty)
         '税率 ${entry.taxRate}',
     ];
     return taxLine.isEmpty ? base : '$base\n${taxLine.join(' · ')}';
   }
 
-  static const Size _toolbarTapSize = Size(48, 48);
+  void _toggleVisibility() {
+    HapticFeedback.selectionClick();
+    final next = !_showAmounts;
+    setState(() => _showAmounts = next);
+    unawaited(AppPreferencesScope.read(context).setRevealSensitiveAmounts(next));
+  }
 
-  Widget? _buildTrailing({required bool desktop}) {
+  Widget? _buildTrailing(bool desktop) {
     if (widget.gateway == null) return null;
-    final data = _data;
-    Widget button({
-      required Key key,
-      required String label,
-      required VoidCallback? onPressed,
-      required Widget icon,
-      bool busy = false,
-    }) => desktop
-        ? AppleToolbarButton(
-            key: key,
-            label: label,
-            busy: busy,
-            onPressed: onPressed,
-            child: icon,
-          )
-        : CupertinoButton(
-            key: key,
-            padding: EdgeInsets.zero,
-            minimumSize: _toolbarTapSize,
-            onPressed: onPressed,
-            child: icon,
-          );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (data != null) ...[
-          button(
-            key: const Key('finance-toggle'),
-            label: _showAmounts ? '隐藏收入金额' : '显示收入金额',
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              final next = !_showAmounts;
-              setState(() => _showAmounts = next);
-              unawaited(
-                AppPreferencesScope.of(
-                  context,
-                ).setRevealSensitiveAmounts(next),
-              );
-            },
-            icon: Icon(
-              _showAmounts ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-              semanticLabel: _showAmounts ? '隐藏收入金额' : '显示收入金额',
-            ),
-          ),
-          if (desktop) const SizedBox(width: GinkgoSpacing.xs),
-        ],
-        button(
-          key: const Key('finance-read'),
-          label: '查询财务收入',
-          busy: _busy,
-          onPressed: _busy ? null : _read,
-          icon: _busy
-              ? const CupertinoActivityIndicator(radius: 9)
-              : const Icon(
-                  CupertinoIcons.refresh,
-                  semanticLabel: '查询财务收入',
-                ),
-        ),
-      ],
+    return SensitiveBalanceToolbar(
+      desktop: desktop,
+      busy: _busy,
+      refreshKey: const Key('finance-read'),
+      refreshLabel: '查询财务收入',
+      onRefresh: _read,
+      showToggle: _data != null,
+      revealed: _showAmounts,
+      toggleKey: const Key('finance-toggle'),
+      hideLabel: '隐藏收入金额',
+      showLabel: '显示收入金额',
+      onToggleVisibility: _toggleVisibility,
     );
   }
 
@@ -216,7 +167,6 @@ class _FinancePageState extends State<FinancePage> {
   Widget build(BuildContext context) {
     final data = _data;
     final failure = _failure;
-    final desktop = AppleDesign.desktop(context);
     final children = [
       FinanceInstrumentPanel(
               supported: widget.gateway != null,
@@ -305,7 +255,7 @@ class _FinancePageState extends State<FinancePage> {
                         _entrySubtitle(entry, visible: _showAmounts),
                       ),
                       trailing: Text(
-                        _formatMinor(
+                        formatCnyMinor(
                           entry.netMinor ?? entry.grossMinor,
                           visible: _showAmounts,
                         ),
@@ -323,35 +273,13 @@ class _FinancePageState extends State<FinancePage> {
             const SizedBox(height: GinkgoSpacing.xxl),
     ];
 
-    if (desktop) {
-      return CupertinoPageScaffold(
-        backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-          context,
-        ),
-        child: CustomScrollView(
-          slivers: [
-            ApplePageHeader(
-              largeTitle: const Text('财务收入'),
-              section: '学业与财务',
-              subtitle: '个人校内劳务与奖助发放记录',
-              icon: CupertinoIcons.money_yen_circle,
-              trailing: _buildTrailing(desktop: true),
-            ),
-            SliverList.list(children: children),
-          ],
-        ),
-      );
-    }
-
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-        context,
-      ),
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('财务收入'),
-        trailing: _buildTrailing(desktop: false),
-      ),
-      child: SafeArea(child: ListView(children: children)),
+    return AdaptiveGroupedPageScaffold(
+      title: '财务收入',
+      section: '学业与财务',
+      subtitle: '个人校内劳务与奖助发放记录',
+      icon: CupertinoIcons.money_yen_circle,
+      trailingBuilder: _buildTrailing,
+      children: children,
     );
   }
 }

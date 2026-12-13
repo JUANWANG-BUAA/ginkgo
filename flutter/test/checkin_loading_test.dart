@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/checkin_progress.dart';
@@ -19,6 +21,23 @@ class _ProgressService implements CheckInGateway {
   Future<CheckinProgressRead> checkinProgress() async {
     reads++;
     return read;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => throw UnimplementedError();
+}
+
+class _CompleterProgressService implements CheckInGateway {
+  final completer = Completer<CheckinProgressRead>();
+  int reads = 0;
+
+  @override
+  bool get isDemo => false;
+
+  @override
+  Future<CheckinProgressRead> checkinProgress() {
+    reads++;
+    return completer.future;
   }
 
   @override
@@ -99,4 +118,52 @@ void main() {
     expect(find.text('正在读取 iClass 课程…'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets(
+    'stale progress completion after service switch neither updates UI nor unlocks overlapping reads',
+    (tester) async {
+      final first = _CompleterProgressService();
+      final second = _CompleterProgressService();
+
+      await tester.pumpWidget(
+        ginkgoApp(home: CheckInLoading(isDemo: false, service: first)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(first.reads, 1);
+
+      // Switch service in-place while first.checkinProgress() is still pending.
+      await tester.pumpWidget(
+        ginkgoApp(home: CheckInLoading(isDemo: false, service: second)),
+      );
+      await tester.pump(const Duration(seconds: 1));
+      expect(second.reads, 1);
+
+      // Complete the stale first request; its finally must not reset `reading`
+      // for the active second generation or overwrite UI telemetry.
+      first.completer.complete(
+        const CheckinProgressRead(
+          data: CheckinProgressTelemetry(phase: 'appLogin', elapsedSeconds: 99),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('正在建立 iClass 会话…'), findsNothing);
+      expect(find.text('已等待 99 秒'), findsNothing);
+
+      // Next periodic tick must still see reading==true for second and skip.
+      await tester.pump(const Duration(seconds: 1));
+      expect(second.reads, 1);
+
+      second.completer.complete(
+        const CheckinProgressRead(
+          data: CheckinProgressTelemetry(phase: 'courses', elapsedSeconds: 4),
+        ),
+      );
+      await tester.pump();
+      expect(find.text('正在读取当天课程…'), findsOneWidget);
+      expect(find.text('已等待 4 秒'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox());
+      await tester.pump();
+    },
+  );
 }

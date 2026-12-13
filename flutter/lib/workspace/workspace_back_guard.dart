@@ -3,11 +3,12 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// Attached to each tab's first route, so detail routes and dialogs retain
 /// their own back behavior. The exit window never survives leaving the tab.
-class WorkspaceBackController extends ChangeNotifier
+class WorkspaceBackController extends SafeChangeNotifier
     with WidgetsBindingObserver {
   WorkspaceBackController() {
     WidgetsBinding.instance.addObserver(this);

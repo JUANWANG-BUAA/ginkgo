@@ -212,9 +212,12 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                     sidebarCollapsed: _sidebarCollapsed,
                     onExpandSidebar: _sidebarCollapsed ? _toggleSidebar : null,
                     child: IndexedStack(
-                      index: workspaceDestinations.indexWhere(
-                        (destination) => destination.id == selected,
-                      ),
+                      index: () {
+                        final idx = workspaceDestinations.indexWhere(
+                          (destination) => destination.id == selected,
+                        );
+                        return idx < 0 ? 0 : idx;
+                      }(),
                       children: [
                         for (final destination in workspaceDestinations)
                           if (widget.shell.visited.contains(destination.id))

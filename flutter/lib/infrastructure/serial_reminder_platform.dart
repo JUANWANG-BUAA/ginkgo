@@ -1,4 +1,5 @@
 import 'package:ginkgo_mirror/application/reminder_platform.dart';
+import 'package:ginkgo_mirror/application/serial_queue.dart';
 
 /// Orders replacements across controller generations sharing one scheduler.
 class SerialReminderPlatform
@@ -6,13 +7,9 @@ class SerialReminderPlatform
   SerialReminderPlatform(this._delegate);
 
   final ReminderPlatform _delegate;
-  Future<void> _tail = Future.value();
+  final _queue = SerialTaskQueue();
 
-  Future<void> _enqueue(Future<void> Function() action) {
-    final operation = _tail.then((_) => action());
-    _tail = operation.catchError((Object _) {});
-    return operation;
-  }
+  Future<void> _enqueue(Future<void> Function() action) => _queue.run(action);
 
   List<Map<String, Object>> _snapshot(List<Map<String, Object>> plans) => [
     for (final plan in plans) Map<String, Object>.of(plan),

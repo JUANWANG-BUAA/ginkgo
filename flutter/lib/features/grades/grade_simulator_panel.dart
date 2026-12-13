@@ -64,63 +64,67 @@ class _GradeSimulatorPanelState extends State<GradeSimulatorPanel> {
       ).encodeJson(),
     );
     String? dialogError;
-    final imported = await showCupertinoDialog<GradeRulePreset>(
-      context: context,
-      builder: (context) => StatefulBuilder(
-        builder: (context, setDialogState) => CupertinoAlertDialog(
-          title: const Text('导入规则配置（JSON）'),
-          content: Padding(
-            padding: const EdgeInsets.only(top: GinkgoSpacing.sm),
-            child: Column(
-              children: [
-                Text(
-                  '支持字段：includeCourseTypes、excludeCourseTypes、excludeNameKeywords、minCredit。',
-                  style: AppleDesign.caption,
-                ),
-                const SizedBox(height: GinkgoSpacing.sm),
-                CupertinoTextField(
-                  key: const Key('grade-sim-rule-input'),
-                  controller: controller,
-                  maxLines: 7,
-                  style: AppleDesign.caption,
-                ),
-                if (dialogError != null) ...[
-                  const SizedBox(height: GinkgoSpacing.sm),
+    GradeRulePreset? imported;
+    try {
+      imported = await showCupertinoDialog<GradeRulePreset>(
+        context: context,
+        builder: (context) => StatefulBuilder(
+          builder: (context, setDialogState) => CupertinoAlertDialog(
+            title: const Text('导入规则配置（JSON）'),
+            content: Padding(
+              padding: const EdgeInsets.only(top: GinkgoSpacing.sm),
+              child: Column(
+                children: [
                   Text(
-                    dialogError!,
-                    style: AppleDesign.caption.copyWith(
-                      color: AppleDesign.statusDanger.resolveFrom(context),
-                    ),
+                    '支持字段：includeCourseTypes、excludeCourseTypes、excludeNameKeywords、minCredit。',
+                    style: AppleDesign.caption,
                   ),
+                  const SizedBox(height: GinkgoSpacing.sm),
+                  CupertinoTextField(
+                    key: const Key('grade-sim-rule-input'),
+                    controller: controller,
+                    maxLines: 7,
+                    style: AppleDesign.caption,
+                  ),
+                  if (dialogError != null) ...[
+                    const SizedBox(height: GinkgoSpacing.sm),
+                    Text(
+                      dialogError!,
+                      style: AppleDesign.caption.copyWith(
+                        color: AppleDesign.statusDanger.resolveFrom(context),
+                      ),
+                    ),
+                  ],
                 ],
-              ],
+              ),
             ),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.of(context).pop(),
+                child: const Text('取消'),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: () {
+                  final parsed = GradeRulePreset.parseJson(controller.text);
+                  if (parsed == null) {
+                    setDialogState(() => dialogError = 'JSON 格式或字段不合法，请检查后重试。');
+                    return;
+                  }
+                  Navigator.of(context).pop(parsed);
+                },
+                child: const Text('套用规则'),
+              ),
+            ],
           ),
-          actions: [
-            CupertinoDialogAction(
-              onPressed: () => Navigator.of(context).pop(),
-              child: const Text('取消'),
-            ),
-            CupertinoDialogAction(
-              isDefaultAction: true,
-              onPressed: () {
-                final parsed = GradeRulePreset.parseJson(controller.text);
-                if (parsed == null) {
-                  setDialogState(() => dialogError = 'JSON 格式或字段不合法，请检查后重试。');
-                  return;
-                }
-                Navigator.of(context).pop(parsed);
-              },
-              child: const Text('套用规则'),
-            ),
-          ],
         ),
-      ),
-    );
-    controller.dispose();
+      );
+    } finally {
+      controller.dispose();
+    }
     if (imported != null && mounted) {
       widget.onImportPreset(imported);
-      setState(() => _statusMessage = '已导入并套用规则：${imported.name}');
+      setState(() => _statusMessage = '已导入并套用规则：${imported!.name}');
     }
   }
 

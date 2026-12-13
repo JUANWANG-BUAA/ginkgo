@@ -183,7 +183,7 @@ class _SystemPreferencesPageState extends State<SystemPreferencesPage>
     if (busy) return;
     final generation = serviceGeneration;
     final service = widget.service;
-    final reminders = ReminderScope.of(context);
+    final reminders = ReminderScope.read(context);
     permissionRevision++;
     setState(() => busy = true);
     try {

@@ -77,12 +77,12 @@ class WorkspaceShellState extends State<WorkspaceShell> {
     selectedId = id;
     visited.add(id);
     if (persist && mounted) {
-      unawaited(AppPreferencesScope.of(context).setLastMobileTab(id));
+      unawaited(AppPreferencesScope.read(context).setLastMobileTab(id));
     }
   }
 
   void select(String id) {
-    ReminderScope.of(context)?.setActive(id);
+    ReminderScope.read(context)?.setActive(id);
     if (selectedId == id) {
       navigators[id]?.currentState?.popUntil((route) => route.isFirst);
       return;

@@ -9,10 +9,12 @@ import 'package:ginkgo_mirror/application/contracts.dart'
 import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
+import 'package:ginkgo_mirror/shared/currency_format.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/liquid_vial_gauge.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/sensitive_balance_chrome.dart';
 import 'package:ginkgo_mirror/widgets/telemetry_instrument_card.dart';
 
 class CampusCardPage extends StatefulWidget {
@@ -103,14 +105,7 @@ class _CampusCardPageState extends State<CampusCardPage> {
     });
   }
 
-  String get _amount {
-    final minor = _data?.balanceMinor;
-    if (minor == null) return '';
-    final cents = minor.abs();
-    final whole = cents ~/ 100;
-    final fraction = (cents % 100).toString().padLeft(2, '0');
-    return '${minor < 0 ? '-' : ''}¥ $whole.$fraction';
-  }
+  String get _amount => formatCnyMinor(_data?.balanceMinor, empty: '');
 
   Widget _buildInstrument(CampusCardBalanceResponse? data, FailureCode? failure) {
     final supported = widget.gateway != null;
@@ -190,66 +185,27 @@ class _CampusCardPageState extends State<CampusCardPage> {
     );
   }
 
-  static const Size _toolbarTapSize = Size(48, 48);
+  void _toggleVisibility() {
+    HapticFeedback.selectionClick();
+    final next = !_showBalance;
+    setState(() => _showBalance = next);
+    unawaited(AppPreferencesScope.read(context).setRevealSensitiveAmounts(next));
+  }
 
-  Widget? _buildTrailing({required bool desktop}) {
+  Widget? _buildTrailing(bool desktop) {
     if (widget.gateway == null) return null;
-    final data = _data;
-    Widget button({
-      required Key key,
-      required String label,
-      required VoidCallback? onPressed,
-      required Widget icon,
-      bool busy = false,
-    }) => desktop
-        ? AppleToolbarButton(
-            key: key,
-            label: label,
-            busy: busy,
-            onPressed: onPressed,
-            child: icon,
-          )
-        : CupertinoButton(
-            key: key,
-            padding: EdgeInsets.zero,
-            minimumSize: _toolbarTapSize,
-            onPressed: onPressed,
-            child: icon,
-          );
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (data != null) ...[
-          button(
-            key: const Key('campus-card-toggle'),
-            label: _showBalance ? '隐藏校园卡余额' : '显示校园卡余额',
-            onPressed: () {
-              HapticFeedback.selectionClick();
-              final next = !_showBalance;
-              setState(() => _showBalance = next);
-              unawaited(
-                AppPreferencesScope.of(
-                  context,
-                ).setRevealSensitiveAmounts(next),
-              );
-            },
-            icon: Icon(
-              _showBalance ? CupertinoIcons.eye_slash : CupertinoIcons.eye,
-              semanticLabel: _showBalance ? '隐藏校园卡余额' : '显示校园卡余额',
-            ),
-          ),
-          if (desktop) const SizedBox(width: GinkgoSpacing.xs),
-        ],
-        button(
-          key: const Key('campus-card-read'),
-          label: '查询余额',
-          busy: _busy,
-          onPressed: _busy ? null : _read,
-          icon: _busy
-              ? const CupertinoActivityIndicator(radius: 9)
-              : const Icon(CupertinoIcons.refresh, semanticLabel: '查询余额'),
-        ),
-      ],
+    return SensitiveBalanceToolbar(
+      desktop: desktop,
+      busy: _busy,
+      refreshKey: const Key('campus-card-read'),
+      refreshLabel: '查询余额',
+      onRefresh: _read,
+      showToggle: _data != null,
+      revealed: _showBalance,
+      toggleKey: const Key('campus-card-toggle'),
+      hideLabel: '隐藏校园卡余额',
+      showLabel: '显示校园卡余额',
+      onToggleVisibility: _toggleVisibility,
     );
   }
 
@@ -307,7 +263,11 @@ class _CampusCardPageState extends State<CampusCardPage> {
             child: Padding(
               padding: GinkgoSpacing.edgeInsetsBalanceHero,
               child: Text(
-                _showBalance ? _amount : '¥ ••••',
+                formatCnyMinor(
+                  data.balanceMinor,
+                  visible: _showBalance,
+                  empty: '',
+                ),
                 key: const Key('campus-card-balance'),
                 textAlign: TextAlign.center,
                 style: const TextStyle(
@@ -324,41 +284,12 @@ class _CampusCardPageState extends State<CampusCardPage> {
   ];
 
   @override
-  Widget build(BuildContext context) {
-    final data = _data;
-    final failure = _failure;
-    final desktop = AppleDesign.desktop(context);
-    final body = _buildBody(data, failure);
-
-    if (desktop) {
-      return CupertinoPageScaffold(
-        backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-          context,
-        ),
-        child: CustomScrollView(
-          slivers: [
-            ApplePageHeader(
-              largeTitle: const Text('校园卡'),
-              section: '校园',
-              subtitle: '校园一卡通实时余额查询',
-              icon: CupertinoIcons.creditcard,
-              trailing: _buildTrailing(desktop: true),
-            ),
-            SliverList.list(children: body),
-          ],
-        ),
-      );
-    }
-
-    return CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-        context,
-      ),
-      navigationBar: CupertinoNavigationBar(
-        middle: const Text('校园卡'),
-        trailing: _buildTrailing(desktop: false),
-      ),
-      child: SafeArea(child: ListView(children: body)),
-    );
-  }
+  Widget build(BuildContext context) => AdaptiveGroupedPageScaffold(
+    title: '校园卡',
+    section: '校园',
+    subtitle: '校园一卡通实时余额查询',
+    icon: CupertinoIcons.creditcard,
+    trailingBuilder: _buildTrailing,
+    children: _buildBody(_data, _failure),
+  );
 }

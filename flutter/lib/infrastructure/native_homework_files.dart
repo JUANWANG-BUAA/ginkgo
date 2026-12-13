@@ -208,8 +208,13 @@ mixin NativeHomeworkFiles implements HomeworkFilesGateway {
   }
 
   @override
-  Future<MutationResponse> reconcileHomeworkFile(String handle) => live
-      .reconcileHomeworkFile(expectedAccount: _homeworkOwner, handle: handle);
+  Future<MutationResponse> reconcileHomeworkFile(String handle) =>
+      boundedNativeRead(
+        () => live.reconcileHomeworkFile(
+          expectedAccount: _homeworkOwner,
+          handle: handle,
+        ),
+      );
 
   @override
   Future<HomeworkFileDownload> downloadHomeworkFile(

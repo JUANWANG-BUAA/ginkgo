@@ -40,6 +40,7 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
   DateTime? checkedAt;
   String? error;
   bool busy = false;
+  int _generation = 0;
   @override
   void initState() {
     super.initState();
@@ -51,32 +52,54 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
     if (installed == null) _version();
   }
 
+  @override
+  void didUpdateWidget(covariant SoftwareUpdatePage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.service != widget.service) {
+      _generation++;
+      busy = false;
+      error = null;
+      installed = widget.initialVersion;
+      result = widget.initialResult;
+      checkedAt = result == null
+          ? null
+          : widget.initialCheckedAt ?? DateTime.now();
+      if (installed == null) _version();
+    }
+  }
+
   Future<void> _version() async {
+    final epoch = _generation;
     try {
       final value = await widget.service.version();
-      if (mounted) setState(() => installed = value);
+      if (mounted && epoch == _generation) setState(() => installed = value);
     } catch (_) {
-      if (mounted) setState(() => error = '无法读取本机版本，请重试');
+      if (mounted && epoch == _generation) {
+        setState(() => error = '无法读取本机版本，请重试');
+      }
     }
   }
 
   Future<void> check() async {
     if (busy || !widget.service.supportsUpdates) return;
+    final epoch = _generation;
+    final service = widget.service;
     setState(() {
       busy = true;
       error = null;
     });
     try {
-      final version = installed ?? await widget.service.version();
-      final next = await widget.service.checkUpdate(version.version);
-      if (!mounted) return;
+      final version = installed ?? await service.version();
+      if (!mounted || epoch != _generation) return;
+      final next = await service.checkUpdate(version.version);
+      if (!mounted || epoch != _generation) return;
       setState(() {
         installed = version;
         result = next;
         checkedAt = DateTime.now();
       });
     } catch (_) {
-      if (mounted) {
+      if (mounted && epoch == _generation) {
         setState(
           () => error =
               '未能完成更新检查。请检查网络，或稍后重试；GitHub 也可能暂时限流。'
@@ -84,7 +107,7 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
         );
       }
     } finally {
-      if (mounted) setState(() => busy = false);
+      if (mounted && epoch == _generation) setState(() => busy = false);
     }
   }
 
@@ -212,8 +235,27 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
   final states = List.filled(4, _CheckStatus.waiting);
   bool busy = false;
   DateTime? finishedAt;
+  int _generation = 0;
+
+  @override
+  void didUpdateWidget(covariant DiagnosticsPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.service != widget.service ||
+        oldWidget.mirror != widget.mirror) {
+      _generation++;
+      busy = false;
+      finishedAt = null;
+      for (var i = 0; i < states.length; i++) {
+        states[i] = _CheckStatus.waiting;
+      }
+    }
+  }
+
   Future<void> run({bool network = false}) async {
     if (busy) return;
+    final epoch = ++_generation;
+    final service = widget.service;
+    final mirror = widget.mirror;
     setState(() {
       busy = true;
       finishedAt = null;
@@ -222,14 +264,14 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
       }
     });
     final checks = [
-      widget.service.checkBridge,
-      widget.service.checkStorage,
-      widget.service.checkVault,
-      () => widget.service.checkPublicService(widget.mirror),
+      service.checkBridge,
+      service.checkStorage,
+      service.checkVault,
+      () => service.checkPublicService(mirror),
     ];
     for (var i = 0; i < checks.length; i++) {
-      if (!mounted) return;
-      if (i == 3 && (!network || widget.mirror.isDemo)) {
+      if (!mounted || epoch != _generation) return;
+      if (i == 3 && (!network || mirror.isDemo)) {
         setState(() => states[i] = _CheckStatus.skipped);
         continue;
       }
@@ -240,12 +282,12 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
       } catch (_) {
         passed = false;
       }
-      if (!mounted) return;
+      if (!mounted || epoch != _generation) return;
       setState(
         () => states[i] = passed ? _CheckStatus.passed : _CheckStatus.failed,
       );
     }
-    if (mounted) {
+    if (mounted && epoch == _generation) {
       setState(() {
         busy = false;
         finishedAt = DateTime.now();

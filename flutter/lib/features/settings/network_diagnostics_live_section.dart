@@ -105,7 +105,7 @@ class LiveServiceHealthSection extends StatelessWidget {
                     title: const Text('重新登录（保留已记住密码）'),
                     subtitle: const Text('检测到学校会话已失效，返回登录页一键恢复'),
                     trailing: const CupertinoListTileChevron(),
-                    onTap: () => SessionReauthScope.of(context)!(),
+                    onTap: () => SessionReauthScope.read(context)?.call(),
                   ),
               ],
             ),

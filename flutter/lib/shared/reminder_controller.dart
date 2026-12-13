@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:crypto/crypto.dart';
-import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/busy_gate.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
@@ -13,6 +12,7 @@ import 'package:ginkgo_mirror/application/reminder_planning.dart';
 import 'package:ginkgo_mirror/application/service_capabilities.dart';
 import 'package:ginkgo_mirror/application/reminder_store.dart';
 import 'package:ginkgo_mirror/application/reminder_platform.dart';
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 import 'package:ginkgo_mirror/shared/checkin_visibility.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
 import 'package:ginkgo_mirror/shared/homework_visibility.dart';
@@ -20,7 +20,7 @@ import 'package:ginkgo_mirror/shared/homework_visibility.dart';
 export 'package:ginkgo_mirror/application/reminder_platform.dart';
 
 /// Account-scoped read receipts contain only digests, not school content.
-class ReminderController extends ChangeNotifier {
+class ReminderController extends SafeChangeNotifier {
   ReminderController({
     required this.service,
     required this.account,
@@ -57,7 +57,8 @@ class ReminderController extends ChangeNotifier {
   bool checkinEnabled = true, homeworkEnabled = true;
   // Opt-in: do not silently add school reads or new notification groups.
   bool courseEnabled = false, taskEnabled = false;
-  bool _disposed = false;
+  bool _stopped = false;
+  bool get _closed => isDisposed || _stopped;
 
   /// A read that never settles must not disable reminders for the whole
   /// session: the gate reopens on its own and says so.
@@ -76,7 +77,7 @@ class ReminderController extends ChangeNotifier {
       Future.error(StateError('Task storage is unavailable'));
 
   Future<void> restore() async {
-    if (_disposed) return;
+    if (_closed) return;
     if (!persist) {
       _restored = true;
       _storageReady = true;
@@ -89,7 +90,7 @@ class ReminderController extends ChangeNotifier {
       final storage = store;
       if (storage == null) throw StateError('Reminder storage is unavailable');
       final encoded = await storage.read();
-      if (_disposed) return;
+      if (_closed) return;
       _storageReady = true;
       hint = null;
       if (encoded == null) return;
@@ -111,9 +112,9 @@ class ReminderController extends ChangeNotifier {
         ..addAll(recovered);
     } catch (_) {
       _storageReady = false;
-      if (!_disposed) hint = '提醒偏好读取失败，请重试后再修改';
+      if (!_closed) hint = '提醒偏好读取失败，请重试后再修改';
     } finally {
-      if (!_disposed) {
+      if (!_closed) {
         _restored = true;
         notifyListeners();
       }
@@ -121,14 +122,14 @@ class ReminderController extends ChangeNotifier {
   }
 
   void reportRestoreTimeout() {
-    if (_disposed) return;
+    if (_closed) return;
     hint = '提醒偏好读取未完成，请稍后再修改';
     notifyListeners();
   }
 
   Future<void> _save() {
     if (!persist) return Future.value();
-    if (_disposed || !_storageReady) return Future.value();
+    if (_closed || !_storageReady) return Future.value();
     final data = jsonEncode({
       'checkin': checkinEnabled,
       'homework': homeworkEnabled,
@@ -141,7 +142,7 @@ class ReminderController extends ChangeNotifier {
       if (storage == null) throw StateError('Reminder storage is unavailable');
       return storage.write(data);
     }).catchError((Object _) {
-      if (!_disposed) {
+      if (!_closed) {
         hint = '提醒已更新，但本机保存失败';
         notifyListeners();
       }
@@ -170,7 +171,7 @@ class ReminderController extends ChangeNotifier {
       .length;
 
   void markRead(String group) {
-    if (_disposed || (persist && !_storageReady)) return;
+    if (_closed || (persist && !_storageReady)) return;
     var changed = false;
     for (final plan in plans.where(
       (p) => p.group == _reminderGroup(group) && !p.at.isAfter(clock()),
@@ -193,7 +194,7 @@ class ReminderController extends ChangeNotifier {
   }
 
   Future<void> setEnabled(String group, bool value) async {
-    if (_disposed) return;
+    if (_closed) return;
     if (persist && !_storageReady) {
       hint = '提醒偏好尚未读取，请稍后重试';
       notifyListeners();
@@ -223,7 +224,7 @@ class ReminderController extends ChangeNotifier {
 
   /// Failed or stale school reads never replace a previously accepted plan.
   Future<void> updateSchedule(ScheduleResponse data) async {
-    if (_disposed || !courseEnabled) return;
+    if (_closed || !courseEnabled) return;
     if (data.failure != null) {
       hint = '课程提醒未更新，请进入课表核对';
       return;
@@ -234,12 +235,12 @@ class ReminderController extends ChangeNotifier {
           : courseReminderSeeds(data);
       await _plan('course', courses: seeds);
     } catch (_) {
-      if (!_disposed) hint = '课程提醒未更新，课表时间或周次无法确认';
+      if (!_closed) hint = '课程提醒未更新，课表时间或周次无法确认';
     }
   }
 
   Future<void> updateTasks(List<LocalTaskRecord> tasks) async {
-    if (_disposed || !taskEnabled) return;
+    if (_closed || !taskEnabled) return;
     await _plan('task', tasks: taskReminderSeeds(tasks));
   }
 
@@ -261,7 +262,7 @@ class ReminderController extends ChangeNotifier {
         tasks: tasks,
         nowMillis: clock().millisecondsSinceEpoch,
       );
-      if (_disposed || _planningTickets[group] != ticket) return;
+      if (_closed || _planningTickets[group] != ticket) return;
       if (result.unsupported || result.plans.any((p) => p.group != group)) {
         hint = '当前服务暂不支持该提醒计划';
         return;
@@ -274,7 +275,7 @@ class ReminderController extends ChangeNotifier {
       _acceptGroup(group);
       if (result.skipped > 0) hint = '部分提醒时间不明确或已过期，未排程，请进入对应页面核对';
     } catch (_) {
-      if (!_disposed && _planningTickets[group] == ticket) {
+      if (!_closed && _planningTickets[group] == ticket) {
         hint = '提醒计划暂未更新，已保留仍有效的旧提醒';
       }
     }
@@ -327,12 +328,39 @@ class ReminderController extends ChangeNotifier {
     }
   }
 
+  bool _isRefreshCurrent(
+    String group,
+    bool Function() enabled,
+    int generation,
+    int ticket,
+  ) =>
+      !_closed &&
+      enabled() &&
+      generation == _refreshGeneration &&
+      (_planningTickets[group] ?? 0) == ticket;
+
+  Future<void> _refreshGroup({
+    required String group,
+    required bool Function() enabled,
+    required int generation,
+    required String errorHint,
+    required Future<void> Function(bool Function() isCurrent) run,
+  }) async {
+    final ticket = _planningTickets[group] ?? 0;
+    bool current() => _isRefreshCurrent(group, enabled, generation, ticket);
+    try {
+      await run(current);
+    } catch (_) {
+      if (current()) hint = errorHint;
+    }
+  }
+
   Future<void> refresh({bool includeHomework = true}) async {
-    if (_disposed || service.isDemo) return;
+    if (_closed || service.isDemo) return;
     if (!_refreshGate.enter()) return;
     final generation = ++_refreshGeneration;
     _refreshGate.onExpired = () {
-      if (_disposed) return;
+      if (_closed) return;
       hint = '上次提醒刷新未完成，已重新允许刷新';
       notifyListeners();
     };
@@ -340,89 +368,71 @@ class ReminderController extends ChangeNotifier {
     // Arm native discovery before school reads: a slow first read must not
     // prevent future jobs when the user immediately leaves the Activity.
     if (platform is ScopedReminderPlatform) await reconcile();
-    if (_disposed || generation != _refreshGeneration) return;
+    if (_closed || generation != _refreshGeneration) return;
     // Independent reads: one service failing must not remove the other's plans.
     await Future.wait([
       if (courseEnabled)
-        () async {
-          final ticket = _planningTickets['course'] ?? 0;
-          try {
+        _refreshGroup(
+          group: 'course',
+          enabled: () => courseEnabled,
+          generation: generation,
+          errorHint: '课程提醒未更新，请进入课表重试',
+          run: (current) async {
             final data = await service.schedule(forceRefresh: false);
-            if (!_disposed && (_planningTickets['course'] ?? 0) == ticket) {
-              await updateSchedule(data);
-            }
-          } catch (_) {
-            if (!_disposed) hint = '课程提醒未更新，请进入课表重试';
-          }
-        }(),
+            if (current()) await updateSchedule(data);
+          },
+        ),
       if (taskEnabled)
-        () async {
-          final ticket = _planningTickets['task'] ?? 0;
-          try {
+        _refreshGroup(
+          group: 'task',
+          enabled: () => taskEnabled,
+          generation: generation,
+          errorHint: '待办提醒未更新，请进入待办页重试',
+          run: (current) async {
             final root = await tasksRoot();
-            if (_disposed) return;
+            if (!current()) return;
             final data = await editLocalTasks(
               service,
               root: root,
               action: 'load',
             );
-            if (!_disposed && (_planningTickets['task'] ?? 0) == ticket) {
-              await updateTasks(data);
-            }
-          } catch (_) {
-            if (!_disposed) hint = '待办提醒未更新，请进入待办页重试';
-          }
-        }(),
+            if (current()) await updateTasks(data);
+          },
+        ),
       if (checkinEnabled)
-        () async {
-          final ticket = _planningTickets['checkin'] ?? 0;
-          try {
+        _refreshGroup(
+          group: 'checkin',
+          enabled: () => checkinEnabled,
+          generation: generation,
+          errorHint: '签到提醒暂未更新，请进入签到页重试',
+          run: (current) async {
             final data = await service.checkin(forceRefresh: false);
-            if (!_disposed &&
-                checkinEnabled &&
-                generation == _refreshGeneration &&
-                (_planningTickets['checkin'] ?? 0) == ticket) {
-              updateCheckin(data);
-              if (data.failure != null) {
-                hint = '签到提醒未更新：${failureMessage(data.failure)}';
-              }
+            if (!current()) return;
+            updateCheckin(data);
+            if (data.failure != null) {
+              hint = '签到提醒未更新：${failureMessage(data.failure)}';
             }
-          } catch (_) {
-            if (!_disposed &&
-                checkinEnabled &&
-                generation == _refreshGeneration &&
-                (_planningTickets['checkin'] ?? 0) == ticket) {
-              hint = '签到提醒暂未更新，请进入签到页重试';
-            }
-          }
-        }(),
+          },
+        ),
       if (includeHomework && homeworkEnabled)
-        () async {
-          final ticket = _planningTickets['homework'] ?? 0;
-          try {
+        _refreshGroup(
+          group: 'homework',
+          enabled: () => homeworkEnabled,
+          generation: generation,
+          errorHint: '作业提醒暂未更新，请进入作业页重试',
+          run: (current) async {
             final data = await service.homework(forceRefresh: false);
-            if (!_disposed &&
-                homeworkEnabled &&
-                generation == _refreshGeneration &&
-                (_planningTickets['homework'] ?? 0) == ticket) {
-              updateHomework(data);
-              if (data.failure != null) {
-                hint = '作业提醒未更新：${failureMessage(data.failure)}';
-              }
+            if (!current()) return;
+            updateHomework(data);
+            if (data.failure != null) {
+              hint = '作业提醒未更新：${failureMessage(data.failure)}';
             }
-          } catch (_) {
-            if (!_disposed &&
-                homeworkEnabled &&
-                generation == _refreshGeneration &&
-                (_planningTickets['homework'] ?? 0) == ticket) {
-              hint = '作业提醒暂未更新，请进入作业页重试';
-            }
-          }
-        }(),
+          },
+        ),
     ]);
     if (generation != _refreshGeneration) return;
     _refreshGate.leave();
-    if (!_disposed) await reconcile();
+    if (!_closed) await reconcile();
   }
 
   /// Serializes platform scheduling. A 15 s tick can arrive while a previous
@@ -432,29 +442,35 @@ class ReminderController extends ChangeNotifier {
   Future<void>? _reconcileRerun;
 
   Future<void> reconcile() {
-    if (_disposed || (persist && !_storageReady)) return Future.value();
+    if (_closed || (persist && !_storageReady)) return Future.value();
     final inFlight = _reconciling;
     if (inFlight == null) {
-      return _reconciling = _reconcile().whenComplete(() {
-        if (!_disposed) {
-          _reconciling = null;
-        }
+      late final Future<void> run;
+      run = _reconcile().whenComplete(() {
+        if (identical(_reconciling, run)) _reconciling = null;
       });
+      return _reconciling = run;
     }
     // A tick that arrived mid-run must not be dropped: the plans may have
     // changed since the running pass started.
-    return _reconcileRerun ??= inFlight
+    final pendingRerun = _reconcileRerun;
+    if (pendingRerun != null) return pendingRerun;
+    late final Future<void> rerun;
+    rerun = inFlight
         .then((_) async {
-          _reconcileRerun = null;
+          if (identical(_reconcileRerun, rerun)) _reconcileRerun = null;
           // Account is final. ReminderScope retires this controller on a switch.
-          if (_disposed) return;
+          if (_closed) return;
           await reconcile();
         })
-        .whenComplete(() => _reconcileRerun = null);
+        .whenComplete(() {
+          if (identical(_reconcileRerun, rerun)) _reconcileRerun = null;
+        });
+    return _reconcileRerun = rerun;
   }
 
   Future<void> _reconcile() async {
-    if (_disposed || (persist && !_storageReady)) return;
+    if (_closed || (persist && !_storageReady)) return;
     _read.removeWhere((_, expiry) => expiry <= clock().millisecondsSinceEpoch);
     if (activeGroup != null) markRead(activeGroup!);
     final sorted = plans..sort((a, b) => a.at.compareTo(b.at));
@@ -510,7 +526,7 @@ class ReminderController extends ChangeNotifier {
     } catch (_) {
       hint = '系统提醒排程失败，应用内未读提示仍可用';
     }
-    if (!_disposed) notifyListeners();
+    if (!_closed) notifyListeners();
   }
 
   Future<void> reschedule() async {
@@ -519,7 +535,7 @@ class ReminderController extends ChangeNotifier {
   }
 
   Future<void> stop() async {
-    _disposed = true;
+    _stopped = true;
     if (!service.isDemo) {
       final scheduler = platform;
       if (scheduler is ScopedReminderPlatform) {
@@ -534,7 +550,7 @@ class ReminderController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
+    _stopped = true;
     _refreshGate.dispose();
     super.dispose();
   }

@@ -119,7 +119,9 @@ class _CheckInPageState extends State<CheckInPage> {
     super.initState();
     selectedDate = schoolToday.subtract(const Duration(days: 1));
     windowTick = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted) setState(() {});
+      if (mounted && TickerMode.getValuesNotifier(context).value.enabled) {
+        setState(() {});
+      }
     });
     load();
   }
@@ -141,6 +143,8 @@ class _CheckInPageState extends State<CheckInPage> {
 
   @override
   void dispose() {
+    contextGeneration++;
+    requestSerial++;
     windowTick?.cancel();
     super.dispose();
   }
@@ -172,7 +176,7 @@ class _CheckInPageState extends State<CheckInPage> {
           : await widget.service.checkin(forceRefresh: force);
       if (!mounted || serial != requestSerial) return;
       if (!widget.history) {
-        final reminders = ReminderScope.of(context);
+        final reminders = ReminderScope.read(context);
         reminders?.updateCheckin(result);
         if (reminders != null) unawaited(reminders.reconcile());
       }

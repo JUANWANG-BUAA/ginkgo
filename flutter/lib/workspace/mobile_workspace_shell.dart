@@ -68,6 +68,15 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
   }
 
   @override
+  void didUpdateWidget(covariant MobileWorkspaceShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.externalDestinations != widget.externalDestinations) {
+      unawaited(_linkSubscription?.cancel());
+      _linkSubscription = widget.externalDestinations?.listen(_openExternal);
+    }
+  }
+
+  @override
   void dispose() {
     _linkSubscription?.cancel();
     tabs.removeListener(back.disarm);
@@ -103,7 +112,7 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
 
   void _readActive() {
     widget.shell.onMobileTab(tabs.index, persist: true);
-    ReminderScope.of(context)?.setActive(mobileDestinations[tabs.index].id);
+    ReminderScope.read(context)?.setActive(mobileDestinations[tabs.index].id);
   }
 
   WorkspaceContext _contextFor(BuildContext navigatorContext) =>
@@ -133,13 +142,16 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
             ),
           );
         },
-        openSettings: () => Navigator.of(navigatorContext).push(
-          CupertinoPageRoute<void>(
-            builder: (_) =>
-                destinationById('settings')!
-                    .build(_contextFor(navigatorContext)),
-          ),
-        ),
+        openSettings: () {
+          if (!mounted || !navigatorContext.mounted) return;
+          Navigator.of(navigatorContext).push(
+            CupertinoPageRoute<void>(
+              builder: (detailContext) =>
+                  destinationById('settings')!
+                      .build(_contextFor(detailContext)),
+            ),
+          );
+        },
       );
 
   @override

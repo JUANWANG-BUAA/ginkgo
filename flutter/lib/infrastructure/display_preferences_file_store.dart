@@ -3,6 +3,8 @@ import 'dart:io';
 
 import 'package:path_provider/path_provider.dart';
 
+import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
+
 /// Persists the app-wide display and session-flow preferences.
 ///
 /// The file format is versioned and contains no credentials or school data.
@@ -14,15 +16,13 @@ class DisplayPreferencesFileStore {
 
   Future<File> _file() async {
     final directory = await _supportDirectory();
-    return File('${directory.path}/display-preferences-v1.json');
+    return File(
+      '${directory.path}${Platform.pathSeparator}display-preferences-v1.json',
+    );
   }
 
   Future<void> write(Map<String, Object> value) async {
-    final file = await _file();
-    await file.parent.create(recursive: true);
-    final temporary = File('${file.path}.tmp');
-    await temporary.writeAsString(jsonEncode(value), flush: true);
-    await temporary.rename(file.path);
+    await writeFileAtomically(await _file(), jsonEncode(value));
   }
 
   Future<Map<String, Object?>?> read() async {

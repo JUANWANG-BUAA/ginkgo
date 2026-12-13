@@ -5,7 +5,6 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
-import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/service_capabilities.dart';
 import 'package:ginkgo_mirror/application/contracts.dart'
@@ -13,10 +12,7 @@ import 'package:ginkgo_mirror/application/contracts.dart'
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
 import 'login_brand_header.dart';
-import 'login_challenge_row.dart';
-import 'login_route_selector.dart';
-import 'login_credential_field.dart';
-import 'login_feedback.dart';
+import 'login_form_section.dart';
 import 'login_retry_pause.dart';
 
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
@@ -209,15 +205,36 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  @override
+  void didUpdateWidget(covariant LoginPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.initialMessage != widget.initialMessage &&
+        widget.initialMessage != null &&
+        !busy) {
+      error = widget.initialMessage;
+    }
+    if (oldWidget.initialRoute != widget.initialRoute &&
+        widget.initialRoute != null &&
+        !busy) {
+      _route = widget.initialRoute!;
+    }
+    if (!oldWidget.initialCaptcha && widget.initialCaptcha && !needCaptcha) {
+      needCaptcha = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(loadChallenge());
+      });
+    }
+  }
+
   void _toggleRemember(bool value) {
     if (busy) return;
     setState(() => remember = value);
-    unawaited(AppPreferencesScope.of(context).setRememberPassword(value));
+    unawaited(AppPreferencesScope.read(context).setRememberPassword(value));
   }
 
   Future<void> _changeRoute(RouteChoice route) async {
     if (busy || challengeBusy || route == _route) return;
-    final preferences = AppPreferencesScope.of(context);
+    final preferences = AppPreferencesScope.read(context);
     setState(() => busy = true);
     try {
       await widget.beforeSessionAction?.call();
@@ -245,6 +262,8 @@ class _LoginPageState extends State<LoginPage> {
 
   @override
   void dispose() {
+    account.removeListener(credentialsChanged);
+    password.removeListener(credentialsChanged);
     retryPause.dispose();
     account.dispose();
     password.dispose();
@@ -269,7 +288,7 @@ class _LoginPageState extends State<LoginPage> {
       return;
     }
     FocusScope.of(context).unfocus();
-    final preferences = AppPreferencesScope.of(context);
+    final preferences = AppPreferencesScope.read(context);
     setState(() {
       busy = true;
       error = null;
@@ -389,175 +408,31 @@ class _LoginPageState extends State<LoginPage> {
                             constraints.maxHeight >
                             GinkgoSpacing.desktopLoginViewportThreshold,
                       ),
-                    Padding(
-                      padding: const EdgeInsets.only(left: GinkgoSpacing.xs, bottom: GinkgoSpacing.md),
-                      child: Text(
-                        '统一身份认证',
-                        style: GinkgoTypography.subheadline.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color: CupertinoColors.secondaryLabel.resolveFrom(
-                            context,
-                          ),
+                      LoginFormSection(
+                        route: _route,
+                        account: account,
+                        password: password,
+                        captcha: captcha,
+                        remember: remember,
+                        prefilledFromVault: prefilledFromVault,
+                        busy: busy,
+                        challengeBusy: challengeBusy,
+                        showPassword: showPassword,
+                        needCaptcha: needCaptcha,
+                        challenge: challenge,
+                        error: error,
+                        retryPauseActive: retryPause.remaining > 0,
+                        onChangeRoute: _changeRoute,
+                        onTogglePassword: () =>
+                            setState(() => showPassword = !showPassword),
+                        onToggleRemember: _toggleRemember,
+                        onRefreshChallenge: (expectedId) => loadChallenge(
+                          expectedId: expectedId,
+                          refresh: true,
                         ),
-                      ),
-                    ),
-                    ClipRSuperellipse(
-                      borderRadius: GinkgoRadii.borderRadiusDialog,
-                      child: ColoredBox(
-                        key: const Key('login-fields'),
-                        color: GinkgoColors.secondaryGroupedBackground
-                            .resolveFrom(context),
-                        child: Column(
-                          children: [
-                            LoginRouteSelector(
-                              route: _route,
-                              onChanged: busy || challengeBusy
-                                  ? null
-                                  : _changeRoute,
-                            ),
-                            Container(
-                              height: GinkgoSpacing.hairline,
-                              margin: GinkgoSpacing.edgeInsetsPage,
-                              color: GinkgoSurfaceTokens.dividerColor(context),
-                            ),
-                            _field(
-                              key: const Key('login-account'),
-                              controller: account,
-                              placeholder: '学号',
-                              label: '学号',
-                              textInputAction: TextInputAction.next,
-                              autofillHints: const [AutofillHints.username],
-                            ),
-                            Container(
-                              height: GinkgoSpacing.hairline,
-                              margin: const EdgeInsets.only(
-                                left: GinkgoSpacing.touchTarget,
-                              ),
-                              color: CupertinoColors.separator.resolveFrom(
-                                context,
-                              ),
-                            ),
-                            _field(
-                              key: const Key('login-password'),
-                              controller: password,
-                              placeholder: '密码',
-                              label: '密码',
-                              obscure: true,
-                              textInputAction: needCaptcha
-                                  ? TextInputAction.next
-                                  : TextInputAction.done,
-                              autofillHints: const [AutofillHints.password],
-                              onSubmitted: (_) => submit(),
-                            ),
-                            if (needCaptcha && challenge?.textSupported == true)
-                              _field(
-                                key: const Key('login-captcha'),
-                                controller: captcha,
-                                placeholder: '验证码',
-                                label: '验证码',
-                                textInputAction: TextInputAction.done,
-                                onSubmitted: (_) => submit(),
-                              ),
-                            if (needCaptcha)
-                              LoginChallengeRow(
-                                challenge: challenge,
-                                busy: busy,
-                                challengeBusy: challengeBusy,
-                                onRefresh: (expectedId) => loadChallenge(
-                                  expectedId: expectedId,
-                                  refresh: true,
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: GinkgoSpacing.base),
-                    LoginRememberRow(
-                      key: const Key('login-remember-row'),
-                      remember: remember,
-                      prefilledFromVault: prefilledFromVault,
-                      busy: busy,
-                      onChanged: _toggleRemember,
-                    ),
-                    if (error != null)
-                      LoginFeedback(
-                        key: const Key('login-error'),
-                        message: error!,
-                      ),
-                    LoginPreferencesSaveFailure(
-                      enabled: !busy && !challengeBusy,
-                    ),
-                    if (widget.onRetryPreferences != null)
-                      LoginPreferencesRecovery(
-                        onRetry: busy || challengeBusy
-                            ? null
-                            : widget.onRetryPreferences,
-                      ),
-                    const SizedBox(height: GinkgoSpacing.xl),
-                    CupertinoButton.filled(
-                      key: const Key('login-submit'),
-                      borderRadius: GinkgoRadii.borderRadiusDialog,
-                      padding: GinkgoSpacing.edgeInsetsCard,
-                      onPressed:
-                          busy ||
-                              retryPause.remaining > 0 ||
-                              challengeBusy ||
-                              (needCaptcha && challenge?.textSupported != true)
-                          ? null
-                          : submit,
-                      child: busy
-                          ? Semantics(
-                              key: const Key('login-busy-status'),
-                              liveRegion: true,
-                              label: '正在登录',
-                              child: ColorFiltered(
-                                colorFilter: ColorFilter.mode(
-                                  CupertinoDynamicColor.resolve(
-                                    CupertinoTheme.of(
-                                      context,
-                                    ).primaryContrastingColor,
-                                    context,
-                                  ),
-                                  BlendMode.srcIn,
-                                ),
-                                child: const GinkgoActivity(size: 17),
-                              ),
-                            )
-                          : Text(
-                              '登录',
-                              style: GinkgoTypography.headline.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: CupertinoDynamicColor.resolve(
-                                  CupertinoTheme.of(
-                                    context,
-                                  ).primaryContrastingColor,
-                                  context,
-                                ),
-                              ),
-                            ),
-                    ),
-                    const SizedBox(height: GinkgoSpacing.md),
-                    Text(
-                      '密码仅发送至学校认证系统；勾选记住密码后才保存到本机安全存储。',
-                      textAlign: TextAlign.center,
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: CupertinoColors.secondaryLabel.resolveFrom(
-                          context,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: GinkgoSpacing.sm),
-                    const LoginNetworkNote(),
-                      CupertinoButton(
-                        onPressed: busy ? null : widget.onDemo,
-                        minimumSize: const Size(48, 48),
-                        child: Text(
-                          '先看看离线演示',
-                          style: GinkgoTypography.footnote.copyWith(
-                            color: CupertinoTheme.of(context).primaryColor,
-                          ),
-                        ),
+                        onSubmit: submit,
+                        onDemo: widget.onDemo,
+                        onRetryPreferences: widget.onRetryPreferences,
                       ),
                     ],
                   ),
@@ -568,30 +443,5 @@ class _LoginPageState extends State<LoginPage> {
         ),
       ),
     ),
-  );
-
-  Widget _field({
-    required Key key,
-    required TextEditingController controller,
-    required String placeholder,
-    required String label,
-    bool obscure = false,
-    TextInputAction? textInputAction,
-    Iterable<String>? autofillHints,
-    ValueChanged<String>? onSubmitted,
-  }) => loginCredentialField(
-    context: context,
-    busy: busy,
-    challengeBusy: challengeBusy,
-    showPassword: showPassword,
-    togglePassword: () => setState(() => showPassword = !showPassword),
-    key: key,
-    controller: controller,
-    placeholder: placeholder,
-    label: label,
-    obscure: obscure,
-    textInputAction: textInputAction,
-    autofillHints: autofillHints,
-    onSubmitted: onSubmitted,
   );
 }

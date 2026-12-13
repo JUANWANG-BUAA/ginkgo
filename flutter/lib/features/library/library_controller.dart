@@ -1,15 +1,14 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart' show failureMessage;
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/read_deadline.dart';
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 
 /// One library page owns its read snapshots and post-write readback queue.
 /// Disposing the page suppresses notifications, never replays a write.
-class LibraryController extends ChangeNotifier {
+class LibraryController extends SafeChangeNotifier {
   LibraryController(
     this.service, {
     this.stallDeadline = const Duration(minutes: 3),
@@ -28,7 +27,6 @@ class LibraryController extends ChangeNotifier {
   final Set<String> uncertainActions = {};
   Future<void>? _bookingTask, _venueTask;
   Future<void>? _bookingForcedRun, _venueForcedRun;
-  bool _disposed = false;
   int _generation = 0;
   int _bookingRevision = 0;
 
@@ -56,9 +54,7 @@ class LibraryController extends ChangeNotifier {
     _publish();
   }
 
-  void _publish() {
-    if (!_disposed) notifyListeners();
-  }
+  void _publish() => notifyListeners();
 
   Future<void> load({bool force = false}) =>
       Future.wait([loadVenues(force: force), loadBookings(force: force)]);
@@ -74,7 +70,7 @@ class LibraryController extends ChangeNotifier {
     void Function(Future<void>?) setForcedRun,
     Future<void> Function(bool) fetch,
   ) {
-    if (_disposed && !submitting) return Future.value();
+    if (isDisposed && !submitting) return Future.value();
     final inFlight = slot();
     if (inFlight == null) {
       setForcedRun(null);
@@ -112,7 +108,7 @@ class LibraryController extends ChangeNotifier {
     late final Future<void> run;
     run = inFlight
         .then((_) async {
-          if (_disposed || epoch != _generation) return;
+          if (isDisposed || epoch != _generation) return;
           late final Future<void> task;
           task = fetch(true).whenComplete(() {
             if (identical(slot(), task)) setSlot(null);
@@ -165,7 +161,7 @@ class LibraryController extends ChangeNotifier {
     final deadline = ReadDeadline<T>(Future<T>.sync(read), stallDeadline);
     _deadlines[key]?.discard();
     _deadlines[key] = deadline;
-    if (_disposed) deadline.stopTimer();
+    if (isDisposed) deadline.stopTimer();
     try {
       return await deadline.result;
     } finally {
@@ -224,7 +220,7 @@ class LibraryController extends ChangeNotifier {
   /// The page has already obtained explicit confirmation for this action.
   Future<void> perform(LibraryBooking booking, String action) async {
     final key = '${booking.id}/$action';
-    if (_disposed || submitting || uncertainActions.contains(key)) return;
+    if (isDisposed || submitting || uncertainActions.contains(key)) return;
     submitting = true;
     uncertainActions.add(key);
     _publish();
@@ -265,7 +261,6 @@ class LibraryController extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     for (final read in _deadlines.values) {
       if (submitting) {
         read.stopTimer();

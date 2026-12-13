@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/diagnostic_log.dart';
 import 'package:ginkgo_mirror/application/read_deadline.dart';
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 
 /// A presentation result, including a usable stale value when refresh failed.
 class SectionResult<T> {
@@ -19,7 +19,7 @@ class SectionResult<T> {
 
 /// Independent section refreshes preserve content and join overlapping reads.
 /// Disposing a section prevents a previous provider's late response resurfacing.
-class RefreshSection<T> extends ChangeNotifier {
+class RefreshSection<T> extends SafeChangeNotifier {
   RefreshSection({this.stallDeadline = const Duration(minutes: 3)});
 
   /// How long a read may stay in flight before the section stops waiting.
@@ -36,7 +36,6 @@ class RefreshSection<T> extends ChangeNotifier {
   /// Typed code behind [error]; `null` for a local exception or a stall.
   FailureCode? failure;
   bool loading = false;
-  bool _disposed = false;
   Future<void>? _task;
   Future<void>? _forcedRun;
   int _generation = 0;
@@ -93,7 +92,7 @@ class RefreshSection<T> extends ChangeNotifier {
     late final Future<void> run;
     run = inFlight
         .then((_) async {
-          if (_disposed || epoch != _generation) return;
+          if (isDisposed || epoch != _generation) return;
           _task = run;
           await _refresh(read, fallbackError);
         })
@@ -108,7 +107,7 @@ class RefreshSection<T> extends ChangeNotifier {
     Future<SectionResult<T>> Function() read,
     String fallbackError,
   ) async {
-    if (_disposed) return;
+    if (isDisposed) return;
     final epoch = _generation;
     loading = true;
     error = null;
@@ -122,18 +121,18 @@ class RefreshSection<T> extends ChangeNotifier {
     _deadline = deadline;
     try {
       final result = await deadline.result;
-      if (_disposed || epoch != _generation) return;
+      if (isDisposed || epoch != _generation) return;
       if (result.value != null) value = result.value;
       error = result.error;
       failure = result.failure;
     } catch (_) {
-      if (_disposed || epoch != _generation) return;
+      if (isDisposed || epoch != _generation) return;
       DiagnosticLog.shared.record(null, showHint: false);
       error = fallbackError;
     } finally {
       deadline.stopTimer();
       if (identical(_deadline, deadline)) _deadline = null;
-      if (!_disposed && epoch == _generation) {
+      if (!isDisposed && epoch == _generation) {
         loading = false;
         notifyListeners();
       }
@@ -142,7 +141,6 @@ class RefreshSection<T> extends ChangeNotifier {
 
   @override
   void dispose() {
-    _disposed = true;
     _deadline?.discard();
     _deadline = null;
     super.dispose();

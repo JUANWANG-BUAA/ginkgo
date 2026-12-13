@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
+import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
 
 /// Keeps the existing account-scoped digest list and atomic replacement format.
@@ -19,7 +20,9 @@ class CourseVisibilityFileStore {
   Future<File> _file() async {
     final directory = await _supportDirectory();
     final digest = sha256.convert(utf8.encode(account));
-    return File('${directory.path}/course-visibility-$digest.json');
+    return File(
+      '${directory.path}${Platform.pathSeparator}course-visibility-$digest.json',
+    );
   }
 
   Future<Set<String>> read() async {
@@ -36,11 +39,7 @@ class CourseVisibilityFileStore {
   }
 
   Future<void> write(Set<String> value) async {
-    final file = await _file();
-    await file.parent.create(recursive: true);
-    final temporary = File('${file.path}.tmp');
-    await temporary.writeAsString(jsonEncode(value.toList()), flush: true);
-    await temporary.rename(file.path);
+    await writeFileAtomically(await _file(), jsonEncode(value.toList()));
   }
 
   CourseVisibility createController() =>

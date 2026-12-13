@@ -6,6 +6,8 @@ import 'package:crypto/crypto.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/serial_queue.dart';
+import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
 
 /// Lightweight pointer to the last signed-in account for 0ms offline-first
 /// startup. Never stores credentials, cookies, or tokens.
@@ -41,21 +43,28 @@ class OfflineCacheStore {
   static const int _maxCachedWeeks = 4;
 
   final Future<Directory> Function() _supportDirectory;
-  Future<void> _serial = Future.value();
+  final _queue = SerialTaskQueue();
   Future<Directory>? _cachedRootFuture;
   final Map<String, String> _digestCache = <String, String>{};
   final Map<String, Map<String, Object?>?> _accountCache =
       <String, Map<String, Object?>?>{};
 
-  Future<T> _enqueue<T>(Future<T> Function() work) {
-    final next = _serial.then((_) => work());
-    _serial = next.then<void>((_) {}, onError: (Object _, StackTrace _) {});
-    return next;
-  }
+  Future<T> _enqueue<T>(Future<T> Function() work) => _queue.run(work);
 
   Future<Directory> _cacheDir() async {
-    final root = await (_cachedRootFuture ??= _supportDirectory());
-    return Directory('${root.path}/offline-cache-v1');
+    Future<Directory> resolveRoot() {
+      final existing = _cachedRootFuture;
+      if (existing != null) return existing;
+      late final Future<Directory> created;
+      created = _supportDirectory().catchError((Object error, StackTrace stack) {
+        if (identical(_cachedRootFuture, created)) _cachedRootFuture = null;
+        Error.throwWithStackTrace(error, stack);
+      });
+      return _cachedRootFuture = created;
+    }
+
+    final root = await resolveRoot();
+    return Directory('${root.path}${Platform.pathSeparator}offline-cache-v1');
   }
 
   String _accountDigest(String account) {
@@ -66,11 +75,13 @@ class OfflineCacheStore {
     );
   }
 
-  Future<File> _hintFile() async =>
-      File('${(await _cacheDir()).path}/session-hint-v1.json');
+  Future<File> _hintFile() async => File(
+    '${(await _cacheDir()).path}${Platform.pathSeparator}session-hint-v1.json',
+  );
 
-  Future<File> _accountFile(String account) async =>
-      File('${(await _cacheDir()).path}/acct-${_accountDigest(account)}.json');
+  Future<File> _accountFile(String account) async => File(
+    '${(await _cacheDir()).path}${Platform.pathSeparator}acct-${_accountDigest(account)}.json',
+  );
 
   Future<Map<String, Object?>?> _readAccountRoot(String account) async {
     final digest = _accountDigest(account);
@@ -82,12 +93,8 @@ class OfflineCacheStore {
     return decoded;
   }
 
-  Future<void> _atomicWrite(File file, Map<String, Object?> data) async {
-    await file.parent.create(recursive: true);
-    final tmp = File('${file.path}.tmp');
-    await tmp.writeAsString(jsonEncode(data), flush: true);
-    await tmp.rename(file.path);
-  }
+  Future<void> _atomicWrite(File file, Map<String, Object?> data) =>
+      writeFileAtomically(file, jsonEncode(data));
 
   Future<Map<String, Object?>?> _readJson(File file) async {
     if (!await file.exists()) return null;
@@ -102,7 +109,7 @@ class OfflineCacheStore {
     return null;
   }
 
-  Future<OfflineSessionHint?> readSessionHint() async {
+  Future<OfflineSessionHint?> readSessionHint() => _enqueue(() async {
     try {
       final map = await _readJson(await _hintFile());
       if (map == null) return null;
@@ -124,7 +131,7 @@ class OfflineCacheStore {
     } catch (_) {
       return null;
     }
-  }
+  });
 
   Future<void> saveSessionHint(OfflineSessionHint hint) => _enqueue(() async {
     if (hint.account.trim().isEmpty) return;
@@ -177,7 +184,7 @@ class OfflineCacheStore {
   Future<TodayResponse?> readToday(
     String account, {
     FailureCode? attachFailure,
-  }) async {
+  }) => _enqueue(() async {
     if (account.trim().isEmpty) return null;
     try {
       final root = await _readAccountRoot(account);
@@ -187,7 +194,7 @@ class OfflineCacheStore {
     } catch (_) {
       return null;
     }
-  }
+  });
 
   Future<void> saveSchedule(
     String account,
@@ -228,7 +235,7 @@ class OfflineCacheStore {
     String? termId,
     int? week,
     FailureCode? attachFailure,
-  }) async {
+  }) => _enqueue(() async {
     if (account.trim().isEmpty) return null;
     try {
       final root = await _readAccountRoot(account);
@@ -258,7 +265,7 @@ class OfflineCacheStore {
     } catch (_) {
       return null;
     }
-  }
+  });
 
   Future<void> saveHomework(String account, HomeworkResponse value) =>
       _enqueue(() async {
@@ -281,7 +288,7 @@ class OfflineCacheStore {
   Future<HomeworkResponse?> readHomework(
     String account, {
     FailureCode? attachFailure,
-  }) async {
+  }) => _enqueue(() async {
     if (account.trim().isEmpty) return null;
     try {
       final root = await _readAccountRoot(account);
@@ -291,7 +298,7 @@ class OfflineCacheStore {
     } catch (_) {
       return null;
     }
-  }
+  });
 
   static Map<String, Object?> _encodeToday(TodayResponse v) => {
     'date': v.date,

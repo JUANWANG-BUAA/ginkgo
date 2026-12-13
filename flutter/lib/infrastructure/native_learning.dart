@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 import '../application/contracts.dart';
 import '../application/learning.dart';
 import '../application/learning_context.dart';
@@ -35,8 +37,14 @@ List<CourseAnnouncement> _announcements(live.CourseAnnouncementsResponse r) =>
       ),
     );
 
-CourseAnnouncementDetail _detail(live.CourseAnnouncementDetailResponse r) {
-  final d = r.data!;
+@visibleForTesting
+CourseAnnouncementDetail decodeAnnouncementDetail(
+  live.CourseAnnouncementDetailResponse r,
+) {
+  final d = r.data;
+  if (r.failure != null || d == null) {
+    throw StateError('公告详情读取失败，请重试或前往官网');
+  }
   return CourseAnnouncementDetail(
     id: d.id,
     title: d.title,
@@ -99,7 +107,10 @@ List<LearningColumn> _columns(live.LearningColumnsResponse r) {
   );
 }
 
-LearningCapabilities _capabilities(live.LearningCapabilitiesResponse r) {
+@visibleForTesting
+LearningCapabilities decodeLearningCapabilities(
+  live.LearningCapabilitiesResponse r,
+) {
   String state(live.LearningCapabilityStateDto value) => switch (value) {
     live.LearningCapabilityStateDto.unknown => 'unknown',
     live.LearningCapabilityStateDto.available => 'available',
@@ -109,7 +120,10 @@ LearningCapabilities _capabilities(live.LearningCapabilitiesResponse r) {
     live.LearningCapabilityStateDto.protocolChanged => 'protocolChanged',
     live.LearningCapabilityStateDto.accessDenied => 'accessDenied',
   };
-  final d = r.data!;
+  final d = r.data;
+  if (r.failure != null || d == null) {
+    throw StateError('学习接口状态暂不可用');
+  }
   return LearningCapabilities(
     columns: state(d.columns),
     announcements: state(d.announcements),
@@ -127,98 +141,42 @@ mixin NativeLearning
         CourseResourceGateway,
         CourseAssessmentGateway,
         CourseLearningContextGateway {
-  String? get _owner => expectedAccount;
-
   String? get expectedAccount;
 
-  @override
-  Future<LearningRead<List<LearningCourse>>> learningCourses({
-    bool forceRefresh = false,
-  }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () =>
-            live.learningCourses(expectedAccount: _owner!, force: forceRefresh),
-      ),
-      (r) => r.failure,
-    );
-    return projectLearningRead(failure: r.failure, data: _courses(r));
+  String? get _boundOwner {
+    final owner = expectedAccount;
+    return owner != null && owner.isNotEmpty ? owner : null;
   }
 
-  @override
-  Future<LearningRead<List<CourseAnnouncement>>> courseAnnouncements(
-    String course, {
-    bool forceRefresh = false,
-  }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () => live.courseAnnouncements(
-          expectedAccount: _owner!,
-          course: course,
-          force: forceRefresh,
-        ),
-      ),
-      (r) => r.failure,
-    );
-    return projectLearningRead(failure: r.failure, data: _announcements(r));
+  String _requireOwner() {
+    final owner = _boundOwner;
+    if (owner == null) throw StateError('账号未绑定');
+    return owner;
   }
 
-  @override
-  Future<CourseAnnouncementDetail> courseAnnouncementDetail(
-    String course,
-    String id,
-  ) async => _detail(
-    await boundedNativeRead(
-      () => live.courseAnnouncementDetail(
-        expectedAccount: _owner!,
-        course: course,
-        id: id,
-      ),
-    ),
-  );
-
-  @override
-  Future<LearningRead<CourseResourcePage>> courseResources(
-    String course, {
-    String? folder,
-    int page = 1,
-    bool forceRefresh = false,
+  Future<LearningRead<T>> _readSnapshot<R, T>({
+    required T emptyData,
+    required Future<R> Function(String owner) fetch,
+    required FailureCode? Function(R) failureOf,
+    required T Function(R) project,
   }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () => live.courseResources(
-          expectedAccount: _owner!,
-          course: course,
-          folder: folder,
-          page: page,
-          force: forceRefresh,
-        ),
-      ),
-      (r) => r.failure,
+    final owner = _boundOwner;
+    if (owner == null) {
+      return LearningRead(
+        emptyData,
+        stale: true,
+        failure: FailureCode.sessionExpired,
+      );
+    }
+    final response = await learningSnapshots.read(
+      owner,
+      () => boundedNativeRead(() => fetch(owner)),
+      failureOf,
     );
-    return projectLearningRead(failure: r.failure, data: _resources(r));
-  }
-
-  @override
-  Future<LearningRead<List<CourseAssessment>>> courseAssessments(
-    String course, {
-    bool forceRefresh = false,
-  }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () => live.courseAssessments(
-          expectedAccount: _owner!,
-          course: course,
-          force: forceRefresh,
-        ),
-      ),
-      (r) => r.failure,
+    return projectLearningRead(
+      failure: failureOf(response),
+      data: project(response),
     );
-    return projectLearningRead(failure: r.failure, data: _assessments(r));
   }
 
   LearningDownload _download(live.HomeworkFileDownloadResponse r) {
@@ -229,126 +187,202 @@ mixin NativeLearning
   }
 
   @override
+  Future<LearningRead<List<LearningCourse>>> learningCourses({
+    bool forceRefresh = false,
+  }) => _readSnapshot(
+    emptyData: const [],
+    fetch: (owner) =>
+        live.learningCourses(expectedAccount: owner, force: forceRefresh),
+    failureOf: (r) => r.failure,
+    project: _courses,
+  );
+
+  @override
+  Future<LearningRead<List<CourseAnnouncement>>> courseAnnouncements(
+    String course, {
+    bool forceRefresh = false,
+  }) => _readSnapshot(
+    emptyData: const [],
+    fetch: (owner) => live.courseAnnouncements(
+      expectedAccount: owner,
+      course: course,
+      force: forceRefresh,
+    ),
+    failureOf: (r) => r.failure,
+    project: _announcements,
+  );
+
+  @override
+  Future<CourseAnnouncementDetail> courseAnnouncementDetail(
+    String course,
+    String id,
+  ) async {
+    final owner = _requireOwner();
+    return decodeAnnouncementDetail(
+      await boundedNativeRead(
+        () => live.courseAnnouncementDetail(
+          expectedAccount: owner,
+          course: course,
+          id: id,
+        ),
+      ),
+    );
+  }
+
+  @override
+  Future<LearningRead<CourseResourcePage>> courseResources(
+    String course, {
+    String? folder,
+    int page = 1,
+    bool forceRefresh = false,
+  }) => _readSnapshot(
+    emptyData: CourseResourcePage(const [], page, false),
+    fetch: (owner) => live.courseResources(
+      expectedAccount: owner,
+      course: course,
+      folder: folder,
+      page: page,
+      force: forceRefresh,
+    ),
+    failureOf: (r) => r.failure,
+    project: _resources,
+  );
+
+  @override
+  Future<LearningRead<List<CourseAssessment>>> courseAssessments(
+    String course, {
+    bool forceRefresh = false,
+  }) => _readSnapshot(
+    emptyData: const [],
+    fetch: (owner) => live.courseAssessments(
+      expectedAccount: owner,
+      course: course,
+      force: forceRefresh,
+    ),
+    failureOf: (r) => r.failure,
+    project: _assessments,
+  );
+
+  @override
   Future<LearningDownload> courseResourceDownload(
     String course,
     String id, {
     String? folder,
     int page = 1,
-  }) async => _download(
-    await boundedNativeWrite(
-      () => live.courseResourceDownload(
-        expectedAccount: _owner!,
-        course: course,
-        folder: folder,
-        page: page,
-        id: id,
+  }) async {
+    final owner = _requireOwner();
+    return _download(
+      await boundedNativeWrite(
+        () => live.courseResourceDownload(
+          expectedAccount: owner,
+          course: course,
+          folder: folder,
+          page: page,
+          id: id,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Future<LearningDownload> courseAnnouncementAttachment(
     String course,
     String id,
     String file,
-  ) async => _download(
-    await boundedNativeWrite(
-      () => live.courseAnnouncementAttachment(
-        expectedAccount: _owner!,
-        course: course,
-        id: id,
-        file: file,
+  ) async {
+    final owner = _requireOwner();
+    return _download(
+      await boundedNativeWrite(
+        () => live.courseAnnouncementAttachment(
+          expectedAccount: owner,
+          course: course,
+          id: id,
+          file: file,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Future<LearningRead<List<LearningColumn>>> learningColumns(
     String course, {
     bool forceRefresh = false,
-  }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () => live.courseLearningColumns(
-          expectedAccount: _owner!,
-          course: course,
-          force: forceRefresh,
-        ),
-      ),
-      (r) => r.failure,
-    );
-    return projectLearningRead(failure: r.failure, data: _columns(r));
-  }
+  }) => _readSnapshot(
+    emptyData: const [],
+    fetch: (owner) => live.courseLearningColumns(
+      expectedAccount: owner,
+      course: course,
+      force: forceRefresh,
+    ),
+    failureOf: (r) => r.failure,
+    project: _columns,
+  );
 
   @override
-  Future<LearningCapabilities> learningCapabilities(String course) async =>
-      _capabilities(
-        await boundedNativeRead(
-          () => live.courseLearningCapabilities(
-            expectedAccount: _owner!,
-            course: course,
-          ),
+  Future<LearningCapabilities> learningCapabilities(String course) async {
+    final owner = _requireOwner();
+    return decodeLearningCapabilities(
+      await boundedNativeRead(
+        () => live.courseLearningCapabilities(
+          expectedAccount: owner,
+          course: course,
         ),
-      );
+      ),
+    );
+  }
 
   @override
   Future<LearningRead<List<CourseAnnouncement>>> courseAnnouncementsIn(
     String course,
     String column, {
     bool forceRefresh = false,
-  }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () => live.courseAnnouncementsIn(
-          expectedAccount: _owner!,
-          course: course,
-          column: column,
-          force: forceRefresh,
-        ),
-      ),
-      (r) => r.failure,
-    );
-    return projectLearningRead(failure: r.failure, data: _announcements(r));
-  }
+  }) => _readSnapshot(
+    emptyData: const [],
+    fetch: (owner) => live.courseAnnouncementsIn(
+      expectedAccount: owner,
+      course: course,
+      column: column,
+      force: forceRefresh,
+    ),
+    failureOf: (r) => r.failure,
+    project: _announcements,
+  );
 
   @override
   Future<CourseAnnouncementDetail> courseAnnouncementDetailIn(
     String course,
     String column,
     String id,
-  ) async => _detail(
-    await boundedNativeRead(
-      () => live.courseAnnouncementDetailIn(
-        expectedAccount: _owner!,
-        course: course,
-        column: column,
-        id: id,
+  ) async {
+    final owner = _requireOwner();
+    return decodeAnnouncementDetail(
+      await boundedNativeRead(
+        () => live.courseAnnouncementDetailIn(
+          expectedAccount: owner,
+          course: course,
+          column: column,
+          id: id,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Future<LearningRead<List<CourseAssessment>>> courseAssessmentsIn(
     String course,
     String column, {
     bool forceRefresh = false,
-  }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () => live.courseAssessmentsIn(
-          expectedAccount: _owner!,
-          course: course,
-          column: column,
-          force: forceRefresh,
-        ),
-      ),
-      (r) => r.failure,
-    );
-    return projectLearningRead(failure: r.failure, data: _assessments(r));
-  }
+  }) => _readSnapshot(
+    emptyData: const [],
+    fetch: (owner) => live.courseAssessmentsIn(
+      expectedAccount: owner,
+      course: course,
+      column: column,
+      force: forceRefresh,
+    ),
+    failureOf: (r) => r.failure,
+    project: _assessments,
+  );
 
   @override
   Future<LearningRead<CourseResourcePage>> courseResourcesAt(
@@ -356,22 +390,18 @@ mixin NativeLearning
     List<String> path = const [],
     int page = 1,
     bool forceRefresh = false,
-  }) async {
-    final r = await learningSnapshots.read(
-      _owner!,
-      () => boundedNativeRead(
-        () => live.courseResourcesAt(
-          expectedAccount: _owner!,
-          course: course,
-          path: path,
-          page: page,
-          force: forceRefresh,
-        ),
-      ),
-      (r) => r.failure,
-    );
-    return projectLearningRead(failure: r.failure, data: _resources(r));
-  }
+  }) => _readSnapshot(
+    emptyData: CourseResourcePage(const [], page, false),
+    fetch: (owner) => live.courseResourcesAt(
+      expectedAccount: owner,
+      course: course,
+      path: path,
+      page: page,
+      force: forceRefresh,
+    ),
+    failureOf: (r) => r.failure,
+    project: _resources,
+  );
 
   @override
   Future<LearningDownload> courseResourceDownloadAt(
@@ -379,17 +409,20 @@ mixin NativeLearning
     String id, {
     List<String> path = const [],
     int page = 1,
-  }) async => _download(
-    await boundedNativeWrite(
-      () => live.courseResourceDownloadAt(
-        expectedAccount: _owner!,
-        course: course,
-        path: path,
-        page: page,
-        id: id,
+  }) async {
+    final owner = _requireOwner();
+    return _download(
+      await boundedNativeWrite(
+        () => live.courseResourceDownloadAt(
+          expectedAccount: owner,
+          course: course,
+          path: path,
+          page: page,
+          id: id,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   @override
   Future<LearningDownload> courseAnnouncementAttachmentIn(
@@ -397,15 +430,18 @@ mixin NativeLearning
     String column,
     String id,
     String file,
-  ) async => _download(
-    await boundedNativeWrite(
-      () => live.courseAnnouncementAttachmentIn(
-        expectedAccount: _owner!,
-        course: course,
-        column: column,
-        id: id,
-        file: file,
+  ) async {
+    final owner = _requireOwner();
+    return _download(
+      await boundedNativeWrite(
+        () => live.courseAnnouncementAttachmentIn(
+          expectedAccount: owner,
+          course: course,
+          column: column,
+          id: id,
+          file: file,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

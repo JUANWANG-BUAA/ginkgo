@@ -15,6 +15,25 @@ class _TimedEntry<T> {
   bool isFresh(DateTime now, Duration ttl) => now.difference(savedAt) <= ttl;
 }
 
+/// Memory-only CGYY booking form draft bound to one gateway session.
+/// Never persisted to disk and always cleared on sign-out or cache clear so
+/// personal contact fields cannot leak across accounts.
+final class CgyyDraftSnapshot {
+  const CgyyDraftSnapshot({
+    required this.phone,
+    required this.theme,
+    required this.count,
+    required this.content,
+    required this.joiners,
+  });
+
+  final String phone;
+  final String theme;
+  final String count;
+  final String content;
+  final String joiners;
+}
+
 /// Process-local, memory-only session cache for secondary account views
 /// (campus card, network fee/traffic, finance income, library loans).
 ///
@@ -31,6 +50,7 @@ final class SessionMemoryCache {
   Expando<_TimedEntry<NetworkAccountReport>> _networkAccount = Expando();
   Expando<_TimedEntry<FinanceIncomeReport>> _finance = Expando();
   Expando<Map<int, _TimedEntry<LibraryLoanPage>>> _libraryLoans = Expando();
+  Expando<Map<String, CgyyDraftSnapshot>> _cgyyDrafts = Expando();
 
   CampusCardBalanceResponse? readCampusCard(Object gateway) =>
       _fresh(_campusCard[gateway]);
@@ -67,11 +87,24 @@ final class SessionMemoryCache {
     _libraryLoans[gateway]?.clear();
   }
 
+  CgyyDraftSnapshot? readCgyyDraft(Object gateway, String key) =>
+      _cgyyDrafts[gateway]?[key];
+
+  void writeCgyyDraft(Object gateway, String key, CgyyDraftSnapshot draft) {
+    final drafts = _cgyyDrafts[gateway] ??= <String, CgyyDraftSnapshot>{};
+    drafts[key] = draft;
+  }
+
+  void clearCgyyDraft(Object gateway, String key) {
+    _cgyyDrafts[gateway]?.remove(key);
+  }
+
   void clearAll() {
     _campusCard = Expando();
     _networkAccount = Expando();
     _finance = Expando();
     _libraryLoans = Expando();
+    _cgyyDrafts = Expando();
   }
 
   T? _fresh<T>(_TimedEntry<T>? entry) {

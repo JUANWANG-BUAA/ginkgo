@@ -42,7 +42,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
   late RefreshSection<LearningRead<List<LearningColumn>>> columns;
   String? announcementColumn, assessmentColumn, linkError;
   List<CourseResource> path = [];
-  int page = 1, epoch = 0;
+  int page = 1, _courseEpoch = 0, _navEpoch = 0;
   String resourceQuery = '';
   LearningCourseTab tab = LearningCourseTab.resources;
   late LearningPorts ports = LearningPorts.resolve(widget.service);
@@ -52,8 +52,15 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
     _attach();
   }
 
-  bool current(int e) =>
-      mounted && e == epoch && (widget.isOwnerCurrent?.call() ?? true);
+  bool _isCourseCurrent(int courseEpoch) =>
+      mounted &&
+      courseEpoch == _courseEpoch &&
+      (widget.isOwnerCurrent?.call() ?? true);
+
+  bool current(int navEpoch) =>
+      mounted &&
+      navEpoch == _navEpoch &&
+      (widget.isOwnerCurrent?.call() ?? true);
   void _changed() {
     if (mounted) setState(() {});
   }
@@ -81,7 +88,8 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
     if (oldWidget.service != widget.service ||
         oldWidget.course.id != widget.course.id ||
         oldWidget.accountId != widget.accountId) {
-      epoch++;
+      _courseEpoch++;
+      _navEpoch++;
       _detach();
       path = [];
       page = 1;
@@ -96,7 +104,8 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
 
   @override
   void dispose() {
-    epoch++;
+    _courseEpoch++;
+    _navEpoch++;
     _detach();
     super.dispose();
   }
@@ -104,13 +113,14 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
   Future<void> _columns({bool force = false}) async {
     final service = widget.service;
     if (service is! CourseLearningContextGateway) return;
-    final e = epoch, target = columns;
+    final courseEpoch = _courseEpoch;
+    final target = columns;
     await learningRefresh(
       target,
       () => service.learningColumns(widget.course.id, forceRefresh: force),
       force,
     );
-    if (!current(e) || target.error != null) return;
+    if (!_isCourseCurrent(courseEpoch) || target.error != null) return;
     final rows = target.value?.data ?? [];
     String? selected(String? old, String kind) {
       final options = rows.where((c) => c.kind == kind).toList();
@@ -233,7 +243,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
   }
 
   void _navigate(List<CourseResource> nextPath, int nextPage) {
-    epoch++;
+    _navEpoch++;
     resources.dispose();
     resources = RefreshSection()..addListener(_changed);
     setState(() {
@@ -258,7 +268,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
           CupertinoButton(
             key: ValueKey('learning-column-${c.id}'),
             onPressed: () {
-              epoch++;
+              _navEpoch++;
               if (kind == 'announcement') {
                 announcements.dispose();
                 announcements = RefreshSection()..addListener(_changed);
@@ -311,7 +321,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
   Future<void> _showHealth() async {
     final learningContext = ports.context;
     if (learningContext == null) return;
-    final e = epoch;
+    final courseEpoch = _courseEpoch;
     String content;
     try {
       final health = await learningContext.learningCapabilities(
@@ -336,7 +346,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
     } catch (_) {
       content = '暂未取得接口状态。';
     }
-    if (!mounted || !current(e)) return;
+    if (!mounted || !_isCourseCurrent(courseEpoch)) return;
     await showCupertinoDialog<void>(
       context: context,
       builder: (context) => CupertinoAlertDialog(
@@ -353,8 +363,9 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
   }
 
   Future<void> _openSource() async {
-    final e = epoch;
-    if (!await openSchoolLink(context, widget.course.sourceUrl) && current(e)) {
+    final courseEpoch = _courseEpoch;
+    if (!await openSchoolLink(context, widget.course.sourceUrl) &&
+        _isCourseCurrent(courseEpoch)) {
       setState(() => linkError = schoolLinkError);
     }
   }
@@ -488,7 +499,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
                         key: ValueKey('learning-announcement-${a.id}'),
                         announcement: a,
                         onTap: () {
-                          final e = epoch;
+                          final navEpoch = _navEpoch;
                           Navigator.of(context).push(
                             CupertinoPageRoute<void>(
                               builder: (_) => LearningAnnouncementPage(
@@ -497,7 +508,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
                                 column: announcementColumn,
                                 announcement: a,
                                 saveFile: widget.saveFile,
-                                isCurrent: () => current(e),
+                                isCurrent: () => current(navEpoch),
                               ),
                             ),
                           );
@@ -517,13 +528,13 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
                 hasContext: hasContext,
                 saveFile: widget.saveFile,
                 contextToken:
-                    '${widget.accountId}/${widget.course.id}/${path.map((f) => f.id).join('/')}/$page/$epoch',
+                    '${widget.accountId}/${widget.course.id}/${path.map((f) => f.id).join('/')}/$page/$_navEpoch',
                 onQueryChanged: (value) =>
                     setState(() => resourceQuery = value),
                 onNavigate: _navigate,
                 onRefresh: () => _resources(force: true),
                 onDownload: _download,
-                isCurrent: () => current(epoch),
+                isCurrent: () => current(_navEpoch),
               )
             else
               AppleSection(

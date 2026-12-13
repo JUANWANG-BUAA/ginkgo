@@ -3,9 +3,11 @@ import 'dart:convert';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+
 /// User classification, isolated by account and upstream system. SPOC and
 /// iClass course IDs are never interchangeable. Store digests, not course names.
-class CourseVisibility extends ChangeNotifier {
+class CourseVisibility extends SafeChangeNotifier {
   /// In-memory unless persistence callbacks are injected at the composition root.
   CourseVisibility(this.account, {this.save, this.load});
   final String account;
@@ -20,18 +22,7 @@ class CourseVisibility extends ChangeNotifier {
   String? error;
   Future<void> _pending = Future.value();
   Future<void>? _restoring;
-  bool _disposed = false;
   final Map<String, bool> _changesBeforeRestore = {};
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
-  }
-
-  @override
-  void notifyListeners() {
-    if (!_disposed) super.notifyListeners();
-  }
 
   String _key(String system, String id) =>
       sha256.convert(utf8.encode('$system:$id')).toString();
@@ -43,7 +34,7 @@ class CourseVisibility extends ChangeNotifier {
   /// Explicit retry after a failed read. Re-opens the restore path and applies
   /// any changes queued while the previous restore was still running.
   Future<void> retryRestore() {
-    if (!loadFailed || _disposed) return Future.value();
+    if (!loadFailed || isDisposed) return Future.value();
     loadFailed = false;
     error = null;
     _restoring = null;
@@ -54,10 +45,11 @@ class CourseVisibility extends ChangeNotifier {
     try {
       if (load != null) {
         final values = await load!();
-        if (_disposed) return;
+        if (isDisposed) return;
         _hidden.addAll(values);
       }
     } catch (_) {
+      if (isDisposed) return;
       // Stay not-ready: switches stay disabled and nothing is saved until a
       // retry reads the stored range successfully.
       loadFailed = true;
@@ -80,7 +72,7 @@ class CourseVisibility extends ChangeNotifier {
   }
 
   Future<void> setHidden(String system, String id, bool hidden) {
-    if (loadFailed || _disposed) return Future.value();
+    if (loadFailed || isDisposed) return Future.value();
     final key = _key(system, id);
     if (!ready) _changesBeforeRestore[key] = hidden;
     if (hidden) {
@@ -92,14 +84,15 @@ class CourseVisibility extends ChangeNotifier {
     notifyListeners();
     _pending = _pending
         .then((_) async {
-          if (_disposed) return;
+          if (isDisposed) return;
           await restore();
-          if (_disposed || !ready || loadFailed) return;
+          if (isDisposed || !ready || loadFailed) return;
           final snapshot = Set<String>.of(_hidden);
           if (save != null) {
             try {
               await save!(snapshot);
             } catch (e) {
+              if (isDisposed) return;
               error = '课程范围已应用，但未能保存到本机';
               loadFailed = true;
               notifyListeners();
@@ -108,7 +101,7 @@ class CourseVisibility extends ChangeNotifier {
           }
         })
         .catchError((Object e) {
-          if (_disposed) return;
+          if (isDisposed) return;
           error = '课程范围已应用，但未能保存到本机';
           loadFailed = true;
           notifyListeners();
@@ -130,16 +123,34 @@ class CourseVisibilityScope extends StatefulWidget {
   static CourseVisibility? of(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<_CourseVisibilityScope>()
       ?.notifier;
+
+  /// Non-subscribing lookup safe inside callbacks, async handlers, and
+  /// `didUpdateWidget`.
+  static CourseVisibility? read(BuildContext context) => context
+      .getInheritedWidgetOfExactType<_CourseVisibilityScope>()
+      ?.notifier;
   @override
   State<CourseVisibilityScope> createState() => _CourseVisibilityScopeState();
 }
 
 class _CourseVisibilityScopeState extends State<CourseVisibilityScope> {
-  late final controller = widget.controllerFactory(widget.account);
+  late CourseVisibility controller;
+
   @override
   void initState() {
     super.initState();
+    controller = widget.controllerFactory(widget.account);
     controller.restore();
+  }
+
+  @override
+  void didUpdateWidget(covariant CourseVisibilityScope oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.account != widget.account) {
+      controller.dispose();
+      controller = widget.controllerFactory(widget.account);
+      controller.restore();
+    }
   }
 
   @override

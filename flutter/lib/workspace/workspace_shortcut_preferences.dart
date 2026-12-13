@@ -4,11 +4,13 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+import 'package:ginkgo_mirror/application/serial_queue.dart';
 import 'package:path_provider/path_provider.dart';
 
 /// Local-only, account-bound preferences. A null selection means defaults;
 /// an empty selection is an intentional choice. Unknown IDs are retained.
-class WorkspaceShortcutPreferences extends ChangeNotifier {
+class WorkspaceShortcutPreferences extends SafeChangeNotifier {
   WorkspaceShortcutPreferences({
     required this.accountId,
     required this.demo,
@@ -32,44 +34,23 @@ class WorkspaceShortcutPreferences extends ChangeNotifier {
   bool loading = false;
   bool saving = false;
   String? error;
-  bool _disposed = false;
 
   // Reserve ordering before any async path lookup. A -> B -> A can create a
   // second controller while the first A still writes; its restore must wait
   // for that write rather than reading stale data or being overwritten later.
-  static final Map<String, Future<void>> _storageQueues = {};
+  static final _storageQueues = KeyedSerialTaskQueue();
 
   Future<T> _orderedStorage<T>(Future<T> Function() operation) {
     final root = storageRoot == null
         ? '<application-support>'
         : Directory(storageRoot!).absolute.path;
     final key = '$root/${sha256.convert(utf8.encode(accountId!))}';
-    final previous = _storageQueues[key] ?? Future<void>.value();
-    final result = previous.then((_) => operation());
-    final settled = result.then<void>(
-      (_) {},
-      onError: (Object _, StackTrace _) {},
-    );
-    _storageQueues[key] = settled;
-    unawaited(
-      settled.then((_) {
-        if (identical(_storageQueues[key], settled)) _storageQueues.remove(key);
-      }),
-    );
-    return result;
+    return _storageQueues.run(key, operation);
   }
 
   bool get memoryOnly => demo || accountId == null || accountId!.trim().isEmpty;
 
-  @override
-  void dispose() {
-    _disposed = true;
-    super.dispose();
-  }
-
-  void _changed() {
-    if (!_disposed) notifyListeners();
-  }
+  void _changed() => notifyListeners();
 
   static bool validIds(List<String> ids) =>
       ids.length <= maxItems &&
@@ -103,17 +84,19 @@ class WorkspaceShortcutPreferences extends ChangeNotifier {
   Future<File> _file() async {
     final root = storageRoot ?? (await getApplicationSupportDirectory()).path;
     final digest = sha256.convert(utf8.encode(accountId!));
-    return File('$root/workspace-shortcuts-$digest.json');
+    return File('$root${Platform.pathSeparator}workspace-shortcuts-$digest.json');
   }
 
   Future<String?> _read() async {
     final file = await _file();
-    // A missing file is the only normal fallback. Other I/O or schema errors
-    // leave editing locked until an explicit retry succeeds.
+    // A missing file (POSIX ENOENT=2, Windows ERROR_FILE_NOT_FOUND=2 or
+    // ERROR_PATH_NOT_FOUND=3) is the only normal fallback. Other I/O or schema
+    // errors leave editing locked until an explicit retry succeeds.
     try {
       return await file.readAsString();
     } on FileSystemException catch (error) {
-      if (error.osError?.errorCode == 2) return null;
+      final code = error.osError?.errorCode;
+      if (code == 2 || (Platform.isWindows && code == 3)) return null;
       rethrow;
     }
   }
@@ -125,9 +108,36 @@ class WorkspaceShortcutPreferences extends ChangeNotifier {
     // from sharing a temp file. Never delete the previous preference first.
     final staging = await file.parent.createTemp('.workspace-shortcuts-');
     try {
-      final temporary = File('${staging.path}/value.json');
+      final temporary = File(
+        '${staging.path}${Platform.pathSeparator}value.json',
+      );
       await temporary.writeAsString(source, flush: true);
-      await temporary.rename(file.path);
+      if (Platform.isWindows && await file.exists()) {
+        // Keep the Windows backup outside staging so staging cleanup can never
+        // delete the only backup if both replacement and rollback fail.
+        final backup = File(
+          '${file.path}.bak.${DateTime.now().microsecondsSinceEpoch}',
+        );
+        if (await backup.exists()) await backup.delete();
+        await file.rename(backup.path);
+        try {
+          await temporary.rename(file.path);
+        } catch (_) {
+          if (await backup.exists() && !await file.exists()) {
+            await backup.rename(file.path);
+          }
+          rethrow;
+        }
+        if (await backup.exists()) {
+          try {
+            await backup.delete();
+          } catch (_) {
+            // Replacement succeeded; stale backup cleanup is best-effort.
+          }
+        }
+      } else {
+        await temporary.rename(file.path);
+      }
     } finally {
       try {
         await staging.delete(recursive: true);
@@ -138,19 +148,19 @@ class WorkspaceShortcutPreferences extends ChangeNotifier {
   }
 
   Future<void> restore() async {
-    if (_disposed || loading || saving || ready) return;
+    if (isDisposed || loading || saving || ready) return;
     loading = true;
     error = null;
     _changed();
     try {
       final source = memoryOnly ? null : await _orderedStorage(read ?? _read);
       final restored = source == null ? null : decode(source);
-      if (_disposed) return;
+      if (isDisposed) return;
       _ids = restored;
       ready = true;
     } catch (_) {
       debugPrint('Shortcut preference read failed');
-      if (!_disposed) error = '无法读取常用服务偏好；为保护原设置，暂不能编辑。请重试。';
+      if (!isDisposed) error = '无法读取常用服务偏好；为保护原设置，暂不能编辑。请重试。';
     } finally {
       loading = false;
       _changed();
@@ -158,7 +168,7 @@ class WorkspaceShortcutPreferences extends ChangeNotifier {
   }
 
   Future<bool> save(List<String> ids) async {
-    if (_disposed || !ready || loading || saving) return false;
+    if (isDisposed || !ready || loading || saving) return false;
     if (!validIds(ids)) throw ArgumentError.value(ids, 'ids');
     final snapshot = List<String>.unmodifiable(ids);
     saving = true;
@@ -170,12 +180,12 @@ class WorkspaceShortcutPreferences extends ChangeNotifier {
           () => (write ?? _write)(jsonEncode({'version': 1, 'ids': snapshot})),
         );
       }
-      if (_disposed) return false;
+      if (isDisposed) return false;
       _ids = snapshot;
       return true;
     } catch (_) {
       debugPrint('Shortcut preference write failed');
-      if (!_disposed) error = '保存失败，原设置未更改。请重试保存。';
+      if (!isDisposed) error = '保存失败，原设置未更改。请重试保存。';
       return false;
     } finally {
       saving = false;

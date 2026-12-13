@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
 import 'package:ginkgo_mirror/application/contracts.dart' show FailureCode;
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 
 /// Allowlisted diagnostics only: no exception text, URLs, account or payloads.
 class DiagnosticEntry {
@@ -23,7 +22,7 @@ class DiagnosticEntry {
   String get summary => '${at.toUtc().toIso8601String()} code=$code';
 }
 
-class DiagnosticLog extends ChangeNotifier {
+class DiagnosticLog extends SafeChangeNotifier {
   static final shared = DiagnosticLog();
   final List<DiagnosticEntry> entries = [];
   DiagnosticEntry? current;

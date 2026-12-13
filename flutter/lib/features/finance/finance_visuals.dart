@@ -2,16 +2,12 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/failure_code.dart';
 import 'package:ginkgo_mirror/application/finance.dart';
+import 'package:ginkgo_mirror/shared/currency_format.dart';
 import 'package:ginkgo_mirror/widgets/liquid_vial_gauge.dart';
 import 'package:ginkgo_mirror/widgets/status_chip.dart';
 import 'package:ginkgo_mirror/widgets/telemetry_instrument_card.dart';
 
-String formatCompactYuan(int minor) {
-  final cents = minor.abs();
-  final whole = cents ~/ 100;
-  final fraction = (cents % 100).toString().padLeft(2, '0');
-  return '${minor < 0 ? '-' : ''}¥$whole.$fraction';
-}
+String formatCompactYuan(int minor) => formatCnyMinor(minor, spaced: false);
 
 /// Short currency label designed for narrow liquid-vial tick columns (<= 5 chars)
 /// so large balances never truncate into misleading smaller digits.

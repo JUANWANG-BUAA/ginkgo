@@ -60,6 +60,7 @@ class _SchedulePageState extends State<SchedulePage> {
   ScheduleViewMode viewMode = ScheduleViewMode.weekGrid;
   int selectedDay = 1;
   int requestId = 0;
+  int _accountEpoch = 0;
   String search = '';
   bool searchVisible = false;
   List<ScheduleCourse> sorted = [];
@@ -85,6 +86,7 @@ class _SchedulePageState extends State<SchedulePage> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.service != widget.service ||
         oldWidget.accountId != widget.accountId) {
+      _accountEpoch++;
       requestId++;
       data = null;
       error = null;
@@ -98,6 +100,7 @@ class _SchedulePageState extends State<SchedulePage> {
       sorted = [];
       filtered = [];
       _customCourses = const [];
+      _inspectedCourse = null;
       _customCoursesLoadFailed = false;
       days = {};
       weeks = {};
@@ -113,17 +116,17 @@ class _SchedulePageState extends State<SchedulePage> {
         : widget.fileActions.localFeatureStore;
     final account = widget.accountId?.trim();
     if (store == null || account == null || account.isEmpty) return;
-    final id = requestId;
+    final epoch = _accountEpoch;
     try {
       final raw = await store.read(account, kCustomScheduleNamespace);
-      if (!mounted || id != requestId) return;
+      if (!mounted || epoch != _accountEpoch) return;
       setState(() {
         _customCourses = CustomScheduleCourse.decodeList(raw);
         _customCoursesLoadFailed = false;
         if (data != null) _rebuildMergedCourses(data!);
       });
     } catch (_) {
-      if (mounted && id == requestId) _customCoursesLoadFailed = true;
+      if (mounted && epoch == _accountEpoch) _customCoursesLoadFailed = true;
     }
   }
 
@@ -298,9 +301,9 @@ class _SchedulePageState extends State<SchedulePage> {
   Future<void> _openCustomCourseEditor({CustomScheduleCourse? existing}) async {
     final snapshot = data;
     if (snapshot == null) return;
-    final epoch = requestId;
+    final epoch = _accountEpoch;
     await _customCoursesRestore;
-    if (!mounted || epoch != requestId) return;
+    if (!mounted || epoch != _accountEpoch) return;
     if (_customCoursesLoadFailed) {
       setState(() => notice = '未能读取已有自建课程，为避免覆盖旧记录，已暂停修改。');
       return;
@@ -310,7 +313,7 @@ class _SchedulePageState extends State<SchedulePage> {
       initialWeek: snapshot.weekNumber,
       existing: existing,
     );
-    if (outcome == null || !mounted || epoch != requestId) return;
+    if (outcome == null || !mounted || epoch != _accountEpoch) return;
     final next = List<CustomScheduleCourse>.of(_customCourses);
     if (outcome.deletedId != null) {
       next.removeWhere((c) => c.id == outcome.deletedId);
@@ -318,9 +321,10 @@ class _SchedulePageState extends State<SchedulePage> {
       next.removeWhere((c) => c.id == outcome.saved!.id);
       next.add(outcome.saved!);
     }
+    final latestSnapshot = data ?? snapshot;
     setState(() {
       _customCourses = next;
-      _rebuildMergedCourses(snapshot);
+      _rebuildMergedCourses(latestSnapshot);
       notice = outcome.deletedId != null ? '已删除本机自建课程' : '已保存本机自建课程';
     });
     _persistCustomCourses(next);
@@ -416,28 +420,10 @@ class _SchedulePageState extends State<SchedulePage> {
     );
   }
 
-  Widget _noticeBanner() => ScheduleSection(
-    children: [
-      Padding(
-        padding: GinkgoSpacing.edgeInsetsCard,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              notice!,
-              style: TextStyle(
-                color: CupertinoColors.systemOrange.resolveFrom(context),
-              ),
-            ),
-            CupertinoButton(
-              padding: EdgeInsets.zero,
-              onPressed: busy ? null : () => load(force: true),
-              child: const Text('重试'),
-            ),
-          ],
-        ),
-      ),
-    ],
+  Widget _noticeBanner() => ScheduleNoticeBanner(
+    message: notice!,
+    busy: busy,
+    onRetry: () => load(force: true),
   );
 
   List<Widget> _content(
@@ -528,44 +514,14 @@ class _SchedulePageState extends State<SchedulePage> {
     ];
   }
 
-  Widget _viewModeSwitch({bool compact = false}) {
-    const modes = ScheduleViewMode.values;
-    if (!compact && MediaQuery.textScalerOf(context).scale(1) > 1.4) {
-      return ScheduleSection(
-        children: [
-          ApplePickerTile<ScheduleViewMode>(
-            title: '显示方式',
-            value: viewMode,
-            values: modes,
-            label: scheduleViewModeDescription,
-            onSelected: (value) => setState(() {
-              viewMode = value;
-              _inspectedCourse = null;
-            }),
-          ),
-        ],
-      );
-    }
-    final control = CupertinoSlidingSegmentedControl<ScheduleViewMode>(
-      groupValue: viewMode,
-      onValueChanged: (value) => setState(() {
-        viewMode = value ?? ScheduleViewMode.weekGrid;
-        _inspectedCourse = null;
-      }),
-      children: {
-        for (final mode in modes)
-          mode: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(scheduleViewModeLabel(mode)),
-          ),
-      },
-    );
-    if (compact) return control;
-    return Padding(
-      padding: const EdgeInsets.only(left: GinkgoSpacing.md, right: GinkgoSpacing.md, bottom: GinkgoSpacing.xs),
-      child: SizedBox(width: double.infinity, child: control),
-    );
-  }
+  Widget _viewModeSwitch({bool compact = false}) => ScheduleViewModeSwitch(
+    viewMode: viewMode,
+    compact: compact,
+    onChanged: (value) => setState(() {
+      viewMode = value;
+      _inspectedCourse = null;
+    }),
+  );
 
   void showCourse(ScheduleCourse course) {
     if (isCustomScheduleCourse(course)) {

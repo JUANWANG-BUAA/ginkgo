@@ -21,6 +21,14 @@ class _RulesPageState extends State<RulesPage> {
   }
 
   @override
+  void didUpdateWidget(covariant RulesPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.service != widget.service) {
+      future = widget.service.rules();
+    }
+  }
+
+  @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
     backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
       context,

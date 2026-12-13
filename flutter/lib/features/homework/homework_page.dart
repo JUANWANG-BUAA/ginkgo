@@ -163,6 +163,11 @@ class _HomeworkPageState extends State<HomeworkPage> {
         ..value = null
         ..error = null
         ..loading = false;
+      _selectedItem = null;
+      search = '';
+      searchController.clear();
+      visible = [];
+      activePending = submitted = overduePending = unknown = overdue = 0;
       load();
     } else if (oldWidget.now != widget.now) {
       prepare();
@@ -184,7 +189,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
         if (!mounted || service != widget.service) {
           return const SectionResult<HomeworkResponse>();
         }
-        final reminders = ReminderScope.of(context);
+        final reminders = ReminderScope.read(context);
         reminders?.updateHomework(result);
         if (reminders != null) {
           reminders.markRead('homework');

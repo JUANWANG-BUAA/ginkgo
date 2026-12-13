@@ -35,6 +35,11 @@ class SessionReauthScope extends InheritedWidget {
       .dependOnInheritedWidgetOfExactType<SessionReauthScope>()
       ?.onReauthenticate;
 
+  /// Non-subscribing lookup safe inside event callbacks and async handlers.
+  static SessionReauthCallback? read(BuildContext context) => context
+      .getInheritedWidgetOfExactType<SessionReauthScope>()
+      ?.onReauthenticate;
+
   static SessionReauthScope? scopeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SessionReauthScope>();
 
