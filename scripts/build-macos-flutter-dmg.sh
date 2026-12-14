@@ -33,7 +33,10 @@ if [[ -f "$ROOT/flutter/macos/Podfile" ]]; then
 fi
 
 APP="$ROOT/flutter/build/macos/Build/Products/Release/Ginkgo.app"
-rm -rf "$APP/Contents/Frameworks/ginkgo_flutter_bridge.framework"
+rm -rf \
+  "$APP/Contents/Frameworks/ginkgo_flutter_bridge.framework" \
+  "$APP/Contents/Resources/AppIcon.icns" \
+  "$APP/Contents/Resources/Assets.car"
 
 (
   cd "$ROOT/flutter"
@@ -154,12 +157,38 @@ if [[ -d "$APP/Contents/Frameworks" ]]; then
   done < <(find "$APP/Contents/Frameworks" -maxdepth 1 \( -name '*.framework' -o -name '*.dylib' \) ! -name 'ginkgo_flutter_bridge.framework' -print0)
 fi
 
+# Build a complete multi-resolution AppIcon.icns (16px through 1024px) from
+# AppIcon.appiconset so legacy & Dock icon lookups always have full-res artwork
+# alongside Assets.car, then bump the bundle mtime to invalidate stale caches.
+ICONSET_SRC="$ROOT/flutter/macos/Runner/Assets.xcassets/AppIcon.appiconset"
+if [[ -d "$ICONSET_SRC" ]] && command -v iconutil >/dev/null 2>&1; then
+  ICON_TMP="$(mktemp -d)"
+  ICONSET_DIR="$ICON_TMP/AppIcon.iconset"
+  mkdir -p "$ICONSET_DIR"
+  cp "$ICONSET_SRC/AppIcon-16.png" "$ICONSET_DIR/icon_16x16.png"
+  cp "$ICONSET_SRC/AppIcon-32.png" "$ICONSET_DIR/icon_16x16@2x.png"
+  cp "$ICONSET_SRC/AppIcon-32-1.png" "$ICONSET_DIR/icon_32x32.png"
+  cp "$ICONSET_SRC/AppIcon-64.png" "$ICONSET_DIR/icon_32x32@2x.png"
+  cp "$ICONSET_SRC/AppIcon-128.png" "$ICONSET_DIR/icon_128x128.png"
+  cp "$ICONSET_SRC/AppIcon-256.png" "$ICONSET_DIR/icon_128x128@2x.png"
+  cp "$ICONSET_SRC/AppIcon-256-1.png" "$ICONSET_DIR/icon_256x256.png"
+  cp "$ICONSET_SRC/AppIcon-512.png" "$ICONSET_DIR/icon_256x256@2x.png"
+  cp "$ICONSET_SRC/AppIcon-512-1.png" "$ICONSET_DIR/icon_512x512.png"
+  cp "$ICONSET_SRC/AppIcon-1024.png" "$ICONSET_DIR/icon_512x512@2x.png"
+  iconutil -c icns "$ICONSET_DIR" -o "$APP/Contents/Resources/AppIcon.icns"
+  rm -rf "$ICON_TMP"
+fi
+touch "$APP"
+
 codesign --force --sign "$IDENTITY" --timestamp=none --entitlements "$ROOT/flutter/macos/Runner/Release.entitlements" "$APP"
 codesign --verify --deep --strict -vv "$APP"
 
-echo "Checking Info.plist version:"
+echo "Checking Info.plist version and icon:"
 /usr/libexec/PlistBuddy -c "Print :CFBundleShortVersionString" "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Print :CFBundleVersion" "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Print :CFBundleIconFile" "$APP/Contents/Info.plist"
+/usr/libexec/PlistBuddy -c "Print :CFBundleIconName" "$APP/Contents/Info.plist"
+ls -lh "$APP/Contents/Resources/AppIcon.icns" "$APP/Contents/Resources/Assets.car"
 
 # Isolated runtime smoke test outside the repo so non-packaged FRB fallback cannot trigger
 SMOKE_DIR="/tmp/ginkgo-macos-smoke"

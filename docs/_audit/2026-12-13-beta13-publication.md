@@ -29,7 +29,7 @@
 | 产物 | 大小 | SHA-256 |
 | --- | --- | --- |
 | `Ginkgo-0.1.0-beta.13-android-arm64.apk` | 49 MiB | `d261020595491a3956244f13482d4065b69305054218d9a8c72b5aea886a7040` |
-| `Ginkgo-0.1.0-beta.13-macos-universal.dmg` | 45 MiB | `dddb969a8dcf7fbaa9de428757b55a7d7e553b007b85419240e1aba73c5304ca` |
+| `Ginkgo-0.1.0-beta.13-macos-universal.dmg` | 45 MiB | `870ab44c67cd8509c942d4f9655a4cd4148bf41cefbe032742ddd01ef4226041` |
 | `Ginkgo-0.1.0-beta.13-windows-x64-setup.exe` | 23 MiB | `10bdac677e4f9fb6824eed403a375abdc74894a83dcf7cc0a87e7ffa5272ec0c` |
 | `Ginkgo-0.1.0-beta.13-windows-x64.zip` | 29 MiB | `3e5f61ec5c86ba29fd9f7fb275fa6365c96210ec6178f6c09cddf74d0d125601` |
 

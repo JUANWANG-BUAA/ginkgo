@@ -15,7 +15,7 @@ Release：[desktop-v0.1.0-beta.13](https://github.com/JUANWANG-BUAA/ginkgo/relea
 
 | 平台 | 文件 | 大小 | SHA-256 |
 | --- | --- | --- | --- |
-| **macOS（Universal：Apple Silicon + Intel）** | `Ginkgo-0.1.0-beta.13-macos-universal.dmg` | 45 MiB | `dddb969a8dcf7fbaa9de428757b55a7d7e553b007b85419240e1aba73c5304ca` |
+| **macOS（Universal：Apple Silicon + Intel）** | `Ginkgo-0.1.0-beta.13-macos-universal.dmg` | 45 MiB | `870ab44c67cd8509c942d4f9655a4cd4148bf41cefbe032742ddd01ef4226041` |
 | **Windows x64（安装器）** | `Ginkgo-0.1.0-beta.13-windows-x64-setup.exe` | 23 MiB | `10bdac677e4f9fb6824eed403a375abdc74894a83dcf7cc0a87e7ffa5272ec0c` |
 | **Windows x64（便携版）** | `Ginkgo-0.1.0-beta.13-windows-x64.zip` | 29 MiB | `3e5f61ec5c86ba29fd9f7fb275fa6365c96210ec6178f6c09cddf74d0d125601` |
 | **校验清单** | `checksums.txt` | 319 B | 与以上三项摘要一致 |

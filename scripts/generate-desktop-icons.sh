@@ -14,10 +14,25 @@ fi
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "$TMP_DIR"' EXIT
 
-# macOS Dock icons follow Apple HIG ~82% visual squircle footprint inside a
-# transparent 1024x1024 canvas so the app icon matches neighboring system apps.
-rsvg-convert -w 840 -h 840 "$SVG" -o "$TMP_DIR/mac-inner.png"
-magick "$TMP_DIR/mac-inner.png" -background none -gravity center -extent 1024x1024 "$TMP_DIR/mac-1024.png"
+# macOS Dock icons follow Apple HIG ~80.5% (824x824 inside 1024x1024) squircle
+# footprint without a hard perimeter stroke that gets clipped by macOS dark/glass
+# icon compositing.
+cat > "$TMP_DIR/mac-mark.svg" <<'SVG_EOF'
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" fill="none">
+  <defs>
+    <linearGradient id="ginkgoBg" x1="512" y1="100" x2="512" y2="924" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f2efe5"/>
+      <stop offset="100%" stop-color="#e2dfd0"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#ginkgoBg)"/>
+  <g transform="translate(100 100) scale(17.166667)">
+    <path d="M25 35c-1-4-2-8-2-13m0 5c-5-1-12-4-14-9 1-6 8-10 13-6l2 7 2-7c5-3 12 1 13 7-3 5-10 8-15 8" fill="#3d603d" stroke="#3d603d" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="m12 17 11 9m-5-12 6 12m12-9-12 9m6-12-6 12" stroke="#ebe8dd" stroke-width=".85" opacity=".72"/>
+  </g>
+</svg>
+SVG_EOF
+rsvg-convert -w 1024 -h 1024 "$TMP_DIR/mac-mark.svg" -o "$TMP_DIR/mac-1024.png"
 
 mkdir -p "$MAC_ICONSET"
 resize_mac() {
