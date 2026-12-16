@@ -17,7 +17,7 @@
 - [grades](#grades) (1)
 - [graduate](#graduate) (3)
 - [homework](#homework) (5)
-- [html](#html) (10)
+- [html](#html) (11)
 - [json](#json) (9)
 - [announcements](#announcements) (2)
 - [assessments](#assessments) (1)
@@ -162,33 +162,35 @@
 ## html
 
 - `pub(crate) fn decode_entities(raw: &str) -> String {…}` — Single-pass O(N) HTML entity decoder.
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:13</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:107</sub>
 - `pub(crate) fn strip_tags_and_decode(raw: &str, tag_replacement: &str) -> String {…}` — Strip HTML tags, decode entities in a single pass, and trim surrounding whitespace.
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:62</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:150</sub>
+- `pub(crate) fn html_to_readable_text(raw: &str) -> Option<String> {…}` — Converts upstream HTML/plain text into clean, readable multi-paragraph plain text.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:510</sub>
 - `pub(crate) fn collapse_whitespace(raw: &str) -> String {…}` — Collapse all ASCII/Unicode whitespace runs into single spaces.
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:68</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:564</sub>
 - `pub(crate) fn strip_ignored_blocks(html: &str) -> String {…}` — Strip HTML comments (`<!-- ... -->`) and raw `<script>` / `<style>` blocks.
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:80</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:576</sub>
 - `pub(crate) struct ParsedCell`
-  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:146</sub>
-    - `is_th: bool`  <sub>:147</sub>
-    - `col_seq: Option<String>`  <sub>:148</sub>
-    - `text: String`  <sub>:149</sub>
-    - `buttons: Vec<String>`  <sub>:150</sub>
-    - `nested_tables: Vec<ParsedTable>`  <sub>:151</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:642</sub>
+    - `is_th: bool`  <sub>:643</sub>
+    - `col_seq: Option<String>`  <sub>:644</sub>
+    - `text: String`  <sub>:645</sub>
+    - `buttons: Vec<String>`  <sub>:646</sub>
+    - `nested_tables: Vec<ParsedTable>`  <sub>:647</sub>
 - `pub(crate) struct ParsedRow`
-  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:155</sub>
-    - `in_thead: bool`  <sub>:156</sub>
-    - `cells: Vec<ParsedCell>`  <sub>:157</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:651</sub>
+    - `in_thead: bool`  <sub>:652</sub>
+    - `cells: Vec<ParsedCell>`  <sub>:653</sub>
 - `pub(crate) struct ParsedTable`
-  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:161</sub>
-    - `rows: Vec<ParsedRow>`  <sub>:162</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/html.rs:657</sub>
+    - `rows: Vec<ParsedRow>`  <sub>:658</sub>
 - `pub(crate) fn parse_tables(html: &str) -> Vec<ParsedTable> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:232</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:728</sub>
 - `pub(crate) fn collect_tables<'a>(table: &'a ParsedTable, out: &mut Vec<&'a ParsedTable>) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:377</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:873</sub>
 - `pub(crate) fn extract_attr(attrs: &str, target: &str) -> Option<String> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:410</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/html.rs:906</sub>
 
 ## json
 

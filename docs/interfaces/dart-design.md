@@ -83,6 +83,13 @@ token 层与视觉常量。
     - `static const connectionOffline = CupertinoColors.systemOrange;`  <sub>:72</sub>
     - `static const brandSurface = CupertinoDynamicColor.withBrightness( color: Color(0xffe5e4d8), darkColor: Color(0xff1e2d22), );`  <sub>:75</sub>
     - `static const brandBorder = CupertinoDynamicColor.withBrightness( color: Color(0xff7d8d76), darkColor: Color(0xff44604a), );`  <sub>:79</sub>
+    - `static const walletCardStart = CupertinoDynamicColor.withBrightness( color: Color(0xff134e2b), darkColor: Color(0xff0d2417), );`  <sub>:85</sub>
+    - `static const walletCardMid = CupertinoDynamicColor.withBrightness( color: Color(0xff15803d), darkColor: Color(0xff143a26), );`  <sub>:89</sub>
+    - `static const walletCardEnd = CupertinoDynamicColor.withBrightness( color: Color(0xff1c6e42), darkColor: Color(0xff194b30), );`  <sub>:93</sub>
+    - `static const walletCardMaskedStart = CupertinoDynamicColor.withBrightness( color: Color(0xff1b4332), darkColor: Color(0xff0f2018), );`  <sub>:97</sub>
+    - `static const walletCardMaskedEnd = CupertinoDynamicColor.withBrightness( color: Color(0xff23533d), darkColor: Color(0xff152b20), );`  <sub>:101</sub>
+    - `static const walletCardWarmGlow = CupertinoDynamicColor.withBrightness( color: Color(0xffd97706), darkColor: Color(0xfff59e0b), );`  <sub>:105</sub>
+    - `static const walletCardCream = Color(0xffe5e4d8);`  <sub>:109</sub>
 
 ## design/tokens/components.dart
 
@@ -171,9 +178,12 @@ token 层与视觉常量。
     - `static const double desktopSidebarIndicatorWidth = 3.0;`  <sub>:40</sub>
     - `static const double desktopSidebarIndicatorHeight = 14.0;`  <sub>:41</sub>
     - `static const double desktopScrollbarThickness = 4.0;`  <sub>:42</sub>
-    - `static bool isDesktop(BuildContext context) => …`  <sub>:45</sub>
-    - `static bool isDesktopPlatform(BuildContext context) => …`  <sub>:48</sub>
-    - `static double panelRadius(BuildContext context) => …`  <sub>:54</sub>
+    - `static const double walletCardMinHeight = 206.0;`  <sub>:43</sub>
+    - `static const double walletCardDesktopMaxWidth = 400.0;`  <sub>:44</sub>
+    - `static const double walletCardBorderWidth = 0.8;`  <sub>:45</sub>
+    - `static bool isDesktop(BuildContext context) => …`  <sub>:48</sub>
+    - `static bool isDesktopPlatform(BuildContext context) => …`  <sub>:51</sub>
+    - `static double panelRadius(BuildContext context) => …`  <sub>:57</sub>
 
 ## design/tokens/motion.dart
 
@@ -277,7 +287,9 @@ token 层与视觉常量。
     - `static const double bottomScrollClearance = 96.0;`  <sub>:122</sub>
     - `static const double wheelPickerHeight = 216.0;`  <sub>:123</sub>
     - `static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric( horizontal: 2, );`  <sub>:125</sub>
-    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:129</sub>
+    - `static const EdgeInsets edgeInsetsWalletCard = EdgeInsets.all(lg);`  <sub>:128</sub>
+    - `static const EdgeInsets edgeInsetsFreshnessHeader = EdgeInsets.fromLTRB( xxl, md, xxl, xs, );`  <sub>:129</sub>
+    - `static EdgeInsets badgeInsets({ required bool compact, required bool largeText, }) => …`  <sub>:136</sub>
 
 ## design/tokens/typography.dart
 
@@ -299,13 +311,14 @@ token 层与视觉常量。
     - `static const metricSize = 24.0;`  <sub>:66</sub>
     - `static const heroTitleSize = 28.0;`  <sub>:67</sub>
     - `static const metricProminentSize = 32.0;`  <sub>:68</sub>
-    - `static const desktopBody = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: desktopBodySize, letterSpacing: -0.1, color: GinkgoColors.label, );`  <sub>:70</sub>
-    - `static const desktopSubtitle = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: desktopSubtitleSize, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:79</sub>
-    - `static const bodyCondensed = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: bodyCondensedSize, letterSpacing: -0.2, color: GinkgoColors.label, );` — Dense rows and sidebars. 16 and 15 are the two most used sizes in the  <sub>:91</sub>
-    - `static const callout = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: calloutSize, letterSpacing: -0.18, color: GinkgoColors.label, );`  <sub>:100</sub>
-    - `static const subheadline = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 14, letterSpacing: -0.15, color: GinkgoColors.label, );`  <sub>:109</sub>
-    - `static const footnote = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 13, letterSpacing: -0.08, color: GinkgoColors.secondaryLabel, );`  <sub>:118</sub>
-    - `static const caption = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 12, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:127</sub>
-    - `static const caption2 = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 11, letterSpacing: 0.06, color: GinkgoColors.tertiaryLabel, );`  <sub>:136</sub>
-    - `static const tabLabel = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: -0.24, color: GinkgoColors.tertiaryLabel, );` — Keeps Cupertino tab labels on the app's bundled typefaces while retaining  <sub>:147</sub>
-    - `static const tabularDigits = [FontFeature.tabularFigures()];`  <sub>:157</sub>
+    - `static const cardBalance = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 38, fontWeight: FontWeight.w700, letterSpacing: -0.9, height: 1.08, fontFeatures: tabularDigits, color: GinkgoColors.label, );`  <sub>:70</sub>
+    - `static const desktopBody = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: desktopBodySize, letterSpacing: -0.1, color: GinkgoColors.label, );`  <sub>:82</sub>
+    - `static const desktopSubtitle = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: desktopSubtitleSize, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:91</sub>
+    - `static const bodyCondensed = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: bodyCondensedSize, letterSpacing: -0.2, color: GinkgoColors.label, );` — Dense rows and sidebars. 16 and 15 are the two most used sizes in the  <sub>:103</sub>
+    - `static const callout = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: calloutSize, letterSpacing: -0.18, color: GinkgoColors.label, );`  <sub>:112</sub>
+    - `static const subheadline = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 14, letterSpacing: -0.15, color: GinkgoColors.label, );`  <sub>:121</sub>
+    - `static const footnote = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 13, letterSpacing: -0.08, color: GinkgoColors.secondaryLabel, );`  <sub>:130</sub>
+    - `static const caption = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 12, letterSpacing: 0.0, color: GinkgoColors.secondaryLabel, );`  <sub>:139</sub>
+    - `static const caption2 = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 11, letterSpacing: 0.06, color: GinkgoColors.tertiaryLabel, );`  <sub>:148</sub>
+    - `static const tabLabel = TextStyle( inherit: false, fontFamily: font, fontFamilyFallback: fallback, fontSize: 10, fontWeight: FontWeight.w500, letterSpacing: -0.24, color: GinkgoColors.tertiaryLabel, );` — Keeps Cupertino tab labels on the app's bundled typefaces while retaining  <sub>:159</sub>
+    - `static const tabularDigits = [FontFeature.tabularFigures()];`  <sub>:169</sub>

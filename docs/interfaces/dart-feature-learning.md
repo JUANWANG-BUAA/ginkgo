@@ -8,65 +8,80 @@
 ## features/learning/learning_announcement_page.dart
 
 - `class LearningAnnouncementPage extends StatefulWidget`
-  <sub>class · features/learning/learning_announcement_page.dart:13</sub>
-    - `const LearningAnnouncementPage({ super.key, required this.service, required this.course, required this.announcement, required this.isCurrent, this.column, this.saveFile, });`  <sub>:14</sub>
-    - `final bool Function() isCurrent;`  <sub>:27</sub>
-    - `State<LearningAnnouncementPage> createState() => …`  <sub>:30</sub>
+  <sub>class · features/learning/learning_announcement_page.dart:17</sub>
+    - `const LearningAnnouncementPage({ super.key, required this.service, required this.course, required this.announcement, required this.isCurrent, this.column, this.saveFile, });`  <sub>:18</sub>
+    - `final bool Function() isCurrent;`  <sub>:32</sub>
+    - `State<LearningAnnouncementPage> createState() => …`  <sub>:36</sub>
 - `class LearningAnnouncementPageState extends State<LearningAnnouncementPage>`
-  <sub>class · features/learning/learning_announcement_page.dart:34</sub>
-    - `final detail = RefreshSection<CourseAnnouncementDetail>();`  <sub>:35</sub>
-    - `void initState() {…}`  <sub>:37</sub>
-    - `void didUpdateWidget(covariant LearningAnnouncementPage oldWidget) {…}`  <sub>:44</sub>
-    - `void dispose() {…}`  <sub>:107</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:113</sub>
+  <sub>class · features/learning/learning_announcement_page.dart:40</sub>
+    - `final detail = RefreshSection<CourseAnnouncementDetail>();`  <sub>:41</sub>
+    - `void initState() {…}`  <sub>:44</sub>
+    - `void didUpdateWidget(covariant LearningAnnouncementPage oldWidget) {…}`  <sub>:51</sub>
+    - `void dispose() {…}`  <sub>:115</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:121</sub>
 
 ## features/learning/learning_cards.dart
 
-- `Color learningCourseAccent(String seed) {…}` — Deterministic accent palette for SPOC courses so each course keeps a stable
-  <sub>function · features/learning/learning_cards.dart:12</sub>
-- `class LearningCourseCard extends StatelessWidget` — Tactile course card on the SPOC Learning root list.
-  <sub>class · features/learning/learning_cards.dart:35</sub>
-    - `const LearningCourseCard({ super.key, required this.course, required this.onTap, });`  <sub>:36</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:48</sub>
-- `class LearningCourseHeroCard extends StatelessWidget` — Identity hero banner at the top of LearningCoursePage.
-  <sub>class · features/learning/learning_cards.dart:122</sub>
-    - `const LearningCourseHeroCard({ super.key, required this.course, this.onOpenSource, });`  <sub>:123</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:137</sub>
+- `Color learningCourseAccent(String seed, [String courseName = '']) => …` — Deterministic accent color for a SPOC course, shared between course lists,
+  <sub>function · features/learning/learning_cards.dart:16</sub>
+- `class LearningCourseCard extends StatelessWidget` — Grouped iOS inset row for a SPOC course, using curated subject iconography
+  <sub>class · features/learning/learning_cards.dart:21</sub>
+    - `const LearningCourseCard({ super.key, required this.course, required this.onTap, this.showTerm = false, });`  <sub>:22</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:36</sub>
+- `class LearningCourseHeroCard extends StatelessWidget` — Identity hero card at the top of [LearningCoursePage], combining curated
+  <sub>class · features/learning/learning_cards.dart:141</sub>
+    - `const LearningCourseHeroCard({ super.key, required this.course, this.onOpenSource, });`  <sub>:142</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:152</sub>
 - `class LearningAnnouncementCard extends StatelessWidget` — Announcement row card inside a SPOC course.
-  <sub>class · features/learning/learning_cards.dart:259</sub>
-    - `const LearningAnnouncementCard({ super.key, required this.announcement, required this.onTap, });`  <sub>:260</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:273</sub>
-- `class LearningAssessmentCard extends StatelessWidget` — Read-only assessment card with color-coded metadata pills.
-  <sub>class · features/learning/learning_cards.dart:326</sub>
-    - `const LearningAssessmentCard({ super.key, required this.item, required this.fallbackSummary, });`  <sub>:327</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:339</sub>
+  <sub>class · features/learning/learning_cards.dart:279</sub>
+    - `const LearningAnnouncementCard({ super.key, required this.announcement, required this.onTap, });`  <sub>:280</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:290</sub>
+- `class LearningAssessmentCard extends StatelessWidget` — Read-only assessment row with status iconography and color-coded tags.
+  <sub>class · features/learning/learning_cards.dart:345</sub>
+    - `const LearningAssessmentCard({ super.key, required this.item, required this.fallbackSummary, });`  <sub>:346</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:356</sub>
 
 ## features/learning/learning_course_page.dart
 
 - `enum LearningCourseTab { resources, announcements, assessments }`
-  <sub>enum · features/learning/learning_course_page.dart:18</sub>
+  <sub>enum · features/learning/learning_course_page.dart:22</sub>
 - `class LearningCoursePage extends StatefulWidget`
-  <sub>class · features/learning/learning_course_page.dart:20</sub>
-    - `const LearningCoursePage({ super.key, required this.course, required this.service, this.accountId, required this.saveFile, this.isOwnerCurrent, });`  <sub>:21</sub>
-    - `final bool Function()? isOwnerCurrent;`  <sub>:33</sub>
-    - `State<LearningCoursePage> createState() => …`  <sub>:35</sub>
+  <sub>class · features/learning/learning_course_page.dart:24</sub>
+    - `const LearningCoursePage({ super.key, required this.course, required this.service, this.accountId, required this.saveFile, this.isOwnerCurrent, });`  <sub>:25</sub>
+    - `final bool Function()? isOwnerCurrent;`  <sub>:38</sub>
+    - `State<LearningCoursePage> createState() => …`  <sub>:41</sub>
+
+## features/learning/learning_course_tabs.dart
+
+- `class LearningColumnPicker extends StatelessWidget` — Column picker for SPOC courses exposing multiple announcement or assessment
+  <sub>class · features/learning/learning_course_tabs.dart:14</sub>
+    - `const LearningColumnPicker({ super.key, required this.title, required this.kind, required this.selected, required this.columns, required this.onSelect, });`  <sub>:15</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:31</sub>
+- `class LearningAnnouncementSection extends StatelessWidget` — Announcements tab card for [LearningCoursePage].
+  <sub>class · features/learning/learning_course_tabs.dart:53</sub>
+    - `const LearningAnnouncementSection({ super.key, required this.accentColor, required this.hasContext, required this.supported, required this.announcementColumn, required this.columns, required this.announcements, required this.onSelectColumn, required this.onRefresh, required this.onOpenAnnouncement, });`  <sub>:54</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:78</sub>
+- `class LearningAssessmentSection extends StatelessWidget` — Read-only assessments tab card for [LearningCoursePage].
+  <sub>class · features/learning/learning_course_tabs.dart:135</sub>
+    - `const LearningAssessmentSection({ super.key, required this.accentColor, required this.hasContext, required this.supported, required this.assessmentColumn, required this.columns, required this.assessments, required this.onSelectColumn, required this.onRefresh, });`  <sub>:136</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:167</sub>
 
 ## features/learning/learning_page.dart
 
 - `class LearningPage extends StatefulWidget`
-  <sub>class · features/learning/learning_page.dart:16</sub>
-    - `const LearningPage({ super.key, required this.service, this.accountId, required this.fileActions, });`  <sub>:17</sub>
-    - `State<LearningPage> createState() => …`  <sub>:29</sub>
+  <sub>class · features/learning/learning_page.dart:20</sub>
+    - `const LearningPage({ super.key, required this.service, this.accountId, required this.fileActions, });`  <sub>:21</sub>
+    - `State<LearningPage> createState() => …`  <sub>:35</sub>
 
 ## features/learning/learning_resource_section.dart
 
-- `class LearningResourceSection extends StatelessWidget` — 课程资料的目录浏览区：面包屑、当前页筛选、条目列表与分页。
-  <sub>class · features/learning/learning_resource_section.dart:76</sub>
-    - `const LearningResourceSection({ super.key, required this.path, required this.page, required this.items, required this.resourceQuery, required this.resources, required this.supported, required this.hasContext, required this.saveFile, required this.contextToken, required this.onQueryChanged, required this.onNavigate, required this.onRefresh, required this.onDownload, required this.isCurrent, });`  <sub>:77</sub>
-    - `final void Function(List<CourseResource> nextPath, int nextPage) onNavigate;`  <sub>:105</sub>
-    - `final Future<LearningDownload> Function(CourseResource item) onDownload;`  <sub>:107</sub>
-    - `final bool Function() isCurrent;`  <sub>:108</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:111</sub>
+- `class LearningResourceSection extends StatelessWidget` — 课程资料的目录浏览区：动态面包屑、按需筛选与分页、分类文件图标。
+  <sub>class · features/learning/learning_resource_section.dart:19</sub>
+    - `const LearningResourceSection({ super.key, required this.path, required this.page, required this.items, required this.resourceQuery, required this.resources, required this.supported, required this.hasContext, required this.saveFile, required this.contextToken, required this.onQueryChanged, required this.onNavigate, required this.onRefresh, required this.onDownload, required this.isCurrent, this.accentColor = GinkgoColors.accent, this.onOpenSource, });`  <sub>:20</sub>
+    - `final void Function(List<CourseResource> nextPath, int nextPage) onNavigate;`  <sub>:50</sub>
+    - `final Future<LearningDownload> Function(CourseResource item) onDownload;`  <sub>:52</sub>
+    - `final bool Function() isCurrent;`  <sub>:53</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:60</sub>
 
 ## features/learning/learning_snapshots_page.dart
 
@@ -79,29 +94,29 @@
 
 - `class LearningFileButton extends StatefulWidget`
   <sub>class · features/learning/learning_widgets.dart:11</sub>
-    - `const LearningFileButton({ super.key, required this.download, required this.saveFile, required this.isCurrent, required this.contextToken, });`  <sub>:12</sub>
-    - `final Future<LearningDownload> Function() download;`  <sub>:19</sub>
-    - `final bool Function() isCurrent;`  <sub>:21</sub>
-    - `State<LearningFileButton> createState() => …`  <sub>:24</sub>
+    - `const LearningFileButton({ super.key, required this.download, required this.saveFile, required this.isCurrent, required this.contextToken, this.tint, this.fullWidth = false, });`  <sub>:12</sub>
+    - `final Future<LearningDownload> Function() download;`  <sub>:22</sub>
+    - `final bool Function() isCurrent;`  <sub>:24</sub>
+    - `State<LearningFileButton> createState() => …`  <sub>:30</sub>
 - `class LearningFileButtonState extends State<LearningFileButton>`
-  <sub>class · features/learning/learning_widgets.dart:27</sub>
-    - `bool busy = false;`  <sub>:28</sub>
-    - `int epoch = 0;`  <sub>:31</sub>
-    - `bool current(int e) => …`  <sub>:32</sub>
-    - `void didUpdateWidget(covariant LearningFileButton oldWidget) {…}`  <sub>:38</sub>
-    - `Future<void> save() async {…}`  <sub>:48</sub>
-    - `Future<void> open() async {…}`  <sub>:78</sub>
-    - `void dispose() {…}`  <sub>:89</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:95</sub>
+  <sub>class · features/learning/learning_widgets.dart:33</sub>
+    - `bool busy = false;`  <sub>:34</sub>
+    - `int epoch = 0;`  <sub>:37</sub>
+    - `bool current(int e) => …`  <sub>:39</sub>
+    - `void didUpdateWidget(covariant LearningFileButton oldWidget) {…}`  <sub>:46</sub>
+    - `Future<void> save() async {…}`  <sub>:56</sub>
+    - `Future<void> open() async {…}`  <sub>:86</sub>
+    - `void dispose() {…}`  <sub>:97</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:103</sub>
 - `class LearningReadStatus<T> extends StatelessWidget`
-  <sub>class · features/learning/learning_widgets.dart:112</sub>
-    - `const LearningReadStatus({ super.key, required this.title, required this.section, required this.supported, required this.onRefresh, });`  <sub>:113</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:125</sub>
+  <sub>class · features/learning/learning_widgets.dart:156</sub>
+    - `const LearningReadStatus({ super.key, required this.title, required this.section, required this.supported, required this.onRefresh, });`  <sub>:157</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:171</sub>
 - `class LearningText extends StatelessWidget`
-  <sub>class · features/learning/learning_widgets.dart:146</sub>
-    - `const LearningText( this.text, { super.key, this.heading = false, this.warning = false, });`  <sub>:147</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:156</sub>
+  <sub>class · features/learning/learning_widgets.dart:192</sub>
+    - `const LearningText( this.text, { super.key, this.heading = false, this.warning = false, });`  <sub>:193</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:204</sub>
 - `bool presentText(String? value) => …`
-  <sub>function · features/learning/learning_widgets.dart:172</sub>
+  <sub>function · features/learning/learning_widgets.dart:223</sub>
 - `Uri? httpsUri(String source) {…}`
-  <sub>function · features/learning/learning_widgets.dart:173</sub>
+  <sub>function · features/learning/learning_widgets.dart:225</sub>

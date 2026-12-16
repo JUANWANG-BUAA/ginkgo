@@ -109,6 +109,7 @@
 | `features/bykc/bykc_widgets.dart` | BykcLabel → dart-feature-bykc.md<br>BykcMetadata → dart-feature-bykc.md<br>BykcSectionHeading → dart-feature-bykc.md<br>BykcCardRow → dart-feature-bykc.md<br>BykcStatisticsCard → dart-feature-bykc.md |
 | `features/campus/campus_activities_page.dart` | CampusActivitiesPage → dart-feature-campus.md |
 | `features/campus_card/campus_card_page.dart` | CampusCardPage → dart-feature-campus_card.md |
+| `features/campus_card/campus_pass_card.dart` | CampusPassCard → dart-feature-campus_card.md |
 | `features/career/career_events_page.dart` | CareerEventsPage → dart-feature-career.md |
 | `features/cgyy/cgyy_booking_fields.dart` | CgyyBookingTextField → dart-feature-cgyy.md<br>CgyyParticipantStepper → dart-feature-cgyy.md<br>CgyyPurposePicker → dart-feature-cgyy.md |
 | `features/cgyy/cgyy_booking_form.dart` | CgyyVenueSection → dart-feature-cgyy.md<br>CgyySlotSection → dart-feature-cgyy.md<br>CgyyDetailsSection → dart-feature-cgyy.md<br>CgyyNoticeSection → dart-feature-cgyy.md<br>CgyyBookingActionsSection → dart-feature-cgyy.md |
@@ -139,22 +140,27 @@
 | `features/classroom/classroom_widgets.dart` | ClassroomResultsHeader → dart-feature-classroom.md<br>ClassroomResultTile → dart-feature-classroom.md<br>ClassroomSectionStates → dart-feature-classroom.md<br>ClassroomShortcutButton → dart-feature-classroom.md<br>ClassroomFilterPicker → dart-feature-classroom.md |
 | `features/evaluation/evaluation_page.dart` | EvaluationPage → dart-feature-evaluation.md |
 | `features/finance/finance_page.dart` | FinancePage → dart-feature-finance.md |
-| `features/finance/finance_visuals.dart` | formatCompactYuan → dart-feature-finance.md<br>formatVialScaleYuan → dart-feature-finance.md<br>FinanceInstrumentPanel → dart-feature-finance.md |
+| `features/finance/finance_visuals.dart` | cleanFinanceTitle → dart-feature-finance.md<br>financeMonthKeyOf → dart-feature-finance.md<br>formatFinanceMonthHeading → dart-feature-finance.md<br>sortFinanceEntriesDesc → dart-feature-finance.md<br>FinanceMonthGroup → dart-feature-finance.md<br>groupFinanceByMonth → dart-feature-finance.md<br>financePeriodLabel → dart-feature-finance.md<br>FinanceSummaryHeroCard → dart-feature-finance.md<br>FinanceMonthlyDistributionCard → dart-feature-finance.md |
 | `features/grades/grade_simulator_panel.dart` | GradeSimulatorPanel → dart-feature-grades.md |
 | `features/grades/grades_course_widgets.dart` | GradeCourseRow → dart-feature-grades.md |
 | `features/grades/grades_desktop_table.dart` | GradesSortMode → dart-feature-grades.md<br>GradesDesktopTable → dart-feature-grades.md |
 | `features/grades/grades_page.dart` | GradesPage → dart-feature-grades.md |
+| `features/grades/grades_presentation.dart` | GradeScoreKind → dart-feature-grades.md<br>parseNumericGradeScore → dart-feature-grades.md<br>classifyGradeCourse → dart-feature-grades.md<br>isPassFailGradeCourse → dart-feature-grades.md<br>isPassFailOnlyTerm → dart-feature-grades.md<br>countPassedGradeCourses → dart-feature-grades.md<br>numericGradeScoreColor → dart-feature-grades.md<br>letterGradeTone → dart-feature-grades.md |
 | `features/grades/grades_visuals.dart` | GradesInstrumentCard → dart-feature-grades.md |
 | `features/graduate/graduate_course_controls.dart` | GraduateCourseControls → dart-feature-graduate.md |
-| `features/graduate/graduate_course_widgets.dart` | GraduateCourseBadges → dart-feature-graduate.md<br>GraduateCourseCard → dart-feature-graduate.md<br>GraduateCourseDetails → dart-feature-graduate.md |
+| `features/graduate/graduate_course_widgets.dart` | GraduateCourseStatusTag → dart-feature-graduate.md<br>GraduateCourseBadges → dart-feature-graduate.md<br>GraduateCourseCard → dart-feature-graduate.md<br>GraduateCourseDetails → dart-feature-graduate.md |
 | `features/graduate/graduate_credit_map_page.dart` | refreshGraduateCreditMap → dart-feature-graduate.md<br>GraduateCreditMapView → dart-feature-graduate.md<br>GraduateCreditMapPage → dart-feature-graduate.md |
 | `features/graduate/graduate_credit_map_widgets.dart` | GraduateCreditMapNotice → dart-feature-graduate.md<br>GraduateCreditMapNodeCard → dart-feature-graduate.md |
 | `features/graduate/graduate_page.dart` | GraduateLoader → dart-feature-graduate.md<br>GraduatePage → dart-feature-graduate.md |
-| `features/graduate/graduate_sections.dart` | GraduateViewSwitcher → dart-feature-graduate.md<br>GraduateQuickHub → dart-feature-graduate.md<br>GraduateIdentityBanner → dart-feature-graduate.md<br>GraduatePartNotices → dart-feature-graduate.md<br>GraduateOverview → dart-feature-graduate.md<br>GraduateProfileSection → dart-feature-graduate.md<br>GraduateProfileView → dart-feature-graduate.md |
-| `features/graduate/graduate_widgets.dart` | graduateCreditLabel → dart-feature-graduate.md<br>GraduateStat → dart-feature-graduate.md<br>GraduateStatRow → dart-feature-graduate.md<br>GraduateCreditBar → dart-feature-graduate.md<br>GraduateCreditProgress → dart-feature-graduate.md<br>GraduateDisclosure → dart-feature-graduate.md<br>GraduateCategoryRow → dart-feature-graduate.md |
+| `features/graduate/graduate_presentation.dart` | isUpstreamMasked → dart-feature-graduate.md<br>formatGraduateSemester → dart-feature-graduate.md<br>GraduateCreditChildItem → dart-feature-graduate.md<br>GraduateCreditCategoryGroup → dart-feature-graduate.md<br>groupGraduateCreditNodes → dart-feature-graduate.md<br>GraduateCourseGroup → dart-feature-graduate.md<br>groupGraduateCoursesByParent → dart-feature-graduate.md |
+| `features/graduate/graduate_profile_view.dart` | GraduateProfileSection → dart-feature-graduate.md<br>GraduateProfileView → dart-feature-graduate.md |
+| `features/graduate/graduate_sections.dart` | GraduateViewSwitcher → dart-feature-graduate.md<br>GraduateQuickHub → dart-feature-graduate.md<br>GraduateIdentityBanner → dart-feature-graduate.md<br>GraduatePartNotices → dart-feature-graduate.md<br>GraduateOverview → dart-feature-graduate.md<br>GraduateRawReportSection → dart-feature-graduate.md |
+| `features/graduate/graduate_widgets.dart` | graduateCreditLabel → dart-feature-graduate.md<br>GraduateStat → dart-feature-graduate.md<br>GraduateStatRow → dart-feature-graduate.md<br>GraduateCreditBar → dart-feature-graduate.md<br>GraduateCreditLegend → dart-feature-graduate.md<br>GraduateCreditProgress → dart-feature-graduate.md<br>GraduateDisclosure → dart-feature-graduate.md<br>GraduateCategoryRow → dart-feature-graduate.md |
 | `features/homework/homework_detail_page.dart` | HomeworkDetailPage → dart-feature-homework.md |
+| `features/homework/homework_detail_sections.dart` | HomeworkDetailHeroCard → dart-feature-homework.md<br>HomeworkDeadlineCard → dart-feature-homework.md<br>HomeworkDescriptionSection → dart-feature-homework.md<br>HomeworkMetadataSection → dart-feature-homework.md |
 | `features/homework/homework_files_panel.dart` | HomeworkFilesPanel → dart-feature-homework.md |
 | `features/homework/homework_files_widgets.dart` | homeworkSubmitMethodLabel → dart-feature-homework.md<br>homeworkAttachmentKindLabel → dart-feature-homework.md<br>homeworkCapabilityLabel → dart-feature-homework.md<br>homeworkCapabilityStateLabel → dart-feature-homework.md<br>HomeworkSubmitSummary → dart-feature-homework.md<br>HomeworkAttachmentList → dart-feature-homework.md<br>HomeworkCapabilityNotes → dart-feature-homework.md<br>HomeworkSubmitActions → dart-feature-homework.md<br>HomeworkPendingSubmissionNotice → dart-feature-homework.md<br>HomeworkFeedbackNote → dart-feature-homework.md<br>HomeworkBlockedNote → dart-feature-homework.md |
+| `features/homework/homework_list_entries.dart` | HomeworkRowEntry → dart-feature-homework.md<br>HomeworkGroupHeaderEntry → dart-feature-homework.md<br>HomeworkItemEntry → dart-feature-homework.md<br>HomeworkArchiveToggleEntry → dart-feature-homework.md<br>buildHomeworkRowEntries → dart-feature-homework.md |
 | `features/homework/homework_list_slivers.dart` | buildHomeworkListSlivers → dart-feature-homework.md |
 | `features/homework/homework_page.dart` | HomeworkPage → dart-feature-homework.md |
 | `features/homework/homework_visuals.dart` | HomeworkTelemetryCard → dart-feature-homework.md |
@@ -162,6 +168,7 @@
 | `features/learning/learning_announcement_page.dart` | LearningAnnouncementPage → dart-feature-learning.md<br>LearningAnnouncementPageState → dart-feature-learning.md |
 | `features/learning/learning_cards.dart` | learningCourseAccent → dart-feature-learning.md<br>LearningCourseCard → dart-feature-learning.md<br>LearningCourseHeroCard → dart-feature-learning.md<br>LearningAnnouncementCard → dart-feature-learning.md<br>LearningAssessmentCard → dart-feature-learning.md |
 | `features/learning/learning_course_page.dart` | LearningCourseTab → dart-feature-learning.md<br>LearningCoursePage → dart-feature-learning.md |
+| `features/learning/learning_course_tabs.dart` | LearningColumnPicker → dart-feature-learning.md<br>LearningAnnouncementSection → dart-feature-learning.md<br>LearningAssessmentSection → dart-feature-learning.md |
 | `features/learning/learning_page.dart` | LearningPage → dart-feature-learning.md |
 | `features/learning/learning_resource_section.dart` | LearningResourceSection → dart-feature-learning.md |
 | `features/learning/learning_snapshots_page.dart` | LearningSnapshotsPage → dart-feature-learning.md |
@@ -185,7 +192,7 @@
 | `features/library/library_venue_selection_page.dart` | LibraryVenueSelectionPage → dart-feature-library.md |
 | `features/library/library_widgets.dart` | LibrarySectionStatus → dart-feature-library.md<br>LibraryDisclosureToggle → dart-feature-library.md<br>LibraryNoteText → dart-feature-library.md<br>libraryActionLabel → dart-feature-library.md<br>libraryActionIcon → dart-feature-library.md<br>libraryActionTint → dart-feature-library.md<br>LibraryBookingCard → dart-feature-library.md |
 | `features/network_account/network_account_page.dart` | NetworkAccountPage → dart-feature-network_account.md |
-| `features/network_account/network_account_visuals.dart` | parseTrafficBytesForChart → dart-feature-network_account.md<br>formatTrafficScaleTick → dart-feature-network_account.md<br>formatTrafficTotal → dart-feature-network_account.md<br>NetworkTrafficProjection → dart-feature-network_account.md<br>NetworkAccountInstrumentPanel → dart-feature-network_account.md |
+| `features/network_account/network_account_visuals.dart` | parseTrafficBytesForChart → dart-feature-network_account.md<br>formatTrafficBytes → dart-feature-network_account.md<br>formatTrafficDisplay → dart-feature-network_account.md<br>NetworkTrafficProjection → dart-feature-network_account.md<br>NetworkAccountTrafficCard → dart-feature-network_account.md |
 | `features/notices/notices_page.dart` | NoticesPage → dart-feature-notices.md |
 | `features/schedule/schedule_controls.dart` | ScheduleControls → dart-feature-schedule.md |
 | `features/schedule/schedule_course_detail.dart` | ScheduleCourseDetailPage → dart-feature-schedule.md |
@@ -450,7 +457,7 @@
 | `rust/crates/ginkgo_upstream/src/codecs/grades.rs` | parse_courses → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/graduate.rs` | parse_execution → rust-upstream-codecs.md<br>parse_status → rust-upstream-codecs.md<br>parse_plan → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/homework.rs` | encrypt_page_param → rust-upstream-codecs.md<br>parse_page → rust-upstream-codecs.md<br>apply_course_context → rust-upstream-codecs.md<br>content → rust-upstream-codecs.md<br>parse_detail → rust-upstream-codecs.md |
-| `rust/crates/ginkgo_upstream/src/codecs/html.rs` | decode_entities → rust-upstream-codecs.md<br>strip_tags_and_decode → rust-upstream-codecs.md<br>collapse_whitespace → rust-upstream-codecs.md<br>strip_ignored_blocks → rust-upstream-codecs.md<br>ParsedCell → rust-upstream-codecs.md<br>ParsedRow → rust-upstream-codecs.md<br>ParsedTable → rust-upstream-codecs.md<br>parse_tables → rust-upstream-codecs.md<br>collect_tables → rust-upstream-codecs.md<br>extract_attr → rust-upstream-codecs.md |
+| `rust/crates/ginkgo_upstream/src/codecs/html.rs` | decode_entities → rust-upstream-codecs.md<br>strip_tags_and_decode → rust-upstream-codecs.md<br>html_to_readable_text → rust-upstream-codecs.md<br>collapse_whitespace → rust-upstream-codecs.md<br>strip_ignored_blocks → rust-upstream-codecs.md<br>ParsedCell → rust-upstream-codecs.md<br>ParsedRow → rust-upstream-codecs.md<br>ParsedTable → rust-upstream-codecs.md<br>parse_tables → rust-upstream-codecs.md<br>collect_tables → rust-upstream-codecs.md<br>extract_attr → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/json.rs` | scalar_string → rust-upstream-codecs.md<br>trimmed_scalar → rust-upstream-codecs.md<br>optional_string → rust-upstream-codecs.md<br>required_string → rust-upstream-codecs.md<br>strict_optional_scalar → rust-upstream-codecs.md<br>strict_required_scalar → rust-upstream-codecs.md<br>i64_value → rust-upstream-codecs.md<br>optional_i64 → rust-upstream-codecs.md<br>required_i64 → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/learning/announcements.rs` | list → rust-upstream-codecs.md<br>detail → rust-upstream-codecs.md |
 | `rust/crates/ginkgo_upstream/src/codecs/learning/assessments.rs` | list → rust-upstream-codecs.md |
@@ -518,7 +525,7 @@
 | `shared/checkin_sessions.dart` | checkinSessionKey → dart-shared.md<br>uniqueCheckinSessions → dart-shared.md |
 | `shared/checkin_visibility.dart` | checkinCourseKey → dart-shared.md<br>normalizeCheckinCourseName → dart-shared.md<br>nonStudentCourseNamesFromHomework → dart-shared.md<br>personalCheckInCourses → dart-shared.md<br>matchCheckInForTodayCourse → dart-shared.md |
 | `shared/course_visibility.dart` | CourseVisibility → dart-shared.md<br>CourseVisibilityScope → dart-shared.md |
-| `shared/currency_format.dart` | formatCnyMinor → dart-shared.md |
+| `shared/currency_format.dart` | formatCnyMinor → dart-shared.md<br>formatCnyCompact → dart-shared.md |
 | `shared/homework_feed.dart` | HomeworkFeed → dart-shared.md |
 | `shared/homework_projection.dart` | classifyHomeworkDeadline → dart-shared.md<br>isHomeworkOverdue → dart-shared.md<br>homeworkRelativeDeadline → dart-shared.md<br>homeworkCompactDeadline → dart-shared.md<br>homeworkCountdownBadge → dart-shared.md<br>homeworkDueSummary → dart-shared.md<br>homeworkDeadlineTint → dart-shared.md<br>sortHomeworkByDue → dart-shared.md |
 | `shared/homework_visibility.dart` | isNonStudentCourseRole → dart-shared.md<br>homeworkCourseRoleLabel → dart-shared.md<br>personalHomeworkItems → dart-shared.md |
@@ -528,7 +535,7 @@
 | `shared/reminder_rules.dart` | schoolInstant → dart-shared.md<br>checkinWindowOpen → dart-shared.md |
 | `shared/reminder_scope.dart` | ReminderScope → dart-shared.md |
 | `shared/school_links.dart` | openSchoolLink → dart-shared.md |
-| `shared/school_timestamp.dart` | schoolDateString → dart-shared.md<br>schoolDateWeekdayLabel → dart-shared.md<br>schoolTimestampLabel → dart-shared.md<br>schoolClockLabel → dart-shared.md<br>schoolTimeRange → dart-shared.md |
+| `shared/school_timestamp.dart` | schoolDateString → dart-shared.md<br>schoolDateWeekdayLabel → dart-shared.md<br>schoolTimestampLabel → dart-shared.md<br>schoolClockLabel → dart-shared.md<br>schoolTimeRange → dart-shared.md<br>formatSchoolTerm → dart-shared.md |
 | `shared/today_time.dart` | todaySchoolNow → dart-shared.md<br>schoolWallClockMillis → dart-shared.md<br>todayDate → dart-shared.md<br>todayDue → dart-shared.md<br>todayCompareDue → dart-shared.md<br>todayDueLabel → dart-shared.md |
 | `startup_page.dart` | StartupPage → dart-app.md |
 | `widgets/academic_widgets.dart` | academicNumber → dart-widgets.md<br>AcademicBadge → dart-widgets.md<br>AcademicFactRow → dart-widgets.md<br>AcademicMetric → dart-widgets.md<br>AcademicMetricGrid → dart-widgets.md |
@@ -547,10 +554,12 @@
 | `widgets/ginkgo_mark.dart` | GinkgoBrandBadge → dart-widgets.md<br>GinkgoMark → dart-widgets.md |
 | `widgets/ginkgo_primitives.dart` | GinkgoCard → dart-widgets.md<br>GinkgoButtonVariant → dart-widgets.md<br>GinkgoActionButton → dart-widgets.md<br>GinkgoProgressiveRow → dart-widgets.md |
 | `widgets/ginkgo_visuals.dart` | GinkgoIconTile → dart-widgets.md<br>GinkgoBadge → dart-widgets.md |
-| `widgets/liquid_vial_gauge.dart` | LiquidPalette → dart-widgets.md<br>LiquidVialWell → dart-widgets.md |
 | `widgets/loading_widgets.dart` | GinkgoActivity → dart-widgets.md<br>GinkgoLoadingView → dart-widgets.md<br>SectionFeedback → dart-widgets.md<br>SectionReveal → dart-widgets.md<br>PageRefreshShortcut → dart-widgets.md |
 | `widgets/long_page_scroll.dart` | LongPageScroll → dart-widgets.md |
 | `widgets/maintenance_scaffold.dart` | MaintenanceScaffold → dart-widgets.md |
+| `widgets/metric_kit/compact_distribution_bar.dart` | measureDistributionColumnWidth → dart-widgets.md<br>CompactDistributionBar → dart-widgets.md |
+| `widgets/metric_kit/metric_hero_card.dart` | MetricHeroCard → dart-widgets.md<br>InlineStatusBanner → dart-widgets.md<br>DataFreshnessHeader → dart-widgets.md<br>DataFreshnessFooter → dart-widgets.md |
+| `widgets/metric_kit/metric_primitives.dart` | SoftStatusTag → dart-widgets.md<br>SemanticProgressBar → dart-widgets.md<br>MetricBreakdownItem → dart-widgets.md<br>MetricBreakdownRow → dart-widgets.md |
 | `widgets/mutation_dialog.dart` | confirmMutation → dart-widgets.md |
 | `widgets/press_feedback.dart` | PressFeedback → dart-widgets.md |
 | `widgets/public_information_page.dart` | PublicInformationPage → dart-widgets.md |
@@ -560,10 +569,9 @@
 | `widgets/resource_meter.dart` | ResourceMeter → dart-widgets.md |
 | `widgets/school_links.dart` | ExternalLinkScope → dart-widgets.md<br>openSchoolLink → dart-widgets.md<br>showSchoolLinkError → dart-widgets.md |
 | `widgets/sensitive_balance_chrome.dart` | SensitiveBalanceToolbar → dart-widgets.md<br>AdaptiveGroupedPageScaffold → dart-widgets.md |
+| `widgets/spoc_visuals.dart` | SpocCourseVisual → dart-widgets.md<br>spocCourseVisual → dart-widgets.md<br>SpocFileVisual → dart-widgets.md<br>spocFileVisual → dart-widgets.md<br>formatSpocScoreBadge → dart-widgets.md<br>formatSpocScoreValue → dart-widgets.md<br>formatSpocTeachers → dart-widgets.md<br>formatSpocByteSize → dart-widgets.md<br>formatHomeworkBody → dart-widgets.md<br>SpocSelectableText → dart-widgets.md<br>SpocMetadataRow → dart-widgets.md |
 | `widgets/status_chip.dart` | StatusTone → dart-widgets.md<br>statusToneColor → dart-widgets.md<br>StatusChip → dart-widgets.md |
 | `widgets/summary_strip.dart` | SummaryItem → dart-widgets.md<br>SummaryStrip → dart-widgets.md<br>summaryValueColor → dart-widgets.md<br>SummaryLine → dart-widgets.md<br>MetricValue → dart-widgets.md |
-| `widgets/telemetry_instrument_card.dart` | TelemetryInstrumentCard → dart-widgets.md |
-| `widgets/telemetry_primitives.dart` | BarSegment → dart-widgets.md<br>TelemetryMeterData → dart-widgets.md<br>TelemetryPill → dart-widgets.md<br>SegmentedCapsuleBar → dart-widgets.md<br>TelemetryModeSwitcher → dart-widgets.md |
 | `widgets/top_bounce_scroll_physics.dart` | TopBounceScrollPhysics → dart-widgets.md |
 | `widgets/verified_route_label.dart` | VerifiedRouteLabel → dart-widgets.md |
 | `widgets/visual_section.dart` | TodayVisualDivider → dart-widgets.md<br>TodayVisualSection → dart-widgets.md<br>TodaySectionHeader → dart-widgets.md |

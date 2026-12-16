@@ -14,10 +14,10 @@
 
 ## features/grades/grades_course_widgets.dart
 
-- `class GradeCourseRow extends StatelessWidget`
-  <sub>class · features/grades/grades_course_widgets.dart:9</sub>
-    - `const GradeCourseRow({super.key, required this.course, required this.term});`  <sub>:10</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:15</sub>
+- `class GradeCourseRow extends StatelessWidget` — Compact inset row representing one course grade inside [AppleSection].
+  <sub>class · features/grades/grades_course_widgets.dart:13</sub>
+    - `const GradeCourseRow({super.key, required this.course, required this.term});`  <sub>:14</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:24</sub>
 
 ## features/grades/grades_desktop_table.dart
 
@@ -31,13 +31,32 @@
 ## features/grades/grades_page.dart
 
 - `class GradesPage extends StatefulWidget`
-  <sub>class · features/grades/grades_page.dart:19</sub>
-    - `const GradesPage({ super.key, required this.service, this.accountId, this.localStore, });`  <sub>:20</sub>
-    - `State<GradesPage> createState() => …`  <sub>:30</sub>
+  <sub>class · features/grades/grades_page.dart:20</sub>
+    - `const GradesPage({ super.key, required this.service, this.accountId, this.localStore, });`  <sub>:21</sub>
+    - `State<GradesPage> createState() => …`  <sub>:31</sub>
+
+## features/grades/grades_presentation.dart
+
+- `enum GradeScoreKind { numeric, pass, fail, letter, other }` — Semantic classification of an upstream course grade value.
+  <sub>enum · features/grades/grades_presentation.dart:8</sub>
+- `double? parseNumericGradeScore(GradeCourse course) => …` — Parses a numeric grade score when available, otherwise returns null.
+  <sub>function · features/grades/grades_presentation.dart:51</sub>
+- `GradeScoreKind classifyGradeCourse(GradeCourse course) {…}` — Classifies an upstream course score for semantic visual styling.
+  <sub>function · features/grades/grades_presentation.dart:55</sub>
+- `bool isPassFailGradeCourse(GradeCourse course) {…}` — Whether a single course uses a pass/fail grading scheme.
+  <sub>function · features/grades/grades_presentation.dart:67</sub>
+- `bool isPassFailOnlyTerm(GradeResponse data) => …` — Whether the entire published term consists exclusively of pass/fail courses
+  <sub>function · features/grades/grades_presentation.dart:81</sub>
+- `int countPassedGradeCourses(List<GradeCourse> courses) => …` — Counts confirmed passing courses in [courses].
+  <sub>function · features/grades/grades_presentation.dart:88</sub>
+- `Color numericGradeScoreColor(BuildContext context, double score) {…}` — Resolves semantic color for a numeric course score.
+  <sub>function · features/grades/grades_presentation.dart:93</sub>
+- `StatusTone letterGradeTone(String score) {…}` — Resolves the tone for a letter-grade badge (e.g. `优`, `A`, `不及格`).
+  <sub>function · features/grades/grades_presentation.dart:101</sub>
 
 ## features/grades/grades_visuals.dart
 
-- `class GradesInstrumentCard extends StatelessWidget` — Apple Health–inspired Hero Score + 4-band vertical distribution column chart.
-  <sub>class · features/grades/grades_visuals.dart:11</sub>
-    - `const GradesInstrumentCard({ super.key, required this.data, required this.demo, });`  <sub>:12</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
+- `class GradesInstrumentCard extends StatelessWidget` — Adaptive iOS Hero card for semester grades: switches between weighted
+  <sub>class · features/grades/grades_visuals.dart:17</sub>
+    - `const GradesInstrumentCard({ super.key, required this.data, required this.demo, this.onToggleSimulator, });`  <sub>:18</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:30</sub>

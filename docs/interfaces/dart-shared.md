@@ -11,7 +11,7 @@
 - [shared/checkin_sessions.dart](#sharedcheckinsessionsdart) (2)
 - [shared/checkin_visibility.dart](#sharedcheckinvisibilitydart) (5)
 - [shared/course_visibility.dart](#sharedcoursevisibilitydart) (2)
-- [shared/currency_format.dart](#sharedcurrencyformatdart) (1)
+- [shared/currency_format.dart](#sharedcurrencyformatdart) (2)
 - [shared/homework_feed.dart](#sharedhomeworkfeeddart) (1)
 - [shared/homework_projection.dart](#sharedhomeworkprojectiondart) (8)
 - [shared/homework_visibility.dart](#sharedhomeworkvisibilitydart) (3)
@@ -21,7 +21,7 @@
 - [shared/reminder_rules.dart](#sharedreminderrulesdart) (2)
 - [shared/reminder_scope.dart](#sharedreminderscopedart) (1)
 - [shared/school_links.dart](#sharedschoollinksdart) (1)
-- [shared/school_timestamp.dart](#sharedschooltimestampdart) (5)
+- [shared/school_timestamp.dart](#sharedschooltimestampdart) (6)
 - [shared/today_time.dart](#sharedtodaytimedart) (6)
 
 ## shared/app_preferences.dart
@@ -110,8 +110,10 @@
 
 ## shared/currency_format.dart
 
-- `String formatCnyMinor( int? minor, { bool visible = true, String empty = '--', bool spaced = true, }) {…}` — Formats a CNY amount stored in minor units (fen, 1/100 yuan) for display.
-  <sub>function · shared/currency_format.dart:6</sub>
+- `String formatCnyMinor( int? minor, { bool visible = true, String empty = '--', bool spaced = true, bool grouped = false, }) {…}` — Formats a CNY amount stored in minor units (fen, 1/100 yuan) for display.
+  <sub>function · shared/currency_format.dart:7</sub>
+- `String formatCnyCompact( int? minor, { bool visible = true, String empty = '--', }) => …` — Compact grouped CNY readout (`¥126.50`, `¥3,200.00`, `¥••••`).
+  <sub>function · shared/currency_format.dart:25</sub>
 
 ## shared/homework_feed.dart
 
@@ -227,6 +229,8 @@
   <sub>function · shared/school_timestamp.dart:31</sub>
 - `String schoolTimeRange(String beginsAt, String endsAt) {…}` — The page already labels the course day. Keep that day's times compact;
   <sub>function · shared/school_timestamp.dart:40</sub>
+- `String formatSchoolTerm(String? value) {…}` — Formats compact BUAA term codes (e.g. `2026-20271` / `2026-2027-1`) into
+  <sub>function · shared/school_timestamp.dart:55</sub>
 
 ## shared/today_time.dart
 

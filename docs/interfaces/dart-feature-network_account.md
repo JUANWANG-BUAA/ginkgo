@@ -8,23 +8,23 @@
 ## features/network_account/network_account_page.dart
 
 - `class NetworkAccountPage extends StatefulWidget`
-  <sub>class · features/network_account/network_account_page.dart:22</sub>
-    - `const NetworkAccountPage({super.key, this.gateway, this.officialLinks});`  <sub>:23</sub>
-    - `State<NetworkAccountPage> createState() => …`  <sub>:29</sub>
+  <sub>class · features/network_account/network_account_page.dart:23</sub>
+    - `const NetworkAccountPage({super.key, this.gateway, this.officialLinks});`  <sub>:24</sub>
+    - `State<NetworkAccountPage> createState() => …`  <sub>:30</sub>
 
 ## features/network_account/network_account_visuals.dart
 
 - `double? parseTrafficBytesForChart(String raw) {…}` — Pure presentation parser converting human traffic text (e.g. `12.5G`, `512M`, `0`)
   <sub>function · features/network_account/network_account_visuals.dart:13</sub>
-- `String formatTrafficScaleTick(double bytes) {…}`
-  <sub>function · features/network_account/network_account_visuals.dart:33</sub>
-- `String formatTrafficTotal(double bytes) {…}`
-  <sub>function · features/network_account/network_account_visuals.dart:50</sub>
+- `String formatTrafficBytes(double bytes) {…}` — Formats bytes into clean human-readable `GB` / `MB` / `KB` text without
+  <sub>function · features/network_account/network_account_visuals.dart:40</sub>
+- `String formatTrafficDisplay(String raw) {…}` — Normalizes raw upstream traffic strings (`159.406G` -> `159.4 GB`, `137.000G` -> `137 GB`).
+  <sub>function · features/network_account/network_account_visuals.dart:62</sub>
 - `class NetworkTrafficProjection` — Pure presentation projection for one campus network product.
-  <sub>class · features/network_account/network_account_visuals.dart:69</sub>
-    - `const NetworkTrafficProjection({ required this.inPaidStage, required this.poolBytes, required this.remainingRatio, required this.usedRatio, required this.paidBytes, });`  <sub>:70</sub>
-    - `static NetworkTrafficProjection? fromProduct(NetworkTrafficProduct? active) {…}`  <sub>:84</sub>
-- `class NetworkAccountInstrumentPanel extends StatelessWidget` — Top instrument panel for [NetworkAccountPage]: renders a 3D glass liquid
-  <sub>class · features/network_account/network_account_visuals.dart:127</sub>
-    - `const NetworkAccountInstrumentPanel({ super.key, required this.supported, required this.busy, required this.data, required this.failure, required this.selectedProduct, required this.onSelectProduct, });`  <sub>:128</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:146</sub>
+  <sub>class · features/network_account/network_account_visuals.dart:77</sub>
+    - `const NetworkTrafficProjection({ required this.inPaidStage, required this.poolBytes, required this.remainingRatio, required this.usedRatio, required this.paidBytes, });`  <sub>:78</sub>
+    - `static NetworkTrafficProjection? fromProduct(NetworkTrafficProduct? active) {…}`  <sub>:92</sub>
+- `class NetworkAccountTrafficCard extends StatelessWidget` — Top traffic card for [NetworkAccountPage] using a single "remaining quota"
+  <sub>class · features/network_account/network_account_visuals.dart:134</sub>
+    - `const NetworkAccountTrafficCard({ super.key, required this.busy, required this.data, required this.selectedProduct, required this.onSelectProduct, required this.showBalance, required this.onRetry, });`  <sub>:135</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:153</sub>

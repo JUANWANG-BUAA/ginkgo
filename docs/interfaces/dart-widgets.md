@@ -23,10 +23,12 @@
 - [widgets/ginkgo_mark.dart](#widgetsginkgomarkdart) (2)
 - [widgets/ginkgo_primitives.dart](#widgetsginkgoprimitivesdart) (4)
 - [widgets/ginkgo_visuals.dart](#widgetsginkgovisualsdart) (2)
-- [widgets/liquid_vial_gauge.dart](#widgetsliquidvialgaugedart) (2)
 - [widgets/loading_widgets.dart](#widgetsloadingwidgetsdart) (5)
 - [widgets/long_page_scroll.dart](#widgetslongpagescrolldart) (1)
 - [widgets/maintenance_scaffold.dart](#widgetsmaintenancescaffolddart) (1)
+- [widgets/metric_kit/compact_distribution_bar.dart](#widgetsmetrickitcompactdistributionbardart) (2)
+- [widgets/metric_kit/metric_hero_card.dart](#widgetsmetrickitmetricherocarddart) (4)
+- [widgets/metric_kit/metric_primitives.dart](#widgetsmetrickitmetricprimitivesdart) (4)
 - [widgets/mutation_dialog.dart](#widgetsmutationdialogdart) (1)
 - [widgets/press_feedback.dart](#widgetspressfeedbackdart) (1)
 - [widgets/public_information_page.dart](#widgetspublicinformationpagedart) (1)
@@ -36,10 +38,9 @@
 - [widgets/resource_meter.dart](#widgetsresourcemeterdart) (1)
 - [widgets/school_links.dart](#widgetsschoollinksdart) (3)
 - [widgets/sensitive_balance_chrome.dart](#widgetssensitivebalancechromedart) (2)
+- [widgets/spoc_visuals.dart](#widgetsspocvisualsdart) (11)
 - [widgets/status_chip.dart](#widgetsstatuschipdart) (3)
 - [widgets/summary_strip.dart](#widgetssummarystripdart) (5)
-- [widgets/telemetry_instrument_card.dart](#widgetstelemetryinstrumentcarddart) (1)
-- [widgets/telemetry_primitives.dart](#widgetstelemetryprimitivesdart) (5)
 - [widgets/top_bounce_scroll_physics.dart](#widgetstopbouncescrollphysicsdart) (1)
 - [widgets/verified_route_label.dart](#widgetsverifiedroutelabeldart) (1)
 - [widgets/visual_section.dart](#widgetsvisualsectiondart) (3)
@@ -223,8 +224,8 @@
     - `Widget build(BuildContext context) {…}`  <sub>:98</sub>
 - `class GinkgoProgressiveRow extends StatelessWidget` — Layered progressive-disclosure row for actionable school items (assignments,
   <sub>class · widgets/ginkgo_primitives.dart:204</sub>
-    - `const GinkgoProgressiveRow({ super.key, required this.title, this.subtitle, this.meta, this.badgeLabel, this.badgeIcon, this.extraBadges = const [], this.accent, this.emphasized = false, this.onTap, });`  <sub>:205</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:229</sub>
+    - `const GinkgoProgressiveRow({ super.key, required this.title, this.subtitle, this.meta, this.badgeLabel, this.badgeIcon, this.extraBadges = const [], this.accent, this.subtitleDotColor, this.emphasized = false, this.onTap, });`  <sub>:205</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:233</sub>
 
 ## widgets/ginkgo_visuals.dart
 
@@ -236,16 +237,6 @@
   <sub>class · widgets/ginkgo_visuals.dart:72</sub>
     - `const GinkgoBadge({ super.key, required this.label, this.icon, this.color, this.compact = false, });`  <sub>:73</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:87</sub>
-
-## widgets/liquid_vial_gauge.dart
-
-- `enum LiquidPalette` — Color themes for the 3D glass liquid column inside [LiquidVialWell].
-  <sub>enum · widgets/liquid_vial_gauge.dart:9</sub>
-    - `const LiquidPalette({ required this.bottom, required this.middle, required this.top, required this.meniscus, required this.rim, });`  <sub>:46</sub>
-- `class LiquidVialWell extends StatelessWidget` — Tactile recessed instrument well housing a 3D glass test-tube gauge,
-  <sub>class · widgets/liquid_vial_gauge.dart:63</sub>
-    - `const LiquidVialWell({ super.key, required this.code, required this.readout, required this.fillRatio, this.palette = LiquidPalette.cobalt, this.scaleTicks = const ['75%', '50%', '25%'], this.footer, this.semanticLabel, this.frosted = false, });`  <sub>:64</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:107</sub>
 
 ## widgets/loading_widgets.dart
 
@@ -284,6 +275,52 @@
     - `const MaintenanceScaffold({ super.key, required this.title, required this.children, this.onRefresh, this.busy = false, this.section, this.subtitle, this.icon, });`  <sub>:7</sub>
     - `final Future<void> Function()? onRefresh;`  <sub>:19</sub>
     - `Widget build(BuildContext context) => …`  <sub>:24</sub>
+
+## widgets/metric_kit/compact_distribution_bar.dart
+
+- `double measureDistributionColumnWidth( BuildContext context, Iterable<String> labels, { TextStyle? style, FontWeight fontWeight = FontWeight.w600, double extraWidth = 0.0, }) {…}` — Measures the widest rendered width among [labels] using the active
+  <sub>function · widgets/metric_kit/compact_distribution_bar.dart:10</sub>
+- `class CompactDistributionBar extends StatelessWidget` — Compact horizontal relative bar row for monthly finance totals or reading
+  <sub>class · widgets/metric_kit/compact_distribution_bar.dart:41</sub>
+    - `const CompactDistributionBar({ super.key, required this.label, required this.fraction, required this.trailing, this.fillColor, this.selected = false, this.dimmed = false, this.showTrack = false, this.fixedLabelWidth, this.fixedTrailingWidth, this.trailingAccessory, this.onTap, this.dense = false, });`  <sub>:42</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:169</sub>
+
+## widgets/metric_kit/metric_hero_card.dart
+
+- `class MetricHeroCard extends StatelessWidget` — Full-width Apple HIG metric hero card built on [AppleSection], replacing
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:10</sub>
+    - `const MetricHeroCard({ super.key, required this.eyebrow, this.trailing, this.headerExtension, required this.primaryValue, this.primaryUnit, this.primaryColor, this.subtitle, this.visual, this.visualLeadingCaption, this.visualTrailingCaption, this.breakdown = const [], this.footer, this.sectionFooter, this.semanticLabel, this.compactPrimary = false, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:47</sub>
+- `class InlineStatusBanner extends StatelessWidget` — Non-blocking inline warning/error banner that preserves stale data below.
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:199</sub>
+    - `const InlineStatusBanner({ super.key, required this.message, this.onRetry, this.retryKey, this.isError = true, });`  <sub>:200</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:225</sub>
+- `class DataFreshnessHeader extends StatelessWidget` — Unified above-the-fold freshness caption aligned right under the navbar.
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:284</sub>
+    - `const DataFreshnessHeader({ super.key, required this.text, this.isStale = false, });`  <sub>:285</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:295</sub>
+- `class DataFreshnessFooter extends StatelessWidget` — Consistent freshness caption footer aligned with inset grouped cards.
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:313</sub>
+    - `const DataFreshnessFooter({super.key, required this.text});`  <sub>:314</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:325</sub>
+
+## widgets/metric_kit/metric_primitives.dart
+
+- `class SoftStatusTag extends StatelessWidget` — Soft, restrained pill tag for real status shifts, alerts, and filter scopes.
+  <sub>class · widgets/metric_kit/metric_primitives.dart:7</sub>
+    - `const SoftStatusTag({ super.key, required this.label, this.tone = StatusTone.neutral, this.icon, this.showDot = false, });`  <sub>:8</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:29</sub>
+- `class SemanticProgressBar extends StatelessWidget` — Single-direction pill progress bar with optional secondary segment.
+  <sub>class · widgets/metric_kit/metric_primitives.dart:101</sub>
+    - `const SemanticProgressBar({ super.key, required this.ratio, this.secondaryRatio, this.fillColor, this.secondaryColor, this.height = GinkgoSpacing.small, this.semanticLabel, this.semanticValue, });`  <sub>:102</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:126</sub>
+- `class MetricBreakdownItem` — Key-value item displayed in [MetricBreakdownRow].
+  <sub>class · widgets/metric_kit/metric_primitives.dart:252</sub>
+    - `const MetricBreakdownItem({ required this.label, required this.value, this.valueColor, });`  <sub>:253</sub>
+- `class MetricBreakdownRow extends StatelessWidget` — Responsive breakdown footer: side-by-side equal columns on normal widths,
+  <sub>class · widgets/metric_kit/metric_primitives.dart:266</sub>
+    - `const MetricBreakdownRow({super.key, required this.items});`  <sub>:267</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:275</sub>
 
 ## widgets/mutation_dialog.dart
 
@@ -357,10 +394,10 @@
 
 ## widgets/resource_meter.dart
 
-- `class ResourceMeter extends StatelessWidget` — A resource snapshot. A free fraction is not a booking guarantee; unknown
-  <sub>class · widgets/resource_meter.dart:9</sub>
-    - `const ResourceMeter({ super.key, required this.label, required this.available, required this.total, required this.unit, this.detail, this.onTap, });`  <sub>:10</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:34</sub>
+- `class ResourceMeter extends StatelessWidget` — A space availability snapshot. Uses a unified "available" forward direction
+  <sub>class · widgets/resource_meter.dart:10</sub>
+    - `const ResourceMeter({ super.key, required this.label, required this.available, required this.total, required this.unit, this.detail, this.onTap, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:35</sub>
 
 ## widgets/school_links.dart
 
@@ -376,15 +413,47 @@
 
 ## widgets/sensitive_balance_chrome.dart
 
-- `class SensitiveBalanceToolbar extends StatelessWidget` — Shared desktop/mobile trailing toolbar for read-only balance & amount pages
-  <sub>class · widgets/sensitive_balance_chrome.dart:9</sub>
-    - `const SensitiveBalanceToolbar({ super.key, required this.desktop, required this.busy, required this.refreshKey, required this.refreshLabel, required this.onRefresh, this.showToggle = false, this.revealed = true, this.toggleKey, this.hideLabel = '隐藏金额', this.showLabel = '显示金额', this.onToggleVisibility, });`  <sub>:10</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:62</sub>
-- `class AdaptiveGroupedPageScaffold extends StatelessWidget` — Adaptive grouped Cupertino scaffold shared by secondary account pages:
-  <sub>class · widgets/sensitive_balance_chrome.dart:96</sub>
-    - `const AdaptiveGroupedPageScaffold({ super.key, required this.title, required this.section, required this.subtitle, required this.icon, required this.children, this.trailingBuilder, });`  <sub>:97</sub>
-    - `final Widget? Function(bool desktop)? trailingBuilder;`  <sub>:112</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:115</sub>
+- `class SensitiveBalanceToolbar extends StatelessWidget` — Shared desktop/mobile trailing toolbar for read-only secondary pages:
+  <sub>class · widgets/sensitive_balance_chrome.dart:13</sub>
+    - `const SensitiveBalanceToolbar({ super.key, required this.desktop, required this.busy, required this.refreshKey, required this.refreshLabel, required this.onRefresh, this.showToggle = false, this.revealed = true, this.toggleKey, this.hideLabel = '隐藏金额', this.showLabel = '显示金额', this.onToggleVisibility, });`  <sub>:14</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:80</sub>
+- `class AdaptiveGroupedPageScaffold extends StatelessWidget` — Adaptive grouped Cupertino scaffold shared by secondary account/metric pages:
+  <sub>class · widgets/sensitive_balance_chrome.dart:123</sub>
+    - `const AdaptiveGroupedPageScaffold({ super.key, required this.title, required this.section, required this.subtitle, required this.icon, required this.children, this.trailingBuilder, this.pinnedHeader, this.onRefresh, this.scrollKey, });`  <sub>:124</sub>
+    - `final Widget? Function(bool desktop)? trailingBuilder;`  <sub>:142</sub>
+    - `final Future<void> Function()? onRefresh;`  <sub>:144</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:148</sub>
+
+## widgets/spoc_visuals.dart
+
+- `class SpocCourseVisual` — Subject-matched icon and accent color pair for a SPOC course.
+  <sub>class · widgets/spoc_visuals.dart:8</sub>
+    - `const SpocCourseVisual({required this.icon, required this.color});`  <sub>:9</sub>
+- `SpocCourseVisual spocCourseVisual(String seed, String courseName) {…}` — Resolves a deterministic accent color and subject-appropriate Cupertino
+  <sub>function · widgets/spoc_visuals.dart:28</sub>
+- `class SpocFileVisual` — Visual icon, dynamic color, and short badge text for a course file or
+  <sub>class · widgets/spoc_visuals.dart:80</sub>
+    - `const SpocFileVisual({ required this.icon, required this.color, required this.badge, });`  <sub>:81</sub>
+- `SpocFileVisual spocFileVisual(String name, [String? extension]) {…}` — Resolves file iconography from both filename suffix and optional extension.
+  <sub>function · widgets/spoc_visuals.dart:108</sub>
+- `String? formatSpocScoreBadge(String? raw) {…}` — Strips redundant leading `满分:` prefixes from upstream score strings and
+  <sub>function · widgets/spoc_visuals.dart:185</sub>
+- `String formatSpocScoreValue(String? raw) {…}` — Formats an upstream assignment score value for detail metadata rows
+  <sub>function · widgets/spoc_visuals.dart:193</sub>
+- `String formatSpocTeachers(String? raw) {…}` — Formats comma-separated upstream teacher strings with ideographic pauses.
+  <sub>function · widgets/spoc_visuals.dart:200</sub>
+- `String formatSpocByteSize(int bytes) {…}` — Formats file size limits in everyday MB/KB/B units for students.
+  <sub>function · widgets/spoc_visuals.dart:212</sub>
+- `String formatHomeworkBody(String raw) {…}` — Presentation-side fallback cleanup for cached assignment body strings.
+  <sub>function · widgets/spoc_visuals.dart:225</sub>
+- `class SpocSelectableText extends StatelessWidget` — Pure-Cupertino selectable text wrapper that allows long-press copy without
+  <sub>class · widgets/spoc_visuals.dart:234</sub>
+    - `const SpocSelectableText( this.text, { super.key, required this.style, this.textAlign, });`  <sub>:235</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:247</sub>
+- `class SpocMetadataRow extends StatelessWidget` — Unified iOS LabeledContent metadata row with secondary left label and
+  <sub>class · widgets/spoc_visuals.dart:268</sub>
+    - `const SpocMetadataRow({ super.key, required this.label, required this.value, this.icon, this.iconColor, this.valueColor, this.selectable = false, });`  <sub>:269</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:291</sub>
 
 ## widgets/status_chip.dart
 
@@ -416,34 +485,6 @@
   <sub>class · widgets/summary_strip.dart:494</sub>
     - `const MetricValue( this.value, { super.key, this.prominent = false, this.tone = StatusTone.neutral, this.suffix, });`  <sub>:495</sub>
     - `Widget build(BuildContext context) => …`  <sub>:509</sub>
-
-## widgets/telemetry_instrument_card.dart
-
-- `class TelemetryInstrumentCard extends StatelessWidget` — Composite tactile telemetry instrument card:
-  <sub>class · widgets/telemetry_instrument_card.dart:13</sub>
-    - `const TelemetryInstrumentCard({ super.key, required this.vial, required this.title, required this.statusLabel, this.statusTone = StatusTone.neutral, required this.headline, this.subheadline, this.segments = const [], this.barLeadingCaption, this.barTrailingCaption, this.sectionTitle, this.sectionBadge, this.sectionBadgeTone = StatusTone.success, this.switcher, this.meters = const [], });`  <sub>:14</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:56</sub>
-
-## widgets/telemetry_primitives.dart
-
-- `class BarSegment` — One colored segment inside [SegmentedCapsuleBar].
-  <sub>class · widgets/telemetry_primitives.dart:7</sub>
-    - `const BarSegment({ required this.fraction, required this.startColor, required this.endColor, });`  <sub>:8</sub>
-- `class TelemetryMeterData` — One horizontal meter row inside `TelemetryInstrumentCard`
-  <sub>class · widgets/telemetry_primitives.dart:21</sub>
-    - `const TelemetryMeterData({ required this.label, required this.trailing, this.ratio, this.startColor = const Color(0xFF0B68F5), this.endColor = const Color(0xFF38BDF8), });`  <sub>:22</sub>
-- `class TelemetryPill extends StatelessWidget` — Glowing dot + crisp label pill used in telemetry card headers.
-  <sub>class · widgets/telemetry_primitives.dart:40</sub>
-    - `const TelemetryPill({ super.key, required this.label, this.tone = StatusTone.neutral, this.dotColor, });`  <sub>:41</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:62</sub>
-- `class SegmentedCapsuleBar extends StatelessWidget` — Recessed multi-segment rounded capsule bar.
-  <sub>class · widgets/telemetry_primitives.dart:125</sub>
-    - `const SegmentedCapsuleBar({ super.key, required this.segments, this.height = 7.5, });`  <sub>:126</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:136</sub>
-- `class TelemetryModeSwitcher extends StatelessWidget` — Compact pill switcher for multi-mode telemetry panels.
-  <sub>class · widgets/telemetry_primitives.dart:191</sub>
-    - `const TelemetryModeSwitcher({ super.key, required this.labels, required this.selectedIndex, required this.onSelected, });`  <sub>:192</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:211</sub>
 
 ## widgets/top_bounce_scroll_physics.dart
 
