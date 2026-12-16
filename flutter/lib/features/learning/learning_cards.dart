@@ -2,123 +2,142 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
+import 'package:ginkgo_mirror/widgets/press_feedback.dart';
+import 'package:ginkgo_mirror/widgets/spoc_visuals.dart';
 
 import 'learning_widgets.dart';
 
-/// Deterministic accent palette for SPOC courses so each course keeps a stable
-/// visual identity across the course list and detail hero card.
-Color learningCourseAccent(String seed) {
-  const palette = <Color>[
-    GinkgoColors.resourceBlue,
-    GinkgoColors.resourceTeal,
-    GinkgoColors.resourcePurple,
-    GinkgoColors.accent,
-    Color(0xFF059669),
-    Color(0xFF4F46E5),
-  ];
-  var hash = 0;
-  for (final code in seed.codeUnits) {
-    hash = (hash * 31 + code) & 0x7fffffff;
-  }
-  return palette[hash % palette.length];
-}
+/// Deterministic accent color for a SPOC course, shared between course lists,
+/// course hero headers, and resource sections.
+Color learningCourseAccent(String seed, [String courseName = '']) =>
+    spocCourseVisual(seed, courseName).color;
 
-String _courseMonogram(String name) {
-  final trimmed = name.trim();
-  if (trimmed.isEmpty) return '课';
-  return String.fromCharCode(trimmed.runes.first).toUpperCase();
-}
-
-/// Tactile course card on the SPOC Learning root list.
+/// Grouped iOS inset row for a SPOC course, using curated subject iconography
+/// instead of raw character monograms.
 class LearningCourseCard extends StatelessWidget {
   const LearningCourseCard({
     super.key,
     required this.course,
     required this.onTap,
+    this.showTerm = false,
   });
 
   final LearningCourse course;
   final VoidCallback onTap;
+  final bool showTerm;
 
-  static const double _avatarSize = 44.0;
+  static const double _tileSize = 40.0;
 
   @override
   Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final accent = learningCourseAccent('${course.id}:${course.name}');
+    final visual = spocCourseVisual(course.id, course.name);
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     final hasTeacher = presentText(course.teacher);
-    final hasTerm = presentText(course.term);
+    final formattedTerm = formatSchoolTerm(course.term);
+    final hasTerm = showTerm && formattedTerm.isNotEmpty;
+    final teacherText = formatSpocTeachers(course.teacher);
+    final metaParts = <String>[
+      if (hasTeacher) teacherText,
+      if (hasTerm) formattedTerm,
+    ];
 
-    return GinkgoCard(
-      margin: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.sm, GinkgoSpacing.pageInset, GinkgoSpacing.xs),
-      padding: const EdgeInsets.all(GinkgoSpacing.pageInset),
-      accent: accent,
-      onTap: onTap,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          _CourseMonogramBadge(
-            letter: _courseMonogram(course.name),
-            accent: accent,
-            size: _avatarSize,
-            dark: dark,
-          ),
-          const SizedBox(width: GinkgoSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  course.name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: GinkgoTypography.headline.copyWith(color: labelColor),
-                ),
-                if (hasTeacher || hasTerm) ...[
-                  const SizedBox(height: GinkgoSpacing.xs),
-                  Wrap(
-                    spacing: GinkgoSpacing.sm,
-                    runSpacing: GinkgoSpacing.xs,
-                    children: [
-                      if (hasTeacher)
-                        _MetaPill(
-                          icon: CupertinoIcons.person_fill,
-                          text: course.teacher!,
-                          color: accent,
-                          dark: dark,
-                        ),
-                      if (hasTerm)
-                        _MetaPill(
-                          icon: CupertinoIcons.calendar,
-                          text: course.term!,
-                          color: secondary,
-                          dark: dark,
-                          neutral: true,
-                        ),
-                    ],
-                  ),
-                ],
-              ],
+    final row = ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: GinkgoLayout.isDesktopPlatform(context)
+            ? GinkgoLayout.desktopRowHeight
+            : GinkgoLayout.rowHeight,
+      ),
+      child: Padding(
+        padding: GinkgoSpacing.edgeInsetsListTile,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            ExcludeSemantics(
+              child: GinkgoIconTile(
+                icon: visual.icon,
+                size: _tileSize,
+                iconSize: GinkgoIconTokens.glyphMd,
+                color: visual.color,
+              ),
             ),
+            const SizedBox(width: GinkgoSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    course.name,
+                    maxLines: MediaQuery.textScalerOf(context).scale(17) > 24
+                        ? null
+                        : 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: GinkgoTypography.bodyCondensed.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: labelColor,
+                      height: 1.3,
+                    ),
+                  ),
+                  if (metaParts.isNotEmpty) ...[
+                    const SizedBox(height: GinkgoSpacing.xs),
+                    Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: Icon(
+                            CupertinoIcons.person_fill,
+                            size: GinkgoIconTokens.glyphXs,
+                            color: secondary,
+                          ),
+                        ),
+                        const SizedBox(width: GinkgoSpacing.xs),
+                        Expanded(
+                          child: Text(
+                            metaParts.join(' · '),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GinkgoTypography.footnote.copyWith(
+                              color: secondary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(width: GinkgoSpacing.sm),
+            const ExcludeSemantics(child: CupertinoListTileChevron()),
+          ],
+        ),
+      ),
+    );
+
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        enabled: true,
+        child: PressFeedback(
+          child: CupertinoButton(
+            padding: EdgeInsets.zero,
+            minimumSize: GinkgoButtonTokens.minTarget,
+            onPressed: onTap,
+            child: row,
           ),
-          const SizedBox(width: GinkgoSpacing.sm),
-          Icon(
-            CupertinoIcons.chevron_forward,
-            size: GinkgoIconTokens.chevron,
-            color: secondary,
-          ),
-        ],
+        ),
       ),
     );
   }
 }
 
-/// Identity hero banner at the top of LearningCoursePage.
+/// Identity hero card at the top of [LearningCoursePage], combining curated
+/// course iconography, normalized term metadata, and a native portal row.
 class LearningCourseHeroCard extends StatelessWidget {
   const LearningCourseHeroCard({
     super.key,
@@ -129,127 +148,128 @@ class LearningCourseHeroCard extends StatelessWidget {
   final LearningCourse course;
   final VoidCallback? onOpenSource;
 
-  static const double _avatarSize = 48.0;
-  static const double _hairline = 0.75;
-  static const double _minTouchTarget = 48.0;
-
   @override
   Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final accent = learningCourseAccent('${course.id}:${course.name}');
-    final surface = CupertinoColors.secondarySystemGroupedBackground
-        .resolveFrom(context);
-    final border = accent.withValues(alpha: dark ? 0.3 : 0.2);
+    final visual = spocCourseVisual(course.id, course.name);
+    final accent = CupertinoDynamicColor.resolve(visual.color, context);
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final dividerColor = GinkgoSurfaceTokens.dividerColor(context);
 
     final hasTeacher = presentText(course.teacher);
-    final hasTerm = presentText(course.term);
+    final formattedTerm = formatSchoolTerm(course.term);
+    final hasTerm = formattedTerm.isNotEmpty;
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(GinkgoSpacing.pageInset, GinkgoSpacing.md, GinkgoSpacing.pageInset, GinkgoSpacing.sm),
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: surface,
-          borderRadius: BorderRadius.circular(GinkgoRadii.group),
-          border: Border.all(color: border, width: _hairline),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.all(GinkgoSpacing.pageInset),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _CourseMonogramBadge(
-                    letter: _courseMonogram(course.name),
-                    accent: accent,
-                    size: _avatarSize,
-                    dark: dark,
+    return GinkgoCard(
+      margin: const EdgeInsets.fromLTRB(
+        GinkgoSpacing.pageInset,
+        GinkgoSpacing.md,
+        GinkgoSpacing.pageInset,
+        GinkgoSpacing.sm,
+      ),
+      accent: accent,
+      tinted: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: GinkgoSpacing.edgeInsetsCard,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                ExcludeSemantics(
+                  child: GinkgoIconTile(
+                    icon: visual.icon,
+                    size: GinkgoIconTokens.lg,
+                    iconSize: GinkgoIconTokens.glyphLg,
+                    color: accent,
                   ),
-                  const SizedBox(width: GinkgoSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          course.name,
-                          style: GinkgoTypography.title.copyWith(
-                            color: labelColor,
-                            fontWeight: FontWeight.w700,
-                          ),
+                ),
+                const SizedBox(width: GinkgoSpacing.md),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        course.name,
+                        style: GinkgoTypography.title2.copyWith(
+                          color: labelColor,
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
                         ),
-                        if (hasTeacher || hasTerm) ...[
-                          const SizedBox(height: GinkgoSpacing.xs),
-                          Wrap(
-                            spacing: GinkgoSpacing.sm,
-                            runSpacing: GinkgoSpacing.xs,
-                            children: [
-                              if (hasTeacher)
-                                _MetaPill(
-                                  icon: CupertinoIcons.person_fill,
-                                  text: course.teacher!,
-                                  color: accent,
-                                  dark: dark,
-                                ),
-                              if (hasTerm)
-                                _MetaPill(
-                                  icon: CupertinoIcons.calendar,
-                                  text: course.term!,
-                                  color: secondary,
-                                  dark: dark,
-                                  neutral: true,
-                                ),
-                            ],
-                          ),
-                        ],
+                      ),
+                      if (hasTeacher || hasTerm) ...[
+                        const SizedBox(height: GinkgoSpacing.sm),
+                        Wrap(
+                          spacing: GinkgoSpacing.sm,
+                          runSpacing: GinkgoSpacing.xs,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            if (hasTerm)
+                              SoftStatusTag(
+                                label: formattedTerm,
+                                icon: CupertinoIcons.calendar,
+                                tone: StatusTone.neutral,
+                              ),
+                            if (hasTeacher)
+                              Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    CupertinoIcons.person_2_fill,
+                                    size: GinkgoIconTokens.glyphXs,
+                                    color: secondary,
+                                  ),
+                                  const SizedBox(width: GinkgoSpacing.xs),
+                                  Flexible(
+                                    child: Text(
+                                      formatSpocTeachers(course.teacher),
+                                      style: GinkgoTypography.footnote.copyWith(
+                                        color: secondary,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                          ],
+                        ),
                       ],
-                    ),
-                  ),
-                ],
-              ),
-              if (onOpenSource != null) ...[
-                const SizedBox(height: GinkgoSpacing.md),
-                CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  minimumSize: const Size(_minTouchTarget, _minTouchTarget),
-                  onPressed: onOpenSource,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: dark ? 0.2 : 0.1),
-                      borderRadius: BorderRadius.circular(GinkgoRadii.pill),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: GinkgoSpacing.md,
-                        vertical: GinkgoSpacing.sm,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            CupertinoIcons.globe,
-                            size: GinkgoSpacing.pageInset,
-                            color: accent,
-                          ),
-                          const SizedBox(width: GinkgoSpacing.xs),
-                          Text(
-                            '前往课程官网',
-                            style: GinkgoTypography.footnote.copyWith(
-                              color: accent,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                    ],
                   ),
                 ),
               ],
-            ],
+            ),
           ),
-        ),
+          if (onOpenSource != null) ...[
+            Padding(
+              padding: GinkgoSpacing.edgeInsetsPage,
+              child: ColoredBox(
+                color: dividerColor,
+                child: const SizedBox(height: GinkgoSpacing.hairline),
+              ),
+            ),
+            AppleListTile(
+              leading: Icon(
+                CupertinoIcons.globe,
+                size: GinkgoIconTokens.glyphMd,
+                color: accent,
+              ),
+              title: Text(
+                '前往课程官网',
+                style: GinkgoTypography.callout.copyWith(
+                  color: accent,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              trailing: Icon(
+                CupertinoIcons.arrow_up_right,
+                size: GinkgoIconTokens.glyphSm,
+                color: accent,
+              ),
+              onTap: onOpenSource,
+            ),
+          ],
+        ],
       ),
     );
   }
@@ -266,16 +286,13 @@ class LearningAnnouncementCard extends StatelessWidget {
   final CourseAnnouncement announcement;
   final VoidCallback onTap;
 
-  static const double _iconSize = 32.0;
-  static const double _minTouchTarget = 48.0;
-
   @override
   Widget build(BuildContext context) {
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     return CupertinoButton(
       padding: EdgeInsets.zero,
-      minimumSize: const Size(_minTouchTarget, _minTouchTarget),
+      minimumSize: GinkgoButtonTokens.minTarget,
       onPressed: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(
@@ -283,12 +300,15 @@ class LearningAnnouncementCard extends StatelessWidget {
           vertical: GinkgoSpacing.md,
         ),
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const GinkgoIconTile(
-              icon: CupertinoIcons.bell_fill,
-              size: _iconSize,
-              color: GinkgoColors.accent,
+            const ExcludeSemantics(
+              child: GinkgoIconTile(
+                icon: CupertinoIcons.bell_fill,
+                size: GinkgoIconTokens.md,
+                iconSize: GinkgoIconTokens.glyphMd,
+                color: GinkgoColors.accent,
+              ),
             ),
             const SizedBox(width: GinkgoSpacing.md),
             Expanded(
@@ -299,22 +319,21 @@ class LearningAnnouncementCard extends StatelessWidget {
                     announcement.title,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: GinkgoTypography.headline.copyWith(color: labelColor),
+                    style: GinkgoTypography.bodyCondensed.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: labelColor,
+                    ),
                   ),
                   const SizedBox(height: GinkgoSpacing.xs),
                   Text(
-                    announcement.publishedAt ?? '发布时间未知',
+                    announcement.publishedAt ?? '发布时间未标注',
                     style: GinkgoTypography.caption.copyWith(color: secondary),
                   ),
                 ],
               ),
             ),
             const SizedBox(width: GinkgoSpacing.sm),
-            Icon(
-              CupertinoIcons.chevron_forward,
-              size: GinkgoSpacing.pageInset,
-              color: secondary,
-            ),
+            const ExcludeSemantics(child: CupertinoListTileChevron()),
           ],
         ),
       ),
@@ -322,7 +341,7 @@ class LearningAnnouncementCard extends StatelessWidget {
   }
 }
 
-/// Read-only assessment card with color-coded metadata pills.
+/// Read-only assessment row with status iconography and color-coded tags.
 class LearningAssessmentCard extends StatelessWidget {
   const LearningAssessmentCard({
     super.key,
@@ -333,11 +352,8 @@ class LearningAssessmentCard extends StatelessWidget {
   final CourseAssessment item;
   final String fallbackSummary;
 
-  static const double _iconSize = 32.0;
-
   @override
   Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final hasAny =
@@ -351,12 +367,15 @@ class LearningAssessmentCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GinkgoIconTile(
-            icon: CupertinoIcons.doc_checkmark_fill,
-            size: _iconSize,
-            color: item.score != null
-                ? AppleDesign.statusSuccess.resolveFrom(context)
-                : GinkgoColors.resourcePurple,
+          ExcludeSemantics(
+            child: GinkgoIconTile(
+              icon: CupertinoIcons.doc_checkmark_fill,
+              size: GinkgoIconTokens.md,
+              iconSize: GinkgoIconTokens.glyphMd,
+              color: item.score != null
+                  ? GinkgoColors.statusSuccess
+                  : GinkgoColors.resourcePurple,
+            ),
           ),
           const SizedBox(width: GinkgoSpacing.md),
           Expanded(
@@ -365,7 +384,10 @@ class LearningAssessmentCard extends StatelessWidget {
               children: [
                 Text(
                   item.title,
-                  style: GinkgoTypography.headline.copyWith(color: labelColor),
+                  style: GinkgoTypography.bodyCondensed.copyWith(
+                    fontWeight: FontWeight.w600,
+                    color: labelColor,
+                  ),
                 ),
                 const SizedBox(height: GinkgoSpacing.xs),
                 if (!hasAny)
@@ -379,26 +401,22 @@ class LearningAssessmentCard extends StatelessWidget {
                     runSpacing: GinkgoSpacing.xs,
                     children: [
                       if (item.startsAt != null)
-                        _MetaPill(
+                        SoftStatusTag(
+                          label: '开始 ${item.startsAt}',
                           icon: CupertinoIcons.play_fill,
-                          text: '开始 ${item.startsAt}',
-                          color: secondary,
-                          dark: dark,
-                          neutral: true,
+                          tone: StatusTone.neutral,
                         ),
                       if (item.dueAt != null)
-                        _MetaPill(
+                        SoftStatusTag(
+                          label: '截止 ${item.dueAt}',
                           icon: CupertinoIcons.clock_fill,
-                          text: '截止 ${item.dueAt}',
-                          color: AppleDesign.statusPending.resolveFrom(context),
-                          dark: dark,
+                          tone: StatusTone.pending,
                         ),
                       if (item.score != null)
-                        _MetaPill(
+                        SoftStatusTag(
+                          label: '成绩 ${item.score}',
                           icon: CupertinoIcons.star_fill,
-                          text: '成绩 ${item.score}',
-                          color: AppleDesign.statusSuccess.resolveFrom(context),
-                          dark: dark,
+                          tone: StatusTone.success,
                         ),
                     ],
                   ),
@@ -406,104 +424,6 @@ class LearningAssessmentCard extends StatelessWidget {
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _CourseMonogramBadge extends StatelessWidget {
-  const _CourseMonogramBadge({
-    required this.letter,
-    required this.accent,
-    required this.size,
-    required this.dark,
-  });
-
-  final String letter;
-  final Color accent;
-  final double size;
-  final bool dark;
-
-  @override
-  Widget build(BuildContext context) {
-    final monogram = Text(
-      letter,
-      style: GinkgoTypography.title.copyWith(
-        color: accent,
-        fontWeight: FontWeight.w700,
-      ),
-    );
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            accent.withValues(alpha: dark ? 0.34 : 0.2),
-            accent.withValues(alpha: dark ? 0.18 : 0.1),
-          ],
-        ),
-        borderRadius: BorderRadius.circular(GinkgoRadii.panel),
-      ),
-      child: SizedBox(
-        width: size,
-        height: size,
-        child: Center(child: monogram),
-      ),
-    );
-  }
-}
-
-class _MetaPill extends StatelessWidget {
-  const _MetaPill({
-    required this.icon,
-    required this.text,
-    required this.color,
-    required this.dark,
-    this.neutral = false,
-  });
-
-  final IconData icon;
-  final String text;
-  final Color color;
-  final bool dark;
-  final bool neutral;
-
-  static const double _iconSize = 11.0;
-
-  @override
-  Widget build(BuildContext context) {
-    final bg = neutral
-        ? (dark ? const Color(0xFF232936) : const Color(0xFFF0F2F7))
-        : color.withValues(alpha: dark ? 0.2 : 0.11);
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: bg,
-        borderRadius: BorderRadius.circular(GinkgoRadii.badge),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: GinkgoSpacing.sm,
-          vertical: GinkgoSpacing.xs,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: _iconSize, color: color),
-            const SizedBox(width: GinkgoSpacing.xs),
-            Flexible(
-              child: Text(
-                text,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: GinkgoTypography.caption2.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }

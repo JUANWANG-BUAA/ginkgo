@@ -1,5 +1,4 @@
 import 'package:flutter/cupertino.dart';
-import 'package:ginkgo_mirror/widgets/school_links.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/learning.dart';
@@ -7,13 +6,18 @@ import 'package:ginkgo_mirror/application/learning_context.dart';
 import 'package:ginkgo_mirror/application/learning_file_actions.dart';
 import 'package:ginkgo_mirror/application/learning_ports.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
+import 'package:ginkgo_mirror/widgets/school_links.dart';
+import 'package:ginkgo_mirror/widgets/spoc_visuals.dart';
+import 'package:ginkgo_mirror/widgets/visual_section.dart';
 
 import 'learning_announcement_page.dart';
 import 'learning_cards.dart';
+import 'learning_course_tabs.dart';
 import 'learning_resource_section.dart';
 import 'learning_widgets.dart';
-import 'package:ginkgo_mirror/design/apple_design.dart';
 
 enum LearningCourseTab { resources, announcements, assessments }
 
@@ -26,11 +30,13 @@ class LearningCoursePage extends StatefulWidget {
     required this.saveFile,
     this.isOwnerCurrent,
   });
+
   final LearningCourse course;
   final Object service;
   final String? accountId;
   final LearningFileSaver? saveFile;
   final bool Function()? isOwnerCurrent;
+
   @override
   State<LearningCoursePage> createState() => _LearningCoursePageState();
 }
@@ -46,6 +52,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
   String resourceQuery = '';
   LearningCourseTab tab = LearningCourseTab.resources;
   late LearningPorts ports = LearningPorts.resolve(widget.service);
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +68,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
       mounted &&
       navEpoch == _navEpoch &&
       (widget.isOwnerCurrent?.call() ?? true);
+
   void _changed() {
     if (mounted) setState(() {});
   }
@@ -254,42 +262,22 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
     _resources();
   }
 
-  Widget _columnPicker(String title, String kind, String? selected) {
-    final options =
-        columns.value?.data.where((c) => c.kind == kind).toList() ?? [];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (columns.value != null && options.isEmpty)
-          LearningText('未发现可用$title栏目；不代表没有$title内容'),
-        if (options.length > 1 && selected == null)
-          LearningText('请选择$title栏目（不自动使用第一项）'),
-        for (final c in options.length > 1 ? options : const <LearningColumn>[])
-          CupertinoButton(
-            key: ValueKey('learning-column-${c.id}'),
-            onPressed: () {
-              _navEpoch++;
-              if (kind == 'announcement') {
-                announcements.dispose();
-                announcements = RefreshSection()..addListener(_changed);
-                setState(() => announcementColumn = c.id);
-                _announcements();
-              } else {
-                assessments.dispose();
-                assessments = RefreshSection()..addListener(_changed);
-                setState(() => assessmentColumn = c.id);
-                _assessments();
-              }
-            },
-            child: Text('${selected == c.id ? '✓ ' : ''}${c.name}'),
-          ),
-      ],
-    );
+  void _selectAnnouncementColumn(String colId) {
+    _navEpoch++;
+    announcements.dispose();
+    announcements = RefreshSection()..addListener(_changed);
+    setState(() => announcementColumn = colId);
+    _announcements();
   }
 
-  /// The navigation bar refreshes the tab the user is looking at. It is
-  /// disabled while that read is in flight, so a second tap can never queue
-  /// another request behind the first one.
+  void _selectAssessmentColumn(String colId) {
+    _navEpoch++;
+    assessments.dispose();
+    assessments = RefreshSection()..addListener(_changed);
+    setState(() => assessmentColumn = colId);
+    _assessments();
+  }
+
   bool get _currentTabBusy => switch (tab) {
     LearningCourseTab.announcements => announcements.loading,
     LearningCourseTab.resources => resources.loading,
@@ -308,14 +296,20 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
     }
   }
 
-  /// Unknown fields collapse into one line instead of repeating "未知".
-  String _assessmentSummary(CourseAssessment item) {
-    final parts = <String>[
-      if (item.startsAt != null) '开始 ${item.startsAt}',
-      if (item.dueAt != null) '截止 ${item.dueAt}',
-      if (item.score != null) '成绩 ${item.score}',
-    ];
-    return parts.isEmpty ? '该测验暂无可用信息' : parts.join(' · ');
+  void _openAnnouncement(CourseAnnouncement announcement) {
+    final navEpoch = _navEpoch;
+    Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => LearningAnnouncementPage(
+          service: widget.service,
+          course: widget.course.id,
+          column: announcementColumn,
+          announcement: announcement,
+          saveFile: widget.saveFile,
+          isCurrent: () => current(navEpoch),
+        ),
+      ),
+    );
   }
 
   Future<void> _showHealth() async {
@@ -395,6 +389,10 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
   @override
   Widget build(BuildContext context) {
     final hasContext = ports.context != null;
+    final courseVisual = spocCourseVisual(widget.course.id, widget.course.name);
+    final openSource = httpsUri(widget.course.sourceUrl) != null
+        ? _openSource
+        : null;
     final items =
         resources.value?.data.items
             .where(
@@ -402,6 +400,7 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
             )
             .toList() ??
         [];
+
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
         context,
@@ -415,156 +414,132 @@ class _LearningCoursePageState extends State<LearningCoursePage> {
             CupertinoButton(
               key: const Key('learning-refresh'),
               padding: EdgeInsets.zero,
-              minimumSize: const Size(48, 48),
+              minimumSize: GinkgoButtonTokens.minTarget,
               onPressed: _currentTabBusy ? null : _refreshCurrentTab,
               child: _currentTabBusy
                   ? const CupertinoActivityIndicator(radius: 9)
                   : const Icon(CupertinoIcons.refresh, semanticLabel: '刷新当前页'),
             ),
-            if (hasContext)
+            if (hasContext) ...[
+              const SizedBox(width: GinkgoSpacing.xs),
               CupertinoButton(
                 padding: EdgeInsets.zero,
-                minimumSize: const Size(48, 48),
+                minimumSize: GinkgoButtonTokens.minTarget,
                 onPressed: _showHealth,
                 child: const Icon(
                   CupertinoIcons.info_circle,
                   semanticLabel: '学习接口状态',
                 ),
               ),
+            ],
           ],
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: GinkgoSpacing.bottomScrollClearance),
-          children: [
-            LearningCourseHeroCard(
-              course: widget.course,
-              onOpenSource: httpsUri(widget.course.sourceUrl) != null
-                  ? _openSource
-                  : null,
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: DesktopContentScope.desktopInsetFor(context),
+          ),
+          child: ListView(
+            padding: const EdgeInsets.only(
+              bottom: GinkgoSpacing.bottomScrollClearance,
             ),
-            if (linkError != null) LearningText(linkError!, warning: true),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(GinkgoSpacing.base, GinkgoSpacing.xs, GinkgoSpacing.base, GinkgoSpacing.md),
-              child: SizedBox(
-                width: double.infinity,
-                child: CupertinoSlidingSegmentedControl<LearningCourseTab>(
-                  groupValue: tab,
-                  onValueChanged: (value) {
-                    if (value != null) _selectTab(value);
-                  },
-                  children: const {
-                    LearningCourseTab.resources: Text('资料'),
-                    LearningCourseTab.announcements: Text('公告'),
-                    LearningCourseTab.assessments: Text('测验'),
-                  },
+            children: [
+              LearningCourseHeroCard(
+                course: widget.course,
+                onOpenSource: openSource,
+              ),
+              if (linkError != null) LearningText(linkError!, warning: true),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  GinkgoSpacing.base,
+                  GinkgoSpacing.xs,
+                  GinkgoSpacing.base,
+                  GinkgoSpacing.xs,
+                ),
+                child: SizedBox(
+                  width: double.infinity,
+                  child: CupertinoSlidingSegmentedControl<LearningCourseTab>(
+                    groupValue: tab,
+                    onValueChanged: (value) {
+                      if (value != null) _selectTab(value);
+                    },
+                    children: const {
+                      LearningCourseTab.resources: Text('资料'),
+                      LearningCourseTab.announcements: Text('公告'),
+                      LearningCourseTab.assessments: Text('测验'),
+                    },
+                  ),
                 ),
               ),
-            ),
-            if (hasContext && (columns.loading || columns.error != null))
-              AppleSection(
-                header: const Text('课程栏目'),
-                children: [
-                  LearningReadStatus(
-                    title: '栏目',
-                    section: columns,
-                    supported: true,
-                    onRefresh: () => _columns(force: true),
+              if (tab != LearningCourseTab.resources &&
+                  hasContext &&
+                  (columns.loading || columns.error != null))
+                AppleSection(
+                  header: TodaySectionHeader(
+                    title: '课程栏目',
+                    icon: CupertinoIcons.list_bullet,
+                    iconColor: courseVisual.color,
                   ),
-                ],
-              ),
-            if (tab == LearningCourseTab.announcements)
-              AppleSection(
-                header: const Text('公告'),
-                children: [
-                  if (hasContext &&
-                      columns.value?.data
-                              .where((c) => c.kind == 'announcement')
-                              .length !=
-                          1)
-                    _columnPicker('公告', 'announcement', announcementColumn),
-                  LearningReadStatus(
-                    title: '公告',
-                    section: announcements,
-                    supported: hasContext
-                        ? announcementColumn != null
-                        : ports.announcements != null,
-                    onRefresh: () => _announcements(force: true),
-                  ),
-                  if (announcements.value case final read?) ...[
-                    if (read.data.isEmpty) const LearningText('暂无公告'),
-                    for (final a in read.data)
-                      LearningAnnouncementCard(
-                        key: ValueKey('learning-announcement-${a.id}'),
-                        announcement: a,
-                        onTap: () {
-                          final navEpoch = _navEpoch;
-                          Navigator.of(context).push(
-                            CupertinoPageRoute<void>(
-                              builder: (_) => LearningAnnouncementPage(
-                                service: widget.service,
-                                course: widget.course.id,
-                                column: announcementColumn,
-                                announcement: a,
-                                saveFile: widget.saveFile,
-                                isCurrent: () => current(navEpoch),
-                              ),
-                            ),
-                          );
-                        },
-                      ),
+                  children: [
+                    LearningReadStatus(
+                      title: '栏目',
+                      section: columns,
+                      supported: true,
+                      onRefresh: () => _columns(force: true),
+                    ),
                   ],
-                ],
-              )
-            else if (tab == LearningCourseTab.resources)
-              LearningResourceSection(
-                path: path,
-                page: page,
-                items: items,
-                resourceQuery: resourceQuery,
-                resources: resources,
-                supported: hasContext || ports.resources != null,
-                hasContext: hasContext,
-                saveFile: widget.saveFile,
-                contextToken:
-                    '${widget.accountId}/${widget.course.id}/${path.map((f) => f.id).join('/')}/$page/$_navEpoch',
-                onQueryChanged: (value) =>
-                    setState(() => resourceQuery = value),
-                onNavigate: _navigate,
-                onRefresh: () => _resources(force: true),
-                onDownload: _download,
-                isCurrent: () => current(_navEpoch),
-              )
-            else
-              AppleSection(
-                header: const Text('测验'),
-                children: [
-                  if (hasContext &&
-                      columns.value?.data
-                              .where((c) => c.kind == 'assessment')
-                              .length !=
-                          1)
-                    _columnPicker('测验', 'assessment', assessmentColumn),
-                  LearningReadStatus(
-                    title: '测验',
-                    section: assessments,
-                    supported: hasContext
-                        ? assessmentColumn != null
-                        : ports.assessments != null,
-                    onRefresh: () => _assessments(force: true),
-                  ),
-                  if (assessments.value case final read?) ...[
-                    if (read.data.isEmpty) const LearningText('暂无测验'),
-                    for (final item in read.data)
-                      LearningAssessmentCard(
-                        item: item,
-                        fallbackSummary: _assessmentSummary(item),
-                      ),
-                  ],
-                ],
-              ),
-          ],
+                ),
+              if (tab == LearningCourseTab.announcements)
+                LearningAnnouncementSection(
+                  accentColor: courseVisual.color,
+                  hasContext: hasContext,
+                  supported: hasContext
+                      ? announcementColumn != null
+                      : ports.announcements != null,
+                  announcementColumn: announcementColumn,
+                  columns: columns,
+                  announcements: announcements,
+                  onSelectColumn: _selectAnnouncementColumn,
+                  onRefresh: () => _announcements(force: true),
+                  onOpenAnnouncement: _openAnnouncement,
+                )
+              else if (tab == LearningCourseTab.resources)
+                LearningResourceSection(
+                  path: path,
+                  page: page,
+                  items: items,
+                  resourceQuery: resourceQuery,
+                  resources: resources,
+                  supported: hasContext || ports.resources != null,
+                  hasContext: hasContext,
+                  saveFile: widget.saveFile,
+                  contextToken:
+                      '${widget.accountId}/${widget.course.id}/${path.map((f) => f.id).join('/')}/$page/$_navEpoch',
+                  onQueryChanged: (value) =>
+                      setState(() => resourceQuery = value),
+                  onNavigate: _navigate,
+                  onRefresh: () => _resources(force: true),
+                  onDownload: _download,
+                  accentColor: courseVisual.color,
+                  onOpenSource: openSource,
+                  isCurrent: () => current(_navEpoch),
+                )
+              else
+                LearningAssessmentSection(
+                  accentColor: courseVisual.color,
+                  hasContext: hasContext,
+                  supported: hasContext
+                      ? assessmentColumn != null
+                      : ports.assessments != null,
+                  assessmentColumn: assessmentColumn,
+                  columns: columns,
+                  assessments: assessments,
+                  onSelectColumn: _selectAssessmentColumn,
+                  onRefresh: () => _assessments(force: true),
+                ),
+            ],
+          ),
         ),
       ),
     );

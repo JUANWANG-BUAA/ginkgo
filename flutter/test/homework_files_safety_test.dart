@@ -66,8 +66,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(saved, 1);
       files.pendingFails = false;
-      await tester.ensureVisible(find.text('刷新'));
-      await tester.tap(find.text('刷新'));
+      await tester.ensureVisible(find.text('重试'));
+      await tester.tap(find.text('重试'));
       await tester.pumpAndSettle();
       await upload(tester);
       expect(files.uploads, 1);
@@ -84,8 +84,8 @@ void main() {
       await upload(tester);
       expect(files.uploads, 0);
       files.capabilityFails = false;
-      await tester.ensureVisible(find.text('刷新'));
-      await tester.tap(find.text('刷新'));
+      await tester.ensureVisible(find.text('重试'));
+      await tester.tap(find.text('重试'));
       await tester.pumpAndSettle();
       // This file-only task does not need unrelated text-submit diagnostics.
       expect(find.textContaining('textSubmit'), findsNothing);

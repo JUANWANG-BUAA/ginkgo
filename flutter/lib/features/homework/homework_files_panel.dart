@@ -4,11 +4,13 @@ import 'package:flutter/foundation.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/file_actions.dart';
 import 'package:ginkgo_mirror/application/homework_files.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
+import 'package:ginkgo_mirror/widgets/visual_section.dart';
 
 import 'homework_files_widgets.dart';
-import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class HomeworkFilesPanel extends StatefulWidget {
   const HomeworkFilesPanel({
@@ -17,15 +19,19 @@ class HomeworkFilesPanel extends StatefulWidget {
     required this.title,
     required this.course,
     required this.gateway,
+    this.refreshGeneration = 0,
     this.onSubmitted,
     required this.pickFile,
     required this.saveFile,
   });
+
   final String assignmentId, title, course;
   final HomeworkFilesGateway gateway;
+  final int refreshGeneration;
   final VoidCallback? onSubmitted;
   final HomeworkFilePicker pickFile;
   final HomeworkFileSave saveFile;
+
   @override
   State<HomeworkFilesPanel> createState() => _HomeworkFilesPanelState();
 }
@@ -40,6 +46,7 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
   bool busy = false, uncertain = false, accepted = false, confirming = false;
   bool recoveryLoaded = false;
   int epoch = 0;
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +68,8 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       busy = uncertain = accepted = confirming = recoveryLoaded = false;
       message = recoveryMessage = null;
       savedFile = null;
+      load();
+    } else if (old.refreshGeneration != widget.refreshGeneration) {
       load();
     }
   }
@@ -359,52 +368,92 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
   @override
   Widget build(BuildContext context) {
     final d = data;
+    final showMissingDataBanner = d == null && !busy;
+    final showRecoveryBanner = recoveryMessage != null;
+    final showCapabilityBanner = d != null && capabilities.isEmpty && !busy;
+
     return AppleSection(
-      header: const Text('附件与提交'),
+      header: TodaySectionHeader(
+        title: '附件与提交',
+        badge: d != null && d.attachments.isNotEmpty
+            ? '${d.attachments.length} 个附件'
+            : null,
+        icon: CupertinoIcons.tray_arrow_up,
+        iconColor: GinkgoColors.accent,
+      ),
       children: [
-        if (message != null)
-          CupertinoListTile(title: Text(message!, maxLines: 8)),
-        if (savedFile?.canOpen == true)
-          CupertinoButton(
-            onPressed: busy ? null : openSavedFile,
-            child: const Text('打开已保存文件'),
-          ),
-        if (recoveryMessage != null)
-          Padding(
-            padding: GinkgoSpacing.edgeInsetsCard,
-            child: Text(recoveryMessage!),
-          ),
         if (busy && !confirming)
-          const Padding(
-            padding: EdgeInsets.all(GinkgoSpacing.md),
-            child: GinkgoActivity(size: 24),
+          const GinkgoLoadingView(
+            label: '正在读取附件与提交记录…',
+            compact: true,
           ),
-        CupertinoListTile(
-          title: const Text('文件与提交状态', maxLines: 2),
-          trailing: CupertinoButton(
-            onPressed: busy ? null : load,
-            child: Text(d == null ? '重试' : '刷新'),
+        if (showMissingDataBanner)
+          InlineStatusBanner(
+            message: message ?? '附件及提交信息加载失败，请重试或前往官网',
+            isError: true,
+            onRetry: busy ? null : load,
+          )
+        else if (message != null)
+          AppleListTile(
+            leading: Icon(
+              uncertain
+                  ? CupertinoIcons.exclamationmark_triangle_fill
+                  : CupertinoIcons.checkmark_circle_fill,
+              color: uncertain
+                  ? AppleDesign.statusPending
+                  : AppleDesign.statusSuccess,
+            ),
+            title: Text(message!, maxLines: 8),
           ),
-        ),
-        if (pending.isNotEmpty) ...[
+        if (savedFile?.canOpen == true)
+          Padding(
+            padding: GinkgoSpacing.edgeInsetsListTile,
+            child: GinkgoActionButton(
+              label: '打开已保存文件',
+              icon: CupertinoIcons.doc_text,
+              variant: GinkgoButtonVariant.tinted,
+              tint: GinkgoColors.accent,
+              onPressed: busy ? null : openSavedFile,
+            ),
+          ),
+        if (showRecoveryBanner)
+          InlineStatusBanner(
+            message: recoveryMessage!,
+            isError: true,
+            onRetry: busy ? null : load,
+          ),
+        if (pending.isNotEmpty)
           HomeworkPendingSubmissionNotice(
             count: pending.length,
             busy: busy,
             onReconcile: (index) => reconcile(pending[index].handle),
           ),
-        ],
         if (uncertain && receipt != null)
-          CupertinoButton(
-            onPressed: busy ? null : () => reconcile(receipt!.handle),
-            child: const Text('仅回查提交结果'),
+          Padding(
+            padding: const EdgeInsets.only(
+              left: GinkgoSpacing.base,
+              right: GinkgoSpacing.base,
+              bottom: GinkgoSpacing.sm,
+            ),
+            child: GinkgoActionButton(
+              label: '仅回查提交结果',
+              icon: CupertinoIcons.arrow_2_circlepath,
+              variant: GinkgoButtonVariant.tinted,
+              tint: AppleDesign.statusPending,
+              onPressed: busy ? null : () => reconcile(receipt!.handle),
+            ),
           ),
         if (d != null) ...[
           HomeworkSubmitSummary(data: d),
           if (d.methods.any((m) => m != 'file'))
-            const Padding(
+            Padding(
               padding: GinkgoSpacing.edgeInsetsCard,
               child: Text(
                 '目前仅支持个人文件作答；文本、链接、录音、注释及小组作答请前往官网。若作业允许个人文件方式，可继续下方文件流程。',
+                style: GinkgoTypography.footnote.copyWith(
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  height: 1.4,
+                ),
               ),
             ),
           HomeworkFeedbackNote(data: d),
@@ -417,16 +466,17 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
             blockedReason: d.blockedReason,
             canSubmit: d.canSubmit,
           ),
-          if (capabilities.isEmpty)
-            const Padding(
-              padding: GinkgoSpacing.edgeInsetsCard,
-              child: Text('提交能力状态尚未确认，请刷新后再试；附件仍可独立查看。'),
+          if (showCapabilityBanner)
+            InlineStatusBanner(
+              message: '提交能力状态尚未确认，请重试后再试；附件仍可独立查看。',
+              isError: false,
+              onRetry: busy ? null : load,
             ),
           HomeworkCapabilityNotes(
             capabilities: capabilities,
             methods: d.methods,
           ),
-          if (d.canSubmit) ...[
+          if (d.canSubmit)
             HomeworkSubmitActions(
               limitBytes: d.limitBytes,
               receipt: receipt,
@@ -436,7 +486,6 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
               onUpload: upload,
               onSubmit: submit,
             ),
-          ],
         ],
       ],
     );

@@ -209,6 +209,9 @@ void main() {
       expect(formatCnyMinor(12345, spaced: false), '¥123.45');
       expect(formatCnyMinor(-705, spaced: false), '-¥7.05');
       expect(formatCnyMinor(12345, visible: false, spaced: false), '¥••••');
+      expect(formatCnyMinor(123456, spaced: false, grouped: true), '¥1,234.56');
+      expect(formatCnyCompact(320000), '¥3,200.00');
+      expect(formatCnyCompact(320000, visible: false), '¥••••');
     });
   });
 

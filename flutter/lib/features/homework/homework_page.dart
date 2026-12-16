@@ -1,24 +1,24 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
-import 'package:ginkgo_mirror/shared/homework_feed.dart';
-import 'package:ginkgo_mirror/shared/query_cache_scope.dart';
-import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
+import 'package:ginkgo_mirror/features/homework/homework_list_slivers.dart';
+import 'package:ginkgo_mirror/features/homework/homework_visuals.dart';
+import 'package:ginkgo_mirror/shared/course_visibility.dart';
+import 'package:ginkgo_mirror/shared/homework_feed.dart';
+import 'package:ginkgo_mirror/shared/homework_projection.dart';
+import 'package:ginkgo_mirror/shared/query_cache_scope.dart';
+import 'package:ginkgo_mirror/shared/today_time.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/course_range_page.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/desktop_split_pane.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
-import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
-import 'package:ginkgo_mirror/application/mirror_service.dart';
-import 'package:ginkgo_mirror/application/contracts.dart';
-import 'package:ginkgo_mirror/application/platform_actions.dart';
-import 'package:ginkgo_mirror/shared/course_visibility.dart';
-import 'package:ginkgo_mirror/widgets/course_range_page.dart';
-import 'package:ginkgo_mirror/features/homework/homework_list_slivers.dart';
-import 'package:ginkgo_mirror/shared/homework_projection.dart';
-import 'package:ginkgo_mirror/features/homework/homework_visuals.dart';
-
-import 'package:ginkgo_mirror/shared/today_time.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 
 class HomeworkPage extends StatefulWidget {
   const HomeworkPage({
@@ -28,12 +28,14 @@ class HomeworkPage extends StatefulWidget {
     this.initialFilter = 0,
     this.now,
   });
+
   final AcademicGateway service;
 
   /// The platform actions bound by the composition root.
   final PlatformActions fileActions;
   final int initialFilter;
   final DateTime? now;
+
   @override
   State<HomeworkPage> createState() => _HomeworkPageState();
 }
@@ -53,8 +55,12 @@ class _HomeworkPageState extends State<HomeworkPage> {
   final searchController = TextEditingController();
   List<HomeworkItem> visible = [];
   bool includeTeaching = false;
+  bool _olderOverdueExpanded = false;
+  bool _allSubmittedExpanded = false;
   CourseVisibility? range;
   HomeworkItem? _selectedItem;
+
+  static const double _refreshGlyphSize = 24.0;
 
   DateTime get _clock => widget.now ?? todaySchoolNow(DateTime.now());
 
@@ -164,6 +170,8 @@ class _HomeworkPageState extends State<HomeworkPage> {
         _homeworkChanged,
       );
       _selectedItem = null;
+      _olderOverdueExpanded = false;
+      _allSubmittedExpanded = false;
       search = '';
       searchController.clear();
       visible = [];
@@ -183,6 +191,29 @@ class _HomeworkPageState extends State<HomeworkPage> {
 
   Future<void> load({bool force = false}) =>
       section.load(context, force: force, markRead: true);
+
+  void _openCourseRange(HomeworkResponse data) {
+    if (range == null) return;
+    Navigator.of(context).push(
+      CupertinoPageRoute<void>(
+        builder: (_) => CourseRangePage(
+          preferences: range!,
+          system: 'spoc',
+          courses: {
+            for (final item in data.items)
+              item.courseId ?? item.id: item.courseName,
+          },
+          courseRoles: {
+            for (final item in data.items)
+              if (homeworkCourseRoleLabel(item.courseRole) != null)
+                item.courseId ?? item.id: homeworkCourseRoleLabel(
+                  item.courseRole,
+                )!,
+          },
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -207,40 +238,17 @@ class _HomeworkPageState extends State<HomeworkPage> {
             onPressed: busy ? null : () => load(force: true),
             child: busy
                 ? const GinkgoActivity(size: 17)
-                : const Icon(CupertinoIcons.refresh, size: 24),
+                : const Icon(CupertinoIcons.refresh, size: _refreshGlyphSize),
           ),
         ),
         CupertinoSliverRefreshControl(onRefresh: () => load(force: true)),
         if (notice != null)
           SliverToBoxAdapter(
-            child: AppleSection(
-              children: [
-                Padding(
-                  padding: GinkgoSpacing.edgeInsetsCard,
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          notice!,
-                          style: GinkgoTypography.subheadline.copyWith(
-                            color: AppleDesign.statusPending.resolveFrom(
-                              context,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: GinkgoSpacing.sm),
-                      CupertinoButton(
-                        key: const Key('homework-retry-stale'),
-                        minimumSize: GinkgoButtonTokens.minTarget,
-                        padding: EdgeInsets.zero,
-                        onPressed: busy ? null : () => load(force: true),
-                        child: const Text('重试'),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+            child: InlineStatusBanner(
+              message: notice!,
+              isError: false,
+              retryKey: const Key('homework-retry-stale'),
+              onRetry: busy ? null : () => load(force: true),
             ),
           ),
         if (error != null)
@@ -318,6 +326,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
             filter = value;
             prepare();
           }),
+          onManageRange: range != null ? () => _openCourseRange(data) : null,
         ),
       ),
     if (data.rolesComplete == false)
@@ -329,57 +338,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
               subtitle: Text('课程身份未能全部核对；已显示的作业仍可查看。'),
             ),
           ],
-        ),
-      ),
-    if (range != null && data.items.isNotEmpty)
-      SliverToBoxAdapter(
-        child: GinkgoCard(
-          key: const Key('homework-course-range'),
-          margin: const EdgeInsets.only(
-            left: GinkgoSpacing.pageInset,
-            top: GinkgoSpacing.sm,
-            right: GinkgoSpacing.pageInset,
-          ),
-          padding: GinkgoSpacing.edgeInsetsListTile,
-          onTap: () => Navigator.of(context).push(
-            CupertinoPageRoute<void>(
-              builder: (_) => CourseRangePage(
-                preferences: range!,
-                system: 'spoc',
-                courses: {
-                  for (final item in data.items)
-                    item.courseId ?? item.id: item.courseName,
-                },
-                courseRoles: {
-                  for (final item in data.items)
-                    if (homeworkCourseRoleLabel(item.courseRole) != null)
-                      item.courseId ?? item.id: homeworkCourseRoleLabel(
-                        item.courseRole,
-                      )!,
-                },
-              ),
-            ),
-          ),
-          child: Row(
-            children: [
-              Icon(
-                CupertinoIcons.slider_horizontal_3,
-                size: GinkgoIconTokens.glyphMd,
-                color: CupertinoTheme.of(context).primaryColor,
-              ),
-              const SizedBox(width: GinkgoSpacing.sm),
-              Expanded(
-                child: Text(
-                  '管理课程范围',
-                  style: GinkgoTypography.callout.copyWith(
-                    fontWeight: FontWeight.w500,
-                    color: CupertinoColors.label.resolveFrom(context),
-                  ),
-                ),
-              ),
-              const CupertinoListTileChevron(),
-            ],
-          ),
         ),
       ),
     SliverToBoxAdapter(
@@ -394,7 +352,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
             ? ApplePickerTile<int>(
                 title: '作业状态',
                 value: filter,
-                values: [0, 1, 2, 3, if (unknown > 0) 4],
+                values: [0, 2, 1, 3, if (unknown > 0) 4],
                 label: _filterLabel,
                 onSelected: (value) => setState(() {
                   filter = value;
@@ -410,8 +368,8 @@ class _HomeworkPageState extends State<HomeworkPage> {
                 children: {
                   for (final (index, id, text) in [
                     (0, 'pending', '待提交 $activePending'),
-                    (1, 'submitted', '已提交 $submitted'),
                     (2, 'overdue', '已截止 $overduePending'),
+                    (1, 'submitted', '已提交 $submitted'),
                     (3, 'all', '全部'),
                   ])
                     index: ConstrainedBox(
@@ -437,7 +395,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
       child: Padding(
         padding: const EdgeInsets.only(
           left: GinkgoSpacing.pageInset,
-          top: GinkgoSpacing.md,
+          top: GinkgoSpacing.sm,
           right: GinkgoSpacing.pageInset,
         ),
         child: ConstrainedBox(
@@ -460,20 +418,38 @@ class _HomeworkPageState extends State<HomeworkPage> {
     ),
     if (data.items.any((item) => isNonStudentCourseRole(item.courseRole)))
       SliverToBoxAdapter(
-        child: Padding(
-          padding: const EdgeInsetsDirectional.only(
-            start: GinkgoSpacing.xl,
+        child: GinkgoCard(
+          margin: const EdgeInsets.only(
+            left: GinkgoSpacing.pageInset,
             top: GinkgoSpacing.sm,
-            end: GinkgoSpacing.xl,
+            right: GinkgoSpacing.pageInset,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: GinkgoSpacing.pageInset,
+            vertical: GinkgoSpacing.small,
           ),
           child: Row(
             children: [
               Expanded(
-                child: Text(
-                  '包含助教课程\n筛选计数仅包含个人课程',
-                  style: TextStyle(
-                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                  ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '包含助教课程',
+                      style: GinkgoTypography.subheadline.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: CupertinoColors.label.resolveFrom(context),
+                      ),
+                    ),
+                    Text(
+                      '筛选计数仅包含个人课程',
+                      style: GinkgoTypography.caption.copyWith(
+                        color: CupertinoColors.secondaryLabel.resolveFrom(
+                          context,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               Semantics(
@@ -503,6 +479,12 @@ class _HomeworkPageState extends State<HomeworkPage> {
       service: widget.service,
       fileActions: widget.fileActions,
       onToggleFilter: _toggleFilter,
+      olderOverdueExpanded: _olderOverdueExpanded,
+      onToggleOlderOverdue: () =>
+          setState(() => _olderOverdueExpanded = !_olderOverdueExpanded),
+      allSubmittedExpanded: _allSubmittedExpanded,
+      onToggleAllSubmitted: () =>
+          setState(() => _allSubmittedExpanded = !_allSubmittedExpanded),
       selectedId: selectedId,
       onSelectItem: onSelectItem,
       onShowAll: () => setState(() {

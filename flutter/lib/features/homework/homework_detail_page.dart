@@ -1,22 +1,19 @@
 import 'package:flutter/cupertino.dart';
-import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 
+import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/homework_files.dart';
+import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/application/platform_actions.dart';
+import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
-
-import 'package:flutter/material.dart' show SelectableText;
-import 'package:ginkgo_mirror/widgets/school_links.dart';
-
+import 'package:ginkgo_mirror/features/homework/homework_detail_sections.dart';
+import 'package:ginkgo_mirror/features/homework/homework_files_panel.dart';
+import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
-import 'package:ginkgo_mirror/application/mirror_service.dart';
-import 'package:ginkgo_mirror/application/refresh_section.dart';
-import 'package:ginkgo_mirror/shared/school_timestamp.dart';
-import 'package:ginkgo_mirror/application/contracts.dart';
-import 'package:ginkgo_mirror/application/platform_actions.dart';
-import 'package:ginkgo_mirror/shared/homework_projection.dart';
-import 'package:ginkgo_mirror/shared/today_time.dart';
-import 'package:ginkgo_mirror/application/homework_files.dart';
-import 'package:ginkgo_mirror/features/homework/homework_files_panel.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
+import 'package:ginkgo_mirror/widgets/school_links.dart';
+import 'package:ginkgo_mirror/widgets/spoc_visuals.dart';
 
 class HomeworkDetailPage extends StatefulWidget {
   const HomeworkDetailPage({
@@ -30,6 +27,7 @@ class HomeworkDetailPage extends StatefulWidget {
     this.embedded = false,
     this.onClose,
   });
+
   final HomeworkItem item;
 
   /// The platform actions bound by the composition root.
@@ -40,6 +38,7 @@ class HomeworkDetailPage extends StatefulWidget {
   final bool openTaskOnLinked;
   final bool embedded;
   final VoidCallback? onClose;
+
   @override
   State<HomeworkDetailPage> createState() => _HomeworkDetailPageState();
 }
@@ -51,6 +50,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
   set error(String? value) => section.error = value;
   bool get busy => section.loading;
   int generation = 0;
+  int _filesRefreshGeneration = 0;
 
   @override
   void didUpdateWidget(covariant HomeworkDetailPage oldWidget) {
@@ -102,155 +102,77 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
     );
   }
 
-  /// The freshest submission status. The loaded detail wins over the list
-  /// snapshot that opened this page, so a stale "pending" list item can never
-  /// keep a countdown alive next to an "已提交" detail.
+  void _refreshAll() {
+    setState(() => _filesRefreshGeneration++);
+    load(force: true);
+  }
+
   bool get _latestSubmitted {
     final text = data?.status.trim() ?? '';
     if (text.isNotEmpty) return text == '已提交';
     return widget.item.status == HomeworkStatus.submitted;
   }
 
+  HomeworkStatus get _effectiveStatus {
+    final text = data?.status.trim() ?? '';
+    if (text == '已提交') return HomeworkStatus.submitted;
+    if (text == '待完成' || text == '待提交' || text == '未提交') {
+      return HomeworkStatus.pending;
+    }
+    return widget.item.status;
+  }
+
   @override
   Widget build(BuildContext context) {
+    final clock = todaySchoolNow(DateTime.now());
+    final courseVisual = spocCourseVisual(
+      widget.item.courseId ?? '',
+      widget.item.courseName,
+    );
+    final effectiveDueAt = data?.dueAt ?? widget.item.dueAt;
+    final rawStatus = data?.status.trim();
+    final statusLabel = switch (rawStatus) {
+      null || '' => switch (widget.item.status) {
+        HomeworkStatus.pending => '待提交',
+        HomeworkStatus.submitted => '已提交',
+        HomeworkStatus.unknown => '待确认',
+      },
+      '待完成' || '未提交' => '待提交',
+      final value => value,
+    };
+
     final refreshButton = AppleToolbarButton(
       label: '刷新作业详情',
       busy: busy,
-      onPressed: busy ? null : () => load(force: true),
+      onPressed: busy ? null : _refreshAll,
       child: busy
           ? const GinkgoActivity(size: 17)
           : const Icon(CupertinoIcons.refresh),
     );
+
     final body = SafeArea(
       top: !widget.embedded,
       child: ListView(
         padding: const EdgeInsets.only(bottom: GinkgoSpacing.xl),
         children: [
-          FeatureIntro(
-            icon: CupertinoIcons.doc_text_fill,
-            prominent: true,
-            title: widget.item.title,
-            description: isNonStudentCourseRole(widget.item.courseRole)
-                ? '${widget.item.courseName} · ${homeworkCourseRoleLabel(widget.item.courseRole)}'
-                : widget.item.courseName,
-            color: GinkgoColors.resourcePurple,
+          HomeworkDetailHeroCard(
+            item: widget.item,
+            effectiveStatus: _effectiveStatus,
+            effectiveDueAt: effectiveDueAt,
+            clock: clock,
           ),
-          AppleSection(
-            children: [
-              Padding(
-                key: const Key('homework-deadline-summary'),
-                padding: GinkgoSpacing.edgeInsetsCard,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      '截止时间 · 北京时间',
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: AppleDesign.statusInactive.resolveFrom(context),
-                      ),
-                    ),
-                    const SizedBox(height: GinkgoSpacing.sm),
-                    Text(
-                      schoolTimestampLabel(data?.dueAt ?? widget.item.dueAt),
-                      style: GinkgoTypography.headline.copyWith(
-                        color: CupertinoColors.label.resolveFrom(context),
-                      ),
-                    ),
-                    // A submitted assignment must not show a live countdown:
-                    // it is history, not something still due. The decision
-                    // uses the freshest status, not the stale list item.
-                    if (!_latestSubmitted &&
-                        homeworkRelativeDeadline(
-                              data?.dueAt ?? widget.item.dueAt,
-                              todaySchoolNow(DateTime.now()),
-                            ) !=
-                            null) ...[
-                      const SizedBox(height: GinkgoSpacing.small),
-                      Text(
-                        homeworkRelativeDeadline(
-                          data?.dueAt ?? widget.item.dueAt,
-                          todaySchoolNow(DateTime.now()),
-                        )!,
-                        style: GinkgoTypography.subheadline.copyWith(
-                          fontWeight: FontWeight.w500,
-                          color:
-                              isHomeworkOverdue(
-                                data?.dueAt ?? widget.item.dueAt,
-                                todaySchoolNow(DateTime.now()),
-                              )
-                              ? AppleDesign.statusDanger.resolveFrom(context)
-                              : AppleDesign.statusPending.resolveFrom(context),
-                        ),
-                      ),
-                    ],
-                    // Only a parsed 00:00 deadline means "previous evening
-                    // 23:59"; string matching misread 10:00 or 12:00 too.
-                    if ((data?.dueAt ?? widget.item.dueAt) != null &&
-                        (() {
-                          final instant = parseSchoolTimestamp(
-                            data?.dueAt ?? widget.item.dueAt,
-                          );
-                          return instant != null &&
-                              instant.hour == 0 &&
-                              instant.minute == 0;
-                        })()) ...[
-                      const SizedBox(height: GinkgoSpacing.small),
-                      Text(
-                        '提示：00:00 截止即前一天夜里 23:59:59 前必须提交完成，避免误以为当天整天仍可提交。',
-                        style: GinkgoTypography.caption.copyWith(
-                          height: 1.4,
-                          color: CupertinoColors.secondaryLabel.resolveFrom(
-                            context,
-                          ),
-                        ),
-                      ),
-                    ],
-                    const SizedBox(height: GinkgoSpacing.sm),
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Icon(
-                          CupertinoIcons.doc_text,
-                          size: 16,
-                          color: CupertinoColors.secondaryLabel.resolveFrom(
-                            context,
-                          ),
-                        ),
-                        const SizedBox(width: GinkgoSpacing.sm),
-                        Expanded(
-                          child: Text(
-                            data?.status ??
-                                switch (widget.item.status) {
-                                  HomeworkStatus.pending => '待完成',
-                                  HomeworkStatus.submitted => '已提交',
-                                  HomeworkStatus.unknown => '待确认',
-                                },
-                            style: GinkgoTypography.footnote.copyWith(
-                              color: AppleDesign.statusInactive.resolveFrom(
-                                context,
-                              ),
-                              height: 1.4,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          HomeworkDeadlineCard(
+            submitted: _latestSubmitted,
+            statusLabel: statusLabel,
+            dueAt: effectiveDueAt,
+            submittedAt: data?.submittedAt,
+            clock: clock,
           ),
           if (error != null)
-            AppleSection(
-              children: [
-                AppleEmptyState(
-                  title: error!,
-                  description: data == null ? '' : '正在保留上次详情。',
-                  error: true,
-                  action: '重试',
-                  onAction: () => load(force: true),
-                ),
-              ],
+            InlineStatusBanner(
+              message: data == null ? error! : '${error!}，正在保留上次详情。',
+              isError: data == null,
+              onRetry: busy ? null : _refreshAll,
             ),
           if (data == null && busy)
             const AppleSection(
@@ -259,53 +181,36 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
           if (data case final detail?) ...[
             if (detail.stale)
               AppleSection(
-                children: [_field('上次结果', failureMessage(detail.failure))],
-              ),
-            AppleSection(
-              header: const FeatureSectionTitle(
-                '作业说明',
-                icon: CupertinoIcons.doc_text,
-              ),
-              children: [
-                Padding(
-                  padding: GinkgoSpacing.edgeInsetsCard,
-                  child: Align(
-                    alignment: Alignment.centerLeft,
-                    child: SelectableText(
-                      detail.content ?? '上游未返回正文，请在 SPOC 原站点查看。',
-                      style: GinkgoTypography.body.copyWith(
-                        fontSize: AppleDesign.bodyCondensedSize,
-                        textBaseline: TextBaseline.alphabetic,
-                        height: 1.6,
-                        color: CupertinoColors.label.resolveFrom(context),
-                      ),
-                      contextMenuBuilder: _cupertinoSelectionMenu,
-                    ),
+                children: [
+                  SpocMetadataRow(
+                    label: '上次结果',
+                    value: failureMessage(detail.failure),
+                    icon: CupertinoIcons.exclamationmark_triangle,
+                    valueColor: AppleDesign.statusPending.resolveFrom(context),
                   ),
-                ),
-              ],
+                ],
+              ),
+            HomeworkDescriptionSection(
+              content: detail.content,
+              accentColor: courseVisual.color,
             ),
-            AppleSection(
-              header: const FeatureSectionTitle(
-                '发布与提交',
-                icon: CupertinoIcons.tray_arrow_up,
-              ),
-              children: [
-                _field('授课教师', widget.item.teacherName ?? '上游未提供'),
-                _field(
-                  '发布时间',
-                  schoolTimestampLabel(
-                    detail.publishedAt ?? widget.item.publishedAt,
-                  ),
-                ),
-                _field('提交时间', schoolTimestampLabel(detail.submittedAt)),
-                _field('作业分值', detail.score ?? widget.item.score ?? '未确认'),
-              ],
+            HomeworkMetadataSection(
+              item: widget.item,
+              detail: detail,
+              submitted: _latestSubmitted,
             ),
           ],
           if (widget.item.status == HomeworkStatus.unknown &&
               widget.item.statusDetail != null)
-            AppleSection(children: [_field('上游状态', widget.item.statusDetail!)]),
+            AppleSection(
+              children: [
+                SpocMetadataRow(
+                  label: '状态说明',
+                  value: widget.item.statusDetail!,
+                  icon: CupertinoIcons.question_circle,
+                ),
+              ],
+            ),
           if (widget.service case final HomeworkFilesGateway files)
             if (widget.fileActions.homeworkFilePicker != null &&
                 widget.fileActions.homeworkFileSave != null)
@@ -314,6 +219,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
                 title: widget.item.title,
                 course: widget.item.courseName,
                 gateway: files,
+                refreshGeneration: _filesRefreshGeneration,
                 onSubmitted: () => load(force: true),
                 pickFile: widget.fileActions.homeworkFilePicker!,
                 saveFile: widget.fileActions.homeworkFileSave!,
@@ -326,7 +232,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
                   color: CupertinoColors.activeBlue,
                 ),
                 title: const Text('在 SPOC 官网继续处理'),
-                subtitle: const Text('查看附件、作答与提交'),
+                subtitle: const Text('查看完整排版、在线作答或提交'),
                 trailing: const Icon(CupertinoIcons.arrow_up_right_square),
                 onTap: data?.sourceUrl == null
                     ? null
@@ -347,6 +253,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
         ],
       ),
     );
+
     if (widget.embedded) {
       return ColoredBox(
         color: CupertinoColors.systemGroupedBackground.resolveFrom(context),
@@ -386,6 +293,7 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
         ),
       );
     }
+
     return CupertinoPageScaffold(
       backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
         context,
@@ -398,38 +306,4 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
       child: body,
     );
   }
-  Widget _field(String label, String value) => Padding(
-    padding: GinkgoSpacing.edgeInsetsCard,
-    child: Align(
-      alignment: Alignment.centerLeft,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: GinkgoTypography.footnote.copyWith(
-              color: AppleDesign.statusInactive.resolveFrom(context),
-            ),
-          ),
-          const SizedBox(height: GinkgoSpacing.small),
-          SelectableText(
-            value,
-            contextMenuBuilder: _cupertinoSelectionMenu,
-            style: TextStyle(
-              fontSize: AppleDesign.bodyCondensedSize,
-              color: CupertinoColors.label.resolveFrom(context),
-            ),
-          ),
-        ],
-      ),
-    ),
-  );
 }
-
-// The app deliberately provides Cupertino localizations on Android/Windows.
-// Keep copy/select-all menus Cupertino too, so selection never asks for a
-// MaterialLocalizations ancestor that does not exist in CupertinoApp.
-Widget _cupertinoSelectionMenu(BuildContext context, EditableTextState state) =>
-    CupertinoAdaptiveTextSelectionToolbar.editableText(
-      editableTextState: state,
-    );

@@ -5,13 +5,31 @@ import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
+import 'package:ginkgo_mirror/features/homework/homework_list_entries.dart';
 import 'package:ginkgo_mirror/features/homework/homework_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
+import 'package:ginkgo_mirror/widgets/visual_section.dart';
 
-const EdgeInsets _quickFilterPadding = EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.sm, right: GinkgoSpacing.pageInset);
-const EdgeInsets _countHeaderPadding = EdgeInsets.fromLTRB(GinkgoSpacing.desktopPageInset, GinkgoSpacing.base, GinkgoSpacing.desktopPageInset, GinkgoSpacing.sm);
+const EdgeInsets _quickFilterPadding = EdgeInsets.only(
+  left: GinkgoSpacing.pageInset,
+  top: GinkgoSpacing.sm,
+  right: GinkgoSpacing.pageInset,
+);
+const EdgeInsets _countHeaderPadding = EdgeInsets.fromLTRB(
+  GinkgoSpacing.xl,
+  GinkgoSpacing.md,
+  GinkgoSpacing.xl,
+  GinkgoSpacing.xs,
+);
+const EdgeInsets _groupHeaderPadding = EdgeInsets.fromLTRB(
+  GinkgoSpacing.xl,
+  GinkgoSpacing.base,
+  GinkgoSpacing.xl,
+  GinkgoSpacing.sm,
+);
 
-/// Builds the optional unknown-status filter, count header, unified progressive
+/// Builds the optional unknown-status filter, count header, grouped lazy
 /// homework list (or calm empty state) for [HomeworkPage].
 List<Widget> buildHomeworkListSlivers({
   required BuildContext context,
@@ -28,12 +46,29 @@ List<Widget> buildHomeworkListSlivers({
   required ValueChanged<int> onToggleFilter,
   required VoidCallback onShowAll,
   required VoidCallback onClearFilters,
+  bool olderOverdueExpanded = false,
+  VoidCallback? onToggleOlderOverdue,
+  bool allSubmittedExpanded = false,
+  VoidCallback? onToggleAllSubmitted,
   String? selectedId,
   ValueChanged<HomeworkItem>? onSelectItem,
 }) {
   final hasSearch = search.trim().isNotEmpty;
   final dividerColor = GinkgoSurfaceTokens.dividerColor(context);
+  final borderColor = GinkgoSurfaceTokens.borderColor(context);
+  final bw = GinkgoSurfaceTokens.borderWidth;
   final radius = GinkgoSurfaceTokens.cardRadius(context);
+
+  final entries = buildHomeworkRowEntries(
+    visible: visible,
+    filter: filter,
+    hasSearch: hasSearch,
+    clock: clock,
+    olderOverdueExpanded: olderOverdueExpanded,
+    onToggleOlderOverdue: onToggleOlderOverdue,
+    allSubmittedExpanded: allSubmittedExpanded,
+    onToggleAllSubmitted: onToggleAllSubmitted,
+  );
 
   return [
     if (unknown > 0 || hasSearch || filter == 4)
@@ -69,12 +104,25 @@ List<Widget> buildHomeworkListSlivers({
     SliverToBoxAdapter(
       child: Padding(
         padding: _countHeaderPadding,
-        child: Text(
-          '${visible.length} 项作业',
-          style: GinkgoTypography.footnote.copyWith(
-            fontWeight: FontWeight.w600,
-            color: CupertinoColors.secondaryLabel.resolveFrom(context),
-          ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              '${visible.length} 项作业',
+              style: GinkgoTypography.footnote.copyWith(
+                fontWeight: FontWeight.w600,
+                fontFeatures: GinkgoTypography.tabularDigits,
+                color: CupertinoColors.secondaryLabel.resolveFrom(context),
+              ),
+            ),
+            if (filter == 2 && visible.isNotEmpty)
+              Text(
+                '仅显示尚未提交记录',
+                style: GinkgoTypography.caption.copyWith(
+                  color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                ),
+              ),
+          ],
         ),
       ),
     ),
@@ -114,15 +162,79 @@ List<Widget> buildHomeworkListSlivers({
       )
     else
       SliverList.builder(
-        itemCount: visible.length,
+        itemCount: entries.length,
         addAutomaticKeepAlives: false,
         itemBuilder: (context, index) {
-          final item = visible[index];
-          final isFirst = index == 0;
-          final isLast = index == visible.length - 1;
-          final selected = selectedId != null && selectedId == item.id;
-          final borderColor = GinkgoSurfaceTokens.borderColor(context);
-          final bw = GinkgoSurfaceTokens.borderWidth;
+          final entry = entries[index];
+          if (entry is HomeworkGroupHeaderEntry) {
+            return Padding(
+              padding: _groupHeaderPadding,
+              child: Semantics(
+                header: true,
+                child: TodaySectionHeader(
+                  title: entry.title,
+                  badge: entry.badge,
+                  icon: entry.icon,
+                  iconColor: entry.iconColor,
+                ),
+              ),
+            );
+          }
+
+          final bool isFirst;
+          final bool isLast;
+          final bool selected;
+          final Widget tileWidget;
+
+          switch (entry) {
+            case HomeworkGroupHeaderEntry():
+              return const SizedBox.shrink();
+            case HomeworkArchiveToggleEntry():
+              isFirst = entry.isFirst;
+              isLast = entry.isLast;
+              selected = false;
+              tileWidget = AppleListTile(
+                leading: const GinkgoIconTile(
+                  icon: CupertinoIcons.archivebox_fill,
+                  size: GinkgoIconTokens.md,
+                  iconSize: GinkgoIconTokens.glyphMd,
+                  color: AppleDesign.statusInactive,
+                ),
+                title: Text(entry.title),
+                subtitle: Text(entry.subtitle),
+                trailing: Icon(
+                  entry.expanded
+                      ? CupertinoIcons.chevron_up
+                      : CupertinoIcons.chevron_down,
+                  size: GinkgoIconTokens.glyphSm,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                ),
+                onTap: entry.onToggle,
+              );
+            case HomeworkItemEntry():
+              final item = entry.item;
+              isFirst = entry.isFirst;
+              isLast = entry.isLast;
+              selected = selectedId != null && selectedId == item.id;
+              tileWidget = HomeworkItemTile(
+                item: item,
+                clock: clock,
+                emphasized: entry.emphasized,
+                showCourseSubtitle: entry.showCourseSubtitle,
+                onTap: onSelectItem != null
+                    ? () => onSelectItem(item)
+                    : () => Navigator.of(context).push(
+                        CupertinoPageRoute<void>(
+                          builder: (_) => HomeworkDetailPage(
+                            fileActions: fileActions,
+                            item: item,
+                            service: service,
+                          ),
+                        ),
+                      ),
+              );
+          }
+
           return Padding(
             padding: GinkgoSpacing.edgeInsetsPage,
             child: ClipRSuperellipse(
@@ -152,21 +264,7 @@ List<Widget> buildHomeworkListSlivers({
                 ),
                 child: Column(
                   children: [
-                    HomeworkItemTile(
-                      item: item,
-                      clock: clock,
-                      onTap: onSelectItem != null
-                          ? () => onSelectItem(item)
-                          : () => Navigator.of(context).push(
-                              CupertinoPageRoute<void>(
-                                builder: (_) => HomeworkDetailPage(
-                                  fileActions: fileActions,
-                                  item: item,
-                                  service: service,
-                                ),
-                              ),
-                            ),
-                    ),
+                    tileWidget,
                     if (!isLast)
                       Padding(
                         padding: GinkgoSpacing.edgeInsetsPage,

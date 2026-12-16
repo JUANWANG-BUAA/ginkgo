@@ -1,11 +1,11 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
-import 'package:ginkgo_mirror/application/failure_message.dart';
 import 'package:ginkgo_mirror/application/learning.dart';
 import 'package:ginkgo_mirror/application/learning_file_actions.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 class LearningFileButton extends StatefulWidget {
@@ -15,11 +15,17 @@ class LearningFileButton extends StatefulWidget {
     required this.saveFile,
     required this.isCurrent,
     required this.contextToken,
+    this.tint,
+    this.fullWidth = false,
   });
+
   final Future<LearningDownload> Function() download;
   final LearningFileSaver? saveFile;
   final bool Function() isCurrent;
   final String contextToken;
+  final Color? tint;
+  final bool fullWidth;
+
   @override
   State<LearningFileButton> createState() => LearningFileButtonState();
 }
@@ -29,11 +35,13 @@ class LearningFileButtonState extends State<LearningFileButton> {
   String? message;
   LearningSavedFile? saved;
   int epoch = 0;
+
   bool current(int e) =>
       mounted &&
       e == epoch &&
       widget.isCurrent() &&
       (ModalRoute.of(context)?.isCurrent ?? true);
+
   @override
   void didUpdateWidget(covariant LearningFileButton oldWidget) {
     super.didUpdateWidget(oldWidget);
@@ -92,21 +100,57 @@ class LearningFileButtonState extends State<LearningFileButton> {
   }
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: 150,
-    child: Column(
+  Widget build(BuildContext context) {
+    final align = widget.fullWidth
+        ? CrossAxisAlignment.stretch
+        : CrossAxisAlignment.end;
+    final accent = widget.tint ?? GinkgoColors.accent;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: align,
       children: [
-        CupertinoButton(
-          onPressed: busy ? null : save,
-          child: Text(busy ? '正在下载…' : '下载并保存'),
+        Wrap(
+          spacing: GinkgoSpacing.sm,
+          runSpacing: GinkgoSpacing.xs,
+          alignment: widget.fullWidth ? WrapAlignment.start : WrapAlignment.end,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            GinkgoActionButton(
+              label: busy ? '正在下载…' : '下载并保存',
+              icon: busy
+                  ? CupertinoIcons.arrow_2_circlepath
+                  : CupertinoIcons.arrow_down_circle,
+              variant: GinkgoButtonVariant.tinted,
+              tint: accent,
+              compact: true,
+              onPressed: busy ? null : save,
+            ),
+            if (saved != null)
+              GinkgoActionButton(
+                label: '打开已保存文件',
+                icon: CupertinoIcons.doc_text,
+                variant: GinkgoButtonVariant.subtle,
+                tint: GinkgoColors.statusSuccess,
+                compact: true,
+                onPressed: open,
+              ),
+          ],
         ),
-        if (saved != null)
-          CupertinoButton(onPressed: open, child: const Text('打开已保存文件')),
-        if (message != null)
-          Text(message!, style: TextStyle(fontSize: GinkgoTypography.caption.fontSize)),
+        if (message != null) ...[
+          const SizedBox(height: GinkgoSpacing.xs),
+          Text(
+            message!,
+            textAlign: widget.fullWidth ? TextAlign.start : TextAlign.end,
+            style: GinkgoTypography.caption.copyWith(
+              color: message == '已保存'
+                  ? GinkgoColors.statusSuccess.resolveFrom(context)
+                  : CupertinoColors.secondaryLabel.resolveFrom(context),
+            ),
+          ),
+        ],
       ],
-    ),
-  );
+    );
+  }
 }
 
 class LearningReadStatus<T> extends StatelessWidget {
@@ -117,10 +161,12 @@ class LearningReadStatus<T> extends StatelessWidget {
     required this.supported,
     required this.onRefresh,
   });
+
   final String title;
   final RefreshSection<LearningRead<T>> section;
   final bool supported;
   final VoidCallback onRefresh;
+
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -150,11 +196,16 @@ class LearningText extends StatelessWidget {
     this.heading = false,
     this.warning = false,
   });
+
   final String text;
   final bool heading, warning;
+
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.xl, vertical: GinkgoSpacing.md),
+    padding: const EdgeInsets.symmetric(
+      horizontal: GinkgoSpacing.xl,
+      vertical: GinkgoSpacing.md,
+    ),
     child: Text(
       text,
       style: (heading ? GinkgoTypography.title : GinkgoTypography.callout)
@@ -170,6 +221,7 @@ class LearningText extends StatelessWidget {
 }
 
 bool presentText(String? value) => value != null && value.trim().isNotEmpty;
+
 Uri? httpsUri(String source) {
   final uri = Uri.tryParse(source);
   return uri != null &&

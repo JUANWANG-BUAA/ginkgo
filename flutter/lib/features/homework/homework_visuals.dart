@@ -1,12 +1,15 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 
-/// Compact interactive progress card for HomeworkPage built on [GinkgoCard].
+/// Compact interactive progress & scope card for [HomeworkPage] built on
+/// [GinkgoCard].
 ///
-/// Surfaces actionable counts (`待提交`, `已截止`, `已提交`) with a proportional
-/// progress track; tapping any metric switches directly to that segment.
+/// Surfaces semester identity, completion rate, course scope management,
+/// actionable counts (`待提交`, `已截止`, `已提交`), and a matching proportional bar.
 class HomeworkTelemetryCard extends StatelessWidget {
   const HomeworkTelemetryCard({
     super.key,
@@ -19,6 +22,7 @@ class HomeworkTelemetryCard extends StatelessWidget {
     required this.demo,
     this.selectedFilter = 0,
     this.onSelectFilter,
+    this.onManageRange,
   });
 
   final int pending;
@@ -30,13 +34,14 @@ class HomeworkTelemetryCard extends StatelessWidget {
   final bool demo;
   final int selectedFilter;
   final ValueChanged<int>? onSelectFilter;
+  final VoidCallback? onManageRange;
 
   static const double _barHeight = 6.0;
   static const double _dotSize = 7.0;
+  static const double _largeScaleThreshold = 1.3;
 
   @override
   Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final total = pending + submitted + unknown;
     final activePending = (pending - overduePending).clamp(0, pending);
     final completionRatio = total == 0
@@ -48,34 +53,67 @@ class HomeworkTelemetryCard extends StatelessWidget {
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final trackColor = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final dividerColor = GinkgoSurfaceTokens.dividerColor(context);
 
     final doneColor = AppleDesign.statusSuccess.resolveFrom(context);
     final activeColor = AppleDesign.statusPending.resolveFrom(context);
     final urgentColor = GinkgoColors.statusDanger.resolveFrom(context);
 
-    final separateProgress = MediaQuery.textScalerOf(context).scale(14) > 20;
-    final progressBadge = DecoratedBox(
-      decoration: BoxDecoration(
-        color: (complete ? doneColor : activeColor).withValues(
-          alpha: GinkgoBadgeTokens.fillAlpha(dark),
-        ),
-        borderRadius: BorderRadius.circular(GinkgoBadgeTokens.radius),
+    final termLabel = formatSchoolTerm(termCode);
+    final eyebrow = termLabel.isNotEmpty ? termLabel : '本学期作业';
+    final scale = MediaQuery.textScalerOf(context).scale(1);
+    final stackHeader = scale >= _largeScaleThreshold;
+
+    final Widget statusTag = total == 0
+        ? const SoftStatusTag(
+            label: '无作业',
+            icon: CupertinoIcons.tray,
+            tone: StatusTone.neutral,
+          )
+        : _CompletionRatePill(pct: pct, complete: complete);
+
+    final rangeButton = onManageRange == null
+        ? null
+        : GinkgoActionButton(
+            key: const Key('homework-course-range'),
+            label: '课程范围',
+            icon: CupertinoIcons.slider_horizontal_3,
+            variant: GinkgoButtonVariant.subtle,
+            compact: true,
+            pill: true,
+            onPressed: onManageRange,
+          );
+
+    final kpis = [
+      _MetricChip(
+        dotColor: activeColor,
+        label: '待提交',
+        value: '$activePending',
+        valueColor: labelColor,
+        labelColor: secondary,
+        selected: selectedFilter == 0,
+        onTap: onSelectFilter == null ? null : () => onSelectFilter!(0),
       ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: GinkgoSpacing.sm,
-          vertical: GinkgoSpacing.xs,
-        ),
-        child: Text(
-          total == 0 ? '无作业' : '$pct%',
-          style: GinkgoTypography.caption.copyWith(
-            color: complete ? doneColor : activeColor,
-            fontWeight: FontWeight.w700,
-            fontFeatures: GinkgoTypography.tabularDigits,
-          ),
-        ),
+      _MetricChip(
+        dotColor: overduePending > 0 ? urgentColor : secondary,
+        label: '已截止',
+        value: '$overduePending',
+        valueColor: overduePending > 0 ? urgentColor : secondary,
+        labelColor: secondary,
+        selected: selectedFilter == 2,
+        onTap: onSelectFilter == null ? null : () => onSelectFilter!(2),
       ),
-    );
+      _MetricChip(
+        dotColor: doneColor,
+        label: '已提交',
+        value: '$submitted',
+        valueColor: labelColor,
+        labelColor: secondary,
+        selected: selectedFilter == 1,
+        onTap: onSelectFilter == null ? null : () => onSelectFilter!(1),
+      ),
+    ];
+
     return GinkgoCard(
       key: const Key('homework-telemetry-card'),
       margin: const EdgeInsets.fromLTRB(
@@ -91,52 +129,48 @@ class HomeworkTelemetryCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: GinkgoSpacing.sm,
+            runSpacing: GinkgoSpacing.xs,
             children: [
-              Expanded(
-                child: _MetricChip(
-                  dotColor: activeColor,
-                  label: '待提交',
-                  value: '$activePending',
-                  valueColor: labelColor,
-                  labelColor: secondary,
-                  selected: selectedFilter == 0,
-                  onTap: onSelectFilter == null
-                      ? null
-                      : () => onSelectFilter!(0),
-                ),
+              Wrap(
+                spacing: GinkgoSpacing.sm,
+                runSpacing: GinkgoSpacing.xs,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    eyebrow,
+                    style: GinkgoTypography.footnote.copyWith(
+                      fontWeight: FontWeight.w600,
+                      color: secondary,
+                    ),
+                  ),
+                  statusTag,
+                ],
               ),
-              Expanded(
-                child: _MetricChip(
-                  dotColor: overduePending > 0 ? urgentColor : secondary,
-                  label: '已截止',
-                  value: '$overduePending',
-                  valueColor: overduePending > 0 ? urgentColor : secondary,
-                  labelColor: secondary,
-                  selected: selectedFilter == 2,
-                  onTap: onSelectFilter == null
-                      ? null
-                      : () => onSelectFilter!(2),
-                ),
-              ),
-              Expanded(
-                child: _MetricChip(
-                  dotColor: doneColor,
-                  label: '已提交',
-                  value: '$submitted',
-                  valueColor: labelColor,
-                  labelColor: secondary,
-                  selected: selectedFilter == 1,
-                  onTap: onSelectFilter == null
-                      ? null
-                      : () => onSelectFilter!(1),
-                ),
-              ),
-              if (!separateProgress) progressBadge,
+              ?rangeButton,
             ],
           ),
-          if (separateProgress)
-            Align(alignment: Alignment.centerRight, child: progressBadge),
+          const SizedBox(height: GinkgoSpacing.sm),
+          ColoredBox(
+            color: dividerColor,
+            child: const SizedBox(height: GinkgoSpacing.hairline),
+          ),
+          const SizedBox(height: GinkgoSpacing.sm),
+          if (stackHeader)
+            Wrap(
+              spacing: GinkgoSpacing.base,
+              runSpacing: GinkgoSpacing.sm,
+              children: kpis,
+            )
+          else
+            Row(
+              children: [
+                for (final chip in kpis) Expanded(child: chip),
+              ],
+            ),
           const SizedBox(height: GinkgoSpacing.sm),
           ClipRRect(
             borderRadius: BorderRadius.circular(GinkgoRadii.pill),
@@ -149,11 +183,6 @@ class HomeworkTelemetryCard extends StatelessWidget {
                     : Row(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          if (submitted > 0)
-                            Expanded(
-                              flex: submitted,
-                              child: ColoredBox(color: doneColor),
-                            ),
                           if (activePending > 0)
                             Expanded(
                               flex: activePending,
@@ -163,6 +192,11 @@ class HomeworkTelemetryCard extends StatelessWidget {
                             Expanded(
                               flex: overduePending,
                               child: ColoredBox(color: urgentColor),
+                            ),
+                          if (submitted > 0)
+                            Expanded(
+                              flex: submitted,
+                              child: ColoredBox(color: doneColor),
                             ),
                           if (unknown > 0)
                             Expanded(
@@ -254,6 +288,77 @@ class _MetricChip extends StatelessWidget {
       alignment: Alignment.centerLeft,
       onPressed: onTap,
       child: content,
+    );
+  }
+}
+
+class _CompletionRatePill extends StatelessWidget {
+  const _CompletionRatePill({required this.pct, required this.complete});
+
+  final int pct;
+  final bool complete;
+
+  static const double _iconSize = 12.0;
+  static const EdgeInsets _padding = EdgeInsets.symmetric(
+    horizontal: GinkgoSpacing.sm,
+    vertical: GinkgoSpacing.xs,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final fg = complete
+        ? GinkgoColors.statusSuccess.resolveFrom(context)
+        : GinkgoColors.accent.resolveFrom(context);
+    final bg = complete
+        ? (dark ? const Color(0xFF47BD6B) : const Color(0xFF15803D))
+              .withValues(alpha: dark ? 0.20 : 0.10)
+        : fg.withValues(alpha: dark ? 0.22 : 0.12);
+
+    return MergeSemantics(
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(GinkgoRadii.pill),
+        ),
+        child: Padding(
+          padding: _padding,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                complete
+                    ? CupertinoIcons.checkmark_circle_fill
+                    : CupertinoIcons.chart_pie,
+                size: _iconSize,
+                color: fg,
+              ),
+              const SizedBox(width: GinkgoSpacing.xs),
+              Flexible(
+                child: Text(
+                  '已完成',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GinkgoTypography.caption.copyWith(
+                    color: fg,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(width: GinkgoSpacing.xs),
+              Text(
+                '$pct%',
+                maxLines: 1,
+                style: GinkgoTypography.caption.copyWith(
+                  color: fg,
+                  fontWeight: FontWeight.w700,
+                  fontFeatures: GinkgoTypography.tabularDigits,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

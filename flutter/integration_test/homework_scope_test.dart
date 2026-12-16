@@ -73,7 +73,7 @@ void main() {
       await binding.takeScreenshot('homework-assistant-scope');
     }
     expect(find.text('待完成 1'), findsOneWidget);
-    expect(find.text('管理课程范围'), findsOneWidget);
+    expect(find.text('课程范围'), findsOneWidget);
     expect(find.textContaining('筛选计数仅包含个人课程'), findsOneWidget);
     await tester.tap(find.byKey(const Key('homework-filter-pending')));
     await settle(tester);

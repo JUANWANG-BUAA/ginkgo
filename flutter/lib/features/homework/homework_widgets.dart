@@ -2,11 +2,11 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/shared/homework_projection.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
-
-import 'package:ginkgo_mirror/shared/homework_projection.dart';
+import 'package:ginkgo_mirror/widgets/spoc_visuals.dart';
 
 /// 作业状态筛选文案。取值与 [HomeworkPage] 的筛选器一一对应。
 String homeworkFilterLabel(int value) => switch (value) {
@@ -65,18 +65,22 @@ class HomeworkStatusBadge extends StatelessWidget {
   }
 }
 
-/// 作业列表项：采用统一渐进式卡片层级（状态/倒计时徽标 + 标题 + 课程与截止时间）。
+/// 作业列表项：采用统一渐进式卡片层级（状态/倒计时徽标 + 标题 + 课程色标与截止时间）。
 class HomeworkItemTile extends StatelessWidget {
   const HomeworkItemTile({
     super.key,
     required this.item,
     required this.clock,
     required this.onTap,
+    this.emphasized = false,
+    this.showCourseSubtitle = true,
   });
 
   final HomeworkItem item;
   final DateTime clock;
   final VoidCallback onTap;
+  final bool emphasized;
+  final bool showCourseSubtitle;
 
   @override
   Widget build(BuildContext context) {
@@ -91,9 +95,38 @@ class HomeworkItemTile extends StatelessWidget {
         : item.status == HomeworkStatus.unknown
         ? AppleDesign.statusUncertain
         : homeworkDeadlineTint(item.dueAt, clock);
-    final dueLabel = item.dueAt == null
-        ? (isSubmitted ? null : '截止时间未确认')
-        : '截止 ${schoolTimestampLabel(item.dueAt)}';
+
+    final courseVisual = spocCourseVisual(
+      item.courseId ?? '',
+      item.courseName,
+    );
+
+    final String? metaLabel;
+    if (isSubmitted) {
+      if (item.dueAt?.trim().isNotEmpty == true) {
+        metaLabel = '原截止 ${schoolTimestampLabel(item.dueAt)}';
+      } else if (item.publishedAt?.trim().isNotEmpty == true) {
+        metaLabel = '发布于 ${schoolTimestampLabel(item.publishedAt)}';
+      } else {
+        metaLabel = null;
+      }
+    } else if (item.dueAt == null || item.dueAt!.trim().isEmpty) {
+      metaLabel = '截止时间未确认';
+    } else {
+      final parsed = parseSchoolTimestamp(item.dueAt);
+      if (!isOverdue &&
+          parsed != null &&
+          parsed.hour == 0 &&
+          parsed.minute == 0) {
+        final summary = homeworkDueSummary(item.dueAt, clock);
+        metaLabel = summary != null
+            ? '$summary 前'
+            : '截止 ${schoolTimestampLabel(item.dueAt)}';
+      } else {
+        metaLabel = '截止 ${schoolTimestampLabel(item.dueAt)}';
+      }
+    }
+
     final badgeLabel = switch (item.status) {
       HomeworkStatus.submitted => '已提交',
       HomeworkStatus.pending =>
@@ -108,6 +141,17 @@ class HomeworkItemTile extends StatelessWidget {
             : CupertinoIcons.clock_fill,
       HomeworkStatus.unknown => CupertinoIcons.question_circle_fill,
     };
+
+    final scoreLabel = formatSpocScoreBadge(item.score);
+    final scoreBadge = isSubmitted && scoreLabel != null
+        ? GinkgoBadge(
+            label: scoreLabel,
+            icon: CupertinoIcons.rosette,
+            color: AppleDesign.statusInactive.resolveFrom(context),
+            compact: true,
+          )
+        : null;
+
     final roleBadge = isNonStudentCourseRole(item.courseRole)
         ? GinkgoBadge(
             label: item.courseRole == 'teacher'
@@ -118,15 +162,18 @@ class HomeworkItemTile extends StatelessWidget {
             compact: true,
           )
         : null;
+
     return GinkgoProgressiveRow(
       key: Key('homework-${item.id}'),
       title: item.title,
-      subtitle: item.courseName,
+      subtitle: showCourseSubtitle ? item.courseName : null,
+      subtitleDotColor: showCourseSubtitle ? courseVisual.color : null,
       badgeLabel: badgeLabel,
       badgeIcon: badgeIcon,
-      extraBadges: [?roleBadge],
-      meta: item.dueAt?.trim().isNotEmpty == true ? dueLabel : null,
+      extraBadges: [?scoreBadge, ?roleBadge],
+      meta: metaLabel,
       accent: accent,
+      emphasized: emphasized,
       onTap: onTap,
     );
   }

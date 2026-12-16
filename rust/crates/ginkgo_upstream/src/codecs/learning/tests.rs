@@ -54,6 +54,11 @@ fn learning_verified_fields_preserve_unknowns_and_attachment_identity() {
     let detail=announcements::detail(&json!({"id":"n","bt":"notice","nr":"<p>synthetic</p>","fjlist":[{"wjid":"f","wjmc":"file"}]}),"n").unwrap();
     assert_eq!(detail.attachments[0].id, "f");
     assert_eq!(detail.content.as_deref(), Some("synthetic"));
+    let formatted=announcements::detail(&json!({"id":"n2","bt":"notice","nr":"<p>第一段<span>说明</span></p><p>第二段&times;2</p>"}),"n2").unwrap();
+    assert_eq!(formatted.content.as_deref(), Some("第一段说明\n\n第二段×2"));
+    let empty = announcements::detail(&json!({"id":"n3","bt":"notice","nr":"<p>&nbsp;</p>"}), "n3")
+        .unwrap();
+    assert_eq!(empty.content, None);
     assert!(announcements::detail(&json!({"id":"other","bt":"notice"}), "n").is_err());
     assert!(announcements::detail(&json!({"bt":"notice","fjlist":{}}), "n").is_err());
 }

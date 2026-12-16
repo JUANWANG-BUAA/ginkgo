@@ -37,7 +37,7 @@ pub fn detail(v: &Value, id: &str) -> Result<CourseAnnouncementDetail, AppError>
             })
             .collect::<Result<_, AppError>>()?,
     };
-    let content = optional(v, "nr")?.map(|s| crate::codecs::html::strip_tags_and_decode(&s, " "));
+    let content = optional(v, "nr")?.and_then(|s| crate::codecs::html::html_to_readable_text(&s));
     Ok(CourseAnnouncementDetail {
         id: id.into(),
         title: required(v, "bt")?,

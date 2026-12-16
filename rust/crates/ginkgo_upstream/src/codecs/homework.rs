@@ -225,24 +225,7 @@ pub fn parse_detail(value: &Value) -> Result<HomeworkDetail, AppError> {
         _ => return Err(AppError::changed()),
     };
     // Display plain text only; never execute untrusted upstream HTML.
-    let text = html
-        .map(|html| {
-            let mut out = String::new();
-            let mut inside = false;
-            for ch in html.chars() {
-                match ch {
-                    '<' => {
-                        inside = true;
-                        out.push('\n');
-                    }
-                    '>' => inside = false,
-                    _ if !inside => out.push(ch),
-                    _ => {}
-                }
-            }
-            crate::codecs::html::decode_entities(&out).trim().to_owned()
-        })
-        .filter(|s| !s.is_empty());
+    let text = html.and_then(|raw| crate::codecs::html::html_to_readable_text(raw));
     Ok(HomeworkDetail {
         source_url: None,
         content: text,
@@ -341,5 +324,27 @@ mod tests {
         assert_eq!(page.items[1].course_role.as_deref(), Some("assistant"));
         assert_eq!(page.items[2].course_role.as_deref(), Some("teacher"));
         assert_eq!(page.items[3].course_role, None);
+    }
+
+    #[test]
+    fn parse_detail_cleans_inline_spans_and_entities_without_shattering() {
+        let detail = parse_detail(&json!({
+            "assignment": {
+                "code": 200,
+                "content": {
+                    "zynr": "<p>MATLAB<span>仿真：</span>构建<span>50m</span>&times;<span>50m</span>场景<span>。</span></p><p><strong>1.</strong> 完成报告</p>",
+                    "zyfs": "100"
+                }
+            },
+            "submission": {
+                "code": 200,
+                "content": null
+            }
+        }))
+        .expect("detail");
+        assert_eq!(
+            detail.content.as_deref(),
+            Some("MATLAB仿真：构建50m×50m场景。\n\n1. 完成报告")
+        );
     }
 }
