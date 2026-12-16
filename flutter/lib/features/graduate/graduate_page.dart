@@ -1,21 +1,21 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/application/graduate.dart';
 import 'package:ginkgo_mirror/application/graduate_credit_map.dart';
-import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
-import 'package:ginkgo_mirror/widgets/feature_intro.dart';
-import 'package:ginkgo_mirror/widgets/long_page_scroll.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/long_page_scroll.dart';
+import 'package:ginkgo_mirror/widgets/visual_section.dart';
 
 import 'graduate_course_controls.dart';
 import 'graduate_course_widgets.dart';
 import 'graduate_credit_map_page.dart';
-
-import 'package:ginkgo_mirror/application/graduate.dart';
-
+import 'graduate_presentation.dart';
+import 'graduate_profile_view.dart';
 import 'graduate_sections.dart';
 
 export 'graduate_widgets.dart' show GraduateCreditProgress;
@@ -34,6 +34,7 @@ class GraduatePage extends StatefulWidget {
     this.initialView = GraduateView.credits,
     this.onOpenFeature,
   });
+
   final GraduateLoader? loader;
   final GraduateGateway? service;
 
@@ -41,6 +42,7 @@ class GraduatePage extends StatefulWidget {
   final GraduateCreditMapGateway? creditMapGateway;
   final GraduateView initialView;
   final ValueChanged<String>? onOpenFeature;
+
   @override
   State<GraduatePage> createState() => _GraduatePageState();
 }
@@ -66,7 +68,9 @@ class _GraduatePageState extends State<GraduatePage> {
   List<String> categories = ['全部类别'];
   List<GraduateCourseEntry> courses = [], visibleCourses = [];
   late RefreshSection<GraduateCreditMapRead> creditMap;
+
   bool get busy => status.loading || report.loading || creditMap.loading;
+
   @override
   void initState() {
     super.initState();
@@ -159,9 +163,6 @@ class _GraduatePageState extends State<GraduatePage> {
         force: force,
       ).whenComplete(() => part.task = null);
 
-  /// The shell already resolved the campus service. A fallback locator here
-  /// would give the page its own adapter instance, and therefore its own
-  /// account binding.
   Future<GraduateRead> _readPart(bool report, bool force) {
     final service = widget.service;
     if (service == null) throw StateError('当前页面没有可用的研究生教务服务');
@@ -179,7 +180,6 @@ class _GraduatePageState extends State<GraduatePage> {
       final result = widget.loader != null
           ? await widget.loader!(report: isReport, forceRefresh: force)
           : await _readPart(isReport, force);
-      // Decode once on data change, never sort or parse inside build.
       final decoded = result.data;
       final sections = decoded?.sections;
       if (!mounted || generation != requestGeneration) return;
@@ -242,6 +242,16 @@ class _GraduatePageState extends State<GraduatePage> {
       context,
       maxWidth: 900.0,
     );
+    final creditNodes = creditMap.value?.data?.nodes ?? const [];
+    final hasCreditMapNodes = creditNodes.isNotEmpty;
+    final parentGroups = hasCreditMapNodes
+        ? groupGraduateCreditNodes(creditNodes)
+        : const <GraduateCreditCategoryGroup>[];
+    final courseGroups =
+        (view == GraduateView.courses && report.sections != null)
+        ? groupGraduateCoursesByParent(visibleCourses)
+        : const <GraduateCourseGroup>[];
+
     return PageRefreshShortcut(
       onRefresh: busy ? null : () => load(force: true),
       child: CupertinoPageScaffold(
@@ -298,10 +308,6 @@ class _GraduatePageState extends State<GraduatePage> {
                           onRetry: () => _loadPart(status, force: true),
                         ),
                       if (view == GraduateView.credits) ...[
-                        if (widget.onOpenFeature != null)
-                          GraduateQuickHub(
-                            onOpenFeature: widget.onOpenFeature!,
-                          ),
                         GraduatePartNotices(
                           title: '学籍信息',
                           loading: status.loading,
@@ -334,18 +340,28 @@ class _GraduatePageState extends State<GraduatePage> {
                               reportDataExpanded: reportDataExpanded,
                               onReportDataExpanded: (value) =>
                                   reportDataExpanded = value,
-                              showCategories:
-                                  creditMap.value?.data?.nodes.isNotEmpty !=
-                                  true,
+                              showCategories: !hasCreditMapNodes,
+                              showRawReportDisclosure: !hasCreditMapNodes,
                             ),
                           ),
+                        if (widget.onOpenFeature != null)
+                          GraduateQuickHub(
+                            onOpenFeature: widget.onOpenFeature!,
+                          ),
                         if (widget.creditMapGateway != null) ...[
-                          if (creditMap.value?.data?.nodes.isNotEmpty == true)
-                            const Padding(
-                              padding: EdgeInsets.fromLTRB(GinkgoSpacing.xl, GinkgoSpacing.xl, GinkgoSpacing.xl, GinkgoSpacing.sm),
-                              child: FeatureSectionTitle(
-                                '类别与课组',
-                                icon: CupertinoIcons.square_grid_2x2,
+                          if (hasCreditMapNodes)
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(
+                                GinkgoSpacing.xxl,
+                                GinkgoSpacing.lg,
+                                GinkgoSpacing.xxl,
+                                GinkgoSpacing.xs,
+                              ),
+                              child: TodaySectionHeader(
+                                title: '类别与课组',
+                                icon: CupertinoIcons.square_grid_2x2_fill,
+                                iconColor: GinkgoColors.accent,
+                                badge: '${parentGroups.length} 大类',
                               ),
                             ),
                           ...GraduateCreditMapView(
@@ -356,6 +372,14 @@ class _GraduatePageState extends State<GraduatePage> {
                             onOpenCategory: _openCategoryByTitle,
                           ).children(context),
                         ],
+                        if (hasCreditMapNodes &&
+                            report.sections != null &&
+                            report.sections!.isNotEmpty)
+                          GraduateRawReportSection(
+                            summary: report.sections!.first,
+                            expanded: reportDataExpanded,
+                            onExpanded: (value) => reportDataExpanded = value,
+                          ),
                       ],
                       if (view == GraduateView.courses &&
                           report.sections != null)
@@ -380,13 +404,26 @@ class _GraduatePageState extends State<GraduatePage> {
                     ],
                   ),
                 ),
-                if (view == GraduateView.courses && report.sections != null)
+                if (view == GraduateView.courses &&
+                    report.sections != null &&
+                    courseGroups.isNotEmpty)
                   SliverPadding(
                     padding: EdgeInsets.symmetric(horizontal: horizontalInset),
-                    sliver: SliverList.builder(
-                      itemCount: visibleCourses.length,
-                      itemBuilder: (context, index) =>
-                          GraduateCourseCard(entry: visibleCourses[index]),
+                    sliver: SliverList.list(
+                      children: [
+                        for (final group in courseGroups)
+                          AppleSection(
+                            compactHeader: true,
+                            header: TodaySectionHeader(
+                              title: group.parentCategory,
+                              badge: '${group.entries.length} 门',
+                            ),
+                            children: [
+                              for (final entry in group.entries)
+                                GraduateCourseCard(entry: entry),
+                            ],
+                          ),
+                      ],
                     ),
                   ),
                 const SliverToBoxAdapter(

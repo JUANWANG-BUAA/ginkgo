@@ -2,12 +2,13 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/graduate.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/spoc_visuals.dart';
 
+import 'graduate_presentation.dart';
 import 'graduate_widgets.dart';
 
 /// The three lenses on the graduate page: credit map, course list and the
@@ -24,7 +25,11 @@ class GraduateViewSwitcher extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.pageInset, right: GinkgoSpacing.pageInset),
+    padding: const EdgeInsets.only(
+      left: GinkgoSpacing.pageInset,
+      top: GinkgoSpacing.pageInset,
+      right: GinkgoSpacing.pageInset,
+    ),
     child: MediaQuery.textScalerOf(context).scale(14) > 20
         ? ApplePickerTile<GraduateView>(
             title: '查看',
@@ -124,7 +129,7 @@ class GraduateQuickHub extends StatelessWidget {
               CupertinoButton(
                 key: Key('graduate-quick-${actions[i].id}'),
                 padding: EdgeInsets.zero,
-                minimumSize: const Size(48, 48),
+                minimumSize: GinkgoButtonTokens.minTarget,
                 onPressed: () => onOpenFeature(actions[i].id),
                 child: DecoratedBox(
                   decoration: BoxDecoration(
@@ -184,15 +189,19 @@ class GraduateIdentityBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final rows = sections.expand((s) => s.rows).toList(growable: false);
     if (rows.isEmpty) return const SizedBox.shrink();
-    final primary = _findField(rows, const ['学院', '院系']) ?? rows.first.detail;
+    final rawPrimary =
+        _findCleanField(rows, const ['学院', '院系']) ?? rows.first.detail;
+    final primary = splitLeadingAcademicCode(rawPrimary).name;
+    final rawMajor = _findCleanField(rows, const ['专业']);
     final meta = <String>[
-      ?_findField(rows, const ['专业']),
-      ?_findField(rows, const ['年级']),
-      ?_findField(rows, const ['培养层次', '层次']),
+      if (rawMajor != null) splitLeadingAcademicCode(rawMajor).name,
+      ?_findCleanField(rows, const ['年级']),
+      ?_findCleanField(rows, const ['培养层次', '层次']),
     ];
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
 
     return AppleSection(
+      compactHeader: true,
       children: [
         AppleListTile(
           key: const Key('graduate-identity-banner'),
@@ -229,9 +238,7 @@ class GraduateIdentityBanner extends StatelessWidget {
   }
 }
 
-/// Loading, error and notice lines for one academic part. Suppresses redundant
-/// in-list loading banners while refreshing an already-populated view so the
-/// page never jumps 400px during pull-to-refresh.
+/// Loading, error and notice lines for one academic part.
 class GraduatePartNotices extends StatelessWidget {
   const GraduatePartNotices({
     super.key,
@@ -286,8 +293,8 @@ class GraduatePartNotices extends StatelessWidget {
   }
 }
 
-/// Credit progress and (when no detailed credit map replaces it) the category
-/// groups of the school execution report.
+/// Credit progress hero and (when no detailed credit map replaces it) the
+/// legacy category groups of the school execution report.
 class GraduateOverview extends StatelessWidget {
   const GraduateOverview({
     super.key,
@@ -298,17 +305,17 @@ class GraduateOverview extends StatelessWidget {
     required this.reportDataExpanded,
     required this.onReportDataExpanded,
     this.showCategories = true,
+    this.showRawReportDisclosure = true,
   });
 
   final List<GraduateSection> sections;
-
-  /// Titles of the categories the user unfolded.
   final Set<String> expandedSections;
   final void Function(String title, bool expanded) onExpanded;
   final ValueChanged<GraduateSection> onOpenCategory;
   final bool reportDataExpanded;
   final ValueChanged<bool> onReportDataExpanded;
   final bool showCategories;
+  final bool showRawReportDisclosure;
 
   @override
   Widget build(BuildContext context) {
@@ -317,26 +324,17 @@ class GraduateOverview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        AppleSection(
-          header: const FeatureSectionTitle(
-            '学分进度',
-            icon: CupertinoIcons.chart_pie,
+        if (summary.progress != null)
+          AppleSection(
+            compactHeader: true,
+            children: [GraduateCreditProgress(progress: summary.progress!)],
           ),
-          children: [
-            if (summary.progress != null)
-              GraduateCreditProgress(progress: summary.progress!),
-            GraduateDisclosure(
-              title: '报告原始数据',
-              subtitle: summary.title,
-              initiallyExpanded: reportDataExpanded,
-              onExpanded: onReportDataExpanded,
-              children: [
-                for (final row in summary.rows)
-                  AcademicFactRow(label: row.title, value: row.detail),
-              ],
-            ),
-          ],
-        ),
+        if (showRawReportDisclosure)
+          GraduateRawReportSection(
+            summary: summary,
+            expanded: reportDataExpanded,
+            onExpanded: onReportDataExpanded,
+          ),
         if (showCategories && sections.length > 1)
           AppleSection(
             header: const FeatureSectionTitle(
@@ -358,157 +356,46 @@ class GraduateOverview extends StatelessWidget {
   }
 }
 
-/// The student record fields the school returned.
-class GraduateProfileSection extends StatelessWidget {
-  const GraduateProfileSection({super.key, required this.section});
+/// Collapsible raw execution-report section placed quietly at the bottom of the
+/// credit map view.
+class GraduateRawReportSection extends StatelessWidget {
+  const GraduateRawReportSection({
+    super.key,
+    required this.summary,
+    required this.expanded,
+    required this.onExpanded,
+  });
 
-  final GraduateSection section;
+  final GraduateSection summary;
+  final bool expanded;
+  final ValueChanged<bool> onExpanded;
 
   @override
   Widget build(BuildContext context) => AppleSection(
-    header: Text(section.title),
     children: [
-      for (final row in section.rows)
-        AcademicFactRow(label: row.title, value: row.detail),
+      GraduateDisclosure(
+        title: '报告原始数据',
+        subtitle: summary.title,
+        initiallyExpanded: expanded,
+        onExpanded: onExpanded,
+        children: [
+          for (final row in summary.rows)
+            SpocMetadataRow(
+              label: row.title,
+              value: row.detail,
+              selectable: true,
+            ),
+        ],
+      ),
     ],
   );
 }
 
-/// The student record lens: a compact identity card header followed by the
-/// structured school fields and an empty state when none were returned.
-class GraduateProfileView extends StatelessWidget {
-  const GraduateProfileView({
-    super.key,
-    required this.sections,
-    required this.loading,
-    required this.hasSections,
-    required this.error,
-    required this.notice,
-    required this.onRetry,
-  });
-
-  final List<GraduateSection>? sections;
-  final bool loading, hasSections;
-  final String? error, notice;
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    final rows = sections?.expand((s) => s.rows).toList(growable: false) ?? [];
-    final college = _findField(rows, const ['学院', '院系']);
-    final major = _findField(rows, const ['专业']);
-    final chips = <String>[
-      ?_findField(rows, const ['培养层次', '层次']),
-      ?_findField(rows, const ['年级']),
-      ?_findField(rows, const ['校区']),
-      ?_findField(rows, const ['学习方式']),
-    ];
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final surface = CupertinoColors.secondarySystemGroupedBackground
-        .resolveFrom(context);
-    final border = CupertinoColors.separator
-        .resolveFrom(context)
-        .withValues(alpha: dark ? 0.45 : 0.35);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (college != null || major != null)
-          Padding(
-            padding: const EdgeInsets.only(left: GinkgoSpacing.pageInset, top: GinkgoSpacing.md, right: GinkgoSpacing.pageInset),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: surface,
-                borderRadius: BorderRadius.circular(GinkgoRadii.group),
-                border: Border.all(
-                  color: border,
-                  width: GinkgoSpacing.hairline,
-                ),
-              ),
-              child: Padding(
-                padding: GinkgoSpacing.edgeInsetsCard,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: [
-                        const GinkgoIconTile(
-                          icon: CupertinoIcons.person_crop_rectangle,
-                          size: GinkgoIconTokens.md,
-                          iconSize: GinkgoIconTokens.glyphMd,
-                          color: GinkgoColors.accent,
-                        ),
-                        const SizedBox(width: GinkgoSpacing.md),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                major ?? college!,
-                                style: GinkgoTypography.headline.copyWith(
-                                  color: CupertinoColors.label.resolveFrom(
-                                    context,
-                                  ),
-                                ),
-                              ),
-                              if (major != null && college != null) ...[
-                                const SizedBox(
-                                  height: GinkgoSpacing.opticalIconInset,
-                                ),
-                                Text(
-                                  college,
-                                  style: GinkgoTypography.footnote.copyWith(
-                                    color: CupertinoColors.secondaryLabel
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                    if (chips.isNotEmpty) ...[
-                      const SizedBox(height: GinkgoSpacing.md),
-                      Wrap(
-                        spacing: GinkgoSpacing.sm,
-                        runSpacing: GinkgoSpacing.sm,
-                        children: [
-                          for (final chip in chips) AcademicBadge(chip),
-                        ],
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ),
-          ),
-        GraduatePartNotices(
-          title: '学籍信息',
-          loading: loading,
-          hasSections: hasSections,
-          error: error,
-          notice: notice,
-          onRetry: onRetry,
-        ),
-        for (final section in sections ?? <GraduateSection>[])
-          GraduateProfileSection(section: section),
-        if (sections?.isEmpty == true)
-          const AppleSection(
-            children: [
-              AppleEmptyState(title: '暂无学籍信息', description: '学校未返回可展示的学籍字段。'),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
-String? _findField(List<GraduateRow> rows, List<String> keywords) {
+String? _findCleanField(List<GraduateRow> rows, List<String> keywords) {
   for (final row in rows) {
     final title = row.title.trim();
     final detail = row.detail.trim();
-    if (detail.isEmpty || detail == '***') continue;
+    if (isUpstreamMasked(detail)) continue;
     if (keywords.any((k) => title.contains(k))) return detail;
   }
   return null;

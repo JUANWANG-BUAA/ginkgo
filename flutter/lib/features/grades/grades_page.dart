@@ -13,8 +13,9 @@ import 'package:ginkgo_mirror/features/grades/grades_desktop_table.dart';
 import 'package:ginkgo_mirror/features/grades/grades_visuals.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
-import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
+import 'package:ginkgo_mirror/widgets/visual_section.dart';
 
 class GradesPage extends StatefulWidget {
   const GradesPage({
@@ -313,18 +314,7 @@ class _GradesPageState extends State<GradesPage> {
                     ],
                   ),
                 if (notice != null)
-                  AppleSection(
-                    children: [
-                      AppleListTile(
-                        leading: const Icon(
-                          CupertinoIcons.exclamationmark_triangle,
-                          color: CupertinoColors.systemOrange,
-                          size: 20,
-                        ),
-                        title: Text(notice!),
-                      ),
-                    ],
-                  ),
+                  InlineStatusBanner(message: notice!, isError: false),
                 if (error != null)
                   AppleSection(
                     children: [
@@ -353,6 +343,7 @@ class _GradesPageState extends State<GradesPage> {
   }
 
   Widget _termPicker() => AppleSection(
+    compactHeader: true,
     children: [
       ApplePickerTile<String>(
         title: '学期',
@@ -373,23 +364,19 @@ class _GradesPageState extends State<GradesPage> {
   );
 
   List<Widget> _content(GradeResponse data) => [
-    if (data.courses.isNotEmpty)
+    if (simulating && data.courses.isNotEmpty) ...[
       AppleSection(
+        compactHeader: true,
         children: [
           AppleListTile(
             key: const Key('grades-simulator-toggle'),
-            onTap: () => setState(() {
-              simulating = !simulating;
-              if (simulating) _syncSimulationWithData(data);
-            }),
+            onTap: () => setState(() => simulating = false),
             leading: Icon(
-              simulating
-                  ? CupertinoIcons.chart_bar_fill
-                  : CupertinoIcons.slider_horizontal_3,
+              CupertinoIcons.chart_bar_fill,
               color: CupertinoTheme.of(context).primaryColor,
             ),
             title: Text(
-              simulating ? '退出均分 / GPA 本地试算' : '均分 / GPA 本地试算（推免/奖学金自选）',
+              '退出均分 / GPA 本地试算',
               style: AppleDesign.callout.copyWith(
                 color: CupertinoTheme.of(context).primaryColor,
               ),
@@ -398,7 +385,6 @@ class _GradesPageState extends State<GradesPage> {
           ),
         ],
       ),
-    if (simulating && data.courses.isNotEmpty)
       GradeSimulatorPanel(
         courses: data.courses,
         termName: _termName(data.termId),
@@ -429,10 +415,17 @@ class _GradesPageState extends State<GradesPage> {
           };
         }),
         onImportPreset: _importPreset,
-      )
-    else ...[
+      ),
+    ] else ...[
       if (data.courses.isNotEmpty)
-        GradesInstrumentCard(data: data, demo: widget.service.isDemo),
+        GradesInstrumentCard(
+          data: data,
+          demo: widget.service.isDemo,
+          onToggleSimulator: () => setState(() {
+            simulating = true;
+            _syncSimulationWithData(data);
+          }),
+        ),
       if (data.courses.isEmpty)
         AppleSection(
           children: const [
@@ -450,10 +443,11 @@ class _GradesPageState extends State<GradesPage> {
         )
       else
         AppleSection(
-          header: const FeatureSectionTitle(
-            '课程成绩',
-            icon: CupertinoIcons.book,
-            color: GinkgoColors.resourceBlue,
+          header: TodaySectionHeader(
+            title: '课程成绩',
+            icon: CupertinoIcons.book_fill,
+            iconColor: GinkgoColors.resourceBlue,
+            badge: '${data.courses.length} 门',
           ),
           children: [
             for (final course in data.courses)

@@ -7,8 +7,10 @@ import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/visual_section.dart';
 
 import 'graduate_credit_map_widgets.dart';
+import 'graduate_presentation.dart';
 
 Future<void> refreshGraduateCreditMap(
   RefreshSection<GraduateCreditMapRead> target,
@@ -64,6 +66,9 @@ class GraduateCreditMapView extends StatelessWidget {
   List<Widget> children(BuildContext context) {
     final read = report.value;
     final data = read?.data;
+    final groups = data == null
+        ? const <GraduateCreditCategoryGroup>[]
+        : groupGraduateCreditNodes(data.nodes);
     return [
       if (!supported)
         const GraduateCreditMapNotice('当前服务未接入学分地图；未发起学校读取，不能据此判断接口失效'),
@@ -89,13 +94,37 @@ class GraduateCreditMapView extends StatelessWidget {
             '未提供可确认的执行报告总进度。以下可能是方案课程池，不推算总学分或毕业缺口。',
             warning: true,
           ),
-        for (final node in data.nodes)
-          GraduateCreditMapNodeCard(
-            node: node,
-            collapsible: collapsibleNodes,
-            onOpenCategory: onOpenCategory == null
-                ? null
-                : () => onOpenCategory!(node.title),
+        for (var i = 0; i < groups.length; i++)
+          AppleSection(
+            compactHeader: i == 0 || groups[i].parentNode == null,
+            header: groups[i].parentNode == null
+                ? TodaySectionHeader(
+                    title: groups[i].title,
+                    badge: '${groups[i].children.length} 个课组',
+                  )
+                : null,
+            children: [
+              if (groups[i].parentNode != null)
+                GraduateCreditMapNodeCard(
+                  node: groups[i].parentNode!,
+                  embedded: true,
+                  collapsible: collapsibleNodes,
+                  onOpenCategory: onOpenCategory == null
+                      ? null
+                      : () => onOpenCategory!(groups[i].parentNode!.title),
+                ),
+              for (final child in groups[i].children)
+                GraduateCreditMapNodeCard(
+                  node: child.node,
+                  displayTitle: child.shortTitle,
+                  indented: groups[i].parentNode != null,
+                  embedded: true,
+                  collapsible: collapsibleNodes,
+                  onOpenCategory: onOpenCategory == null
+                      ? null
+                      : () => onOpenCategory!(child.node.title),
+                ),
+            ],
           ),
       ],
     ];
@@ -113,14 +142,17 @@ class GraduateCreditMapPage extends StatefulWidget {
     required this.service,
     this.accountId,
   });
+
   final GraduateCreditMapGateway? service;
   final String? accountId;
+
   @override
   State<GraduateCreditMapPage> createState() => _GraduateCreditMapPageState();
 }
 
 class _GraduateCreditMapPageState extends State<GraduateCreditMapPage> {
   late RefreshSection<GraduateCreditMapRead> report;
+
   @override
   void initState() {
     super.initState();

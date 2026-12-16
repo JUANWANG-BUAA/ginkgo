@@ -1,12 +1,12 @@
-import 'dart:math' as math;
-
 import 'package:flutter/cupertino.dart';
 
-import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
-import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
-
 import 'package:ginkgo_mirror/application/graduate.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
+
+import 'graduate_presentation.dart';
 
 /// Credit values the school did not provide stay "未确认"; they never read as
 /// a confirmed zero.
@@ -28,8 +28,8 @@ class GraduateStatRow extends StatelessWidget {
   const GraduateStatRow(
     this.stats, {
     super.key,
-    this.spacing = 12,
-    this.runSpacing = 5,
+    this.spacing = GinkgoSpacing.md,
+    this.runSpacing = GinkgoSpacing.small,
   });
 
   final List<GraduateStat> stats;
@@ -43,10 +43,10 @@ class GraduateStatRow extends StatelessWidget {
       for (final stat in stats)
         Text(
           '${stat.label} ${stat.value}',
-          style: TextStyle(
-            fontSize: GinkgoTypography.footnote.fontSize,
+          style: GinkgoTypography.footnote.copyWith(
             fontWeight: stat.weight,
             color: stat.color,
+            fontFeatures: GinkgoTypography.tabularDigits,
           ),
         ),
     ],
@@ -62,7 +62,7 @@ class GraduateCreditBar extends StatelessWidget {
     this.pendingValue = 0,
     this.valueColor,
     this.pendingColor,
-    this.height = 5,
+    this.height = GinkgoSpacing.compact,
     this.borderRadius = GinkgoRadii.pill,
     this.semanticLabel,
   });
@@ -76,12 +76,16 @@ class GraduateCreditBar extends StatelessWidget {
   final double height, borderRadius;
   final String? semanticLabel;
 
+  static const Color _lightTrack = Color(0xFFE5E7EB);
+  static const Color _darkTrack = Color(0xFF2C2C2E);
+
   @override
   Widget build(BuildContext context) {
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final trackColor = dark ? const Color(0xFF222834) : const Color(0xFFE6E9EF);
-    final resolvedMain =
-        valueColor ?? CupertinoColors.systemGreen.resolveFrom(context);
+    final trackColor = dark ? _darkTrack : _lightTrack;
+    final resolvedMain = valueColor ?? GinkgoColors.accent.resolveFrom(context);
+    final resolvedPending =
+        pendingColor ?? graduatePendingBarColor.resolveFrom(context);
     final bar = ClipRRect(
       borderRadius: BorderRadius.circular(borderRadius),
       child: SizedBox(
@@ -90,35 +94,28 @@ class GraduateCreditBar extends StatelessWidget {
         child: Stack(
           children: [
             Positioned.fill(child: ColoredBox(color: trackColor)),
-            FractionallySizedBox(
-              widthFactor: (value + pendingValue).clamp(0.0, 1.0),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(borderRadius),
-                  color:
-                      pendingColor ??
-                      AppleDesign.statusPending
-                          .resolveFrom(context)
-                          .withValues(alpha: 0.72),
-                ),
-                child: SizedBox(height: height),
-              ),
-            ),
-            FractionallySizedBox(
-              widthFactor: value.clamp(0.0, 1.0),
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(borderRadius),
-                  gradient: LinearGradient(
-                    colors: [
-                      resolvedMain,
-                      Color.lerp(resolvedMain, const Color(0xFF5EEAD4), 0.35)!,
-                    ],
+            if (pendingValue > 0)
+              FractionallySizedBox(
+                widthFactor: (value + pendingValue).clamp(0.0, 1.0),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    color: resolvedPending,
                   ),
+                  child: SizedBox(height: height),
                 ),
-                child: SizedBox(height: height),
               ),
-            ),
+            if (value > 0)
+              FractionallySizedBox(
+                widthFactor: value.clamp(0.0, 1.0),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(borderRadius),
+                    color: resolvedMain,
+                  ),
+                  child: SizedBox(height: height),
+                ),
+              ),
           ],
         ),
       ),
@@ -132,12 +129,58 @@ class GraduateCreditBar extends StatelessWidget {
   }
 }
 
+/// Three-item dot legend explaining recognized, pending, and remaining colors.
+class GraduateCreditLegend extends StatelessWidget {
+  const GraduateCreditLegend({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final items = [
+      (color: GinkgoColors.accent.resolveFrom(context), label: '已认定'),
+      (color: graduatePendingLegendColor.resolveFrom(context), label: '待考核/在修'),
+      (
+        color: dark ? const Color(0xFF48484A) : const Color(0xFFD1D5DB),
+        label: '尚需',
+      ),
+    ];
+
+    return Wrap(
+      spacing: GinkgoSpacing.md,
+      runSpacing: GinkgoSpacing.xs,
+      children: [
+        for (final item in items)
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: item.color,
+                  shape: BoxShape.circle,
+                ),
+                child: const SizedBox(
+                  width: GinkgoSpacing.small,
+                  height: GinkgoSpacing.small,
+                ),
+              ),
+              const SizedBox(width: GinkgoSpacing.xs),
+              Text(
+                item.label,
+                style: GinkgoTypography.caption.copyWith(color: secondary),
+              ),
+            ],
+          ),
+      ],
+    );
+  }
+}
+
 /// Numeric fields are projected by Rust; pending credits never reduce the gap.
 class GraduateCreditProgress extends StatelessWidget {
   const GraduateCreditProgress({super.key, required this.progress});
-  final GraduateProgress progress;
 
-  static const double _ringSize = 86.0;
+  final GraduateProgress progress;
 
   @override
   Widget build(BuildContext context) {
@@ -146,217 +189,131 @@ class GraduateCreditProgress extends StatelessWidget {
     final pending = progress.pending;
     final ratio = progress.earnedRatio;
     final remaining = progress.remaining;
-    final pct = ratio == null ? '--' : '${(ratio * 100).round()}%';
-
-    final ring = _CreditProgressRing(
-      size: _ringSize,
-      earnedRatio: ratio ?? 0,
-      pendingRatio: progress.pendingRatio,
-      centerLabel: pct,
-      subLabel: ratio == null ? '待确认' : '已认定',
-    );
-
-    final details = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        AcademicMetricGrid(
-          children: [
-            AcademicMetric(
-              label: '方案已认定',
-              value: graduateCreditLabel(earned),
-              prominent: true,
-            ),
-            AcademicMetric(
-              label: '要求学分',
-              value: graduateCreditLabel(required),
-            ),
-            if (pending != null)
-              AcademicMetric(label: '待考核', value: graduateCreditLabel(pending)),
-          ],
-        ),
-        const SizedBox(height: GinkgoSpacing.pageInset),
-        if (ratio != null)
-          GraduateCreditBar(
-            value: ratio,
-            pendingValue: progress.pendingRatio,
-            semanticLabel: '已认定学分占要求的比例',
-          ),
-        const SizedBox(height: GinkgoSpacing.sm),
-        Wrap(
-          spacing: GinkgoSpacing.md,
-          runSpacing: GinkgoSpacing.sm,
-          children: [
-            AcademicBadge('尚需 ${graduateCreditLabel(remaining)}'),
-            if (required == 0)
-              const AcademicBadge('本项无最低学分要求')
-            else if (required == null || earned == null)
-              const AcademicBadge(
-                '学分信息不完整',
-                icon: CupertinoIcons.question_circle,
-              ),
-            if (pending != null && pending > 0)
-              AcademicBadge(
-                '待考核 ${graduateCreditLabel(pending)}',
-                tint: AppleDesign.statusPending,
-                icon: CupertinoIcons.clock,
-              ),
-          ],
-        ),
-      ],
-    );
-
-    return Padding(
-      padding: const EdgeInsets.all(GinkgoSpacing.pageInset),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final stacked =
-              constraints.maxWidth < 310 ||
-              MediaQuery.textScalerOf(context).scale(1) > 1.5;
-          if (stacked) {
-            return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                ring,
-                const SizedBox(height: GinkgoSpacing.md),
-                details,
-              ],
-            );
-          }
-          return Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              ring,
-              const SizedBox(width: GinkgoSpacing.pageInset),
-              Expanded(child: details),
-            ],
-          );
-        },
-      ),
-    );
-  }
-}
-
-/// Apple Watch–inspired dual-arc radial ring for recognized + pending credits.
-class _CreditProgressRing extends StatelessWidget {
-  const _CreditProgressRing({
-    required this.size,
-    required this.earnedRatio,
-    required this.pendingRatio,
-    required this.centerLabel,
-    required this.subLabel,
-  });
-
-  final double size;
-  final double earnedRatio;
-  final double pendingRatio;
-  final String centerLabel;
-  final String subLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final trackColor = dark ? const Color(0xFF232936) : const Color(0xFFE7ECF2);
-    final earnedColor = AppleDesign.statusSuccess.resolveFrom(context);
-    final pendingColor = AppleDesign.statusPending.resolveFrom(context);
+    final pct = ratio == null ? null : (ratio * 100).round();
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final successColor = GinkgoColors.statusSuccess.resolveFrom(context);
+    final dividerColor = GinkgoSurfaceTokens.dividerColor(context);
+    final met = remaining != null && remaining <= 0;
 
-    final clampedEarned = earnedRatio.clamp(0.0, 1.0);
-    final clampedPending = pendingRatio.clamp(0.0, 1.0);
-
-    return SizedBox(
-      width: size,
-      height: size,
-      child: CustomPaint(
-        painter: _CreditRingPainter(
-          earnedRatio: clampedEarned,
-          pendingRatio: clampedPending,
-          trackColor: trackColor,
-          earnedColor: earnedColor,
-          pendingColor: pendingColor,
-        ),
-        child: Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
+    return Padding(
+      padding: GinkgoSpacing.edgeInsetsCard,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
             children: [
-              Text(
-                centerLabel,
-                maxLines: 1,
-                style: GinkgoTypography.headline.copyWith(
-                  color: labelColor,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: GinkgoTypography.tabularDigits,
+              Expanded(
+                child: Text(
+                  '培养方案学分进度',
+                  style: GinkgoTypography.footnote.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: secondary,
+                  ),
                 ),
               ),
-              Text(
-                subLabel,
-                maxLines: 1,
-                style: GinkgoTypography.caption2.copyWith(color: secondary),
+              const SizedBox(width: GinkgoSpacing.sm),
+              SoftStatusTag(
+                label: pct == null ? '待确认' : '$pct% 已认定',
+                tone: pct == null
+                    ? StatusTone.uncertain
+                    : (met ? StatusTone.success : StatusTone.accent),
               ),
             ],
           ),
-        ),
+          const SizedBox(height: GinkgoSpacing.xs),
+          Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(
+                  text: graduateCreditLabel(earned),
+                  style: GinkgoTypography.largeTitle.copyWith(
+                    fontSize: GinkgoTypography.metricProminentSize,
+                    fontWeight: FontWeight.w700,
+                    color: labelColor,
+                    fontFeatures: GinkgoTypography.tabularDigits,
+                  ),
+                ),
+                TextSpan(
+                  text: ' / ${graduateCreditLabel(required)} 学分',
+                  style: GinkgoTypography.callout.copyWith(
+                    fontWeight: FontWeight.w500,
+                    color: secondary,
+                    fontFeatures: GinkgoTypography.tabularDigits,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (ratio != null) ...[
+            const SizedBox(height: GinkgoSpacing.md),
+            GraduateCreditBar(
+              value: ratio,
+              pendingValue: progress.pendingRatio,
+              semanticLabel: '已认定学分占要求的比例',
+            ),
+            const SizedBox(height: GinkgoSpacing.sm),
+            const GraduateCreditLegend(),
+          ],
+          const SizedBox(height: GinkgoSpacing.md),
+          ColoredBox(
+            color: dividerColor,
+            child: const SizedBox(height: GinkgoSpacing.hairline),
+          ),
+          const SizedBox(height: GinkgoSpacing.md),
+          MetricBreakdownRow(
+            items: [
+              MetricBreakdownItem(
+                label: '方案已认定',
+                value: graduateCreditLabel(earned),
+                valueColor: earned == null ? secondary : successColor,
+              ),
+              MetricBreakdownItem(
+                label: '要求学分',
+                value: graduateCreditLabel(required),
+              ),
+              if (pending != null)
+                MetricBreakdownItem(
+                  label: '待考核',
+                  value: graduateCreditLabel(pending),
+                  valueColor: pending > 0
+                      ? GinkgoColors.statusPending.resolveFrom(context)
+                      : secondary,
+                ),
+            ],
+          ),
+          const SizedBox(height: GinkgoSpacing.md),
+          Wrap(
+            spacing: GinkgoSpacing.sm,
+            runSpacing: GinkgoSpacing.xs,
+            children: [
+              SoftStatusTag(
+                label: '尚需 ${graduateCreditLabel(remaining)}',
+                tone: met ? StatusTone.success : StatusTone.neutral,
+              ),
+              if (required == 0)
+                const SoftStatusTag(
+                  label: '本项无最低学分要求',
+                  tone: StatusTone.neutral,
+                )
+              else if (required == null || earned == null)
+                const SoftStatusTag(
+                  label: '学分信息不完整',
+                  tone: StatusTone.uncertain,
+                  icon: CupertinoIcons.question_circle,
+                ),
+              if (pending != null && pending > 0)
+                SoftStatusTag(
+                  label: '待考核 ${graduateCreditLabel(pending)}',
+                  tone: StatusTone.pending,
+                  icon: CupertinoIcons.clock,
+                ),
+            ],
+          ),
+        ],
       ),
     );
   }
-}
-
-class _CreditRingPainter extends CustomPainter {
-  const _CreditRingPainter({
-    required this.earnedRatio,
-    required this.pendingRatio,
-    required this.trackColor,
-    required this.earnedColor,
-    required this.pendingColor,
-  });
-
-  final double earnedRatio;
-  final double pendingRatio;
-  final Color trackColor;
-  final Color earnedColor;
-  final Color pendingColor;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const stroke = 7.5;
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = (math.min(size.width, size.height) - stroke) / 2;
-    final rect = Rect.fromCircle(center: center, radius: radius);
-    const startAngle = -math.pi / 2;
-
-    final trackPaint = Paint()
-      ..color = trackColor
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = stroke;
-    canvas.drawCircle(center, radius, trackPaint);
-
-    final totalRatio = (earnedRatio + pendingRatio).clamp(0.0, 1.0);
-    if (totalRatio > 0) {
-      final pendingPaint = Paint()
-        ..color = pendingColor.withValues(alpha: 0.72)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeCap = StrokeCap.round;
-      canvas.drawArc(rect, startAngle, math.pi * 2 * totalRatio, false, pendingPaint);
-    }
-
-    if (earnedRatio > 0) {
-      final earnedPaint = Paint()
-        ..color = earnedColor
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = stroke
-        ..strokeCap = StrokeCap.round;
-      canvas.drawArc(rect, startAngle, math.pi * 2 * earnedRatio, false, earnedPaint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _CreditRingPainter old) =>
-      old.earnedRatio != earnedRatio ||
-      old.pendingRatio != pendingRatio ||
-      old.trackColor != trackColor ||
-      old.earnedColor != earnedColor ||
-      old.pendingColor != pendingColor;
 }
 
 /// A collapsible block. The page owns the expanded state so a reload can
@@ -371,18 +328,21 @@ class GraduateDisclosure extends StatefulWidget {
     this.onExpanded,
     required this.children,
   });
+
   final String title;
   final String? subtitle;
   final Widget? summary;
   final bool initiallyExpanded;
   final ValueChanged<bool>? onExpanded;
   final List<Widget> children;
+
   @override
   State<GraduateDisclosure> createState() => _GraduateDisclosureState();
 }
 
 class _GraduateDisclosureState extends State<GraduateDisclosure> {
   late bool expanded = widget.initiallyExpanded;
+
   @override
   Widget build(BuildContext context) => Column(
     children: [
@@ -392,8 +352,7 @@ class _GraduateDisclosureState extends State<GraduateDisclosure> {
           children: [
             Text(
               widget.title,
-              style: const TextStyle(
-                fontSize: AppleDesign.bodyCondensedSize,
+              style: GinkgoTypography.bodyCondensed.copyWith(
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -401,8 +360,7 @@ class _GraduateDisclosureState extends State<GraduateDisclosure> {
               const SizedBox(height: GinkgoSpacing.compact),
               Text(
                 widget.subtitle!,
-                style: TextStyle(
-                  fontSize: GinkgoTypography.footnote.fontSize,
+                style: GinkgoTypography.footnote.copyWith(
                   color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 ),
               ),
@@ -415,7 +373,7 @@ class _GraduateDisclosureState extends State<GraduateDisclosure> {
         ),
         trailing: Icon(
           expanded ? CupertinoIcons.chevron_up : CupertinoIcons.chevron_down,
-          size: 14,
+          size: GinkgoIconTokens.chevron,
           color: CupertinoColors.secondaryLabel.resolveFrom(context),
         ),
         onTap: () {
@@ -438,16 +396,19 @@ class GraduateCategoryRow extends StatelessWidget {
     required this.expanded,
     required this.onExpanded,
   });
+
   final GraduateSection section;
   final VoidCallback onCourses;
   final bool expanded;
   final ValueChanged<bool> onExpanded;
+
   @override
   Widget build(BuildContext context) {
     final progress = section.progress;
     final required = progress?.requiredCredits;
     final earned = progress?.earned;
     final remaining = progress?.remaining;
+    final pending = progress?.pending;
     final count = section.rows.where((row) => row.isCourse).length;
     return GraduateDisclosure(
       key: ValueKey(section.title),
@@ -471,14 +432,13 @@ class GraduateCategoryRow extends StatelessWidget {
                 ],
                 GraduateStatRow([
                   GraduateStat('尚需', graduateCreditLabel(remaining)),
-                  GraduateStat(
-                    '待考核',
-                    academicNumber(progress.pending),
-                    weight: FontWeight.w500,
-                    color: (progress.pending ?? 0) > 0
-                        ? AppleDesign.statusPending.resolveFrom(context)
-                        : AppleDesign.statusInactive.resolveFrom(context),
-                  ),
+                  if (pending != null && pending > 0)
+                    GraduateStat(
+                      '待考核',
+                      academicNumber(pending),
+                      weight: FontWeight.w500,
+                      color: GinkgoColors.statusPending.resolveFrom(context),
+                    ),
                 ]),
               ],
             ),
@@ -489,7 +449,9 @@ class GraduateCategoryRow extends StatelessWidget {
           AppleListTile(
             title: Text(
               '查看本类课程',
-              style: TextStyle(color: CupertinoTheme.of(context).primaryColor),
+              style: GinkgoTypography.callout.copyWith(
+                color: CupertinoTheme.of(context).primaryColor,
+              ),
             ),
             additionalInfo: Text('$count 条'),
             trailing: const CupertinoListTileChevron(),
