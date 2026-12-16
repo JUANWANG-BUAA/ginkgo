@@ -20,6 +20,7 @@ import 'package:ginkgo_mirror/features/schedule/schedule_page.dart';
 import 'package:ginkgo_mirror/features/schedule/schedule_widgets.dart';
 import 'package:ginkgo_mirror/features/undergraduate/undergraduate_page.dart';
 import 'package:ginkgo_mirror/infrastructure/demo_mirror_service.dart';
+import 'package:ginkgo_mirror/shared/currency_format.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 import 'mirror_widget_test.dart' show ControlledService;
@@ -53,12 +54,13 @@ class _LongTermsEmptyGradesService extends ControlledService {
 }
 
 void main() {
-  test('formatVialScaleYuan keeps large yuan values compact without truncation', () {
-    expect(formatVialScaleYuan(1104225), '¥1.1万');
-    expect(formatVialScaleYuan(736150), '¥7.4k');
-    expect(formatVialScaleYuan(368075), '¥3.7k');
-    expect(formatVialScaleYuan(36800), '¥368');
-    expect(formatVialScaleYuan(15000000), '¥15万');
+  test('finance presentation helpers clean titles and format compact grouped currency', () {
+    expect(cleanFinanceTitle('奖学金*'), '奖学金');
+    expect(cleanFinanceTitle('  *助学金* '), '助学金');
+    expect(cleanFinanceTitle('***'), '发放记录');
+    expect(formatCnyCompact(1104225), '¥11,042.25');
+    expect(formatCnyCompact(36800), '¥368.00');
+    expect(formatCnyCompact(15000000), '¥150,000.00');
   });
 
   test('normalizeBykcCampuses deduplicates ALL and 全部校区', () {

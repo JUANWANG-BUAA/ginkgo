@@ -125,6 +125,13 @@ abstract final class GinkgoSpacing {
   static const EdgeInsets edgeInsetsNavigationBack = EdgeInsets.symmetric(
     horizontal: 2,
   );
+  static const EdgeInsets edgeInsetsWalletCard = EdgeInsets.all(lg);
+  static const EdgeInsets edgeInsetsFreshnessHeader = EdgeInsets.fromLTRB(
+    xxl,
+    md,
+    xxl,
+    xs,
+  );
 
   static EdgeInsets badgeInsets({
     required bool compact,

@@ -40,6 +40,9 @@ abstract final class GinkgoLayout {
   static const double desktopSidebarIndicatorWidth = 3.0;
   static const double desktopSidebarIndicatorHeight = 14.0;
   static const double desktopScrollbarThickness = 4.0;
+  static const double walletCardMinHeight = 206.0;
+  static const double walletCardDesktopMaxWidth = 400.0;
+  static const double walletCardBorderWidth = 0.8;
 
   // Responsive Helpers
   static bool isDesktop(BuildContext context) =>

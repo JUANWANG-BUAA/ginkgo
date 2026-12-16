@@ -29,7 +29,7 @@ LIB = ROOT / 'flutter' / 'lib'
 BUDGET = {
     'font_size': 0,
     'edge_insets': 3,
-    'sized_box': 16,
+    'sized_box': 14,
     'border_radius': 0,
 }
 

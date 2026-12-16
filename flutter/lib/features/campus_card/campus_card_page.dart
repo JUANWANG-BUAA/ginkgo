@@ -12,10 +12,12 @@ import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/shared/currency_format.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
-import 'package:ginkgo_mirror/widgets/liquid_vial_gauge.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 import 'package:ginkgo_mirror/widgets/sensitive_balance_chrome.dart';
-import 'package:ginkgo_mirror/widgets/telemetry_instrument_card.dart';
+
+import 'campus_pass_card.dart';
 
 class CampusCardPage extends StatefulWidget {
   const CampusCardPage({super.key, this.gateway});
@@ -105,85 +107,7 @@ class _CampusCardPageState extends State<CampusCardPage> {
     });
   }
 
-  String get _amount => formatCnyMinor(_data?.balanceMinor, empty: '');
-
-  Widget _buildInstrument(CampusCardBalanceResponse? data, FailureCode? failure) {
-    final supported = widget.gateway != null;
-    final (statusLabel, statusTone) = !supported
-        ? ('暂不支持', StatusTone.uncertain)
-        : _busy
-        ? ('查询中', StatusTone.pending)
-        : failure != null
-        ? ('读取失败', StatusTone.danger)
-        : data != null
-        ? ('已读取', StatusTone.success)
-        : ('尚未查询', StatusTone.uncertain);
-
-    final minor = data?.balanceMinor;
-    // Reference ¥200 comfort gauge when unmasked; frosted when masked.
-    const refMinor = 20000.0;
-    final unmaskedRatio = (minor != null && _showBalance)
-        ? (minor / refMinor).clamp(0.0, 1.0)
-        : null;
-    final lowBalance = minor != null && _showBalance && minor < 3000;
-
-    final vial = LiquidVialWell(
-      code: 'CARD',
-      readout: data == null
-          ? '--'
-          : !_showBalance
-          ? '••'
-          : '${((unmaskedRatio ?? 0) * 100).round()}%',
-      fillRatio: data == null ? null : (_showBalance ? unmaskedRatio : 0.62),
-      frosted: data != null && !_showBalance,
-      palette: data == null
-          ? LiquidPalette.cobalt
-          : !_showBalance
-          ? LiquidPalette.violet
-          : lowBalance
-          ? LiquidPalette.amber
-          : LiquidPalette.emerald,
-      scaleTicks: _showBalance && data != null
-          ? const ['- ¥150', '- ¥100', '- ¥50']
-          : const ['- 高位', '- 常规', '- 预警'],
-      footer: data == null
-          ? '余额'
-          : _showBalance
-          ? (lowBalance ? '余额偏低' : '余额充裕')
-          : '已隐藏',
-      semanticLabel: '校园卡日常水位参考',
-    );
-
-    return TelemetryInstrumentCard(
-      vial: vial,
-      title: '北航校园一卡通',
-      statusLabel: statusLabel,
-      statusTone: statusTone,
-      headline: data == null
-          ? (_busy ? '正在查询余额…' : '待读取余额')
-          : _showBalance
-          ? (lowBalance ? '余额偏低' : '日常消费充裕')
-          : '余额已隐藏',
-      subheadline: data == null ? '' : '以 ¥200 日常参考线估算',
-      segments: _showBalance && unmaskedRatio != null
-          ? [
-              BarSegment(
-                fraction: unmaskedRatio,
-                startColor: lowBalance
-                    ? const Color(0xFFD97706)
-                    : const Color(0xFF059669),
-                endColor: lowBalance
-                    ? const Color(0xFFFBBF24)
-                    : const Color(0xFF34D399),
-              ),
-            ]
-          : const [],
-      barLeadingCaption: _showBalance && unmaskedRatio != null
-          ? '日常参考水位（满格 ¥200）'
-          : null,
-      meters: const [],
-    );
-  }
+  String get _amount => formatCnyCompact(_data?.balanceMinor, empty: '');
 
   void _toggleVisibility() {
     HapticFeedback.selectionClick();
@@ -212,76 +136,177 @@ class _CampusCardPageState extends State<CampusCardPage> {
   List<Widget> _buildBody(
     CampusCardBalanceResponse? data,
     FailureCode? failure,
-  ) => [
-    _buildInstrument(data, failure),
-    AppleSection(
-      header: const Text('校园卡余额'),
-      footer: data == null
-          ? null
-          : Text(
-              failure != null
-                  ? '上次读取 ${schoolClockLabel(data.fetchedAt)}；当前余额可能过期。'
-                  : '更新于 ${schoolClockLabel(data.fetchedAt)}',
+  ) {
+    if (widget.gateway == null) {
+      return const [
+        AppleSection(
+          children: [
+            AppleEmptyState(
+              title: '暂不支持查询',
+              description: '当前模式未提供校园卡余额查询。',
+              icon: CupertinoIcons.creditcard,
             ),
+          ],
+        ),
+      ];
+    }
+
+    if (data == null && _busy) {
+      return const [
+        AppleSection(
+          children: [
+            SectionFeedback(
+              key: Key('campus-card-feedback'),
+              loading: true,
+              label: '正在查询校园卡余额',
+              hasData: false,
+            ),
+          ],
+        ),
+      ];
+    }
+
+    if (data == null && failure != null) {
+      return [
+        AppleSection(
+          children: [
+            SectionFeedback(
+              key: const Key('campus-card-feedback'),
+              loading: false,
+              label: '校园卡余额',
+              hasData: false,
+              error: failureMessage(failure),
+              onRetry: _read,
+            ),
+          ],
+        ),
+      ];
+    }
+
+    if (data == null) {
+      return [
+        AppleSection(
+          children: [
+            AppleEmptyState(
+              key: const Key('campus-card-unqueried'),
+              title: '查询后在此显示',
+              description: '点击下方按钮读取当前余额。',
+              icon: CupertinoIcons.creditcard,
+              action: '读取当前余额',
+              onAction: _read,
+            ),
+          ],
+        ),
+      ];
+    }
+
+    final minor = data.balanceMinor;
+    final lowBalance = _showBalance && minor != null && minor < 3000;
+    final displayText = formatCnyCompact(
+      minor,
+      visible: _showBalance,
+      empty: '',
+    );
+    final clock = schoolClockLabel(data.fetchedAt);
+    final desktop = AppleDesign.desktop(context);
+
+    final passCard = CampusPassCard(
+      balanceText: displayText,
+      revealed: _showBalance,
+      lowBalance: lowBalance,
+      stale: failure != null,
+      fetchedAtClock: clock,
+      semanticLabel: _showBalance ? '当前校园卡余额 $_amount' : '当前校园卡余额已遮挡',
+      onToggleVisibility: _toggleVisibility,
+    );
+
+    final detailsSection = AppleSection(
+      header: const Text('卡片信息与隐私'),
+      footer: const Text('余额仅保存在本次会话；轻触卡面切换遮挡'),
       children: [
-        if (_busy)
-          SectionFeedback(
-            key: const Key('campus-card-feedback'),
-            loading: true,
-            label: '正在查询校园卡余额',
-            hasData: data != null,
-          )
-        else if (failure != null)
-          SectionFeedback(
-            key: const Key('campus-card-feedback'),
-            loading: false,
-            label: '校园卡余额',
-            hasData: data != null,
-            error: failureMessage(failure),
-            onRetry: _read,
+        AppleListTile(
+          leading: const GinkgoIconTile(
+            icon: CupertinoIcons.lock_shield,
+            size: 34,
+            iconSize: 18,
+            color: GinkgoColors.accent,
           ),
-        if (widget.gateway == null)
-          const AppleEmptyState(
-            title: '暂不支持查询',
-            description: '当前模式未提供校园卡余额查询。',
-            icon: CupertinoIcons.creditcard,
-          )
-        else if (data == null && !_busy && failure == null)
-          AppleEmptyState(
-            key: const Key('campus-card-unqueried'),
-            title: '查询后在此显示',
-            description: '点击下方按钮读取当前余额。',
-            icon: CupertinoIcons.creditcard,
-            action: '读取当前余额',
-            onAction: _read,
-          )
-        else if (data != null)
-          Semantics(
-            container: true,
-            excludeSemantics: true,
-            label: _showBalance ? '当前校园卡余额 $_amount' : '当前校园卡余额已遮挡',
-            child: Padding(
-              padding: GinkgoSpacing.edgeInsetsBalanceHero,
-              child: Text(
-                formatCnyMinor(
-                  data.balanceMinor,
-                  visible: _showBalance,
-                  empty: '',
-                ),
-                key: const Key('campus-card-balance'),
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  fontSize: GinkgoTypography.metricProminentSize,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: GinkgoTypography.tabularDigits,
-                ),
+          leadingSize: 34,
+          title: const Text('隐藏敏感金额'),
+          subtitle: const Text('同步隐藏校园卡、网费与财务收入'),
+          trailing: CupertinoSwitch(
+            key: const Key('campus-card-privacy-switch'),
+            value: !_showBalance,
+            onChanged: (_) => _toggleVisibility(),
+          ),
+          onTap: _toggleVisibility,
+        ),
+        AppleListTile(
+          leading: GinkgoIconTile(
+            icon: CupertinoIcons.exclamationmark_circle,
+            size: 34,
+            iconSize: 18,
+            color: lowBalance
+                ? GinkgoColors.statusPending
+                : GinkgoColors.statusUncertain,
+          ),
+          leadingSize: 34,
+          title: const Text('低余额提示线'),
+          subtitle: const Text('低于此金额时在卡面标记「余额偏低」'),
+          additionalInfo: Text(
+            '¥30.00',
+            style: GinkgoTypography.callout.copyWith(
+              fontFeatures: GinkgoTypography.tabularDigits,
+              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+            ),
+          ),
+        ),
+        const AppleListTile(
+          leading: GinkgoIconTile(
+            icon: CupertinoIcons.doc_text_search,
+            size: 34,
+            iconSize: 18,
+            color: GinkgoColors.statusUncertain,
+          ),
+          leadingSize: 34,
+          title: Text('仅支持实时余额查询'),
+          subtitle: Text('充值、挂失与消费明细请前往学校官方渠道'),
+        ),
+      ],
+    );
+
+    return [
+      DataFreshnessHeader(
+        text: failure != null ? '上次读取 $clock；当前余额可能过期。' : '更新于 $clock',
+        isStale: failure != null,
+      ),
+      if (failure != null)
+        InlineStatusBanner(
+          key: const Key('campus-card-feedback'),
+          message: '${failureMessage(failure)}，当前余额可能过期。',
+          onRetry: _busy ? null : _read,
+        ),
+      if (desktop)
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: GinkgoLayout.walletCardDesktopMaxWidth,
+              child: Padding(
+                padding: GinkgoSpacing.edgeInsetsPage,
+                child: passCard,
               ),
             ),
-          ),
+            Expanded(child: detailsSection),
+          ],
+        )
+      else ...[
+        Padding(padding: GinkgoSpacing.edgeInsetsPage, child: passCard),
+        detailsSection,
       ],
-    ),
-    const SizedBox(height: GinkgoSpacing.xxl),
-  ];
+      const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
+    ];
+  }
 
   @override
   Widget build(BuildContext context) => AdaptiveGroupedPageScaffold(
@@ -290,6 +315,7 @@ class _CampusCardPageState extends State<CampusCardPage> {
     subtitle: '校园一卡通实时余额查询',
     icon: CupertinoIcons.creditcard,
     trailingBuilder: _buildTrailing,
+    onRefresh: widget.gateway == null ? null : _read,
     children: _buildBody(_data, _failure),
   );
 }

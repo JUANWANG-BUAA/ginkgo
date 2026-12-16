@@ -80,4 +80,31 @@ abstract final class GinkgoColors {
     color: Color(0xff7d8d76),
     darkColor: Color(0xff44604a),
   );
+
+  // Apple Wallet-inspired Campus Pass Card materials
+  static const walletCardStart = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff134e2b),
+    darkColor: Color(0xff0d2417),
+  );
+  static const walletCardMid = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff15803d),
+    darkColor: Color(0xff143a26),
+  );
+  static const walletCardEnd = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff1c6e42),
+    darkColor: Color(0xff194b30),
+  );
+  static const walletCardMaskedStart = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff1b4332),
+    darkColor: Color(0xff0f2018),
+  );
+  static const walletCardMaskedEnd = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff23533d),
+    darkColor: Color(0xff152b20),
+  );
+  static const walletCardWarmGlow = CupertinoDynamicColor.withBrightness(
+    color: Color(0xffd97706),
+    darkColor: Color(0xfff59e0b),
+  );
+  static const walletCardCream = Color(0xffe5e4d8);
 }

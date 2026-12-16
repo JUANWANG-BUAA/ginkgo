@@ -67,6 +67,18 @@ abstract final class GinkgoTypography {
   static const heroTitleSize = 28.0;
   static const metricProminentSize = 32.0;
 
+  static const cardBalance = TextStyle(
+    inherit: false,
+    fontFamily: font,
+    fontFamilyFallback: fallback,
+    fontSize: 38,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -0.9,
+    height: 1.08,
+    fontFeatures: tabularDigits,
+    color: GinkgoColors.label,
+  );
+
   static const desktopBody = TextStyle(
     inherit: false,
     fontFamily: font,

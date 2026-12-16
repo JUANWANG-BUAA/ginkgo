@@ -1,15 +1,15 @@
 import 'package:flutter/cupertino.dart';
 
-import 'package:ginkgo_mirror/application/failure_code.dart';
 import 'package:ginkgo_mirror/application/network_account.dart';
-import 'package:ginkgo_mirror/widgets/liquid_vial_gauge.dart';
-import 'package:ginkgo_mirror/widgets/status_chip.dart';
-import 'package:ginkgo_mirror/widgets/telemetry_instrument_card.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 
 final _trafficBytesPattern = RegExp(r'^(\d+(?:\.\d+)?)([a-zA-Z]*)$');
 
 /// Pure presentation parser converting human traffic text (e.g. `12.5G`, `512M`, `0`)
-/// into 1024-based bytes for ratio and tick visualization; returns `null` when unknown.
+/// into 1024-based bytes for ratio and display normalization; returns `null` when unknown.
 double? parseTrafficBytesForChart(String raw) {
   final compact = raw.replaceAll(' ', '').replaceAll(',', '');
   if (compact.isEmpty || compact.startsWith('-')) return null;
@@ -30,42 +30,50 @@ double? parseTrafficBytesForChart(String raw) {
   return scale < 0 ? null : value * scale;
 }
 
-String formatTrafficScaleTick(double bytes) {
-  const gb = 1024.0 * 1024.0 * 1024.0;
-  const mb = 1024.0 * 1024.0;
-  if (bytes >= gb) {
-    final g = bytes / gb;
-    final text = g >= 10 || (g - g.roundToDouble()).abs() < 0.05
-        ? g.round().toString()
-        : g.toStringAsFixed(1);
-    return '- ${text}G';
-  }
-  if (bytes >= mb) {
-    final m = (bytes / mb).round();
-    return '- ${m}M';
-  }
-  return '- ${(bytes / 1024.0).round()}K';
+String _stripTrailingZero(String fixed) {
+  if (!fixed.contains('.')) return fixed;
+  return fixed.replaceFirst(RegExp(r'\.?0+$'), '');
 }
 
-String formatTrafficTotal(double bytes) {
+/// Formats bytes into clean human-readable `GB` / `MB` / `KB` text without
+/// noisy `.000` trailing decimals.
+String formatTrafficBytes(double bytes) {
+  if (bytes <= 0) return '0 GB';
   const gb = 1024.0 * 1024.0 * 1024.0;
   const mb = 1024.0 * 1024.0;
   if (bytes >= gb) {
     final g = bytes / gb;
-    return '${g.toStringAsFixed(1)}G';
+    if (g >= 100) {
+      return '${_stripTrailingZero(g.toStringAsFixed(1))} GB';
+    }
+    return '${_stripTrailingZero(g.toStringAsFixed(2))} GB';
   }
   if (bytes >= mb) {
-    return '${(bytes / mb).toStringAsFixed(0)}M';
+    final m = bytes / mb;
+    if (m < 10) {
+      return '${_stripTrailingZero(m.toStringAsFixed(1))} MB';
+    }
+    return '${m.round()} MB';
   }
-  return '${(bytes / 1024.0).toStringAsFixed(0)}K';
+  return '${(bytes / 1024.0).round()} KB';
+}
+
+/// Normalizes raw upstream traffic strings (`159.406G` -> `159.4 GB`, `137.000G` -> `137 GB`).
+String formatTrafficDisplay(String raw) {
+  final bytes = parseTrafficBytesForChart(raw);
+  if (bytes == null) return raw.trim();
+  return formatTrafficBytes(bytes);
+}
+
+/// Splits a formatted traffic label (`159.4 GB`) into `(value, unit)`.
+(String, String?) splitTrafficDisplayValue(String formatted) {
+  final trimmed = formatted.trim();
+  final idx = trimmed.lastIndexOf(' ');
+  if (idx <= 0 || idx >= trimmed.length - 1) return (trimmed, null);
+  return (trimmed.substring(0, idx), trimmed.substring(idx + 1));
 }
 
 /// Pure presentation projection for one campus network product.
-///
-/// BUAA campus traffic separates the monthly **free quota** (`used + free`)
-/// from **pay-as-you-go balance allowance** (`paid`, derived from net fee).
-/// Combining free + paid into one denominator distorts free-quota percentages,
-/// and stacking `used` + `paidRemaining` in one bar misrepresents usage.
 class NetworkTrafficProjection {
   const NetworkTrafficProjection({
     required this.inPaidStage,
@@ -121,192 +129,195 @@ class NetworkTrafficProjection {
   }
 }
 
-/// Top instrument panel for [NetworkAccountPage]: renders a 3D glass liquid
-/// vial of remaining free-quota (or paid-stage) traffic alongside an honest
-/// single-semantics usage bar and separated quota meters.
-class NetworkAccountInstrumentPanel extends StatelessWidget {
-  const NetworkAccountInstrumentPanel({
+/// Top traffic card for [NetworkAccountPage] using a single "remaining quota"
+/// direction, normalized units, and integrated product switcher.
+class NetworkAccountTrafficCard extends StatelessWidget {
+  const NetworkAccountTrafficCard({
     super.key,
-    required this.supported,
     required this.busy,
     required this.data,
-    required this.failure,
     required this.selectedProduct,
     required this.onSelectProduct,
+    required this.showBalance,
+    required this.onRetry,
   });
 
-  final bool supported;
   final bool busy;
-  final NetworkAccountReport? data;
-  final FailureCode? failure;
+  final NetworkAccountReport data;
   final int selectedProduct;
   final ValueChanged<int> onSelectProduct;
+  final bool showBalance;
+  final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
-    final report = data;
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final hasPartialIssue =
-        report != null &&
-        (report.portalFailure != null ||
-            report.trafficFailure != null ||
-            report.netFeeFailure != null);
+        data.portalFailure != null ||
+        data.trafficFailure != null ||
+        data.netFeeFailure != null;
 
-    final (statusLabel, statusTone) = !supported
-        ? ('暂不支持', StatusTone.uncertain)
-        : busy
-        ? ('查询中', StatusTone.pending)
-        : failure != null
-        ? ('读取失败', StatusTone.danger)
-        : hasPartialIssue
-        ? ('部分可用', StatusTone.pending)
-        : report != null
-        ? ('已同步', StatusTone.success)
-        : ('待同步', StatusTone.uncertain);
-
-    final products = report?.trafficProducts ?? const [];
-    final safeIdx = products.isEmpty
-        ? 0
-        : selectedProduct.clamp(0, products.length - 1);
-    final active = products.isEmpty ? null : products[safeIdx];
-    final projection = NetworkTrafficProjection.fromProduct(active);
-
-    final poolBytes = projection?.poolBytes;
-    final remRatio = projection?.remainingRatio;
-    final usedRatio = projection?.usedRatio;
-    final inPaidStage = projection?.inPaidStage ?? false;
-    final hasValidPool = poolBytes != null && remRatio != null && usedRatio != null;
-
-    final remPct = remRatio == null ? null : (remRatio * 100).round();
-    final usedPct = remPct == null ? null : (100 - remPct).clamp(0, 100);
-    final tightQuota =
-        inPaidStage || (remRatio != null && remRatio <= 0.20);
-
-    final scaleTicks = hasValidPool
-        ? [
-            formatTrafficScaleTick(poolBytes * 0.75),
-            formatTrafficScaleTick(poolBytes * 0.50),
-            formatTrafficScaleTick(poolBytes * 0.25),
-          ]
-        : const ['- 75%', '- 50%', '- 25%'];
-
-    final vial = LiquidVialWell(
-      code: 'NET',
-      readout: remPct != null ? '$remPct%' : '--',
-      fillRatio: remRatio,
-      palette: tightQuota ? LiquidPalette.amber : LiquidPalette.cobalt,
-      scaleTicks: scaleTicks,
-      footer: active == null
-          ? '流量'
-          : inPaidStage
-          ? '计费余 ${active.paidRemainingText}'
-          : '免费余 ${active.freeRemainingText}',
-      semanticLabel: inPaidStage ? '校园网计费流量剩余比例' : '校园网免费流量剩余比例',
-    );
-
-    if (report == null) {
-      return TelemetryInstrumentCard(
-        vial: vial,
-        title: '校园网流量',
-        statusLabel: statusLabel,
-        statusTone: statusTone,
-        headline: busy
-            ? '正在读取流量…'
-            : failure != null
-            ? '本次读取未成功'
-            : '正在准备数据',
-        subheadline: '',
-        meters: const [],
+    if (data.trafficFailure != null) {
+      return AppleSection(
+        header: const Text('校园网流量'),
+        children: [
+          SectionFeedback(
+            key: const Key('network-traffic-feedback'),
+            loading: false,
+            label: '校园网流量',
+            hasData: false,
+            error: failureMessage(data.trafficFailure!),
+            onRetry: busy ? null : onRetry,
+          ),
+        ],
       );
     }
 
-    final headline = hasValidPool && active != null
-        ? (inPaidStage
-              ? '免费已用尽 · 计费余 ${active.paidRemainingText}'
-              : '免费余 $remPct% · 已用 $usedPct%')
-        : active != null
-        ? '已用 ${active.usedText}'
-        : report.trafficFailure != null
-        ? '流量暂不可用'
-        : '暂无在用流量产品';
+    final products = data.trafficProducts;
+    if (products.isEmpty) {
+      return const AppleSection(
+        header: Text('校园网流量'),
+        children: [
+          AppleEmptyState(
+            title: '暂无流量产品记录',
+            description: '当前未返回在用流量产品。',
+            icon: CupertinoIcons.wifi_slash,
+          ),
+        ],
+      );
+    }
 
-    final subheadline = hasValidPool && active != null
-        ? (inPaidStage
-              ? '本月已用 ${active.usedText} · 计费可折算 ${active.paidRemainingText}'
-              : '本月免费配额 ${formatTrafficTotal(poolBytes)}（已用 ${active.usedText}）')
-        : active != null
-        ? '免费剩余 ${active.freeRemainingText} · 计费剩余 ${active.paidRemainingText}'
+    final safeIdx = selectedProduct.clamp(0, products.length - 1);
+    final active = products[safeIdx];
+    final projection = NetworkTrafficProjection.fromProduct(active);
+    final poolBytes = projection?.poolBytes;
+    final remRatio = projection?.remainingRatio;
+    final inPaidStage = projection?.inPaidStage ?? false;
+    final hasValidPool = poolBytes != null && remRatio != null;
+    final remPct = remRatio == null ? null : (remRatio * 100).round();
+    final tightQuota =
+        inPaidStage || (remRatio != null && remRatio <= 0.20);
+    final exhausted = hasValidPool && remRatio <= 0;
+
+    final productName = active.productName?.trim().isNotEmpty == true
+        ? active.productName!.trim()
+        : '产品 ${safeIdx + 1}';
+    final eyebrow = products.length == 1
+        ? '校园网流量 · $productName'
+        : '校园网流量';
+
+    final SoftStatusTag? trailingTag;
+    if (hasPartialIssue) {
+      trailingTag = const SoftStatusTag(
+        label: '部分可用',
+        tone: StatusTone.pending,
+      );
+    } else if (exhausted) {
+      trailingTag = const SoftStatusTag(
+        label: '流量已用尽',
+        tone: StatusTone.danger,
+      );
+    } else if (inPaidStage) {
+      trailingTag = const SoftStatusTag(
+        label: '已进入计费',
+        tone: StatusTone.pending,
+      );
+    } else if (active.packageCount > 0) {
+      trailingTag = SoftStatusTag(
+        label: '含 ${active.packageCount} 个套餐',
+        tone: StatusTone.neutral,
+      );
+    } else {
+      trailingTag = null;
+    }
+
+    final (heroValue, heroUnit) = inPaidStage
+        ? (showBalance
+              ? splitTrafficDisplayValue(
+                  formatTrafficDisplay(active.paidRemainingText),
+                )
+              : ('••••', 'GB'))
+        : splitTrafficDisplayValue(
+            formatTrafficDisplay(active.freeRemainingText),
+          );
+
+    final packageSuffix =
+        (hasPartialIssue || inPaidStage || exhausted) && active.packageCount > 0
+        ? ' · 含 ${active.packageCount} 个套餐'
         : '';
+    final subtitle = exhausted
+        ? '本月可用流量已用尽$packageSuffix'
+        : inPaidStage
+        ? '免费配额已用尽 · 当前使用网费折算流量$packageSuffix'
+        : remRatio == null
+        ? '已用 ${formatTrafficDisplay(active.usedText)}$packageSuffix'
+        : '本月免费剩余 · ${tightQuota ? '偏紧' : '充裕'}$packageSuffix';
 
-    final paidBytes = projection?.paidBytes;
-    final hasPaidAllowance =
-        active != null && (paidBytes == null || paidBytes > 0);
+    final barColor = exhausted
+        ? (dark ? const Color(0xFFF87171) : const Color(0xFFDC2626))
+        : tightQuota
+        ? (dark ? const Color(0xFFF59E0B) : const Color(0xFFD97706))
+        : GinkgoColors.accent.resolveFrom(context);
 
-    return TelemetryInstrumentCard(
-      vial: vial,
-      title: '校园网流量',
-      statusLabel: statusLabel,
-      statusTone: statusTone,
-      headline: headline,
-      subheadline: subheadline,
-      segments: hasValidPool
-          ? [
-              BarSegment(
-                fraction: usedRatio,
-                startColor: inPaidStage
-                    ? const Color(0xFFD97706)
-                    : const Color(0xFF1D4ED8),
-                endColor: inPaidStage
-                    ? const Color(0xFFFBBF24)
-                    : const Color(0xFF0EA5E9),
-              ),
-            ]
-          : const [],
-      barLeadingCaption: active == null ? null : '本月已用 ${active.usedText}',
-      barTrailingCaption: active == null
-          ? null
-          : inPaidStage
-          ? '计费余 ${active.paidRemainingText}'
-          : '免费余 ${active.freeRemainingText}',
-      sectionTitle: active != null ? '流量配额' : null,
-      sectionBadge: remRatio == null
-          ? null
-          : inPaidStage
-          ? '计费中'
-          : tightQuota
-          ? '偏紧'
-          : '充裕',
-      sectionBadgeTone: tightQuota ? StatusTone.pending : StatusTone.success,
-      switcher: products.length > 1
-          ? TelemetryModeSwitcher(
-              labels: [
-                for (var i = 0; i < products.length; i++)
-                  products[i].productName ?? '产品${i + 1}',
-              ],
-              selectedIndex: safeIdx,
-              onSelected: onSelectProduct,
+    final segmented = products.length > 1
+        ? CupertinoSlidingSegmentedControl<int>(
+            groupValue: safeIdx,
+            children: {
+              for (var i = 0; i < products.length; i++)
+                i: Text(
+                  products[i].productName ?? '产品 ${i + 1}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+            },
+            onValueChanged: (value) {
+              if (value != null) onSelectProduct(value);
+            },
+          )
+        : null;
+    final headerExtension = segmented == null
+        ? null
+        : SizedBox(width: double.infinity, child: segmented);
+
+    final showBar = hasValidPool && (!inPaidStage || showBalance);
+
+    return MetricHeroCard(
+      eyebrow: eyebrow,
+      trailing: trailingTag,
+      headerExtension: headerExtension,
+      primaryValue: heroValue,
+      primaryUnit: heroUnit,
+      subtitle: subtitle,
+      visual: showBar
+          ? SemanticProgressBar(
+              ratio: remRatio,
+              fillColor: barColor,
+              semanticLabel: inPaidStage ? '计费流量剩余比例' : '免费流量剩余比例',
+              semanticValue: '$remPct%',
             )
           : null,
-      meters: [
-        if (active != null && !inPaidStage && remRatio != null)
-          TelemetryMeterData(
+      visualLeadingCaption: showBar
+          ? (inPaidStage ? '计费剩余 $remPct%' : '免费剩余 $remPct%')
+          : null,
+      visualTrailingCaption: showBar
+          ? '${inPaidStage ? '折算总额' : '免费总额'} ${formatTrafficBytes(poolBytes)}'
+          : null,
+      breakdown: [
+        MetricBreakdownItem(
+          label: '本月已用',
+          value: formatTrafficDisplay(active.usedText),
+        ),
+        if (inPaidStage)
+          MetricBreakdownItem(
             label: '免费剩余',
-            ratio: remRatio,
-            trailing: '$remPct% · ${active.freeRemainingText}',
-            startColor: const Color(0xFF0B68F5),
-            endColor: const Color(0xFF38BDF8),
-          ),
-        if (active != null && inPaidStage && remRatio != null)
-          TelemetryMeterData(
-            label: '计费剩余',
-            ratio: remRatio,
-            trailing: '$remPct% · ${active.paidRemainingText}',
-            startColor: const Color(0xFFD97706),
-            endColor: const Color(0xFFFBBF24),
-          ),
-        if (!inPaidStage && hasPaidAllowance)
-          TelemetryMeterData(
-            label: '余额折算',
-            trailing: active.paidRemainingText,
+            value: formatTrafficDisplay(active.freeRemainingText),
+          )
+        else
+          MetricBreakdownItem(
+            label: '余额可折算',
+            value: showBalance
+                ? formatTrafficDisplay(active.paidRemainingText)
+                : '•••• GB',
           ),
       ],
     );

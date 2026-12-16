@@ -14,6 +14,7 @@ import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 import 'package:ginkgo_mirror/widgets/school_links.dart';
 import 'package:ginkgo_mirror/widgets/sensitive_balance_chrome.dart';
 
@@ -112,7 +113,7 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
     });
   }
 
-  String get _netFeeAmount => formatCnyMinor(_data?.netFeeMinor);
+  String get _netFeeAmount => formatCnyCompact(_data?.netFeeMinor);
 
   Future<void> _openGuide() async {
     final url = widget.officialLinks?.studentServiceUrl(
@@ -143,7 +144,7 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
       refreshKey: const Key('network-account-read'),
       refreshLabel: '查询网费与流量',
       onRefresh: _read,
-      showToggle: _data?.netFeeMinor != null,
+      showToggle: _data != null,
       revealed: _showBalance,
       toggleKey: const Key('network-account-toggle'),
       hideLabel: '隐藏网费余额',
@@ -152,61 +153,54 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final data = _data;
-    final failure = _failure;
-    final children = [
-      NetworkAccountInstrumentPanel(
-        supported: widget.gateway != null,
-        busy: _busy,
-        data: data,
-        failure: failure,
-        selectedProduct: _selectedProduct,
-        onSelectProduct: (idx) => setState(() => _selectedProduct = idx),
-      ),
-      AppleSection(
-        header: const Text('网费余额'),
-        footer: data == null
-            ? null
-            : Text('更新于 ${schoolClockLabel(data.fetchedAt)}'),
-        children: [
-          if (_busy)
+  List<Widget> _buildChildren(
+    BuildContext context,
+    NetworkAccountReport? data,
+    FailureCode? failure,
+  ) {
+    final guideUrl = widget.officialLinks?.studentServiceUrl(
+      'official-network-guide',
+    );
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+
+    return [
+      if (widget.gateway == null)
+        const AppleSection(
+          children: [
+            AppleEmptyState(
+              title: '暂不支持查询',
+              description: '当前服务未提供网费与流量查询能力。',
+              icon: CupertinoIcons.wifi,
+            ),
+          ],
+        )
+      else if (data == null && _busy)
+        const AppleSection(
+          children: [
             SectionFeedback(
-              key: const Key('network-account-feedback'),
+              key: Key('network-account-feedback'),
               loading: true,
               label: '正在读取网费与流量',
-              hasData: data != null,
-            )
-          else if (failure != null)
+              hasData: false,
+            ),
+          ],
+        )
+      else if (data == null && failure != null)
+        AppleSection(
+          children: [
             SectionFeedback(
               key: const Key('network-account-feedback'),
               loading: false,
               label: '网费与流量',
-              hasData: data != null,
+              hasData: false,
               error: failureMessage(failure),
               onRetry: _read,
-            )
-          else if (data != null &&
-              data.netFeeMinor == null &&
-              (data.portalFailure ?? data.netFeeFailure) != null)
-            SectionFeedback(
-              key: const Key('network-portal-feedback'),
-              loading: false,
-              label: '网费余额',
-              hasData: false,
-              error: failureMessage(
-                (data.portalFailure ?? data.netFeeFailure)!,
-              ),
-              onRetry: _read,
             ),
-          if (widget.gateway == null)
-            const AppleEmptyState(
-              title: '暂不支持查询',
-              description: '当前服务未提供网费与流量查询能力。',
-              icon: CupertinoIcons.wifi,
-            )
-          else if (data == null && !_busy && failure == null)
+          ],
+        )
+      else if (data == null)
+        AppleSection(
+          children: [
             AppleEmptyState(
               key: const Key('network-account-unqueried'),
               title: '查询后在此显示',
@@ -214,78 +208,121 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
               icon: CupertinoIcons.wifi,
               action: '读取账户与流量',
               onAction: _read,
-            )
-          else if (data?.netFeeMinor != null)
-            Semantics(
-              container: true,
-              excludeSemantics: true,
-              label: _showBalance
-                  ? '当前网费余额 $_netFeeAmount'
-                  : '当前网费余额已遮挡',
-              child: Padding(
-                padding: GinkgoSpacing.edgeInsetsBalanceHero,
-                child: Text(
-                  formatCnyMinor(data?.netFeeMinor, visible: _showBalance),
-                  key: const Key('network-fee-balance'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: GinkgoTypography.metricProminentSize,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: GinkgoTypography.tabularDigits,
-                  ),
-                ),
-              ),
             ),
-        ],
-      ),
-      if (data != null)
+          ],
+        )
+      else ...[
+        DataFreshnessHeader(text: '更新于 ${schoolClockLabel(data.fetchedAt)}'),
+        if (failure != null)
+          InlineStatusBanner(
+            key: const Key('network-account-feedback'),
+            message: '${failureMessage(failure)}，正在展示上次记录。',
+            onRetry: _busy ? null : _read,
+          ),
+        NetworkAccountTrafficCard(
+          busy: _busy,
+          data: data,
+          selectedProduct: _selectedProduct,
+          onSelectProduct: (idx) => setState(() => _selectedProduct = idx),
+          showBalance: _showBalance,
+          onRetry: _read,
+        ),
         AppleSection(
-          header: const Text('校园网流量明细'),
+          header: Row(
+            children: [
+              const Expanded(child: Text('账户余额')),
+              if (!_showBalance)
+                const SoftStatusTag(
+                  label: '金额已隐藏',
+                  icon: CupertinoIcons.lock_fill,
+                ),
+            ],
+          ),
+          footer: !_showBalance
+              ? const Text('仅隐藏网费与折算流量，免费配额仍显示')
+              : null,
           children: [
-            if (data.trafficFailure != null)
+            if (data.netFeeMinor == null &&
+                (data.portalFailure ?? data.netFeeFailure) != null)
               SectionFeedback(
-                key: const Key('network-traffic-feedback'),
+                key: const Key('network-portal-feedback'),
                 loading: false,
-                label: '流量明细',
+                label: '网费余额',
                 hasData: false,
-                error: failureMessage(data.trafficFailure!),
+                error: failureMessage(
+                  (data.portalFailure ?? data.netFeeFailure)!,
+                ),
                 onRetry: _read,
               )
-            else if (data.trafficProducts.isEmpty)
-              const AppleEmptyState(
-                title: '暂无流量产品记录',
-                description: '当前未返回在用流量产品。',
-                icon: CupertinoIcons.wifi_slash,
+            else if (data.netFeeMinor != null)
+              Semantics(
+                container: true,
+                excludeSemantics: true,
+                label: _showBalance
+                    ? '当前网费余额 $_netFeeAmount'
+                    : '当前网费余额已遮挡',
+                child: Padding(
+                  padding: GinkgoSpacing.edgeInsetsCard,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '网费余额',
+                          style: GinkgoTypography.callout.copyWith(
+                            color: labelColor,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        formatCnyCompact(
+                          data.netFeeMinor,
+                          visible: _showBalance,
+                        ),
+                        key: const Key('network-fee-balance'),
+                        style: GinkgoTypography.title2.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: GinkgoTypography.tabularDigits,
+                          color: labelColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               )
             else
+              const AppleEmptyState(
+                title: '暂未返回网费余额',
+                description: '学校接口未提供网费信息。',
+                icon: CupertinoIcons.creditcard,
+              ),
+          ],
+        ),
+        if (data.trafficProducts.length > 1)
+          AppleSection(
+            header: const Text('全部流量产品'),
+            children: [
               for (var i = 0; i < data.trafficProducts.length; i++)
                 AppleListTile(
                   key: ValueKey('traffic-product-$i'),
-                  leading: GinkgoIconTile(
-                    icon: CupertinoIcons.wifi,
-                    size: 34,
-                    iconSize: 18,
-                    selected: i == _selectedProduct,
-                    color: GinkgoColors.resourceBlue,
-                  ),
-                  leadingSize: 34,
                   title: Text(
                     data.trafficProducts[i].productName ?? '网络产品 ${i + 1}',
                   ),
                   subtitle: Text(
-                    '已用 ${data.trafficProducts[i].usedText} · '
-                    '免费剩余 ${data.trafficProducts[i].freeRemainingText}\n'
-                    '计费剩余 ${data.trafficProducts[i].paidRemainingText}'
-                    '${data.trafficProducts[i].packageCount > 0 ? ' · 含 ${data.trafficProducts[i].packageCount} 个套餐' : ''}',
+                    '已用 ${formatTrafficDisplay(data.trafficProducts[i].usedText)} · '
+                    '免费剩余 ${formatTrafficDisplay(data.trafficProducts[i].freeRemainingText)}',
                   ),
-                  onTap: data.trafficProducts.length > 1
-                      ? () => setState(() => _selectedProduct = i)
+                  trailing: i == _selectedProduct
+                      ? Icon(
+                          CupertinoIcons.checkmark_alt,
+                          color: GinkgoColors.accent.resolveFrom(context),
+                        )
                       : null,
+                  onTap: () => setState(() => _selectedProduct = i),
                 ),
-          ],
-        ),
-      if (widget.officialLinks?.studentServiceUrl('official-network-guide') !=
-          null)
+            ],
+          ),
+      ],
+      if (guideUrl != null)
         AppleSection(
           children: [
             AppleListTile(
@@ -304,14 +341,20 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
         ),
       const SizedBox(height: GinkgoSpacing.xxl),
     ];
+  }
 
+  @override
+  Widget build(BuildContext context) {
+    final data = _data;
+    final failure = _failure;
     return AdaptiveGroupedPageScaffold(
       title: '网络账户',
       section: '校园',
       subtitle: '网费余额与校园网流量明细',
       icon: CupertinoIcons.wifi,
       trailingBuilder: _buildTrailing,
-      children: children,
+      onRefresh: widget.gateway == null ? null : _read,
+      children: _buildChildren(context, data, failure),
     );
   }
 }

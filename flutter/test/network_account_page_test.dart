@@ -26,7 +26,7 @@ void main() {
   setUp(SessionMemoryCache.shared.clearAll);
 
   testWidgets(
-    'auto-reads portal metrics and traffic on open, shows net fee by default and caches in session memory',
+    'auto-reads traffic and net fee, formats GB units cleanly, and avoids duplicating single-product details',
     (tester) async {
       final prefs = AppPreferences();
       addTearDown(prefs.dispose);
@@ -50,8 +50,8 @@ void main() {
             trafficProducts: [
               NetworkTrafficProduct(
                 productName: '学生校园网',
-                usedText: '12.5G',
-                freeRemainingText: '17.5G',
+                usedText: '12.500G',
+                freeRemainingText: '17.500G',
                 paidRemainingText: '0G',
                 packageCount: 1,
               ),
@@ -62,22 +62,26 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('¥ 42.80'), findsOneWidget);
-      expect(find.text('¥ ••••'), findsNothing);
-      expect(find.text('学生校园网'), findsOneWidget);
-      expect(find.textContaining('含 1 个套餐'), findsOneWidget);
-      expect(find.text('待还图书'), findsNothing);
-      expect(find.text('未读校内邮件'), findsNothing);
-      expect(find.text('云盘空间'), findsNothing);
+      expect(find.text('¥42.80'), findsOneWidget);
+      expect(find.text('¥••••'), findsNothing);
+      expect(find.text('校园网流量 · 学生校园网'), findsOneWidget);
+      expect(find.text('含 1 个套餐'), findsOneWidget);
+      expect(find.text('17.5 GB', findRichText: true), findsOneWidget);
+      expect(find.text('12.5 GB'), findsOneWidget);
+      expect(find.text('17.500G'), findsNothing);
+      expect(find.text('全部流量产品'), findsNothing);
       expect(find.text('充值'), findsNothing);
 
       await tester.tap(find.byKey(const Key('network-account-toggle')));
       await tester.pump();
-      expect(find.text('¥ ••••'), findsOneWidget);
+      expect(find.text('¥••••'), findsOneWidget);
+      expect(find.text('•••• GB'), findsOneWidget);
+      expect(find.text('金额已隐藏'), findsOneWidget);
       expect(prefs.revealSensitiveAmounts, isFalse);
 
-      // Re-entering the page uses the warm session memory cache without a cold start.
-      await tester.pumpWidget(ginkgoApp(preferences: prefs, home: const SizedBox()));
+      await tester.pumpWidget(
+        ginkgoApp(preferences: prefs, home: const SizedBox()),
+      );
       await tester.pumpWidget(
         ginkgoApp(
           preferences: prefs,
@@ -85,7 +89,7 @@ void main() {
         ),
       );
       await tester.pump();
-      expect(find.text('学生校园网'), findsOneWidget);
+      expect(find.text('校园网流量 · 学生校园网'), findsOneWidget);
       expect(gateway.calls, 1);
     },
   );
@@ -124,7 +128,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('部分可用'), findsOneWidget);
-      expect(find.text('学生校园网'), findsOneWidget);
+      expect(find.text('校园网流量 · 学生校园网'), findsOneWidget);
       expect(find.byKey(const Key('network-portal-feedback')), findsOneWidget);
     },
   );

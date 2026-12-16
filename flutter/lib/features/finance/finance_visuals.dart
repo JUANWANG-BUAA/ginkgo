@@ -1,33 +1,20 @@
 import 'package:flutter/cupertino.dart';
 
-import 'package:ginkgo_mirror/application/failure_code.dart';
 import 'package:ginkgo_mirror/application/finance.dart';
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/currency_format.dart';
-import 'package:ginkgo_mirror/widgets/liquid_vial_gauge.dart';
-import 'package:ginkgo_mirror/widgets/status_chip.dart';
-import 'package:ginkgo_mirror/widgets/telemetry_instrument_card.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 
-String formatCompactYuan(int minor) => formatCnyMinor(minor, spaced: false);
-
-/// Short currency label designed for narrow liquid-vial tick columns (<= 5 chars)
-/// so large balances never truncate into misleading smaller digits.
-String formatVialScaleYuan(int minor) {
-  final yuan = minor.abs() / 100.0;
-  final sign = minor < 0 ? '-' : '';
-  if (yuan >= 10000) {
-    final wan = yuan / 10000.0;
-    final text = wan >= 10 ? wan.round().toString() : wan.toStringAsFixed(1);
-    return '$sign¥$text万';
-  }
-  if (yuan >= 1000) {
-    final k = yuan / 1000.0;
-    final text = k >= 10 ? k.round().toString() : k.toStringAsFixed(1);
-    return '$sign¥${text}k';
-  }
-  return '$sign¥${yuan.round()}';
+/// Strips stray leading/trailing `*` markers from upstream finance project titles.
+String cleanFinanceTitle(String? raw) {
+  final cleaned =
+      raw?.trim().replaceAll(RegExp(r'^\*+|\*+$'), '').trim() ?? '';
+  return cleaned.isEmpty ? '发放记录' : cleaned;
 }
 
-String _monthKeyOf(FinanceIncomeEntry entry) {
+/// Canonical `YYYY-MM` bucket key for a finance entry.
+String financeMonthKeyOf(FinanceIncomeEntry entry) {
   final raw = entry.recordedDate?.trim() ?? '';
   if (raw.length >= 7 && raw[4] == '-') {
     return raw.substring(0, 7);
@@ -35,138 +22,120 @@ String _monthKeyOf(FinanceIncomeEntry entry) {
   if (entry.year != null && entry.month != null) {
     return '${entry.year}-${entry.month!.padLeft(2, '0')}';
   }
-  return entry.year ?? '近期入账';
+  return entry.year?.trim().isNotEmpty == true ? entry.year!.trim() : '其他';
 }
 
-/// Top instrument panel for [FinancePage]:
-/// - When `showAmounts == false`: renders a frosted privacy vault vial (`••`)
-///   and monthly record-count bars without leaking monetary ratios.
-/// - When `showAmounts == true`: animates the net-to-gross payout vial,
-///   net vs tax dual-segment bar, and monthly net income distribution bars.
-class FinanceInstrumentPanel extends StatelessWidget {
-  const FinanceInstrumentPanel({
+/// Formats `YYYY-MM` into `YYYY年M月`.
+String formatFinanceMonthHeading(String key) {
+  final match = RegExp(r'^(\d{4})-(\d{1,2})$').firstMatch(key);
+  if (match == null) return key;
+  final year = match.group(1)!;
+  final month = int.tryParse(match.group(2)!) ?? 0;
+  return month > 0 ? '$year年$month月' : key;
+}
+
+String _sortKey(FinanceIncomeEntry entry) {
+  final raw = entry.recordedDate?.trim() ?? '';
+  if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(raw)) {
+    return raw.substring(0, 10);
+  }
+  if (entry.year != null && entry.month != null) {
+    return '${entry.year}-${entry.month!.padLeft(2, '0')}-00';
+  }
+  if (entry.year != null) return '${entry.year}-00-00';
+  return '';
+}
+
+/// Sorts finance entries strictly descending by recorded date (tie-break by id desc).
+List<FinanceIncomeEntry> sortFinanceEntriesDesc(
+  List<FinanceIncomeEntry> entries,
+) {
+  final copy = List<FinanceIncomeEntry>.of(entries);
+  copy.sort((a, b) {
+    final cmp = _sortKey(b).compareTo(_sortKey(a));
+    if (cmp != 0) return cmp;
+    return b.id.compareTo(a.id);
+  });
+  return copy;
+}
+
+/// One monthly group of strictly-sorted finance entries.
+class FinanceMonthGroup {
+  const FinanceMonthGroup({
+    required this.key,
+    required this.heading,
+    required this.entries,
+    required this.totalNet,
+  });
+
+  final String key;
+  final String heading;
+  final List<FinanceIncomeEntry> entries;
+  final int totalNet;
+}
+
+/// Groups already-sorted entries by month descending.
+List<FinanceMonthGroup> groupFinanceByMonth(List<FinanceIncomeEntry> sorted) {
+  final grouped = <String, List<FinanceIncomeEntry>>{};
+  for (final e in sorted) {
+    grouped.putIfAbsent(financeMonthKeyOf(e), () => []).add(e);
+  }
+  final keys = grouped.keys.toList()..sort((a, b) => b.compareTo(a));
+  return [
+    for (final k in keys)
+      FinanceMonthGroup(
+        key: k,
+        heading: formatFinanceMonthHeading(k),
+        entries: List<FinanceIncomeEntry>.unmodifiable(grouped[k]!),
+        totalNet: grouped[k]!.fold<int>(
+          0,
+          (sum, e) => sum + (e.netMinor ?? e.grossMinor ?? 0),
+        ),
+      ),
+  ];
+}
+
+/// Honest date span label for the finance summary eyebrow.
+String financePeriodLabel(List<FinanceMonthGroup> groups) {
+  if (groups.isEmpty) return '统计周期';
+  String formatYm(String k, {required bool includeYear}) {
+    final m = RegExp(r'^(\d{4})-(\d{1,2})$').firstMatch(k);
+    if (m == null) return k;
+    final month = int.tryParse(m.group(2)!) ?? 0;
+    if (month <= 0) return k;
+    return includeYear ? '${m.group(1)}年$month月' : '$month月';
+  }
+
+  final newest = groups.first.key;
+  final oldest = groups.last.key;
+  if (newest == oldest) return formatYm(newest, includeYear: true);
+  final sameYear =
+      newest.length >= 4 &&
+      oldest.length >= 4 &&
+      newest.substring(0, 4) == oldest.substring(0, 4);
+  return '${formatYm(oldest, includeYear: true)}–'
+      '${formatYm(newest, includeYear: !sameYear)}';
+}
+
+/// Summary hero card for [FinancePage] with optional tax composition bar.
+class FinanceSummaryHeroCard extends StatelessWidget {
+  const FinanceSummaryHeroCard({
     super.key,
-    required this.supported,
-    required this.busy,
-    required this.data,
-    required this.failure,
+    required this.entries,
+    required this.groups,
     required this.showAmounts,
   });
 
-  final bool supported;
-  final bool busy;
-  final FinanceIncomeReport? data;
-  final FailureCode? failure;
+  final List<FinanceIncomeEntry> entries;
+  final List<FinanceMonthGroup> groups;
   final bool showAmounts;
 
   @override
   Widget build(BuildContext context) {
-    final report = data;
-    final (statusLabel, statusTone) = !supported
-        ? ('暂不支持', StatusTone.uncertain)
-        : busy
-        ? ('查询中', StatusTone.pending)
-        : failure != null
-        ? ('读取失败', StatusTone.danger)
-        : report != null
-        ? ('已读取', StatusTone.success)
-        : ('尚未查询', StatusTone.uncertain);
-
-    if (report == null) {
-      return TelemetryInstrumentCard(
-        vial: const LiquidVialWell(
-          code: 'FIN',
-          readout: '--',
-          fillRatio: null,
-          palette: LiquidPalette.violet,
-          scaleTicks: ['- 75%', '- 50%', '- 25%'],
-          footer: '发放',
-          semanticLabel: '财务收入实发比例',
-        ),
-        title: '财务发放',
-        statusLabel: statusLabel,
-        statusTone: statusTone,
-        headline: busy
-            ? '正在查询发放记录…'
-            : failure != null
-            ? '本次查询未成功'
-            : '正在准备数据',
-        subheadline: '',
-        meters: const [],
-      );
-    }
-
-    final entries = report.entries;
-    if (entries.isEmpty) {
-      return TelemetryInstrumentCard(
-        vial: const LiquidVialWell(
-          code: 'FIN',
-          readout: '0笔',
-          fillRatio: 0.0,
-          palette: LiquidPalette.emerald,
-          scaleTicks: ['- 75%', '- 50%', '- 25%'],
-          footer: '无记录',
-          semanticLabel: '财务收入记录为空',
-        ),
-        title: '学生财务发放遥测',
-        statusLabel: statusLabel,
-        statusTone: statusTone,
-        headline: '当前无录入记录',
-        subheadline: '学校财务系统暂未返回发放流水',
-        meters: const [
-          TelemetryMeterData(label: '记录笔数', trailing: '0 笔'),
-        ],
-      );
-    }
-
-    if (!showAmounts) {
-      final byMonthCounts = <String, int>{};
-      for (final e in entries) {
-        final m = _monthKeyOf(e);
-        byMonthCounts[m] = (byMonthCounts[m] ?? 0) + 1;
-      }
-      final maxCount = byMonthCounts.values.fold<int>(
-        1,
-        (prev, v) => v > prev ? v : prev,
-      );
-      final topMonths = byMonthCounts.entries.take(3).toList(growable: false);
-
-      return TelemetryInstrumentCard(
-        vial: LiquidVialWell(
-          code: 'FIN',
-          readout: '••',
-          fillRatio: 0.68,
-          frosted: true,
-          palette: LiquidPalette.violet,
-          scaleTicks: const ['- 高位', '- 中位', '- 基础'],
-          footer: '共 ${entries.length} 笔',
-          semanticLabel: '财务收入金额已隐私遮挡',
-        ),
-        title: '学生财务发放遥测',
-        statusLabel: statusLabel,
-        statusTone: statusTone,
-        headline: '已加载 ${entries.length} 笔发放记录',
-        subheadline: '金额处于隐私遮挡态 · 点击下方「显示」查看统计',
-        sectionTitle: '月度入账频次',
-        sectionBadge: '隐私保护',
-        sectionBadgeTone: StatusTone.neutral,
-        meters: [
-          for (final item in topMonths)
-            TelemetryMeterData(
-              label: item.key,
-              ratio: item.value / maxCount,
-              trailing: '${item.value} 笔',
-              startColor: const Color(0xFF6366F1),
-              endColor: const Color(0xFFA855F7),
-            ),
-        ],
-      );
-    }
-
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     var totalGross = 0;
     var totalTax = 0;
     var totalNet = 0;
-    final byMonthNet = <String, int>{};
     for (final e in entries) {
       final net = e.netMinor ?? e.grossMinor ?? 0;
       final gross = e.grossMinor ?? net;
@@ -174,69 +143,203 @@ class FinanceInstrumentPanel extends StatelessWidget {
       totalGross += gross;
       totalTax += tax;
       totalNet += net;
-      final m = _monthKeyOf(e);
-      byMonthNet[m] = (byMonthNet[m] ?? 0) + net;
     }
 
     final denom = totalGross > 0 ? totalGross : (totalNet > 0 ? totalNet : 1);
     final netRatio = (totalNet / denom).clamp(0.0, 1.0);
     final taxRatio = (totalTax / denom).clamp(0.0, 1.0);
     final netPct = (netRatio * 100).round();
+    final taxPct = totalGross == totalNet + totalTax
+        ? (100 - netPct).clamp(0, 100)
+        : (taxRatio * 100).round();
+    final taxPctText = totalTax > 0 && taxPct == 0 ? '<1%' : '$taxPct%';
+    final period = financePeriodLabel(groups);
+    final showComposition = showAmounts && totalTax > 0;
 
-    final maxMonthNet = byMonthNet.values.fold<int>(
-      1,
-      (prev, v) => v > prev ? v : prev,
-    );
-    final monthEntries = byMonthNet.entries.take(3).toList(growable: false);
-
-    return TelemetryInstrumentCard(
-      vial: LiquidVialWell(
-        code: 'FIN',
-        readout: '$netPct%',
-        fillRatio: netRatio,
-        palette: LiquidPalette.emerald,
-        scaleTicks: [
-          '- ${formatVialScaleYuan((denom * 0.75).round())}',
-          '- ${formatVialScaleYuan((denom * 0.50).round())}',
-          '- ${formatVialScaleYuan((denom * 0.25).round())}',
-        ],
-        footer: '实发率 $netPct%',
-        semanticLabel: '财务收入税后实发比例',
-      ),
-      title: '学生财务发放遥测',
-      statusLabel: statusLabel,
-      statusTone: statusTone,
-      headline: '累计实发 ${formatCompactYuan(totalNet)}',
-      subheadline:
-          '共 ${entries.length} 笔 · 应发 ${formatCompactYuan(totalGross)} · 税额 ${formatCompactYuan(totalTax)}',
-      segments: [
-        BarSegment(
-          fraction: netRatio,
-          startColor: const Color(0xFF059669),
-          endColor: const Color(0xFF34D399),
+    return MetricHeroCard(
+      eyebrow: '累计实发 · $period',
+      primaryValue: formatCnyCompact(totalNet, visible: showAmounts),
+      visual: showComposition
+          ? SemanticProgressBar(
+              ratio: netRatio,
+              secondaryRatio: taxRatio,
+              fillColor: GinkgoColors.accent.resolveFrom(context),
+              secondaryColor: dark
+                  ? const Color(0xFFF59E0B)
+                  : const Color(0xFFD97706),
+              height: GinkgoSpacing.xs,
+              semanticLabel: '实发与代扣税占比',
+              semanticValue: '实发 $netPct%',
+            )
+          : null,
+      visualLeadingCaption: showComposition ? '实发占比 $netPct%' : null,
+      visualTrailingCaption: showComposition ? '代扣税占比 $taxPctText' : null,
+      breakdown: [
+        MetricBreakdownItem(
+          label: '应发总额',
+          value: formatCnyCompact(totalGross, visible: showAmounts),
         ),
-        if (taxRatio > 0)
-          BarSegment(
-            fraction: taxRatio,
-            startColor: const Color(0xFFD97706),
-            endColor: const Color(0xFFFBBF24),
-          ),
+        MetricBreakdownItem(
+          label: '代扣税额',
+          value: formatCnyCompact(totalTax, visible: showAmounts),
+        ),
+        MetricBreakdownItem(label: '发放笔数', value: '${entries.length} 笔'),
       ],
-      barLeadingCaption: '实发占比 $netPct%',
-      barTrailingCaption: totalTax > 0
-          ? '代扣税 ${formatCompactYuan(totalTax)}'
-          : '无代扣税额',
-      sectionTitle: '月度发放分布',
-      sectionBadge: '已解锁',
-      sectionBadgeTone: StatusTone.success,
-      meters: [
-        for (final m in monthEntries)
-          TelemetryMeterData(
-            label: m.key,
-            ratio: (m.value / maxMonthNet).clamp(0.0, 1.0),
-            trailing: formatCompactYuan(m.value),
-            startColor: const Color(0xFF0B68F5),
-            endColor: const Color(0xFF38BDF8),
+    );
+  }
+}
+
+/// Interactive monthly distribution card with honest scope labeling, tap-to-filter,
+/// expand/collapse for > 4 months, and count-only mode when amounts are hidden.
+class FinanceMonthlyDistributionCard extends StatelessWidget {
+  const FinanceMonthlyDistributionCard({
+    super.key,
+    required this.groups,
+    required this.showAmounts,
+    required this.expanded,
+    required this.selectedMonth,
+    required this.onToggleExpanded,
+    required this.onSelectMonth,
+  });
+
+  final List<FinanceMonthGroup> groups;
+  final bool showAmounts;
+  final bool expanded;
+  final String? selectedMonth;
+  final VoidCallback onToggleExpanded;
+  final ValueChanged<String?> onSelectMonth;
+
+  static const int _collapsedCount = 4;
+  static const double _accessoryIconSize = 14.0;
+  static const double _trailingReserveExtra =
+      _accessoryIconSize + GinkgoSpacing.xs + GinkgoSpacing.xs;
+  static const EdgeInsets _captionPadding = EdgeInsets.only(
+    left: GinkgoSpacing.base,
+    top: GinkgoSpacing.md,
+    right: GinkgoSpacing.base,
+    bottom: GinkgoSpacing.xs,
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    if (groups.isEmpty) return const SizedBox.shrink();
+    final hasMore = groups.length > _collapsedCount;
+    final visible = expanded || !hasMore
+        ? groups
+        : groups.take(_collapsedCount).toList(growable: false);
+
+    final scopeText = hasMore && !expanded
+        ? '近 ${visible.length} / 共 ${groups.length} 个月'
+        : '共 ${groups.length} 个月';
+    final titleText = showAmounts
+        ? '月度发放（$scopeText）'
+        : '月度入账笔数（$scopeText）';
+    final accent = GinkgoColors.accent.resolveFrom(context);
+    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
+    final trailingTexts = [
+      for (final g in visible)
+        showAmounts ? formatCnyCompact(g.totalNet) : '${g.entries.length} 笔',
+    ];
+    final fixedLabelWidth = measureDistributionColumnWidth(
+      context,
+      visible.map((g) => g.key),
+      fontWeight: FontWeight.w700,
+      extraWidth: GinkgoSpacing.xs,
+    );
+    final fixedTrailingWidth = measureDistributionColumnWidth(
+      context,
+      trailingTexts,
+      fontWeight: FontWeight.w600,
+      extraWidth: _trailingReserveExtra,
+    );
+
+    final maxVal = showAmounts
+        ? visible.fold<int>(1, (p, g) => g.totalNet > p ? g.totalNet : p)
+        : visible.fold<int>(
+            1,
+            (p, g) => g.entries.length > p ? g.entries.length : p,
+          );
+
+    return AppleSection(
+      header: Row(
+        children: [
+          Expanded(
+            child: Wrap(
+              spacing: GinkgoSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(titleText),
+                if (!showAmounts)
+                  const SoftStatusTag(
+                    label: '按笔数',
+                    icon: CupertinoIcons.number,
+                    tone: StatusTone.neutral,
+                  ),
+              ],
+            ),
+          ),
+          Text(
+            selectedMonth == null ? '点击月份筛选' : '已选 $selectedMonth',
+            style: GinkgoTypography.caption.copyWith(
+              fontWeight: FontWeight.w500,
+              fontFeatures: GinkgoTypography.tabularDigits,
+              color: selectedMonth == null ? secondary : accent,
+            ),
+          ),
+        ],
+      ),
+      children: [
+        Padding(
+          padding: _captionPadding,
+          child: Text(
+            showAmounts ? '柱长按所列月份峰值比例对比' : '柱长按所列月份入账笔数对比',
+            style: GinkgoTypography.caption.copyWith(color: tertiary),
+          ),
+        ),
+        for (var i = 0; i < visible.length; i++)
+          CompactDistributionBar(
+            key: ValueKey('finance-month-bar-${visible[i].key}'),
+            label: visible[i].key,
+            fixedLabelWidth: fixedLabelWidth,
+            fixedTrailingWidth: fixedTrailingWidth,
+            fraction: showAmounts
+                ? (visible[i].totalNet / maxVal).clamp(0.0, 1.0)
+                : (visible[i].entries.length / maxVal).clamp(0.0, 1.0),
+            trailing: trailingTexts[i],
+            trailingAccessory: SizedBox(
+              width: _accessoryIconSize,
+              child: Center(
+                child: Icon(
+                  selectedMonth == visible[i].key
+                      ? CupertinoIcons.checkmark_circle_fill
+                      : CupertinoIcons.chevron_right,
+                  size: _accessoryIconSize,
+                  color: selectedMonth == visible[i].key ? accent : tertiary,
+                ),
+              ),
+            ),
+            selected: selectedMonth == visible[i].key,
+            dimmed: selectedMonth != null && selectedMonth != visible[i].key,
+            onTap: () => onSelectMonth(
+              selectedMonth == visible[i].key ? null : visible[i].key,
+            ),
+          ),
+        if (hasMore)
+          CupertinoButton(
+            key: const Key('finance-month-expand'),
+            padding: EdgeInsets.zero,
+            minimumSize: GinkgoButtonTokens.minTarget,
+            onPressed: onToggleExpanded,
+            child: Center(
+              child: Text(
+                expanded ? '收起月份' : '展开全部 ${groups.length} 个月',
+                style: GinkgoTypography.footnote.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: GinkgoColors.accent.resolveFrom(context),
+                ),
+              ),
+            ),
           ),
       ],
     );

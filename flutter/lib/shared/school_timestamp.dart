@@ -47,3 +47,22 @@ String schoolTimeRange(String beginsAt, String endsAt) {
       '${differentYears ? '${date.year}年' : ''}${_day(date)} ${_clock(date)}';
   return '${dated(start)}–${dated(end)}';
 }
+
+final _termCodePattern = RegExp(r'^(\d{4}-\d{4})-?([123])$');
+
+/// Formats compact BUAA term codes (e.g. `2026-20271` / `2026-2027-1`) into
+/// human-readable Chinese labels while preserving unknown inputs verbatim.
+String formatSchoolTerm(String? value) {
+  final trimmed = value?.trim() ?? '';
+  if (trimmed.isEmpty) return '';
+  final match = _termCodePattern.firstMatch(trimmed);
+  if (match == null) return trimmed;
+  final years = match.group(1)!;
+  final season = switch (match.group(2)) {
+    '1' => '秋季学期',
+    '2' => '春季学期',
+    '3' => '夏季学期',
+    _ => '',
+  };
+  return season.isEmpty ? trimmed : '$years $season';
+}

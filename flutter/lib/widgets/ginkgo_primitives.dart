@@ -211,6 +211,7 @@ class GinkgoProgressiveRow extends StatelessWidget {
     this.badgeIcon,
     this.extraBadges = const [],
     this.accent,
+    this.subtitleDotColor,
     this.emphasized = false,
     this.onTap,
   });
@@ -222,8 +223,11 @@ class GinkgoProgressiveRow extends StatelessWidget {
   final IconData? badgeIcon;
   final List<Widget> extraBadges;
   final Color? accent;
+  final Color? subtitleDotColor;
   final bool emphasized;
   final VoidCallback? onTap;
+
+  static const double _subtitleDotSize = 7.0;
 
   @override
   Widget build(BuildContext context) {
@@ -295,15 +299,48 @@ class GinkgoProgressiveRow extends StatelessWidget {
                   ),
                   if (subtitle != null && subtitle!.isNotEmpty) ...[
                     const SizedBox(height: GinkgoSpacing.xs),
-                    Text(
-                      subtitle!,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: secondary,
-                        height: 1.35,
+                    if (subtitleDotColor != null)
+                      Row(
+                        children: [
+                          ExcludeSemantics(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: CupertinoDynamicColor.resolve(
+                                  subtitleDotColor!,
+                                  context,
+                                ),
+                                shape: BoxShape.circle,
+                              ),
+                              child: const SizedBox(
+                                width: _subtitleDotSize,
+                                height: _subtitleDotSize,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: GinkgoSpacing.small),
+                          Expanded(
+                            child: Text(
+                              subtitle!,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GinkgoTypography.footnote.copyWith(
+                                color: secondary,
+                                height: 1.35,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    else
+                      Text(
+                        subtitle!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: GinkgoTypography.footnote.copyWith(
+                          color: secondary,
+                          height: 1.35,
+                        ),
                       ),
-                    ),
                   ],
                 ],
               ),

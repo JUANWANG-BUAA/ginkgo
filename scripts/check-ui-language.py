@@ -50,7 +50,8 @@ SUMMARY_TOKENS = (
     'AcademicMetricGrid(',
     'AcademicOverview(',  # Hero value plus labeled supporting academic metrics.
     'ResourceMeter(',
-    'TelemetryInstrumentCard(',
+    'MetricHeroCard(',
+    'CampusPassCard(',
     'CheckinStatusSummary(',
     'GraduateStat(',
     'GraduateProgress(',

@@ -1,11 +1,12 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 import 'package:ginkgo_mirror/widgets/status_chip.dart';
-import 'package:ginkgo_mirror/widgets/telemetry_instrument_card.dart';
 
-/// A resource snapshot. A free fraction is not a booking guarantee; unknown
-/// totals and empty resources are kept distinct from a fully occupied one.
+/// A space availability snapshot. Uses a unified "available" forward direction
+/// with 4-tier threshold coloring (`>=50%` ample, `20-49%` tight, `<20%` low,
+/// `0` full) and omits the progress bar when totals are missing.
 class ResourceMeter extends StatelessWidget {
   const ResourceMeter({
     super.key,
@@ -16,12 +17,12 @@ class ResourceMeter extends StatelessWidget {
     this.detail,
     this.onTap,
   });
+
   final String label, unit;
   final String? detail;
   final int? available, total;
   final VoidCallback? onTap;
 
-  static const double _barHeight = 8.0;
   static const EdgeInsets _chevronPadding = EdgeInsets.only(
     left: GinkgoSpacing.sm,
     top: GinkgoSpacing.xxs,
@@ -44,20 +45,45 @@ class ResourceMeter extends StatelessWidget {
     final ratio = known && capacity > 0
         ? (free / capacity).clamp(0.0, 1.0)
         : null;
-    final tight = ratio != null && ratio < 0.22;
-    final color =
-        (free == 0 || tight
-                ? AppleDesign.statusPending
-                : AppleDesign.resourceTeal)
-            .resolveFrom(context);
     final pct = ratio == null ? null : (ratio * 100).round();
-    final trackColor = dark ? const Color(0xFF222834) : const Color(0xFFE6E9EF);
-    final gradStart = free == 0 || tight
-        ? const Color(0xFFD97706)
-        : const Color(0xFF0D9488);
-    final gradEnd = free == 0 || tight
-        ? const Color(0xFFFBBF24)
-        : const Color(0xFF38BDF8);
+
+    final (String tagLabel, StatusTone tone, Color barColor) = ratio == null
+        ? (
+            '未提供',
+            StatusTone.neutral,
+            CupertinoColors.secondaryLabel.resolveFrom(context),
+          )
+        : free == 0
+        ? (
+            '已满',
+            StatusTone.danger,
+            dark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
+          )
+        : ratio < 0.20
+        ? (
+            '紧张 · $pct%',
+            StatusTone.danger,
+            dark ? const Color(0xFFF87171) : const Color(0xFFDC2626),
+          )
+        : ratio < 0.50
+        ? (
+            '偏紧 · $pct%',
+            StatusTone.pending,
+            dark ? const Color(0xFFF59E0B) : const Color(0xFFD97706),
+          )
+        : (
+            '充裕 · $pct%',
+            StatusTone.success,
+            GinkgoColors.accent.resolveFrom(context),
+          );
+
+    final numberColor = ratio == null
+        ? CupertinoColors.secondaryLabel.resolveFrom(context)
+        : free == 0 || ratio < 0.20
+        ? GinkgoColors.statusDanger.resolveFrom(context)
+        : ratio < 0.50
+        ? GinkgoColors.statusPending.resolveFrom(context)
+        : GinkgoColors.statusSuccess.resolveFrom(context);
 
     final content = Padding(
       padding: GinkgoSpacing.edgeInsetsCard,
@@ -75,17 +101,8 @@ class ResourceMeter extends StatelessWidget {
                   ),
                 ),
               ),
-              if (pct != null) ...[
-                const SizedBox(width: GinkgoSpacing.sm),
-                TelemetryPill(
-                  label: free == 0 ? '已满' : '$pct% 空闲',
-                  tone: free == 0
-                      ? StatusTone.danger
-                      : tight
-                      ? StatusTone.pending
-                      : StatusTone.success,
-                ),
-              ],
+              const SizedBox(width: GinkgoSpacing.sm),
+              SoftStatusTag(label: tagLabel, tone: tone),
               if (onTap != null)
                 const Padding(
                   padding: _chevronPadding,
@@ -102,7 +119,7 @@ class ResourceMeter extends StatelessWidget {
                 free == null ? '—' : '$free',
                 style: GinkgoTypography.title.copyWith(
                   height: 1.1,
-                  color: color,
+                  color: numberColor,
                   fontWeight: FontWeight.w700,
                   fontFeatures: GinkgoTypography.tabularDigits,
                 ),
@@ -120,39 +137,12 @@ class ResourceMeter extends StatelessWidget {
             ],
           ),
           if (ratio != null) ...[
-            const SizedBox(height: GinkgoSpacing.sm + GinkgoSpacing.xxs),
-            Semantics(
-              label: '$label 空闲比例',
-              value: '$pct%',
-              child: ExcludeSemantics(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(GinkgoRadii.pill),
-                  child: SizedBox(
-                    height: _barHeight,
-                    width: double.infinity,
-                    child: ColoredBox(
-                      color: trackColor,
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: FractionallySizedBox(
-                          widthFactor: ratio,
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(
-                                GinkgoRadii.pill,
-                              ),
-                              gradient: LinearGradient(
-                                colors: [gradStart, gradEnd],
-                              ),
-                            ),
-                            child: const SizedBox.expand(),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            const SizedBox(height: GinkgoSpacing.md),
+            SemanticProgressBar(
+              ratio: ratio,
+              fillColor: barColor,
+              semanticLabel: '$label 空闲比例',
+              semanticValue: '$pct%',
             ),
           ],
           if (detail != null) ...[
