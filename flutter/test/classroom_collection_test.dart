@@ -136,25 +136,30 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       ginkgoApp(
         brightness: Brightness.dark,
-        home: CupertinoPageScaffold(
-          child: SafeArea(
-            child: ClassroomResultTile(
-              room: ClassroomRow(
-                id: 'room-ranges',
-                name: '合成教室',
-                floor: '1',
-                sections: Int32List.fromList(const [1, 2, 5, 6, 7, 12]),
-                longestRun: 3,
-                sectionStates: const [],
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: CupertinoPageScaffold(
+              child: SafeArea(
+                child: ClassroomResultTile(
+                  room: ClassroomRow(
+                    id: 'room-ranges',
+                    name: '合成教室',
+                    floor: '1',
+                    sections: Int32List.fromList(const [1, 2, 5, 6, 7, 12]),
+                    longestRun: 3,
+                    sectionStates: const [],
+                  ),
+                  building: '合成楼',
+                  heading: false,
+                  onTap: () {},
+                ),
               ),
-              building: '合成楼',
-              heading: false,
-              onTap: () {},
             ),
           ),
         ),

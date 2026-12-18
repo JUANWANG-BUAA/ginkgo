@@ -63,7 +63,13 @@ python3 scripts/check-mirror-architecture.py
 python3 scripts/check-mirror-architecture-test.py
 python3 scripts/generate-interface-index-test.py
 python3 scripts/check-design-tokens.py
+python3 scripts/check-design-tokens-test.py
 python3 scripts/check-ui-language.py
+python3 scripts/check-ui-language-test.py
+python3 scripts/check-mirror-windows-cmake-test.py
+python3 scripts/check-test-quality.py
+python3 scripts/check-test-quality-test.py
+python3 scripts/summarize-test-report-test.py
 python3 scripts/generate-interface-index.py --check
 python3 scripts/architecture/check_snapshot.py
 python3 scripts/check-api-doc-test.py
@@ -137,12 +143,44 @@ flutter_jobs=$(( cpu_count * 2 / 3 ))
 if (( flutter_jobs < 4 )); then flutter_jobs=4; fi
 if (( flutter_jobs > 12 )); then flutter_jobs=12; fi
 
+report_dir=""
+report_json=""
+if [[ -n "${GINKGO_TEST_REPORT_DIR:-}" ]]; then
+  mkdir -p "$GINKGO_TEST_REPORT_DIR"
+  report_dir="$(cd "$GINKGO_TEST_REPORT_DIR" && pwd)"
+  report_json="$report_dir/flutter-test-results.jsonl"
+fi
+
 cd flutter
 # Dependencies were resolved explicitly above. Do not make analysis/tests start
 # a second online resolution (and hang before any test executes on a weak link).
 flutter analyze --no-pub
-run_local_no_proxy flutter test --no-pub -j "$flutter_jobs" test
+flutter_test_args=(test --no-pub -j "$flutter_jobs")
+if [[ -n "${GINKGO_COVERAGE:-}" ]]; then
+  flutter_test_args+=(--coverage)
+fi
+if [[ -n "$report_json" ]]; then
+  flutter_test_args+=(--file-reporter "json:$report_json")
+fi
+flutter_test_args+=(test)
+flutter_rc=0
+run_local_no_proxy flutter "${flutter_test_args[@]}" || flutter_rc=$?
 cd ..
+if [[ -n "${GINKGO_COVERAGE:-}" || -n "$report_dir" ]]; then
+  summary_args=(--report-only)
+  if [[ -n "$report_json" && -f "$report_json" ]]; then
+    summary_args+=(--json "$report_json" --junit "$report_dir/junit.xml" --markdown "$report_dir/summary.md")
+  fi
+  if [[ -n "${GINKGO_COVERAGE:-}" && -f flutter/coverage/lcov.info ]]; then
+    summary_args+=(--lcov flutter/coverage/lcov.info)
+  fi
+  if (( ${#summary_args[@]} > 1 )); then
+    python3 scripts/summarize-test-report.py "${summary_args[@]}"
+  fi
+fi
+if (( flutter_rc != 0 )); then
+  exit "$flutter_rc"
+fi
 frb_drift_hash() {
   python3 - <<'PY'
 import hashlib

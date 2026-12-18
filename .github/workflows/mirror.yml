@@ -32,7 +32,13 @@ jobs:
       - run: python3 scripts/check-mirror-architecture-test.py
       - run: python3 scripts/generate-interface-index-test.py
       - run: python3 scripts/check-design-tokens.py
+      - run: python3 scripts/check-design-tokens-test.py
       - run: python3 scripts/check-ui-language.py
+      - run: python3 scripts/check-ui-language-test.py
+      - run: python3 scripts/check-mirror-windows-cmake-test.py
+      - run: python3 scripts/check-test-quality.py
+      - run: python3 scripts/check-test-quality-test.py
+      - run: python3 scripts/summarize-test-report-test.py
       - run: python3 scripts/generate-interface-index.py --check
       - run: python3 scripts/architecture/check_snapshot.py
       - run: python3 scripts/check-api-doc-test.py
@@ -78,6 +84,10 @@ jobs:
         with:
           toolchain: 1.99.0
           components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust -> target
+          key: bindings-host-1.99.0
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.47.0
@@ -105,10 +115,41 @@ jobs:
       - run: git diff --exit-code -- flutter/lib/src/rust rust/crates/ginkgo_flutter_bridge/src/frb_generated.rs
       - run: git diff --exit-code -- flutter/pubspec.lock flutter/rust_builder/cargokit/build_tool/pubspec.lock
       - run: python3 scripts/check-mirror-windows-cmake.py
+      - name: Build host Rust bridge cdylib for live FFI contract tests
+        run: |
+          cargo rustc --manifest-path rust/Cargo.toml -p ginkgo_flutter_bridge --lib --crate-type cdylib --locked
+          host_lib="$PWD/rust/target/debug/libginkgo_flutter_bridge.so"
+          test -f "$host_lib"
+          echo "GINKGO_HOST_BRIDGE=$host_lib" >> "$GITHUB_ENV"
       - run: flutter analyze --no-pub
         working-directory: flutter
-      - run: flutter test --no-pub test
+      - name: Run Flutter tests with coverage and structured report
         working-directory: flutter
+        run: |
+          mkdir -p build/test-reports
+          flutter test --no-pub --coverage --file-reporter json:build/test-reports/flutter-test-results.jsonl test
+      - name: Publish ISO 29119-3 test and coverage summary
+        if: always()
+        run: |
+          if [ -f flutter/build/test-reports/flutter-test-results.jsonl ] || [ -f flutter/coverage/lcov.info ]; then
+            python3 scripts/summarize-test-report.py \
+              --report-only \
+              --json flutter/build/test-reports/flutter-test-results.jsonl \
+              --lcov flutter/coverage/lcov.info \
+              --junit flutter/build/test-reports/junit.xml \
+              --markdown flutter/build/test-reports/summary.md
+            cat flutter/build/test-reports/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ginkgo-flutter-test-reports
+          path: |
+            flutter/build/test-reports/junit.xml
+            flutter/build/test-reports/summary.md
+            flutter/coverage/lcov.info
+          retention-days: 14
+          if-no-files-found: ignore
 
   android:
     runs-on: ubuntu-latest

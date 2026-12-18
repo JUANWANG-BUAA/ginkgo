@@ -257,19 +257,24 @@ void main() {
     t.view.devicePixelRatio = 1;
     t.view.physicalSize = const Size(320, 640);
     addTearDown(t.view.reset);
-    t.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await t.pumpWidget(
       ginkgoApp(
-        home: const Center(
-          child: HomeworkTelemetryCard(
-            pending: 1,
-            submitted: 3,
-            overdue: 0,
-            unknown: 0,
-            overduePending: 0,
-            termCode: 'T',
-            demo: true,
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: const Center(
+              child: HomeworkTelemetryCard(
+                pending: 1,
+                submitted: 3,
+                overdue: 0,
+                unknown: 0,
+                overduePending: 0,
+                termCode: 'T',
+                demo: true,
+              ),
+            ),
           ),
         ),
       ),

@@ -205,17 +205,24 @@ void main() {
       (tester) async {
         tester.view.physicalSize = const Size(320, 800);
         tester.view.devicePixelRatio = 1;
-        tester.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         final prefs = AppPreferences(writer: (_) async {});
         await prefs.update(textSize: 1.3, reduceMotion: true);
         await tester.pumpWidget(
           ginkgoApp(
             preferences: prefs,
             brightness: brightness,
-            home: const AppearancePage(),
+            home: Builder(
+              builder: (context) => MediaQuery(
+                data: MediaQuery.of(context).copyWith(
+                  textScaler: TextScaler.linear(
+                    MediaQuery.textScalerOf(context).scale(1) * 2,
+                  ),
+                ),
+                child: const AppearancePage(),
+              ),
+            ),
           ),
         );
         await tester.pumpAndSettle();

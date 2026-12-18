@@ -1,6 +1,6 @@
 # Ginkgo 文档索引
 
-更新：2026-12-13。Android 与桌面端（macOS / Windows）共用 Rust + Flutter 工程，早期原生 SwiftUI Apple 应用已冻结归档。当前公开版本为 Android Beta.13（`0.1.0-beta.13+23`）与 Desktop Beta.13（`desktop-v0.1.0-beta.13`，macOS Universal DMG + Windows x64 安装器/便携 ZIP）；真实账号测试仍按既有边界人工推进，正式验收记录仍保持 blocked。
+更新：2026-12-17。Android 与桌面端（macOS / Windows）共用 Rust + Flutter 工程，早期原生 SwiftUI Apple 应用已冻结归档。当前公开版本为 Android Beta.13（`0.1.0-beta.13+23`）与 Desktop Beta.13（`desktop-v0.1.0-beta.13`，macOS Universal DMG + Windows x64 安装器/便携 ZIP）；真实账号测试仍按既有边界人工推进，正式验收记录仍保持 blocked。
 
 ## 产品与开发
 
@@ -22,6 +22,8 @@
 
 ## 测试与交付
 
+- [测试策略与质量工作流](TESTING.md)：ISO 29119 分层测试体系、测试标签、覆盖率报告、模拟器冒烟与 CI 门禁。
+- [回归与质量保证矩阵](COMPLETE-TESTING-MATRIX.md)：Beta 3–13 历史缺陷与自动门禁的真实测试映射。
 - [Flutter 工程指南](../flutter/README.md)：完整门禁、设备测试、正常入口构建。
 - [发布验收契约](ANDROID-RELEASE-CONTRACT.md)：候选绑定、真实账号/设备/写入/人审证据要求。
 - [机器验收状态](android-release-readiness.json)：按层记录证据和手动发布例外，不代表完整验收通过。

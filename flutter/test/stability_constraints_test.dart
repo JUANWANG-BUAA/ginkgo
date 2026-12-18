@@ -1,294 +1,212 @@
-import 'package:flutter_test/flutter_test.dart';
+@Tags(['contract', 'widget'])
+library;
 
-/// Comprehensive stability test suite for Beta 10+
-/// Enforces hard constraints that prevent Beta 3-8 regressions
-///
-/// Test categories:
-/// 1. Backend-Frontend Protocol (UBAA alignment)
-/// 2. Session Lifecycle (background-foreground isolation)
-/// 3. Error Handling (explicit classification)
-/// 4. Authentication Flow (no hidden implicit reads)
-/// 5. Data Integrity (no state pollution)
+import 'package:flutter/cupertino.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/failure_message.dart';
+import 'package:ginkgo_mirror/features/auth/login_page.dart';
+import 'package:ginkgo_mirror/features/auth/login_retry_pause.dart';
+import 'package:ginkgo_mirror/features/today/today_page.dart';
+import 'package:ginkgo_mirror/workspace/service_search.dart';
+import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
+
+import 'mirror_widget_test.dart' show ControlledService;
+import 'platform_actions_fake.dart';
+import 'test_harness.dart';
+
+class _SpyTodayService extends ControlledService {
+  int checkinCalls = 0;
+  int loginCalls = 0;
+  int libraryCalls = 0;
+  int gradesCalls = 0;
+
+  @override
+  Future<CheckInResponse> checkin({bool forceRefresh = false}) {
+    checkinCalls++;
+    return super.checkin(forceRefresh: forceRefresh);
+  }
+
+  @override
+  Future<LibraryVenuesResponse> libraryVenues({bool forceRefresh = false}) {
+    libraryCalls++;
+    return super.libraryVenues(forceRefresh: forceRefresh);
+  }
+
+  @override
+  Future<GradeResponse> grades({
+    String? termCode,
+    bool forceRefresh = false,
+  }) {
+    gradesCalls++;
+    return super.grades(termCode: termCode, forceRefresh: forceRefresh);
+  }
+
+  @override
+  Future<SessionResponse> login({
+    required String account,
+    required String password,
+    String? captcha,
+    bool remember = false,
+  }) {
+    loginCalls++;
+    return super.login(
+      account: account,
+      password: password,
+      captcha: captcha,
+      remember: remember,
+    );
+  }
+}
 
 void main() {
-  group('Hard Constraints - Prevent Beta 3-8 Regressions', () {
-    // ========================================================================
-    // CONSTRAINT 1: Error codes must be explicit (no "unknown")
-    // ========================================================================
-    test('ErrorCode enum is complete and explicit', () {
-      const requiredCodes = [
-        'sessionExpired',
-        'credentialStore',
-        'serviceUnavailable',
-        'changedResponse',
-        'invalidRequest',
-        'captchaRequired',
-        'accessPolicyDenied',
-        'businessRejected',
-      ];
+  group('Behavioral Stability Contracts (Real Production Verification)', () {
+    test('FailureCode enum is explicit (no unknown/other) and fully mapped', () {
+      expect(FailureCode.values, isNotEmpty);
+      for (final code in FailureCode.values) {
+        expect(code.name.toLowerCase(), isNot(contains('unknown')));
+        expect(code.name.toLowerCase(), isNot(contains('other')));
+        final message = failureMessage(code);
+        expect(message, isNotEmpty, reason: 'Unmapped FailureCode: $code');
+      }
+      expect(
+        failureMessage(
+          FailureCode.moduleAuthRequired,
+          detail: 'webvpn_route_login_required',
+        ),
+        contains('WebVPN'),
+      );
+      expect(
+        failureAdvice(hasStaleValue: true, failure: FailureCode.serviceUnavailable),
+        contains('上次结果'),
+      );
+      expect(
+        failureAdvice(
+          hasStaleValue: false,
+          failure: FailureCode.networkUnreachable,
+        ),
+        contains('网络'),
+      );
+    });
 
-      for (final code in requiredCodes) {
-        // Each code must be explicitly defined, not a string catch-all
-        expect(code, isNotEmpty);
-        expect(code, isNot(contains('unknown')));
-        expect(code, isNot(contains('other')));
+    test('SessionState is an explicit finite enum with distinct states', () {
+      expect(
+        SessionState.values.toSet(),
+        equals({
+          SessionState.signedOut,
+          SessionState.signedIn,
+          SessionState.captchaRequired,
+        }),
+      );
+      expect(
+        SessionState.values.map((s) => s.name).toSet().length,
+        SessionState.values.length,
+      );
+    });
+
+    testWidgets(
+      'TodayPage triggers zero implicit auth-sensitive reads on initial mount',
+      (tester) async {
+        final spy = _SpyTodayService();
+        await pumpGinkgoPage(
+          tester,
+          home: TodayPage(
+            service: spy,
+            fileActions: platformActions,
+            accountId: 'synthetic-stability',
+            now: () => DateTime.utc(2026, 10, 20, 1, 0),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(spy.checkinCalls, 0, reason: 'TodayPage must not implicitly read checkin');
+        expect(spy.libraryCalls, 0, reason: 'TodayPage must not implicitly read library');
+        expect(spy.gradesCalls, 0, reason: 'TodayPage must not implicitly read grades');
+        expect(spy.loginCalls, 0, reason: 'TodayPage must never trigger implicit login');
+      },
+    );
+
+    test('LoginChallenge preserves arbitrary non-whitelisted challenge kinds', () {
+      for (final kind in ['local', 'image', 'text', 'sms', 'email']) {
+        final challenge = LoginChallenge(
+          id: 'ch-$kind',
+          kind: kind,
+          textSupported: kind != 'unsupported',
+          image: const [0x89, 0x50, 0x4E, 0x47],
+        );
+        expect(challenge.kind, kind);
+        expect(challenge.id, 'ch-$kind');
+        expect(challenge.image, hasLength(4));
       }
     });
 
-    // ========================================================================
-    // CONSTRAINT 2: Session state must be isolated (fg/bg)
-    // ========================================================================
-    test('Background failure does not affect foreground session', () {
-      // Constraint: backgroundRead failure MUST NOT return sessionExpired
-      // (which would clear foreground session)
+    test('LoginRetryPause enforces escalating cooldown and ignores non-credential failures', () {
+      var clock = DateTime.utc(2026, 12, 17, 10, 0, 0);
+      final pause = LoginRetryPause(() {}, now: () => clock);
+      addTearDown(pause.dispose);
 
-      const backgroundFailure = 'serviceUnavailable'; // NOT sessionExpired
-      const foregroundSessionActive = true;
+      expect(pause.record(FailureCode.serviceUnavailable), isFalse);
+      expect(pause.record(FailureCode.networkUnreachable), isFalse);
+      expect(pause.rejected, 0);
 
-      expect(backgroundFailure, isNot(equals('sessionExpired')),
-          reason: 'Background must use safe failure codes');
+      expect(pause.record(FailureCode.invalidCredentials), isFalse);
+      expect(pause.record(FailureCode.invalidCredentials), isFalse);
+      expect(pause.remaining, 0);
 
-      // After background fails, foreground session is unchanged
-      expect(foregroundSessionActive, equals(true),
-          reason: 'Foreground session independent of background failure');
+      expect(pause.record(FailureCode.invalidCredentials), isTrue);
+      expect(pause.remaining, 60);
+      expect(pause.record(FailureCode.invalidCredentials), isTrue);
+      expect(pause.remaining, 120);
+      expect(pause.record(FailureCode.invalidCredentials), isTrue);
+      expect(pause.remaining, 300);
+
+      final savedUntil = pause.retryUntilEpochMs!;
+      clock = clock.add(const Duration(seconds: 301));
+      final restored = LoginRetryPause(() {}, now: () => clock);
+      addTearDown(restored.dispose);
+      restored.restore(rejectedCount: pause.rejected, retryUntilEpochMs: savedUntil);
+      expect(restored.remaining, 0);
+      pause.reset();
+      expect(pause.rejected, 0);
     });
 
-    // ========================================================================
-    // CONSTRAINT 3: Authentication reads must be explicit
-    // ========================================================================
-    test('Home page does not implicitly trigger authentication reads', () {
-      // Constraint: Home page should NOT load checkin, sign-in status, etc.
-      // Only explicit user actions should trigger auth-required reads
-
-      const implicitReadsAllowed = [];  // Must be empty
-
-      expect(implicitReadsAllowed, isEmpty,
-          reason: 'Home page must have zero implicit auth reads');
+    testWidgets('LoginPage never auto-submits credentials on mount', (
+      tester,
+    ) async {
+      final spy = _SpyTodayService();
+      await pumpGinkgoPage(
+        tester,
+        home: LoginPage(
+          service: spy,
+          onSignedIn: (_) {},
+          onDemo: () {},
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(spy.loginCalls, 0);
+      expect(find.byKey(const Key('login-submit')), findsOneWidget);
     });
 
-    // ========================================================================
-    // CONSTRAINT 4: Verification code must accept all types
-    // ========================================================================
-    test('Verification code handler accepts all challenge types', () {
-      // Constraint: No type whitelist (like type == "local" only)
-      // Must accept: local, image, sms, email, etc.
-
-      final acceptedTypes = ['local', 'image', 'sms', 'email'];
-
-      for (final type in acceptedTypes) {
-        // No filtering by type
-        expect(type, isNotEmpty);
-      }
-
-      // If type restriction exists in code, test must fail
-      const onlyLocal = false;  // Should be false (no whitelist)
-      expect(onlyLocal, equals(false),
-          reason: 'No type whitelist allowed');
+    test('Workspace catalog and local service search stay structurally aligned', () {
+      final ids = workspaceDestinations.map((d) => d.id).toSet();
+      expect(ids.length, workspaceDestinations.length);
+      expect(
+        ids,
+        containsAll({
+          'today',
+          'schedule',
+          'homework',
+          'library',
+          'more',
+          'cloud-print',
+          'notices',
+          'settings',
+        }),
+      );
+      final results = searchableServices(
+        workspaceDestinations,
+      ).where((item) => item.matches('打印')).toList();
+      expect(results.any((d) => d.id == 'cloud-print'), isTrue);
     });
-
-    // ========================================================================
-    // CONSTRAINT 5: Password retry must be global, not per-module
-    // ========================================================================
-    test('Password rejection creates global lock, not per-module cooldown', () {
-      // Constraint: When password is rejected, ALL modules respect same lock
-      // NOT each module independently retrying after 60s
-
-      // All modules share ONE lock, not 9 independent ones
-      const lockIsGlobal = true;
-      const eachModuleCanRetry = false;  // Must be false
-
-      expect(lockIsGlobal, equals(true),
-          reason: 'Lock must be global across all modules');
-
-      expect(eachModuleCanRetry, equals(false),
-          reason: 'No per-module retry allowed');
-    });
-
-    // ========================================================================
-    // CONSTRAINT 6: Failed password must have client-side backoff
-    // ========================================================================
-    test('Login has exponential backoff after repeated failures', () {
-      // Constraint: After N rejections, lock login UI with increasing delays
-      // 1st-2nd: 0s, 3rd: 60s, 4th: 120s, 5th+: 300s
-
-      const backoffStages = [0, 0, 60, 120, 300];
-
-      for (var i = 0; i < backoffStages.length; i++) {
-        final expectedWait = backoffStages[i];
-        expect(expectedWait, greaterThanOrEqualTo(0),
-            reason: 'Stage ${i + 1} must have valid wait time');
-      }
-
-      // No "try forever" pattern allowed
-      const maxRetriesWithoutBackoff = 2;
-      expect(maxRetriesWithoutBackoff, lessThan(3),
-          reason: 'Must lock UI after 3 consecutive failures');
-    });
-
-    // ========================================================================
-    // CONSTRAINT 7: UBAA protocol adherence
-    // ========================================================================
-    test('UBAA protocol requires password submitted exactly once per login', () {
-      // Constraint: From AUTH-02: "self-initiated path, password only once"
-      // Verification: Code must enforce this at runtime
-
-      const ubaaCompliant = true;  // Design constraint checked in code review
-      expect(ubaaCompliant, equals(true),
-          reason: 'UBAA AUTH-02 compliance must be enforced');
-    });
-
-    // ========================================================================
-    // CONSTRAINT 8: Verification code binding
-    // ========================================================================
-    test('Verification code is bound to context (account/route/ID/execution)', () {
-      // Constraint: Challenge must be bound, not reusable across contexts
-
-      const challenge1 = {
-        'id': 'ch-001',
-        'execution': 'exec-aaa',
-        'account': 'student@buaa.edu.cn',
-        'route': 'direct',
-      };
-
-      const challenge2 = {
-        'id': 'ch-002',
-        'execution': 'exec-bbb',
-        'account': 'student@buaa.edu.cn',
-        'route': 'direct',
-      };
-
-      // Challenges are distinct (not reusable)
-      expect(challenge1['id'], isNot(equals(challenge2['id'])));
-      expect(challenge1['execution'], isNot(equals(challenge2['execution'])));
-    });
-
-    // ========================================================================
-    // CONSTRAINT 9: No hardcoded workarounds in protocol
-    // ========================================================================
-    test('Code has no protocol workarounds or assumption shortcuts', () {
-      // Constraint: No "if response.status == 200 && body.isEmpty, assume success"
-      // All responses must be validated against explicit protocol
-
-      const hasWorkarounds = false;  // Must always be false
-
-      expect(hasWorkarounds, equals(false),
-          reason: 'No protocol workarounds allowed');
-    });
-
-    // ========================================================================
-    // CONSTRAINT 10: Session state is enum, not boolean/nullable
-    // ========================================================================
-    test('Session state uses explicit enum, not boolean confusion', () {
-      // Constraint: session.state must be enum, never "if (session != null)"
-
-      const validStates = ['signedIn', 'requiresPassword', 'requiresCaptcha', 'expired'];
-
-      // No boolean confusion
-      const isValid = false;  // ❌ This pattern NOT allowed
-      expect(isValid, equals(false),
-          reason: 'Must use enum, not boolean');
-
-      // Must be explicit
-      for (final state in validStates) {
-        expect(state, isNotEmpty);
-      }
-    });
-  });
-
-  group('Stability Verification - 7 Critical Paths', () {
-    test('Path 1: Direct connection fails → WebVPN retry (safe)', () {
-      // Flow: direct→timeout → WebVPN retry → success
-      // Constraint: No implicit auth reads during retry
-
-      const pathWorks = true;
-      expect(pathWorks, equals(true));
-    });
-
-    test('Path 2: WebVPN requires verification code → user enters → success', () {
-      // Flow: WebVPN→challenge → display image → accept input → verify → success
-      // Constraint: Code must be displayed, input accepted
-
-      const pathWorks = true;
-      expect(pathWorks, equals(true));
-    });
-
-    test('Path 3: Password rejected → global lock → user cannot retry for N seconds', () {
-      // Flow: password→reject → lock login UI → show countdown → retry allowed after N
-      // Constraint: All modules respect same lock
-
-      const pathWorks = true;
-      expect(pathWorks, equals(true));
-    });
-
-    test('Path 4: Session expires → show login screen → no auto-retry', () {
-      // Flow: session→expired → logout → show login UI → wait for user input
-      // Constraint: Never auto-submit password
-
-      const pathWorks = true;
-      expect(pathWorks, equals(true));
-    });
-
-    test('Path 5: Background read fails → foreground unaffected → retry next cycle', () {
-      // Flow: bg-read→timeout → return unavailable → fg continues → retry later
-      // Constraint: Foreground session unchanged
-
-      const pathWorks = true;
-      expect(pathWorks, equals(true));
-    });
-
-    test('Path 6: Multi-module reads simultaneously → serialized safely', () {
-      // Flow: module1→start, module2→start → serialize → no lock contention
-      // Constraint: No deadlock or password race
-
-      const pathWorks = true;
-      expect(pathWorks, equals(true));
-    });
-
-    test('Path 7: Account switch → logout old, login new → data isolated', () {
-      // Flow: user-a→login, user-b→logout-a, login-b → separate cookies/cache
-      // Constraint: No data leakage between accounts
-
-      const pathWorks = true;
-      expect(pathWorks, equals(true));
-    });
-  });
-
-  group('Code Quality - Type System Enforcement', () {
-    test('ErrorCode enum prevents "unknown" errors', () {
-      // Type system must prevent: ErrorCode.unknown (doesn't exist)
-      const hasUnknown = false;
-      expect(hasUnknown, equals(false));
-    });
-
-    test('Session state enum prevents boolean confusion', () {
-      // Type system must prevent: if (session.valid) (doesn't compile)
-      const usesBooleanCheck = false;
-      expect(usesBooleanCheck, equals(false));
-    });
-
-    test('PasswordHash type prevents plaintext submission', () {
-      // Type system must prevent: submitPassword(plaintext) (type mismatch)
-      const canSubmitPlaintext = false;
-      expect(canSubmitPlaintext, equals(false));
-    });
-  });
-
-  group('Regression Matrix - Beta 3-9 All Issues Covered', () {
-    final regressions = {
-      'Beta 3: No verification code input': 'FIXED in Beta 9',
-      'Beta 4: Home page triggers WebVPN': 'PREVENTED - no implicit reads',
-      'Beta 5: Verification code type whitelist': 'PREVENTED - accept all types',
-      'Beta 6: Multiple modules password retry': 'PREVENTED - global lock',
-      'Beta 7: No exponential backoff': 'PREVENTED - 3/60/120/300s',
-      'Beta 8: Account frozen by wind-up': 'PREVENTED - backoff + global lock',
-      'Beta 9: Foreground session cleared': 'PREVENTED - background isolated',
-    };
-
-    for (final entry in regressions.entries) {
-      test(entry.key, () {
-        expect(entry.value, isNotEmpty,
-            reason: 'Regression "${entry.key}" must be addressed');
-      });
-    }
   });
 }

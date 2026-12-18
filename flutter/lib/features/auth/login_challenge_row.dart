@@ -142,9 +142,12 @@ class LoginRememberRow extends StatelessWidget {
               ],
             ),
           ),
-          CupertinoSwitch(
-            value: remember,
-            onChanged: busy ? null : onChanged,
+          Semantics(
+            label: '记住密码',
+            child: CupertinoSwitch(
+              value: remember,
+              onChanged: busy ? null : onChanged,
+            ),
           ),
         ],
       ),

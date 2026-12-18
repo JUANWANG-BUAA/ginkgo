@@ -1,0 +1,23 @@
+# Ginkgo Flutter test taxonomy & execution policy (ISO/IEC/IEEE 29119-2/3).
+# Run targeted suites with:
+#   flutter test -t a11y
+#   flutter test -t contract
+#   flutter test -t unit
+#   flutter test -t widget
+timeout: 60s
+
+tags:
+  unit:
+    description: Fast isolated domain, preference, codec, and pure-rule unit tests.
+  widget:
+    description: Simulated widget-tree interaction, layout, and state-transition tests.
+  a11y:
+    description: WCAG / Flutter AccessibilityGuidelines, semantics, and dark-mode contrast tests.
+  contract:
+    description: Cross-layer catalog, gateway, DTO, and FFI schema contract tests.
+  integration:
+    description: Device or emulator end-to-end integration tests under integration_test/.
+  visual:
+    description: Synthetic screenshot and visual inspection passes on isolated emulators.
+  live:
+    description: Explicitly opted-in real-network or authorized real-account checks.

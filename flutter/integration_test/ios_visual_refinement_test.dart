@@ -4,6 +4,7 @@ import 'package:integration_test/integration_test.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/mirror_service.dart';
 import 'package:ginkgo_mirror/main.dart';
+import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
 import 'package:ginkgo_mirror/features/today/today_page.dart';
 import 'package:ginkgo_mirror/features/tasks/tasks_page.dart';
@@ -119,8 +120,6 @@ void main() {
     tester,
   ) async {
     final service = VisualService();
-    final originalScale = tester.platformDispatcher.textScaleFactor;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     for (final mode in [Brightness.light, Brightness.dark]) {
       final name = mode.name;
       await tester.pumpWidget(const SizedBox());
@@ -209,11 +208,13 @@ void main() {
       await capture(tester, 'ios-visual-editor-$name');
     }
 
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    final largePreferences = AppPreferences(writer: (_) async {});
+    await largePreferences.update(textSize: 2.0);
     await tester.pumpWidget(const SizedBox());
     await tester.pumpWidget(
       ginkgoApp(
         brightness: Brightness.dark,
+        preferences: largePreferences,
         home: TasksPage(
           fileActions: platformActions,
           service: service,
@@ -235,8 +236,8 @@ void main() {
     largeScroll.position.jumpTo(largeScroll.position.pixels + 24);
     await capture(tester, 'ios-visual-tasks-large-type');
     expect(service.writes, 0);
-    tester.platformDispatcher.textScaleFactorTestValue = originalScale;
     await tester.pumpWidget(const SizedBox());
     await settle(tester, frames: 3);
+    largePreferences.dispose();
   });
 }

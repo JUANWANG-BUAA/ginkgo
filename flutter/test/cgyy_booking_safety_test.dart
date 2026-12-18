@@ -8,6 +8,7 @@ import 'package:ginkgo_mirror/application/cgyy_commands.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_booking_page.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_models.dart';
+import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/workspace/workspace_shell.dart';
 
 class SafetyGateway implements CgyyBookingGateway {
@@ -96,27 +97,27 @@ Future<void> open(
 }) async {
   tester.view.physicalSize = Size(width, 1500);
   tester.view.devicePixelRatio = 1;
-  tester.platformDispatcher.textScaleFactorTestValue = scale;
-  addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
+  final preferences = AppPreferences(writer: (_) async {});
+  addTearDown(preferences.dispose);
+  if (scale != 1) {
+    await preferences.update(textSize: scale);
+  }
   await tester.pumpWidget(
     ginkgoApp(
       brightness: brightness,
+      preferences: preferences,
       home: Builder(
         builder: (context) => CupertinoButton(
           child: const Text('打开合成预约'),
           onPressed: () => Navigator.of(context).push(
             CupertinoPageRoute<Map<String, dynamic>>(
-              builder: (_) => MediaQuery(
-                data: MediaQuery.of(context)
-                    .copyWith(textScaler: TextScaler.linear(scale)),
-                child: CgyyBookingPage(
-                  gateway: gateway,
-                  siteId: 1,
-                  siteName: '合成场馆',
-                  date: '2026-10-25',
-                ),
+              builder: (_) => CgyyBookingPage(
+                gateway: gateway,
+                siteId: 1,
+                siteName: '合成场馆',
+                date: '2026-10-25',
               ),
             ),
           ),

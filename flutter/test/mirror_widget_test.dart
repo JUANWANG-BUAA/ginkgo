@@ -22,6 +22,7 @@ import 'package:ginkgo_mirror/src/rust/api/live/academic.dart'
 import 'package:ginkgo_mirror/src/rust/api/mirror.dart';
 import 'package:ginkgo_mirror/application/library_stats.dart';
 import 'package:ginkgo_mirror/application/notices.dart';
+import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
 const empty = ClassroomResponse(
   buildings: [],
@@ -699,12 +700,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
+    final preferences = AppPreferences(writer: (_) async {});
+    addTearDown(preferences.dispose);
     await tester.pumpWidget(
-      GinkgoApp(service: ControlledService(), brightness: Brightness.dark),
+      GinkgoApp(
+        service: ControlledService(),
+        brightness: Brightness.dark,
+        preferences: preferences,
+      ),
     );
     await tester.pumpAndSettle();
-    tester.platformDispatcher.textScaleFactorTestValue = 1.8;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await preferences.update(textSize: 1.8);
     await tester.pumpAndSettle();
     final context = tester.element(find.text('今天').first);
     expect(CupertinoTheme.brightnessOf(context), Brightness.dark);
@@ -768,7 +774,11 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(GinkgoApp(service: ControlledService()));
+      final preferences = AppPreferences(writer: (_) async {});
+      addTearDown(preferences.dispose);
+      await tester.pumpWidget(
+        GinkgoApp(service: ControlledService(), preferences: preferences),
+      );
       await tester.pumpAndSettle();
       await tester.tap(
         find.descendant(
@@ -787,8 +797,7 @@ void main() {
       expect(find.text('没有匹配的课程'), findsOneWidget);
       expect(find.text('算法设计与分析'), findsNothing);
       await tester.enterText(find.byKey(const Key('schedule-search')), '');
-      tester.platformDispatcher.textScaleFactorTestValue = 1.8;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await preferences.update(textSize: 1.8);
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },

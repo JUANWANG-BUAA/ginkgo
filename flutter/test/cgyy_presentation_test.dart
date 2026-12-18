@@ -7,6 +7,7 @@ import 'package:ginkgo_mirror/features/cgyy/cgyy_models.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_page.dart';
 import 'package:ginkgo_mirror/widgets/reservation_widgets.dart';
 import 'package:ginkgo_mirror/main.dart';
+import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/widgets/academic_widgets.dart';
 
 import 'cgyy_fixture.dart';
@@ -134,11 +135,13 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      tester.platformDispatcher.textScaleFactorTestValue = 1.8;
-      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final preferences = AppPreferences(writer: (_) async {});
+      addTearDown(preferences.dispose);
+      await preferences.update(textSize: 1.8);
       var venues = 0;
       await tester.pumpWidget(
         ginkgoApp(
+          preferences: preferences,
           home: CgyyPage(
             demo: true,
             loader:

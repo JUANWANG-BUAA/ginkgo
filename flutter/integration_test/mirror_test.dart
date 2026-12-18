@@ -30,6 +30,7 @@ import 'package:ginkgo_mirror/application/library_stats.dart';
 import 'package:ginkgo_mirror/application/library_books.dart';
 import 'package:ginkgo_mirror/application/graduate.dart';
 import 'package:ginkgo_mirror/application/bykc.dart';
+import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
 const native = DemoMirrorService();
 
@@ -528,12 +529,14 @@ void main() {
   testWidgets('dark appearance and large text retain query and detail access', (
     tester,
   ) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 1.6;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final preferences = AppPreferences(writer: (_) async {});
+    addTearDown(preferences.dispose);
+    await preferences.update(textSize: 1.6);
     await tester.pumpWidget(
       GinkgoApp(
         key: UniqueKey(),
         brightness: Brightness.dark,
+        preferences: preferences,
         service: const DemoMirrorService(),
       ),
     );

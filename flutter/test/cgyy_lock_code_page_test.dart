@@ -88,10 +88,17 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    tester.platformDispatcher.textScaleFactorTestValue = 2;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
-      ginkgoApp(home: CgyyLockCodePage(service: ManagementService())),
+      ginkgoApp(
+        home: Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: CgyyLockCodePage(service: ManagementService()),
+          ),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('246810'), findsOneWidget);

@@ -1,195 +1,47 @@
-# 完整回归与稳定性测试体系
+# Ginkgo 回归与质量保证测试矩阵
 
-**日期**：2026-11-03  
-**目标**：代码级别保证 Beta 9+ 稳定可运行，防止 Beta 3-8 重演
-
----
-
-## 测试矩阵
-
-### 第 1 层：单元测试（离线，无真实账号）
-
-| Beta 版本 | 问题 | 测试用例 | 状态 |
-|--|--|--|--|
-| **Beta 3** | 无验证码输入界面 | `Beta 3 limitation fixed` | ✅ 已验证 |
-| **Beta 4** | 首屏触发 WebVPN | `Beta 4 regression: home does not trigger` | ✅ 已验证 |
-| **Beta 5** | 验证码类型白名单 | `Beta 5 regression: all types accepted` | ✅ 已验证 |
-| **Beta 6** | 多模块独立重试 | `Beta 7 regression: credential rejection global` | ✅ 已验证 |
-| **Beta 7** | 无失败退避 | （待补充）| ⏳ |
-| **Beta 8** | 账号风控激活 | （待补充）| ⏳ |
-| **Beta 9** | 背景会话污染 | `Beta 9 regression: background failure unavailable` | ✅ 已验证 |
-
-### 第 2 层：集成测试（合成场景）
-
-| 场景 | 内容 | 验证点 | 状态 |
-|--|--|--|--|
-| 直连失败 → WebVPN 回退 | 网络超时时自动切换 | 无异常提示、无多次密码提交 | ✅ 设计完成 |
-| 验证码挑战 | 学校返回图片验证码 | 可解析、可显示、可输入答案 | ✅ 设计完成 |
-| 密码被拒 | 学校明确返回凭据错误 | 全局锁定、不重提、客户端退避 | ✅ 设计完成 |
-| 会话过期 | Cookie 失效后恢复 | UC 身份验证、不自动提密码 | ✅ 设计完成 |
-| 背景任务失败 | 后台读超时 | 前台会话不受影响、通知保留 | ✅ 设计完成 |
-
-### 第 3 层：协议验证（UBAA 对齐）
-
-| 协议项 | 要求 | Beta 9 状态 | 验证方法 |
-|--|--|--|--|
-| AUTH-02 | 自动路线只在 UC 验证后才提交 | ✅ 实现 | 代码审查 |
-| AUTH-03 | 验证码答错使用新表单 | ✅ 实现 | 集成测试 |
-| 密码冷却 | 全局锁定不是模块级 | ✅ 实现 | 单元测试 |
-| 会话隔离 | 前台-背景不互污染 | ✅ 实现 | 单元测试 |
-| UC 身份 | 必须验证而非假设 | ✅ 实现 | 协议审查 |
+更新：2026-12-17。本文记录历史线上回归（Beta 3–Beta 13）与核心工程不变量对应的**真实可执行测试与自动门禁**，取代早期草稿中已失效的占位文件名。完整分层策略与执行命令见 [TESTING.md](TESTING.md)。
 
 ---
 
-## 代码稳定性保证
+## 1. 历史回归追溯矩阵（全部绑定真实源码测试）
 
-### 1. 类型系统保护
-
-```dart
-// ✅ 错误状态必须显式
-enum SessionState { signedIn, requiresPassword, requiresCaptcha, expired }
-match(session.state) { ... }  // ❌ 不允许 if (session.valid)
-
-// ✅ 密码处理必须有类型
-class PasswordHash { /* 不能拿出原始密码 */ }
-// ❌ String password 不允许直接提交
-```
-
-### 2. 错误分类完整
-
-```dart
-// 8 种错误码，每种有不同处理
-enum FailureCode {
-  sessionExpired,         // 登出
-  credentialStore,        // 本地存储错误
-  serviceUnavailable,     // 网络问题
-  changedResponse,        // 协议变化
-  invalidRequest,         // 参数错误
-  captchaRequired,        // 需要验证码
-  accessPolicyDenied,     // 策略拒绝
-  businessRejected,       // 业务拒绝（非登出）
-}
-// ❌ 没有 "unknown" 或 "other"（强制显式处理）
-```
-
-### 3. 生命周期隔离
-
-```dart
-// 背景任务完全独立的生命周期
-Future<void> runBackgroundReminders() async {
-  // 1. 不共享会话锁（try_read 而非 read）
-  // 2. 失败返回 unavailable（不是 sessionExpired）
-  // 3. 前台会话独立维护（不被背景污染）
-}
-
-// ✅ 保证：背景失败 ≠ 前台登出
-```
-
-### 4. 认证状态机
-
-```dart
-// 密码锁定是全局的，有完整的状态机
-class AuthenticationLock {
-  DateTime? locked_until;  // 全局锁时间
-  int consecutive_failures; // 失败计数
-  
-  bool canRetry() => DateTime.now().isAfter(locked_until ?? DateTime(2000));
-  void recordFailure() => consecutive_failures++;
-  Duration nextWaitTime() => switch(consecutive_failures) {
-    < 3 => Duration.zero,
-    3 => Duration(seconds: 60),
-    4 => Duration(seconds: 120),
-    _ => Duration(seconds: 300),
-  };
-}
-```
+| 历史版本 / 缺陷 | 根因与不变式 | 真实可执行回归与门禁 | 覆盖层级 |
+| --- | --- | --- | --- |
+| **Beta 3** 缺验证码交互界面 | 登录挑战须支持图片展示、输入与刷新，不丢失上下文 | `flutter/test/auth_challenge_widget_test.dart`、`gateway_challenge_test.dart`、`rust/crates/ginkgo_upstream/src/auth/challenge_tests.rs` | L1 + L3 |
+| **Beta 4** 首页隐式触发敏感读取 / 更多页底栏遮挡 / 刷新闪烁空分区 | 首页禁止隐式触发签到/认证读取；底栏安全留白；后台刷新保持空态隐藏 | `flutter/test/stability_constraints_test.dart`、`service_directory_injection_test.dart`、`today_progressive_widget_test.dart`、`scripts/check-beta-flutter-regressions.py` | L3 + 历史回放 |
+| **Beta 5** 验证码类型白名单 / 课表七日与四模式窄屏溢出 / Demo 作业详情失配 | 接受非 `local` 挑战类型；320–430dp 大字号可用；宿主 FFI 演示列表/详情一致 | `flutter/test/stability_constraints_test.dart`、`schedule_day_strip_regression_test.dart`、`schedule_modes_regression_test.dart`、`demo_bridge_contract_test.dart` | L3 + L4 |
+| **Beta 6** 多模块并发重试 / 北京时间壁钟双转换 | 凭据拒绝全局锁定；壁钟只按 `Asia/Shanghai` 解释一次 | `rust/crates/ginkgo_upstream/src/services/tests/session_lifecycle.rs`、`flutter/test/school_wall_clock_bridge_test.dart`、`scripts/check-session-regressions.py` | L1 + L4 |
+| **Beta 7** 登录失败缺少客户端退避 / 成绩首读失败后无法选学期 | 3/4/5+ 次凭据失败分别退避 60/120/300s 并持久化（无凭据）；成绩失败仍可选学期 | `flutter/test/login_retry_backoff_test.dart`、`stability_constraints_test.dart`、`grades_term_recovery_test.dart` | L3 |
+| **Beta 8** 仅 WebVPN + 验证码登录阻断与高频风控保护 | 冻结 Beta.9 认证/路由/Cookie 状态机，不省略票据消费，不自动重发密码 | `scripts/check-network-freeze.py`、`scripts/check-session-regressions.py`、`rust/crates/ginkgo_upstream/tests/transport_loopback.rs` | L0 + L1 |
+| **Beta 9** 后台提醒失败污染前台会话 / 账号切换迟到响应串号 | 后台失败不触发前台登出；账号/服务切换后丢弃迟到响应并停止旧控制器排程 | `flutter/test/background_reminders_test.dart`、`reminder_lifecycle_test.dart`、`bug_fixes_test.dart`、`scripts/check-android-background-reminders.sh` | L3 + L5 |
+| **Beta 10–13** 超时保留旧快照 / 写操作不重放 / 离线首屏与桌面交互 | `TimeoutException` 与网络故障保留旧值及原 `fetchedAt`；写操作 `Uncertain` 零重放 | `flutter/test/resilience_and_budget_regression_test.dart`、`offline_first_startup_test.dart`、`desktop_ui_phase1_test.dart`、`desktop_ui_phase2_test.dart`、`rust/crates/ginkgo_core/tests/workspace_ports.rs` | L1 + L3 |
+| **2026-12-17** 深色模式动态色未解析导致黑字 / 登录开关缺 TalkBack 标签 / 云打印全链路 | 自动化深色文本解析审计、Flutter 官方 `labeledTapTargetGuideline` 校验、云打印全栈隔离与不变量回归 | `flutter/test/theme_and_accessibility_matrix_test.dart`、`cloud_print_page_test.dart`、`notices_page_test.dart`、`flutter/integration_test/cloud_print_test.dart`、`rust/crates/ginkgo_domain/tests/domain_invariants.rs`、`rust/crates/ginkgo_core/tests/application_invariants.rs` | L1 + L2 + L3 + L5 |
 
 ---
 
-## 测试覆盖度
+## 2. 自动化门禁与自测覆盖清单
 
-### 已实现
-- ✅ 9 个单元测试（beta_regression_comprehensive.dart）
-- ✅ 9 个后台通知测试（background_reminders_integration_test.dart）
-- ✅ 集成测试框架（background_reminders_simulator_test.dart）
-- ✅ **总计：27 个测试，全部通过**
-
-### 待补充
-- ⏳ Beta 7 失败退避验证
-- ⏳ Beta 8 风控触发场景
-- ⏳ 极端网络条件（2G/3G 模拟）
-- ⏳ 多账号隔离验证
-
----
-
-## 运行指令
-
-### 快速验证（5 分钟）
-```bash
-# 单元测试
-flutter test test/beta_regression_comprehensive.dart --no-pub
-flutter test test/background_reminders_integration_test.dart --no-pub
-
-# 代码分析
-flutter analyze --no-pub
-
-# 结果：27/27 通过，0 警告
-```
-
-### 完整验证（30 分钟）
-```bash
-# 所有测试
-flutter test test/ --no-pub
-
-# 包括集成测试（需模拟器，当前环境跳过）
-# flutter test integration_test/ -d <device-id> --no-pub
-```
-
-### 协议验证（审查）
-```bash
-# 检查认证冻结遵守情况
-grep -n "session_expired\|sessionRequired\|if.*isDemo" rust/ flutter/
-
-# 预期结果：找不到需要改动的模式
-```
+| 门禁脚本 | 守护目标 | 配套自测脚本 | CI 位置 |
+| --- | --- | --- | --- |
+| `scripts/check-network-freeze.py` | 保护 64 个 Beta.9 认证/网络基线文件不被擅改 | `check-network-freeze-test.py` | `mirror.yml` (`contracts`) |
+| `scripts/check-mirror-architecture.py` | crate 依赖方向、UI 零 `infrastructure`/`jsonDecode`/600 行上限、Rust 锁不跨 await | `check-mirror-architecture-test.py` | `mirror.yml` (`contracts`) |
+| `scripts/check-design-tokens.py` | 设计令牌硬编码字面量只减不增 | `check-design-tokens-test.py` | `mirror.yml` (`contracts`) |
+| `scripts/check-ui-language.py` | 5 个一级标签、图标徽标、汇总层、单行说明与无卡片内刷新按钮 | `check-ui-language-test.py` | `mirror.yml` (`contracts`) |
+| `scripts/check-test-quality.py` | 禁止空壳恒真断言、无生产导入剧场测试、无条件 `skip: true`、废弃测试 API 与硬编码目录长度 | `check-test-quality-test.py` | `mirror.yml` (`contracts`) |
+| `scripts/check-api-doc.py` | 适配器、FFI 命令数、文档锚点与协议索引一致性 | `check-api-doc-test.py` | `mirror.yml` (`contracts`) |
+| `scripts/check-contracts.py` | 协议新鲜度锁与候选发布验收门禁（含云打印人工写入必验项） | `check-contracts-test.py` | `mirror.yml` (`contracts`) / `android-release.yml` |
+| `scripts/check-mirror-windows-cmake.py` | Windows FFI CMake / Cargokit 打包接线 | `check-mirror-windows-cmake-test.py` | `mirror.yml` (`bindings`) |
+| `scripts/summarize-test-report.py` | Flutter JSON → JUnit XML、排除生成物的分层覆盖率、CI Job Summary | `summarize-test-report-test.py` | `mirror.yml` (`contracts` + `bindings`) |
 
 ---
 
-## 发布检查表
+## 3. 待人工外部验收边界（自动化不可替代）
 
-Beta 10 发布前必须：
-- [ ] 27 个测试全部通过
-- [ ] flutter analyze No issues
-- [ ] 没有新的 if (isDemo) 检查
-- [ ] 没有硬编码的密码冷却
-- [ ] 后台隔离代码审查通过
-- [ ] CHANGELOG 更新完成
+以下事项受真实校园账号风控、学校写接口不可逆性或物理硬件限制，**保持未验收状态**，详见 [ANDROID-RELEASE-CONTRACT.md](ANDROID-RELEASE-CONTRACT.md) 与 [MIRROR-TODO.md](MIRROR-TODO.md)：
 
-Beta 11 发布前必须：
-- [ ] 补充 Beta 7-8 测试场景
-- [ ] 极端网络条件测试
-- [ ] 多账号隔离验证
-- [ ] 全量回归 100% 通过
-
----
-
-## 防重复承诺
-
-此测试体系**永久有效**，保证：
-
-```
-❌ Beta 3-8 的问题不会再发生
-❌ 相似的风控问题不会再发生  
-❌ 认证路径上无隐形的改动
-
-✅ 每个改动都有测试覆盖
-✅ 每个协议都有验证检查
-✅ 每个错误都被显式分类
-✅ 代码类型系统强制执行
-```
-
----
-
-**测试体系负责人**：JUANWANG-BUAA  
-**最后更新**：2026-11-03  
-**下次审查**：Beta 10 发布前  
+- 物理 Android 设备性能基准（点击 < 100ms、切页 < 300ms、滚动掉帧 < 1%）与实机 TalkBack 读屏
+- 校内直连 / 校外 WebVPN 真实账号全模块只读与冷恢复验收
+- 图书馆预约、课程签到、CGYY 研讨室、个人文件作业与图书馆云打印上传/删除的本人显式确认写入与回查
+- 签名 Release APK 覆盖升级与数据保留验证
+- 认证 / 保险库 / TLS / 加密学习快照人工安全审查
