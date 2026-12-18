@@ -1,6 +1,6 @@
 # Ginkgo 接口索引
 
-更新：2026-12-13。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-17。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
 
@@ -121,6 +121,7 @@ Flutter 页面
 | 图书馆座位 | `library` | **写** | booking.lib | `LibrarySeatingGateway` | `reserve_library_seat`、`perform_library_action`、`load_library_*` | `LibrarySource`、`LibraryMutationSource` | [§5](API.md#5-图书馆座位bookinglib-v4) |
 | 公开查书 | `library-books` | 读 | OPAC | `LibraryCatalogGateway.libraryBooks` | `load_library_books`、`load_library_holdings` | `LibraryCatalogSource` | [§6](API.md#6-图书目录馆藏与本人借阅2026-10-23-部分只读验证) |
 | 本人借阅 | `library-loans` | 读 | OPAC | [`LibraryLoansGateway`](#79-libraryloansgateway) | `load_library_loans` | `LibraryLoansSource` | [§6.2](API.md#62-本人借阅与隐私) |
+| 图书馆云打印 | `cloud-print` | 读 + **写** | 图书馆云打印（print.lib） | [`CloudPrintGateway`](#715-窄接口只读扩展) | `load_cloud_print_jobs`、`load_cloud_print_preview`、`load_cloud_print_stations`、`upload_cloud_print_file`、`delete_cloud_print_job` | `CloudPrintSource`、`CloudPrintMutationSource` | [§6K](API.md#6k-图书馆云打印printlibbuaaeducn工作树读写实网写操作待真机验收) |
 | 图书馆人数 | `library-stats` | 读 | 图书馆公开站 | `LibrarySeatingGateway.libraryStats` | `load_library_stats` | `LibraryStatsSource` | [§5.5](API.md#55-官网实时空间数据公开只读) |
 | 空教室 | `classroom` | 读 | 空教室系统 | [`AcademicGateway.classrooms`](#72-academicgateway) | `load_classrooms` | `ClassroomSource` | [§6A](API.md#6a-空教室源码已核对真机待验收) |
 | 研讨室 CGYY | `cgyy` | 读 + **写** | CGYY | `CgyyGateway.cgyy`、`CgyyBookingGateway` | `load_cgyy`、`execute_cgyy` | `CgyySource`、`CgyyMutationSource` | [§6B](API.md#6b-教学楼研讨室cgyy前端ubaa-协议移植真实写操作未验收) |
@@ -152,6 +153,7 @@ Flutter 页面
 | [§5 图书馆座位](API.md#5-图书馆座位bookinglib-v4) | `adapters/library_http.rs` | `/api/login`、`/api/reservation/day/info`、`/api/orders/*`、`/api/front/website/venues` | `library_service`、`library_mutation_service` |
 | [§5.5 官网实时空间数据](API.md#55-官网实时空间数据公开只读) | `adapters/library_stats_http.rs` | `/engine2/buaa/more/1082575`（公开只读，与选座会话隔离） | `library_stats_service` |
 | [§6 图书目录与借阅](API.md#6-图书目录馆藏与本人借阅2026-10-23-部分只读验证) | `adapters/library_books_http.rs`、`library_loans_http.rs` | `/meta-local/opac/search`、`/bibs/`、`/users/loans` | `library_books_service`、`library_loans_service` |
+| [§6K 图书馆云打印](API.md#6k-图书馆云打印printlibbuaaeducn工作树读写实网写操作待真机验收) | `adapters/cloud_print_http.rs` | `/api/client/Auth/{Check,SSoPage,SSOLogin,UniEntry}`、`CloudPrint/Upload`、`PrintJob/{Get,PreviewPage,Del}`、`Station/{GetSrvList,GetList}` | `cloud_print_service` |
 | [§6E 校园卡余额](API.md#6e-校园卡余额官方前端与脱敏结构真实-app-验收中) | `adapters/campus_card_http.rs` | `/api/campus_cards`、`/api/campus_card/balance` | `campus_card_service` |
 | [§6H 财务收入](API.md#6h-财务收入查询网上财务综合信息系统工作树只读待真机验收) | `adapters/finance_http.rs` | `PORTAL_START`、`JUMP_URL`、`API_LOGIN_URL`、`API_SRCX_URL` | `finance_service` |
 | [§6I 门户指标与流量](API.md#6i-门户个人指标与网费流量统一门户与网络自助工作树只读待真机验收) | `adapters/network_account_http.rs` | `PORTAL_ITEMS`、`PORTAL_DETAIL_BASE`、`ZFW_HOME` | `network_account_service` |
@@ -246,6 +248,8 @@ pub struct DataOutcome<T> {
 | `LibraryMutationSource` | `reserve_library_seat`、`perform_library_action` | `ports/library.rs` |
 | `LibraryCatalogSource` | `search_books`、`book_holdings` | `ports/library_books.rs` |
 | `LibraryLoansSource` | `library_loans` | `ports/library_loans.rs` |
+| `CloudPrintSource` | `load_cloud_print_jobs`、`load_cloud_print_preview`、`load_cloud_print_stations` | `ports/cloud_print.rs` |
+| `CloudPrintMutationSource` | `upload_cloud_print_file`、`delete_cloud_print_job` | `ports/cloud_print.rs` |
 | `LibraryStatsSource` | `load_library_stats` | `ports/library_stats.rs` |
 | `ClassroomSource` | `load_classrooms` | `ports/classroom.rs` |
 | `CgyySource` | `load_cgyy` | `ports/cgyy.rs` |
@@ -284,7 +288,7 @@ pub struct DataOutcome<T> {
 
 | 关注点 | 实现位置 | 接口影响 |
 | --- | --- | --- |
-| 账号隔离 | `Workspace<U>` 应用命令（`ginkgo_core/src/application/` 已收口为 5 个域门面模块 `academic.rs` / `campus.rs` / `library.rs` / `learning.rs` / `session.rs` 与核心规则模块 `cgyy.rs` / `tasks_service.rs` / `bykc_projection.rs` / `graduate_credit_map.rs` / `homework.rs`，全部命令签名不变） | 旧响应不写回新账号；切换账号后丢弃代次不匹配的结果 |
+| 账号隔离 | `Workspace<U>` 应用命令（`ginkgo_core/src/application/` 已收口为 5 个域门面模块 `academic.rs` / `campus.rs` / `library.rs` / `learning.rs` / `session.rs` 与核心规则模块 `cgyy.rs` / `cloud_print.rs` / `tasks_service.rs` / `bykc_projection.rs` / `graduate_credit_map.rs` / `homework.rs`，全部命令签名不变） | 旧响应不写回新账号；切换账号后丢弃代次不匹配的结果 |
 | 本机待办 | `ginkgo_core/src/tasks_store.rs`、`application/tasks_service.rs` | `TaskCommand` 收敛写入命令；按 `tasks-<SHA-1(account)>.json` 保存（校验绝对路径、非空账号、2 MiB 上限与符号链接/常规文件）；v1 只读，有效修改升级 v2，损坏拒绝覆盖 |
 | CGYY 写保护 | `cgyy_pending_store.rs`、`application/cgyy.rs` | 定义无 `tokio` 依赖的异步 `CgyyPendingStore` 端口（桥接层注入 `TokioCgyyPendingStore` 经 `spawn_blocking` 执行）；marker 只存版本+布尔值，无自动过期；不确定状态必须先核对再解锁 |
 
@@ -292,7 +296,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ## 6. FFI 命令层
 
-`ginkgo_flutter_bridge` 导出 **99 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 18 个公开业务子模块（`academic`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`evaluation`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
+`ginkgo_flutter_bridge` 导出 **104 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 19 个公开业务子模块（`academic`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`cloud_print`、`evaluation`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
 
 命令计数口径：`flutter/lib/src/rust/api/**` 生成的 Dart 命令函数；以生成门禁统计为准。改命令后同步本行与 [§6.10](#610-返回形态与载荷契约)。
 
@@ -330,9 +334,9 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ### 6.6 图书馆
 
-只读：`load_library_stats`、`load_library_venues`、`load_library_areas`、`load_library_slots`、`load_library_seats`、`load_library_bookings`、`load_library_history`、`resolve_library_qr`、`load_library_books`、`load_library_holdings`、`load_library_loans`、`library_loans_portal_url`、`load_shuttle_timetable`。
+只读：`load_library_stats`、`load_library_venues`、`load_library_areas`、`load_library_slots`、`load_library_seats`、`load_library_bookings`、`load_library_history`、`resolve_library_qr`、`load_library_books`、`load_library_holdings`、`load_library_loans`、`library_loans_portal_url`、`load_shuttle_timetable`、`load_cloud_print_jobs`、`load_cloud_print_preview`、`load_cloud_print_stations`。
 
-写：`reserve_library_seat`、`perform_library_action`（签到、暂离、返回、离馆、取消）。
+写：`reserve_library_seat`、`perform_library_action`（签到、暂离、返回、离馆、取消）、`upload_cloud_print_file`、`delete_cloud_print_job`。
 
 ### 6.7 校园
 
@@ -353,11 +357,11 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ### 6.10 返回形态与载荷契约
 
-99 个命令按返回形态分为两类：
+104 个命令按返回形态分为两类：
 
 | 形态 | 数量 | 含义 | 解码位置 |
 | --- | --- | --- | --- |
-| 类型化 DTO | 99 | 命令直接返回结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
+| 类型化 DTO | 104 | 命令直接返回结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
 | `ReadOnlyResponse` 载荷 | 0 | —— | —— |
 
 使用载荷信封的 0 个命令：
@@ -460,6 +464,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 - `FinanceIncomeGateway.loadFinanceIncomes()` → `FinanceIncomeRead`（`application/finance.dart`）：按需只读收入查询，白名单字段投影，不持久化。
 - `NetworkAccountGateway.loadNetworkAccount()` → `NetworkAccountRead`（`application/network_account.dart`）：按需只读网费余额、门户指标与流量明细，局部故障隔离，不持久化。
 - `TeachingEvaluationGateway.loadTeachingEvaluation({forceRefresh})` → `TeachingEvaluationRead`（`application/evaluation.dart`）：纯只读评教完成状态快照，不含提交动作。
+- `CloudPrintGateway`（`application/cloud_print.dart`）：`loadCloudPrintJobs`、`loadCloudPrintPreview`、`loadCloudPrintStations`（只读）与 `uploadCloudPrintFile`、`deleteCloudPrintJob`（用户确认后单次写）；仅操作待打印队列，不接充值或资金接口，文件字节与预览图仅内存。
 
 ## 7A. Flutter UI 层接口约定
 
@@ -556,6 +561,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 | `library` | 馆/区/时段/座位 ID、动作 | 各 `*Response`、`MutationResponse` | 写 `uncertain` → 只回查 | 分区/分页快照 |
 | `library-books` | 关键词、排序、分页、`bibId` | `BookPageResponse{page, pageSize, total, items[], hasMore}` | 读失败保留旧值 | 进程快照 |
 | `library-loans` | `page` | `LibraryLoansRead{pages, records[]}` | 读失败与确认空分别呈现 | **不持久化**；离开页面即清 |
+| `cloud-print` | 文件字节 + `CloudPrintOptions`、`jobId` + `page` | `CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`MutationResponse` | 写 `uncertain` → 只提示刷新队列核实；原图预览 `code=1` 提示转 PDF | **不持久化**；文件字节、预览 PNG 与隔离打印站 Cookie 仅驻留内存，登出/切账号清空 |
 | `library-stats` | `forceRefresh` | `LibraryStatsResponse{campuses[], fetchedAt}` | 读失败保留旧值 | 进程快照 |
 | `classroom` | 校区、日期、节次、楼栋、搜索 | `ClassroomResponse{rows[], buildings[]}` | 读失败保留旧值 | 进程快照；本机每页 50 条 |
 | `cgyy`（读） | `kind`（`venues`/`day`/`orders`/`order`/`lockCode`）、`siteId`、`date` | `CgyyLoadResponse{venues?\|day?\|orders?\|order?\|lockCode?, failure}` | 读失败保留旧值；门锁码失败不误报无预约 | 既有查询进程快照；订单详情和门锁码无快照 |

@@ -150,6 +150,11 @@ Future<void> inspectRouteInteractions(
       await settle(tester, frames: 5);
     }
   }
+  if (id == 'cloud-print') {
+    await tapVisible(find.text('打印点状态'));
+    await capture('cloud-print-stations');
+    await tapVisible(find.text('上传与队列'));
+  }
   if (id == 'classroom') {
     await tapVisible(find.text('筛选与排序'));
     await capture('classroom-filters');

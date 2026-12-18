@@ -101,11 +101,11 @@
 - `List<ServiceDescriptor> searchableServices( List<WorkspaceDestination> destinations, ) => …` — Searches compile-time metadata; it does not request school or personal data.
   <sub>function · workspace/service_search.dart:52</sub>
 - `Future<void> openServiceDescriptor( BuildContext context, WorkspaceContext workspace, ServiceDescriptor entry, ) async {…}`
-  <sub>function · workspace/service_search.dart:193</sub>
+  <sub>function · workspace/service_search.dart:197</sub>
 - `class ServiceSearchContent extends StatelessWidget` — Shared service search field and grouped local results on the More page.
-  <sub>class · workspace/service_search.dart:217</sub>
-    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:218</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:234</sub>
+  <sub>class · workspace/service_search.dart:221</sub>
+    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:222</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:238</sub>
 
 ## workspace/workspace_back_guard.dart
 
@@ -126,9 +126,9 @@
 ## workspace/workspace_catalog.dart
 
 - `WorkspaceDestination? destinationById(String id) {…}` — 按 id 查找；壳层与今日快捷入口只使用字符串标识。
-  <sub>function · workspace/workspace_catalog.dart:353</sub>
+  <sub>function · workspace/workspace_catalog.dart:366</sub>
 - `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
-  <sub>function · workspace/workspace_catalog.dart:371</sub>
+  <sub>function · workspace/workspace_catalog.dart:384</sub>
 
 ## workspace/workspace_connection_frame.dart
 

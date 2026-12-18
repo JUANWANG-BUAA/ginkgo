@@ -15,12 +15,14 @@ class LibraryBentoGrid extends StatelessWidget {
     required this.onOpenBooks,
     required this.onOpenStats,
     this.onOpenLoans,
+    this.onOpenCloudPrint,
   });
 
   final VoidCallback onFindSeats;
   final VoidCallback onOpenBooks;
   final VoidCallback onOpenStats;
   final VoidCallback? onOpenLoans;
+  final VoidCallback? onOpenCloudPrint;
 
   @override
   Widget build(BuildContext context) {
@@ -58,6 +60,15 @@ class LibraryBentoGrid extends StatelessWidget {
         color: GinkgoColors.accent,
         onTap: onOpenStats,
       ),
+      if (onOpenCloudPrint != null)
+        _BentoTileData(
+          key: const Key('library-cloud-print-entry'),
+          title: '图书馆云打印',
+          subtitle: '上传文档入队与查看打印点',
+          icon: CupertinoIcons.printer_fill,
+          color: GinkgoColors.resourceBlue,
+          onTap: onOpenCloudPrint!,
+        ),
     ];
 
     return Padding(
@@ -91,18 +102,18 @@ class LibraryBentoGrid extends StatelessWidget {
               rows.add(const SizedBox(height: GinkgoSpacing.sm));
             }
             rows.add(
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(child: _BentoTile(data: left)),
-                    if (right != null) ...[
-                      const SizedBox(width: GinkgoSpacing.sm),
-                      Expanded(child: _BentoTile(data: right)),
-                    ],
-                  ],
-                ),
-              ),
+              right == null
+                  ? _BentoTile(data: left, horizontal: true)
+                  : IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(child: _BentoTile(data: left)),
+                          const SizedBox(width: GinkgoSpacing.sm),
+                          Expanded(child: _BentoTile(data: right)),
+                        ],
+                      ),
+                    ),
             );
           }
           return Column(
@@ -134,12 +145,14 @@ class _BentoTileData {
 }
 
 class _BentoTile extends StatelessWidget {
-  const _BentoTile({required this.data});
+  const _BentoTile({required this.data, this.horizontal = false});
 
   final _BentoTileData data;
+  final bool horizontal;
 
   static const double _iconSize = 34.0;
   static const double _minTileHeight = 92.0;
+  static const double _minWideTileHeight = 68.0;
   static const double _minTouchTarget = 48.0;
 
   @override
@@ -150,7 +163,10 @@ class _BentoTile extends StatelessWidget {
     return CupertinoButton(
       key: data.key,
       padding: EdgeInsets.zero,
-      minimumSize: const Size(_minTouchTarget, _minTileHeight),
+      minimumSize: Size(
+        _minTouchTarget,
+        horizontal ? _minWideTileHeight : _minTileHeight,
+      ),
       onPressed: data.onTap,
       child: DecoratedBox(
         decoration: GinkgoSurfaceTokens.cardDecoration(
@@ -159,40 +175,84 @@ class _BentoTile extends StatelessWidget {
         ),
         child: Padding(
           padding: const EdgeInsets.all(GinkgoSpacing.md),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  GinkgoIconTile(
-                    icon: data.icon,
-                    size: _iconSize,
-                    color: data.color,
-                  ),
-                  Icon(
-                    CupertinoIcons.chevron_forward,
-                    size: GinkgoSpacing.md,
-                    color: secondary,
-                  ),
-                ],
-              ),
-              const SizedBox(height: GinkgoSpacing.sm),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    data.title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: GinkgoTypography.headline.copyWith(color: label),
-                  ),
-                  const SizedBox(height: GinkgoSpacing.xs),
-                  Text(
-                    data.subtitle,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
+          child: horizontal
+              ? Row(
+                  children: [
+                    GinkgoIconTile(
+                      icon: data.icon,
+                      size: _iconSize,
+                      color: data.color,
+                    ),
+                    const SizedBox(width: GinkgoSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            data.title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: GinkgoTypography.headline.copyWith(
+                              color: label,
+                            ),
+                          ),
+                          const SizedBox(height: GinkgoSpacing.xxs),
+                          Text(
+                            data.subtitle,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GinkgoTypography.caption.copyWith(
+                              color: secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: GinkgoSpacing.sm),
+                    Icon(
+                      CupertinoIcons.chevron_forward,
+                      size: GinkgoSpacing.md,
+                      color: secondary,
+                    ),
+                  ],
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        GinkgoIconTile(
+                          icon: data.icon,
+                          size: _iconSize,
+                          color: data.color,
+                        ),
+                        Icon(
+                          CupertinoIcons.chevron_forward,
+                          size: GinkgoSpacing.md,
+                          color: secondary,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: GinkgoSpacing.sm),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          data.title,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GinkgoTypography.headline.copyWith(
+                            color: label,
+                          ),
+                        ),
+                        const SizedBox(height: GinkgoSpacing.xs),
+                        Text(
+                          data.subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
                     style: GinkgoTypography.caption.copyWith(color: secondary),
                   ),
                 ],

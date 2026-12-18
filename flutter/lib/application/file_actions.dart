@@ -10,6 +10,9 @@ import 'package:ginkgo_mirror/application/homework_files.dart';
 /// workspace it belongs to.
 typedef HomeworkFilePicker = Future<XFile?> Function();
 
+/// Picks one or more local files to enqueue for library cloud print.
+typedef CloudPrintFilesPicker = Future<List<XFile>> Function();
+
 /// Saves the file the user chose. The commit is the authorization point: a
 /// completed or in-flight write cannot be recalled by navigation.
 typedef HomeworkFileSave = Future<FileSaveResult> Function(

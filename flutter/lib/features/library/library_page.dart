@@ -28,10 +28,12 @@ class LibraryPage extends StatefulWidget {
     required this.service,
     this.platformActions = const PlatformActions(),
     this.onOpenLoans,
+    this.onOpenCloudPrint,
   });
   final LibraryGateway service;
   final PlatformActions platformActions;
   final VoidCallback? onOpenLoans;
+  final VoidCallback? onOpenCloudPrint;
   @override
   State<LibraryPage> createState() => _LibraryPageState();
 }
@@ -132,6 +134,7 @@ class _LibraryPageState extends State<LibraryPage> {
             LibraryPage(
               service: widget.service,
               onOpenLoans: widget.onOpenLoans,
+              onOpenCloudPrint: widget.onOpenCloudPrint,
             ),
           ),
         ),
@@ -204,6 +207,7 @@ class _LibraryPageState extends State<LibraryPage> {
                 onOpenStats: () =>
                     _push(LibraryStatsPage(service: widget.service)),
                 onOpenLoans: widget.onOpenLoans,
+                onOpenCloudPrint: widget.onOpenCloudPrint,
               ),
               if (AppPreferencesScope.of(context).favoriteLibraryAreaId != null &&
                   AppPreferencesScope.of(context).favoriteLibraryAreaName !=
@@ -239,6 +243,7 @@ class _LibraryPageState extends State<LibraryPage> {
                               LibraryPage(
                                 service: widget.service,
                                 onOpenLoans: widget.onOpenLoans,
+                                onOpenCloudPrint: widget.onOpenCloudPrint,
                               ),
                             ),
                           ),

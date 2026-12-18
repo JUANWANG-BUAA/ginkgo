@@ -76,9 +76,11 @@ class ContractsTest(unittest.TestCase):
     def test_empty_or_wrong_level_evidence_blocks_release(self):
         self.record['cases'].pop('auth:correct-and-wrong-password')
         self.record['cases']['writes:checkin-confirm-submit-readback']['level'] = 'local'
+        self.record['cases']['writes:cloud-print-confirm-submit-readback']['level'] = 'emulator'
         errors = self.release_errors()
         self.assertTrue(any('auth:correct' in e for e in errors))
-        self.assertTrue(any('manual-write' in e for e in errors))
+        self.assertTrue(any('writes:checkin-confirm-submit-readback' in e and 'manual-write' in e for e in errors))
+        self.assertTrue(any('writes:cloud-print-confirm-submit-readback' in e and 'manual-write' in e for e in errors))
 
     def test_old_source_version_contract_and_blockers_are_rejected(self):
         self.record.update(source_sha256='old', contract_sha256='old', version='old', open_p0=1, open_p1=None)

@@ -200,6 +200,7 @@ pub mod campus_info;
 pub mod cgyy;
 pub mod checkin;
 pub mod classroom;
+pub mod cloud_print;
 pub mod evaluation;
 pub mod finance;
 pub mod graduate;

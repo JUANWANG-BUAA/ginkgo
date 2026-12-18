@@ -8,6 +8,8 @@ import '../application/homework_files.dart';
 
 Future<XFile?> pickHomeworkFile() => openFile();
 
+Future<List<XFile>> pickCloudPrintFiles() => openFiles();
+
 Future<FileSaveResult> saveAndOpenSchoolFile(
   HomeworkFileDownload file, {
   required bool Function() isCurrent,

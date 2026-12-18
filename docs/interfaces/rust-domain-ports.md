@@ -15,6 +15,7 @@
 - [cgyy](#cgyy) (5)
 - [checkin](#checkin) (6)
 - [classroom](#classroom) (3)
+- [cloud_print](#cloudprint) (2)
 - [evaluation](#evaluation) (2)
 - [finance](#finance) (1)
 - [graduate](#graduate) (3)
@@ -168,6 +169,18 @@
 - `pub trait ClassroomSource: Send + Sync`
   <sub>trait · rust/crates/ginkgo_domain/src/ports/classroom.rs:21</sub>
     - `fn load_classrooms( &self, input: &ClassroomQueryInput, ) -> Future<Result<ClassroomOutcome, AppError>>;`  <sub>:22</sub>
+
+## cloud_print
+
+- `pub trait CloudPrintSource: Send + Sync`
+  <sub>trait · rust/crates/ginkgo_domain/src/ports/cloud_print.rs:9</sub>
+    - `fn load_cloud_print_jobs( &self, ) -> Future<Result<Vec<CloudPrintJob>, AppError>>;`  <sub>:10</sub>
+    - `fn load_cloud_print_preview( &self, job_id: &str, raw_create_time: &str, page: u32, ) -> Future<Result<CloudPrintPreview, AppError>>;`  <sub>:14</sub>
+    - `fn load_cloud_print_stations( &self, ) -> Future<Result<Vec<CloudPrintStation>, AppError>>;`  <sub>:21</sub>
+- `pub trait CloudPrintMutationSource: Send + Sync`
+  <sub>trait · rust/crates/ginkgo_domain/src/ports/cloud_print.rs:26</sub>
+    - `fn upload_cloud_print_file( &self, name: &str, bytes: Vec<u8>, options: CloudPrintOptions, ) -> Future<MutationOutcome>;`  <sub>:27</sub>
+    - `fn delete_cloud_print_job( &self, job_id: &str, ) -> Future<MutationOutcome>;`  <sub>:34</sub>
 
 ## evaluation
 

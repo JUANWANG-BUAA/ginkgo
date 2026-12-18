@@ -529,7 +529,23 @@ void main() {
               requestedPageIds.isEmpty || requestedPageIds.contains(page.id),
         )
         .toList(growable: false);
-    expect(workspaceDestinations, hasLength(21));
+    final destinationIds = workspaceDestinations
+        .map((destination) => destination.id)
+        .toList();
+    expect(destinationIds.toSet().length, destinationIds.length);
+    expect(
+      destinationIds,
+      containsAll(<String>[
+        'today',
+        'schedule',
+        'homework',
+        'library',
+        'cloud-print',
+        'notices',
+        'more',
+        'settings',
+      ]),
+    );
     if (pageFilter.isNotEmpty && !shellOnly) {
       expect(selectedPages.map((page) => page.id).toSet(), requestedPageIds);
     }

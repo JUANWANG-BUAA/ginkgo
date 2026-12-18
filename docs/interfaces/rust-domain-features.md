@@ -16,6 +16,7 @@
 - [checkin](#checkin) (4)
 - [checkin_qr](#checkinqr) (1)
 - [classroom](#classroom) (11)
+- [cloud_print](#cloudprint) (19)
 - [evaluation](#evaluation) (3)
 - [finance](#finance) (2)
 - [grades](#grades) (4)
@@ -342,6 +343,71 @@
   <sub>fn · rust/crates/ginkgo_domain/src/features/classroom.rs:101</sub>
 - `pub fn filter(request: FilterRequest) -> Result<FilterResult, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_domain/src/features/classroom.rs:140</sub>
+
+## cloud_print
+
+- `pub const CLOUD_PRINT_FILE_LIMIT: usize = 32 * 1024 * 1024;` — Bounded per-file upload cap enforced before building multipart payloads.
+  <sub>const · rust/crates/ginkgo_domain/src/features/cloud_print.rs:7</sub>
+- `pub enum CloudPrintColor`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/cloud_print.rs:11</sub>
+- `pub const fn wire_code(self) -> &'static str { match self { Self::BlackWhite => "1", Self::Color => "2", } }`
+  <sub>const · rust/crates/ginkgo_domain/src/features/cloud_print.rs:17</sub>
+- `pub enum CloudPrintPaper`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/cloud_print.rs:27</sub>
+- `pub const fn wire_code(self) -> i32 { match self { Self::Auto => -1, Self::A4 => 9, Self::A3 => 8, } }`
+  <sub>const · rust/crates/ginkgo_domain/src/features/cloud_print.rs:34</sub>
+- `pub enum CloudPrintDuplex`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/cloud_print.rs:45</sub>
+- `pub const fn wire_code(self) -> &'static str { match self { Self::Simplex => "1", Self::ShortEdge => "2", Self::LongEdge => "3", } }`
+  <sub>const · rust/crates/ginkgo_domain/src/features/cloud_print.rs:52</sub>
+- `pub struct CloudPrintOptions`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:63</sub>
+    - `color: CloudPrintColor`  <sub>:64</sub>
+    - `paper: CloudPrintPaper`  <sub>:65</sub>
+    - `duplex: CloudPrintDuplex`  <sub>:66</sub>
+    - `copies: u32`  <sub>:67</sub>
+    - `page_from: Option<u32>`  <sub>:68</sub>
+    - `page_to: Option<u32>`  <sub>:69</sub>
+    - `convert_jpeg_to_pdf: bool`  <sub>:70</sub>
+- `pub fn validate(&self) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/cloud_print.rs:88</sub>
+- `pub fn validate_for_file(&self, is_image: bool) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/cloud_print.rs:92</sub>
+- `pub const fn effective_paper(self, disables_auto_paper: bool) -> CloudPrintPaper { match (self.paper, disables_auto_paper) { (CloudPrintPaper::Auto, true) => CloudPrintPaper::A4, (paper, _) => paper, } }` — Official page script forces A4 when `Auto` (`-1`) is chosen for images or plain text.
+  <sub>const · rust/crates/ginkgo_domain/src/features/cloud_print.rs:107</sub>
+- `pub const fn effective_page_range(self, is_image: bool) -> (u32, u32) { if is_image { return (0, 0); } match (self.page_from, self.page_to) { (Some(from), Some(to)) => (from, to), _ => (0, 0), } }` — Images ignore custom page range and always send `(0, 0)`.
+  <sub>const · rust/crates/ginkgo_domain/src/features/cloud_print.rs:115</sub>
+- `pub struct CloudPrintFileKind`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:127</sub>
+    - `mime: &'static str`  <sub>:128</sub>
+    - `is_image: bool`  <sub>:129</sub>
+    - `is_jpeg: bool`  <sub>:130</sub>
+    - `disables_auto_paper: bool`  <sub>:131</sub>
+- `pub fn validate_cloud_print_file(name: &str, size: usize) -> Result<CloudPrintFileKind, AppError> {…}` — Validates a candidate print file name and byte length against the documented
+  <sub>fn · rust/crates/ginkgo_domain/src/features/cloud_print.rs:136</sub>
+- `pub fn validate_job_id(id: &str) -> Result<(), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/cloud_print.rs:210</sub>
+- `pub struct CloudPrintJob`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:219</sub>
+    - `id: String`  <sub>:220</sub>
+    - `name: String`  <sub>:221</sub>
+    - `date: String`  <sub>:222</sub>
+    - `time: String`  <sub>:223</sub>
+    - `raw_create_time: String`  <sub>:224</sub>
+    - `pages: Option<u32>`  <sub>:225</sub>
+    - `copies: u32`  <sub>:226</sub>
+- `pub enum CloudPrintStationState`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/cloud_print.rs:231</sub>
+- `pub struct CloudPrintStation`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:240</sub>
+    - `name: String`  <sub>:241</sub>
+    - `group: Option<String>`  <sub>:242</sub>
+    - `state: CloudPrintStationState`  <sub>:243</sub>
+    - `papers: Vec<String>`  <sub>:244</sub>
+    - `capabilities: Vec<String>`  <sub>:245</sub>
+- `pub struct CloudPrintPreview`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:249</sub>
+    - `png_bytes: Vec<u8>`  <sub>:250</sub>
 
 ## evaluation
 

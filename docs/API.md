@@ -29,6 +29,7 @@
 
 | # | 条目 | 旧版内容 | 本版内容 | 证据 |
 |---|------|----------|----------|------|
+| 122 | §6K 图书馆云打印（工作树） | 仅保留历史官网链接候选，未记录云打印实网探测证据 | 新增 §6K 图书馆云打印（`print.lib.buaa.edu.cn` 隔离 Cookie 读写，零冻结文件改动） | 2026-12-17 匿名实网探测、`BUAASubnet/UBAA` 对照与 `cloud_print` 全栈合成回归；真实账号读写待真机验收 |
 | 121 | §5.2 / §5.6 图书馆桌贴二维码短链与 `index/subscribe` 座位 ID 字段（工作树） | 未记录桌贴二维码短链及 `index/subscribe` 的 `space`/`area_id` 字段 | 记录公开桌贴短链 `GET /reserve/s/<code>` 返回 `302 Location: /h5/#/booking?area_id=...&seat_id=...&t=...&m=...`，并从 `AppointmentItem` 静态取证 `index/subscribe` 携带 `space`（座位 ID）与 `area_id`；Ginkgo 仅白名单只读解析短链后复用 `Space/map`（含 `data.area.name`）/`Space/seat`/`index/subscribe` 核对并二次确认预约或状态操作，不自动调用 `/v4/space/qr_scan` | 2026-12-11 匿名 302 取证、`booking.*.js` / `AppointmentItem.*.js` 静态检查与 `library_qr.rs`、`library_http.rs`、`library_service.rs` 合成回归；实机扫码与真实写入仍待验收 |
 | 120 | §6H / §6I / §6J 模块化只读扩展（工作树） | 缺财务收入协议；网费仅留入口候选；评教候选误记旧 `buaapj` | 新增 §6H 网上财务学生收入只读查询（`icw` → `chaxun.icw`）、§6I 门户指标与网费流量只读查询（`it.buaa` + `zfw.buaa`）、§6J 课程评教完成状态只读查询（`spoc.buaa.edu.cn/pjxt`）；全部采用窄端口隔离，不接资金或评教提交写操作 | `Auto-BUAA-icw`、`fontlos/buaa-api` 交叉核对及 `finance_http.rs`、`network_account_http.rs`、`evaluation_http.rs` 合成回归；真实账号仍待验收 |
 | 119 | §7.2 iClass 二维码实测路径保护与旧写端点停用说明 | 未注明无 `/eschool` 扫码基准路径已真机验证及旧写提交停用 | 明确锁定 `http://iclass.buaa.edu.cn:8081/app/course/stu_scan_sign.action` 为维护者真机扫码实测可用格式，禁止凭外部参考库追加 `/eschool`；注明直接 POST `stu_scan_sign` 已停用（上游直接提交改走 `8181` `stu_auto_sign`），本端仅保留二维码展示与只读回查 | 2026-11-23 维护者真机扫码确认与多源对照 |
@@ -1041,6 +1042,22 @@ Android 客户端失败策略（2026-11-03）：空教室的 CAS 激活及业务
   2. 对每个 `wjid` 顺序或有界读取 `GET https://spoc.buaa.edu.cn/pjxt/evaluationMethodSix/getRequiredReviewsData`（有 `rwxnxq` 时优先带 `wjid` 与 `xnxq`，为空或异常时兼容单 `wjid` 查询）。校验 `result` 容器（兼容数组或 `result.list`，拦截外层 `code == 200` 但内嵌 `content.status >= 400` 的异常响应），投影课程名称 `kcmc`、被评人/教师名称 `bpmc`（兼容 `bprm`/`jsxm`）、已评状态 `ypjcs`（已评次数 `>= 1` 为已评、`0` 为未评，兼容 `ypjzt`/`sfyp`，其余保留未知）。
 - **边界约束**：仅展示本学期评教任务、总课程数、已评/未评计数与课程明细，并提供官方评教系统链接交系统浏览器完成实际评教；模块 401/403 归为 `ModuleAuthRequired`，不污染全局登录态。真实账号待真机验收。
 
+## 6K. 图书馆云打印（print.lib.buaa.edu.cn，工作树读写，实网写操作待真机验收）⚠️
+
+证据分层：2026-12-17 匿名实网核验 `https://print.lib.buaa.edu.cn` TLS 证书链完整、`client/new/cprintPc/{cprint.html,js/cprint.js,js/printDoc.js,js/printDev.js,js/common.js}` 表单字段与状态位掩码、`POST /api/client/Auth/Check`（匿名返回 `code=4`）及 `GET /api/client/Auth/SSoPage`（匿名返回 `code=0` 及 `/authcenter/toLoginPage` 跳转至 `sso.buaa.edu.cn`）✅；需登录会话后的上传、队列查询、逐页预览、删除与打印点读取对照 `BUAASubnet/UBAA` 参考实现与官方前端脚本，待真机真实账号验收 ⚠️。
+
+- **隔离认证与会话恢复**：
+  1. 云打印站使用独立的 `SESSIONID` / `OSESSIONID` Cookie，且与主会话隔离：上游适配器在按账号代次与路线隔离的内存 `Session` 中执行登录与请求（仅从主会话拷贝只读 Cookie 快照参与 `sso.buaa.edu.cn` 换票，绝不把云打印 Cookie 写回主会话，退出登录或清理缓存时同步清空）。
+  2. 会话建立顺序：`GET /client/new/cprintPc/cprint.html` 预热 → `POST /api/client/Auth/Check`（空请求体须显式带 `Content-Length: 0`）→ 返回 `code=4` 或未命中当前学号时请求 `GET /api/client/Auth/SSoPage?backurl=<当前路线编码后的 cprint.html>` 取回 `/authcenter/toLoginPage?...` 并有界（≤ 8 跳）跟随重定向；若上游 `doAuth` 回调返回 `http://print.lib.buaa.edu.cn/api/client/Auth/SSOLogin` 明文地址，客户端强制升级为 `https://` 后继续跟随 `Auth/UniEntry`（兼容落回 `cprint.html` 或 `cprint.html?sessionId=...`）并复核 `Auth/Check`（`code == 0` 且 `result.szLogonName` 等于当前学号）。
+  3. 业务响应用 `code == 0` 判成功、`code == 4` 或 HTTP 401 判模块会话过期（`ModuleAuthRequired`，不触发全局登出），其余非零 `code` 保留 `cloud_print_code_<code>` 归为 `BusinessRejected`。
+- **文档上传（单次非幂等写）**：`POST /api/client/CloudPrint/Upload`（`multipart/form-data`，直连 `Origin: https://print.lib.buaa.edu.cn`，WebVPN 下 `Origin: https://d.buaa.edu.cn`，`Referer` 为 `cprint.html`；`BackURL` 为当前路线编码后的 `printDoc.html?t=<ms>`）。客户端发送与 UBAA 实测对齐的 8 个 multipart 字段：`szPath`（文件字节与白名单后缀，单文件 ≤ 32 MiB）、`dwColor`（`1`=黑白，`2`=彩色）、`dwPaperId`（`-1`=自动，`9`=A4，`8`=A3；图片与 `.txt` 遇自动强制降为 `9`）、`dwDuplex`（`1`=单面，`2`=短边双面，`3`=长边双面）、`dwFrom` / `dwTo`（全部页或图片均为 `0`）、`dwCopies`（`1..=999`）与 `BackURL`。可选本机零依赖将 8-bit RGB/灰度 JPEG（含 EXIF 旋转）封装为单页 PDF 1.4（`/Filter /DCTDecode`）再上传，使照片在队列中可预览。仅 302/303 跳转至同源 `/client/new/cprintPc/printDoc.html` 且唯一 `code=0` 判 `accepted`，非零 `code` 或 HTTP 413 判 `rejected`，其余判 `uncertain`（禁止自动重发，提示刷新队列核实）。
+- **待打印队列、逐页预览与删除**：
+  1. `GET /api/client/PrintJob/Get?timestamp=<ts>`：读取 `dwJobId`、`szJobName`、`dwCreateDate`（`YYYYMMDD`）、`dwCreateTime`（`HHMMSS`）、`dwCopies` 与 JSON 字符串 `szPaperDetail`（`dwBWPages + dwColorPages` 为总页数）。与上传使用独立桥接锁，队列查询慢响应（实网偶发 ~30s）不阻塞上传。
+  2. `GET /api/client/PrintJob/PreviewPage?timestamp=<ts>&dwJobId=<id>&dwCreateTime=<raw>&pageNo=<1..=pages>`：返回 Base64 PNG（校验 `\x89PNG\r\n\x1a\n` 魔数）；原格式图片返回 `code=1` 时向用户提示改用 JPEG 转 PDF 重传。
+  3. `POST /api/client/PrintJob/Del`（JSON `{"dwJobId":"<id>","dwOldJobId":"<id>"}`，单次非幂等写）：用户确认后单次提交，`code=0` 判 `accepted`，HTTP 200 非零 `code` 判 `rejected`，其余判 `uncertain`。
+- **自助打印点（只读）**：`GET /api/client/Station/GetSrvList`（分组 `dwSN`/`szName`）+ `GET /api/client/Station/GetList`（设备 `dwDevSN` 除以 1000 关联分组，`dwStatus` 按官网 `printDev.js` 十进制位掩码 `20|200|400|800|1000|2000|10000` 判不可用、`2` 判忙碌、`1` 判空闲、`0` 判未开放，`dwTrayPaper1..4` 映射 `9`=A4/`8`=A3，`dwProperty` 位 `1/2/4/8` 映射打印/复印/扫描/彩色）。
+- **安全与资金红线**：上传仅将文档入队，不涉及自动扣费（学生需在自助文印机现场刷卡/扫码确认打印计费）；严禁接入 `set_payurl`、充值或支付密码修改接口；文件内容、预览图与打印站 Cookie 仅驻留内存，不落盘不入日志。
+
 ## 7. 本期不接入的系统（中转接口说明）
 
 旧版文档第 6-15 节（博雅 BYKC、SPOC、操场 CGYY、阳光打卡 YGDK、iHome、空闲教室、课程评价、iclass 签到、考试安排中转版）记载的 `/api/v1/*` 路径全部是 **UBAA Ktor 中转服务器的自有路由**（见 `BBAA/docs/tech/server-routes.md`），不是北航上游直连协议。本项目架构为仅直连（ARCHITECTURE.md §9.1.3），这些接口**无法使用**；上述系统若未来要接入，每个都需按 §6 的逆向流程重新取证（其中博雅/操场还涉及上游自定义加密，见 DEEP-ARCHITECTURE-REVIEW.md §3）。此处不再罗列。
@@ -1224,6 +1241,7 @@ enum APIError: Error {
 | 财务收入查询（工作树只读） | `https://icw.buaa.edu.cn/jump.aspx?sysid=wscx`、`https://chaxun.icw.buaa.edu.cn/api-zhcx/*`（§6H） | SSO Cookie → Cypt 票据 → Bearer JWT | JSON（双分页兼容） |
 | 门户指标与网费流量（工作树只读） | `https://it.buaa.edu.cn/personal/frontend/data/*`、`https://zfw.buaa.edu.cn/home`（§6I） | SSO Cookie → 门户 / 网费会话 | JSON / HTML 表格 |
 | 课程评教状态（工作树只读） | `https://spoc.buaa.edu.cn/pjxt/*`（§6J） | SSO Cookie → pjxt CAS | JSON |
+| 图书馆云打印（工作树读写） | `https://print.lib.buaa.edu.cn/api/client/*`（§6K） | 隔离 `SESSIONID`/`OSESSIONID`（CAS 换票） | JSON / Multipart / PNG |
 
 ## 附录 B：Cookie / Token 清单
 

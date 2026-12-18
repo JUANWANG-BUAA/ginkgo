@@ -15,6 +15,7 @@ import 'native_campus_activities.dart';
 import 'native_campus_info.dart';
 import 'native_career.dart';
 import 'native_cgyy_bykc.dart';
+import 'native_cloud_print.dart';
 import 'native_command.dart';
 import 'native_evaluation.dart';
 import 'native_finance.dart';
@@ -46,6 +47,7 @@ final class NativeMirrorService
         NativeReminderPlanning,
         NativeLibrary,
         NativeLibraryLoans,
+        NativeCloudPrint,
         NativeFinance,
         NativeNetworkAccount,
         NativeEvaluation,

@@ -7,6 +7,7 @@ pub mod cgyy_booking;
 pub mod checkin;
 pub mod checkin_qr;
 pub mod classroom;
+pub mod cloud_print;
 pub mod evaluation;
 pub mod finance;
 pub mod grades;

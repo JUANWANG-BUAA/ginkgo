@@ -15,6 +15,7 @@ class PlatformActions {
   const PlatformActions({
     this.learningFileSaver,
     this.homeworkFilePicker,
+    this.cloudPrintFilesPicker,
     this.homeworkFileSave,
     this.checkinQrSaver,
     this.galleryImageSaver,
@@ -31,6 +32,9 @@ class PlatformActions {
 
   /// Asks the user for a file.
   final HomeworkFilePicker? homeworkFilePicker;
+
+  /// Asks the user for one or more files for library cloud print.
+  final CloudPrintFilesPicker? cloudPrintFilesPicker;
 
   /// Saves the chosen file and reports what happened.
   final HomeworkFileSave? homeworkFileSave;

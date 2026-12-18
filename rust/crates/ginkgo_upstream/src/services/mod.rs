@@ -5,6 +5,7 @@ mod campus_card_service;
 pub use bykc_service::{BykcChosenOutcome, BykcOutcome, BykcStatisticsOutcome};
 mod checkin_service;
 mod classroom_service;
+mod cloud_print_service;
 pub mod demo_checkin;
 pub mod demo_grades;
 pub mod demo_homework;

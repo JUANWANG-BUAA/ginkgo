@@ -11,6 +11,7 @@ import 'api/live/campus_info.dart';
 import 'api/live/cgyy.dart';
 import 'api/live/checkin.dart';
 import 'api/live/classroom.dart';
+import 'api/live/cloud_print.dart';
 import 'api/live/evaluation.dart';
 import 'api/live/finance.dart';
 import 'api/live/graduate.dart';
@@ -145,6 +146,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ClassroomQuery dco_decode_box_autoadd_classroom_query(dynamic raw);
+
+  @protected
+  CloudPrintOptionsDto dco_decode_box_autoadd_cloud_print_options_dto(
+    dynamic raw,
+  );
 
   @protected
   CountPairDto dco_decode_box_autoadd_count_pair_dto(dynamic raw);
@@ -390,6 +396,42 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ClassroomSort dco_decode_classroom_sort(dynamic raw);
+
+  @protected
+  CloudPrintColorDto dco_decode_cloud_print_color_dto(dynamic raw);
+
+  @protected
+  CloudPrintDuplexDto dco_decode_cloud_print_duplex_dto(dynamic raw);
+
+  @protected
+  CloudPrintJobDto dco_decode_cloud_print_job_dto(dynamic raw);
+
+  @protected
+  CloudPrintJobsResponse dco_decode_cloud_print_jobs_response(dynamic raw);
+
+  @protected
+  CloudPrintOptionsDto dco_decode_cloud_print_options_dto(dynamic raw);
+
+  @protected
+  CloudPrintPaperDto dco_decode_cloud_print_paper_dto(dynamic raw);
+
+  @protected
+  CloudPrintPreviewResponse dco_decode_cloud_print_preview_response(
+    dynamic raw,
+  );
+
+  @protected
+  CloudPrintStationDto dco_decode_cloud_print_station_dto(dynamic raw);
+
+  @protected
+  CloudPrintStationStateDto dco_decode_cloud_print_station_state_dto(
+    dynamic raw,
+  );
+
+  @protected
+  CloudPrintStationsResponse dco_decode_cloud_print_stations_response(
+    dynamic raw,
+  );
 
   @protected
   CountPairDto dco_decode_count_pair_dto(dynamic raw);
@@ -737,6 +779,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ClassroomRow> dco_decode_list_classroom_row(dynamic raw);
+
+  @protected
+  List<CloudPrintJobDto> dco_decode_list_cloud_print_job_dto(dynamic raw);
+
+  @protected
+  List<CloudPrintStationDto> dco_decode_list_cloud_print_station_dto(
+    dynamic raw,
+  );
 
   @protected
   List<CourseAnnouncementDto> dco_decode_list_course_announcement_dto(
@@ -1391,6 +1441,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  CloudPrintOptionsDto sse_decode_box_autoadd_cloud_print_options_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   CountPairDto sse_decode_box_autoadd_count_pair_dto(
     SseDeserializer deserializer,
   );
@@ -1694,6 +1749,54 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ClassroomSort sse_decode_classroom_sort(SseDeserializer deserializer);
+
+  @protected
+  CloudPrintColorDto sse_decode_cloud_print_color_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintDuplexDto sse_decode_cloud_print_duplex_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintJobDto sse_decode_cloud_print_job_dto(SseDeserializer deserializer);
+
+  @protected
+  CloudPrintJobsResponse sse_decode_cloud_print_jobs_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintOptionsDto sse_decode_cloud_print_options_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintPaperDto sse_decode_cloud_print_paper_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintPreviewResponse sse_decode_cloud_print_preview_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintStationDto sse_decode_cloud_print_station_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintStationStateDto sse_decode_cloud_print_station_state_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  CloudPrintStationsResponse sse_decode_cloud_print_stations_response(
+    SseDeserializer deserializer,
+  );
 
   @protected
   CountPairDto sse_decode_count_pair_dto(SseDeserializer deserializer);
@@ -2157,6 +2260,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ClassroomRow> sse_decode_list_classroom_row(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CloudPrintJobDto> sse_decode_list_cloud_print_job_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CloudPrintStationDto> sse_decode_list_cloud_print_station_dto(
     SseDeserializer deserializer,
   );
 
@@ -2983,6 +3096,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_cloud_print_options_dto(
+    CloudPrintOptionsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_count_pair_dto(
     CountPairDto self,
     SseSerializer serializer,
@@ -3383,6 +3502,66 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_classroom_sort(ClassroomSort self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_cloud_print_color_dto(
+    CloudPrintColorDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_duplex_dto(
+    CloudPrintDuplexDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_job_dto(
+    CloudPrintJobDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_jobs_response(
+    CloudPrintJobsResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_options_dto(
+    CloudPrintOptionsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_paper_dto(
+    CloudPrintPaperDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_preview_response(
+    CloudPrintPreviewResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_station_dto(
+    CloudPrintStationDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_station_state_dto(
+    CloudPrintStationStateDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_cloud_print_stations_response(
+    CloudPrintStationsResponse self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_count_pair_dto(CountPairDto self, SseSerializer serializer);
@@ -3954,6 +4133,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_classroom_row(
     List<ClassroomRow> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_cloud_print_job_dto(
+    List<CloudPrintJobDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_cloud_print_station_dto(
+    List<CloudPrintStationDto> self,
     SseSerializer serializer,
   );
 

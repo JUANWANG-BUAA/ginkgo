@@ -8,6 +8,7 @@ pub fn official_url(id: &str) -> Option<String> {
         "official-lectures" => "https://www.buaa.edu.cn/index/xswh1.htm",
         "official-network-guide" => "https://nic.buaa.edu.cn/fwzn.htm",
         "official-evaluation" => "https://spoc.buaa.edu.cn/pjxt/",
+        "official-cloud-print" => "https://print.lib.buaa.edu.cn/client/new/cprintPc/cprint.html",
         _ => return None,
     };
     Some(url.to_owned())
@@ -26,6 +27,7 @@ mod tests {
             "official-lectures",
             "official-network-guide",
             "official-evaluation",
+            "official-cloud-print",
         ] {
             let url = official_url(id).expect("known destination");
             assert!(url.starts_with("https://"));

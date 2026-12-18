@@ -1,5 +1,6 @@
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
 import 'package:ginkgo_mirror/application/campus_activities.dart';
+import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/evaluation.dart';
 import 'package:ginkgo_mirror/application/finance.dart';
 import 'package:ginkgo_mirror/application/graduate_credit_map.dart';
@@ -35,6 +36,7 @@ class ServiceCapabilities {
     this.learningSnapshots,
     this.libraryLoans,
     this.libraryLoansOfficial,
+    this.cloudPrint,
     this.campusCard,
     this.financeIncome,
     this.networkAccount,
@@ -64,6 +66,7 @@ class ServiceCapabilities {
     libraryLoansOfficial: service is LibraryLoansOfficialGateway
         ? service
         : null,
+    cloudPrint: service is CloudPrintGateway ? service : null,
     campusCard: service is CampusCardGateway ? service : null,
     financeIncome: service is FinanceIncomeGateway ? service : null,
     networkAccount: service is NetworkAccountGateway ? service : null,
@@ -93,6 +96,7 @@ class ServiceCapabilities {
   final LearningSnapshotGateway? learningSnapshots;
   final LibraryLoansGateway? libraryLoans;
   final LibraryLoansOfficialGateway? libraryLoansOfficial;
+  final CloudPrintGateway? cloudPrint;
   final CampusCardGateway? campusCard;
   final FinanceIncomeGateway? financeIncome;
   final NetworkAccountGateway? networkAccount;
@@ -122,6 +126,7 @@ class ServiceCapabilities {
           learningSnapshots == other.learningSnapshots &&
           libraryLoans == other.libraryLoans &&
           libraryLoansOfficial == other.libraryLoansOfficial &&
+          cloudPrint == other.cloudPrint &&
           campusCard == other.campusCard &&
           financeIncome == other.financeIncome &&
           networkAccount == other.networkAccount &&
@@ -147,6 +152,7 @@ class ServiceCapabilities {
     learningSnapshots,
     libraryLoans,
     libraryLoansOfficial,
+    cloudPrint,
     campusCard,
     financeIncome,
     networkAccount,

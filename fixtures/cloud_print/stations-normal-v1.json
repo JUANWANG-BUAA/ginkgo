@@ -1,0 +1,80 @@
+{
+  "contract": "cloud_print.stations",
+  "version": 1,
+  "source": "synthetic",
+  "input": {
+    "groups": {
+      "code": 0,
+      "result": [
+        {"dwSN": 1, "szName": "学院路图书馆"},
+        {"dwSN": 2, "szName": "沙河图书馆"}
+      ]
+    },
+    "devices": {
+      "code": 0,
+      "result": [
+        {
+          "dwDevSN": 1001,
+          "szName": "一层大厅 1 号机",
+          "dwStatus": 1,
+          "dwTrayPaper1": 9,
+          "dwTrayPaper2": 8,
+          "dwProperty": 15
+        },
+        {
+          "dwDevSN": 1002,
+          "szName": "二层阅览区 2 号机",
+          "dwStatus": 2,
+          "dwTrayPaper1": 9,
+          "dwProperty": 1
+        },
+        {
+          "dwDevSN": 2001,
+          "szName": "沙河三层 1 号机",
+          "dwStatus": 20,
+          "dwTrayPaper1": 9,
+          "dwProperty": 7
+        },
+        {
+          "dwDevSN": 2002,
+          "szName": "沙河四层 2 号机",
+          "dwStatus": 0,
+          "dwTrayPaper1": 0,
+          "dwProperty": 0
+        }
+      ]
+    }
+  },
+  "expected": {
+    "stations": [
+      {
+        "name": "一层大厅 1 号机",
+        "group": "学院路图书馆",
+        "state": "idle",
+        "papers": ["A4", "A3"],
+        "capabilities": ["打印", "复印", "扫描", "彩色"]
+      },
+      {
+        "name": "二层阅览区 2 号机",
+        "group": "学院路图书馆",
+        "state": "busy",
+        "papers": ["A4"],
+        "capabilities": ["打印"]
+      },
+      {
+        "name": "沙河三层 1 号机",
+        "group": "沙河图书馆",
+        "state": "unavailable",
+        "papers": ["A4"],
+        "capabilities": ["打印", "复印", "扫描"]
+      },
+      {
+        "name": "沙河四层 2 号机",
+        "group": "沙河图书馆",
+        "state": "closed",
+        "papers": [],
+        "capabilities": []
+      }
+    ]
+  }
+}

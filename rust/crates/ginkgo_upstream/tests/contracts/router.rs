@@ -506,6 +506,26 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
             let input: PlainInput = decode(input)?;
             json!({"encoded": homework::encrypt_page_param(&input.plain)})
         }
+        "cloud_print.jobs" => {
+            let status = input["status"]
+                .as_u64()
+                .and_then(|v| u16::try_from(v).ok())
+                .unwrap_or(200);
+            let body = input["body"].to_string();
+            let envelope = ginkgo_upstream::codecs::cloud_print::parse_envelope(status, &body)?;
+            json!({"jobs": ginkgo_upstream::codecs::cloud_print::parse_jobs(&envelope)?})
+        }
+        "cloud_print.stations" => {
+            let groups = ginkgo_upstream::codecs::cloud_print::parse_envelope(
+                200,
+                &input["groups"].to_string(),
+            )?;
+            let devices = ginkgo_upstream::codecs::cloud_print::parse_envelope(
+                200,
+                &input["devices"].to_string(),
+            )?;
+            json!({"stations": ginkgo_upstream::codecs::cloud_print::parse_stations(&groups, &devices)?})
+        }
         _ => return Err(AppError::new(ErrorCode::UnsupportedContract)),
     };
     Ok(value)

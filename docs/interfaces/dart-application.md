@@ -19,6 +19,7 @@
 - [application/cgyy_models.dart](#applicationcgyymodelsdart) (14)
 - [application/checkin_progress.dart](#applicationcheckinprogressdart) (2)
 - [application/checkin_qr.dart](#applicationcheckinqrdart) (6)
+- [application/cloud_print.dart](#applicationcloudprintdart) (16)
 - [application/collection_window.dart](#applicationcollectionwindowdart) (1)
 - [application/custom_schedule.dart](#applicationcustomscheduledart) (3)
 - [application/diagnostic_log.dart](#applicationdiagnosticlogdart) (2)
@@ -26,7 +27,7 @@
 - [application/evaluation.dart](#applicationevaluationdart) (5)
 - [application/external_links.dart](#applicationexternallinksdart) (1)
 - [application/failure_message.dart](#applicationfailuremessagedart) (2)
-- [application/file_actions.dart](#applicationfileactionsdart) (7)
+- [application/file_actions.dart](#applicationfileactionsdart) (8)
 - [application/finance.dart](#applicationfinancedart) (4)
 - [application/gateway_verification_failure.dart](#applicationgatewayverificationfailuredart) (1)
 - [application/grade_baseline.dart](#applicationgradebaselinedart) (4)
@@ -346,6 +347,69 @@
     - `Future<void> dismissQuickNotification();`  <sub>:41</sub>
     - `void setRefreshFromNotificationHandler(Future<void> Function()? handler);`  <sub>:43</sub>
 
+## application/cloud_print.dart
+
+- `enum CloudPrintColor`
+  <sub>enum · application/cloud_print.dart:63</sub>
+    - `const CloudPrintColor(this.label);`  <sub>:67</sub>
+- `enum CloudPrintPaper`
+  <sub>enum · application/cloud_print.dart:71</sub>
+    - `const CloudPrintPaper(this.label);`  <sub>:76</sub>
+- `enum CloudPrintDuplex`
+  <sub>enum · application/cloud_print.dart:80</sub>
+    - `const CloudPrintDuplex(this.label);`  <sub>:85</sub>
+- `enum CloudPrintStationState`
+  <sub>enum · application/cloud_print.dart:89</sub>
+    - `const CloudPrintStationState(this.label);`  <sub>:95</sub>
+- `class CloudPrintOptions`
+  <sub>class · application/cloud_print.dart:99</sub>
+    - `const CloudPrintOptions({ this.color = CloudPrintColor.blackWhite, this.paper = CloudPrintPaper.auto, this.duplex = CloudPrintDuplex.simplex, this.copies = 1, this.pageFrom, this.pageTo, this.convertJpegToPdf = true, });`  <sub>:100</sub>
+    - `CloudPrintPaper effectivePaper({required bool disablesAutoPaper}) {…}`  <sub>:118</sub>
+    - `String? validationError({bool ignorePageRange = false}) {…}` — Returns `null` when valid, otherwise a user-facing validation hint.  <sub>:126</sub>
+    - `String summaryLine({ required bool allDisablesAutoPaper, bool anyDisablesAutoPaper = false, required bool isImage, }) {…}`  <sub>:141</sub>
+    - `CloudPrintOptions copyWith({ CloudPrintColor? color, CloudPrintPaper? paper, CloudPrintDuplex? duplex, int? copies, int? pageFrom, int? pageTo, bool clearPageRange = false, bool? convertJpegToPdf, }) => …`  <sub>:155</sub>
+- `class CloudPrintFileValidation`
+  <sub>class · application/cloud_print.dart:175</sub>
+    - `const CloudPrintFileValidation({ required this.supported, required this.isImage, required this.isJpeg, required this.isTxt, required this.disablesAutoPaper, this.error, });`  <sub>:176</sub>
+- `CloudPrintFileValidation validateCloudPrintCandidate(String name, int size) {…}`
+  <sub>function · application/cloud_print.dart:193</sub>
+- `String formatCloudPrintBytes(int bytes) {…}`
+  <sub>function · application/cloud_print.dart:254</sub>
+- `class CloudPrintSelectedFile` — Candidate file held in memory only for the current upload session.
+  <sub>class · application/cloud_print.dart:263</sub>
+    - `const CloudPrintSelectedFile({ required this.id, required this.name, required this.bytes, required this.validation, });`  <sub>:264</sub>
+    - `int get size => …`  <sub>:276</sub>
+- `class CloudPrintUploadRecord`
+  <sub>class · application/cloud_print.dart:279</sub>
+    - `const CloudPrintUploadRecord({ required this.fileName, required this.state, required this.message, });`  <sub>:280</sub>
+    - `bool get isAccepted => …`  <sub>:290</sub>
+    - `bool get isRejected => …`  <sub>:291</sub>
+    - `bool get isUncertain => …`  <sub>:292</sub>
+- `class CloudPrintJob`
+  <sub>class · application/cloud_print.dart:295</sub>
+    - `const CloudPrintJob({ required this.id, required this.name, required this.date, required this.time, required this.rawCreateTime, this.pages, required this.copies, });`  <sub>:296</sub>
+    - `bool get isRawImage {…}`  <sub>:314</sub>
+- `class CloudPrintJobsRead`
+  <sub>class · application/cloud_print.dart:322</sub>
+    - `const CloudPrintJobsRead({ this.jobs = const [], this.failure, this.failureDetail, });`  <sub>:323</sub>
+- `class CloudPrintPreviewRead`
+  <sub>class · application/cloud_print.dart:334</sub>
+    - `const CloudPrintPreviewRead({ this.pngBytes, this.failure, this.failureDetail, });`  <sub>:335</sub>
+    - `bool get isImagePreviewUnsupported => …`  <sub>:345</sub>
+- `class CloudPrintStation`
+  <sub>class · application/cloud_print.dart:350</sub>
+    - `const CloudPrintStation({ required this.name, this.group, required this.state, required this.papers, required this.capabilities, });`  <sub>:351</sub>
+- `class CloudPrintStationsRead`
+  <sub>class · application/cloud_print.dart:366</sub>
+    - `const CloudPrintStationsRead({ this.stations = const [], this.failure, this.failureDetail, });`  <sub>:367</sub>
+- `abstract interface class CloudPrintGateway` — Application port for library cloud print (upload queue, page preview,
+  <sub>class · application/cloud_print.dart:380</sub>
+    - `Future<CloudPrintJobsRead> loadCloudPrintJobs();`  <sub>:381</sub>
+    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, });`  <sub>:382</sub>
+    - `Future<CloudPrintStationsRead> loadCloudPrintStations();`  <sub>:387</sub>
+    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, });`  <sub>:388</sub>
+    - `Future<MutationResponse> deleteCloudPrintJob(String jobId);`  <sub>:393</sub>
+
 ## application/collection_window.dart
 
 - `class CollectionWindow` — Bounded presentation of an already-loaded result, independent of transport.
@@ -431,21 +495,23 @@
 
 - `typedef HomeworkFilePicker = Future<XFile?> Function();` — Local file actions the presentation layer needs. The composition root binds
   <sub>typedef · application/file_actions.dart:11</sub>
+- `typedef CloudPrintFilesPicker = Future<List<XFile>> Function();` — Picks one or more local files to enqueue for library cloud print.
+  <sub>typedef · application/file_actions.dart:14</sub>
 - `typedef HomeworkFileSave = Future<FileSaveResult> Function(` — Saves the file the user chose. The commit is the authorization point: a
-  <sub>typedef · application/file_actions.dart:15</sub>
+  <sub>typedef · application/file_actions.dart:18</sub>
 - `enum FileSaveStatus { saved, cancelled, stale }`
-  <sub>enum · application/file_actions.dart:21</sub>
+  <sub>enum · application/file_actions.dart:24</sub>
 - `enum FileOpenStatus { opened, unsupported, unavailable, stale }`
-  <sub>enum · application/file_actions.dart:23</sub>
+  <sub>enum · application/file_actions.dart:26</sub>
 - `class FileSaveResult` — Contains a local capability only, never a school URL, credential or raw URI.
-  <sub>class · application/file_actions.dart:26</sub>
-    - `final Future<FileOpenStatus> Function()? _opener;`  <sub>:38</sub>
-    - `bool get canOpen => …`  <sub>:39</sub>
-    - `Future<FileOpenStatus> open() async => …`  <sub>:40</sub>
+  <sub>class · application/file_actions.dart:29</sub>
+    - `final Future<FileOpenStatus> Function()? _opener;`  <sub>:41</sub>
+    - `bool get canOpen => …`  <sub>:42</sub>
+    - `Future<FileOpenStatus> open() async => …`  <sub>:43</sub>
 - `enum GalleryImageSaveStatus { savedToGallery, savedToFile, cancelled, stale }`
-  <sub>enum · application/file_actions.dart:44</sub>
+  <sub>enum · application/file_actions.dart:47</sub>
 - `typedef GalleryImageSaver = Future<GalleryImageSaveStatus> Function(` — Domain-neutral saver for user-initiated PNG exports (e.g. BYKC course
-  <sub>typedef · application/file_actions.dart:49</sub>
+  <sub>typedef · application/file_actions.dart:52</sub>
 
 ## application/finance.dart
 
@@ -908,9 +974,9 @@
 
 - `class PlatformActions` — The platform actions the presentation layer needs.
   <sub>class · application/platform_actions.dart:14</sub>
-    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.homeworkFileSave, this.checkinQrSaver, this.galleryImageSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, this.localFeatureStore, this.qrScanner, });`  <sub>:15</sub>
-    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:52</sub>
-    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:55</sub>
+    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.cloudPrintFilesPicker, this.homeworkFileSave, this.checkinQrSaver, this.galleryImageSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, this.localFeatureStore, this.qrScanner, });`  <sub>:15</sub>
+    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:56</sub>
+    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:59</sub>
 
 ## application/qr_scanner.dart
 
@@ -1064,38 +1130,38 @@
 ## application/service_capabilities.dart
 
 - `class ServiceCapabilities` — Optional capabilities of the injected service, resolved once.
-  <sub>class · application/service_capabilities.dart:20</sub>
-    - `const ServiceCapabilities({ this.academic, this.gatewayVerification, this.verifiedRoute, this.savedCredential, this.careerEvents, this.campusActivities, this.courseAnnouncement, this.courseAssessment, this.courseLearningContext, this.courseResource, this.cgyyBooking, this.graduateCreditMap, this.learningCourse, this.learningSnapshots, this.libraryLoans, this.libraryLoansOfficial, this.campusCard, this.financeIncome, this.networkAccount, this.teachingEvaluation, this.reminderPlanning, this.studentServiceLinks, });`  <sub>:21</sub>
-    - `static ServiceCapabilities resolve(Object service) => …` — The composition root resolves every optional capability once per service  <sub>:79</sub>
-    - `bool operator ==(Object other) => …`  <sub>:106</sub>
-    - `int get hashCode => …`  <sub>:133</sub>
+  <sub>class · application/service_capabilities.dart:21</sub>
+    - `const ServiceCapabilities({ this.academic, this.gatewayVerification, this.verifiedRoute, this.savedCredential, this.careerEvents, this.campusActivities, this.courseAnnouncement, this.courseAssessment, this.courseLearningContext, this.courseResource, this.cgyyBooking, this.graduateCreditMap, this.learningCourse, this.learningSnapshots, this.libraryLoans, this.libraryLoansOfficial, this.cloudPrint, this.campusCard, this.financeIncome, this.networkAccount, this.teachingEvaluation, this.reminderPlanning, this.studentServiceLinks, });`  <sub>:22</sub>
+    - `static ServiceCapabilities resolve(Object service) => …` — The composition root resolves every optional capability once per service  <sub>:82</sub>
+    - `bool operator ==(Object other) => …`  <sub>:110</sub>
+    - `int get hashCode => …`  <sub>:138</sub>
 
 ## application/service_health.dart
 
 - `enum ServiceEndpointId`
   <sub>enum · application/service_health.dart:6</sub>
-    - `const ServiceEndpointId(this.title, this.system, {this.isPublic = false});`  <sub>:30</sub>
+    - `const ServiceEndpointId(this.title, this.system, {this.isPublic = false});`  <sub>:31</sub>
 - `enum EndpointHealthState`
-  <sub>enum · application/service_health.dart:37</sub>
+  <sub>enum · application/service_health.dart:38</sub>
 - `class EndpointHealthSnapshot`
-  <sub>class · application/service_health.dart:47</sub>
-    - `const EndpointHealthSnapshot({ required this.endpoint, this.state = EndpointHealthState.idle, this.latencyMs, this.failure, this.updatedAt, this.inFlight = 0, });`  <sub>:48</sub>
-    - `bool get isHealthy => …`  <sub>:64</sub>
-    - `bool get hasIssue => …`  <sub>:68</sub>
+  <sub>class · application/service_health.dart:48</sub>
+    - `const EndpointHealthSnapshot({ required this.endpoint, this.state = EndpointHealthState.idle, this.latencyMs, this.failure, this.updatedAt, this.inFlight = 0, });`  <sub>:49</sub>
+    - `bool get isHealthy => …`  <sub>:65</sub>
+    - `bool get hasIssue => …`  <sub>:69</sub>
 - `class ServiceHealthTracker extends SafeChangeNotifier` — Passive, privacy-preserving in-memory telemetry of upstream endpoint status.
-  <sub>class · application/service_health.dart:78</sub>
-    - `static final shared = ServiceHealthTracker();`  <sub>:82</sub>
-    - `final DateTime Function() _clock;`  <sub>:84</sub>
-    - `EndpointHealthSnapshot snapshotOf(ServiceEndpointId id) => …`  <sub>:91</sub>
-    - `List<EndpointHealthSnapshot> get snapshots => …`  <sub>:94</sub>
-    - `List<EndpointHealthSnapshot> get loadingSnapshots => …`  <sub>:98</sub>
-    - `int get loadingCount => …`  <sub>:104</sub>
-    - `int get healthyCount => …`  <sub>:106</sub>
-    - `int get degradedCount => …`  <sub>:108</sub>
-    - `bool get hasSessionExpired => …`  <sub>:110</sub>
-    - `int get observedCount => …`  <sub>:113</sub>
-    - `DateTime? get lastUpdatedAt {…}`  <sub>:117</sub>
-    - `void clear() {…}`  <sub>:151</sub>
+  <sub>class · application/service_health.dart:79</sub>
+    - `static final shared = ServiceHealthTracker();`  <sub>:83</sub>
+    - `final DateTime Function() _clock;`  <sub>:85</sub>
+    - `EndpointHealthSnapshot snapshotOf(ServiceEndpointId id) => …`  <sub>:92</sub>
+    - `List<EndpointHealthSnapshot> get snapshots => …`  <sub>:95</sub>
+    - `List<EndpointHealthSnapshot> get loadingSnapshots => …`  <sub>:99</sub>
+    - `int get loadingCount => …`  <sub>:105</sub>
+    - `int get healthyCount => …`  <sub>:107</sub>
+    - `int get degradedCount => …`  <sub>:109</sub>
+    - `bool get hasSessionExpired => …`  <sub>:111</sub>
+    - `int get observedCount => …`  <sub>:114</sub>
+    - `DateTime? get lastUpdatedAt {…}`  <sub>:118</sub>
+    - `void clear() {…}`  <sub>:152</sub>
 
 ## application/session_memory_cache.dart
 

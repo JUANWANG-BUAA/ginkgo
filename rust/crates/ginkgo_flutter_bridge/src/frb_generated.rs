@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -621819471;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1704106524;
 
 // Section: executor
 
@@ -926,6 +926,49 @@ fn wire__crate__api__live__learning__course_resources_at_impl(
         },
     )
 }
+fn wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "delete_cloud_print_job",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::cloud_print::delete_cloud_print_job(
+                                api_expected_account,
+                                api_job_id,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__homework__download_homework_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -1772,6 +1815,135 @@ fn wire__crate__api__live__classroom__load_classrooms_impl(
                         let output_ok = Result::<_, ()>::Ok(
                             crate::api::live::classroom::load_classrooms(api_scope, api_query)
                                 .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__cloud_print__load_cloud_print_jobs_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_cloud_print_jobs",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::cloud_print::load_cloud_print_jobs(
+                                api_expected_account,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__cloud_print__load_cloud_print_preview_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_cloud_print_preview",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_job_id = <String>::sse_decode(&mut deserializer);
+            let api_raw_create_time = <String>::sse_decode(&mut deserializer);
+            let api_page = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::cloud_print::load_cloud_print_preview(
+                                api_expected_account,
+                                api_job_id,
+                                api_raw_create_time,
+                                api_page,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__cloud_print__load_cloud_print_stations_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_cloud_print_stations",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::cloud_print::load_cloud_print_stations(
+                                api_expected_account,
+                            )
+                            .await,
                         )?;
                         Ok(output_ok)
                     })()
@@ -4282,6 +4454,55 @@ fn wire__crate__api__live__switch_verified_route_impl(
         },
     )
 }
+fn wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "upload_cloud_print_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            let api_options = <crate::api::live::cloud_print::CloudPrintOptionsDto>::sse_decode(
+                &mut deserializer,
+            );
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::cloud_print::upload_cloud_print_file(
+                                api_expected_account,
+                                api_name,
+                                api_bytes,
+                                api_options,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__homework__upload_homework_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -5308,6 +5529,168 @@ impl SseDecode for crate::api::mirror::ClassroomSort {
             1 => crate::api::mirror::ClassroomSort::Availability,
             2 => crate::api::mirror::ClassroomSort::Consecutive,
             _ => unreachable!("Invalid variant for ClassroomSort: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintColorDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::cloud_print::CloudPrintColorDto::BlackWhite,
+            1 => crate::api::live::cloud_print::CloudPrintColorDto::Color,
+            _ => unreachable!("Invalid variant for CloudPrintColorDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintDuplexDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::cloud_print::CloudPrintDuplexDto::Simplex,
+            1 => crate::api::live::cloud_print::CloudPrintDuplexDto::ShortEdge,
+            2 => crate::api::live::cloud_print::CloudPrintDuplexDto::LongEdge,
+            _ => unreachable!("Invalid variant for CloudPrintDuplexDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintJobDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_date = <String>::sse_decode(deserializer);
+        let mut var_time = <String>::sse_decode(deserializer);
+        let mut var_rawCreateTime = <String>::sse_decode(deserializer);
+        let mut var_pages = <Option<u32>>::sse_decode(deserializer);
+        let mut var_copies = <u32>::sse_decode(deserializer);
+        return crate::api::live::cloud_print::CloudPrintJobDto {
+            id: var_id,
+            name: var_name,
+            date: var_date,
+            time: var_time,
+            raw_create_time: var_rawCreateTime,
+            pages: var_pages,
+            copies: var_copies,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintJobsResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_jobs =
+            <Vec<crate::api::live::cloud_print::CloudPrintJobDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::cloud_print::CloudPrintJobsResponse {
+            jobs: var_jobs,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintOptionsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_color =
+            <crate::api::live::cloud_print::CloudPrintColorDto>::sse_decode(deserializer);
+        let mut var_paper =
+            <crate::api::live::cloud_print::CloudPrintPaperDto>::sse_decode(deserializer);
+        let mut var_duplex =
+            <crate::api::live::cloud_print::CloudPrintDuplexDto>::sse_decode(deserializer);
+        let mut var_copies = <u32>::sse_decode(deserializer);
+        let mut var_pageFrom = <Option<u32>>::sse_decode(deserializer);
+        let mut var_pageTo = <Option<u32>>::sse_decode(deserializer);
+        let mut var_convertJpegToPdf = <bool>::sse_decode(deserializer);
+        return crate::api::live::cloud_print::CloudPrintOptionsDto {
+            color: var_color,
+            paper: var_paper,
+            duplex: var_duplex,
+            copies: var_copies,
+            page_from: var_pageFrom,
+            page_to: var_pageTo,
+            convert_jpeg_to_pdf: var_convertJpegToPdf,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintPaperDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::cloud_print::CloudPrintPaperDto::Auto,
+            1 => crate::api::live::cloud_print::CloudPrintPaperDto::A4,
+            2 => crate::api::live::cloud_print::CloudPrintPaperDto::A3,
+            _ => unreachable!("Invalid variant for CloudPrintPaperDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintPreviewResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_pngBytes = <Option<Vec<u8>>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::cloud_print::CloudPrintPreviewResponse {
+            png_bytes: var_pngBytes,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintStationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_group = <Option<String>>::sse_decode(deserializer);
+        let mut var_state =
+            <crate::api::live::cloud_print::CloudPrintStationStateDto>::sse_decode(deserializer);
+        let mut var_papers = <Vec<String>>::sse_decode(deserializer);
+        let mut var_capabilities = <Vec<String>>::sse_decode(deserializer);
+        return crate::api::live::cloud_print::CloudPrintStationDto {
+            name: var_name,
+            group: var_group,
+            state: var_state,
+            papers: var_papers,
+            capabilities: var_capabilities,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintStationStateDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::cloud_print::CloudPrintStationStateDto::Idle,
+            1 => crate::api::live::cloud_print::CloudPrintStationStateDto::Busy,
+            2 => crate::api::live::cloud_print::CloudPrintStationStateDto::Unavailable,
+            3 => crate::api::live::cloud_print::CloudPrintStationStateDto::Closed,
+            _ => unreachable!("Invalid variant for CloudPrintStationStateDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::cloud_print::CloudPrintStationsResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_stations =
+            <Vec<crate::api::live::cloud_print::CloudPrintStationDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::cloud_print::CloudPrintStationsResponse {
+            stations: var_stations,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
         };
     }
 }
@@ -6990,6 +7373,32 @@ impl SseDecode for Vec<crate::api::mirror::ClassroomRow> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::mirror::ClassroomRow>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::cloud_print::CloudPrintJobDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::cloud_print::CloudPrintJobDto>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::cloud_print::CloudPrintStationDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(
+                <crate::api::live::cloud_print::CloudPrintStationDto>::sse_decode(deserializer),
+            );
         }
         return ans_;
     }
@@ -9137,369 +9546,399 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__live__homework__download_homework_file_impl(
+        21 => wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__live__tasks__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
-        23 => wire__crate__api__live__cgyy__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__live__snapshots__export_learning_snapshots_impl(
+        22 => wire__crate__api__live__homework__download_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__live__homework__homework_capabilities_impl(
+        23 => wire__crate__api__live__tasks__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
+        24 => wire__crate__api__live__cgyy__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        25 => wire__crate__api__live__snapshots__export_learning_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__live__homework__homework_file_workspace_impl(
+        26 => wire__crate__api__live__homework__homework_capabilities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__live__snapshots__import_learning_snapshots_impl(
+        27 => wire__crate__api__live__homework__homework_file_workspace_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__mirror__init_app_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__live__last_verified_route_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__live__learning__learning_courses_impl(
+        28 => wire__crate__api__live__snapshots__import_learning_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__live__bykc__load_bykc_impl(port, ptr, rust_vec_len, data_len),
-        33 => {
+        29 => wire__crate__api__mirror__init_app_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__live__last_verified_route_impl(port, ptr, rust_vec_len, data_len),
+        31 => wire__crate__api__live__learning__learning_courses_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        33 => wire__crate__api__live__bykc__load_bykc_impl(port, ptr, rust_vec_len, data_len),
+        34 => {
             wire__crate__api__live__bykc__load_bykc_chosen_impl(port, ptr, rust_vec_len, data_len)
         }
-        34 => wire__crate__api__live__bykc__load_bykc_statistics_impl(
+        35 => wire__crate__api__live__bykc__load_bykc_statistics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        35 => wire__crate__api__live__campus_info__load_campus_activities_impl(
+        36 => wire__crate__api__live__campus_info__load_campus_activities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__live__campus_info__load_campus_card_balance_impl(
+        37 => wire__crate__api__live__campus_info__load_campus_card_balance_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__live__campus_info__load_career_events_impl(
+        38 => wire__crate__api__live__campus_info__load_career_events_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__live__cgyy__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        39 => wire__crate__api__live__checkin__load_checkin_on_date_impl(
+        39 => wire__crate__api__live__cgyy__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        40 => wire__crate__api__live__checkin__load_checkin_on_date_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        40 => wire__crate__api__live__checkin__load_checkin_today_impl(
+        41 => wire__crate__api__live__checkin__load_checkin_today_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__live__classroom__load_classrooms_impl(
+        42 => wire__crate__api__live__classroom__load_classrooms_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__live__bykc__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
-        43 => wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
+        43 => wire__crate__api__live__cloud_print__load_cloud_print_jobs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
+        44 => wire__crate__api__live__cloud_print__load_cloud_print_preview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
+        45 => wire__crate__api__live__cloud_print__load_cloud_print_stations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__live__cgyy__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__mirror__load_demo_checkin_impl(port, ptr, rust_vec_len, data_len),
-        48 => {
+        46 => wire__crate__api__live__bykc__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        48 => wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        49 => wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        50 => wire__crate__api__live__cgyy__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        51 => wire__crate__api__mirror__load_demo_checkin_impl(port, ptr, rust_vec_len, data_len),
+        52 => {
             wire__crate__api__mirror__load_demo_checkin_qr_impl(port, ptr, rust_vec_len, data_len)
         }
-        49 => {
+        53 => {
             wire__crate__api__mirror__load_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
-        50 => wire__crate__api__mirror__load_demo_grades_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__live__graduate__load_demo_graduate_impl(
+        54 => wire__crate__api__mirror__load_demo_grades_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__live__graduate__load_demo_graduate_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__live__graduate__load_demo_graduate_status_impl(
+        56 => wire__crate__api__live__graduate__load_demo_graduate_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__mirror__load_demo_homework_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__mirror__load_demo_library_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__live__library__load_demo_library_history_impl(
+        57 => wire__crate__api__mirror__load_demo_homework_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__mirror__load_demo_library_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__live__library__load_demo_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__live__library__load_demo_library_stats_impl(
+        60 => wire__crate__api__live__library__load_demo_library_stats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => wire__crate__api__live__campus_info__load_demo_notices_impl(
+        61 => wire__crate__api__live__campus_info__load_demo_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        58 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
-        60 => wire__crate__api__live__finance__load_finance_incomes_impl(
+        62 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
+        64 => wire__crate__api__live__finance__load_finance_incomes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        61 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
+        65 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__live__academic__load_grade_terms_impl(
+        66 => wire__crate__api__live__academic__load_grade_terms_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        63 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
+        67 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
+        68 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => wire__crate__api__live__graduate__load_graduate_part_impl(
+        69 => wire__crate__api__live__graduate__load_graduate_part_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        66 => {
+        70 => {
             wire__crate__api__live__homework__load_homework_impl(port, ptr, rust_vec_len, data_len)
         }
-        67 => wire__crate__api__live__homework__load_homework_detail_impl(
+        71 => wire__crate__api__live__homework__load_homework_detail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__live__library__load_library_areas_impl(
+        72 => wire__crate__api__live__library__load_library_areas_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        69 => wire__crate__api__live__library__load_library_bookings_impl(
+        73 => wire__crate__api__live__library__load_library_bookings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        70 => wire__crate__api__live__public_catalog__load_library_books_impl(
+        74 => wire__crate__api__live__public_catalog__load_library_books_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        71 => wire__crate__api__live__library__load_library_history_impl(
+        75 => wire__crate__api__live__library__load_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
+        76 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__live__library_loans__load_library_loans_impl(
+        77 => wire__crate__api__live__library_loans__load_library_loans_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => wire__crate__api__live__library__load_library_seats_impl(
+        78 => wire__crate__api__live__library__load_library_seats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        75 => wire__crate__api__live__library__load_library_slots_impl(
+        79 => wire__crate__api__live__library__load_library_slots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        76 => wire__crate__api__live__library__load_library_stats_impl(
+        80 => wire__crate__api__live__library__load_library_stats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__live__library__load_library_venues_impl(
+        81 => wire__crate__api__live__library__load_library_venues_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        78 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
+        82 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__live__network_account__load_network_account_impl(
+        83 => wire__crate__api__live__network_account__load_network_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        80 => wire__crate__api__live__campus_info__load_notices_impl(
+        84 => wire__crate__api__live__campus_info__load_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
-        82 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
-        83 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
-        84 => {
+        85 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
+        86 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
+        87 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
+        88 => {
             wire__crate__api__live__academic__load_schedule_impl(port, ptr, rust_vec_len, data_len)
         }
-        85 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
+        89 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
+        90 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        87 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
-        88 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
-        89 => wire__crate__api__live__homework__pending_homework_submissions_impl(
+        91 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
+        92 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
+        93 => wire__crate__api__live__homework__pending_homework_submissions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => wire__crate__api__live__library__perform_library_action_impl(
+        94 => wire__crate__api__live__library__perform_library_action_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        93 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
+        97 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        94 => {
+        98 => {
             wire__crate__api__mirror__query_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
-        95 => wire__crate__api__live__read_background_reminders_impl(
+        99 => wire__crate__api__live__read_background_reminders_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        96 => wire__crate__api__live__homework__reconcile_homework_file_impl(
+        100 => wire__crate__api__live__homework__reconcile_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        97 => wire__crate__api__live__library__reserve_library_seat_impl(
+        101 => wire__crate__api__live__library__reserve_library_seat_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        98 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
+        102 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        99 => wire__crate__api__live__library__resolve_library_qr_impl(
+        103 => wire__crate__api__live__library__resolve_library_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        100 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
-        101 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
+        104 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
+        105 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        102 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
-        103 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
-        105 => wire__crate__api__live__homework__submit_homework_file_impl(
+        106 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
+        107 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
+        109 => wire__crate__api__live__homework__submit_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        106 => {
+        110 => {
             wire__crate__api__live__switch_verified_route_impl(port, ptr, rust_vec_len, data_len)
         }
-        107 => wire__crate__api__live__homework__upload_homework_file_impl(
+        111 => wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        108 => wire__crate__api__live__verify_credential_storage_impl(
+        112 => wire__crate__api__live__homework__upload_homework_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        113 => wire__crate__api__live__verify_credential_storage_impl(
             port,
             ptr,
             rust_vec_len,
@@ -9519,22 +9958,22 @@ fn pde_ffi_dispatcher_sync_impl(
     match func_id {
         3 => wire__crate__api__rules__checkin_sign_in_window_impl(ptr, rust_vec_len, data_len),
         4 => wire__crate__api__rules__classify_homework_deadline_impl(ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__live__library_loans__library_loans_portal_url_impl(
+        32 => wire__crate__api__live__library_loans__library_loans_portal_url_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        91 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
+        95 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
+        96 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        104 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
+        108 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -10768,6 +11207,236 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::mirror::ClassroomSort>
     for crate::api::mirror::ClassroomSort
 {
     fn into_into_dart(self) -> crate::api::mirror::ClassroomSort {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintColorDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::BlackWhite => 0.into_dart(),
+            Self::Color => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintColorDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintColorDto>
+    for crate::api::live::cloud_print::CloudPrintColorDto
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintColorDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintDuplexDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Simplex => 0.into_dart(),
+            Self::ShortEdge => 1.into_dart(),
+            Self::LongEdge => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintDuplexDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintDuplexDto>
+    for crate::api::live::cloud_print::CloudPrintDuplexDto
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintDuplexDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintJobDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.date.into_into_dart().into_dart(),
+            self.time.into_into_dart().into_dart(),
+            self.raw_create_time.into_into_dart().into_dart(),
+            self.pages.into_into_dart().into_dart(),
+            self.copies.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintJobDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintJobDto>
+    for crate::api::live::cloud_print::CloudPrintJobDto
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintJobDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintJobsResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.jobs.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintJobsResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintJobsResponse>
+    for crate::api::live::cloud_print::CloudPrintJobsResponse
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintJobsResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintOptionsDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.color.into_into_dart().into_dart(),
+            self.paper.into_into_dart().into_dart(),
+            self.duplex.into_into_dart().into_dart(),
+            self.copies.into_into_dart().into_dart(),
+            self.page_from.into_into_dart().into_dart(),
+            self.page_to.into_into_dart().into_dart(),
+            self.convert_jpeg_to_pdf.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintOptionsDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintOptionsDto>
+    for crate::api::live::cloud_print::CloudPrintOptionsDto
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintOptionsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintPaperDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Auto => 0.into_dart(),
+            Self::A4 => 1.into_dart(),
+            Self::A3 => 2.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintPaperDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintPaperDto>
+    for crate::api::live::cloud_print::CloudPrintPaperDto
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintPaperDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintPreviewResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.png_bytes.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintPreviewResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintPreviewResponse>
+    for crate::api::live::cloud_print::CloudPrintPreviewResponse
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintPreviewResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintStationDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.group.into_into_dart().into_dart(),
+            self.state.into_into_dart().into_dart(),
+            self.papers.into_into_dart().into_dart(),
+            self.capabilities.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintStationDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintStationDto>
+    for crate::api::live::cloud_print::CloudPrintStationDto
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintStationDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintStationStateDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Idle => 0.into_dart(),
+            Self::Busy => 1.into_dart(),
+            Self::Unavailable => 2.into_dart(),
+            Self::Closed => 3.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintStationStateDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintStationStateDto>
+    for crate::api::live::cloud_print::CloudPrintStationStateDto
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintStationStateDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::cloud_print::CloudPrintStationsResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.stations.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::cloud_print::CloudPrintStationsResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::cloud_print::CloudPrintStationsResponse>
+    for crate::api::live::cloud_print::CloudPrintStationsResponse
+{
+    fn into_into_dart(self) -> crate::api::live::cloud_print::CloudPrintStationsResponse {
         self
     }
 }
@@ -14176,6 +14845,143 @@ impl SseEncode for crate::api::mirror::ClassroomSort {
     }
 }
 
+impl SseEncode for crate::api::live::cloud_print::CloudPrintColorDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::cloud_print::CloudPrintColorDto::BlackWhite => 0,
+                crate::api::live::cloud_print::CloudPrintColorDto::Color => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintDuplexDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::cloud_print::CloudPrintDuplexDto::Simplex => 0,
+                crate::api::live::cloud_print::CloudPrintDuplexDto::ShortEdge => 1,
+                crate::api::live::cloud_print::CloudPrintDuplexDto::LongEdge => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintJobDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <String>::sse_encode(self.date, serializer);
+        <String>::sse_encode(self.time, serializer);
+        <String>::sse_encode(self.raw_create_time, serializer);
+        <Option<u32>>::sse_encode(self.pages, serializer);
+        <u32>::sse_encode(self.copies, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintJobsResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::live::cloud_print::CloudPrintJobDto>>::sse_encode(self.jobs, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintOptionsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::live::cloud_print::CloudPrintColorDto>::sse_encode(self.color, serializer);
+        <crate::api::live::cloud_print::CloudPrintPaperDto>::sse_encode(self.paper, serializer);
+        <crate::api::live::cloud_print::CloudPrintDuplexDto>::sse_encode(self.duplex, serializer);
+        <u32>::sse_encode(self.copies, serializer);
+        <Option<u32>>::sse_encode(self.page_from, serializer);
+        <Option<u32>>::sse_encode(self.page_to, serializer);
+        <bool>::sse_encode(self.convert_jpeg_to_pdf, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintPaperDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::cloud_print::CloudPrintPaperDto::Auto => 0,
+                crate::api::live::cloud_print::CloudPrintPaperDto::A4 => 1,
+                crate::api::live::cloud_print::CloudPrintPaperDto::A3 => 2,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintPreviewResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<Vec<u8>>>::sse_encode(self.png_bytes, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintStationDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.name, serializer);
+        <Option<String>>::sse_encode(self.group, serializer);
+        <crate::api::live::cloud_print::CloudPrintStationStateDto>::sse_encode(
+            self.state, serializer,
+        );
+        <Vec<String>>::sse_encode(self.papers, serializer);
+        <Vec<String>>::sse_encode(self.capabilities, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintStationStateDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::cloud_print::CloudPrintStationStateDto::Idle => 0,
+                crate::api::live::cloud_print::CloudPrintStationStateDto::Busy => 1,
+                crate::api::live::cloud_print::CloudPrintStationStateDto::Unavailable => 2,
+                crate::api::live::cloud_print::CloudPrintStationStateDto::Closed => 3,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::cloud_print::CloudPrintStationsResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::live::cloud_print::CloudPrintStationDto>>::sse_encode(
+            self.stations,
+            serializer,
+        );
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
 impl SseEncode for crate::api::live::library::CountPairDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15386,6 +16192,26 @@ impl SseEncode for Vec<crate::api::mirror::ClassroomRow> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::mirror::ClassroomRow>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::live::cloud_print::CloudPrintJobDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::live::cloud_print::CloudPrintJobDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::live::cloud_print::CloudPrintStationDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::live::cloud_print::CloudPrintStationDto>::sse_encode(item, serializer);
         }
     }
 }

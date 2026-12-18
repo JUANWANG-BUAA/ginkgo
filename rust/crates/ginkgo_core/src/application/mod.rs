@@ -27,6 +27,7 @@ impl<U> Workspace<U> {
 mod academic;
 mod campus;
 mod cgyy;
+mod cloud_print;
 pub mod graduate_credit_map;
 mod homework;
 mod learning;

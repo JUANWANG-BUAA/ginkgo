@@ -1,5 +1,9 @@
 # Rust + Flutter 镜像实施现状
 
+2026-12-17 工作树（未发布，零冻结文件改动）：在不修改 `docs/network-freeze.json` 任何冻结文件的前提下，完成 **图书馆云打印（`print.lib.buaa.edu.cn`）** 全栈分层接入。
+- **Rust 领域 / 上游 / 核心 / FFI 桥接**：新增 `ginkgo_domain`（`features/cloud_print.rs`、`ports/cloud_print.rs`）、`ginkgo_upstream`（`codecs/cloud_print.rs` 含零依赖纯 Rust JPEG→单页 PDF 1.4 封装、`adapters/cloud_print_http.rs` 复用冻结 `HttpTransport` 与隔离内存打印站 Cookie 会话、`services/cloud_print_service.rs` 与 `services/module_state.rs` 隔离状态清理）、`ginkgo_core`（`application/cloud_print.rs`）及 `ginkgo_flutter_bridge`（`api/live/cloud_print.rs` 5 个账号绑定类型化命令，上传与队列读独立排他避免慢查询阻塞上传），并同步 `fixtures/cloud_print/` 合成契约样例与 FRB 绑定。
+- **Flutter 应用 / 基础设施 / UI**：新增 `application/cloud_print.dart`、`infrastructure/{native,demo}_cloud_print.dart`、`PlatformActions.cloudPrintFilesPicker`、`features/cloud_print/`（多文件选择与格式校验、打印参数配置、JPEG 转 PDF 开关、上传/删除二次确认、逐页 PNG 缩放预览、打印点分组状态与官网入口降级），并登记于 `workspace_catalog.dart`、`service_search.dart` 与 `LibraryPage` 快捷入口；严禁接入充值或资金接口，文件字节与预览图仅内存不落盘。当前仅完成匿名静态/协议核验、Rust/Flutter 离线合成回归、全量门禁与正常入口 Android ARM64 Debug APK 构建；真实校园账号读写与真机验收仍待执行，Android 正式发布 readiness 保持 `blocked`。
+
 2026-12-13 发布更新（Beta.13：`0.1.0-beta.13+23`，`android-v0.1.0-beta.13` / `desktop-v0.1.0-beta.13`）：
 
 - 以下 2026-12-11 至 2026-12-13 的图书馆扫码、Rust Edition 2024 与会话栈加固、并发无感续期合流、课表离线缓存去重、自建课程按学期绑定与损坏保护、跨页作业共享同步、离线连接状态条及单 ABI Android 打包收窄已随 **Beta.13** 三端同步公开，并同步完成 CI/CD 缓存/并行桌面流水线优化与历史集成测试修复。

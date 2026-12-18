@@ -12,6 +12,7 @@
 - [cgyy](#cgyy) (10)
 - [checkin](#checkin) (6)
 - [classroom](#classroom) (1)
+- [cloud_print](#cloudprint) (6)
 - [evaluation](#evaluation) (5)
 - [finance](#finance) (4)
 - [grades](#grades) (1)
@@ -102,6 +103,21 @@
 
 - `pub fn parse_upstream_response(value: Value) -> Result<BTreeMap<String, Vec<Room>>, AppError> {…}` — Decode the documented `buaafreeclass/search1` envelope without treating a
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/classroom.rs:20</sub>
+
+## cloud_print
+
+- `pub fn parse_envelope(status: u16, body: &str) -> Result<Value, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cloud_print.rs:9</sub>
+- `pub fn parse_auth_account(envelope: &Value) -> Result<String, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cloud_print.rs:28</sub>
+- `pub fn parse_jobs(envelope: &Value) -> Result<Vec<CloudPrintJob>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cloud_print.rs:39</sub>
+- `pub fn parse_preview_png(envelope: &Value) -> Result<Vec<u8>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cloud_print.rs:91</sub>
+- `pub fn parse_stations( groups_envelope: &Value, devices_envelope: &Value, ) -> Result<Vec<CloudPrintStation>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cloud_print.rs:104</sub>
+- `pub fn wrap_jpeg_as_single_page_pdf(jpeg: &[u8], paper: CloudPrintPaper) -> Option<Vec<u8>> {…}` — Wraps a standard 8-bit RGB or grayscale JPEG into a single-page PDF 1.4
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/cloud_print.rs:178</sub>
 
 ## evaluation
 

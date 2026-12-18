@@ -30,8 +30,8 @@
 
 - `class LibraryBentoGrid extends StatelessWidget` — Tactile 2×2 Bento action deck for the Library tab.
   <sub>class · features/library/library_action_grid.dart:11</sub>
-    - `const LibraryBentoGrid({ super.key, required this.onFindSeats, required this.onOpenBooks, required this.onOpenStats, this.onOpenLoans, });`  <sub>:12</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:26</sub>
+    - `const LibraryBentoGrid({ super.key, required this.onFindSeats, required this.onOpenBooks, required this.onOpenStats, this.onOpenLoans, this.onOpenCloudPrint, });`  <sub>:12</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:28</sub>
 
 ## features/library/library_area_page.dart
 
@@ -129,8 +129,8 @@
 
 - `class LibraryPage extends StatefulWidget` — Library hierarchy and explicit, single-attempt booking actions.
   <sub>class · features/library/library_page.dart:25</sub>
-    - `const LibraryPage({ super.key, required this.service, this.platformActions = const PlatformActions(), this.onOpenLoans, });`  <sub>:26</sub>
-    - `State<LibraryPage> createState() => …`  <sub>:36</sub>
+    - `const LibraryPage({ super.key, required this.service, this.platformActions = const PlatformActions(), this.onOpenLoans, this.onOpenCloudPrint, });`  <sub>:26</sub>
+    - `State<LibraryPage> createState() => …`  <sub>:38</sub>
 
 ## features/library/library_scan_flow.dart
 

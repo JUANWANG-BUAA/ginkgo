@@ -115,10 +115,11 @@ class ServiceDirectory extends StatelessWidget {
       _section(
         context,
         header: '空间资源',
-        destinationIds: const ['cgyy', 'classroom'],
+        destinationIds: const ['cgyy', 'classroom', 'cloud-print'],
         children: [
           _destination(context, 'cgyy', GinkgoColors.resourcePurple),
           _destination(context, 'classroom', GinkgoColors.resourceTeal),
+          _destination(context, 'cloud-print', GinkgoColors.resourceBlue),
         ],
       ),
       _section(

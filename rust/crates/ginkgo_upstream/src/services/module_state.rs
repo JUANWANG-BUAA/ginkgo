@@ -8,7 +8,11 @@ use super::{
     homework_submission_service::HomeworkFiles,
     snapshots::ReadSnapshots,
 };
-use crate::{auth::session::RouteMode, codecs::checkin::IClassSession, foundation::mutex::Mutex};
+use crate::{
+    auth::session::{RouteMode, SessionCookies},
+    codecs::checkin::IClassSession,
+    foundation::mutex::Mutex,
+};
 use std::{
     collections::{BTreeMap, VecDeque},
     sync::Arc,
@@ -105,6 +109,8 @@ pub(crate) struct ModuleTokens {
     pub cgyy_booking: Option<BookingContext>,
     /// UBAA remembers a successful GSMIS source for this authenticated lifetime.
     pub graduate_schedule: bool,
+    /// Isolated in-memory print-station cookies scoped to `(generation, route)`.
+    pub cloud_print_cookies: Option<SessionCookies>,
 }
 
 #[derive(Default)]
@@ -142,6 +148,10 @@ pub(crate) struct ModuleRuntimeState {
     // In-memory safety journal, deliberately outside the resettable tokens/Identity.
     pub cgyy_safety: Mutex<BTreeMap<String, BookingSafety>>,
     pub cgyy_mutation_gate: tokio::sync::Mutex<()>,
+    /// Serializes isolated cloud-print session establishment.
+    pub cloud_print_auth_gate: tokio::sync::Mutex<()>,
+    /// Serializes non-idempotent cloud-print uploads and deletions.
+    pub cloud_print_write_gate: tokio::sync::Mutex<()>,
     /// Bounded ledger of authorized same-account `silent_login()` generation
     /// transitions so concurrent reads reconcile cleanly without loosening
     /// sign-out / account-switch / `A -> B -> A` fail-closed isolation.
@@ -158,6 +168,7 @@ impl ModuleRuntimeState {
             let mut scoped = self.tokens.lock();
             scoped.value.cgyy_token = None;
             scoped.value.cgyy_booking = None;
+            scoped.value.cloud_print_cookies = None;
         }
         *self.checkin_progress.lock() = Default::default();
     }

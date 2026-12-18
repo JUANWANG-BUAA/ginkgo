@@ -13,6 +13,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/cgyy_decode.dart](#infrastructurecgyydecodedart) (2)
 - [infrastructure/checkin_qr_saver.dart](#infrastructurecheckinqrsaverdart) (3)
 - [infrastructure/course_visibility_file_store.dart](#infrastructurecoursevisibilityfilestoredart) (1)
+- [infrastructure/demo_cloud_print.dart](#infrastructuredemocloudprintdart) (1)
 - [infrastructure/demo_evaluation.dart](#infrastructuredemoevaluationdart) (1)
 - [infrastructure/demo_finance.dart](#infrastructuredemofinancedart) (1)
 - [infrastructure/demo_graduate_credit_map.dart](#infrastructuredemograduatecreditmapdart) (1)
@@ -24,7 +25,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/display_preferences_file_store.dart](#infrastructuredisplaypreferencesfilestoredart) (1)
 - [infrastructure/graduate_credit_map_payload.dart](#infrastructuregraduatecreditmappayloaddart) (1)
 - [infrastructure/graduate_decode.dart](#infrastructuregraduatedecodedart) (1)
-- [infrastructure/homework_file_io.dart](#infrastructurehomeworkfileiodart) (6)
+- [infrastructure/homework_file_io.dart](#infrastructurehomeworkfileiodart) (7)
 - [infrastructure/learning_file_actions.dart](#infrastructurelearningfileactionsdart) (1)
 - [infrastructure/learning_snapshot_store.dart](#infrastructurelearningsnapshotstoredart) (4)
 - [infrastructure/library_books_decode.dart](#infrastructurelibrarybooksdecodedart) (1)
@@ -40,6 +41,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/native_campus_info.dart](#infrastructurenativecampusinfodart) (1)
 - [infrastructure/native_career.dart](#infrastructurenativecareerdart) (2)
 - [infrastructure/native_cgyy_bykc.dart](#infrastructurenativecgyybykcdart) (1)
+- [infrastructure/native_cloud_print.dart](#infrastructurenativecloudprintdart) (4)
 - [infrastructure/native_command.dart](#infrastructurenativecommanddart) (1)
 - [infrastructure/native_evaluation.dart](#infrastructurenativeevaluationdart) (2)
 - [infrastructure/native_finance.dart](#infrastructurenativefinancedart) (2)
@@ -116,6 +118,16 @@ native/demo 适配器、运行时与持久化实现。
     - `Future<void> write(Set<String> value) async {…}`  <sub>:41</sub>
     - `CourseVisibility createController() => …`  <sub>:45</sub>
 
+## infrastructure/demo_cloud_print.dart
+
+- `mixin DemoCloudPrint implements CloudPrintGateway`
+  <sub>mixin · infrastructure/demo_cloud_print.dart:12</sub>
+    - `Future<CloudPrintJobsRead> loadCloudPrintJobs() async => …`  <sub>:14</sub>
+    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, }) async => …`  <sub>:39</sub>
+    - `Future<CloudPrintStationsRead> loadCloudPrintStations() async => …`  <sub>:46</sub>
+    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, }) async => …`  <sub>:74</sub>
+    - `Future<MutationResponse> deleteCloudPrintJob(String jobId) async => …`  <sub>:84</sub>
+
 ## infrastructure/demo_evaluation.dart
 
 - `mixin DemoEvaluation implements TeachingEvaluationGateway`
@@ -160,7 +172,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/demo_mirror_service.dart
 
 - `final class DemoMirrorService`
-  <sub>class · infrastructure/demo_mirror_service.dart:45</sub>
+  <sub>class · infrastructure/demo_mirror_service.dart:46</sub>
 
 ## infrastructure/demo_network_account.dart
 
@@ -190,22 +202,24 @@ native/demo 适配器、运行时与持久化实现。
 
 - `Future<XFile?> pickHomeworkFile() => …`
   <sub>function · infrastructure/homework_file_io.dart:9</sub>
-- `Future<FileSaveResult> saveAndOpenSchoolFile( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) => …`
+- `Future<List<XFile>> pickCloudPrintFiles() => …`
   <sub>function · infrastructure/homework_file_io.dart:11</sub>
+- `Future<FileSaveResult> saveAndOpenSchoolFile( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) => …`
+  <sub>function · infrastructure/homework_file_io.dart:13</sub>
 - `class SchoolFileSaveService` — Selection and byte commit are separate so a dismissed page/account never
-  <sub>class · infrastructure/homework_file_io.dart:24</sub>
-    - `const SchoolFileSaveService() : _select = _selectDestination;`  <sub>:25</sub>
-    - `Future<FileSaveResult> save( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) async {…}`  <sub>:31</sub>
+  <sub>class · infrastructure/homework_file_io.dart:26</sub>
+    - `const SchoolFileSaveService() : _select = _selectDestination;`  <sub>:27</sub>
+    - `Future<FileSaveResult> save( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) async {…}`  <sub>:33</sub>
 - `typedef SchoolFileDestinationPicker = Future<SchoolFileDestination?> Function(`
-  <sub>typedef · infrastructure/homework_file_io.dart:82</sub>
+  <sub>typedef · infrastructure/homework_file_io.dart:84</sub>
 - `class SchoolFileDestination` — Opaque local selection capability. Production never accepts a caller URI.
-  <sub>class · infrastructure/homework_file_io.dart:88</sub>
-    - `const SchoolFileDestination({ required this.commit, required this.discard, this.open, });`  <sub>:89</sub>
-    - `final Future<void> Function(Uint8List bytes) commit;`  <sub>:94</sub>
-    - `final Future<void> Function() discard;`  <sub>:95</sub>
-    - `final Future<FileOpenStatus> Function()? open;`  <sub>:96</sub>
+  <sub>class · infrastructure/homework_file_io.dart:90</sub>
+    - `const SchoolFileDestination({ required this.commit, required this.discard, this.open, });`  <sub>:91</sub>
+    - `final Future<void> Function(Uint8List bytes) commit;`  <sub>:96</sub>
+    - `final Future<void> Function() discard;`  <sub>:97</sub>
+    - `final Future<FileOpenStatus> Function()? open;`  <sub>:98</sub>
 - `String safeSchoolFileName(String raw) {…}`
-  <sub>function · infrastructure/homework_file_io.dart:99</sub>
+  <sub>function · infrastructure/homework_file_io.dart:101</sub>
 
 ## infrastructure/learning_file_actions.dart
 
@@ -355,6 +369,22 @@ native/demo 适配器、运行时与持久化实现。
     - `Future<CgyyLoadRead> cgyy({ required String kind, required int siteId, required String date, required bool forceRefresh, }) => …`  <sub>:50</sub>
     - `Future<CgyyActionResult> executeCgyy(CgyyCommand command) async {…}`  <sub>:77</sub>
 
+## infrastructure/native_cloud_print.dart
+
+- `CloudPrintJobsRead decodeCloudPrintJobs(live.CloudPrintJobsResponse response) => …`
+  <sub>function · infrastructure/native_cloud_print.dart:41</sub>
+- `CloudPrintPreviewRead decodeCloudPrintPreview( live.CloudPrintPreviewResponse response, ) => …`
+  <sub>function · infrastructure/native_cloud_print.dart:60</sub>
+- `CloudPrintStationsRead decodeCloudPrintStations( live.CloudPrintStationsResponse response, ) => …`
+  <sub>function · infrastructure/native_cloud_print.dart:68</sub>
+- `mixin NativeCloudPrint implements CloudPrintGateway`
+  <sub>mixin · infrastructure/native_cloud_print.dart:86</sub>
+    - `Future<CloudPrintJobsRead> loadCloudPrintJobs() async {…}`  <sub>:90</sub>
+    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, }) async {…}`  <sub>:107</sub>
+    - `Future<CloudPrintStationsRead> loadCloudPrintStations() async {…}`  <sub>:133</sub>
+    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, }) async {…}`  <sub>:150</sub>
+    - `Future<MutationResponse> deleteCloudPrintJob(String jobId) async {…}`  <sub>:180</sub>
+
 ## infrastructure/native_command.dart
 
 - `void clearInFlightNativeReads() => …`
@@ -436,7 +466,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_mirror_service.dart
 
 - `final class NativeMirrorService` — Live FRB adapter assembled from focused per-domain native mixins.
-  <sub>class · infrastructure/native_mirror_service.dart:35</sub>
+  <sub>class · infrastructure/native_mirror_service.dart:36</sub>
 
 ## infrastructure/native_navigation_links.dart
 

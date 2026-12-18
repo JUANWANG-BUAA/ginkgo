@@ -1,0 +1,15 @@
+{
+  "contract": "cloud_print.jobs",
+  "version": 1,
+  "source": "synthetic",
+  "input": {
+    "status": 200,
+    "body": {
+      "code": 4,
+      "result": null
+    }
+  },
+  "expected": {
+    "error": "module_auth_required"
+  }
+}

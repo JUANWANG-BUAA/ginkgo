@@ -1,0 +1,34 @@
+{
+  "contract": "cloud_print.jobs",
+  "version": 1,
+  "source": "synthetic",
+  "input": {
+    "status": 200,
+    "body": {
+      "code": 0,
+      "result": [
+        {
+          "dwJobId": 90012,
+          "szJobName": "算法导论作业.pdf",
+          "dwCreateDate": 20261217,
+          "dwCreateTime": 90501,
+          "dwCopies": 2,
+          "szPaperDetail": "[{\"dwBWPages\":4,\"dwColorPages\":1}]"
+        }
+      ]
+    }
+  },
+  "expected": {
+    "jobs": [
+      {
+        "id": "90012",
+        "name": "算法导论作业.pdf",
+        "date": "2026-12-17",
+        "time": "09:05:01",
+        "rawCreateTime": "90501",
+        "pages": 5,
+        "copies": 2
+      }
+    ]
+  }
+}

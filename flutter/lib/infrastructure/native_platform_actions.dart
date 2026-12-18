@@ -16,6 +16,7 @@ const _systemSettings = NativeSystemSettingsService();
 final PlatformActions nativePlatformActions = PlatformActions(
   learningFileSaver: saveLearningFile,
   homeworkFilePicker: pickHomeworkFile,
+  cloudPrintFilesPicker: pickCloudPrintFiles,
   homeworkFileSave: saveAndOpenSchoolFile,
   checkinQrSaver: saveCheckinQrPng,
   galleryImageSaver: saveGalleryImagePng,

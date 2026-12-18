@@ -14,6 +14,7 @@
 - [cgyy_http](#cgyyhttp) (8)
 - [checkin_http](#checkinhttp) (14)
 - [classroom_http](#classroomhttp) (3)
+- [cloud_print_http](#cloudprinthttp) (11)
 - [evaluation_http](#evaluationhttp) (8)
 - [finance_http](#financehttp) (7)
 - [gateway](#gateway) (7)
@@ -141,6 +142,31 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:21</sub>
 - `pub async fn query_classrooms_with_recovery<T: HttpTransport, C: CredentialSource + 'static>( session: &Session<T>, store: std::sync::Arc<C>, account: &str, campus: i32, date: &str, ) -> Result<BTreeMap<String, Vec<Room>>, AppError> {…}` — Retry a classroom read exactly once after a confirmed expired session.
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:59</sub>
+
+## cloud_print_http
+
+- `pub const HOST: &str = "print.lib.buaa.edu.cn";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:29</sub>
+- `pub const ORIGIN: &str = "https://print.lib.buaa.edu.cn";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:30</sub>
+- `pub const PAGE: &str = "https://print.lib.buaa.edu.cn/client/new/cprintPc/cprint.html";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:31</sub>
+- `pub const QUEUE_PAGE: &str = "https://print.lib.buaa.edu.cn/client/new/cprintPc/printDoc.html";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:32</sub>
+- `pub async fn ensure_session<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, expected_account: &str, cached_cookies: Option<&SessionCookies>, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<SessionCookies, AppError> {…}` — Establish or verify an isolated print-station cookie session.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:229</sub>
+- `pub async fn load_jobs<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, cookies: &SessionCookies, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<Vec<CloudPrintJob>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:370</sub>
+- `pub async fn load_preview<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, cookies: &SessionCookies, job_id: &str, raw_create_time: &str, page: u32, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<CloudPrintPreview, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:385</sub>
+- `pub async fn load_stations<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, cookies: &SessionCookies, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<Vec<CloudPrintStation>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:418</sub>
+- `pub async fn upload_file<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, cookies: &SessionCookies, name: &str, mut bytes: Vec<u8>, options: CloudPrintOptions, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> MutationOutcome {…}` — Single non-idempotent upload to `POST /api/client/CloudPrint/Upload`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:441</sub>
+- `pub fn classify_upload_response(response: &HttpResponse) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:564</sub>
+- `pub async fn delete_job<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, cookies: &SessionCookies, job_id: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> MutationOutcome {…}` — Single non-idempotent delete of a queued print job (`POST /api/client/PrintJob/Del`).
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:620</sub>
 
 ## evaluation_http
 

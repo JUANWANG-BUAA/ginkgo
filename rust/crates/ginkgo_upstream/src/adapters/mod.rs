@@ -9,6 +9,7 @@ pub mod campus_card_http;
 pub mod career_http;
 pub mod checkin_http;
 pub mod classroom_http;
+pub mod cloud_print_http;
 pub mod grades_http;
 pub mod graduate_schedule_http;
 pub mod homework_http;

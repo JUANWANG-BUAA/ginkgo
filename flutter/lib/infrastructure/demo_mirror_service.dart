@@ -8,6 +8,7 @@ import '../application/notices.dart';
 import '../application/shuttle.dart';
 import '../application/homework_files.dart';
 
+import 'package:ginkgo_mirror/infrastructure/demo_cloud_print.dart';
 import 'package:ginkgo_mirror/infrastructure/demo_evaluation.dart';
 import 'package:ginkgo_mirror/infrastructure/demo_finance.dart';
 import 'package:ginkgo_mirror/infrastructure/demo_homework_files.dart';
@@ -47,6 +48,7 @@ final class DemoMirrorService
         DemoLearning,
         DemoGraduateCreditMap,
         DemoLibraryLoans,
+        DemoCloudPrint,
         DemoFinance,
         DemoNetworkAccount,
         DemoEvaluation,

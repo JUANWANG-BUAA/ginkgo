@@ -104,7 +104,8 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
         ? ServiceArea.support
         : switch (id) {
             'library-loans' => ServiceArea.books,
-            'library' || 'cgyy' || 'classroom' => ServiceArea.spaces,
+            'library' || 'cloud-print' || 'cgyy' || 'classroom' =>
+              ServiceArea.spaces,
             'campus-card' ||
             'finance-incomes' ||
             'shuttle' ||
@@ -136,6 +137,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'teaching-evaluation' => const ['评教', '学评教', '问卷'],
             'library' => const ['查书', '书目', '馆藏', '座位', '选座'],
             'library-loans' => const ['借书', '借阅', '还书'],
+            'cloud-print' => const ['云打印', '打印', '自助打印', '文印', '图书馆打印', '上传打印'],
             'shuttle' => const ['校车', '班车', '摆渡车'],
             'classroom' => const ['空教室', '自习'],
             'cgyy' => const ['研讨室', '场馆'],
@@ -156,6 +158,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'network-diagnostics' => '查看各模块实时可用性、缓存与响应耗时',
             'library' => '图书馆座位及公开书目入口',
             'library-loans' => '查看本人借阅与应还日期',
+            'cloud-print' => '上传文档至图书馆待打印队列、预览与查看打印点',
             'shuttle' => '校车时刻表与班次',
             'campus-card' => '查看校园卡余额',
             'network-account' => '查看网费余额与校园网流量',
@@ -184,7 +187,8 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
         : id == 'campus-card' ||
               id == 'finance-incomes' ||
               id == 'network-account' ||
-              id == 'library-loans'
+              id == 'library-loans' ||
+              id == 'cloud-print'
         ? '按需读取'
         : '遵循该功能的缓存策略',
   );

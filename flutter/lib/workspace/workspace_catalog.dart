@@ -6,6 +6,7 @@ import 'package:ginkgo_mirror/features/campus_card/campus_card_page.dart';
 import 'package:ginkgo_mirror/features/campus/campus_activities_page.dart';
 import 'package:ginkgo_mirror/features/checkin/checkin_page.dart';
 import 'package:ginkgo_mirror/features/classroom/classroom_page.dart';
+import 'package:ginkgo_mirror/features/cloud_print/cloud_print_page.dart';
 import 'package:ginkgo_mirror/features/career/career_events_page.dart';
 import 'package:ginkgo_mirror/features/cgyy/cgyy_page.dart';
 import 'package:ginkgo_mirror/features/evaluation/evaluation_page.dart';
@@ -221,6 +222,17 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     ),
   ),
   WorkspaceDestination(
+    id: 'cloud-print',
+    title: '图书馆云打印',
+    icon: CupertinoIcons.printer,
+    section: WorkspaceSection.spaces,
+    build: (context) => CloudPrintPage(
+      gateway: context.capabilities.cloudPrint,
+      officialLinks: context.capabilities.studentServiceLinks,
+      platformActions: context.platformActions,
+    ),
+  ),
+  WorkspaceDestination(
     id: 'library',
     title: '图书馆',
     icon: CupertinoIcons.book,
@@ -229,6 +241,7 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
       service: context.service,
       platformActions: context.platformActions,
       onOpenLoans: () => context.openFeature('library-loans'),
+      onOpenCloudPrint: () => context.openFeature('cloud-print'),
     ),
     mobileTab: 3,
   ),

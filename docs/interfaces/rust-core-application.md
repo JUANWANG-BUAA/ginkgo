@@ -11,6 +11,7 @@
 - [bykc_projection](#bykcprojection) (2)
 - [campus](#campus) (7)
 - [cgyy](#cgyy) (4)
+- [cloud_print](#cloudprint) (5)
 - [graduate_credit_map](#graduatecreditmap) (7)
 - [homework](#homework) (10)
 - [learning](#learning) (17)
@@ -90,6 +91,19 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:58</sub>
 - `pub async fn load_cgyy(&self, query: CgyyQuery, force: bool) -> Result<CgyyOutcome, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/cgyy.rs:173</sub>
+
+## cloud_print
+
+- `pub async fn load_cloud_print_jobs(&self) -> Result<Vec<CloudPrintJob>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/cloud_print.rs:9</sub>
+- `pub async fn load_cloud_print_preview( &self, job_id: &str, raw_create_time: &str, page: u32, ) -> Result<CloudPrintPreview, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/cloud_print.rs:13</sub>
+- `pub async fn load_cloud_print_stations(&self) -> Result<Vec<CloudPrintStation>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/cloud_print.rs:28</sub>
+- `pub async fn upload_cloud_print_file( &self, name: &str, bytes: Vec<u8>, options: CloudPrintOptions, ) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/cloud_print.rs:34</sub>
+- `pub async fn delete_cloud_print_job(&self, job_id: &str) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/cloud_print.rs:51</sub>
 
 ## graduate_credit_map
 

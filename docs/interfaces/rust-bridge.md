@@ -16,6 +16,7 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 - [cgyy](#cgyy) (17)
 - [checkin](#checkin) (6)
 - [classroom](#classroom) (1)
+- [cloud_print](#cloudprint) (15)
 - [evaluation](#evaluation) (5)
 - [finance](#finance) (4)
 - [graduate](#graduate) (15)
@@ -408,6 +409,67 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 
 - `pub async fn load_classrooms(scope: LiveScope, query: ClassroomQuery) -> ClassroomResponse {…}`
   <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/classroom.rs:4</sub>
+
+## cloud_print
+
+- `pub enum CloudPrintColorDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:16</sub>
+- `pub enum CloudPrintPaperDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:22</sub>
+- `pub enum CloudPrintDuplexDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:29</sub>
+- `pub struct CloudPrintOptionsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:35</sub>
+    - `color: CloudPrintColorDto`  <sub>:36</sub>
+    - `paper: CloudPrintPaperDto`  <sub>:37</sub>
+    - `duplex: CloudPrintDuplexDto`  <sub>:38</sub>
+    - `copies: u32`  <sub>:39</sub>
+    - `page_from: Option<u32>`  <sub>:40</sub>
+    - `page_to: Option<u32>`  <sub>:41</sub>
+    - `convert_jpeg_to_pdf: bool`  <sub>:42</sub>
+- `pub struct CloudPrintJobDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:45</sub>
+    - `id: String`  <sub>:46</sub>
+    - `name: String`  <sub>:47</sub>
+    - `date: String`  <sub>:48</sub>
+    - `time: String`  <sub>:49</sub>
+    - `raw_create_time: String`  <sub>:50</sub>
+    - `pages: Option<u32>`  <sub>:51</sub>
+    - `copies: u32`  <sub>:52</sub>
+- `pub struct CloudPrintJobsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:55</sub>
+    - `jobs: Vec<CloudPrintJobDto>`  <sub>:56</sub>
+    - `failure: Option<FailureCode>`  <sub>:57</sub>
+    - `failure_detail: Option<String>`  <sub>:58</sub>
+- `pub struct CloudPrintPreviewResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:61</sub>
+    - `png_bytes: Option<Vec<u8>>`  <sub>:62</sub>
+    - `failure: Option<FailureCode>`  <sub>:63</sub>
+    - `failure_detail: Option<String>`  <sub>:64</sub>
+- `pub enum CloudPrintStationStateDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:68</sub>
+- `pub struct CloudPrintStationDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:75</sub>
+    - `name: String`  <sub>:76</sub>
+    - `group: Option<String>`  <sub>:77</sub>
+    - `state: CloudPrintStationStateDto`  <sub>:78</sub>
+    - `papers: Vec<String>`  <sub>:79</sub>
+    - `capabilities: Vec<String>`  <sub>:80</sub>
+- `pub struct CloudPrintStationsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:83</sub>
+    - `stations: Vec<CloudPrintStationDto>`  <sub>:84</sub>
+    - `failure: Option<FailureCode>`  <sub>:85</sub>
+    - `failure_detail: Option<String>`  <sub>:86</sub>
+- `pub async fn load_cloud_print_jobs(expected_account: String) -> CloudPrintJobsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:155</sub>
+- `pub async fn load_cloud_print_preview( expected_account: String, job_id: String, raw_create_time: String, page: u32, ) -> CloudPrintPreviewResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:178</sub>
+- `pub async fn load_cloud_print_stations(expected_account: String) -> CloudPrintStationsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:207</sub>
+- `pub async fn upload_cloud_print_file( expected_account: String, name: String, bytes: Vec<u8>, options: CloudPrintOptionsDto, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:230</sub>
+- `pub async fn delete_cloud_print_job(expected_account: String, job_id: String) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/cloud_print.rs:268</sub>
 
 ## evaluation
 
