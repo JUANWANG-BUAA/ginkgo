@@ -1,3 +1,4 @@
+pub mod bhpan;
 pub mod bykc;
 pub mod campus_activities;
 pub mod campus_card;

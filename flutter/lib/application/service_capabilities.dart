@@ -1,4 +1,5 @@
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
+import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/application/campus_activities.dart';
 import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/evaluation.dart';
@@ -37,6 +38,7 @@ class ServiceCapabilities {
     this.libraryLoans,
     this.libraryLoansOfficial,
     this.cloudPrint,
+    this.bhpan,
     this.campusCard,
     this.financeIncome,
     this.networkAccount,
@@ -67,6 +69,7 @@ class ServiceCapabilities {
         ? service
         : null,
     cloudPrint: service is CloudPrintGateway ? service : null,
+    bhpan: service is BhpanGateway ? service : null,
     campusCard: service is CampusCardGateway ? service : null,
     financeIncome: service is FinanceIncomeGateway ? service : null,
     networkAccount: service is NetworkAccountGateway ? service : null,
@@ -97,6 +100,7 @@ class ServiceCapabilities {
   final LibraryLoansGateway? libraryLoans;
   final LibraryLoansOfficialGateway? libraryLoansOfficial;
   final CloudPrintGateway? cloudPrint;
+  final BhpanGateway? bhpan;
   final CampusCardGateway? campusCard;
   final FinanceIncomeGateway? financeIncome;
   final NetworkAccountGateway? networkAccount;
@@ -127,6 +131,7 @@ class ServiceCapabilities {
           libraryLoans == other.libraryLoans &&
           libraryLoansOfficial == other.libraryLoansOfficial &&
           cloudPrint == other.cloudPrint &&
+          bhpan == other.bhpan &&
           campusCard == other.campusCard &&
           financeIncome == other.financeIncome &&
           networkAccount == other.networkAccount &&
@@ -153,6 +158,7 @@ class ServiceCapabilities {
     libraryLoans,
     libraryLoansOfficial,
     cloudPrint,
+    bhpan,
     campusCard,
     financeIncome,
     networkAccount,

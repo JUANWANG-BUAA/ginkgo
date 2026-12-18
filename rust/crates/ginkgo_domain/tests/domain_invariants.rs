@@ -3,6 +3,12 @@
 use chrono::TimeZone;
 use ginkgo_domain::{
     features::{
+        bhpan::{
+            crc32_hex, crc32_ieee, parse_bhpan_share_input, select_bhpan_upload_channel,
+            validate_bhpan_doc_id, validate_bhpan_name, validate_bhpan_search_query, BhpanItem,
+            BhpanItemKind, BhpanQuota, BhpanScope, BhpanUploadChannel, BHPAN_MAX_NAME_CHARS,
+            BHPAN_MULTIPART_CHUNK_BYTES, BHPAN_SINGLE_UPLOAD_MAX_BYTES,
+        },
         classroom::{Room, RoomResult},
         cloud_print::{
             validate_cloud_print_file, validate_job_id, CloudPrintColor, CloudPrintDuplex,
@@ -359,4 +365,194 @@ fn homework_deadline_classification_boundaries() {
         classify_deadline(Some("not-a-date"), now),
         HomeworkDeadlineStatus::Invalid
     );
+}
+
+#[test]
+fn bhpan_name_doc_id_and_search_query_boundaries() {
+    // Valid names including CJK, dots inside name, exact 255-char boundary.
+    assert!(validate_bhpan_name("2026秋_空气动力学讲义.pdf").is_ok());
+    assert!(validate_bhpan_name("archive.tar.gz").is_ok());
+    assert!(validate_bhpan_name(&"a".repeat(BHPAN_MAX_NAME_CHARS)).is_ok());
+    assert!(validate_bhpan_name(&"a".repeat(BHPAN_MAX_NAME_CHARS + 1)).is_err());
+
+    for bad in [
+        "",
+        "   ",
+        " leading",
+        "trailing ",
+        ".",
+        "..",
+        "ends_with_dot.",
+        "a/b",
+        "a\\b",
+        "a:b",
+        "a*b",
+        "a?b",
+        "a\"b",
+        "a<b",
+        "a>b",
+        "a|b",
+        "ctrl\nchar",
+    ] {
+        assert!(
+            validate_bhpan_name(bad).is_err(),
+            "expected invalid bhpan name {bad:?}"
+        );
+    }
+
+    assert!(validate_bhpan_doc_id("gns://AA11BB22/CC33DD44").is_ok());
+    for bad_id in ["", "has space", "ctrl\tid", &"x".repeat(513)] {
+        assert!(
+            validate_bhpan_doc_id(bad_id).is_err(),
+            "expected invalid doc id {bad_id:?}"
+        );
+    }
+
+    assert_eq!(
+        validate_bhpan_search_query("  实验报告  ").unwrap(),
+        "实验报告"
+    );
+    assert!(validate_bhpan_search_query("   ").is_err());
+    assert!(validate_bhpan_search_query(&"a".repeat(129)).is_err());
+    assert!(validate_bhpan_search_query("bad\nquery").is_err());
+}
+
+#[test]
+fn bhpan_share_link_parsing_and_security_boundaries() {
+    let host = "cloud.example.edu";
+
+    // Bare share ID.
+    let bare = parse_bhpan_share_input("DEMO_01-ab", host).expect("bare id");
+    assert_eq!(bare.share_id, "DEMO_01-ab");
+    assert_eq!(bare.extracted_password, None);
+
+    // Direct HTTPS link.
+    let direct = parse_bhpan_share_input("https://cloud.example.edu/link/AA99BB88", host)
+        .expect("direct link");
+    assert_eq!(direct.share_id, "AA99BB88");
+    assert_eq!(direct.extracted_password, None);
+
+    // Full Chinese clipboard share message with extraction code.
+    let pasted = parse_bhpan_share_input(
+        "我通过云盘分享了《数值分析期末复习》，链接：https://cloud.example.edu/link/DEMO02 提取码：buaa26 复制打开",
+        host,
+    )
+    .expect("pasted share message");
+    assert_eq!(pasted.share_id, "DEMO02");
+    assert_eq!(pasted.extracted_password.as_deref(), Some("buaa26"));
+
+    // Reject insecure scheme, mismatched host, userinfo, query/fragment, traversal.
+    for malicious in [
+        "",
+        "http://cloud.example.edu/link/DEMO01",
+        "https://evil.example.com/link/DEMO01",
+        "https://cloud.example.edu.evil.com/link/DEMO01",
+        "https://user:pass@cloud.example.edu/link/DEMO01",
+        "https://cloud.example.edu/link/DEMO01?extra=1",
+        "https://cloud.example.edu/link/DEMO01#frag",
+        "https://cloud.example.edu/link/../secret",
+        "https://cloud.example.edu/other/DEMO01",
+        "https://cloud.example.edu/link/",
+    ] {
+        assert!(
+            parse_bhpan_share_input(malicious, host).is_err(),
+            "expected rejection for {malicious:?}"
+        );
+    }
+}
+
+#[test]
+fn bhpan_upload_channel_quota_crc32_and_cloud_print_compatibility() {
+    // Upload channel rules: Personal allows fast upload; Shared/ReceivedShare never do.
+    assert_eq!(
+        select_bhpan_upload_channel(BhpanScope::Personal, 1024, true).unwrap(),
+        BhpanUploadChannel::FastUpload
+    );
+    assert_eq!(
+        select_bhpan_upload_channel(BhpanScope::Shared, 1024, true).unwrap(),
+        BhpanUploadChannel::SingleUpload
+    );
+    assert_eq!(
+        select_bhpan_upload_channel(BhpanScope::ReceivedShare, 1024, true).unwrap(),
+        BhpanUploadChannel::SingleUpload
+    );
+    assert!(select_bhpan_upload_channel(BhpanScope::Recycle, 1024, false).is_err());
+
+    // Exact 100 MiB boundary vs 100 MiB + 1 byte (6 parts of 20 MiB).
+    assert_eq!(
+        select_bhpan_upload_channel(BhpanScope::Personal, BHPAN_SINGLE_UPLOAD_MAX_BYTES, false)
+            .unwrap(),
+        BhpanUploadChannel::SingleUpload
+    );
+    assert_eq!(
+        select_bhpan_upload_channel(
+            BhpanScope::Personal,
+            BHPAN_SINGLE_UPLOAD_MAX_BYTES + 1,
+            false
+        )
+        .unwrap(),
+        BhpanUploadChannel::MultipartUpload {
+            part_count: (BHPAN_SINGLE_UPLOAD_MAX_BYTES + 1).div_ceil(BHPAN_MULTIPART_CHUNK_BYTES),
+        }
+    );
+
+    // Quota math: normal, zero allocated, over-used saturation.
+    let normal = BhpanQuota {
+        allocated_bytes: 200 * 1024 * 1024 * 1024,
+        used_bytes: 50 * 1024 * 1024 * 1024,
+    };
+    assert_eq!(normal.remaining_bytes(), 150 * 1024 * 1024 * 1024);
+    assert!((normal.usage_ratio() - 0.25).abs() < 1e-9);
+
+    let zero_alloc = BhpanQuota {
+        allocated_bytes: 0,
+        used_bytes: 100,
+    };
+    assert_eq!(zero_alloc.remaining_bytes(), 0);
+    assert_eq!(zero_alloc.usage_ratio(), 0.0);
+
+    let over_used = BhpanQuota {
+        allocated_bytes: 100,
+        used_bytes: 250,
+    };
+    assert_eq!(over_used.remaining_bytes(), 0);
+    assert_eq!(over_used.usage_ratio(), 1.0);
+
+    // IEEE 802.3 CRC32 standard check vector ("123456789" -> 0xcbf43926).
+    assert_eq!(crc32_ieee(b"123456789"), 0xCBF4_3926);
+    assert_eq!(crc32_hex(b"123456789"), "cbf43926");
+    assert_eq!(crc32_hex(b""), "00000000");
+
+    // Cloud-print compatibility gating.
+    let printable = BhpanItem {
+        id: "f1".into(),
+        name: "lecture.pdf".into(),
+        kind: BhpanItemKind::File,
+        size_bytes: Some(2 * 1024 * 1024),
+        created_at: None,
+        modified_at: None,
+        scope: BhpanScope::Personal,
+        parent_path: None,
+        rev: None,
+    };
+    assert!(printable.is_cloud_print_compatible());
+
+    let folder = BhpanItem {
+        kind: BhpanItemKind::Folder,
+        size_bytes: None,
+        ..printable.clone()
+    };
+    assert!(!folder.is_cloud_print_compatible());
+
+    let too_big = BhpanItem {
+        size_bytes: Some(40 * 1024 * 1024),
+        ..printable.clone()
+    };
+    assert!(!too_big.is_cloud_print_compatible());
+
+    let zip_file = BhpanItem {
+        name: "dataset.zip".into(),
+        ..printable
+    };
+    assert!(!zip_file.is_cloud_print_compatible());
 }

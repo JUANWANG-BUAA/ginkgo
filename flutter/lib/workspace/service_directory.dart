@@ -136,6 +136,7 @@ class ServiceDirectory extends StatelessWidget {
         destinationIds: const [
           'campus-card',
           'network-account',
+          'bhpan',
           'finance-incomes',
           'notices',
           'career-events',
@@ -145,6 +146,7 @@ class ServiceDirectory extends StatelessWidget {
         children: [
           _destination(context, 'campus-card', GinkgoColors.accent),
           _destination(context, 'network-account', GinkgoColors.resourceBlue),
+          _destination(context, 'bhpan', GinkgoColors.resourceBlue),
           _destination(context, 'finance-incomes', GinkgoColors.resourceTeal),
           _destination(context, 'notices', GinkgoColors.resourceBlue),
           _destination(context, 'career-events', GinkgoColors.resourcePurple),

@@ -29,7 +29,7 @@
 
 | # | 条目 | 旧版内容 | 本版内容 | 证据 |
 |---|------|----------|----------|------|
-| 122 | §6K 图书馆云打印（工作树） | 仅保留历史官网链接候选，未记录云打印实网探测证据 | 新增 §6K 图书馆云打印（`print.lib.buaa.edu.cn` 隔离 Cookie 读写，零冻结文件改动） | 2026-12-17 匿名实网探测、`BUAASubnet/UBAA` 对照与 `cloud_print` 全栈合成回归；真实账号读写待真机验收 |
+| 122 | §6K 图书馆云打印与 §6L 北航云盘（工作树） | 仅保留历史官网链接候选，未记录云打印与云盘实网探测证据 | 新增 §6K 图书馆云打印（`print.lib.buaa.edu.cn` 隔离 Cookie 读写，零冻结文件改动）与 §6L 北航云盘（`bhpan.buaa.edu.cn` AnyShare `7.0.6.3` 2026-12-18 匿名探测实况、已部署/404 微服务清单与第一阶段合成领域/UI 契约；实网传输层 `PUT`/`DELETE`/流式扩展待显式解冻授权） | 2026-12-17/18 匿名实网探测、`BUAASubnet/UBAA` 对照、`cloud_print` 全栈合成回归与 `bhpan` 领域/核心/仿真 UI 回归；真实账号读写均待真机验收 |
 | 121 | §5.2 / §5.6 图书馆桌贴二维码短链与 `index/subscribe` 座位 ID 字段（工作树） | 未记录桌贴二维码短链及 `index/subscribe` 的 `space`/`area_id` 字段 | 记录公开桌贴短链 `GET /reserve/s/<code>` 返回 `302 Location: /h5/#/booking?area_id=...&seat_id=...&t=...&m=...`，并从 `AppointmentItem` 静态取证 `index/subscribe` 携带 `space`（座位 ID）与 `area_id`；Ginkgo 仅白名单只读解析短链后复用 `Space/map`（含 `data.area.name`）/`Space/seat`/`index/subscribe` 核对并二次确认预约或状态操作，不自动调用 `/v4/space/qr_scan` | 2026-12-11 匿名 302 取证、`booking.*.js` / `AppointmentItem.*.js` 静态检查与 `library_qr.rs`、`library_http.rs`、`library_service.rs` 合成回归；实机扫码与真实写入仍待验收 |
 | 120 | §6H / §6I / §6J 模块化只读扩展（工作树） | 缺财务收入协议；网费仅留入口候选；评教候选误记旧 `buaapj` | 新增 §6H 网上财务学生收入只读查询（`icw` → `chaxun.icw`）、§6I 门户指标与网费流量只读查询（`it.buaa` + `zfw.buaa`）、§6J 课程评教完成状态只读查询（`spoc.buaa.edu.cn/pjxt`）；全部采用窄端口隔离，不接资金或评教提交写操作 | `Auto-BUAA-icw`、`fontlos/buaa-api` 交叉核对及 `finance_http.rs`、`network_account_http.rs`、`evaluation_http.rs` 合成回归；真实账号仍待验收 |
 | 119 | §7.2 iClass 二维码实测路径保护与旧写端点停用说明 | 未注明无 `/eschool` 扫码基准路径已真机验证及旧写提交停用 | 明确锁定 `http://iclass.buaa.edu.cn:8081/app/course/stu_scan_sign.action` 为维护者真机扫码实测可用格式，禁止凭外部参考库追加 `/eschool`；注明直接 POST `stu_scan_sign` 已停用（上游直接提交改走 `8181` `stu_auto_sign`），本端仅保留二维码展示与只读回查 | 2026-11-23 维护者真机扫码确认与多源对照 |
@@ -1058,6 +1058,19 @@ Android 客户端失败策略（2026-11-03）：空教室的 CAS 激活及业务
 - **自助打印点（只读）**：`GET /api/client/Station/GetSrvList`（分组 `dwSN`/`szName`）+ `GET /api/client/Station/GetList`（设备 `dwDevSN` 除以 1000 关联分组，`dwStatus` 按官网 `printDev.js` 十进制位掩码 `20|200|400|800|1000|2000|10000` 判不可用、`2` 判忙碌、`1` 判空闲、`0` 判未开放，`dwTrayPaper1..4` 映射 `9`=A4/`8`=A3，`dwProperty` 位 `1/2/4/8` 映射打印/复印/扫描/彩色）。
 - **安全与资金红线**：上传仅将文档入队，不涉及自动扣费（学生需在自助文印机现场刷卡/扫码确认打印计费）；严禁接入 `set_payurl`、充值或支付密码修改接口；文件内容、预览图与打印站 Cookie 仅驻留内存，不落盘不入日志。
 
+## 6L. 北航云盘（bhpan.buaa.edu.cn，AnyShare 7.0.6.3，匿名实网勘察与仿真阶段）⚠️
+
+证据分层：2026-12-18 匿名实网核验 `https://bhpan.buaa.edu.cn` 部署版本为 AnyShare `7.0.6.3`（构建 `20250526`），`/api/eacp/v1/auth1/getconfig` 返回 `thirdauth.id="BHMoudle"`（CAS 2.0 重定向至 `sso.buaa.edu.cn`）、`dualfactorauthstatus.isopen=false`、`vcode` 与 `secret_mode` 关闭，且从公开前端资源与匿名 HTTP 状态码实测确认已部署与未部署微服务边界 ✅；需登录会话后的目录读写、全盘搜索、上传下载与分享另存对照 `BUAASubnet/UBAA` 协议契约，当前工作树仅完成 `ginkgo_domain`/`ginkgo_core` 纯规则与 Flutter 仿真后端/UI 闭环，实网 HTTP 适配仍待用户显式授权冻结传输层最小扩展后接入 ⚠️。
+
+- **微服务实网可达矩阵（2026-12-18 匿名探测）**：
+  1. 已部署（匿名返回 HTTP 401/400/200）：`efast/v1`（含 `dir/list`、`folders/{id}/sub_objects`、`quota/user`、`dir/size`、`dir/create`、`dir/rename`、`file/rename`、`file/move`、`file/copy`、`file/delete`、`file/predupload`、`file/dupload`、`file/osbeginupload`、`file/osendupload`、`file/osinitmultiupload`、`file/osuploadpart`、`file/oscompleteupload`、`file/osdownload`、`file/revisions`、`file/restorerevision`、`file/thumbnail`、`favorites/list|add|delete|check`、`recycle/getretentiondays`）、`ecosearch/v1/file-search`、`doc-center/favorites/*`、`doc-share/v1/*`、`shared-link/v1/*`（`link/info`、`link/anonymous-login`、`link/dir-list`、`link/download`）、`open-doc/v1/{file-preview,file-download,file-unarchiver}`、`recommendation/v1/portrait/my-recent-action`、`ecotag`、`metadata`。
+  2. 未部署（匿名确认 404 或网关无服务）：`wps-proxy`、`wopi`、`yozowo-proxy`、`docset`、`/webfoxitreader/`、`/onlyoffice/`、`/dav`、`/webdav`；媒体转码接口 `file/playinfo` / `play` / `playthumbnail` 实测挂起超时。
+- **路由、写安全与协议边界**：
+  1. 个人文档库、共享文档库与全盘搜索固定仅支持**直连模式**（WebVPN 下不自动切线或重发密码；公开收件分享标签仍可独立查看链接格式/打开）。
+  2. 名称校验严格拦截空串、首尾空白、`.`/`..`、`\` `/` `:` `*` `?` `"` `<` `>` `|` 及控制字符（≤ 255 字符）；目录创建、重命名、移动、复制与上传默认使用 `ondup=2`（冲突拒绝，不静默覆盖）。
+  3. 上传分流契约：仅个人文档库可尝试秒传（`file/predupload` 前 200 KiB 切片 MD5 预检 + `file/dupload` 全文件 MD5/CRC32，不限 100 MiB；共享/分享目录不走秒传）；未命中秒传时，≤ 100 MiB 走单次上传（`file/osbeginupload` + 对象上传 + `file/osendupload`），> 100 MiB 走分片上传（`file/osinitmultiupload` + `file/osuploadpart` 按 20 MiB 分片 `PUT` + `file/oscompleteupload` + `file/osendupload`）。分片对象上传与分享管理改删需要 `PUT`/`DELETE` 与流式传输。
+  4. 当前工作树零改动 `docs/network-freeze.json`，通过 `ginkgo_domain::features::bhpan`、`ginkgo_core::application::bhpan` 与 Flutter `DemoBhpan` 仿真树完成逻辑/UI/云打印直印联动验证；真实账号网络链路将在明确解冻传输层（`foundation/http.rs` 与 `adapters/reqwest_transport.rs`）后单独实施并逐项实测。
+
 ## 7. 本期不接入的系统（中转接口说明）
 
 旧版文档第 6-15 节（博雅 BYKC、SPOC、操场 CGYY、阳光打卡 YGDK、iHome、空闲教室、课程评价、iclass 签到、考试安排中转版）记载的 `/api/v1/*` 路径全部是 **UBAA Ktor 中转服务器的自有路由**（见 `BBAA/docs/tech/server-routes.md`），不是北航上游直连协议。本项目架构为仅直连（ARCHITECTURE.md §9.1.3），这些接口**无法使用**；上述系统若未来要接入，每个都需按 §6 的逆向流程重新取证（其中博雅/操场还涉及上游自定义加密，见 DEEP-ARCHITECTURE-REVIEW.md §3）。此处不再罗列。
@@ -1242,6 +1255,7 @@ enum APIError: Error {
 | 门户指标与网费流量（工作树只读） | `https://it.buaa.edu.cn/personal/frontend/data/*`、`https://zfw.buaa.edu.cn/home`（§6I） | SSO Cookie → 门户 / 网费会话 | JSON / HTML 表格 |
 | 课程评教状态（工作树只读） | `https://spoc.buaa.edu.cn/pjxt/*`（§6J） | SSO Cookie → pjxt CAS | JSON |
 | 图书馆云打印（工作树读写） | `https://print.lib.buaa.edu.cn/api/client/*`（§6K） | 隔离 `SESSIONID`/`OSESSIONID`（CAS 换票） | JSON / Multipart / PNG |
+| 北航云盘（匿名探测 + 仿真阶段） | `https://bhpan.buaa.edu.cn/api/{eacp,efast,ecosearch,shared-link,doc-share}/v1/*`（§6L） | 直连 CAS 2.0 → Bearer token（实网传输待解冻） | JSON / 对象存储流 |
 
 ## 附录 B：Cookie / Token 清单
 

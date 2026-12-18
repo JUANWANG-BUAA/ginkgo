@@ -1,0 +1,560 @@
+import 'dart:async';
+import 'dart:typed_data';
+
+import 'package:ginkgo_mirror/application/bhpan.dart';
+import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_share_controller.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_transfer_controller.dart';
+
+enum BhpanViewTab { files, search, share }
+
+/// Manages BUAA Cloud Drive browsing, sorting, full-disk search, active
+/// transfer progress/cancellation, and single-attempt file mutations.
+class BhpanController extends SafeChangeNotifier {
+  BhpanController(this.gateway)
+    : shareSession = BhpanShareSessionController(gateway),
+      transfers = BhpanTransferController(gateway) {
+    shareSession.addListener(notifyListeners);
+    transfers.addListener(notifyListeners);
+  }
+
+  final BhpanGateway? gateway;
+  final BhpanShareSessionController shareSession;
+  final BhpanTransferController transfers;
+
+  BhpanViewTab _tab = BhpanViewTab.files;
+  BhpanRootKind _rootKind = BhpanRootKind.personal;
+
+  // Quota state.
+  BhpanQuota? _quota;
+  bool _loadingQuota = false;
+  FailureCode? _quotaFailure;
+  int _quotaGeneration = 0;
+
+  // Directory browser state.
+  List<BhpanBreadcrumb> _breadcrumbs = const [];
+  BhpanDirListing? _listing;
+  bool _loadingDir = false;
+  FailureCode? _dirFailure;
+  int _dirGeneration = 0;
+  BhpanSortField _sortField = BhpanSortField.name;
+  bool _sortAscending = true;
+  String _localFilter = '';
+
+  // Full-disk search state.
+  String _searchQuery = '';
+  bool _searchInCurrentFolder = false;
+  BhpanSearchResult? _searchResult;
+  bool _searching = false;
+  FailureCode? _searchFailure;
+  int _searchGeneration = 0;
+
+  // Mutation feedback state.
+  bool _mutating = false;
+  MutationResponse? _mutationNotice;
+  int _uploadGeneration = 0;
+
+  BhpanViewTab get tab => _tab;
+  BhpanRootKind get rootKind => _rootKind;
+  BhpanQuota? get quota => _quota;
+  bool get loadingQuota => _loadingQuota;
+  FailureCode? get quotaFailure => _quotaFailure;
+
+  List<BhpanBreadcrumb> get breadcrumbs => List.unmodifiable(_breadcrumbs);
+  BhpanBreadcrumb? get currentFolder =>
+      _breadcrumbs.isEmpty ? null : _breadcrumbs.last;
+  BhpanDirListing? get listing => _listing;
+  bool get loadingDir => _loadingDir;
+  FailureCode? get dirFailure => _dirFailure;
+  BhpanSortField get sortField => _sortField;
+  bool get sortAscending => _sortAscending;
+  String get localFilter => _localFilter;
+
+  String get searchQuery => _searchQuery;
+  bool get searchInCurrentFolder => _searchInCurrentFolder;
+  BhpanSearchResult? get searchResult => _searchResult;
+  bool get searching => _searching;
+  FailureCode? get searchFailure => _searchFailure;
+
+  // Delegated received-share accessors for UI convenience.
+  BhpanReceivedShare? get activeShare => shareSession.activeShare;
+  List<BhpanBreadcrumb> get shareBreadcrumbs => shareSession.breadcrumbs;
+  BhpanBreadcrumb? get currentShareFolder => shareSession.currentFolder;
+  BhpanDirListing? get shareListing => shareSession.listing;
+  bool get loadingShare => shareSession.loading;
+  String? get shareError => shareSession.error;
+  bool get sharePasswordRequired => shareSession.passwordRequired;
+  String? get pendingShareId => shareSession.pendingShareId;
+
+  BhpanTransferTask? get activeTransfer => transfers.activeTransfer;
+  bool get hasRunningTransfer => transfers.hasRunningTransfer;
+  bool get mutating => _mutating;
+  MutationResponse? get mutationNotice => _mutationNotice;
+
+  bool get canWriteCurrentFolder {
+    final folder = currentFolder;
+    return gateway != null &&
+        folder != null &&
+        !folder.scope.isReadOnlyRecycle &&
+        folder.scope.isPersonalWritable;
+  }
+
+  List<BhpanItem> get visibleItems => _sortAndFilter(_listing?.items ?? const []);
+
+  List<BhpanItem> get visibleShareItems =>
+      _sortItems(shareSession.listing?.items ?? const []);
+
+  List<BhpanItem> _sortAndFilter(List<BhpanItem> raw) {
+    final needle = _localFilter.trim().toLowerCase();
+    final filtered = needle.isEmpty
+        ? raw
+        : raw
+              .where((item) => item.name.toLowerCase().contains(needle))
+              .toList(growable: false);
+    return _sortItems(filtered);
+  }
+
+  List<BhpanItem> _sortItems(List<BhpanItem> raw) {
+    final copy = List<BhpanItem>.of(raw);
+    copy.sort((a, b) {
+      if (a.isFolder != b.isFolder) return a.isFolder ? -1 : 1;
+      final cmp = switch (_sortField) {
+        BhpanSortField.name => a.name.toLowerCase().compareTo(
+          b.name.toLowerCase(),
+        ),
+        BhpanSortField.modified => (a.modifiedAt ?? 0).compareTo(
+          b.modifiedAt ?? 0,
+        ),
+        BhpanSortField.size => (a.sizeBytes ?? -1).compareTo(
+          b.sizeBytes ?? -1,
+        ),
+      };
+      return _sortAscending ? cmp : -cmp;
+    });
+    return List.unmodifiable(copy);
+  }
+
+  void selectTab(BhpanViewTab next) {
+    if (_tab == next) return;
+    _tab = next;
+    notifyListeners();
+  }
+
+  void setLocalFilter(String value) {
+    if (_localFilter == value) return;
+    _localFilter = value;
+    notifyListeners();
+  }
+
+  void setSort(BhpanSortField field) {
+    if (_sortField == field) {
+      _sortAscending = !_sortAscending;
+    } else {
+      _sortField = field;
+      _sortAscending = field == BhpanSortField.name;
+    }
+    notifyListeners();
+  }
+
+  void setSearchInCurrentFolder(bool scoped) {
+    if (_searchInCurrentFolder == scoped) return;
+    _searchInCurrentFolder = scoped;
+    notifyListeners();
+  }
+
+  void clearMutationNotice() {
+    if (_mutationNotice == null) return;
+    _mutationNotice = null;
+    notifyListeners();
+  }
+
+  void reportLocalNotice(MutationResponse response) {
+    _mutationNotice = response;
+    notifyListeners();
+  }
+
+  Future<void> refreshActiveShareFolder() => shareSession.refreshCurrentFolder();
+
+  void dismissCompletedTransfer() => transfers.dismissCompleted();
+
+  void cancelActiveTransfer() => transfers.cancelActive();
+
+  Future<void> initialize() async {
+    if (gateway == null) return;
+    await Future.wait([loadQuota(), selectRootKind(_rootKind, force: true)]);
+  }
+
+  Future<void> loadQuota() async {
+    final currentGateway = gateway;
+    if (currentGateway == null) return;
+    final token = ++_quotaGeneration;
+    _loadingQuota = true;
+    _quotaFailure = null;
+    notifyListeners();
+
+    BhpanQuotaRead result;
+    try {
+      result = await currentGateway.loadBhpanQuota();
+    } catch (_) {
+      result = const BhpanQuotaRead(failure: FailureCode.serviceUnavailable);
+    }
+    if (isDisposed || token != _quotaGeneration) return;
+    _loadingQuota = false;
+    if (result.failure == null && result.quota != null) {
+      _quota = result.quota;
+      _quotaFailure = null;
+    } else {
+      _quotaFailure = result.failure ?? FailureCode.changedResponse;
+    }
+    notifyListeners();
+  }
+
+  Future<void> selectRootKind(BhpanRootKind kind, {bool force = false}) async {
+    final currentGateway = gateway;
+    if (currentGateway == null) return;
+    if (!force && _rootKind == kind && _breadcrumbs.isNotEmpty) return;
+    _rootKind = kind;
+    _localFilter = '';
+    final token = ++_dirGeneration;
+    _loadingDir = true;
+    _dirFailure = null;
+    _listing = null;
+    _breadcrumbs = const [];
+    notifyListeners();
+
+    BhpanRootsRead rootsRead;
+    try {
+      rootsRead = await currentGateway.loadBhpanRoots(kind);
+    } catch (_) {
+      rootsRead = const BhpanRootsRead(failure: FailureCode.serviceUnavailable);
+    }
+    if (isDisposed || token != _dirGeneration) return;
+    if (rootsRead.failure != null) {
+      _loadingDir = false;
+      _dirFailure = rootsRead.failure;
+      notifyListeners();
+      return;
+    }
+    if (rootsRead.roots.isEmpty) {
+      _loadingDir = false;
+      _listing = const BhpanDirListing(items: [], complete: true, totalHint: 0);
+      notifyListeners();
+      return;
+    }
+    final root = rootsRead.roots.first;
+    _breadcrumbs = [
+      BhpanBreadcrumb(id: root.id, name: root.name, scope: root.scope),
+    ];
+    await _loadDirForToken(root.id, root.scope, token);
+  }
+
+  Future<void> refreshCurrentDirectory() async {
+    final folder = currentFolder;
+    if (folder == null) {
+      await selectRootKind(_rootKind, force: true);
+      return;
+    }
+    final token = ++_dirGeneration;
+    _loadingDir = true;
+    _dirFailure = null;
+    notifyListeners();
+    await _loadDirForToken(folder.id, folder.scope, token);
+  }
+
+  Future<void> enterFolder(BhpanItem folder) async {
+    if (!folder.isFolder || gateway == null) return;
+    _localFilter = '';
+    _breadcrumbs = [
+      ..._breadcrumbs,
+      BhpanBreadcrumb(id: folder.id, name: folder.name, scope: folder.scope),
+    ];
+    final token = ++_dirGeneration;
+    _loadingDir = true;
+    _dirFailure = null;
+    _listing = null;
+    notifyListeners();
+    await _loadDirForToken(folder.id, folder.scope, token);
+  }
+
+  Future<void> navigateToBreadcrumb(int index) async {
+    if (index < 0 || index >= _breadcrumbs.length - 1) return;
+    _localFilter = '';
+    _breadcrumbs = _breadcrumbs.sublist(0, index + 1);
+    final target = _breadcrumbs.last;
+    final token = ++_dirGeneration;
+    _loadingDir = true;
+    _dirFailure = null;
+    _listing = null;
+    notifyListeners();
+    await _loadDirForToken(target.id, target.scope, token);
+  }
+
+  Future<void> navigateUp() async {
+    if (_breadcrumbs.length <= 1) return;
+    await navigateToBreadcrumb(_breadcrumbs.length - 2);
+  }
+
+  Future<void> _loadDirForToken(
+    String folderId,
+    BhpanScope scope,
+    int token,
+  ) async {
+    final currentGateway = gateway;
+    if (currentGateway == null) return;
+    BhpanDirRead read;
+    try {
+      read = await currentGateway.listBhpanDir(folderId, scope: scope);
+    } catch (_) {
+      read = const BhpanDirRead(failure: FailureCode.serviceUnavailable);
+    }
+    if (isDisposed || token != _dirGeneration) return;
+    _loadingDir = false;
+    if (read.failure == null && read.listing != null) {
+      _listing = read.listing;
+      _dirFailure = null;
+    } else {
+      _dirFailure = read.failure ?? FailureCode.changedResponse;
+      if (_dirFailure == FailureCode.sessionExpired ||
+          _dirFailure == FailureCode.moduleAuthRequired) {
+        _listing = null;
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<void> runSearch(String query) async {
+    final currentGateway = gateway;
+    final trimmed = query.trim();
+    _searchQuery = trimmed;
+    if (trimmed.isEmpty) {
+      _searchGeneration++;
+      _searching = false;
+      _searchResult = null;
+      _searchFailure = null;
+      notifyListeners();
+      return;
+    }
+    if (currentGateway == null) return;
+    final token = ++_searchGeneration;
+    _searching = true;
+    _searchFailure = null;
+    notifyListeners();
+
+    final scopeFolderId = _searchInCurrentFolder ? currentFolder?.id : null;
+    BhpanSearchRead read;
+    try {
+      read = await currentGateway.searchBhpanFiles(
+        trimmed,
+        scopeFolderId: scopeFolderId,
+      );
+    } catch (_) {
+      read = const BhpanSearchRead(failure: FailureCode.serviceUnavailable);
+    }
+    if (isDisposed || token != _searchGeneration) return;
+    _searching = false;
+    if (read.failure == null && read.result != null) {
+      _searchResult = read.result;
+      _searchFailure = null;
+    } else {
+      _searchFailure = read.failure ?? FailureCode.changedResponse;
+    }
+    notifyListeners();
+  }
+
+  Future<void> openShareInput(String rawInput, {String? password}) =>
+      shareSession.openInput(rawInput, password: password);
+  Future<void> openShareById(String shareId, {String? password}) =>
+      shareSession.openById(shareId, password: password);
+  Future<void> enterShareFolder(BhpanItem folder) =>
+      shareSession.enterFolder(folder);
+  Future<void> navigateShareBreadcrumb(int index) =>
+      shareSession.navigateBreadcrumb(index);
+  void closeActiveShare() => shareSession.close();
+
+  Future<BhpanDirSizeRead> statItem(BhpanItem item) async {
+    final currentGateway = gateway;
+    if (currentGateway == null) {
+      return const BhpanDirSizeRead(failure: FailureCode.serviceUnavailable);
+    }
+    try {
+      return await currentGateway.statBhpanDir(item.id, scope: item.scope);
+    } catch (_) {
+      return const BhpanDirSizeRead(failure: FailureCode.serviceUnavailable);
+    }
+  }
+
+  Future<List<BhpanItem>> loadPersonalFolderDestinations() async {
+    final currentGateway = gateway;
+    if (currentGateway == null) return const [];
+    try {
+      final roots = await currentGateway.loadBhpanRoots(BhpanRootKind.personal);
+      if (roots.failure != null || roots.roots.isEmpty) return const [];
+      final personalRoot = roots.roots.first;
+      final children = await currentGateway.listBhpanDir(
+        personalRoot.id,
+        scope: BhpanScope.personal,
+      );
+      final folders = (children.listing?.items ?? const [])
+          .where((item) => item.isFolder)
+          .toList(growable: false);
+      return [personalRoot, ...folders];
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  Future<MutationResponse> createFolder(String name) async {
+    final folder = currentFolder;
+    if (gateway == null || folder == null || _mutating) {
+      return const MutationResponse(state: 'notSubmitted', message: '当前无法新建文件夹');
+    }
+    final nameErr = validateBhpanName(name);
+    if (nameErr != null) {
+      return MutationResponse(state: 'notSubmitted', message: nameErr);
+    }
+    return _runMutation(
+      () => gateway!.createBhpanDir(parentId: folder.id, name: name),
+      refreshDir: true,
+    );
+  }
+
+  Future<MutationResponse> renameItem(BhpanItem item, String newName) async {
+    if (gateway == null || _mutating) {
+      return const MutationResponse(state: 'notSubmitted', message: '当前无法重命名');
+    }
+    final nameErr = validateBhpanName(newName);
+    if (nameErr != null) {
+      return MutationResponse(state: 'notSubmitted', message: nameErr);
+    }
+    return _runMutation(
+      () => gateway!.renameBhpanItem(itemId: item.id, newName: newName),
+      refreshDir: true,
+    );
+  }
+
+  Future<MutationResponse> moveItem(BhpanItem item, String destParentId) async {
+    if (gateway == null || _mutating) {
+      return const MutationResponse(state: 'notSubmitted', message: '当前无法移动');
+    }
+    return _runMutation(
+      () => gateway!.moveBhpanItem(itemId: item.id, destParentId: destParentId),
+      refreshDir: true,
+    );
+  }
+
+  Future<MutationResponse> copyItem(
+    BhpanItem item,
+    String destParentId, {
+    bool fromShare = false,
+  }) async {
+    if (gateway == null || _mutating) {
+      return const MutationResponse(state: 'notSubmitted', message: '当前无法复制');
+    }
+    return _runMutation(
+      () => gateway!.copyBhpanItem(
+        itemId: item.id,
+        destParentId: destParentId,
+        fromShare: fromShare,
+      ),
+      refreshDir: !fromShare,
+      refreshQuota: true,
+    );
+  }
+
+  Future<MutationResponse> deleteItem(BhpanItem item) async {
+    if (gateway == null || _mutating) {
+      return const MutationResponse(state: 'notSubmitted', message: '当前无法删除');
+    }
+    return _runMutation(
+      () => gateway!.deleteBhpanItem(item.id),
+      refreshDir: true,
+      refreshQuota: true,
+    );
+  }
+
+  Future<MutationResponse> uploadFile({
+    required String name,
+    required Uint8List bytes,
+    String? targetFolderId,
+    BhpanScope? targetScope,
+  }) async {
+    final folderId = targetFolderId ?? currentFolder?.id;
+    final scope = targetScope ?? currentFolder?.scope;
+    if (gateway == null || folderId == null || scope == null) {
+      return const MutationResponse(
+        state: 'notSubmitted',
+        message: '未定位目标目录，无法上传',
+      );
+    }
+    final uploadToken = ++_uploadGeneration;
+    _mutationNotice = null;
+    notifyListeners();
+    final response = await transfers.uploadFile(
+      folderId: folderId,
+      scope: scope,
+      name: name,
+      bytes: bytes,
+    );
+    if (isDisposed || uploadToken != _uploadGeneration) return response;
+    _mutationNotice = response;
+    notifyListeners();
+    if (response.state == 'accepted') {
+      if (scope == BhpanScope.receivedShare) {
+        await shareSession.refreshCurrentFolder();
+      } else {
+        await Future.wait([refreshCurrentDirectory(), loadQuota()]);
+      }
+    }
+    return response;
+  }
+
+  Future<BhpanDownloadRead> downloadItem(BhpanItem item) =>
+      transfers.downloadItem(item);
+
+  Future<MutationResponse> _runMutation(
+    Future<MutationResponse> Function() action, {
+    bool refreshDir = false,
+    bool refreshQuota = false,
+  }) async {
+    _mutating = true;
+    _mutationNotice = null;
+    notifyListeners();
+    MutationResponse response;
+    try {
+      response = await action();
+    } catch (_) {
+      response = const MutationResponse(
+        state: 'uncertain',
+        message: '操作结果待核实，请刷新目录核对，切勿重复提交',
+      );
+    }
+    if (isDisposed) return response;
+    _mutating = false;
+    _mutationNotice = response;
+    notifyListeners();
+    if (response.state == 'accepted') {
+      final refreshes = <Future<void>>[
+        if (refreshDir) refreshCurrentDirectory(),
+        if (refreshQuota) loadQuota(),
+      ];
+      if (refreshes.isNotEmpty) {
+        await Future.wait(refreshes);
+      }
+    }
+    return response;
+  }
+
+  @override
+  void dispose() {
+    _quotaGeneration++;
+    _dirGeneration++;
+    _searchGeneration++;
+    _uploadGeneration++;
+    shareSession.removeListener(notifyListeners);
+    shareSession.dispose();
+    transfers.removeListener(notifyListeners);
+    transfers.dispose();
+    super.dispose();
+  }
+}

@@ -8,6 +8,7 @@
 ## 目录
 
 - [academic](#academic) (15)
+- [bhpan](#bhpan) (14)
 - [bykc_projection](#bykcprojection) (2)
 - [campus](#campus) (7)
 - [cgyy](#cgyy) (4)
@@ -54,6 +55,37 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:93</sub>
 - `pub async fn load_teaching_evaluation( &self, force_refresh: bool, ) -> Result<TeachingEvaluationOutcome, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/academic.rs:104</sub>
+
+## bhpan
+
+- `pub async fn load_bhpan_quota(&self) -> Result<BhpanQuota, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:11</sub>
+- `pub async fn load_bhpan_roots(&self, kind: BhpanRootKind) -> Result<Vec<BhpanItem>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:15</sub>
+- `pub async fn list_bhpan_dir( &self, folder_id: &str, scope: BhpanScope, ) -> Result<BhpanDirListing, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:19</sub>
+- `pub async fn stat_bhpan_dir( &self, folder_id: &str, scope: BhpanScope, ) -> Result<BhpanDirSize, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:28</sub>
+- `pub async fn search_bhpan_files( &self, query: &str, scope_folder_id: Option<&str>, ) -> Result<BhpanSearchResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:37</sub>
+- `pub async fn suggest_bhpan_name( &self, parent_id: &str, name: &str, ) -> Result<String, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:51</sub>
+- `pub async fn open_bhpan_share( &self, share_id: &str, password: Option<&str>, ) -> Result<BhpanReceivedShare, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:61</sub>
+- `pub async fn download_bhpan_file( &self, item_id: &str, scope: BhpanScope, ) -> Result<BhpanDownloadBytes, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:71</sub>
+- `pub async fn create_bhpan_dir(&self, parent_id: &str, name: &str) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:85</sub>
+- `pub async fn rename_bhpan_item(&self, item_id: &str, new_name: &str) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:92</sub>
+- `pub async fn move_bhpan_item(&self, item_id: &str, dest_parent_id: &str) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:99</sub>
+- `pub async fn copy_bhpan_item( &self, item_id: &str, dest_parent_id: &str, from_share: bool, ) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:110</sub>
+- `pub async fn delete_bhpan_item(&self, item_id: &str) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:128</sub>
+- `pub async fn upload_bhpan_file( &self, parent_id: &str, scope: BhpanScope, name: &str, bytes: Vec<u8>, ) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:135</sub>
 
 ## bykc_projection
 

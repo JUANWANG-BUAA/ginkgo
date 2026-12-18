@@ -9,8 +9,8 @@
 
 - `class NetworkAccountPage extends StatefulWidget`
   <sub>class · features/network_account/network_account_page.dart:23</sub>
-    - `const NetworkAccountPage({super.key, this.gateway, this.officialLinks});`  <sub>:24</sub>
-    - `State<NetworkAccountPage> createState() => …`  <sub>:30</sub>
+    - `const NetworkAccountPage({ super.key, this.gateway, this.officialLinks, this.onOpenBhpan, });`  <sub>:24</sub>
+    - `State<NetworkAccountPage> createState() => …`  <sub>:36</sub>
 
 ## features/network_account/network_account_visuals.dart
 

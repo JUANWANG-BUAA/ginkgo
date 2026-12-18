@@ -1,6 +1,6 @@
 # Ginkgo 接口索引
 
-更新：2026-12-17。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-18。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
 
@@ -122,6 +122,7 @@ Flutter 页面
 | 公开查书 | `library-books` | 读 | OPAC | `LibraryCatalogGateway.libraryBooks` | `load_library_books`、`load_library_holdings` | `LibraryCatalogSource` | [§6](API.md#6-图书目录馆藏与本人借阅2026-10-23-部分只读验证) |
 | 本人借阅 | `library-loans` | 读 | OPAC | [`LibraryLoansGateway`](#79-libraryloansgateway) | `load_library_loans` | `LibraryLoansSource` | [§6.2](API.md#62-本人借阅与隐私) |
 | 图书馆云打印 | `cloud-print` | 读 + **写** | 图书馆云打印（print.lib） | [`CloudPrintGateway`](#715-窄接口只读扩展) | `load_cloud_print_jobs`、`load_cloud_print_preview`、`load_cloud_print_stations`、`upload_cloud_print_file`、`delete_cloud_print_job` | `CloudPrintSource`、`CloudPrintMutationSource` | [§6K](API.md#6k-图书馆云打印printlibbuaaeducn工作树读写实网写操作待真机验收) |
+| 北航云盘（仿真阶段） | `bhpan` | 仿真读写（实网待接入） | 北航云盘（bhpan，实网待传输层解冻） | [`BhpanGateway`](#715-窄接口只读扩展) | （待实网接入后生成） | `BhpanSource`、`BhpanMutationSource` | [§6L](API.md#6l-北航云盘bhpanbuaaeducnanyshare-7063匿名实网勘察与仿真阶段) |
 | 图书馆人数 | `library-stats` | 读 | 图书馆公开站 | `LibrarySeatingGateway.libraryStats` | `load_library_stats` | `LibraryStatsSource` | [§5.5](API.md#55-官网实时空间数据公开只读) |
 | 空教室 | `classroom` | 读 | 空教室系统 | [`AcademicGateway.classrooms`](#72-academicgateway) | `load_classrooms` | `ClassroomSource` | [§6A](API.md#6a-空教室源码已核对真机待验收) |
 | 研讨室 CGYY | `cgyy` | 读 + **写** | CGYY | `CgyyGateway.cgyy`、`CgyyBookingGateway` | `load_cgyy`、`execute_cgyy` | `CgyySource`、`CgyyMutationSource` | [§6B](API.md#6b-教学楼研讨室cgyy前端ubaa-协议移植真实写操作未验收) |
@@ -250,6 +251,8 @@ pub struct DataOutcome<T> {
 | `LibraryLoansSource` | `library_loans` | `ports/library_loans.rs` |
 | `CloudPrintSource` | `load_cloud_print_jobs`、`load_cloud_print_preview`、`load_cloud_print_stations` | `ports/cloud_print.rs` |
 | `CloudPrintMutationSource` | `upload_cloud_print_file`、`delete_cloud_print_job` | `ports/cloud_print.rs` |
+| `BhpanSource` | `load_bhpan_roots`、`list_bhpan_dir`、`stat_bhpan_dir`、`search_bhpan_files`、`load_bhpan_quota`、`suggest_bhpan_name`、`open_bhpan_share`、`download_bhpan_file` | `ports/bhpan.rs` |
+| `BhpanMutationSource` | `create_bhpan_dir`、`rename_bhpan_item`、`move_bhpan_item`、`copy_bhpan_item`、`delete_bhpan_item`、`upload_bhpan_file` | `ports/bhpan.rs` |
 | `LibraryStatsSource` | `load_library_stats` | `ports/library_stats.rs` |
 | `ClassroomSource` | `load_classrooms` | `ports/classroom.rs` |
 | `CgyySource` | `load_cgyy` | `ports/cgyy.rs` |
@@ -288,7 +291,7 @@ pub struct DataOutcome<T> {
 
 | 关注点 | 实现位置 | 接口影响 |
 | --- | --- | --- |
-| 账号隔离 | `Workspace<U>` 应用命令（`ginkgo_core/src/application/` 已收口为 5 个域门面模块 `academic.rs` / `campus.rs` / `library.rs` / `learning.rs` / `session.rs` 与核心规则模块 `cgyy.rs` / `cloud_print.rs` / `tasks_service.rs` / `bykc_projection.rs` / `graduate_credit_map.rs` / `homework.rs`，全部命令签名不变） | 旧响应不写回新账号；切换账号后丢弃代次不匹配的结果 |
+| 账号隔离 | `Workspace<U>` 应用命令（`ginkgo_core/src/application/` 已收口为 5 个域门面模块 `academic.rs` / `campus.rs` / `library.rs` / `learning.rs` / `session.rs` 与核心规则模块 `cgyy.rs` / `cloud_print.rs` / `bhpan.rs` / `tasks_service.rs` / `bykc_projection.rs` / `graduate_credit_map.rs` / `homework.rs`，全部命令签名不变） | 旧响应不写回新账号；切换账号后丢弃代次不匹配的结果 |
 | 本机待办 | `ginkgo_core/src/tasks_store.rs`、`application/tasks_service.rs` | `TaskCommand` 收敛写入命令；按 `tasks-<SHA-1(account)>.json` 保存（校验绝对路径、非空账号、2 MiB 上限与符号链接/常规文件）；v1 只读，有效修改升级 v2，损坏拒绝覆盖 |
 | CGYY 写保护 | `cgyy_pending_store.rs`、`application/cgyy.rs` | 定义无 `tokio` 依赖的异步 `CgyyPendingStore` 端口（桥接层注入 `TokioCgyyPendingStore` 经 `spawn_blocking` 执行）；marker 只存版本+布尔值，无自动过期；不确定状态必须先核对再解锁 |
 
@@ -465,6 +468,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 - `NetworkAccountGateway.loadNetworkAccount()` → `NetworkAccountRead`（`application/network_account.dart`）：按需只读网费余额、门户指标与流量明细，局部故障隔离，不持久化。
 - `TeachingEvaluationGateway.loadTeachingEvaluation({forceRefresh})` → `TeachingEvaluationRead`（`application/evaluation.dart`）：纯只读评教完成状态快照，不含提交动作。
 - `CloudPrintGateway`（`application/cloud_print.dart`）：`loadCloudPrintJobs`、`loadCloudPrintPreview`、`loadCloudPrintStations`（只读）与 `uploadCloudPrintFile`、`deleteCloudPrintJob`（用户确认后单次写）；仅操作待打印队列，不接充值或资金接口，文件字节与预览图仅内存。
+- `BhpanGateway`（`application/bhpan.dart`）：北航云盘文档库浏览、配额读取、全盘搜索、收件分享解析、单次写入/上传与文件下载接口；当前由 `DemoBhpan`（`infrastructure/demo_bhpan.dart`）提供状态机仿真树供逻辑/UI/云打印直印验证，真实网络 FFI 适配待传输层显式解冻后接入。
 
 ## 7A. Flutter UI 层接口约定
 
@@ -562,6 +566,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 | `library-books` | 关键词、排序、分页、`bibId` | `BookPageResponse{page, pageSize, total, items[], hasMore}` | 读失败保留旧值 | 进程快照 |
 | `library-loans` | `page` | `LibraryLoansRead{pages, records[]}` | 读失败与确认空分别呈现 | **不持久化**；离开页面即清 |
 | `cloud-print` | 文件字节 + `CloudPrintOptions`、`jobId` + `page` | `CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`MutationResponse` | 写 `uncertain` → 只提示刷新队列核实；原图预览 `code=1` 提示转 PDF | **不持久化**；文件字节、预览 PNG 与隔离打印站 Cookie 仅驻留内存，登出/切账号清空 |
+| `bhpan`（仿真阶段） | 目录/搜索/分享标识、命名/移动/复制/删除/上传字节 | `BhpanQuotaRead`、`BhpanDirRead`、`BhpanSearchRead`、`BhpanShareOpenRead`、`BhpanDownloadRead`、`MutationResponse` | 冲突按 `rejected` 返回建议名；`uncertain` 禁止自动重试；WebVPN 阻断个人库 | **不持久化**；当前工作树仅在按服务实例隔离的内存 `DemoBhpanStore` 中仿真，不触碰真实云盘或冻结网络层 |
 | `library-stats` | `forceRefresh` | `LibraryStatsResponse{campuses[], fetchedAt}` | 读失败保留旧值 | 进程快照 |
 | `classroom` | 校区、日期、节次、楼栋、搜索 | `ClassroomResponse{rows[], buildings[]}` | 读失败保留旧值 | 进程快照；本机每页 50 条 |
 | `cgyy`（读） | `kind`（`venues`/`day`/`orders`/`order`/`lockCode`）、`siteId`、`date` | `CgyyLoadResponse{venues?\|day?\|orders?\|order?\|lockCode?, failure}` | 读失败保留旧值；门锁码失败不误报无预约 | 既有查询进程快照；订单详情和门锁码无快照 |

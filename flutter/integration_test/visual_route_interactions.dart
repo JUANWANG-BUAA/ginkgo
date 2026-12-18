@@ -155,6 +155,13 @@ Future<void> inspectRouteInteractions(
     await capture('cloud-print-stations');
     await tapVisible(find.text('上传与队列'));
   }
+  if (id == 'bhpan') {
+    await tapVisible(find.text('全盘搜索'));
+    await capture('bhpan-search');
+    await tapVisible(find.text('打开分享'));
+    await capture('bhpan-share');
+    await tapVisible(find.text('文件'));
+  }
   if (id == 'classroom') {
     await tapVisible(find.text('筛选与排序'));
     await capture('classroom-filters');

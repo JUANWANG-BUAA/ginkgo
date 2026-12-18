@@ -541,6 +541,7 @@ void main() {
         'homework',
         'library',
         'cloud-print',
+        'bhpan',
         'notices',
         'more',
         'settings',

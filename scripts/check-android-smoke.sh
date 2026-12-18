@@ -60,6 +60,7 @@ ALL_MODULES=(
   homework
   library
   cloud_print
+  bhpan
   tasks
   settings
 )

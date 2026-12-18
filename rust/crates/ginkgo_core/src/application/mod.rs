@@ -25,6 +25,7 @@ impl<U> Workspace<U> {
 }
 
 mod academic;
+mod bhpan;
 mod campus;
 mod cgyy;
 mod cloud_print;

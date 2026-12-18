@@ -199,6 +199,7 @@ void main() {
           'library',
           'more',
           'cloud-print',
+          'bhpan',
           'notices',
           'settings',
         }),
@@ -207,6 +208,10 @@ void main() {
         workspaceDestinations,
       ).where((item) => item.matches('打印')).toList();
       expect(results.any((d) => d.id == 'cloud-print'), isTrue);
+      final panResults = searchableServices(
+        workspaceDestinations,
+      ).where((item) => item.matches('云盘')).toList();
+      expect(panResults.any((d) => d.id == 'bhpan'), isTrue);
     });
   });
 }

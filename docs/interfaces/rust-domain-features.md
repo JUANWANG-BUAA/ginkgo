@@ -7,6 +7,7 @@
 
 ## 目录
 
+- [bhpan](#bhpan) (29)
 - [bykc](#bykc) (16)
 - [campus_activities](#campusactivities) (2)
 - [campus_card](#campuscard) (1)
@@ -36,6 +37,102 @@
 - [tasks](#tasks) (8)
 - [today](#today) (1)
 - [updates](#updates) (2)
+
+## bhpan
+
+- `pub const BHPAN_SINGLE_UPLOAD_MAX_BYTES: u64 = 100 * 1024 * 1024;` — Single-request upload ceiling before switching to 20 MiB multipart parts.
+  <sub>const · rust/crates/ginkgo_domain/src/features/bhpan.rs:11</sub>
+- `pub const BHPAN_MULTIPART_CHUNK_BYTES: u64 = 20 * 1024 * 1024;` — Fixed multipart chunk size (20 MiB).
+  <sub>const · rust/crates/ginkgo_domain/src/features/bhpan.rs:13</sub>
+- `pub const BHPAN_FAST_SLICE_BYTES: u64 = 200 * 1024;` — Leading byte prefix hashed for `predupload` fast-upload probe (200 KiB).
+  <sub>const · rust/crates/ginkgo_domain/src/features/bhpan.rs:15</sub>
+- `pub const BHPAN_MAX_NAME_CHARS: usize = 255;` — Maximum file/folder display name length (255 Unicode scalar values).
+  <sub>const · rust/crates/ginkgo_domain/src/features/bhpan.rs:17</sub>
+- `pub const BHPAN_MAX_SEARCH_QUERY_CHARS: usize = 128;` — Maximum search query length in characters.
+  <sub>const · rust/crates/ginkgo_domain/src/features/bhpan.rs:19</sub>
+- `pub enum BhpanRootKind`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/bhpan.rs:22</sub>
+- `pub enum BhpanItemKind`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/bhpan.rs:31</sub>
+- `pub enum BhpanScope`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/bhpan.rs:37</sub>
+- `pub struct BhpanQuota`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:47</sub>
+    - `allocated_bytes: u64`  <sub>:48</sub>
+    - `used_bytes: u64`  <sub>:49</sub>
+- `pub fn remaining_bytes(self) -> u64 {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:54</sub>
+- `pub fn usage_ratio(self) -> f64 {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:59</sub>
+- `pub struct BhpanItem`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:69</sub>
+    - `id: String`  <sub>:70</sub>
+    - `name: String`  <sub>:71</sub>
+    - `kind: BhpanItemKind`  <sub>:72</sub>
+    - `size_bytes: Option<u64>`  <sub>:73</sub>
+    - `created_at: Option<i64>`  <sub>:74</sub>
+    - `modified_at: Option<i64>`  <sub>:75</sub>
+    - `scope: BhpanScope`  <sub>:76</sub>
+    - `parent_path: Option<String>`  <sub>:77</sub>
+    - `rev: Option<String>`  <sub>:78</sub>
+- `pub fn is_cloud_print_compatible(&self) -> bool {…}` — True only when this item is a non-empty file compatible with library
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:85</sub>
+- `pub struct BhpanDirListing`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:100</sub>
+    - `items: Vec<BhpanItem>`  <sub>:101</sub>
+    - `complete: bool`  <sub>:102</sub>
+    - `total_hint: Option<u64>`  <sub>:103</sub>
+- `pub struct BhpanDirSize`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:107</sub>
+    - `folders: u64`  <sub>:108</sub>
+    - `files: u64`  <sub>:109</sub>
+    - `total_bytes: u64`  <sub>:110</sub>
+- `pub struct BhpanSearchHit`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:114</sub>
+    - `item: BhpanItem`  <sub>:115</sub>
+    - `parent_path: String`  <sub>:116</sub>
+    - `highlight_name: Option<String>`  <sub>:117</sub>
+- `pub struct BhpanSearchResult`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:121</sub>
+    - `hits: Vec<BhpanSearchHit>`  <sub>:122</sub>
+    - `total: u64`  <sub>:123</sub>
+    - `has_more: bool`  <sub>:124</sub>
+- `pub struct BhpanReceivedShare`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:128</sub>
+    - `share_id: String`  <sub>:129</sub>
+    - `title: String`  <sub>:130</sub>
+    - `root: BhpanItem`  <sub>:131</sub>
+    - `password_required: bool`  <sub>:132</sub>
+    - `can_download: bool`  <sub>:133</sub>
+    - `can_save: bool`  <sub>:134</sub>
+    - `can_upload: bool`  <sub>:135</sub>
+    - `expires_at: Option<String>`  <sub>:136</sub>
+- `pub struct BhpanParsedShareInput`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:140</sub>
+    - `share_id: String`  <sub>:141</sub>
+    - `extracted_password: Option<String>`  <sub>:142</sub>
+- `pub enum BhpanUploadChannel`
+  <sub>enum · rust/crates/ginkgo_domain/src/features/bhpan.rs:146</sub>
+- `pub struct BhpanDownloadBytes`
+  <sub>struct · rust/crates/ginkgo_domain/src/features/bhpan.rs:153</sub>
+    - `name: String`  <sub>:154</sub>
+    - `bytes: Vec<u8>`  <sub>:155</sub>
+- `pub fn validate_bhpan_name(name: &str) -> Result<(), AppError> {…}` — Validates a file or folder name for AnyShare / cross-platform safety.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:159</sub>
+- `pub fn validate_bhpan_doc_id(id: &str) -> Result<(), AppError> {…}` — Validates an opaque AnyShare document/folder identifier (`gns://...` or synthetic handle).
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:179</sub>
+- `pub fn validate_bhpan_search_query(query: &str) -> Result<&str, AppError> {…}` — Validates and trims a full-disk search keyword.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:187</sub>
+- `pub fn validate_bhpan_share_id(id: &str) -> Result<&str, AppError> {…}` — Validates a bare AnyShare anonymous share link identifier.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:199</sub>
+- `pub fn parse_bhpan_share_input( raw: &str, allowed_host: &str, ) -> Result<BhpanParsedShareInput, AppError> {…}` — Parses a bare share ID, an `https://<allowed_host>/link/<id>` URL, or a
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:214</sub>
+- `pub fn select_bhpan_upload_channel( scope: BhpanScope, bytes: u64, fast_match: bool, ) -> Result<BhpanUploadChannel, AppError> {…}` — Chooses the AnyShare upload channel for a destination scope and file length.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:297</sub>
+- `pub fn crc32_ieee(bytes: &[u8]) -> u32 {…}` — Pure-Rust IEEE 802.3 CRC32 (no extra crate dependency, lockfile-neutral).
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:317</sub>
+- `pub fn crc32_hex(bytes: &[u8]) -> String {…}` — Lowercase 8-character hex IEEE CRC32 required by AnyShare `file/dupload`.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:331</sub>
 
 ## bykc
 

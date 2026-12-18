@@ -107,6 +107,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'library' || 'cloud-print' || 'cgyy' || 'classroom' =>
               ServiceArea.spaces,
             'campus-card' ||
+            'bhpan' ||
             'finance-incomes' ||
             'shuttle' ||
             'tasks' => ServiceArea.campus,
@@ -143,6 +144,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'cgyy' => const ['研讨室', '场馆'],
             'campus-card' => const ['校园卡', '余额'],
             'network-account' => const ['网费', '流量', '校园网', '云盘', '未读邮件'],
+            'bhpan' => const ['北航云盘', '云盘', '网盘', 'bhpan', '文件', '分享链接', '秒传'],
             'finance-incomes' => const ['财务', '助研', '津贴', '助学金', '劳务费'],
             'notices' => const ['通知', '公告'],
             'career-events' => const ['就业', '宣讲', '双选会', '招聘'],
@@ -162,6 +164,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'shuttle' => '校车时刻表与班次',
             'campus-card' => '查看校园卡余额',
             'network-account' => '查看网费余额与校园网流量',
+            'bhpan' => '浏览个人与共享文档库、全盘搜索、上传下载、打开分享与直印',
             'finance-incomes' => '查看助研津贴、助学金与劳务费记录',
             'teaching-evaluation' => '查看本学期课程评教进度',
             'academic' => '按身份自动进入本科或研究生教务中心',
@@ -188,7 +191,8 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
               id == 'finance-incomes' ||
               id == 'network-account' ||
               id == 'library-loans' ||
-              id == 'cloud-print'
+              id == 'cloud-print' ||
+              id == 'bhpan'
         ? '按需读取'
         : '遵循该功能的缓存策略',
   );

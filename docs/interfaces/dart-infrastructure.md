@@ -13,6 +13,8 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/cgyy_decode.dart](#infrastructurecgyydecodedart) (2)
 - [infrastructure/checkin_qr_saver.dart](#infrastructurecheckinqrsaverdart) (3)
 - [infrastructure/course_visibility_file_store.dart](#infrastructurecoursevisibilityfilestoredart) (1)
+- [infrastructure/demo_bhpan.dart](#infrastructuredemobhpandart) (2)
+- [infrastructure/demo_bhpan_seed.dart](#infrastructuredemobhpanseeddart) (3)
 - [infrastructure/demo_cloud_print.dart](#infrastructuredemocloudprintdart) (1)
 - [infrastructure/demo_evaluation.dart](#infrastructuredemoevaluationdart) (1)
 - [infrastructure/demo_finance.dart](#infrastructuredemofinancedart) (1)
@@ -118,6 +120,54 @@ native/demo 适配器、运行时与持久化实现。
     - `Future<void> write(Set<String> value) async {…}`  <sub>:41</sub>
     - `CourseVisibility createController() => …`  <sub>:45</sub>
 
+## infrastructure/demo_bhpan.dart
+
+- `class DemoBhpanStore` — Stateful in-memory synthetic BUAA Cloud Drive tree for Demo mode and UI
+  <sub>class · infrastructure/demo_bhpan.dart:9</sub>
+    - `String suggestUniqueName(String parentId, String baseName) {…}`  <sub>:56</sub>
+    - `BhpanQuota quota() => …`  <sub>:69</sub>
+    - `List<BhpanItem> roots(BhpanRootKind kind) => …`  <sub>:74</sub>
+    - `BhpanDirRead listDir(String folderId) {…}`  <sub>:79</sub>
+    - `BhpanDirSizeRead statDir(String folderId) {…}`  <sub>:98</sub>
+    - `BhpanSearchRead search(String query, {String? scopeFolderId}) {…}`  <sub>:137</sub>
+    - `BhpanShareOpenRead openShare({required String shareId, String? password}) {…}`  <sub>:169</sub>
+    - `BhpanDownloadRead download(String itemId, {required BhpanScope scope}) {…}`  <sub>:211</sub>
+    - `MutationResponse createDir(String parentId, String name) {…}`  <sub>:228</sub>
+    - `MutationResponse renameItem(String itemId, String newName) {…}`  <sub>:256</sub>
+    - `MutationResponse moveItem(String itemId, String destParentId) {…}`  <sub>:278</sub>
+    - `MutationResponse copyItem( String itemId, String destParentId, { bool fromShare = false, }) {…}`  <sub>:305</sub>
+    - `MutationResponse deleteItem(String itemId) {…}`  <sub>:362</sub>
+    - `Future<MutationResponse> uploadFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) async {…}`  <sub>:385</sub>
+- `mixin DemoBhpan implements BhpanGateway`
+  <sub>mixin · infrastructure/demo_bhpan.dart:477</sub>
+    - `bool get isSyntheticDemo => …`  <sub>:482</sub>
+    - `String get shareHost => …`  <sub>:484</sub>
+    - `Future<BhpanQuotaRead> loadBhpanQuota() async => …`  <sub>:486</sub>
+    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind) async => …`  <sub>:489</sub>
+    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, }) async => …`  <sub>:492</sub>
+    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, }) async => …`  <sub>:497</sub>
+    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, }) async => …`  <sub>:502</sub>
+    - `Future<BhpanSuggestNameRead> suggestBhpanName( String parentId, String name, ) async => …`  <sub>:507</sub>
+    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, }) async => …`  <sub>:514</sub>
+    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, }) async => …`  <sub>:519</sub>
+    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, }) async => …`  <sub>:524</sub>
+    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required String newName, }) async => …`  <sub>:529</sub>
+    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required String destParentId, }) async => …`  <sub>:534</sub>
+    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required String destParentId, bool fromShare = false, }) async => …`  <sub>:539</sub>
+    - `Future<MutationResponse> deleteBhpanItem(String itemId) async => …`  <sub>:546</sub>
+    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) => …`  <sub>:549</sub>
+
+## infrastructure/demo_bhpan_seed.dart
+
+- `class DemoBhpanNode`
+  <sub>class · infrastructure/demo_bhpan_seed.dart:6</sub>
+    - `BhpanItem toItem({String? parentPath}) => …`  <sub>:27</sub>
+- `class DemoBhpanShareDef`
+  <sub>class · infrastructure/demo_bhpan_seed.dart:39</sub>
+    - `const DemoBhpanShareDef({ required this.shareId, required this.title, required this.rootId, this.password, required this.canDownload, required this.canSave, required this.canUpload, this.expiresAt, });`  <sub>:40</sub>
+- `void seedDemoBhpanTree( Map<String, DemoBhpanNode> nodes, Map<String, DemoBhpanShareDef> shares, ) {…}` — Populates a realistic synthetic BUAA Cloud Drive tree (zero real data).
+  <sub>function · infrastructure/demo_bhpan_seed.dart:69</sub>
+
 ## infrastructure/demo_cloud_print.dart
 
 - `mixin DemoCloudPrint implements CloudPrintGateway`
@@ -172,7 +222,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/demo_mirror_service.dart
 
 - `final class DemoMirrorService`
-  <sub>class · infrastructure/demo_mirror_service.dart:46</sub>
+  <sub>class · infrastructure/demo_mirror_service.dart:47</sub>
 
 ## infrastructure/demo_network_account.dart
 

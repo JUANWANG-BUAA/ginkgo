@@ -21,10 +21,16 @@ import 'package:ginkgo_mirror/widgets/sensitive_balance_chrome.dart';
 import 'network_account_visuals.dart';
 
 class NetworkAccountPage extends StatefulWidget {
-  const NetworkAccountPage({super.key, this.gateway, this.officialLinks});
+  const NetworkAccountPage({
+    super.key,
+    this.gateway,
+    this.officialLinks,
+    this.onOpenBhpan,
+  });
 
   final NetworkAccountGateway? gateway;
   final StudentServiceLinksGateway? officialLinks;
+  final VoidCallback? onOpenBhpan;
 
   @override
   State<NetworkAccountPage> createState() => _NetworkAccountPageState();
@@ -322,21 +328,37 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
             ],
           ),
       ],
-      if (guideUrl != null)
+      if (guideUrl != null || widget.onOpenBhpan != null)
         AppleSection(
           children: [
-            AppleListTile(
-              leading: const GinkgoIconTile(
-                icon: CupertinoIcons.globe,
-                size: 34,
-                iconSize: 18,
-                color: GinkgoColors.accent,
+            if (widget.onOpenBhpan != null)
+              AppleListTile(
+                key: const Key('network-account-open-bhpan'),
+                leading: const GinkgoIconTile(
+                  icon: CupertinoIcons.cloud,
+                  size: 34,
+                  iconSize: 18,
+                  color: GinkgoColors.resourceBlue,
+                ),
+                leadingSize: 34,
+                title: const Text('打开北航云盘'),
+                subtitle: const Text('浏览个人与共享文档库、搜索文件与打开分享'),
+                trailing: const CupertinoListTileChevron(),
+                onTap: widget.onOpenBhpan,
               ),
-              leadingSize: 34,
-              title: const Text('网络服务指南'),
-              trailing: const CupertinoListTileChevron(),
-              onTap: _openGuide,
-            ),
+            if (guideUrl != null)
+              AppleListTile(
+                leading: const GinkgoIconTile(
+                  icon: CupertinoIcons.globe,
+                  size: 34,
+                  iconSize: 18,
+                  color: GinkgoColors.accent,
+                ),
+                leadingSize: 34,
+                title: const Text('网络服务指南'),
+                trailing: const CupertinoListTileChevron(),
+                onTap: _openGuide,
+              ),
           ],
         ),
       const SizedBox(height: GinkgoSpacing.xxl),

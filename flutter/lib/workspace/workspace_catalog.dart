@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/features/academic/academic_hub_page.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_page.dart';
 import 'package:ginkgo_mirror/features/bykc/bykc_page.dart';
 import 'package:ginkgo_mirror/features/campus_card/campus_card_page.dart';
 import 'package:ginkgo_mirror/features/campus/campus_activities_page.dart';
@@ -279,6 +280,32 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     build: (context) => NetworkAccountPage(
       gateway: context.capabilities.networkAccount,
       officialLinks: context.capabilities.studentServiceLinks,
+      onOpenBhpan: () => context.openFeature('bhpan'),
+    ),
+  ),
+  WorkspaceDestination(
+    id: 'bhpan',
+    title: '北航云盘',
+    icon: CupertinoIcons.cloud,
+    section: WorkspaceSection.campus,
+    build: (context) => BhpanPage(
+      gateway: context.capabilities.bhpan,
+      onSendToCloudPrint: context.capabilities.cloudPrint == null
+          ? null
+          : (ctx, file) => Navigator.of(ctx).push(
+              CupertinoPageRoute<void>(
+                builder: (_) => CloudPrintPage(
+                  gateway: context.capabilities.cloudPrint,
+                  officialLinks: context.capabilities.studentServiceLinks,
+                  platformActions: context.platformActions,
+                  initialFiles: [file],
+                ),
+              ),
+            ),
+      officialLinks: context.capabilities.studentServiceLinks,
+      platformActions: context.platformActions,
+      route: context.route,
+      isDemo: context.service.isDemo,
     ),
   ),
   WorkspaceDestination(

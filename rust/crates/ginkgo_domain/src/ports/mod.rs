@@ -49,5 +49,7 @@ mod network_account;
 pub use network_account::*;
 mod evaluation;
 pub use evaluation::*;
+mod bhpan;
+pub use bhpan::*;
 mod cloud_print;
 pub use cloud_print::*;

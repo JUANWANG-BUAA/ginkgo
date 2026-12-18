@@ -8,6 +8,7 @@
 ## 目录
 
 - [academic](#academic) (10)
+- [bhpan](#bhpan) (2)
 - [bykc](#bykc) (4)
 - [campus_activities](#campusactivities) (2)
 - [campus_card](#campuscard) (1)
@@ -73,6 +74,27 @@
   <sub>trait · rust/crates/ginkgo_domain/src/ports/academic.rs:59</sub>
     - `fn load_grades( &self, term_code: Option<&str>, force_refresh: bool, ) -> Future<Result<GradeOutcome, AppError>>;`  <sub>:60</sub>
     - `fn load_grade_terms( &self, ) -> Future<Result<Vec<Term>, AppError>>;`  <sub>:65</sub>
+
+## bhpan
+
+- `pub trait BhpanSource: Send + Sync`
+  <sub>trait · rust/crates/ginkgo_domain/src/ports/bhpan.rs:12</sub>
+    - `fn load_bhpan_quota( &self, ) -> Future<Result<BhpanQuota, AppError>>;`  <sub>:13</sub>
+    - `fn load_bhpan_roots( &self, kind: BhpanRootKind, ) -> Future<Result<Vec<BhpanItem>, AppError>>;`  <sub>:17</sub>
+    - `fn list_bhpan_dir( &self, folder_id: &str, scope: BhpanScope, ) -> Future<Result<BhpanDirListing, AppError>>;`  <sub>:22</sub>
+    - `fn stat_bhpan_dir( &self, folder_id: &str, scope: BhpanScope, ) -> Future<Result<BhpanDirSize, AppError>>;`  <sub>:28</sub>
+    - `fn search_bhpan_files( &self, query: &str, scope_folder_id: Option<&str>, ) -> Future<Result<BhpanSearchResult, AppError>>;`  <sub>:34</sub>
+    - `fn suggest_bhpan_name( &self, parent_id: &str, name: &str, ) -> Future<Result<String, AppError>>;`  <sub>:40</sub>
+    - `fn open_bhpan_share( &self, share_id: &str, password: Option<&str>, ) -> Future<Result<BhpanReceivedShare, AppError>>;`  <sub>:46</sub>
+    - `fn download_bhpan_file( &self, item_id: &str, scope: BhpanScope, ) -> Future<Result<BhpanDownloadBytes, AppError>>;`  <sub>:52</sub>
+- `pub trait BhpanMutationSource: Send + Sync`
+  <sub>trait · rust/crates/ginkgo_domain/src/ports/bhpan.rs:59</sub>
+    - `fn create_bhpan_dir( &self, parent_id: &str, name: &str, ) -> Future<MutationOutcome>;`  <sub>:60</sub>
+    - `fn rename_bhpan_item( &self, item_id: &str, new_name: &str, ) -> Future<MutationOutcome>;`  <sub>:66</sub>
+    - `fn move_bhpan_item( &self, item_id: &str, dest_parent_id: &str, ) -> Future<MutationOutcome>;`  <sub>:72</sub>
+    - `fn copy_bhpan_item( &self, item_id: &str, dest_parent_id: &str, from_share: bool, ) -> Future<MutationOutcome>;`  <sub>:78</sub>
+    - `fn delete_bhpan_item( &self, item_id: &str, ) -> Future<MutationOutcome>;`  <sub>:85</sub>
+    - `fn upload_bhpan_file( &self, parent_id: &str, scope: BhpanScope, name: &str, bytes: Vec<u8>, ) -> Future<MutationOutcome>;`  <sub>:90</sub>
 
 ## bykc
 

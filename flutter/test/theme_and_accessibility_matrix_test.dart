@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/application/student_service_links.dart';
 import 'package:ginkgo_mirror/features/auth/login_page.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_page.dart';
 import 'package:ginkgo_mirror/features/campus_card/campus_card_page.dart';
 import 'package:ginkgo_mirror/features/cloud_print/cloud_print_page.dart';
 import 'package:ginkgo_mirror/features/homework/homework_page.dart';
@@ -53,6 +54,11 @@ void main() {
           cloudPrintFilesPicker: () async => const [],
         ),
       ),
+      'BhpanPage': () => BhpanPage(
+        gateway: demo,
+        officialLinks: fakeLinks,
+        isDemo: true,
+      ),
       'NoticesPage': () => const NoticesPage(service: demo),
       'CampusCardPage': () => const CampusCardPage(gateway: demo),
       'MorePage': () => MorePage(
@@ -99,6 +105,11 @@ void main() {
           cloudPrintFilesPicker: () async => const [],
         ),
       ),
+      'BhpanPage': () => BhpanPage(
+        gateway: demo,
+        officialLinks: fakeLinks,
+        isDemo: true,
+      ),
       'NoticesPage': () => const NoticesPage(service: demo),
       'CampusCardPage': () => const CampusCardPage(gateway: demo),
       'LoginPage': () => LoginPage(
@@ -135,6 +146,11 @@ void main() {
         platformActions: PlatformActions(
           cloudPrintFilesPicker: () async => const [],
         ),
+      ),
+      'BhpanPage': () => BhpanPage(
+        gateway: demo,
+        officialLinks: fakeLinks,
+        isDemo: true,
       ),
       'NoticesPage': () => const NoticesPage(service: demo),
       'CampusCardPage': () => const CampusCardPage(gateway: demo),

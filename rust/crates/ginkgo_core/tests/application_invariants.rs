@@ -1,8 +1,14 @@
 //! Application-layer command contracts and write-safety invariants for Workspace<U>.
 //! Compiles and executes without any HTTP, vault, or frozen upstream dependency.
 use ginkgo_core::{
-    application::{CloudPrintMutationSource, CloudPrintSource, Workspace},
+    application::{
+        BhpanMutationSource, BhpanSource, CloudPrintMutationSource, CloudPrintSource, Workspace,
+    },
     features::{
+        bhpan::{
+            BhpanDirListing, BhpanDirSize, BhpanDownloadBytes, BhpanItem, BhpanItemKind,
+            BhpanQuota, BhpanReceivedShare, BhpanRootKind, BhpanScope, BhpanSearchResult,
+        },
         cloud_print::{
             CloudPrintJob, CloudPrintOptions, CloudPrintPreview, CloudPrintStation,
             CLOUD_PRINT_FILE_LIMIT,
@@ -174,4 +180,226 @@ async fn cloud_print_preview_and_delete_reject_invalid_ids_and_zero_page() {
     let ok_delete = app.delete_cloud_print_job("1001").await;
     assert_eq!(ok_delete.state, MutationState::Accepted);
     assert_eq!(delete_calls.load(Ordering::SeqCst), 1);
+}
+
+struct RecordingBhpanPort {
+    read_calls: Arc<AtomicUsize>,
+    write_calls: Arc<AtomicUsize>,
+    write_outcome: MutationState,
+}
+
+impl BhpanSource for RecordingBhpanPort {
+    async fn load_bhpan_quota(&self) -> Result<BhpanQuota, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(BhpanQuota {
+            allocated_bytes: 200 * 1024 * 1024 * 1024,
+            used_bytes: 40 * 1024 * 1024 * 1024,
+        })
+    }
+
+    async fn load_bhpan_roots(&self, _kind: BhpanRootKind) -> Result<Vec<BhpanItem>, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(vec![])
+    }
+
+    async fn list_bhpan_dir(
+        &self,
+        _folder_id: &str,
+        _scope: BhpanScope,
+    ) -> Result<BhpanDirListing, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(BhpanDirListing {
+            items: vec![],
+            complete: true,
+            total_hint: Some(0),
+        })
+    }
+
+    async fn stat_bhpan_dir(
+        &self,
+        _folder_id: &str,
+        _scope: BhpanScope,
+    ) -> Result<BhpanDirSize, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(BhpanDirSize {
+            folders: 0,
+            files: 0,
+            total_bytes: 0,
+        })
+    }
+
+    async fn search_bhpan_files(
+        &self,
+        _query: &str,
+        _scope_folder_id: Option<&str>,
+    ) -> Result<BhpanSearchResult, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(BhpanSearchResult {
+            hits: vec![],
+            total: 0,
+            has_more: false,
+        })
+    }
+
+    async fn suggest_bhpan_name(&self, _parent_id: &str, name: &str) -> Result<String, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(format!("{name} (1)"))
+    }
+
+    async fn open_bhpan_share(
+        &self,
+        share_id: &str,
+        _password: Option<&str>,
+    ) -> Result<BhpanReceivedShare, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(BhpanReceivedShare {
+            share_id: share_id.to_owned(),
+            title: "合成分享".into(),
+            root: BhpanItem {
+                id: "gns://share-root".into(),
+                name: "合成分享".into(),
+                kind: BhpanItemKind::Folder,
+                size_bytes: None,
+                created_at: None,
+                modified_at: None,
+                scope: BhpanScope::ReceivedShare,
+                parent_path: None,
+                rev: None,
+            },
+            password_required: false,
+            can_download: true,
+            can_save: true,
+            can_upload: false,
+            expires_at: None,
+        })
+    }
+
+    async fn download_bhpan_file(
+        &self,
+        _item_id: &str,
+        _scope: BhpanScope,
+    ) -> Result<BhpanDownloadBytes, AppError> {
+        self.read_calls.fetch_add(1, Ordering::SeqCst);
+        Ok(BhpanDownloadBytes {
+            name: "sample.pdf".into(),
+            bytes: b"%PDF-1.4".to_vec(),
+        })
+    }
+}
+
+impl BhpanMutationSource for RecordingBhpanPort {
+    async fn create_bhpan_dir(&self, _parent_id: &str, _name: &str) -> MutationOutcome {
+        self.write_calls.fetch_add(1, Ordering::SeqCst);
+        MutationOutcome::new(self.write_outcome, "合成目录操作")
+    }
+
+    async fn rename_bhpan_item(&self, _item_id: &str, _new_name: &str) -> MutationOutcome {
+        self.write_calls.fetch_add(1, Ordering::SeqCst);
+        MutationOutcome::new(self.write_outcome, "合成重命名")
+    }
+
+    async fn move_bhpan_item(&self, _item_id: &str, _dest_parent_id: &str) -> MutationOutcome {
+        self.write_calls.fetch_add(1, Ordering::SeqCst);
+        MutationOutcome::new(self.write_outcome, "合成移动")
+    }
+
+    async fn copy_bhpan_item(
+        &self,
+        _item_id: &str,
+        _dest_parent_id: &str,
+        _from_share: bool,
+    ) -> MutationOutcome {
+        self.write_calls.fetch_add(1, Ordering::SeqCst);
+        MutationOutcome::new(self.write_outcome, "合成复制")
+    }
+
+    async fn delete_bhpan_item(&self, _item_id: &str) -> MutationOutcome {
+        self.write_calls.fetch_add(1, Ordering::SeqCst);
+        MutationOutcome::new(self.write_outcome, "合成删除")
+    }
+
+    async fn upload_bhpan_file(
+        &self,
+        _parent_id: &str,
+        _scope: BhpanScope,
+        _name: &str,
+        _bytes: Vec<u8>,
+    ) -> MutationOutcome {
+        self.write_calls.fetch_add(1, Ordering::SeqCst);
+        MutationOutcome::new(self.write_outcome, "合成上传")
+    }
+}
+
+#[tokio::test]
+async fn bhpan_commands_short_circuit_invalid_inputs_and_never_replay_uncertain_writes() {
+    let read_calls = Arc::new(AtomicUsize::new(0));
+    let write_calls = Arc::new(AtomicUsize::new(0));
+    let app = Workspace::new(RecordingBhpanPort {
+        read_calls: read_calls.clone(),
+        write_calls: write_calls.clone(),
+        write_outcome: MutationState::Uncertain,
+    });
+
+    // Invalid reads fail locally with zero upstream calls.
+    assert_eq!(
+        app.list_bhpan_dir("bad id", BhpanScope::Personal)
+            .await
+            .unwrap_err()
+            .code,
+        ErrorCode::InvalidRequest
+    );
+    assert_eq!(
+        app.search_bhpan_files("   ", None).await.unwrap_err().code,
+        ErrorCode::InvalidRequest
+    );
+    assert_eq!(
+        app.open_bhpan_share("../bad", None).await.unwrap_err().code,
+        ErrorCode::InvalidRequest
+    );
+    assert_eq!(
+        app.download_bhpan_file("gns://rec/1", BhpanScope::Recycle)
+            .await
+            .unwrap_err()
+            .code,
+        ErrorCode::InvalidRequest
+    );
+    assert_eq!(read_calls.load(Ordering::SeqCst), 0);
+
+    // Invalid writes (bad names, self-move/copy, recycle upload) short-circuit locally.
+    assert_eq!(
+        app.create_bhpan_dir("gns://root", "a/b").await.state,
+        MutationState::NotSubmitted
+    );
+    assert_eq!(
+        app.rename_bhpan_item("gns://f1", "..").await.state,
+        MutationState::NotSubmitted
+    );
+    assert_eq!(
+        app.move_bhpan_item("gns://same", "gns://same").await.state,
+        MutationState::NotSubmitted
+    );
+    assert_eq!(
+        app.copy_bhpan_item("gns://same", "gns://same", false)
+            .await
+            .state,
+        MutationState::NotSubmitted
+    );
+    assert_eq!(
+        app.upload_bhpan_file("gns://rec", BhpanScope::Recycle, "ok.pdf", vec![1, 2])
+            .await
+            .state,
+        MutationState::NotSubmitted
+    );
+    assert_eq!(write_calls.load(Ordering::SeqCst), 0);
+
+    // Valid upload returning Uncertain runs exactly once (no auto-retry).
+    let uncertain = app
+        .upload_bhpan_file("gns://root", BhpanScope::Personal, "notes.pdf", vec![1, 2])
+        .await;
+    assert_eq!(uncertain.state, MutationState::Uncertain);
+    assert_eq!(write_calls.load(Ordering::SeqCst), 1);
+
+    // Valid search trims whitespace and hits upstream once.
+    assert!(app.search_bhpan_files("  讲义  ", None).await.is_ok());
+    assert_eq!(read_calls.load(Ordering::SeqCst), 1);
 }
