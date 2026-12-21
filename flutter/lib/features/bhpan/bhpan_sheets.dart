@@ -95,6 +95,7 @@ Future<BhpanItemAction?> showBhpanItemActionSheet(
   BuildContext context, {
   required BhpanItem item,
   bool canDownload = true,
+  bool pendingDelete = false,
   required bool canWritePersonal,
   required bool canSendToCloudPrint,
   required bool canSaveShare,
@@ -102,11 +103,13 @@ Future<BhpanItemAction?> showBhpanItemActionSheet(
   final actions = _buildItemActions(
     item: item,
     canDownload: canDownload,
-    canWritePersonal: canWritePersonal,
+    canWritePersonal: canWritePersonal && !pendingDelete,
     canSendToCloudPrint: canSendToCloudPrint,
     canSaveShare: canSaveShare,
   );
-  final subtitle = item.isFolder
+  final subtitle = pendingDelete
+      ? '删除结果待核实，请刷新所在目录后再操作'
+      : item.isFolder
       ? '文件夹 · ${item.scope.label}'
       : '${item.sizeBytes != null ? formatBhpanBytes(item.sizeBytes!) : '大小未知'} · ${item.scope.label}';
   if (GinkgoLayout.isDesktopPlatform(context)) {
@@ -165,76 +168,102 @@ Future<String?> showBhpanNameDialog(
   required String placeholder,
   required String actionLabel,
   String initialValue = '',
-}) async {
-  final textController = TextEditingController(text: initialValue);
-  String? errorText;
-  try {
-    return await showCupertinoDialog<String>(
-      context: context,
-      builder: (dialogContext) => StatefulBuilder(
-        builder: (context, setState) {
-          void submit() {
-            final candidate = textController.text;
-            final err = validateBhpanName(candidate);
-            if (err != null) {
-              setState(() => errorText = err);
-              return;
-            }
-            Navigator.of(dialogContext).pop(candidate);
-          }
+}) => showCupertinoDialog<String>(
+  context: context,
+  builder: (_) => _NameDialog(
+    title: title,
+    placeholder: placeholder,
+    actionLabel: actionLabel,
+    initialValue: initialValue,
+  ),
+);
 
-          return CupertinoAlertDialog(
-            title: Text(title),
-            content: Padding(
-              padding: const EdgeInsets.only(top: GinkgoSpacing.sm),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Semantics(
-                    label: placeholder,
-                    child: CupertinoTextField(
-                      key: const Key('bhpan-name-input'),
-                      controller: textController,
-                      placeholder: placeholder,
-                      autofocus: true,
-                      textInputAction: TextInputAction.done,
-                      onSubmitted: (_) => submit(),
-                      onChanged: (_) {
-                        if (errorText != null) setState(() => errorText = null);
-                      },
-                    ),
-                  ),
-                  if (errorText != null) ...[
-                    const SizedBox(height: GinkgoSpacing.xs),
-                    Text(
-                      errorText!,
-                      key: const Key('bhpan-name-error'),
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: GinkgoColors.statusDanger.resolveFrom(context),
-                      ),
-                    ),
-                  ],
-                ],
+class _NameDialog extends StatefulWidget {
+  const _NameDialog({
+    required this.title,
+    required this.placeholder,
+    required this.actionLabel,
+    required this.initialValue,
+  });
+  final String title;
+  final String placeholder;
+  final String actionLabel;
+  final String initialValue;
+
+  @override
+  State<_NameDialog> createState() => _NameDialogState();
+}
+
+class _NameDialogState extends State<_NameDialog> {
+  late final textController = TextEditingController(text: widget.initialValue);
+  String? errorText;
+
+  @override
+  void dispose() {
+    textController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    void submit() {
+      if (ModalRoute.of(context)?.isCurrent != true) return;
+      final candidate = textController.text;
+      final err = validateBhpanName(candidate);
+      if (err != null) {
+        setState(() => errorText = err);
+        return;
+      }
+      Navigator.of(context).pop(candidate);
+    }
+
+    return CupertinoAlertDialog(
+      title: Text(widget.title),
+      content: Padding(
+        padding: const EdgeInsets.only(top: GinkgoSpacing.sm),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Semantics(
+              label: widget.placeholder,
+              child: CupertinoTextField(
+                key: const Key('bhpan-name-input'),
+                controller: textController,
+                placeholder: widget.placeholder,
+                autofocus: true,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => submit(),
+                onChanged: (_) {
+                  if (errorText != null) setState(() => errorText = null);
+                },
               ),
             ),
-            actions: [
-              CupertinoDialogAction(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: const Text('取消'),
-              ),
-              CupertinoDialogAction(
-                key: const Key('bhpan-name-confirm'),
-                isDefaultAction: true,
-                onPressed: submit,
-                child: Text(actionLabel),
+            if (errorText != null) ...[
+              const SizedBox(height: GinkgoSpacing.xs),
+              Text(
+                errorText!,
+                key: const Key('bhpan-name-error'),
+                style: GinkgoTypography.footnote.copyWith(
+                  color: GinkgoColors.statusDanger.resolveFrom(context),
+                ),
               ),
             ],
-          );
-        },
+          ],
+        ),
       ),
+      actions: [
+        CupertinoDialogAction(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
+        CupertinoDialogAction(
+          key: const Key('bhpan-name-confirm'),
+          isDefaultAction: true,
+          onPressed: submit,
+          child: Text(widget.actionLabel),
+        ),
+      ],
     );
-  } finally {
-    textController.dispose();
   }
 }
 

@@ -3,6 +3,9 @@ import 'dart:typed_data';
 
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/delete_journal.dart';
+import 'package:ginkgo_mirror/application/pending_deletes.dart';
+import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_search_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_share_controller.dart';
@@ -21,6 +24,8 @@ class BhpanController extends SafeChangeNotifier {
     shareSession.addListener(notifyListeners);
     transfers.addListener(notifyListeners);
   }
+
+  late final _deletes = PendingDeletes.forGateway(gateway, DeleteModule.bhpan);
 
   final BhpanGateway? gateway;
   final BhpanSearchController search;
@@ -97,7 +102,8 @@ class BhpanController extends SafeChangeNotifier {
         folder.scope.isPersonalWritable;
   }
 
-  List<BhpanItem> get visibleItems => _sortAndFilter(_listing?.items ?? const []);
+  List<BhpanItem> get visibleItems =>
+      _sortAndFilter(_listing?.items ?? const []);
 
   List<BhpanItem> get visibleShareItems => sortBhpanItems(
     shareSession.listing?.items ?? const [],
@@ -155,7 +161,8 @@ class BhpanController extends SafeChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> refreshActiveShareFolder() => shareSession.refreshCurrentFolder();
+  Future<void> refreshActiveShareFolder() =>
+      shareSession.refreshCurrentFolder();
 
   void dismissCompletedTransfer() {
     final task = transfers.activeTransfer;
@@ -326,6 +333,7 @@ class BhpanController extends SafeChangeNotifier {
   ) async {
     final currentGateway = gateway;
     if (currentGateway == null) return;
+    final startedAt = _deletes.revision;
     BhpanDirRead read;
     try {
       read = await currentGateway.listBhpanDir(folderId, scope: scope);
@@ -333,8 +341,13 @@ class BhpanController extends SafeChangeNotifier {
       read = const BhpanDirRead(failure: FailureCode.serviceUnavailable);
     }
     if (isDisposed || token != _dirGeneration) return;
-    _loadingDir = false;
     if (read.failure == null && read.listing != null) {
+      await _deletes.confirmVisible(
+        read.listing!.items.map((item) => item.id),
+        startedAt: startedAt,
+        isCurrent: () => !isDisposed && token == _dirGeneration,
+      );
+      if (isDisposed || token != _dirGeneration) return;
       _listing = read.listing;
       _dirFailure = null;
     } else {
@@ -344,6 +357,7 @@ class BhpanController extends SafeChangeNotifier {
         _listing = null;
       }
     }
+    _loadingDir = false;
     notifyListeners();
   }
 
@@ -395,7 +409,10 @@ class BhpanController extends SafeChangeNotifier {
   Future<MutationResponse> createFolder(String name) async {
     final folder = currentFolder;
     if (gateway == null || folder == null || _mutating) {
-      return const MutationResponse(state: 'notSubmitted', message: '当前无法新建文件夹');
+      return const MutationResponse(
+        state: 'notSubmitted',
+        message: '当前无法新建文件夹',
+      );
     }
     final nameErr = validateBhpanName(name);
     if (nameErr != null) {
@@ -459,12 +476,20 @@ class BhpanController extends SafeChangeNotifier {
     );
   }
 
+  bool deleteBlocked(String id) => _deletes.blocked(id);
+
   Future<MutationResponse> deleteItem(BhpanItem item) async {
-    if (gateway == null || _mutating) {
+    if (isDisposed || gateway == null || _mutating || deleteBlocked(item.id)) {
       return const MutationResponse(state: 'notSubmitted', message: '当前无法删除');
     }
+    final generation = SessionMemoryCache.shared.generation;
     return _runMutation(
-      () => gateway!.deleteBhpanItem(item.id, kind: item.kind),
+      () => _deletes.submit(
+        item.id,
+        () => gateway!.deleteBhpanItem(item.id, kind: item.kind),
+        isCurrent: () =>
+            !isDisposed && generation == SessionMemoryCache.shared.generation,
+      ),
       refreshDir: true,
       refreshQuota: true,
     );
@@ -478,10 +503,16 @@ class BhpanController extends SafeChangeNotifier {
   }) async {
     final folderId = targetFolderId ?? currentFolder?.id;
     final scope = targetScope ?? currentFolder?.scope;
-    if (gateway == null || folderId == null || scope == null) {
+    if (isDisposed || gateway == null || folderId == null || scope == null) {
       return const MutationResponse(
         state: 'notSubmitted',
         message: '未定位目标目录，无法上传',
+      );
+    }
+    if (hasRunningTransfer) {
+      return const MutationResponse(
+        state: 'notSubmitted',
+        message: '已有传输任务进行中',
       );
     }
     final uploadToken = ++_uploadGeneration;
@@ -498,9 +529,14 @@ class BhpanController extends SafeChangeNotifier {
     notifyListeners();
     if (response.state == 'accepted') {
       if (scope == BhpanScope.receivedShare) {
-        await shareSession.refreshCurrentFolder();
+        if (currentShareFolder?.id == folderId) {
+          await shareSession.refreshCurrentFolder();
+        }
       } else {
-        await Future.wait([refreshCurrentDirectory(), loadQuota()]);
+        await Future.wait([
+          if (currentFolder?.id == folderId) refreshCurrentDirectory(),
+          loadQuota(),
+        ]);
       }
     }
     return response;

@@ -1,8 +1,12 @@
 # Ginkgo 接口索引
 
-更新：2026-12-18。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-21。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
+
+本机数据生命周期由 `SessionMemoryCache.generation` 标识。`readDailySnapshot` 在发布课表、今日课程和作业快照前校验代次与查询顺序。显式退出将清空工作区前的账号交给 `onClearSessionHint`，由 `LocalFeatureFileStore.clearGradeIndicators` 清理该账号的成绩提示。
+
+云打印以 `CloudPrintSelectedFile` 记录文件引用与元数据，云盘以 `BhpanUploadMetadata` 固定选择时的元数据。两者在提交前通过 `readConfirmedUpload` 检查文件，云盘转打印的 `InMemoryUpload` 复用已下载字节。`PendingDeletes` 通过 `DeleteJournalSource` 获取按账号与模块隔离的 `FileDeleteJournal`，发送前独占创建空标记，重启后恢复。首次加载不解除刚恢复的保护，后续核实操作只允许用户重新确认。
 
 已登录工作区通过 `VerifiedRouteGateway` 读取最近确认的实际路线、校验目标路线并切换；它不调用登录页的 `setRoute`，切换失败也不调用 `signOut`。显示路线只读取本机内存，不探测网络、不输出账号或票据。
 

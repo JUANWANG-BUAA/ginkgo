@@ -92,6 +92,7 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
   Future<void> _read() async {
     final gateway = widget.gateway;
     if (_busy || gateway == null) return;
+    final cacheGeneration = SessionMemoryCache.shared.generation;
     final generation = ++_generation;
     setState(() {
       _busy = true;
@@ -108,6 +109,7 @@ class _NetworkAccountPageState extends State<NetworkAccountPage> {
     if (!mounted || generation != _generation) return;
     setState(() {
       _busy = false;
+      if (cacheGeneration != SessionMemoryCache.shared.generation) return;
       _failure = result.failure;
       if (result.failure == null && result.data != null) {
         _data = result.data;

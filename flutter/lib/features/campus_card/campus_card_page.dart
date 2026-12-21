@@ -81,6 +81,7 @@ class _CampusCardPageState extends State<CampusCardPage> {
   Future<void> _read() async {
     final gateway = widget.gateway;
     if (_busy || gateway == null) return;
+    final cacheGeneration = SessionMemoryCache.shared.generation;
     final generation = ++_generation;
     setState(() {
       _busy = true;
@@ -97,6 +98,7 @@ class _CampusCardPageState extends State<CampusCardPage> {
     if (!mounted || generation != _generation) return;
     setState(() {
       _busy = false;
+      if (cacheGeneration != SessionMemoryCache.shared.generation) return;
       _failure = result.failure;
       if (result.failure == null && result.balanceMinor != null) {
         _data = result;

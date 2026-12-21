@@ -28,6 +28,7 @@
 | `application/cloud_print.dart` | CloudPrintColor → dart-application.md<br>CloudPrintPaper → dart-application.md<br>CloudPrintDuplex → dart-application.md<br>CloudPrintStationState → dart-application.md<br>CloudPrintOptions → dart-application.md<br>CloudPrintFileValidation → dart-application.md<br>validateCloudPrintCandidate → dart-application.md<br>formatCloudPrintBytes → dart-application.md<br>CloudPrintSelectedFile → dart-application.md<br>CloudPrintUploadRecord → dart-application.md<br>CloudPrintJob → dart-application.md<br>CloudPrintJobsRead → dart-application.md<br>CloudPrintPreviewRead → dart-application.md<br>CloudPrintStation → dart-application.md<br>CloudPrintStationsRead → dart-application.md<br>CloudPrintGateway → dart-application.md |
 | `application/collection_window.dart` | CollectionWindow → dart-application.md |
 | `application/custom_schedule.dart` | isCustomScheduleCourse → dart-application.md<br>CustomScheduleCourse → dart-application.md<br>mergeWithCustomCourses → dart-application.md |
+| `application/delete_journal.dart` | DeleteModule → dart-application.md<br>DeleteJournal → dart-application.md<br>DeleteJournalSource → dart-application.md |
 | `application/diagnostic_log.dart` | DiagnosticEntry → dart-application.md<br>DiagnosticLog → dart-application.md |
 | `application/environment.dart` | MirrorEnvironment → dart-application.md |
 | `application/evaluation.dart` | EvaluationCourseStatus → dart-application.md<br>EvaluationCourseItem → dart-application.md<br>TeachingEvaluationReport → dart-application.md<br>TeachingEvaluationRead → dart-application.md<br>TeachingEvaluationGateway → dart-application.md |
@@ -56,6 +57,7 @@
 | `application/mirror_service.dart` | MirrorService → dart-application.md<br>VerifiedRouteGateway → dart-application.md<br>CareerEventsGateway → dart-application.md<br>SessionGateway → dart-application.md<br>AcademicGateway → dart-application.md<br>CheckInGateway → dart-application.md<br>LibrarySeatingGateway → dart-application.md<br>LibraryCatalogGateway → dart-application.md<br>LibraryGateway → dart-application.md<br>BykcGateway → dart-application.md<br>GraduateGateway → dart-application.md<br>AcademicPortalGateway → dart-application.md<br>NoticeGateway → dart-application.md<br>CgyyGateway → dart-application.md<br>CampusGateway → dart-application.md<br>CgyyBookingGateway → dart-application.md<br>BykcPart → dart-application.md |
 | `application/network_account.dart` | PortalMetric → dart-application.md<br>NetworkTrafficProduct → dart-application.md<br>NetworkAccountReport → dart-application.md<br>NetworkAccountRead → dart-application.md<br>NetworkAccountGateway → dart-application.md |
 | `application/notices.dart` | Notice → dart-application.md<br>NoticesRead → dart-application.md |
+| `application/pending_deletes.dart` | PendingDeletes → dart-application.md |
 | `application/platform_actions.dart` | PlatformActions → dart-application.md |
 | `application/qr_scanner.dart` | QrScanMode → dart-application.md<br>QrScanner → dart-application.md |
 | `application/query_snapshots.dart` | LearningSnapshotStatus → dart-application.md<br>LearningSnapshotGateway → dart-application.md |
@@ -79,6 +81,7 @@
 | `application/startup_update_controller.dart` | StartupUpdateController → dart-application.md |
 | `application/student_service_links.dart` | StudentServiceLinksGateway → dart-application.md |
 | `application/task_storage_scope.dart` | TaskStorageRoot → dart-application.md<br>TaskStorageScope → dart-application.md |
+| `application/upload_file.dart` | InMemoryUpload → dart-application.md<br>uploadModificationTime → dart-application.md<br>readConfirmedUpload → dart-application.md |
 | `application/widget_payload.dart` | buildTodayWidgetPayloadJson → dart-application.md<br>buildScheduleWeekWidgetPayloadJson → dart-application.md<br>formatWidgetCourseTime → dart-application.md |
 | `design/apple_design.dart` | AppleDesign → dart-design.md |
 | `design/ginkgo_theme.dart` | ginkgoTheme → dart-design.md |
@@ -113,7 +116,7 @@
 | `features/bhpan/bhpan_share_controller.dart` | BhpanShareSessionController → dart-feature-bhpan.md |
 | `features/bhpan/bhpan_share_section.dart` | BhpanShareSection → dart-feature-bhpan.md |
 | `features/bhpan/bhpan_sheets.dart` | BhpanItemAction → dart-feature-bhpan.md<br>showBhpanItemActionSheet → dart-feature-bhpan.md<br>showBhpanNameDialog → dart-feature-bhpan.md<br>showBhpanFolderPickerSheet → dart-feature-bhpan.md<br>BhpanUploadChoice → dart-feature-bhpan.md<br>showBhpanUploadSourceSheet → dart-feature-bhpan.md |
-| `features/bhpan/bhpan_transfer_controller.dart` | BhpanTransferController → dart-feature-bhpan.md |
+| `features/bhpan/bhpan_transfer_controller.dart` | BhpanUploadMetadata → dart-feature-bhpan.md<br>inspectBhpanUpload → dart-feature-bhpan.md<br>BhpanTransferController → dart-feature-bhpan.md |
 | `features/bhpan/bhpan_widgets.dart` | BhpanQuotaCard → dart-feature-bhpan.md<br>BhpanTransferBanner → dart-feature-bhpan.md<br>BhpanMutationBanner → dart-feature-bhpan.md<br>BhpanBreadcrumbBar → dart-feature-bhpan.md<br>BhpanItemTile → dart-feature-bhpan.md |
 | `features/bykc/bykc_course_tile.dart` | BykcCourseTile → dart-feature-bykc.md |
 | `features/bykc/bykc_detail_images.dart` | BykcDetailImagesSection → dart-feature-bykc.md<br>decodeInlineImageBytes → dart-feature-bykc.md |
@@ -278,6 +281,7 @@
 | `infrastructure/demo_mirror_service.dart` | DemoMirrorService → dart-infrastructure.md |
 | `infrastructure/demo_network_account.dart` | DemoNetworkAccount → dart-infrastructure.md |
 | `infrastructure/display_preferences_file_store.dart` | DisplayPreferencesFileStore → dart-infrastructure.md |
+| `infrastructure/file_delete_journal.dart` | FileDeleteJournal → dart-infrastructure.md |
 | `infrastructure/graduate_credit_map_payload.dart` | decodeGraduateCreditMapRead → dart-infrastructure.md |
 | `infrastructure/graduate_decode.dart` | decodeGraduate → dart-infrastructure.md |
 | `infrastructure/homework_file_io.dart` | pickHomeworkFile → dart-infrastructure.md<br>pickMultipleFiles → dart-infrastructure.md<br>pickCloudPrintFiles → dart-infrastructure.md<br>saveAndOpenSchoolFile → dart-infrastructure.md<br>saveBhpanFile → dart-infrastructure.md<br>SchoolFileSaveService → dart-infrastructure.md<br>SchoolFileDestinationPicker → dart-infrastructure.md<br>SchoolFileDestination → dart-infrastructure.md<br>safeSchoolFileName → dart-infrastructure.md |

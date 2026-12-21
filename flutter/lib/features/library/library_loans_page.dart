@@ -68,6 +68,7 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
   Future<void> _read(int page) async {
     final gateway = widget.gateway;
     if (_busy || gateway == null) return;
+    final cacheGeneration = SessionMemoryCache.shared.generation;
     final generation = _generation;
     setState(() {
       _busy = true;
@@ -82,6 +83,7 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
     if (!mounted || generation != _generation) return;
     setState(() {
       _busy = false;
+      if (cacheGeneration != SessionMemoryCache.shared.generation) return;
       final code =
           result.failure ??
           (result.data == null ? FailureCode.changedResponse : null);

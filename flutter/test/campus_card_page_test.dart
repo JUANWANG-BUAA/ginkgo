@@ -34,6 +34,19 @@ CampusCardBalanceResponse success({int minor = 12345}) =>
 void main() {
   setUp(SessionMemoryCache.shared.clearAll);
 
+  testWidgets('清理后仍在途的余额不能回填页面或会话缓存', (tester) async {
+    final gateway = _FakeGateway();
+    await tester.pumpWidget(ginkgoApp(home: CampusCardPage(gateway: gateway)));
+    await tester.pump();
+    expect(gateway.calls, 1);
+    SessionMemoryCache.shared.clearAll();
+    gateway.responses.single.complete(success(minor: 2500));
+    await tester.pumpAndSettle();
+    expect(SessionMemoryCache.shared.readCampusCard(gateway), isNull);
+    expect(find.text('¥25.00'), findsNothing);
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+  });
+
   testWidgets(
     'balance auto-reads on entry, reveals by default with consistent eye icon, and hides low-balance tag when masked',
     (tester) async {
@@ -41,7 +54,10 @@ void main() {
       addTearDown(prefs.dispose);
       final gateway = _FakeGateway();
       await tester.pumpWidget(
-        ginkgoApp(preferences: prefs, home: CampusCardPage(gateway: gateway)),
+        ginkgoApp(
+          preferences: prefs,
+          home: CampusCardPage(gateway: gateway),
+        ),
       );
       await tester.pump();
       expect(gateway.calls, 1);
@@ -97,7 +113,10 @@ void main() {
       addTearDown(prefs.dispose);
       final gateway = _FakeGateway();
       await tester.pumpWidget(
-        ginkgoApp(preferences: prefs, home: CampusCardPage(gateway: gateway)),
+        ginkgoApp(
+          preferences: prefs,
+          home: CampusCardPage(gateway: gateway),
+        ),
       );
       await tester.pump();
       gateway.responses[0].complete(success());
@@ -125,7 +144,10 @@ void main() {
       addTearDown(prefs.dispose);
       final gateway = _FakeGateway();
       await tester.pumpWidget(
-        ginkgoApp(preferences: prefs, home: CampusCardPage(gateway: gateway)),
+        ginkgoApp(
+          preferences: prefs,
+          home: CampusCardPage(gateway: gateway),
+        ),
       );
       await tester.pump();
       gateway.responses.single.complete(success());
@@ -136,7 +158,10 @@ void main() {
         ginkgoApp(preferences: prefs, home: const SizedBox()),
       );
       await tester.pumpWidget(
-        ginkgoApp(preferences: prefs, home: CampusCardPage(gateway: gateway)),
+        ginkgoApp(
+          preferences: prefs,
+          home: CampusCardPage(gateway: gateway),
+        ),
       );
       await tester.pump();
       expect(find.text('¥123.45'), findsOneWidget);
@@ -147,7 +172,10 @@ void main() {
         ginkgoApp(preferences: prefs, home: const SizedBox()),
       );
       await tester.pumpWidget(
-        ginkgoApp(preferences: prefs, home: CampusCardPage(gateway: gateway)),
+        ginkgoApp(
+          preferences: prefs,
+          home: CampusCardPage(gateway: gateway),
+        ),
       );
       await tester.pump();
       expect(gateway.calls, 2);
@@ -162,12 +190,18 @@ void main() {
     final first = _FakeGateway();
     final second = _FakeGateway();
     await tester.pumpWidget(
-      ginkgoApp(preferences: prefs, home: CampusCardPage(gateway: first)),
+      ginkgoApp(
+        preferences: prefs,
+        home: CampusCardPage(gateway: first),
+      ),
     );
     await tester.pump();
 
     await tester.pumpWidget(
-      ginkgoApp(preferences: prefs, home: CampusCardPage(gateway: second)),
+      ginkgoApp(
+        preferences: prefs,
+        home: CampusCardPage(gateway: second),
+      ),
     );
     await tester.pump();
     first.responses.single.complete(success());

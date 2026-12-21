@@ -16,12 +16,11 @@ enum GinkgoSessionStage { restoring, restoreFailed, signedOut, signedIn, demo }
 
 /// Produces an account-bound [MirrorService] instance for the active signed-in
 /// workspace, or returns [source] unchanged when no rebinding is required.
-typedef WorkspaceServiceBinder =
-    MirrorService Function(
-      MirrorService source, {
-      required String? account,
-      required bool offlineFastPath,
-    });
+typedef WorkspaceServiceBinder = MirrorService Function(
+  MirrorService source, {
+  required String? account,
+  required bool offlineFastPath,
+});
 
 /// Pure session lifecycle state machine for the root shell.
 ///
@@ -51,7 +50,7 @@ class GinkgoSessionController extends ChangeNotifier {
   AppPreferences _preferences;
   WorkspaceServiceBinder? _bindWorkspaceService;
   ValueChanged<SessionResponse>? _onPersistSessionHint;
-  VoidCallback? _onClearSessionHint;
+  Future<void> Function(String? account)? _onClearSessionHint;
 
   GinkgoSessionStage stage = GinkgoSessionStage.restoring;
   SessionResponse? session;
@@ -81,7 +80,7 @@ class GinkgoSessionController extends ChangeNotifier {
     required AppPreferences preferences,
     WorkspaceServiceBinder? bindWorkspaceService,
     ValueChanged<SessionResponse>? onPersistSessionHint,
-    VoidCallback? onClearSessionHint,
+    Future<void> Function(String? account)? onClearSessionHint,
   }) {
     _liveService = liveService;
     _preferences = preferences;
@@ -109,7 +108,13 @@ class GinkgoSessionController extends ChangeNotifier {
     return generation;
   }
 
-  void _enterSignedIn(SessionResponse response, {bool clearAuthPrompts = false}) {
+  void _enterSignedIn(
+    SessionResponse response, {
+    bool clearAuthPrompts = false,
+  }) {
+    if (session?.account != response.account) {
+      SessionMemoryCache.shared.clearAll();
+    }
     _onPersistSessionHint?.call(response);
     session = response;
     stage = GinkgoSessionStage.signedIn;
@@ -330,11 +335,14 @@ class GinkgoSessionController extends ChangeNotifier {
     _beginSessionTransition();
     SessionMemoryCache.shared.clearAll();
     final saved = _preferences.setExplicitSignOut(true);
-    _onClearSessionHint?.call();
-    _pendingRevocation = _liveService.signOut().then<void>(
-      (_) {},
-      onError: (Object _) {},
-    );
+    // The root service has no expectedAccount. Capture the workspace owner
+    // before clearing the shell. Local cleanup must never block revocation.
+    final owner = session?.account ?? reauthAccountHint;
+    final cleanup = Future<void>.sync(() => _onClearSessionHint?.call(owner));
+    _pendingRevocation = Future.wait<void>([
+      cleanup,
+      _liveService.signOut().then<void>((_) {}),
+    ]).then<void>((_) {}, onError: (Object _) {});
     if (!_disposed) _enterSignedOut(resetOfflineAndReauth: true);
     await saved;
   }

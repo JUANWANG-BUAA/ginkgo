@@ -23,6 +23,7 @@
 - [application/cloud_print.dart](#applicationcloudprintdart) (16)
 - [application/collection_window.dart](#applicationcollectionwindowdart) (1)
 - [application/custom_schedule.dart](#applicationcustomscheduledart) (3)
+- [application/delete_journal.dart](#applicationdeletejournaldart) (3)
 - [application/diagnostic_log.dart](#applicationdiagnosticlogdart) (2)
 - [application/environment.dart](#applicationenvironmentdart) (1)
 - [application/evaluation.dart](#applicationevaluationdart) (5)
@@ -51,6 +52,7 @@
 - [application/mirror_service.dart](#applicationmirrorservicedart) (17)
 - [application/network_account.dart](#applicationnetworkaccountdart) (5)
 - [application/notices.dart](#applicationnoticesdart) (2)
+- [application/pending_deletes.dart](#applicationpendingdeletesdart) (1)
 - [application/platform_actions.dart](#applicationplatformactionsdart) (1)
 - [application/qr_scanner.dart](#applicationqrscannerdart) (2)
 - [application/query_snapshots.dart](#applicationquerysnapshotsdart) (2)
@@ -74,6 +76,7 @@
 - [application/startup_update_controller.dart](#applicationstartupupdatecontrollerdart) (1)
 - [application/student_service_links.dart](#applicationstudentservicelinksdart) (1)
 - [application/task_storage_scope.dart](#applicationtaskstoragescopedart) (2)
+- [application/upload_file.dart](#applicationuploadfiledart) (3)
 - [application/widget_payload.dart](#applicationwidgetpayloaddart) (3)
 
 ## application/auth_challenge.dart
@@ -471,65 +474,64 @@
 ## application/cloud_print.dart
 
 - `enum CloudPrintColor`
-  <sub>enum · application/cloud_print.dart:63</sub>
-    - `const CloudPrintColor(this.label);`  <sub>:67</sub>
+  <sub>enum · application/cloud_print.dart:65</sub>
+    - `const CloudPrintColor(this.label);`  <sub>:69</sub>
 - `enum CloudPrintPaper`
-  <sub>enum · application/cloud_print.dart:71</sub>
-    - `const CloudPrintPaper(this.label);`  <sub>:76</sub>
+  <sub>enum · application/cloud_print.dart:73</sub>
+    - `const CloudPrintPaper(this.label);`  <sub>:78</sub>
 - `enum CloudPrintDuplex`
-  <sub>enum · application/cloud_print.dart:80</sub>
-    - `const CloudPrintDuplex(this.label);`  <sub>:85</sub>
+  <sub>enum · application/cloud_print.dart:82</sub>
+    - `const CloudPrintDuplex(this.label);`  <sub>:87</sub>
 - `enum CloudPrintStationState`
-  <sub>enum · application/cloud_print.dart:89</sub>
-    - `const CloudPrintStationState(this.label);`  <sub>:95</sub>
+  <sub>enum · application/cloud_print.dart:91</sub>
+    - `const CloudPrintStationState(this.label);`  <sub>:97</sub>
 - `class CloudPrintOptions`
-  <sub>class · application/cloud_print.dart:99</sub>
-    - `const CloudPrintOptions({ this.color = CloudPrintColor.blackWhite, this.paper = CloudPrintPaper.auto, this.duplex = CloudPrintDuplex.simplex, this.copies = 1, this.pageFrom, this.pageTo, this.convertJpegToPdf = true, });`  <sub>:100</sub>
-    - `CloudPrintPaper effectivePaper({required bool disablesAutoPaper}) {…}`  <sub>:118</sub>
-    - `String? validationError({bool ignorePageRange = false}) {…}` — Returns `null` when valid, otherwise a user-facing validation hint.  <sub>:126</sub>
-    - `String summaryLine({ required bool allDisablesAutoPaper, bool anyDisablesAutoPaper = false, required bool isImage, }) {…}`  <sub>:141</sub>
-    - `CloudPrintOptions copyWith({ CloudPrintColor? color, CloudPrintPaper? paper, CloudPrintDuplex? duplex, int? copies, int? pageFrom, int? pageTo, bool clearPageRange = false, bool? convertJpegToPdf, }) => …`  <sub>:155</sub>
+  <sub>class · application/cloud_print.dart:101</sub>
+    - `const CloudPrintOptions({ this.color = CloudPrintColor.blackWhite, this.paper = CloudPrintPaper.auto, this.duplex = CloudPrintDuplex.simplex, this.copies = 1, this.pageFrom, this.pageTo, this.convertJpegToPdf = true, });`  <sub>:102</sub>
+    - `CloudPrintPaper effectivePaper({required bool disablesAutoPaper}) {…}`  <sub>:120</sub>
+    - `String? validationError({bool ignorePageRange = false}) {…}` — Returns `null` when valid, otherwise a user-facing validation hint.  <sub>:128</sub>
+    - `String summaryLine({ required bool allDisablesAutoPaper, bool anyDisablesAutoPaper = false, required bool isImage, }) {…}`  <sub>:143</sub>
+    - `CloudPrintOptions copyWith({ CloudPrintColor? color, CloudPrintPaper? paper, CloudPrintDuplex? duplex, int? copies, int? pageFrom, int? pageTo, bool clearPageRange = false, bool? convertJpegToPdf, }) => …`  <sub>:160</sub>
 - `class CloudPrintFileValidation`
-  <sub>class · application/cloud_print.dart:175</sub>
-    - `const CloudPrintFileValidation({ required this.supported, required this.isImage, required this.isJpeg, required this.isTxt, required this.disablesAutoPaper, this.error, });`  <sub>:176</sub>
+  <sub>class · application/cloud_print.dart:180</sub>
+    - `const CloudPrintFileValidation({ required this.supported, required this.isImage, required this.isJpeg, required this.isTxt, required this.disablesAutoPaper, this.error, });`  <sub>:181</sub>
 - `CloudPrintFileValidation validateCloudPrintCandidate(String name, int size) {…}`
-  <sub>function · application/cloud_print.dart:193</sub>
+  <sub>function · application/cloud_print.dart:198</sub>
 - `String formatCloudPrintBytes(int bytes) {…}`
-  <sub>function · application/cloud_print.dart:254</sub>
-- `class CloudPrintSelectedFile` — Candidate file held in memory only for the current upload session.
-  <sub>class · application/cloud_print.dart:263</sub>
-    - `const CloudPrintSelectedFile({ required this.id, required this.name, required this.bytes, required this.validation, });`  <sub>:264</sub>
-    - `int get size => …`  <sub>:276</sub>
+  <sub>function · application/cloud_print.dart:259</sub>
+- `class CloudPrintSelectedFile` — Picker reference and selection metadata, scoped to the open page.
+  <sub>class · application/cloud_print.dart:268</sub>
+    - `const CloudPrintSelectedFile({ required this.id, required this.name, required this.source, required this.size, required this.validation, this.modified, });`  <sub>:269</sub>
 - `class CloudPrintUploadRecord`
-  <sub>class · application/cloud_print.dart:279</sub>
-    - `const CloudPrintUploadRecord({ required this.fileName, required this.state, required this.message, });`  <sub>:280</sub>
-    - `bool get isAccepted => …`  <sub>:290</sub>
-    - `bool get isRejected => …`  <sub>:291</sub>
-    - `bool get isUncertain => …`  <sub>:292</sub>
+  <sub>class · application/cloud_print.dart:286</sub>
+    - `const CloudPrintUploadRecord({ required this.fileName, required this.state, required this.message, });`  <sub>:287</sub>
+    - `bool get isAccepted => …`  <sub>:297</sub>
+    - `bool get isRejected => …`  <sub>:298</sub>
+    - `bool get isUncertain => …`  <sub>:299</sub>
 - `class CloudPrintJob`
-  <sub>class · application/cloud_print.dart:295</sub>
-    - `const CloudPrintJob({ required this.id, required this.name, required this.date, required this.time, required this.rawCreateTime, this.pages, required this.copies, });`  <sub>:296</sub>
-    - `bool get isRawImage {…}`  <sub>:314</sub>
+  <sub>class · application/cloud_print.dart:302</sub>
+    - `const CloudPrintJob({ required this.id, required this.name, required this.date, required this.time, required this.rawCreateTime, this.pages, required this.copies, });`  <sub>:303</sub>
+    - `bool get isRawImage {…}`  <sub>:321</sub>
 - `class CloudPrintJobsRead`
-  <sub>class · application/cloud_print.dart:322</sub>
-    - `const CloudPrintJobsRead({ this.jobs = const [], this.failure, this.failureDetail, });`  <sub>:323</sub>
+  <sub>class · application/cloud_print.dart:329</sub>
+    - `const CloudPrintJobsRead({ this.jobs = const [], this.failure, this.failureDetail, });`  <sub>:330</sub>
 - `class CloudPrintPreviewRead`
-  <sub>class · application/cloud_print.dart:334</sub>
-    - `const CloudPrintPreviewRead({ this.pngBytes, this.failure, this.failureDetail, });`  <sub>:335</sub>
-    - `bool get isImagePreviewUnsupported => …`  <sub>:345</sub>
+  <sub>class · application/cloud_print.dart:341</sub>
+    - `const CloudPrintPreviewRead({ this.pngBytes, this.failure, this.failureDetail, });`  <sub>:342</sub>
+    - `bool get isImagePreviewUnsupported => …`  <sub>:352</sub>
 - `class CloudPrintStation`
-  <sub>class · application/cloud_print.dart:350</sub>
-    - `const CloudPrintStation({ required this.name, this.group, required this.state, required this.papers, required this.capabilities, });`  <sub>:351</sub>
+  <sub>class · application/cloud_print.dart:357</sub>
+    - `const CloudPrintStation({ required this.name, this.group, required this.state, required this.papers, required this.capabilities, });`  <sub>:358</sub>
 - `class CloudPrintStationsRead`
-  <sub>class · application/cloud_print.dart:366</sub>
-    - `const CloudPrintStationsRead({ this.stations = const [], this.failure, this.failureDetail, });`  <sub>:367</sub>
+  <sub>class · application/cloud_print.dart:373</sub>
+    - `const CloudPrintStationsRead({ this.stations = const [], this.failure, this.failureDetail, });`  <sub>:374</sub>
 - `abstract interface class CloudPrintGateway` — Application port for library cloud print (upload queue, page preview,
-  <sub>class · application/cloud_print.dart:380</sub>
-    - `Future<CloudPrintJobsRead> loadCloudPrintJobs();`  <sub>:381</sub>
-    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, });`  <sub>:382</sub>
-    - `Future<CloudPrintStationsRead> loadCloudPrintStations();`  <sub>:387</sub>
-    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, });`  <sub>:388</sub>
-    - `Future<MutationResponse> deleteCloudPrintJob(String jobId);`  <sub>:393</sub>
+  <sub>class · application/cloud_print.dart:387</sub>
+    - `Future<CloudPrintJobsRead> loadCloudPrintJobs();`  <sub>:388</sub>
+    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, });`  <sub>:389</sub>
+    - `Future<CloudPrintStationsRead> loadCloudPrintStations();`  <sub>:394</sub>
+    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, });`  <sub>:395</sub>
+    - `Future<MutationResponse> deleteCloudPrintJob(String jobId);`  <sub>:400</sub>
 
 ## application/collection_window.dart
 
@@ -560,6 +562,20 @@
     - `static List<CustomScheduleCourse>? tryDecodeList(String? raw) {…}` — A corrupt or newer file must not be overwritten by the next edit.  <sub>:131</sub>
 - `List<ScheduleCourse> mergeWithCustomCourses( List<ScheduleCourse> official, List<CustomScheduleCourse> custom, int weekNumber, { String? termId, }) {…}` — Merges official school courses with active local custom courses for
   <sub>function · application/custom_schedule.dart:156</sub>
+
+## application/delete_journal.dart
+
+- `enum DeleteModule { bhpan, cloudPrint }` — A reservation is created before a school write. Its presence, even when
+  <sub>enum · application/delete_journal.dart:3</sub>
+- `abstract interface class DeleteJournal`
+  <sub>class · application/delete_journal.dart:5</sub>
+    - `String keyFor(String id);`  <sub>:7</sub>
+    - `Future<Set<String>> recover();`  <sub>:8</sub>
+    - `Future<bool> reserve(String key);`  <sub>:9</sub>
+    - `Future<void> release(String key);`  <sub>:10</sub>
+- `abstract interface class DeleteJournalSource` — Only account-bound production adapters provide durable recovery.
+  <sub>class · application/delete_journal.dart:14</sub>
+    - `DeleteJournal? deleteJournal(DeleteModule module);`  <sub>:15</sub>
 
 ## application/diagnostic_log.dart
 
@@ -1091,6 +1107,16 @@
   <sub>class · application/notices.dart:16</sub>
     - `const NoticesRead({this.data, this.failure});`  <sub>:17</sub>
 
+## application/pending_deletes.dart
+
+- `class PendingDeletes` — Scope reservations to the account and module, including across service
+  <sub>class · application/pending_deletes.dart:7</sub>
+    - `static PendingDeletes forGateway(Object? gateway, DeleteModule module) {…}`  <sub>:13</sub>
+    - `int get revision => …`  <sub>:38</sub>
+    - `bool blocked(String id) {…}`  <sub>:40</sub>
+    - `Future<void> confirmVisible( Iterable<String> ids, { required int startedAt, required bool Function() isCurrent, }) => …`  <sub>:69</sub>
+    - `Future<MutationResponse> submit( String id, Future<MutationResponse> Function() action, { required bool Function() isCurrent, }) async {…}`  <sub>:91</sub>
+
 ## application/platform_actions.dart
 
 - `class PlatformActions` — The platform actions the presentation layer needs.
@@ -1292,20 +1318,21 @@
 - `final class SessionMemoryCache` — Process-local, memory-only session cache for secondary account views
   <sub>class · application/session_memory_cache.dart:43</sub>
     - `static final shared = SessionMemoryCache._();`  <sub>:46</sub>
-    - `static const Duration ttl = Duration(minutes: 5);`  <sub>:47</sub>
-    - `CampusCardBalanceResponse? readCampusCard(Object gateway) => …`  <sub>:55</sub>
-    - `void writeCampusCard(Object gateway, CampusCardBalanceResponse value) {…}`  <sub>:58</sub>
-    - `NetworkAccountReport? readNetworkAccount(Object gateway) => …`  <sub>:62</sub>
-    - `void writeNetworkAccount(Object gateway, NetworkAccountReport value) {…}`  <sub>:65</sub>
-    - `FinanceIncomeReport? readFinance(Object gateway) => …`  <sub>:69</sub>
-    - `void writeFinance(Object gateway, FinanceIncomeReport value) {…}`  <sub>:71</sub>
-    - `LibraryLoanPage? readLibraryLoans(Object gateway, int page) {…}`  <sub>:75</sub>
-    - `void writeLibraryLoans(Object gateway, int page, LibraryLoanPage value) {…}`  <sub>:81</sub>
-    - `void clearLibraryLoans(Object gateway) {…}`  <sub>:86</sub>
-    - `CgyyDraftSnapshot? readCgyyDraft(Object gateway, String key) => …`  <sub>:90</sub>
-    - `void writeCgyyDraft(Object gateway, String key, CgyyDraftSnapshot draft) {…}`  <sub>:93</sub>
-    - `void clearCgyyDraft(Object gateway, String key) {…}`  <sub>:98</sub>
-    - `void clearAll() {…}`  <sub>:102</sub>
+    - `int get generation => …`  <sub>:50</sub>
+    - `static const Duration ttl = Duration(minutes: 5);`  <sub>:52</sub>
+    - `CampusCardBalanceResponse? readCampusCard(Object gateway) => …`  <sub>:60</sub>
+    - `void writeCampusCard(Object gateway, CampusCardBalanceResponse value) {…}`  <sub>:63</sub>
+    - `NetworkAccountReport? readNetworkAccount(Object gateway) => …`  <sub>:67</sub>
+    - `void writeNetworkAccount(Object gateway, NetworkAccountReport value) {…}`  <sub>:70</sub>
+    - `FinanceIncomeReport? readFinance(Object gateway) => …`  <sub>:74</sub>
+    - `void writeFinance(Object gateway, FinanceIncomeReport value) {…}`  <sub>:76</sub>
+    - `LibraryLoanPage? readLibraryLoans(Object gateway, int page) {…}`  <sub>:80</sub>
+    - `void writeLibraryLoans(Object gateway, int page, LibraryLoanPage value) {…}`  <sub>:86</sub>
+    - `void clearLibraryLoans(Object gateway) {…}`  <sub>:91</sub>
+    - `CgyyDraftSnapshot? readCgyyDraft(Object gateway, String key) => …`  <sub>:95</sub>
+    - `void writeCgyyDraft(Object gateway, String key, CgyyDraftSnapshot draft) {…}`  <sub>:98</sub>
+    - `void clearCgyyDraft(Object gateway, String key) {…}`  <sub>:103</sub>
+    - `void clearAll() {…}`  <sub>:107</sub>
 
 ## application/session_reauth.dart
 
@@ -1373,6 +1400,15 @@
     - `const TaskStorageScope({ super.key, required this.resolve, required super.child, });`  <sub>:7</sub>
     - `static TaskStorageRoot read(BuildContext context) {…}`  <sub>:15</sub>
     - `bool updateShouldNotify(TaskStorageScope oldWidget) => …`  <sub>:22</sub>
+
+## application/upload_file.dart
+
+- `final class InMemoryUpload extends XFile` — Only for bytes already owned by a completed drive download. The caller
+  <sub>class · application/upload_file.dart:7</sub>
+- `Future<DateTime?> uploadModificationTime(XFile file) async {…}` — Snapshot only the local metadata needed to check a later user confirmation.
+  <sub>function · application/upload_file.dart:14</sub>
+- `Future<Uint8List> readConfirmedUpload( XFile file, { required int size, required int limit, DateTime? modified, required bool Function() isCurrent, }) async {…}` — Keeps a single, fixed-size output buffer for the existing byte-based FFI.
+  <sub>function · application/upload_file.dart:26</sub>
 
 ## application/widget_payload.dart
 

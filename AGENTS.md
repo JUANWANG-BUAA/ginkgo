@@ -5,7 +5,7 @@
 Ginkgo（BUAA Assistant，北航校园工作台）是北航校园服务聚合客户端，覆盖工作台、课表与考试、成绩、研究生教务、SPOC 作业与学习、博雅、图书馆座位 / 书目 / 借阅、教学楼研讨室（CGYY）、空教室、课程签到、本机待办、校园通知、校园卡余额、就业活动、学术文化和校车时刻表等能力。各平台支持范围不同，具体读写边界以源码和当前文档为准。
 
 - **Android 是当前唯一功能开发目标**，使用 Flutter + Rust；优先交付用户可感知的功能与体验改进，同时补齐异步、缓存、账号隔离和失败态回归。
-- **Windows 与 Android 共用同一 Flutter 工程**，不做新功能，但共享代码改动必须保持 Windows 可编译；`.github/workflows/mirror.yml` 的 Windows job 会验证。
+- **Android、macOS 与 Windows 共用 Flutter + Rust 工程**。当前 macOS 版从 `flutter/macos/` 启动，业务入口为 `flutter/lib/main.dart`。Windows 不做新功能，共享代码改动必须保持 Windows 可编译；`.github/workflows/mirror.yml` 的 Windows job 会验证。
 - **macOS / iOS 的 Swift/SwiftUI 应用已冻结**：不做功能开发、跨端对齐或排期；只在影响 Android 构建、共享 fixture 或存在安全问题时被动修。公共契约变化不必为 Apple 端做功能对齐。
 - 应用没有项目自建中转服务器。学校请求在设备进程内直连北航系统，或经北航官方 WebVPN；Rust 是应用内本地核心，不是独立后端。
 - **共享网络与认证链已冻结（2026-11-03）**：用户确认 Beta.9 登录成功，固定基线 `android-v0.1.0-beta.9` / `c4afc0c3f5edad5cded1352da5b536001edb430a`。后续 agent 不得为重构、优化、对齐参考库或修其他模块而改变 HTTP、CAS/验证码、重定向、Cookie、直连/WebVPN、身份确认、会话恢复/保险库及自动重试行为；不得绕开既有入口另建网络实现。只有用户明确授权针对该冻结范围的具体修改才可解冻（历次获准修订含 2026-12-11 均逐字固定于 `docs/network-freeze.json` 并留痕于 `docs/NETWORK-FREEZE.md`，不改变 Beta.9 基线），发现安全问题也先报告，不擅自修改。完整范围、例外流程及用户验证边界见 `docs/NETWORK-FREEZE.md`；`python3 scripts/check-network-freeze.py` 为强制门禁，禁止自行刷新清单、改基线或删除门禁来通过检查。
@@ -16,7 +16,7 @@ Ginkgo（BUAA Assistant，北航校园工作台）是北航校园服务聚合客
 开始改动前，按范围阅读：
 
 - **全局结构**：`docs/ARCHITECTURE-TOPOLOGY.md`（调用拓扑、读写时序、写入状态机、依赖图和数据 IO）与 `docs/INTERFACE-INDEX.md`（能力总表、完整链路、模块 IO 和跨层不变量）。具体签名查 `docs/interfaces/`，从源码位置回查用其中的 `REVERSE-INDEX.md`。
-- **Android / Windows**：`flutter/README.md`、`docs/ANDROID-DEVELOPMENT.md`、`docs/MIRROR-ARCHITECTURE.md`、`docs/MIRROR-IMPLEMENTATION.md`。
+- **Android / macOS / Windows**：`flutter/README.md`、`docs/ANDROID-DEVELOPMENT.md`、`docs/MIRROR-ARCHITECTURE.md`、`docs/MIRROR-IMPLEMENTATION.md`。
 - **Apple（仅被动修时）**：`docs/ARCHITECTURE.md`、`docs/IOS.md`、`docs/TESTING.md`。其中的历史目标结构和示例不能直接当作当前实现。
 - **学校接口**：`docs/API.md` 是唯一协议事实源；功能与客户端契约索引见 `docs/FEATURES-AND-PROTOCOLS.md`。
 
@@ -26,7 +26,8 @@ Ginkgo（BUAA Assistant，北航校园工作台）是北航校园服务聚合客
 | --- | --- | --- | --- |
 | Android | Flutter，正常入口 `flutter/lib/main.dart` | 进程内 Rust，经 Flutter Rust Bridge（FRB）调用 | Flutter 3.47.0 / Dart 3.13.0、Rust 1.99.0、FRB 2.12.0、Android SDK 36 / Build Tools 36.0.0、NDK 28.2.13676358、JDK 17 |
 | Windows | 同一 Flutter 工作区，宽屏侧栏、窄屏底部导航 | 同一 Rust workspace；Windows Credential Manager | Flutter + Rust + Visual Studio C++ 桌面工具链 |
-| macOS | SwiftUI，侧栏与菜单栏应用 | Swift 客户端、Repository / ViewModel、本地 Codable 缓存 | Xcode 16+，macOS 14+ |
+| macOS | 同一 Flutter 工作区，原生 Runner | 同一 Rust workspace，进程内桥接 | Flutter + Rust + Xcode / Swift Package Manager |
+| 旧 macOS（冻结） | SwiftUI，侧栏与菜单栏应用 | Swift 客户端、Repository / ViewModel、本地 Codable 缓存 | Xcode 16+，macOS 14+ |
 | iOS | 独立原生 SwiftUI 壳，iPhone / iPad 自适应 | 复用 Apple 共享源码 | XcodeGen 2.46+，iOS 17+ |
 
 Flutter / Dart 与 Rust 锁文件均入库。Android Gradle 使用 Gradle 9.4.1、AGP 9.1.0、Kotlin 2.3.20；`flutter/android/local.properties` 是本机生成文件，不入库。FRB 的 Rust、Dart 和生成器版本必须一致。
@@ -64,7 +65,7 @@ Flutter 页面（features/<域>/）
 - 成功空结果可以覆盖旧数据；失败保留旧快照和原成功时间，不延长 TTL。旧响应不得写回新账号或新查询。
 - 公开信息读取使用匿名隔离会话，不携带学校 Cookie / 认证头，不导入响应 Cookie，也不改变账号会话路线。
 - `flutter/lib/workspace/workspace_catalog.dart` 是移动标签、桌面侧栏和快捷入口的静态登记点；`main.dart` 管启动 / 登录状态，`workspace_shell.dart` 管布局。它不是运行时插件系统。
-- 演示服务使用合成数据，不读取真实账号或 Apple 缓存。平台凭据分别使用 Android Keystore、Windows Credential Manager 和 Apple Keychain。
+- 演示服务使用合成数据，不读取真实账号或 Apple 缓存。当前平台凭据分别使用 Android Keystore、Windows Credential Manager 和 macOS 沙盒私有文件保险库。旧 SwiftUI 客户端使用 Apple Keychain。
 
 ### Apple 结构（已冻结）
 
@@ -87,7 +88,7 @@ iOS 壳和原生页面在 `BUAA-Assistant-iOS/Sources/`，通过 XcodeGen target
 | `flutter/lib/src/rust/` | FRB 生成的 Dart 绑定，不手改 |
 | `flutter/test/` | Dart 单元与 widget 测试 |
 | `flutter/integration_test/` | 设备集成、Windows 集成及显式启用的真实网络验收 |
-| `flutter/android/`、`flutter/windows/` | 各平台 Flutter runner 与构建配置 |
+| `flutter/android/`、`flutter/macos/`、`flutter/windows/` | 各平台 Flutter runner 与构建配置 |
 | `flutter/rust_builder/` | Rust 构建封装及 vendored Cargokit |
 | `rust/crates/` | 五个 Rust crate |
 | `fixtures/` | Rust / Swift 共享的合成或脱敏契约样例 |
@@ -189,7 +190,11 @@ flutter build windows --release --target lib/main.dart
 
 Parallels 共享目录只用于复制源码，实际构建放在来宾本地 NTFS。便携 ZIP 必须完整解压，不能只复制 exe。
 
-### Apple（已冻结，仅被动修时）
+### macOS（Flutter + Rust）
+
+桌面应用使用 `flutter/macos/Runner.xcworkspace`。Flutter 运行时代码、Rust 动态库与 macOS Runner 应配套验证。宿主 FFI 和桌面布局测试见 `docs/TESTING.md`，完整装配见 `scripts/build-macos-flutter-dmg.sh`。仅编译 `App.framework` 不能证明桌面应用已成功启动。
+
+### 旧 SwiftUI 工程（已冻结，仅被动修时）
 
 从仓库根执行：
 
@@ -297,7 +302,8 @@ bash scripts/check-android-module-visual.sh emulator-5580
 
 - **Android**：`android-v*` tag 触发 `.github/workflows/android-release.yml`，使用外部签名 secrets 构建 ARM64 正常入口 Release，校验版本、生产插件注册表、非调试、ABI、对齐、签名和 SHA-256，并上传 workflow artifact。**该工作流不创建 GitHub Release**；维护者仍须完成真实设备覆盖升级和发布说明检查，再手动创建 prerelease。不要把测试 / Debug APK 当公开更新资产。
 - **Windows**：`windows-v*` tag 触发 `.github/workflows/windows-release.yml`，运行测试、构建 Release、用 Inno Setup 生成并验证单文件安装器，同时发布便携 ZIP 和 SHA-256。当前安装器未签名。`windows-installer.yml` 是特定 Alpha.4 安装器补发流程，不是通用最新发布入口。
-- **macOS**：`v*` tag 触发 `.github/workflows/release.yml`，构建 Release，优先使用外部导入的 `Ginkgo Local Signing`，否则 ad-hoc 签名，产出 ZIP、DMG、checksums 和草稿 Release；未配置 Developer ID / 公证。
+- **Flutter 桌面版**使用 `.github/workflows/desktop-release.yml`（`desktop-v*` 或手动触发），macOS 端由 `scripts/build-macos-flutter-dmg.sh` 组装 Flutter 与 Rust。
+- **旧 SwiftUI macOS**：`v*` tag 触发 `.github/workflows/release.yml`，构建 Release，优先使用外部导入的 `Ginkgo Local Signing`，否则 ad-hoc 签名，产出 ZIP、DMG、checksums 和草稿 Release；未配置 Developer ID / 公证。
 - **iOS**：仓库只有构建与测试 workflow，没有 TestFlight / App Store 发布流程。
 - Android 更新检查读取 GitHub Releases；最低版本门禁读取 `docs/update-gate.json`，失败放行。提升 `minBuild` 前必须确认新版本已可下载，避免锁死旧版本且无法更新。
 

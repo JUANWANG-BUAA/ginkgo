@@ -19,8 +19,8 @@
 | [上游基础能力（ginkgo_upstream）](rust-upstream-foundation.md) | `rust-upstream-foundation.md` | 63 |
 | [组装（ginkgo_runtime）](rust-runtime.md) | `rust-runtime.md` | 18 |
 | [桥接（ginkgo_flutter_bridge）](rust-bridge.md) | `rust-bridge.md` | 419 |
-| [Dart 应用接口（flutter/lib/application）](dart-application.md) | `dart-application.md` | 318 |
-| [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 104 |
+| [Dart 应用接口（flutter/lib/application）](dart-application.md) | `dart-application.md` | 325 |
+| [Dart 基础设施（flutter/lib/infrastructure）](dart-infrastructure.md) | `dart-infrastructure.md` | 105 |
 | [跨域共享状态（flutter/lib/shared）](dart-shared.md) | `dart-shared.md` | 48 |
 | [平台集成（flutter/lib/platform）](dart-platform.md) | `dart-platform.md` | 14 |
 | [共享呈现组件（flutter/lib/widgets）](dart-widgets.md) | `dart-widgets.md` | 104 |
@@ -29,7 +29,7 @@
 | [工作区壳层（flutter/lib/workspace）](dart-workspace.md) | `dart-workspace.md` | 35 |
 | [Flutter 功能域：academic](dart-feature-academic.md) | `dart-feature-academic.md` | 4 |
 | [Flutter 功能域：auth](dart-feature-auth.md) | `dart-feature-auth.md` | 13 |
-| [Flutter 功能域：bhpan](dart-feature-bhpan.md) | `dart-feature-bhpan.md` | 22 |
+| [Flutter 功能域：bhpan](dart-feature-bhpan.md) | `dart-feature-bhpan.md` | 24 |
 | [Flutter 功能域：bykc](dart-feature-bykc.md) | `dart-feature-bykc.md` | 13 |
 | [Flutter 功能域：campus](dart-feature-campus.md) | `dart-feature-campus.md` | 1 |
 | [Flutter 功能域：campus_card](dart-feature-campus_card.md) | `dart-feature-campus_card.md` | 2 |

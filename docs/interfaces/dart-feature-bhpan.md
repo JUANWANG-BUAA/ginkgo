@@ -17,83 +17,84 @@
 - [features/bhpan/bhpan_share_controller.dart](#featuresbhpanbhpansharecontrollerdart) (1)
 - [features/bhpan/bhpan_share_section.dart](#featuresbhpanbhpansharesectiondart) (1)
 - [features/bhpan/bhpan_sheets.dart](#featuresbhpanbhpansheetsdart) (6)
-- [features/bhpan/bhpan_transfer_controller.dart](#featuresbhpanbhpantransfercontrollerdart) (1)
+- [features/bhpan/bhpan_transfer_controller.dart](#featuresbhpanbhpantransfercontrollerdart) (3)
 - [features/bhpan/bhpan_widgets.dart](#featuresbhpanbhpanwidgetsdart) (5)
 
 ## features/bhpan/bhpan_controller.dart
 
 - `enum BhpanViewTab { files, search, share }`
-  <sub>enum · features/bhpan/bhpan_controller.dart:11</sub>
+  <sub>enum · features/bhpan/bhpan_controller.dart:14</sub>
 - `class BhpanController extends SafeChangeNotifier` — Manages BUAA Cloud Drive browsing, sorting, full-disk search, active
-  <sub>class · features/bhpan/bhpan_controller.dart:15</sub>
-    - `BhpanViewTab get tab => …`  <sub>:55</sub>
-    - `BhpanRootKind get rootKind => …`  <sub>:56</sub>
-    - `BhpanQuota? get quota => …`  <sub>:57</sub>
-    - `bool get loadingQuota => …`  <sub>:58</sub>
-    - `FailureCode? get quotaFailure => …`  <sub>:59</sub>
-    - `List<BhpanBreadcrumb> get breadcrumbs => …`  <sub>:61</sub>
-    - `BhpanBreadcrumb? get currentFolder => …`  <sub>:62</sub>
-    - `BhpanDirListing? get listing => …`  <sub>:64</sub>
-    - `bool get loadingDir => …`  <sub>:65</sub>
-    - `FailureCode? get dirFailure => …`  <sub>:66</sub>
-    - `BhpanSortField get sortField => …`  <sub>:67</sub>
-    - `bool get sortAscending => …`  <sub>:68</sub>
-    - `String get localFilter => …`  <sub>:69</sub>
-    - `String get searchQuery => …`  <sub>:71</sub>
-    - `bool get searchInCurrentFolder => …`  <sub>:72</sub>
-    - `BhpanSearchResult? get searchResult => …`  <sub>:73</sub>
-    - `bool get searching => …`  <sub>:74</sub>
-    - `FailureCode? get searchFailure => …`  <sub>:75</sub>
-    - `BhpanReceivedShare? get activeShare => …`  <sub>:78</sub>
-    - `List<BhpanBreadcrumb> get shareBreadcrumbs => …`  <sub>:79</sub>
-    - `BhpanBreadcrumb? get currentShareFolder => …`  <sub>:80</sub>
-    - `BhpanDirListing? get shareListing => …`  <sub>:81</sub>
-    - `bool get loadingShare => …`  <sub>:82</sub>
-    - `String? get shareError => …`  <sub>:83</sub>
-    - `bool get sharePasswordRequired => …`  <sub>:84</sub>
-    - `String? get pendingShareId => …`  <sub>:85</sub>
-    - `BhpanTransferTask? get activeTransfer => …`  <sub>:87</sub>
-    - `bool get hasRunningTransfer => …`  <sub>:88</sub>
-    - `bool get mutating => …`  <sub>:89</sub>
-    - `MutationResponse? get mutationNotice => …`  <sub>:90</sub>
-    - `bool get canWriteCurrentFolder {…}`  <sub>:92</sub>
-    - `List<BhpanItem> get visibleItems => …`  <sub>:100</sub>
-    - `List<BhpanItem> get visibleShareItems => …`  <sub>:102</sub>
-    - `void selectTab(BhpanViewTab next) {…}`  <sub>:122</sub>
-    - `void setLocalFilter(String value) {…}`  <sub>:128</sub>
-    - `void setSort(BhpanSortField field) {…}`  <sub>:134</sub>
-    - `void setSearchInCurrentFolder(bool scoped) => …`  <sub>:144</sub>
-    - `void clearMutationNotice() {…}`  <sub>:147</sub>
-    - `void reportLocalNotice(MutationResponse response) {…}`  <sub>:153</sub>
-    - `Future<void> refreshActiveShareFolder() => …`  <sub>:158</sub>
-    - `void dismissCompletedTransfer() {…}`  <sub>:160</sub>
-    - `void cancelActiveTransfer() => …`  <sub>:167</sub>
-    - `Future<void> initialize() async {…}`  <sub>:169</sub>
-    - `Future<void> loadQuota() async {…}`  <sub>:174</sub>
-    - `Future<void> selectRootKind(BhpanRootKind kind, {bool force = false}) async {…}`  <sub>:199</sub>
-    - `Future<void> refreshCurrentDirectory() async {…}`  <sub>:245</sub>
-    - `Future<void> enterFolder(BhpanItem folder) async {…}`  <sub>:267</sub>
-    - `Future<void> navigateToBreadcrumb(int index) async {…}`  <sub>:277</sub>
-    - `Future<void> navigateUp() async {…}`  <sub>:285</sub>
-    - `Future<void> openFolderFromSearch(BhpanItem folder) async {…}`  <sub>:290</sub>
-    - `bool get isMutationRedundantWithTransfer {…}`  <sub>:308</sub>
-    - `void updateTransferOutcome({ required BhpanTransferPhase phase, required String message, }) => …`  <sub>:317</sub>
-    - `Future<void> runSearch(String query) => …`  <sub>:350</sub>
-    - `Future<void> openShareInput(String rawInput, {String? password}) => …`  <sub>:353</sub>
-    - `Future<void> openShareById(String shareId, {String? password}) => …`  <sub>:355</sub>
-    - `Future<void> enterShareFolder(BhpanItem folder) => …`  <sub>:357</sub>
-    - `Future<void> navigateShareBreadcrumb(int index) => …`  <sub>:359</sub>
-    - `void closeActiveShare() => …`  <sub>:361</sub>
-    - `Future<BhpanDirSizeRead> statItem(BhpanItem item) async {…}`  <sub>:363</sub>
-    - `Future<List<BhpanItem>> loadPersonalFolderDestinations() async {…}`  <sub>:375</sub>
-    - `Future<MutationResponse> createFolder(String name) async {…}`  <sub>:395</sub>
-    - `Future<MutationResponse> renameItem(BhpanItem item, String newName) async {…}`  <sub>:410</sub>
-    - `Future<MutationResponse> moveItem(BhpanItem item, String destParentId) async {…}`  <sub>:428</sub>
-    - `Future<MutationResponse> copyItem( BhpanItem item, String destParentId, { bool fromShare = false, }) async {…}`  <sub>:442</sub>
-    - `Future<MutationResponse> deleteItem(BhpanItem item) async {…}`  <sub>:462</sub>
-    - `Future<MutationResponse> uploadFile({ required String name, required Uint8List bytes, String? targetFolderId, BhpanScope? targetScope, }) async {…}`  <sub>:473</sub>
-    - `Future<BhpanDownloadRead> downloadItem(BhpanItem item) => …`  <sub>:509</sub>
-    - `void dispose() {…}`  <sub>:546</sub>
+  <sub>class · features/bhpan/bhpan_controller.dart:18</sub>
+    - `BhpanViewTab get tab => …`  <sub>:60</sub>
+    - `BhpanRootKind get rootKind => …`  <sub>:61</sub>
+    - `BhpanQuota? get quota => …`  <sub>:62</sub>
+    - `bool get loadingQuota => …`  <sub>:63</sub>
+    - `FailureCode? get quotaFailure => …`  <sub>:64</sub>
+    - `List<BhpanBreadcrumb> get breadcrumbs => …`  <sub>:66</sub>
+    - `BhpanBreadcrumb? get currentFolder => …`  <sub>:67</sub>
+    - `BhpanDirListing? get listing => …`  <sub>:69</sub>
+    - `bool get loadingDir => …`  <sub>:70</sub>
+    - `FailureCode? get dirFailure => …`  <sub>:71</sub>
+    - `BhpanSortField get sortField => …`  <sub>:72</sub>
+    - `bool get sortAscending => …`  <sub>:73</sub>
+    - `String get localFilter => …`  <sub>:74</sub>
+    - `String get searchQuery => …`  <sub>:76</sub>
+    - `bool get searchInCurrentFolder => …`  <sub>:77</sub>
+    - `BhpanSearchResult? get searchResult => …`  <sub>:78</sub>
+    - `bool get searching => …`  <sub>:79</sub>
+    - `FailureCode? get searchFailure => …`  <sub>:80</sub>
+    - `BhpanReceivedShare? get activeShare => …`  <sub>:83</sub>
+    - `List<BhpanBreadcrumb> get shareBreadcrumbs => …`  <sub>:84</sub>
+    - `BhpanBreadcrumb? get currentShareFolder => …`  <sub>:85</sub>
+    - `BhpanDirListing? get shareListing => …`  <sub>:86</sub>
+    - `bool get loadingShare => …`  <sub>:87</sub>
+    - `String? get shareError => …`  <sub>:88</sub>
+    - `bool get sharePasswordRequired => …`  <sub>:89</sub>
+    - `String? get pendingShareId => …`  <sub>:90</sub>
+    - `BhpanTransferTask? get activeTransfer => …`  <sub>:92</sub>
+    - `bool get hasRunningTransfer => …`  <sub>:93</sub>
+    - `bool get mutating => …`  <sub>:94</sub>
+    - `MutationResponse? get mutationNotice => …`  <sub>:95</sub>
+    - `bool get canWriteCurrentFolder {…}`  <sub>:97</sub>
+    - `List<BhpanItem> get visibleItems => …`  <sub>:105</sub>
+    - `List<BhpanItem> get visibleShareItems => …`  <sub>:108</sub>
+    - `void selectTab(BhpanViewTab next) {…}`  <sub>:128</sub>
+    - `void setLocalFilter(String value) {…}`  <sub>:134</sub>
+    - `void setSort(BhpanSortField field) {…}`  <sub>:140</sub>
+    - `void setSearchInCurrentFolder(bool scoped) => …`  <sub>:150</sub>
+    - `void clearMutationNotice() {…}`  <sub>:153</sub>
+    - `void reportLocalNotice(MutationResponse response) {…}`  <sub>:159</sub>
+    - `Future<void> refreshActiveShareFolder() => …`  <sub>:164</sub>
+    - `void dismissCompletedTransfer() {…}`  <sub>:167</sub>
+    - `void cancelActiveTransfer() => …`  <sub>:174</sub>
+    - `Future<void> initialize() async {…}`  <sub>:176</sub>
+    - `Future<void> loadQuota() async {…}`  <sub>:181</sub>
+    - `Future<void> selectRootKind(BhpanRootKind kind, {bool force = false}) async {…}`  <sub>:206</sub>
+    - `Future<void> refreshCurrentDirectory() async {…}`  <sub>:252</sub>
+    - `Future<void> enterFolder(BhpanItem folder) async {…}`  <sub>:274</sub>
+    - `Future<void> navigateToBreadcrumb(int index) async {…}`  <sub>:284</sub>
+    - `Future<void> navigateUp() async {…}`  <sub>:292</sub>
+    - `Future<void> openFolderFromSearch(BhpanItem folder) async {…}`  <sub>:297</sub>
+    - `bool get isMutationRedundantWithTransfer {…}`  <sub>:315</sub>
+    - `void updateTransferOutcome({ required BhpanTransferPhase phase, required String message, }) => …`  <sub>:324</sub>
+    - `Future<void> runSearch(String query) => …`  <sub>:364</sub>
+    - `Future<void> openShareInput(String rawInput, {String? password}) => …`  <sub>:367</sub>
+    - `Future<void> openShareById(String shareId, {String? password}) => …`  <sub>:369</sub>
+    - `Future<void> enterShareFolder(BhpanItem folder) => …`  <sub>:371</sub>
+    - `Future<void> navigateShareBreadcrumb(int index) => …`  <sub>:373</sub>
+    - `void closeActiveShare() => …`  <sub>:375</sub>
+    - `Future<BhpanDirSizeRead> statItem(BhpanItem item) async {…}`  <sub>:377</sub>
+    - `Future<List<BhpanItem>> loadPersonalFolderDestinations() async {…}`  <sub>:389</sub>
+    - `Future<MutationResponse> createFolder(String name) async {…}`  <sub>:409</sub>
+    - `Future<MutationResponse> renameItem(BhpanItem item, String newName) async {…}`  <sub>:427</sub>
+    - `Future<MutationResponse> moveItem(BhpanItem item, String destParentId) async {…}`  <sub>:445</sub>
+    - `Future<MutationResponse> copyItem( BhpanItem item, String destParentId, { bool fromShare = false, }) async {…}`  <sub>:459</sub>
+    - `bool deleteBlocked(String id) => …`  <sub>:479</sub>
+    - `Future<MutationResponse> deleteItem(BhpanItem item) async {…}`  <sub>:481</sub>
+    - `Future<MutationResponse> uploadFile({ required String name, required Uint8List bytes, String? targetFolderId, BhpanScope? targetScope, }) async {…}`  <sub>:498</sub>
+    - `Future<BhpanDownloadRead> downloadItem(BhpanItem item) => …`  <sub>:545</sub>
+    - `void dispose() {…}`  <sub>:582</sub>
 
 ## features/bhpan/bhpan_detail_sheet.dart
 
@@ -118,14 +119,14 @@
 ## features/bhpan/bhpan_page_actions.dart
 
 - `class BhpanPageActions` — Orchestrates modal dialogs and local file I/O actions for [BhpanPage].
-  <sub>class · features/bhpan/bhpan_page_actions.dart:17</sub>
-    - `final BhpanController Function() currentController;`  <sub>:28</sub>
-    - `final bool Function(BhpanController controller) isCurrent;`  <sub>:29</sub>
-    - `final Future<void> Function(BuildContext context, XFile file)? onSendToCloudPrint;`  <sub>:32</sub>
-    - `Future<void> createFolder() async {…}`  <sub>:37</sub>
-    - `Future<void> uploadToFolder({ String? targetFolderId, BhpanScope? targetScope, }) async {…}`  <sub>:57</sub>
-    - `Future<void> openItemActions(BhpanItem item) async {…}`  <sub>:168</sub>
-    - `Future<void> pickFolderAndCopy( BhpanItem item, { required bool fromShare, }) async {…}`  <sub>:370</sub>
+  <sub>class · features/bhpan/bhpan_page_actions.dart:18</sub>
+    - `final BhpanController Function() currentController;`  <sub>:29</sub>
+    - `final bool Function(BhpanController controller) isCurrent;`  <sub>:30</sub>
+    - `final Future<void> Function(BuildContext context, XFile file)? onSendToCloudPrint;`  <sub>:33</sub>
+    - `Future<void> createFolder() async {…}`  <sub>:39</sub>
+    - `Future<void> uploadToFolder({ String? targetFolderId, BhpanScope? targetScope, }) async {…}`  <sub>:59</sub>
+    - `Future<void> openItemActions(BhpanItem item) async {…}`  <sub>:228</sub>
+    - `Future<void> pickFolderAndCopy( BhpanItem item, { required bool fromShare, }) async {…}`  <sub>:429</sub>
 
 ## features/bhpan/bhpan_search_controller.dart
 
@@ -160,12 +161,12 @@
     - `bool get passwordRequired => …`  <sub>:30</sub>
     - `String? get pendingShareId => …`  <sub>:31</sub>
     - `Future<void> openInput(String rawInput, {String? password}) async {…}`  <sub>:33</sub>
-    - `Future<void> openById(String shareId, {String? password}) async {…}`  <sub>:52</sub>
-    - `Future<void> enterFolder(BhpanItem folder) async {…}`  <sub>:114</sub>
-    - `Future<void> navigateBreadcrumb(int index) async {…}`  <sub>:132</sub>
-    - `Future<void> refreshCurrentFolder() async {…}`  <sub>:144</sub>
-    - `void close() {…}`  <sub>:179</sub>
-    - `void dispose() {…}`  <sub>:192</sub>
+    - `Future<void> openById(String shareId, {String? password}) async {…}`  <sub>:53</sub>
+    - `Future<void> enterFolder(BhpanItem folder) async {…}`  <sub>:117</sub>
+    - `Future<void> navigateBreadcrumb(int index) async {…}`  <sub>:135</sub>
+    - `Future<void> refreshCurrentFolder() async {…}`  <sub>:147</sub>
+    - `void close() {…}`  <sub>:180</sub>
+    - `void dispose() {…}`  <sub>:193</sub>
 
 ## features/bhpan/bhpan_share_section.dart
 
@@ -178,29 +179,33 @@
 
 - `enum BhpanItemAction`
   <sub>enum · features/bhpan/bhpan_sheets.dart:14</sub>
-- `Future<BhpanItemAction?> showBhpanItemActionSheet( BuildContext context, { required BhpanItem item, bool canDownload = true, required bool canWritePersonal, required bool canSendToCloudPrint, required bool canSaveShare, }) {…}`
+- `Future<BhpanItemAction?> showBhpanItemActionSheet( BuildContext context, { required BhpanItem item, bool canDownload = true, bool pendingDelete = false, required bool canWritePersonal, required bool canSendToCloudPrint, required bool canSaveShare, }) {…}`
   <sub>function · features/bhpan/bhpan_sheets.dart:94</sub>
-- `Future<String?> showBhpanNameDialog( BuildContext context, { required String title, required String placeholder, required String actionLabel, String initialValue = '', }) async {…}` — Prompts for a validated folder or file name with inline validation error.
-  <sub>function · features/bhpan/bhpan_sheets.dart:162</sub>
+- `Future<String?> showBhpanNameDialog( BuildContext context, { required String title, required String placeholder, required String actionLabel, String initialValue = '', }) => …` — Prompts for a validated folder or file name with inline validation error.
+  <sub>function · features/bhpan/bhpan_sheets.dart:165</sub>
 - `Future<BhpanItem?> showBhpanFolderPickerSheet( BuildContext context, { required String title, required List<BhpanItem> folders, String? excludedId, }) {…}` — Lets the user choose a personal destination folder for Move / Copy / Save.
-  <sub>function · features/bhpan/bhpan_sheets.dart:242</sub>
+  <sub>function · features/bhpan/bhpan_sheets.dart:271</sub>
 - `class BhpanUploadChoice` — Upload chooser: picks local device files or (in synthetic demo mode) lets
-  <sub>class · features/bhpan/bhpan_sheets.dart:293</sub>
+  <sub>class · features/bhpan/bhpan_sheets.dart:322</sub>
 - `Future<BhpanUploadChoice?> showBhpanUploadSourceSheet( BuildContext context, { required bool canPickLocal, required bool isSyntheticDemo, bool isShareTarget = false, }) {…}`
-  <sub>function · features/bhpan/bhpan_sheets.dart:311</sub>
+  <sub>function · features/bhpan/bhpan_sheets.dart:340</sub>
 
 ## features/bhpan/bhpan_transfer_controller.dart
 
+- `typedef BhpanUploadMetadata = ({int size, DateTime? modified});`
+  <sub>typedef · features/bhpan/bhpan_transfer_controller.dart:11</sub>
+- `Future<BhpanUploadMetadata> inspectBhpanUpload(XFile file) async {…}` — Capture the whole selection before confirmation, including files that
+  <sub>function · features/bhpan/bhpan_transfer_controller.dart:15</sub>
 - `class BhpanTransferController extends SafeChangeNotifier` — Manages single-flight in-memory upload/download progress and cancellation
-  <sub>class · features/bhpan/bhpan_transfer_controller.dart:56</sub>
-    - `BhpanTransferTask? get activeTransfer => …`  <sub>:65</sub>
-    - `bool get hasRunningTransfer => …`  <sub>:66</sub>
-    - `void dismissCompleted() {…}`  <sub>:69</sub>
-    - `void updateTransferOutcome({ required BhpanTransferPhase phase, required String message, }) {…}`  <sub>:75</sub>
-    - `void cancelActive() {…}`  <sub>:87</sub>
-    - `Future<MutationResponse> uploadFile({ required String folderId, required BhpanScope scope, required String name, required Uint8List bytes, }) async {…}`  <sub>:99</sub>
-    - `Future<BhpanDownloadRead> downloadItem(BhpanItem item) async {…}`  <sub>:198</sub>
-    - `void dispose() {…}`  <sub>:260</sub>
+  <sub>class · features/bhpan/bhpan_transfer_controller.dart:66</sub>
+    - `BhpanTransferTask? get activeTransfer => …`  <sub>:75</sub>
+    - `bool get hasRunningTransfer => …`  <sub>:76</sub>
+    - `void dismissCompleted() {…}`  <sub>:79</sub>
+    - `void updateTransferOutcome({ required BhpanTransferPhase phase, required String message, }) {…}`  <sub>:85</sub>
+    - `void cancelActive() {…}`  <sub>:94</sub>
+    - `Future<MutationResponse> uploadFile({ required String folderId, required BhpanScope scope, required String name, required Uint8List bytes, }) async {…}`  <sub>:106</sub>
+    - `Future<BhpanDownloadRead> downloadItem(BhpanItem item) async {…}`  <sub>:207</sub>
+    - `void dispose() {…}`  <sub>:269</sub>
 
 ## features/bhpan/bhpan_widgets.dart
 

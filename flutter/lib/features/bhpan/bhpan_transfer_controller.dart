@@ -6,44 +6,54 @@ import 'package:cross_file/cross_file.dart';
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
+
+typedef BhpanUploadMetadata = ({int size, DateTime? modified});
+
+/// Capture the whole selection before confirmation, including files that
+/// will wait for an earlier transfer. Never open the body in this step.
+Future<BhpanUploadMetadata> inspectBhpanUpload(XFile file) async {
+  try {
+    final size = await file.length();
+    return (size: size, modified: await uploadModificationTime(file));
+  } catch (_) {
+    return (size: -1, modified: null);
+  }
+}
 
 /// Reads and bounds a local picked file for Phase 1 in-memory upload without
 /// throwing unhandled I/O exceptions or loading unbounded payloads into RAM.
 Future<({String name, Uint8List? bytes, String? error})> readBhpanLocalUpload(
-  XFile file,
-) async {
+  XFile file, {
+  BhpanUploadMetadata? selection,
+  bool Function()? isCurrent,
+}) async {
   final fileName = file.name.trim();
-  int? knownLength;
   try {
-    knownLength = await file.length();
+    final metadata = selection ?? await inspectBhpanUpload(file);
+    final size = metadata.size;
+    if (size > kBhpanSingleUploadMaxBytes) {
+      return (
+        name: fileName,
+        bytes: null,
+        error: '“$fileName”超过单次上传上限（100 MiB）',
+      );
+    }
+    final bytes = await readConfirmedUpload(
+      file,
+      size: size,
+      limit: kBhpanSingleUploadMaxBytes,
+      modified: metadata.modified,
+      isCurrent: isCurrent ?? () => true,
+    );
+    return (name: fileName, bytes: bytes, error: null);
   } catch (_) {
-    knownLength = null;
-  }
-  if (knownLength != null && knownLength > kBhpanSingleUploadMaxBytes) {
     return (
       name: fileName,
       bytes: null,
-      error: '“$fileName”超过单次上传上限（100 MiB）',
+      error: '无法读取本地文件“$fileName”，文件可能已变化，请检查权限或重新选择',
     );
   }
-  Uint8List bytes;
-  try {
-    bytes = await file.readAsBytes();
-  } catch (_) {
-    return (
-      name: fileName,
-      bytes: null,
-      error: '无法读取本地文件“$fileName”，请检查文件权限',
-    );
-  }
-  if (bytes.length > kBhpanSingleUploadMaxBytes) {
-    return (
-      name: fileName,
-      bytes: null,
-      error: '“$fileName”超过单次上传上限（100 MiB）',
-    );
-  }
-  return (name: fileName, bytes: bytes, error: null);
 }
 
 class _TransferCancelToken {
@@ -77,10 +87,7 @@ class BhpanTransferController extends SafeChangeNotifier {
     required String message,
   }) {
     if (isDisposed || _activeTransfer == null) return;
-    _activeTransfer = _activeTransfer!.copyWith(
-      phase: phase,
-      message: message,
-    );
+    _activeTransfer = _activeTransfer!.copyWith(phase: phase, message: message);
     notifyListeners();
   }
 
@@ -136,7 +143,9 @@ class BhpanTransferController extends SafeChangeNotifier {
         scope: scope,
         name: name,
         bytes: bytes,
-        isCancelled: canCancel ? () => cancelToken.cancelled || isDisposed : null,
+        isCancelled: canCancel
+            ? () => cancelToken.cancelled || isDisposed
+            : null,
         onProgress: (phase, transferred, total, channel) {
           if (isDisposed ||
               (canCancel && cancelToken.cancelled) ||

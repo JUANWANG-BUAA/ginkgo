@@ -6,6 +6,7 @@ import '../application/service_health.dart';
 import '../src/rust/api/live/academic.dart' as live;
 import '../src/rust/api/live/checkin.dart' as live;
 import '../src/rust/api/mirror.dart' as rust;
+import 'daily_snapshot_read.dart';
 import 'native_command.dart';
 import 'offline_cache_store.dart';
 import 'widget_sync.dart';
@@ -25,56 +26,43 @@ mixin NativeAcademic {
     String? termId,
     int? week,
     bool forceRefresh = false,
-  }) async {
-    final owner = expectedAccount;
-    if (offlineFastPath && !forceRefresh && owner != null && owner.isNotEmpty) {
-      final cached = await OfflineCacheStore.shared.readSchedule(
-        owner,
-        termId: termId,
-        week: week,
-      );
-      if (cached != null) return cached;
-    }
-    final result = await coalescedNativeRead(
-      account: owner,
-      key: 'schedule:${termId ?? ''}:${week ?? ''}',
-      forceRefresh: forceRefresh,
-      command: () => ServiceHealthTracker.shared.observe(
-        ServiceEndpointId.schedule,
-        () => boundedNativeRead(
-          () => live.loadSchedule(
-            termId: termId,
-            week: week,
-            forceRefresh: forceRefresh,
-          ),
-        ),
-        failureOf: (r) => r.failure,
-        staleOf: (r) => r.failure != null && r.fetchedAt != null,
-      ),
-    );
-    if (owner != null && owner.isNotEmpty) {
-      if (result.failure == null && result.termId.isNotEmpty) {
-        unawaited(
-          OfflineCacheStore.shared.saveSchedule(
-            owner,
-            result,
-            requestedTermId: termId,
-            requestedWeek: week,
-          ),
-        );
-        unawaited(syncScheduleWeekWidget(result));
-      } else if (result.failure != null && result.termId.isEmpty) {
-        final cached = await OfflineCacheStore.shared.readSchedule(
-          owner,
+  }) => readDailySnapshot<ScheduleResponse>(
+    account: expectedAccount,
+    key: 'schedule:${termId ?? ''}:${week ?? ''}',
+    offlineFastPath: offlineFastPath,
+    forceRefresh: forceRefresh,
+    command: () => ServiceHealthTracker.shared.observe(
+      ServiceEndpointId.schedule,
+      () => boundedNativeRead(
+        () => live.loadSchedule(
           termId: termId,
           week: week,
-          attachFailure: result.failure,
-        );
-        if (cached != null) return cached;
-      }
-    }
-    return result;
-  }
+          forceRefresh: forceRefresh,
+        ),
+      ),
+      failureOf: (r) => r.failure,
+      staleOf: (r) => r.failure != null && r.fetchedAt != null,
+    ),
+    read: (owner, failure) => OfflineCacheStore.shared.readSchedule(
+      owner,
+      termId: termId,
+      week: week,
+      attachFailure: failure,
+    ),
+    fallbackFailure: (result) => result.termId.isEmpty ? result.failure : null,
+    publish: (owner, result) {
+      if (result.failure != null || result.termId.isEmpty) return;
+      unawaited(
+        OfflineCacheStore.shared.saveSchedule(
+          owner,
+          result,
+          requestedTermId: termId,
+          requestedWeek: week,
+        ),
+      );
+      unawaited(syncScheduleWeekWidget(result));
+    },
+  );
 
   Future<GradeTermsResponse> gradeTerms() =>
       boundedNativeRead(() => live.loadGradeTerms());
@@ -89,39 +77,30 @@ mixin NativeAcademic {
         staleOf: (r) => r.failure != null && r.fetchedAt != null,
       );
 
-  Future<TodayResponse> today({bool forceRefresh = false}) async {
-    final owner = expectedAccount;
-    if (offlineFastPath && !forceRefresh && owner != null && owner.isNotEmpty) {
-      final cached = await OfflineCacheStore.shared.readToday(owner);
-      if (cached != null) return cached;
-    }
-    final result = await coalescedNativeRead(
-      account: owner,
-      key: 'today',
-      forceRefresh: forceRefresh,
-      command: () => ServiceHealthTracker.shared.observe(
-        ServiceEndpointId.today,
-        () => boundedNativeRead(
-          () => live.loadToday(forceRefresh: forceRefresh),
+  Future<TodayResponse> today({bool forceRefresh = false}) =>
+      readDailySnapshot<TodayResponse>(
+        account: expectedAccount,
+        key: 'today',
+        offlineFastPath: offlineFastPath,
+        forceRefresh: forceRefresh,
+        command: () => ServiceHealthTracker.shared.observe(
+          ServiceEndpointId.today,
+          () => boundedNativeRead(
+            () => live.loadToday(forceRefresh: forceRefresh),
+          ),
+          failureOf: (r) => r.failure,
+          staleOf: (r) => r.failure != null && r.fetchedAt != null,
         ),
-        failureOf: (r) => r.failure,
-        staleOf: (r) => r.failure != null && r.fetchedAt != null,
-      ),
-    );
-    if (owner != null && owner.isNotEmpty) {
-      if (result.failure == null && result.date.isNotEmpty) {
-        unawaited(OfflineCacheStore.shared.saveToday(owner, result));
-        unawaited(syncTodayScheduleWidget(result));
-      } else if (result.failure != null && result.fetchedAt == null) {
-        final cached = await OfflineCacheStore.shared.readToday(
-          owner,
-          attachFailure: result.failure,
-        );
-        if (cached != null) return cached;
-      }
-    }
-    return result;
-  }
+        read: (owner, failure) =>
+            OfflineCacheStore.shared.readToday(owner, attachFailure: failure),
+        fallbackFailure: (result) =>
+            result.fetchedAt == null ? result.failure : null,
+        publish: (owner, result) {
+          if (result.failure != null || result.date.isEmpty) return;
+          unawaited(OfflineCacheStore.shared.saveToday(owner, result));
+          unawaited(syncTodayScheduleWidget(result));
+        },
+      );
 
   Future<CheckInResponse> checkin({bool forceRefresh = false}) =>
       coalescedNativeRead(

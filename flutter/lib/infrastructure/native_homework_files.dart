@@ -6,6 +6,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/homework_files.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
+import 'package:ginkgo_mirror/infrastructure/daily_snapshot_read.dart';
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
 import 'package:ginkgo_mirror/infrastructure/offline_cache_store.dart';
 import 'package:ginkgo_mirror/src/rust/api/live/homework.dart' as live;
@@ -14,38 +15,31 @@ mixin NativeHomeworkFiles implements HomeworkFilesGateway {
   String? get expectedAccount;
   bool get offlineFastPath => false;
 
-  Future<HomeworkResponse> homework({bool forceRefresh = false}) async {
-    final owner = expectedAccount;
-    if (offlineFastPath && !forceRefresh && owner != null && owner.isNotEmpty) {
-      final cached = await OfflineCacheStore.shared.readHomework(owner);
-      if (cached != null) return cached;
-    }
-    final result = await coalescedNativeRead(
-      account: owner,
-      key: 'homework',
-      forceRefresh: forceRefresh,
-      command: () => ServiceHealthTracker.shared.observe(
-        ServiceEndpointId.homework,
-        () => boundedNativeRead(
-          () => live.loadHomework(forceRefresh: forceRefresh),
+  Future<HomeworkResponse> homework({bool forceRefresh = false}) =>
+      readDailySnapshot<HomeworkResponse>(
+        account: expectedAccount,
+        key: 'homework',
+        offlineFastPath: offlineFastPath,
+        forceRefresh: forceRefresh,
+        command: () => ServiceHealthTracker.shared.observe(
+          ServiceEndpointId.homework,
+          () => boundedNativeRead(
+            () => live.loadHomework(forceRefresh: forceRefresh),
+          ),
+          failureOf: (r) => r.failure,
+          staleOf: (r) => r.failure != null && r.fetchedAt != null,
         ),
-        failureOf: (r) => r.failure,
-        staleOf: (r) => r.failure != null && r.fetchedAt != null,
-      ),
-    );
-    if (owner != null && owner.isNotEmpty) {
-      if (result.failure == null && result.termCode.isNotEmpty) {
-        unawaited(OfflineCacheStore.shared.saveHomework(owner, result));
-      } else if (result.failure != null && result.fetchedAt == null) {
-        final cached = await OfflineCacheStore.shared.readHomework(
+        read: (owner, failure) => OfflineCacheStore.shared.readHomework(
           owner,
-          attachFailure: result.failure,
-        );
-        if (cached != null) return cached;
-      }
-    }
-    return result;
-  }
+          attachFailure: failure,
+        ),
+        fallbackFailure: (result) =>
+            result.fetchedAt == null ? result.failure : null,
+        publish: (owner, result) {
+          if (result.failure != null || result.termCode.isEmpty) return;
+          unawaited(OfflineCacheStore.shared.saveHomework(owner, result));
+        },
+      );
 
   Future<live.HomeworkDetailResponse> homeworkDetail(
     String assignmentId, {

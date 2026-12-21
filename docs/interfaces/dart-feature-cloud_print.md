@@ -8,56 +8,57 @@
 ## features/cloud_print/cloud_print_controller.dart
 
 - `enum CloudPrintTab { queue, stations }`
-  <sub>enum · features/cloud_print/cloud_print_controller.dart:10</sub>
+  <sub>enum · features/cloud_print/cloud_print_controller.dart:14</sub>
 - `class CloudPrintController extends SafeChangeNotifier` — Manages independent queue reads, station reads, in-memory upload staging,
-  <sub>class · features/cloud_print/cloud_print_controller.dart:17</sub>
-    - `CloudPrintTab get tab => …`  <sub>:55</sub>
-    - `List<CloudPrintJob>? get jobs => …`  <sub>:56</sub>
-    - `bool get loadingJobs => …`  <sub>:57</sub>
-    - `FailureCode? get jobsFailure => …`  <sub>:58</sub>
-    - `String? get jobsFailureDetail => …`  <sub>:59</sub>
-    - `List<CloudPrintStation>? get stations => …`  <sub>:61</sub>
-    - `bool get loadingStations => …`  <sub>:62</sub>
-    - `FailureCode? get stationsFailure => …`  <sub>:63</sub>
-    - `List<CloudPrintSelectedFile> get selectedFiles => …`  <sub>:65</sub>
-    - `List<CloudPrintSelectedFile> get validSelectedFiles => …`  <sub>:67</sub>
-    - `String? get selectionNotice => …`  <sub>:69</sub>
-    - `CloudPrintOptions get options => …`  <sub>:70</sub>
-    - `bool get uploading => …`  <sub>:71</sub>
-    - `String? get uploadingFileName => …`  <sub>:72</sub>
-    - `int get uploadingIndex => …`  <sub>:73</sub>
-    - `int get uploadingTotal => …`  <sub>:74</sub>
-    - `List<CloudPrintUploadRecord> get uploadRecords => …`  <sub>:75</sub>
-    - `String? get deletingJobId => …`  <sub>:77</sub>
-    - `MutationResponse? get deleteNotice => …`  <sub>:78</sub>
-    - `bool isDeleteUncertain(String jobId) => …`  <sub>:79</sub>
-    - `bool get anyDisablesAutoPaper => …`  <sub>:82</sub>
-    - `bool get allDisablesAutoPaper => …`  <sub>:84</sub>
-    - `bool get allSelectedImages => …`  <sub>:87</sub>
-    - `bool get hasSelectedJpeg => …`  <sub>:90</sub>
-    - `bool get hasSelectedTxt => …`  <sub>:92</sub>
-    - `String? get optionsValidationError => …`  <sub>:94</sub>
-    - `bool get canSubmitUpload => …`  <sub>:97</sub>
-    - `void selectTab(CloudPrintTab next) {…}`  <sub>:103</sub>
-    - `Future<void> loadJobs({bool force = false}) async {…}`  <sub>:114</sub>
-    - `Future<void> loadStations({bool force = false}) async {…}`  <sub>:158</sub>
-    - `Future<void> addPickedFiles(List<XFile> files) async {…}`  <sub>:190</sub>
-    - `void reportSelectionNotice(String message) {…}`  <sub>:275</sub>
-    - `void removeSelectedFile(String id) {…}`  <sub>:281</sub>
-    - `void clearSelectedFiles() {…}`  <sub>:288</sub>
-    - `void clearUploadRecords() {…}`  <sub>:295</sub>
-    - `void clearDeleteNotice() {…}`  <sub>:301</sub>
-    - `void setColor(CloudPrintColor color) {…}`  <sub>:307</sub>
-    - `void setPaper(CloudPrintPaper paper) {…}`  <sub>:313</sub>
-    - `void setDuplex(CloudPrintDuplex duplex) {…}`  <sub>:319</sub>
-    - `void setCopies(int copies) {…}`  <sub>:325</sub>
-    - `void setPageRange({int? from, int? to, bool clear = false}) {…}`  <sub>:332</sub>
-    - `void setConvertJpegToPdf(bool enabled) {…}`  <sub>:348</sub>
-    - `Future<void> submitSelectedUploads() async {…}` — Submits each valid selected file once after explicit user confirmation.  <sub>:356</sub>
-    - `Future<void> deleteJob(CloudPrintJob job) async {…}` — Deletes one queued print job once after explicit user confirmation.  <sub>:429</sub>
-    - `void dispose() {…}`  <sub>:464</sub>
+  <sub>class · features/cloud_print/cloud_print_controller.dart:21</sub>
+    - `bool matchesSelection( List<CloudPrintSelectedFile> batch, CloudPrintOptions options, ) {…}`  <sub>:35</sub>
+    - `CloudPrintTab get tab => …`  <sub>:71</sub>
+    - `List<CloudPrintJob>? get jobs => …`  <sub>:72</sub>
+    - `bool get loadingJobs => …`  <sub>:73</sub>
+    - `FailureCode? get jobsFailure => …`  <sub>:74</sub>
+    - `String? get jobsFailureDetail => …`  <sub>:75</sub>
+    - `List<CloudPrintStation>? get stations => …`  <sub>:77</sub>
+    - `bool get loadingStations => …`  <sub>:78</sub>
+    - `FailureCode? get stationsFailure => …`  <sub>:79</sub>
+    - `List<CloudPrintSelectedFile> get selectedFiles => …`  <sub>:81</sub>
+    - `List<CloudPrintSelectedFile> get validSelectedFiles => …`  <sub>:83</sub>
+    - `String? get selectionNotice => …`  <sub>:85</sub>
+    - `CloudPrintOptions get options => …`  <sub>:86</sub>
+    - `bool get uploading => …`  <sub>:87</sub>
+    - `String? get uploadingFileName => …`  <sub>:88</sub>
+    - `int get uploadingIndex => …`  <sub>:89</sub>
+    - `int get uploadingTotal => …`  <sub>:90</sub>
+    - `List<CloudPrintUploadRecord> get uploadRecords => …`  <sub>:91</sub>
+    - `String? get deletingJobId => …`  <sub>:93</sub>
+    - `MutationResponse? get deleteNotice => …`  <sub>:94</sub>
+    - `bool isDeleteUncertain(String jobId) => …`  <sub>:95</sub>
+    - `bool get anyDisablesAutoPaper => …`  <sub>:97</sub>
+    - `bool get allDisablesAutoPaper => …`  <sub>:99</sub>
+    - `bool get allSelectedImages => …`  <sub>:102</sub>
+    - `bool get hasSelectedJpeg => …`  <sub>:105</sub>
+    - `bool get hasSelectedTxt => …`  <sub>:107</sub>
+    - `String? get optionsValidationError => …`  <sub>:109</sub>
+    - `bool get canSubmitUpload => …`  <sub>:112</sub>
+    - `void selectTab(CloudPrintTab next) {…}`  <sub>:118</sub>
+    - `Future<void> loadJobs({bool force = false}) async {…}`  <sub>:129</sub>
+    - `Future<void> loadStations({bool force = false}) async {…}`  <sub>:171</sub>
+    - `Future<void> addPickedFiles(List<XFile> files) async {…}`  <sub>:203</sub>
+    - `void reportSelectionNotice(String message) {…}`  <sub>:273</sub>
+    - `void removeSelectedFile(String id) {…}`  <sub>:279</sub>
+    - `void clearSelectedFiles() {…}`  <sub>:286</sub>
+    - `void clearUploadRecords() {…}`  <sub>:294</sub>
+    - `void clearDeleteNotice() {…}`  <sub>:300</sub>
+    - `void setColor(CloudPrintColor color) {…}`  <sub>:306</sub>
+    - `void setPaper(CloudPrintPaper paper) {…}`  <sub>:312</sub>
+    - `void setDuplex(CloudPrintDuplex duplex) {…}`  <sub>:318</sub>
+    - `void setCopies(int copies) {…}`  <sub>:324</sub>
+    - `void setPageRange({int? from, int? to, bool clear = false}) {…}`  <sub>:331</sub>
+    - `void setConvertJpegToPdf(bool enabled) {…}`  <sub>:347</sub>
+    - `Future<void> submitSelectedUploads() async {…}` — Submits each valid selected file once after explicit user confirmation.  <sub>:355</sub>
+    - `Future<void> deleteJob(CloudPrintJob job) async {…}` — Deletes one queued print job once after explicit user confirmation.  <sub>:454</sub>
+    - `void dispose() {…}`  <sub>:495</sub>
 - `String cloudPrintFailureMessage(FailureCode code) => …`
-  <sub>function · features/cloud_print/cloud_print_controller.dart:472</sub>
+  <sub>function · features/cloud_print/cloud_print_controller.dart:504</sub>
 
 ## features/cloud_print/cloud_print_page.dart
 

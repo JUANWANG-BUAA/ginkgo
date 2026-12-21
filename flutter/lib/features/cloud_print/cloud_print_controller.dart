@@ -5,7 +5,11 @@ import 'package:cross_file/cross_file.dart';
 
 import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/delete_journal.dart';
+import 'package:ginkgo_mirror/application/pending_deletes.dart';
+import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 
 enum CloudPrintTab { queue, stations }
 
@@ -17,10 +21,26 @@ enum CloudPrintTab { queue, stations }
 class CloudPrintController extends SafeChangeNotifier {
   CloudPrintController(this.gateway);
 
+  late final _deletes = PendingDeletes.forGateway(
+    gateway,
+    DeleteModule.cloudPrint,
+  );
+
   final CloudPrintGateway? gateway;
 
   CloudPrintTab _tab = CloudPrintTab.queue;
   int _nextFileSeq = 0;
+  int _selectionGeneration = 0;
+
+  bool matchesSelection(
+    List<CloudPrintSelectedFile> batch,
+    CloudPrintOptions options,
+  ) {
+    final selected = validSelectedFiles;
+    return identical(options, _options) &&
+        batch.length == selected.length &&
+        batch.indexed.every((entry) => identical(entry.$2, selected[entry.$1]));
+  }
 
   // Queue state (null = not confirmed yet, [] = confirmed empty).
   List<CloudPrintJob>? _jobs;
@@ -48,10 +68,6 @@ class CloudPrintController extends SafeChangeNotifier {
   // Delete mutation state.
   String? _deletingJobId;
   MutationResponse? _deleteNotice;
-  final Set<String> _uncertainDeleteJobIds = <String>{};
-  int _timelineSeq = 0;
-  int _lastUncertainDeleteSeq = 0;
-
   CloudPrintTab get tab => _tab;
   List<CloudPrintJob>? get jobs => _jobs;
   bool get loadingJobs => _loadingJobs;
@@ -76,8 +92,7 @@ class CloudPrintController extends SafeChangeNotifier {
 
   String? get deletingJobId => _deletingJobId;
   MutationResponse? get deleteNotice => _deleteNotice;
-  bool isDeleteUncertain(String jobId) =>
-      _uncertainDeleteJobIds.contains(jobId);
+  bool isDeleteUncertain(String jobId) => _deletes.blocked(jobId);
 
   bool get anyDisablesAutoPaper =>
       validSelectedFiles.any((f) => f.validation.disablesAutoPaper);
@@ -116,7 +131,7 @@ class CloudPrintController extends SafeChangeNotifier {
     if (currentGateway == null) return;
     if (_loadingJobs && !force) return;
     final token = ++_jobsGeneration;
-    final startedSeq = ++_timelineSeq;
+    final startedAt = _deletes.revision;
     _loadingJobs = true;
     _jobsFailure = null;
     _jobsFailureDetail = null;
@@ -131,19 +146,16 @@ class CloudPrintController extends SafeChangeNotifier {
       );
     }
     if (isDisposed || token != _jobsGeneration) return;
-    _loadingJobs = false;
     if (result.failure == null) {
+      await _deletes.confirmVisible(
+        result.jobs.map((job) => job.id),
+        startedAt: startedAt,
+        isCurrent: () => !isDisposed && token == _jobsGeneration,
+      );
+      if (isDisposed || token != _jobsGeneration) return;
       _jobs = result.jobs;
       _jobsFailure = null;
       _jobsFailureDetail = null;
-      if (startedSeq > _lastUncertainDeleteSeq && _deletingJobId == null) {
-        // Fresh post-delete refresh confirmed queue membership: unlock surviving
-        // jobs for manual retry and drop removed ones.
-        _uncertainDeleteJobIds.clear();
-      } else {
-        final remainingIds = result.jobs.map((job) => job.id).toSet();
-        _uncertainDeleteJobIds.removeWhere((id) => !remainingIds.contains(id));
-      }
     } else {
       _jobsFailure = result.failure;
       _jobsFailureDetail = result.failureDetail;
@@ -152,6 +164,7 @@ class CloudPrintController extends SafeChangeNotifier {
         _jobs = null;
       }
     }
+    _loadingJobs = false;
     notifyListeners();
   }
 
@@ -188,7 +201,10 @@ class CloudPrintController extends SafeChangeNotifier {
   }
 
   Future<void> addPickedFiles(List<XFile> files) async {
-    if (_uploading || files.isEmpty) return;
+    if (isDisposed || _uploading || files.isEmpty) return;
+    final generation = _selectionGeneration;
+    bool stale() =>
+        isDisposed || _uploading || generation != _selectionGeneration;
     _selectionNotice = null;
     var truncated = false;
     var readFailed = 0;
@@ -202,49 +218,31 @@ class CloudPrintController extends SafeChangeNotifier {
       }
       final name = picked.name.trim();
       final nameCheck = validateCloudPrintCandidate(name, 1);
-      if (!nameCheck.supported) {
-        staged.add(
-          CloudPrintSelectedFile(
-            id: 'file-${++_nextFileSeq}',
-            name: name,
-            bytes: Uint8List(0),
-            validation: nameCheck,
-          ),
-        );
-        continue;
+      var size = 0;
+      DateTime? modified;
+      if (nameCheck.supported) {
+        try {
+          size = await picked.length();
+          if (size > 0 && size <= kCloudPrintMaxBytes) {
+            modified = await uploadModificationTime(picked);
+          }
+        } catch (_) {
+          if (stale()) return;
+          readFailed++;
+          continue;
+        }
       }
-      int? knownLength;
-      try {
-        knownLength = await picked.length();
-      } catch (_) {
-        knownLength = null;
-      }
-      if (isDisposed || _uploading) return;
-      if (knownLength != null && knownLength > kCloudPrintMaxBytes) {
-        staged.add(
-          CloudPrintSelectedFile(
-            id: 'file-${++_nextFileSeq}',
-            name: name,
-            bytes: Uint8List(0),
-            validation: validateCloudPrintCandidate(name, knownLength),
-          ),
-        );
-        continue;
-      }
-      Uint8List bytes;
-      try {
-        bytes = await picked.readAsBytes();
-      } catch (_) {
-        readFailed++;
-        continue;
-      }
-      if (isDisposed || _uploading) return;
+      if (stale()) return;
       staged.add(
         CloudPrintSelectedFile(
           id: 'file-${++_nextFileSeq}',
           name: name,
-          bytes: bytes,
-          validation: validateCloudPrintCandidate(name, bytes.length),
+          source: picked,
+          size: size,
+          modified: modified,
+          validation: nameCheck.supported
+              ? validateCloudPrintCandidate(name, size)
+              : nameCheck,
         ),
       );
     }
@@ -287,6 +285,7 @@ class CloudPrintController extends SafeChangeNotifier {
 
   void clearSelectedFiles() {
     if (_uploading) return;
+    _selectionGeneration++;
     _selectedFiles.clear();
     _selectionNotice = null;
     notifyListeners();
@@ -355,11 +354,12 @@ class CloudPrintController extends SafeChangeNotifier {
   /// Never auto-retries on uncertain outcomes.
   Future<void> submitSelectedUploads() async {
     final currentGateway = gateway;
-    if (currentGateway == null || _uploading) return;
+    if (isDisposed || currentGateway == null || _uploading) return;
     final batch = validSelectedFiles;
     if (batch.isEmpty || optionsValidationError != null) return;
     final snapshotOptions = _options;
 
+    _selectionGeneration++;
     _uploading = true;
     _uploadingIndex = 0;
     _uploadingTotal = batch.length;
@@ -380,19 +380,7 @@ class CloudPrintController extends SafeChangeNotifier {
       final fileOptions = file.validation.isImage
           ? snapshotOptions.copyWith(clearPageRange: true)
           : snapshotOptions;
-      MutationResponse response;
-      try {
-        response = await currentGateway.uploadCloudPrintFile(
-          name: file.name,
-          bytes: file.bytes,
-          options: fileOptions,
-        );
-      } catch (_) {
-        response = const MutationResponse(
-          state: 'uncertain',
-          message: '上传结果待核实，请刷新待打印列表确认后再决定是否重传',
-        );
-      }
+      final response = await _uploadOne(currentGateway, file, fileOptions);
       if (isDisposed) return;
 
       final record = CloudPrintUploadRecord(
@@ -425,17 +413,65 @@ class CloudPrintController extends SafeChangeNotifier {
     }
   }
 
+  Future<MutationResponse> _uploadOne(
+    CloudPrintGateway target,
+    CloudPrintSelectedFile file,
+    CloudPrintOptions options,
+  ) async {
+    final Uint8List bytes;
+    try {
+      bytes = await readConfirmedUpload(
+        file.source,
+        size: file.size,
+        limit: kCloudPrintMaxBytes,
+        modified: file.modified,
+        isCurrent: () => !isDisposed,
+      );
+    } catch (_) {
+      return const MutationResponse(
+        state: 'notSubmitted',
+        message: '本地文件已变化或无法读取，请重新选择',
+      );
+    }
+    if (isDisposed) {
+      return const MutationResponse(state: 'notSubmitted', message: '页面已关闭');
+    }
+    try {
+      return await target.uploadCloudPrintFile(
+        name: file.name,
+        bytes: bytes,
+        options: options,
+      );
+    } catch (_) {
+      return const MutationResponse(
+        state: 'uncertain',
+        message: '上传结果待核实，请刷新待打印列表确认后再决定是否重传',
+      );
+    }
+  }
+
   /// Deletes one queued print job once after explicit user confirmation.
   Future<void> deleteJob(CloudPrintJob job) async {
     final currentGateway = gateway;
-    if (currentGateway == null || _deletingJobId != null) return;
+    if (isDisposed ||
+        currentGateway == null ||
+        _deletingJobId != null ||
+        isDeleteUncertain(job.id)) {
+      return;
+    }
+    final generation = SessionMemoryCache.shared.generation;
     _deletingJobId = job.id;
     _deleteNotice = null;
     notifyListeners();
 
     MutationResponse response;
     try {
-      response = await currentGateway.deleteCloudPrintJob(job.id);
+      response = await _deletes.submit(
+        job.id,
+        () => currentGateway.deleteCloudPrintJob(job.id),
+        isCurrent: () =>
+            !isDisposed && generation == SessionMemoryCache.shared.generation,
+      );
     } catch (_) {
       response = const MutationResponse(
         state: 'uncertain',
@@ -447,15 +483,10 @@ class CloudPrintController extends SafeChangeNotifier {
     _deletingJobId = null;
     _deleteNotice = response;
     if (response.state == 'accepted') {
-      _uncertainDeleteJobIds.remove(job.id);
       _jobs = _jobs?.where((item) => item.id != job.id).toList();
       notifyListeners();
       unawaited(loadJobs(force: true));
       return;
-    }
-    if (response.state == 'uncertain') {
-      _lastUncertainDeleteSeq = ++_timelineSeq;
-      _uncertainDeleteJobIds.add(job.id);
     }
     notifyListeners();
   }
@@ -464,16 +495,16 @@ class CloudPrintController extends SafeChangeNotifier {
   void dispose() {
     _jobsGeneration++;
     _stationsGeneration++;
+    _selectionGeneration++;
     _selectedFiles.clear();
     super.dispose();
   }
 }
 
 String cloudPrintFailureMessage(FailureCode code) => switch (code) {
-  FailureCode.sessionExpired || FailureCode.moduleAuthRequired =>
-    '本次未能确认图书馆云打印会话，请重新登录后重试，或前往云打印官网操作。',
-  FailureCode.redirectLimit =>
-    '云打印认证跳转次数超限，请稍后重试或通过图书馆云打印官网核对。',
+  FailureCode.sessionExpired ||
+  FailureCode.moduleAuthRequired => '本次未能确认图书馆云打印会话，请重新登录后重试，或前往云打印官网操作。',
+  FailureCode.redirectLimit => '云打印认证跳转次数超限，请稍后重试或通过图书馆云打印官网核对。',
   FailureCode.changedResponse => '云打印接口返回结构发生变化，请稍后更新或前往官网核对。',
   FailureCode.accessPolicyDenied => '当前网络或权限限制访问云打印，请切换校园网/WebVPN 后重试。',
   FailureCode.businessRejected => '图书馆云打印服务器拒绝了本次请求。',

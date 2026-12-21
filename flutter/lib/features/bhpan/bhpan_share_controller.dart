@@ -38,6 +38,7 @@ class BhpanShareSessionController extends SafeChangeNotifier {
       allowedHost: currentGateway.shareHost,
     );
     if (parsed == null) {
+      close();
       _error = '未识别到有效的北航云盘分享链接或分享标识';
       _passwordRequired = false;
       notifyListeners();
@@ -56,6 +57,11 @@ class BhpanShareSessionController extends SafeChangeNotifier {
     _loading = true;
     _error = null;
     _pendingShareId = shareId;
+    // A previous share must not stay actionable during a new challenge.
+    _activeShare = null;
+    _passwordRequired = false;
+    _listing = null;
+    _breadcrumbs = const [];
     notifyListeners();
 
     BhpanShareOpenRead read;
@@ -73,15 +79,12 @@ class BhpanShareSessionController extends SafeChangeNotifier {
     if (isDisposed || token != _generation) return;
     if (read.share == null) {
       _loading = false;
-      if (_activeShare != null && _activeShare!.shareId != shareId) {
-        _activeShare = null;
-        _breadcrumbs = const [];
-        _listing = null;
-      }
       _passwordRequired = read.passwordRequired;
       _error =
           read.message ??
-          (read.failure != null ? bhpanFailureMessage(read.failure!) : '无法打开分享');
+          (read.failure != null
+              ? bhpanFailureMessage(read.failure!)
+              : '无法打开分享');
       notifyListeners();
       return;
     }
@@ -169,9 +172,7 @@ class BhpanShareSessionController extends SafeChangeNotifier {
       _listing = read.listing;
       _error = null;
     } else {
-      _error = bhpanFailureMessage(
-        read.failure ?? FailureCode.changedResponse,
-      );
+      _error = bhpanFailureMessage(read.failure ?? FailureCode.changedResponse);
     }
     notifyListeners();
   }

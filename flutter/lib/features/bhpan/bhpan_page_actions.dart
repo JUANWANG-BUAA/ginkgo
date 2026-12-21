@@ -7,10 +7,11 @@ import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/file_actions.dart';
 import 'package:ginkgo_mirror/application/homework_files.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_sheets.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_transfer_controller.dart'
-    show readBhpanLocalUpload;
+    show BhpanUploadMetadata, inspectBhpanUpload, readBhpanLocalUpload;
 import 'package:ginkgo_mirror/widgets/mutation_dialog.dart';
 
 /// Orchestrates modal dialogs and local file I/O actions for [BhpanPage].
@@ -33,6 +34,7 @@ class BhpanPageActions {
   onSendToCloudPrint;
 
   bool _busyDialog = false;
+  bool _uploadBatch = false;
 
   Future<void> createFolder() async {
     final current = currentController();
@@ -59,7 +61,44 @@ class BhpanPageActions {
     BhpanScope? targetScope,
   }) async {
     final current = currentController();
-    if (_busyDialog || current.hasRunningTransfer) return;
+    if (_busyDialog || _uploadBatch || current.hasRunningTransfer) return;
+    final share = targetScope == BhpanScope.receivedShare;
+    final folder = share ? current.currentShareFolder : current.currentFolder;
+    final id = targetFolderId ?? folder?.id;
+    final scope = targetScope ?? folder?.scope;
+    if (id == null ||
+        scope == null ||
+        folder?.id != id ||
+        (share
+            ? current.activeShare?.canUpload != true
+            : !current.canWriteCurrentFolder)) {
+      return;
+    }
+    final path = (share ? current.shareBreadcrumbs : current.breadcrumbs)
+        .map((entry) => entry.name)
+        .join(' / ');
+    final recipient = share ? current.activeShare : null;
+    bool valid() =>
+        isCurrent(current) &&
+        (recipient == null ||
+            (identical(current.activeShare, recipient) &&
+                current.pendingShareId == recipient.shareId &&
+                recipient.canUpload));
+    _uploadBatch = true;
+    try {
+      await _uploadSelection(current, id, scope, path, valid);
+    } finally {
+      _uploadBatch = false;
+    }
+  }
+
+  Future<void> _uploadSelection(
+    BhpanController current,
+    String targetFolderId,
+    BhpanScope targetScope,
+    String path,
+    bool Function() valid,
+  ) async {
     final picker =
         platformActions.multiFilesPicker ??
         platformActions.cloudPrintFilesPicker;
@@ -82,7 +121,7 @@ class BhpanPageActions {
         _busyDialog = false;
       }
     }
-    if (choice == null || !isCurrent(current)) return;
+    if (choice == null || !valid()) return;
 
     if (!choice.pickLocal &&
         choice.syntheticName != null &&
@@ -99,22 +138,43 @@ class BhpanPageActions {
     if (picker == null) return;
     List<XFile> picked;
     try {
-      picked = await picker();
+      picked = List.unmodifiable(await picker());
     } catch (_) {
-      if (isCurrent(current)) {
+      if (valid()) {
         current.reportLocalNotice(
           const MutationResponse(state: 'notSubmitted', message: '无法打开文件选择器'),
         );
       }
       return;
     }
-    if (!isCurrent(current) || picked.isEmpty) return;
+    if (!valid() || picked.isEmpty) return;
+    final selection = <(XFile, BhpanUploadMetadata)>[];
+    for (final file in picked) {
+      final metadata = await inspectBhpanUpload(file);
+      if (!valid()) return;
+      selection.add((file, metadata));
+    }
+    if (!isDemo) {
+      if (!context.mounted) return;
+      final names = picked.take(3).map((file) => file.name).join('、');
+      final confirm = await confirmMutation(
+        context,
+        title: '上传 ${picked.length} 个文件？',
+        detail: '目标目录：$path\n$names${picked.length > 3 ? '…' : ''}',
+        action: '确认上传',
+      );
+      if (!confirm || !valid()) return;
+    }
     final failures = <({String state, String message})>[];
     var lastFailedInUpload = false;
-    for (final file in picked) {
-      if (!isCurrent(current)) return;
-      final prepared = await readBhpanLocalUpload(file);
-      if (!isCurrent(current)) return;
+    for (final (file, metadata) in selection) {
+      if (!valid()) return;
+      final prepared = await readBhpanLocalUpload(
+        file,
+        selection: metadata,
+        isCurrent: valid,
+      );
+      if (!valid()) return;
       if (prepared.error != null || prepared.bytes == null) {
         lastFailedInUpload = false;
         failures.add((
@@ -146,7 +206,7 @@ class BhpanPageActions {
     // Single failure already surfaced by the active upload transfer banner
     // keeps its exact honest state without duplicating a second banner.
     final alreadyShownByTransfer = failures.length == 1 && lastFailedInUpload;
-    if (failures.isNotEmpty && !alreadyShownByTransfer && isCurrent(current)) {
+    if (failures.isNotEmpty && !alreadyShownByTransfer && valid()) {
       final hasUncertain = failures.any((f) => f.state == 'uncertain');
       final hasRejected = failures.any((f) => f.state == 'rejected');
       final aggregateState = hasUncertain
@@ -182,6 +242,7 @@ class BhpanPageActions {
         item: item,
         canDownload: canDownload,
         canWritePersonal: isPersonal,
+        pendingDelete: current.deleteBlocked(item.id),
         canSendToCloudPrint: canDownload && onSendToCloudPrint != null,
         canSaveShare:
             isShare &&
@@ -225,7 +286,9 @@ class BhpanPageActions {
       );
       return;
     }
-    final maxSaveBytes = bhpanMaxDownloadBytesForPlatform(defaultTargetPlatform);
+    final maxSaveBytes = bhpanMaxDownloadBytesForPlatform(
+      defaultTargetPlatform,
+    );
     if (item.sizeBytes != null && item.sizeBytes! > maxSaveBytes) {
       final limitMiB = maxSaveBytes ~/ (1024 * 1024);
       current.reportLocalNotice(
@@ -307,11 +370,7 @@ class BhpanPageActions {
 
     final rawName = (download.name ?? item.name).trim();
     final safeName = rawName.split(RegExp(r'[/\\]')).last;
-    final file = XFile.fromData(
-      download.bytes!,
-      path: safeName,
-      name: safeName,
-    );
+    final file = InMemoryUpload(safeName, download.bytes!);
     await handoff(context, file);
   }
 
@@ -417,7 +476,7 @@ class BhpanPageActions {
     } finally {
       _busyDialog = false;
     }
-    if (confirmed && isCurrent(current)) {
+    if (confirmed && isCurrent(current) && !current.deleteBlocked(item.id)) {
       await current.deleteItem(item);
     }
   }

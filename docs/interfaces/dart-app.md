@@ -20,26 +20,27 @@ CupertinoApp 组合与主题桥接。
 
 - `enum GinkgoSessionStage { restoring, restoreFailed, signedOut, signedIn, demo }` — High-level lifecycle stage of the root application shell.
   <sub>enum · app/ginkgo_session_controller.dart:15</sub>
-- `typedef WorkspaceServiceBinder =` — Produces an account-bound [MirrorService] instance for the active signed-in
+- `typedef WorkspaceServiceBinder = MirrorService Function(` — Produces an account-bound [MirrorService] instance for the active signed-in
   <sub>typedef · app/ginkgo_session_controller.dart:19</sub>
 - `class GinkgoSessionController extends ChangeNotifier` — Pure session lifecycle state machine for the root shell.
-  <sub>class · app/ginkgo_session_controller.dart:32</sub>
-    - `GinkgoSessionStage stage = GinkgoSessionStage.restoring;`  <sub>:56</sub>
-    - `bool captchaRequired = false;`  <sub>:59</sub>
-    - `WorkspaceOfflineState offlineState = WorkspaceOfflineState.online;`  <sub>:60</sub>
-    - `bool offlineReauthNeeded = false;`  <sub>:62</sub>
-    - `void updateDependencies({ required MirrorService liveService, required AppPreferences preferences, WorkspaceServiceBinder? bindWorkspaceService, ValueChanged<SessionResponse>? onPersistSessionHint, VoidCallback? onClearSessionHint, }) {…}`  <sub>:79</sub>
-    - `MirrorService resolveWorkspaceService() {…}`  <sub>:149</sub>
-    - `Future<void> awaitPendingRevocation() async {…}`  <sub>:170</sub>
-    - `Future<void> retryPreferences() async {…}`  <sub>:181</sub>
-    - `Future<void> restore() async {…}`  <sub>:189</sub>
-    - `Future<void> signOut() async {…}`  <sub>:326</sub>
-    - `Future<void> reauthenticate({ String? reason, RouteChoice? targetRoute, String? accountHint, }) async {…}` — Returns to login without wiping saved credentials or setting  <sub>:345</sub>
-    - `void signedIn(SessionResponse response) {…}`  <sub>:368</sub>
-    - `void fallbackToLogin() => …`  <sub>:374</sub>
-    - `Future<void> exitDemo() async {…}`  <sub>:376</sub>
-    - `void enterDemo() => …`  <sub>:383</sub>
-    - `void dispose() {…}`  <sub>:395</sub>
+  <sub>class · app/ginkgo_session_controller.dart:31</sub>
+    - `Future<void> Function(String? account)? _onClearSessionHint;`  <sub>:53</sub>
+    - `GinkgoSessionStage stage = GinkgoSessionStage.restoring;`  <sub>:55</sub>
+    - `bool captchaRequired = false;`  <sub>:58</sub>
+    - `WorkspaceOfflineState offlineState = WorkspaceOfflineState.online;`  <sub>:59</sub>
+    - `bool offlineReauthNeeded = false;`  <sub>:61</sub>
+    - `void updateDependencies({ required MirrorService liveService, required AppPreferences preferences, WorkspaceServiceBinder? bindWorkspaceService, ValueChanged<SessionResponse>? onPersistSessionHint, Future<void> Function(String? account)? onClearSessionHint, }) {…}`  <sub>:78</sub>
+    - `MirrorService resolveWorkspaceService() {…}`  <sub>:154</sub>
+    - `Future<void> awaitPendingRevocation() async {…}`  <sub>:175</sub>
+    - `Future<void> retryPreferences() async {…}`  <sub>:186</sub>
+    - `Future<void> restore() async {…}`  <sub>:194</sub>
+    - `Future<void> signOut() async {…}`  <sub>:331</sub>
+    - `Future<void> reauthenticate({ String? reason, RouteChoice? targetRoute, String? accountHint, }) async {…}` — Returns to login without wiping saved credentials or setting  <sub>:353</sub>
+    - `void signedIn(SessionResponse response) {…}`  <sub>:376</sub>
+    - `void fallbackToLogin() => …`  <sub>:382</sub>
+    - `Future<void> exitDemo() async {…}`  <sub>:384</sub>
+    - `void enterDemo() => …`  <sub>:391</sub>
+    - `void dispose() {…}`  <sub>:403</sub>
 
 ## app/ginkgo_session_shell.dart
 
@@ -47,6 +48,7 @@ CupertinoApp 组合与主题桥接。
   <sub>class · app/ginkgo_session_shell.dart:27</sub>
     - `const GinkgoSessionShell({ super.key, required this.liveService, required this.demoService, required this.platformActions, this.preferences, this.initialPlaceholderSession, this.loadUpdateGate, this.startupUpdates, this.challengeGateway, this.bindWorkspaceService, this.onPersistSessionHint, this.onClearSessionHint, });`  <sub>:28</sub>
     - `final Future<UpdateGate?> Function()? loadUpdateGate;`  <sub>:48</sub>
+    - `final Future<void> Function(String? account)? onClearSessionHint;`  <sub>:53</sub>
     - `State<GinkgoSessionShell> createState() => …`  <sub>:56</sub>
 
 ## main.dart
@@ -54,9 +56,9 @@ CupertinoApp 组合与主题桥接。
 - `Future<void> main() async {…}`
   <sub>function · main.dart:31</sub>
 - `class GinkgoRoot extends StatelessWidget` — Chooses between the real-account session and the explicit offline demo.
-  <sub>class · main.dart:68</sub>
-    - `const GinkgoRoot({ super.key, this.liveService = const NativeMirrorService(), this.demoService = const DemoMirrorService(), this.preferences, this.initialSessionHint, this.loadUpdateGate, this.startupUpdates, this.challengeGateway, });`  <sub>:69</sub>
-    - `final Future<UpdateGate?> Function()? loadUpdateGate;` — 启动时读取最低版本清单；测试与离线场景传 null 即跳过门禁。  <sub>:90</sub>
+  <sub>class · main.dart:65</sub>
+    - `const GinkgoRoot({ super.key, this.liveService = const NativeMirrorService(), this.demoService = const DemoMirrorService(), this.preferences, this.initialSessionHint, this.loadUpdateGate, this.startupUpdates, this.challengeGateway, });`  <sub>:66</sub>
+    - `final Future<UpdateGate?> Function()? loadUpdateGate;` — 启动时读取最低版本清单；测试与离线场景传 null 即跳过门禁。  <sub>:87</sub>
     - `Widget build(BuildContext context) => …`  <sub>:126</sub>
 
 ## startup_page.dart

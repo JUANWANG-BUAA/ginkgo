@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:cross_file/cross_file.dart';
+
 import 'package:ginkgo_mirror/application/contracts.dart';
 
 /// Maximum single-file payload allowed by library cloud print (32 MiB).
@@ -143,7 +145,10 @@ class CloudPrintOptions {
     bool anyDisablesAutoPaper = false,
     required bool isImage,
   }) {
-    final paperLabel = paper == CloudPrintPaper.auto && !allDisablesAutoPaper && anyDisablesAutoPaper
+    final paperLabel =
+        paper == CloudPrintPaper.auto &&
+            !allDisablesAutoPaper &&
+            anyDisablesAutoPaper
         ? '自动（图片/TXT 按 A4）'
         : effectivePaper(disablesAutoPaper: allDisablesAutoPaper).label;
     final range = isImage || pageFrom == null || pageTo == null
@@ -259,21 +264,23 @@ String formatCloudPrintBytes(int bytes) {
   return '${mb.toStringAsFixed(mb >= 10 ? 1 : 2)} MiB';
 }
 
-/// Candidate file held in memory only for the current upload session.
+/// Picker reference and selection metadata, scoped to the open page.
 class CloudPrintSelectedFile {
   const CloudPrintSelectedFile({
     required this.id,
     required this.name,
-    required this.bytes,
+    required this.source,
+    required this.size,
     required this.validation,
+    this.modified,
   });
 
   final String id;
   final String name;
-  final Uint8List bytes;
+  final XFile source;
+  final int size;
+  final DateTime? modified;
   final CloudPrintFileValidation validation;
-
-  int get size => bytes.length;
 }
 
 class CloudPrintUploadRecord {

@@ -1,10 +1,10 @@
 # Ginkgo Rust + Flutter mirror
 
-Android 是本工程的主推平台：Flutter 界面 + 进程内 Rust 业务核心。Windows 与它共用这份工程，只保证可编译；Apple 应用保持独立且已冻结。
+Android、macOS 和 Windows 共用这份 Flutter 界面与进程内 Rust 业务核心。当前 macOS 桌面版使用 `macos/Runner.xcworkspace`，正常入口为 `lib/main.dart`，Rust 框架装配见 `../scripts/build-macos-flutter-dmg.sh`。仓库根目录的旧 SwiftUI 应用已冻结。
 
 当前主开发平台为 **Android**，以新功能与体验/UI 优化为主、稳定性托底。产品与验收设定见 [Android 开发设定](../docs/ANDROID-DEVELOPMENT.md)，未完成项统一见 [镜像待办](../docs/MIRROR-TODO.md)。沿用简洁信息层级，Android 系统返回、权限和无障碍行为优先，不要求逐像素复制 iOS。
 
-当前手机入口为今天 / 课表 / 作业 / 图书馆 / 更多，宽屏切换桌面侧栏；各目的地保留独立导航。认证、主要只读模块、Android Keystore、macOS Keychain、Windows Credential Manager、离线首屏缓存、离线演示和本地待办已接入；签到、图书馆及研讨室实验写路径包含确认、单次提交与回查，真实写入未验收。当前公开版本为 **Android Beta.13**（`0.1.0-beta.13+23`，单 ARM64 ABI 签名 APK）与 **Desktop Beta.13**（`desktop-v0.1.0-beta.13`，macOS Universal DMG + Windows x64 未签名安装器/需完整解压的便携 ZIP）；用户已确认 Beta.9 登录成功，其他认证场景、物理设备与真实学校写入验收仍未闭环，发布验收状态保持 blocked。范围见 [实施现状](../docs/MIRROR-IMPLEMENTATION.md)、[Android Beta.13](../docs/releases/android-beta13.md)、[Desktop Beta.13](../docs/releases/desktop-beta13.md)、[模块对照](../docs/MIRROR-PARITY.md) 和 [待办](../docs/MIRROR-TODO.md)。
+当前手机入口为今天 / 课表 / 作业 / 图书馆 / 更多，宽屏切换桌面侧栏；各目的地保留独立导航。认证、主要只读模块、Android Keystore、macOS 沙盒私有文件保险库、Windows Credential Manager、离线首屏缓存、离线演示和本地待办已接入；签到、图书馆及研讨室实验写路径包含确认、单次提交与回查，真实写入未验收。当前公开版本为 **Android Beta.13**（`0.1.0-beta.13+23`，单 ARM64 ABI 签名 APK）与 **Desktop Beta.13**（`desktop-v0.1.0-beta.13`，macOS Universal DMG + Windows x64 未签名安装器/需完整解压的便携 ZIP）；用户已确认 Beta.9 登录成功，其他认证场景、物理设备与真实学校写入验收仍未闭环，发布验收状态保持 blocked。范围见 [实施现状](../docs/MIRROR-IMPLEMENTATION.md)、[Android Beta.13](../docs/releases/android-beta13.md)、[Desktop Beta.13](../docs/releases/desktop-beta13.md)、[模块对照](../docs/MIRROR-PARITY.md) 和 [待办](../docs/MIRROR-TODO.md)。
 
 ## 发布线
 

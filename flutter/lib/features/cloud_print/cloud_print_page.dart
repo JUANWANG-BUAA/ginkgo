@@ -126,7 +126,8 @@ class _CloudPrintPageState extends State<CloudPrintPage> {
     final totalBytes = batch.fold<int>(0, (sum, f) => sum + f.size);
     final skippedCount = current.selectedFiles.length - batch.length;
     final names = batch.map((f) => '· ${f.name}').join('\n');
-    final optionsSummary = current.options.summaryLine(
+    final options = current.options;
+    final optionsSummary = options.summaryLine(
       allDisablesAutoPaper: current.allDisablesAutoPaper,
       anyDisablesAutoPaper: current.anyDisablesAutoPaper,
       isImage: current.allSelectedImages,
@@ -152,6 +153,10 @@ class _CloudPrintPageState extends State<CloudPrintPage> {
       _confirming = false;
     }
     if (confirmed && mounted && identical(current, _controller)) {
+      if (!current.matchesSelection(batch, options)) {
+        current.reportSelectionNotice('文件或参数已变化，请核对后重新确认。');
+        return;
+      }
       await current.submitSelectedUploads();
     }
   }
@@ -177,6 +182,10 @@ class _CloudPrintPageState extends State<CloudPrintPage> {
       _confirming = false;
     }
     if (confirmed && mounted && identical(current, _controller)) {
+      if (current.jobs?.contains(job) != true ||
+          current.isDeleteUncertain(job.id)) {
+        return;
+      }
       await current.deleteJob(job);
     }
   }
@@ -243,11 +252,7 @@ class _CloudPrintPageState extends State<CloudPrintPage> {
 
     final jobs = _controller.jobs;
     final jobsItem = _controller.loadingJobs && jobs == null
-        ? const SummaryItem(
-            '待打印队列',
-            '读取中',
-            icon: CupertinoIcons.doc_text,
-          )
+        ? const SummaryItem('待打印队列', '读取中', icon: CupertinoIcons.doc_text)
         : jobs != null
         ? SummaryItem(
             '待打印队列',
@@ -373,10 +378,7 @@ class _CloudPrintPageState extends State<CloudPrintPage> {
                                     : Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.stretch,
-                                        children: [
-                                          uploadSection,
-                                          queueSection,
-                                        ],
+                                        children: [uploadSection, queueSection],
                                       ),
                               )
                             : KeyedSubtree(

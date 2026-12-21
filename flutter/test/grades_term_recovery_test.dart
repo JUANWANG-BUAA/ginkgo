@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/features/grades/grades_page.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
@@ -22,9 +23,11 @@ GradeResponse result(String term, {FailureCode? failure}) => GradeResponse(
 );
 
 class Reads extends ControlledService {
+  Completer<GradeTermsResponse>? pendingTerms;
   final gradeRequests = <(String?, Completer<GradeResponse>)>[];
   @override
-  Future<GradeTermsResponse> gradeTerms() async => terms;
+  Future<GradeTermsResponse> gradeTerms() async =>
+      pendingTerms?.future ?? terms;
   @override
   Future<GradeResponse> grades({String? termCode, bool forceRefresh = false}) {
     final request = Completer<GradeResponse>();
@@ -39,6 +42,17 @@ Future<void> open(WidgetTester tester, Reads service) async {
 }
 
 void main() {
+  testWidgets('清理缓存后迟到的学期结果不得发起下一次成绩查询', (tester) async {
+    final service = Reads()..pendingTerms = Completer<GradeTermsResponse>();
+    await open(tester, service);
+    SessionMemoryCache.shared.clearAll();
+    service.pendingTerms!.complete(terms);
+    await tester.pump();
+    expect(service.gradeRequests, isEmpty);
+    await tester.pumpAndSettle();
+    expect(find.byType(CupertinoActivityIndicator), findsNothing);
+  });
+
   testWidgets(
     'term selection remains available after the first grade read fails',
     (tester) async {

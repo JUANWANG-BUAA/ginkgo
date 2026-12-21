@@ -6,6 +6,22 @@
 
 ---
 
+## 共享客户端稳定性回归
+
+Android、macOS 和 Windows 共用 `flutter/lib` 及 `rust/`。当前 macOS 桌面入口使用 `flutter/macos/Runner.xcworkspace`，根目录旧 SwiftUI 工程的测试不能代替该入口的验收。
+
+在 macOS 仓库根目录可运行以下合成回归。无需学校账号。宿主动态库用于验证真实 FRB 演示查询，删除和上传使用合成服务。
+
+```sh
+cargo rustc --manifest-path rust/Cargo.toml -p ginkgo_flutter_bridge --lib --crate-type cdylib --locked
+export GINKGO_HOST_BRIDGE="$PWD/rust/target/debug/libginkgo_flutter_bridge.dylib"
+cd flutter
+flutter test --no-pub test/delete_journal_test.dart test/bhpan_write_safety_test.dart
+flutter test --no-pub -r expanded --dart-define=GINKGO_STRESS=true --dart-define=GINKGO_PAGE_CYCLES=1500 test/transfer_pressure_test.dart
+```
+
+常规套件使用小文件和短循环。压力模式构造十份 32 MiB 文件、100 MiB 文件及超限样本，检查重复提交、字节完整性和并发数。在 macOS 与 Android 两种界面配置下分别切换指定次数，每 20 次触发一次后台、内存压力与恢复。测试保留宿主事件循环处理异步回调。RSS 为测试进程的常驻内存，受调试运行时、垃圾回收及宿主调度影响，不对应手机内存上限。真实安装升级、系统回收和网络切换需要另行验收。
+
 ## 1. 分层测试架构（Testing Trophy + ISO 29119-2）
 
 Ginkgo 的缺陷高发区集中在跨层契约（学校协议解析、FFI 边界、异步代次竞争、深浅色与无障碍呈现），因此采用 **静态门禁托底 + 单元/契约/组件并重 + 隔离设备冒烟 + 人工真实验收分层** 的七层体系：

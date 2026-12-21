@@ -1,5 +1,13 @@
 # Rust + Flutter 镜像实施现状
 
+2026-12-21 工作树稳定性修订（未发布）
+
+- 显式退出时，应用在清空工作区前取得账号，按账号清理出分摘要和未读提示。今日课程、课表、作业、成绩和四类个人查询页在收到结果时检查缓存是否已失效。清理后返回的学期列表不会再触发成绩查询。清除查询缓存同时清空 Android 课表小组件。
+- 云盘本地文件上传先确认文件数和目标目录，整批沿用该目录。云打印延迟到确认后逐个读取本地文件。两者在读取前后检查文件长度和可用的修改时间，发现变化或读取失败时不发送该文件。单文件仍通过原有字节接口提交。
+- 云盘和云打印的删除请求在发送中或结果待核实时拦截重复操作。仅当结果返回后发起的成功查询再次列出同一条目时，才允许用户重新确认删除。真实账号在发送前独占创建本机标记，存储失败时不发送。标记跨进程重启和账号重新绑定保留，首次恢复列表不自动解除保护。后续成功回查只允许手动重新确认。演示服务保持内存隔离。
+- 云盘转云打印复用内存字节，避免对同一个文件再执行一次流切片和整块复制。本地文件的单文件字节桥接仍保留。
+- 回归见 `delete_journal_test.dart`、`transfer_pressure_test.dart`、`local_snapshot_lifecycle_test.dart`、`campus_card_page_test.dart`、`grades_term_recovery_test.dart`、`bhpan_write_safety_test.dart` 与 `file_transfer_stability_test.dart`。本次不修改学校协议、认证链或桥接绑定，合成测试不代表真实业务已验收。
+
 2026-12-18 工作树（未发布，零冻结文件改动）：在不修改 `docs/network-freeze.json` 任何冻结文件的前提下，完成 **北航云盘（`bhpan.buaa.edu.cn`，AnyShare `7.0.6.3`）一期全栈实网接入、仿真后端与 Cupertino UI 闭环**。
 - **匿名实网探测与协议定界**：实网核验 `bhpan.buaa.edu.cn` 为 AnyShare `7.0.6.3`（`20250526`）、CAS 2.0 `BHMoudle` 无双因素/验证码，确认已部署与 404 微服务边界，并从官方 Web 前端包（`main.2582f47f.chunk.js`）核实单文件 `osbeginupload(reqmethod: "POST")` + `multipart/form-data` 上传形态、`ondup=1` 冲突拒绝参数与微秒级 `client_mtime` / 8 位小写十六进制 CRC32 格式。
 - **Rust 领域 / 上游 / 核心 / FFI 桥接**：落地 `ginkgo_domain`（`features/bhpan.rs`、`ports/bhpan.rs`）、`ginkgo_core`（`application/bhpan.rs`）、`ginkgo_upstream`（`codecs/bhpan.rs`、`adapters/bhpan_http.rs` 零冻结 `GET`/`POST` 实现：隔离 Direct CAS → AnyShare OAuth2、匿名收件分享 `Set-Cookie: link_token:<id>` 提取与权限探测、分页 `sub_objects`、全盘搜索、秒传 `predupload`/`dupload`、单文件 `POST multipart` 上传与裸对象安全下载、`services/bhpan_service.rs` 与 `module_state.rs` 代次隔离 Token 清理）及 `ginkgo_flutter_bridge`（`api/live/bhpan.rs` 14 个账号绑定类型化命令、独立单飞写锁 `BHPAN_WRITE` 与 FRB 生成绑定），并补齐 `fixtures/bhpan/` 合成契约样例。

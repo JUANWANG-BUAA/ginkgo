@@ -2,14 +2,14 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 
-import 'package:ginkgo_mirror/app/ginkgo_app.dart'
-    show ginkgoStartupFailureApp;
+import 'package:ginkgo_mirror/app/ginkgo_app.dart' show ginkgoStartupFailureApp;
 import 'package:ginkgo_mirror/app/ginkgo_session_shell.dart';
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
 import 'package:ginkgo_mirror/application/contracts.dart' show SessionResponse;
 import 'package:ginkgo_mirror/application/maintenance.dart';
 import 'package:ginkgo_mirror/application/school_rules.dart';
 import 'package:ginkgo_mirror/infrastructure/display_preferences_file_store.dart';
+import 'package:ginkgo_mirror/infrastructure/local_feature_file_store.dart';
 import 'package:ginkgo_mirror/infrastructure/maintenance_service.dart';
 import 'package:ginkgo_mirror/infrastructure/mirror_runtime.dart';
 import 'package:ginkgo_mirror/infrastructure/native_auth_challenge.dart';
@@ -42,10 +42,7 @@ Future<void> main() async {
   final hintFuture = OfflineCacheStore.shared.readSessionHint();
   final prefsFuture = preferences.restore();
   try {
-    await Future.wait<void>([
-      prefsFuture,
-      initializeMirrorRuntime(),
-    ]);
+    await Future.wait<void>([prefsFuture, initializeMirrorRuntime()]);
     final initialHint = preferences.explicitSignOut || preferences.readFailed
         ? null
         : await hintFuture;
@@ -116,10 +113,13 @@ class GinkgoRoot extends StatelessWidget {
     );
   }
 
-  void _clearSessionHint() {
-    if (liveService is NativeMirrorService) {
-      unawaited(OfflineCacheStore.shared.clearSessionHint());
-    }
+  Future<void> _clearSessionHint(String? account) async {
+    if (liveService is! NativeMirrorService) return;
+    await Future.wait([
+      OfflineCacheStore.shared.clearSessionHint(),
+      if (account != null && account.trim().isNotEmpty)
+        LocalFeatureFileStore.shared.clearGradeIndicators(account.trim()),
+    ]);
   }
 
   @override

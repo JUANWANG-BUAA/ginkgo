@@ -6,6 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:path_provider/path_provider.dart';
 
+import 'package:ginkgo_mirror/application/grade_baseline.dart';
 import 'package:ginkgo_mirror/application/local_feature_store.dart';
 import 'package:ginkgo_mirror/application/serial_queue.dart';
 import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
@@ -69,6 +70,14 @@ class LocalFeatureFileStore implements LocalFeatureStore {
       final file = await _resolveFile(account, namespace);
       await writeFileAtomically(file, content);
     });
+  }
+
+  /// Queue both deletions independently, behind any in-progress writes.
+  Future<void> clearGradeIndicators(String account) async {
+    await Future.wait([
+      delete(account, kGradeBaselineNamespace),
+      delete(account, kGradeNoticeNamespace),
+    ]);
   }
 
   @override

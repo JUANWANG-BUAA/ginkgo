@@ -148,7 +148,7 @@ Rust 的核心合成测试验证接口可替换、旧数据/失败一起返回�
 2. **渐进收紧跨层契约。** 全部 FFI 命令使用类型化 DTO，不重新引入通用载荷逃生舱；写调用的输入也逐步改为 typed command，不能承载学校原始响应。稳定业务规则归 Rust domain，纯呈现格式留在 Dart；Flutter 页面依赖 application gateway，直接依赖 infrastructure 的旧路径随功能修改逐项收敛，不做全量重写。
 3. **用端到端证据推动演进。** 新功能沿用本文件“新增功能的路径”，覆盖 upstream / core / bridge / Flutter gateway 与页面测试；Android 正常入口构建和设备验收单独记录。合成测试、授权真实只读和真实写入分别陈述，不互相替代。若补充诊断日志，先按 [COLLABORATION.md](COLLABORATION.md) 建立脱敏白名单并经人工安全审查。
 
-开发范围仍以 [多平台路线](MULTI-PLATFORM-STRATEGY.md#当前开发范围2026-10-24-决策) 为准：Android 是唯一功能开发目标；Windows 保持可编译；macOS / iOS 冻结。除非出现具体需求和证据，不引入全局状态框架、动态插件系统或大规模跨层重写。
+Android、macOS 与 Windows 共用 Flutter 与 Rust。macOS 桌面版使用 `flutter/macos`，桌面发布见 `.github/workflows/desktop-release.yml`。[历史多平台路线](MULTI-PLATFORM-STRATEGY.md#当前开发范围2026-10-24-决策) 中的 Apple 冻结范围对应旧 SwiftUI 工程。除非出现具体需求和证据，不引入全局状态框架、动态插件系统或大规模跨层重写。
 
 ## 性能与精简范围
 

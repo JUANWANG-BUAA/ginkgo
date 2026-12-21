@@ -44,6 +44,11 @@ final class SessionMemoryCache {
   SessionMemoryCache._();
 
   static final shared = SessionMemoryCache._();
+  // An account can be signed out and signed back in under the same ID.
+  // Old reads must not republish their results after local state was cleared.
+  int _generation = 0;
+  int get generation => _generation;
+
   static const Duration ttl = Duration(minutes: 5);
 
   Expando<_TimedEntry<CampusCardBalanceResponse>> _campusCard = Expando();
@@ -100,6 +105,7 @@ final class SessionMemoryCache {
   }
 
   void clearAll() {
+    _generation++;
     _campusCard = Expando();
     _networkAccount = Expando();
     _finance = Expando();

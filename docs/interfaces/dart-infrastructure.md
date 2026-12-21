@@ -25,6 +25,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/demo_mirror_service.dart](#infrastructuredemomirrorservicedart) (1)
 - [infrastructure/demo_network_account.dart](#infrastructuredemonetworkaccountdart) (1)
 - [infrastructure/display_preferences_file_store.dart](#infrastructuredisplaypreferencesfilestoredart) (1)
+- [infrastructure/file_delete_journal.dart](#infrastructurefiledeletejournaldart) (1)
 - [infrastructure/graduate_credit_map_payload.dart](#infrastructuregraduatecreditmappayloaddart) (1)
 - [infrastructure/graduate_decode.dart](#infrastructuregraduatedecodedart) (1)
 - [infrastructure/homework_file_io.dart](#infrastructurehomeworkfileiodart) (9)
@@ -240,6 +241,16 @@ native/demo 适配器、运行时与持久化实现。
     - `Future<void> write(Map<String, Object> value) async {…}`  <sub>:24</sub>
     - `Future<Map<String, Object?>?> read() async {…}`  <sub>:28</sub>
 
+## infrastructure/file_delete_journal.dart
+
+- `final class FileDeleteJournal implements DeleteJournal` — Each outstanding operation owns one empty, exclusively created file.
+  <sub>class · infrastructure/file_delete_journal.dart:9</sub>
+    - `final Future<Directory> Function() supportDirectory;`  <sub>:21</sub>
+    - `String keyFor(String id) => …`  <sub>:25</sub>
+    - `Future<Set<String>> recover() async {…}`  <sub>:39</sub>
+    - `Future<bool> reserve(String key) async {…}`  <sub>:54</sub>
+    - `Future<void> release(String key) async {…}`  <sub>:66</sub>
+
 ## infrastructure/graduate_credit_map_payload.dart
 
 - `GraduateCreditMapRead decodeGraduateCreditMapRead( live.GraduateCreditMapResponse response, ) {…}` — Projects the typed core result. Rust owns the arithmetic.
@@ -330,12 +341,13 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/local_feature_file_store.dart
 
 - `class LocalFeatureFileStore implements LocalFeatureStore` — File-backed [LocalFeatureStore] using atomic temp-file replacement and
-  <sub>class · infrastructure/local_feature_file_store.dart:15</sub>
-    - `static final LocalFeatureFileStore shared = LocalFeatureFileStore();`  <sub>:18</sub>
-    - `static int get activeQueueCount => …`  <sub>:24</sub>
-    - `Future<String?> read(String account, String namespace) {…}`  <sub>:54</sub>
-    - `Future<void> write(String account, String namespace, String content) {…}`  <sub>:66</sub>
-    - `Future<void> delete(String account, String namespace) {…}`  <sub>:75</sub>
+  <sub>class · infrastructure/local_feature_file_store.dart:16</sub>
+    - `static final LocalFeatureFileStore shared = LocalFeatureFileStore();`  <sub>:19</sub>
+    - `static int get activeQueueCount => …`  <sub>:25</sub>
+    - `Future<String?> read(String account, String namespace) {…}`  <sub>:55</sub>
+    - `Future<void> write(String account, String namespace, String content) {…}`  <sub>:67</sub>
+    - `Future<void> clearGradeIndicators(String account) async {…}` — Queue both deletions independently, behind any in-progress writes.  <sub>:76</sub>
+    - `Future<void> delete(String account, String namespace) {…}`  <sub>:84</sub>
 
 ## infrastructure/local_tasks_decode.dart
 
@@ -365,17 +377,17 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_academic.dart
 
 - `mixin NativeAcademic` — Academic reads & check-in telemetry: schedule, grades, today, check-in, and rules.
-  <sub>mixin · infrastructure/native_academic.dart:14</sub>
-    - `Future<QueryDates> dates(String instant) => …`  <sub>:18</sub>
-    - `Future<RuleExamples> rules() => …`  <sub>:21</sub>
-    - `Future<ScheduleResponse> schedule({ String? termId, int? week, bool forceRefresh = false, }) async {…}`  <sub>:24</sub>
-    - `Future<GradeTermsResponse> gradeTerms() => …`  <sub>:79</sub>
-    - `Future<GradeResponse> grades({String? termCode, bool forceRefresh = false}) => …`  <sub>:82</sub>
-    - `Future<TodayResponse> today({bool forceRefresh = false}) async {…}`  <sub>:92</sub>
-    - `Future<CheckInResponse> checkin({bool forceRefresh = false}) => …`  <sub>:126</sub>
-    - `Future<CheckInResponse> checkinOnDate( String date, { bool forceRefresh = false, }) => …`  <sub>:142</sub>
-    - `Future<CheckinProgressRead> checkinProgress() async {…}`  <sub>:155</sub>
-    - `Future<CheckInQrResponse> prepareCheckinQr( String courseId, { bool revalidateCourse = true, int offsetMs = 0, }) => …`  <sub>:169</sub>
+  <sub>mixin · infrastructure/native_academic.dart:15</sub>
+    - `Future<QueryDates> dates(String instant) => …`  <sub>:19</sub>
+    - `Future<RuleExamples> rules() => …`  <sub>:22</sub>
+    - `Future<ScheduleResponse> schedule({ String? termId, int? week, bool forceRefresh = false, }) => …`  <sub>:25</sub>
+    - `Future<GradeTermsResponse> gradeTerms() => …`  <sub>:67</sub>
+    - `Future<GradeResponse> grades({String? termCode, bool forceRefresh = false}) => …`  <sub>:70</sub>
+    - `Future<TodayResponse> today({bool forceRefresh = false}) => …`  <sub>:80</sub>
+    - `Future<CheckInResponse> checkin({bool forceRefresh = false}) => …`  <sub>:105</sub>
+    - `Future<CheckInResponse> checkinOnDate( String date, { bool forceRefresh = false, }) => …`  <sub>:121</sub>
+    - `Future<CheckinProgressRead> checkinProgress() async {…}`  <sub>:134</sub>
+    - `Future<CheckInQrResponse> prepareCheckinQr( String courseId, { bool revalidateCourse = true, int offsetMs = 0, }) => …`  <sub>:148</sub>
 
 ## infrastructure/native_auth_challenge.dart
 
@@ -511,17 +523,17 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_homework_files.dart
 
 - `mixin NativeHomeworkFiles implements HomeworkFilesGateway`
-  <sub>mixin · infrastructure/native_homework_files.dart:13</sub>
-    - `bool get offlineFastPath => …`  <sub>:15</sub>
-    - `Future<HomeworkResponse> homework({bool forceRefresh = false}) async {…}`  <sub>:17</sub>
-    - `Future<live.HomeworkDetailResponse> homeworkDetail( String assignmentId, { bool forceRefresh = false, }) => …`  <sub>:50</sub>
-    - `Future<List<HomeworkPendingSubmission>> pendingHomeworkSubmissions({ String? assignmentId, }) async {…}`  <sub>:83</sub>
-    - `Future<List<HomeworkCapabilityEvidence>> homeworkCapabilities( String assignmentId, ) async {…}`  <sub>:109</sub>
-    - `Future<HomeworkFileWorkspace> homeworkFiles(String assignmentId) async {…}`  <sub>:144</sub>
-    - `Future<HomeworkFileReceipt> uploadHomeworkFile( String assignmentId, String name, Uint8List bytes, ) async {…}`  <sub>:174</sub>
-    - `Future<MutationResponse> submitHomeworkFile(String handle) async {…}`  <sub>:199</sub>
-    - `Future<MutationResponse> reconcileHomeworkFile(String handle) => …`  <sub>:211</sub>
-    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, ) async {…}`  <sub>:220</sub>
+  <sub>mixin · infrastructure/native_homework_files.dart:14</sub>
+    - `bool get offlineFastPath => …`  <sub>:16</sub>
+    - `Future<HomeworkResponse> homework({bool forceRefresh = false}) => …`  <sub>:18</sub>
+    - `Future<live.HomeworkDetailResponse> homeworkDetail( String assignmentId, { bool forceRefresh = false, }) => …`  <sub>:44</sub>
+    - `Future<List<HomeworkPendingSubmission>> pendingHomeworkSubmissions({ String? assignmentId, }) async {…}`  <sub>:77</sub>
+    - `Future<List<HomeworkCapabilityEvidence>> homeworkCapabilities( String assignmentId, ) async {…}`  <sub>:103</sub>
+    - `Future<HomeworkFileWorkspace> homeworkFiles(String assignmentId) async {…}`  <sub>:138</sub>
+    - `Future<HomeworkFileReceipt> uploadHomeworkFile( String assignmentId, String name, Uint8List bytes, ) async {…}`  <sub>:168</sub>
+    - `Future<MutationResponse> submitHomeworkFile(String handle) async {…}`  <sub>:193</sub>
+    - `Future<MutationResponse> reconcileHomeworkFile(String handle) => …`  <sub>:205</sub>
+    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, ) async {…}`  <sub>:214</sub>
 
 ## infrastructure/native_learning.dart
 
@@ -561,7 +573,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_mirror_service.dart
 
 - `final class NativeMirrorService` — Live FRB adapter assembled from focused per-domain native mixins.
-  <sub>class · infrastructure/native_mirror_service.dart:37</sub>
+  <sub>class · infrastructure/native_mirror_service.dart:40</sub>
 
 ## infrastructure/native_navigation_links.dart
 

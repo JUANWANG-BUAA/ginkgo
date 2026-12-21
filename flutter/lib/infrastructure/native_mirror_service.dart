@@ -1,12 +1,15 @@
+import 'package:path_provider/path_provider.dart';
+
 import '../application/campus_activities.dart';
+import '../application/delete_journal.dart';
 import '../application/contracts.dart';
-import '../application/grade_baseline.dart';
 import '../application/homework_files.dart';
 import '../application/mirror_service.dart';
 import '../application/saved_credential.dart';
 import '../application/session_memory_cache.dart';
 import '../src/rust/api/live.dart' as live;
 import '../src/rust/api/mirror.dart' as rust;
+import 'file_delete_journal.dart';
 import 'learning_snapshot_store.dart';
 import 'local_feature_file_store.dart';
 import 'native_academic.dart';
@@ -57,6 +60,7 @@ final class NativeMirrorService
         NativeGatewayVerification
     implements
         MirrorService,
+        DeleteJournalSource,
         VerifiedRouteGateway,
         SavedCredentialGateway,
         CgyyBookingGateway,
@@ -76,6 +80,17 @@ final class NativeMirrorService
 
   @override
   final bool offlineFastPath;
+
+  @override
+  DeleteJournal? deleteJournal(DeleteModule module) {
+    final owner = expectedAccount;
+    if (owner == null || owner.trim().isEmpty) return null;
+    return FileDeleteJournal(
+      account: owner,
+      module: module,
+      supportDirectory: getApplicationSupportDirectory,
+    );
+  }
 
   @override
   bool get isDemo => false;
@@ -125,20 +140,15 @@ final class NativeMirrorService
     clearInFlightNativeReads();
     SessionMemoryCache.shared.clearAll();
     try {
-      await learningSnapshots.clear();
-      await OfflineCacheStore.shared.clearSessionHint();
-      await OfflineCacheStore.shared.clearAccount(expectedAccount);
-      await clearScheduleWidget();
-      if (expectedAccount != null && expectedAccount!.isNotEmpty) {
-        await LocalFeatureFileStore.shared.delete(
-          expectedAccount!,
-          kGradeBaselineNamespace,
-        );
-        await LocalFeatureFileStore.shared.delete(
-          expectedAccount!,
-          kGradeNoticeNamespace,
-        );
-      }
+      // One failed optional store must not skip unrelated local cleanup.
+      await Future.wait([
+        learningSnapshots.clear(),
+        OfflineCacheStore.shared.clearSessionHint(),
+        OfflineCacheStore.shared.clearAccount(expectedAccount),
+        clearScheduleWidget(),
+        if (expectedAccount != null && expectedAccount!.isNotEmpty)
+          LocalFeatureFileStore.shared.clearGradeIndicators(expectedAccount!),
+      ]);
     } catch (_) {
       /* Storage is fail-closed; authentication must still be revoked. */
     }
@@ -161,8 +171,11 @@ final class NativeMirrorService
   Future<bool> clearCache() async {
     clearInFlightNativeReads();
     SessionMemoryCache.shared.clearAll();
-    await learningSnapshots.clear();
-    await OfflineCacheStore.shared.clearAccount(expectedAccount);
+    await Future.wait([
+      learningSnapshots.clear(),
+      OfflineCacheStore.shared.clearAccount(expectedAccount),
+      clearScheduleWidget(),
+    ]);
     return boundedNativeRead(() => live.clearCache());
   }
 }

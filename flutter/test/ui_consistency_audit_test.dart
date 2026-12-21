@@ -102,6 +102,10 @@ class _MemoryXFile extends XFile {
 
   @override
   Future<Uint8List> readAsBytes() async => _bytes;
+
+  @override
+  Stream<Uint8List> openRead([int? start, int? end]) =>
+      Stream.value(_bytes.sublist(start ?? 0, end));
 }
 
 class _UncertainUploadBhpan with DemoBhpan {
@@ -543,6 +547,9 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('bhpan-upload-button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('bhpan-upload-button')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('确认上传'));
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('bhpan-transfer-banner')), findsOneWidget);

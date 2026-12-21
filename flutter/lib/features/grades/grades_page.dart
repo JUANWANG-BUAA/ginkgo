@@ -6,6 +6,7 @@ import 'package:ginkgo_mirror/application/grade_baseline.dart';
 import 'package:ginkgo_mirror/application/grade_simulator.dart';
 import 'package:ginkgo_mirror/application/local_feature_store.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
+import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/grades/grade_simulator_panel.dart';
 import 'package:ginkgo_mirror/features/grades/grades_course_widgets.dart';
@@ -103,7 +104,16 @@ class _GradesPageState extends State<GradesPage> {
     _exclusionReasons = applied.reasons;
   }
 
-  Future<void> _checkGradeDiff(GradeResponse result, int serial) async {
+  Future<void> _checkGradeDiff(
+    GradeResponse result,
+    int serial,
+    int generation,
+  ) async {
+    bool current() =>
+        mounted &&
+        requestSerial == serial &&
+        generation == SessionMemoryCache.shared.generation;
+    if (!current()) return;
     final store = widget.localStore;
     final account = widget.accountId?.trim();
     if (store == null ||
@@ -121,12 +131,13 @@ class _GradesPageState extends State<GradesPage> {
         result,
         timestamp: result.fetchedAt ?? DateTime.now().toUtc().toIso8601String(),
       );
-      if (outcome == null || !mounted || serial != requestSerial) return;
+      if (outcome == null || !current()) return;
       await store.write(
         account,
         kGradeBaselineNamespace,
         outcome.baseline.encode(),
       );
+      if (!current()) return;
       if (!outcome.isFirstBaseline && outcome.hasChanges) {
         final newCount = outcome.newlyPublished.length;
         final updatedCount = outcome.scoreUpdated.length;
@@ -145,7 +156,7 @@ class _GradesPageState extends State<GradesPage> {
           kGradeNoticeNamespace,
           noticePayload.encode(),
         );
-        if (mounted && serial == requestSerial) {
+        if (current()) {
           setState(() => newGradeBanner = '检测到${parts.join('、')}');
         }
       }
@@ -158,9 +169,7 @@ class _GradesPageState extends State<GradesPage> {
     final account = widget.accountId?.trim();
     if (store != null && account != null && account.isNotEmpty) {
       unawaited(
-        store
-            .delete(account, kGradeNoticeNamespace)
-            .catchError((Object _) {}),
+        store.delete(account, kGradeNoticeNamespace).catchError((Object _) {}),
       );
     }
   }
@@ -177,11 +186,12 @@ class _GradesPageState extends State<GradesPage> {
     final epoch = _accountEpoch;
     await _presetsRestore;
     if (!mounted || epoch != _accountEpoch) return;
-    final customOnly = _presets
-        .skip(GradeRulePreset.builtIn.length)
-        .where((p) => p.name != preset.name)
-        .toList()
-      ..add(preset);
+    final customOnly =
+        _presets
+            .skip(GradeRulePreset.builtIn.length)
+            .where((p) => p.name != preset.name)
+            .toList()
+          ..add(preset);
     setState(() {
       _presets = [...GradeRulePreset.builtIn, ...customOnly];
       _activePreset = preset;
@@ -204,6 +214,14 @@ class _GradesPageState extends State<GradesPage> {
 
   Future<void> load({bool force = false}) async {
     final serial = ++requestSerial;
+    final generation = SessionMemoryCache.shared.generation;
+    bool canContinue() {
+      if (!mounted || serial != requestSerial) return false;
+      if (generation == SessionMemoryCache.shared.generation) return true;
+      setState(() => busy = false);
+      return false;
+    }
+
     setState(() {
       busy = true;
       error = null;
@@ -212,7 +230,7 @@ class _GradesPageState extends State<GradesPage> {
     try {
       if (terms.isEmpty) {
         final termResult = await widget.service.gradeTerms();
-        if (!mounted || serial != requestSerial) return;
+        if (!canContinue()) return;
         if (termResult.failure != null && termResult.terms.isEmpty) {
           setState(() {
             busy = false;
@@ -231,7 +249,7 @@ class _GradesPageState extends State<GradesPage> {
         termCode: selectedTerm,
         forceRefresh: force,
       );
-      if (!mounted || serial != requestSerial) return;
+      if (!canContinue()) return;
       setState(() {
         busy = false;
         if (result.failure != null && result.fetchedAt == null) {
@@ -245,9 +263,9 @@ class _GradesPageState extends State<GradesPage> {
             ? null
             : '${failureMessage(result.failure)}，正在显示上次结果。';
       });
-      unawaited(_checkGradeDiff(result, serial));
+      unawaited(_checkGradeDiff(result, serial, generation));
     } catch (_) {
-      if (!mounted || serial != requestSerial) return;
+      if (!canContinue()) return;
       setState(() {
         busy = false;
         error = failureMessage(null);
@@ -304,7 +322,10 @@ class _GradesPageState extends State<GradesPage> {
                           CupertinoIcons.sparkles,
                           color: AppleDesign.statusSuccess.resolveFrom(context),
                         ),
-                        title: Text(newGradeBanner!, style: AppleDesign.callout),
+                        title: Text(
+                          newGradeBanner!,
+                          style: AppleDesign.callout,
+                        ),
                         trailing: CupertinoButton(
                           padding: EdgeInsets.zero,
                           onPressed: _dismissGradeBanner,
@@ -396,10 +417,7 @@ class _GradesPageState extends State<GradesPage> {
         onToggleCourse: (id) => setState(() {
           if (_selectedIds.contains(id)) {
             _selectedIds = Set<String>.of(_selectedIds)..remove(id);
-            _exclusionReasons = {
-              ..._exclusionReasons,
-              id: '已手动取消勾选',
-            };
+            _exclusionReasons = {..._exclusionReasons, id: '已手动取消勾选'};
           } else {
             _selectedIds = Set<String>.of(_selectedIds)..add(id);
             _exclusionReasons = Map<String, String>.of(_exclusionReasons)

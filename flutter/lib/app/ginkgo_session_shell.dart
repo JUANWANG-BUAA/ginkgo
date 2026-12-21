@@ -50,7 +50,7 @@ class GinkgoSessionShell extends StatefulWidget {
   final AuthChallengeGateway? challengeGateway;
   final WorkspaceServiceBinder? bindWorkspaceService;
   final ValueChanged<SessionResponse>? onPersistSessionHint;
-  final VoidCallback? onClearSessionHint;
+  final Future<void> Function(String? account)? onClearSessionHint;
 
   @override
   State<GinkgoSessionShell> createState() => _GinkgoSessionShellState();
@@ -178,9 +178,8 @@ class _GinkgoSessionShellState extends State<GinkgoSessionShell> {
                 : null,
             beforeSessionAction: _controller.awaitPendingRevocation,
             challengeGateway: widget.challengeGateway,
-            savedCredential: ServiceCapabilities.resolve(
-              widget.liveService,
-            ).savedCredential,
+            savedCredential: ServiceCapabilities.resolve(widget.liveService)
+                .savedCredential,
             onSignedIn: _controller.signedIn,
             onDemo: _controller.enterDemo,
           ),
