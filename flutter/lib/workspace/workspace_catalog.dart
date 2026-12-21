@@ -213,6 +213,19 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
     ),
   ),
   WorkspaceDestination(
+    id: 'library',
+    title: '图书馆',
+    icon: CupertinoIcons.book,
+    section: WorkspaceSection.spaces,
+    build: (context) => LibraryPage(
+      service: context.service,
+      platformActions: context.platformActions,
+      onOpenLoans: () => context.openFeature('library-loans'),
+      onOpenCloudPrint: () => context.openFeature('cloud-print'),
+    ),
+    mobileTab: 3,
+  ),
+  WorkspaceDestination(
     id: 'library-loans',
     title: '本人借阅',
     icon: CupertinoIcons.bookmark,
@@ -231,20 +244,11 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
       gateway: context.capabilities.cloudPrint,
       officialLinks: context.capabilities.studentServiceLinks,
       platformActions: context.platformActions,
+      isDemo: context.service.isDemo,
+      onOpenBhpan: context.capabilities.bhpan == null
+          ? null
+          : () => context.openFeature('bhpan'),
     ),
-  ),
-  WorkspaceDestination(
-    id: 'library',
-    title: '图书馆',
-    icon: CupertinoIcons.book,
-    section: WorkspaceSection.spaces,
-    build: (context) => LibraryPage(
-      service: context.service,
-      platformActions: context.platformActions,
-      onOpenLoans: () => context.openFeature('library-loans'),
-      onOpenCloudPrint: () => context.openFeature('cloud-print'),
-    ),
-    mobileTab: 3,
   ),
   WorkspaceDestination(
     id: 'cgyy',
@@ -299,6 +303,7 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
                   officialLinks: context.capabilities.studentServiceLinks,
                   platformActions: context.platformActions,
                   initialFiles: [file],
+                  isDemo: context.service.isDemo,
                 ),
               ),
             ),

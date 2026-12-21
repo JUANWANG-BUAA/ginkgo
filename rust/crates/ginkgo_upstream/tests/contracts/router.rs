@@ -526,6 +526,28 @@ pub fn execute_contract(contract: &str, version: u32, input: Value) -> Result<Va
             )?;
             json!({"stations": ginkgo_upstream::codecs::cloud_print::parse_stations(&groups, &devices)?})
         }
+        "bhpan.quota" => {
+            json!({"quota": ginkgo_upstream::codecs::bhpan::parse_quota(&input)?})
+        }
+        "bhpan.sub_objects" => {
+            let scope: ginkgo_domain::features::bhpan::BhpanScope = decode(input["scope"].clone())?;
+            let (items, next_marker) =
+                ginkgo_upstream::codecs::bhpan::parse_sub_objects(&input["body"], scope)?;
+            json!({"items": items, "next_marker": next_marker})
+        }
+        "bhpan.search" => {
+            json!({"result": ginkgo_upstream::codecs::bhpan::parse_search_result(&input)?})
+        }
+        "bhpan.share_entry" => {
+            let meta = ginkgo_upstream::codecs::bhpan::parse_share_link_meta(&input["meta"])?;
+            let root = ginkgo_upstream::codecs::bhpan::parse_entry_item(&input["entry"])?;
+            json!({
+                "title": meta.title,
+                "password_required": meta.password_required,
+                "expires_at": meta.expires_at,
+                "root": root,
+            })
+        }
         _ => return Err(AppError::new(ErrorCode::UnsupportedContract)),
     };
     Ok(value)

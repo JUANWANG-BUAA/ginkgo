@@ -62,7 +62,7 @@
 - [ ] **F2 TD / 阳光锻炼只读查询与期末周提醒**：与 P1 阳光打卡写门禁解耦，优先落地纯只读查询、`termGoodCount` 有效次数口径与第 11–14 周期末达标提醒；同步评估 TD 体育数据源可行性。
 - [ ] **F3 图书馆待还单本续借与云打印/扫描件合并**：2026-12-17 工作树已完成 `print.lib.buaa.edu.cn` 图书馆云打印全栈接入（隔离 Cookie 会话、多文件/参数/零依赖 JPEG→PDF 单次确认上传、待打印队列查询/逐页 PNG 预览/确认删除与自助打印点状态，不接充值结算，零冻结文件改动）；仍待真机真实账号读写验收，以及本人借阅真机收敛后的同路线单本续借与连续扫描件合并下载。
 - [ ] **F4 储备评估**：视脱敏样本与维护资源，按需评估希冀 `judge.buaa.edu.cn` 作业恢复与杭州校区（`hzsso`/`hzsm`）独立适配。
-- [ ] **F5 北航云盘（`bhpan.buaa.edu.cn`，AnyShare 7.0.6.3）实网接入与真实验收**：2026-12-18 工作树已完成匿名实网微服务探测（`docs/API.md` §6L）、`ginkgo_domain`/`ginkgo_core` 规则与端口、Flutter 状态机仿真后端（`DemoBhpan`）及 Cupertino UI（四类文档库、配额条、全盘搜索、收件分享解析另存、文件管理/上传进度与云打印直印联动），保持 `docs/network-freeze.json` 零改动；仍待用户显式授权冻结传输层的窄范围解冻（为 `foundation/http.rs` 与 `adapters/reqwest_transport.rs` 增加 `PUT`/`DELETE` 与流式上传下载，不动 CAS/Cookie/重定向核心）以接入真实 `bhpan_http.rs` + FFI 绑定，并完成直连模式下的真实账号只读与单次写入验收。
+- [ ] **F5 北航云盘（`bhpan.buaa.edu.cn`，AnyShare 7.0.6.3）真机验收与二期扩展**：2026-12-18 工作树已完成一期全栈零冻结实网接入（`codecs/bhpan.rs`、`adapters/bhpan_http.rs`、`services/bhpan_service.rs`、`api/live/bhpan.rs`、`native_bhpan.dart` 与 `fixtures/bhpan/`：隔离 Direct CAS → AnyShare OAuth2、匿名收件分享 `link_token`、分页 `sub_objects`、全盘搜索、按条目类型区分 `dir/*` 与 `file/*` 的增删改移复、个人秒传及 ≤ 100 MiB 官方 Web `POST multipart` 上传、桌面 ≤ 100 MiB / Android SAF ≤ 20 MiB 裸对象下载、云打印直印联动），保持 `docs/network-freeze.json` 零改动；仍待直连模式下的真实校园账号只读与单次写入真机验收（`writes:bhpan-confirm-submit-readback`），以及二期在用户显式授权窄范围传输层解冻（`PUT`/`DELETE` 与流式文件读写）后补齐 >100 MiB 分片上传、Android >20 MiB 与大文件流式落盘下载、我的分享修改/取消与回收站恢复/永久删除。
 
 ## Beta.10 后续验收（2026-11-04）
 

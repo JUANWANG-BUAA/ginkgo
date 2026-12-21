@@ -38,7 +38,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1704106524;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1223424638;
 
 // Section: executor
 
@@ -259,6 +259,56 @@ fn wire__crate__api__live__homework__configure_homework_recovery_impl(
                             crate::api::live::homework::configure_homework_recovery(
                                 api_expected_account,
                                 api_storage_root,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__copy_bhpan_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "copy_bhpan_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_item_id = <String>::sse_decode(&mut deserializer);
+            let api_kind =
+                <crate::api::live::bhpan::BhpanItemKindDto>::sse_decode(&mut deserializer);
+            let api_dest_parent_id = <String>::sse_decode(&mut deserializer);
+            let api_from_share = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::copy_bhpan_item(
+                                api_expected_account,
+                                api_item_id,
+                                api_kind,
+                                api_dest_parent_id,
+                                api_from_share,
                             )
                             .await,
                         )?;
@@ -926,6 +976,97 @@ fn wire__crate__api__live__learning__course_resources_at_impl(
         },
     )
 }
+fn wire__crate__api__live__bhpan__create_bhpan_dir_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "create_bhpan_dir",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_parent_id = <String>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::create_bhpan_dir(
+                                api_expected_account,
+                                api_parent_id,
+                                api_name,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__delete_bhpan_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "delete_bhpan_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_item_id = <String>::sse_decode(&mut deserializer);
+            let api_kind =
+                <crate::api::live::bhpan::BhpanItemKindDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::delete_bhpan_item(
+                                api_expected_account,
+                                api_item_id,
+                                api_kind,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -958,6 +1099,51 @@ fn wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
                             crate::api::live::cloud_print::delete_cloud_print_job(
                                 api_expected_account,
                                 api_job_id,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__download_bhpan_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "download_bhpan_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_item_id = <String>::sse_decode(&mut deserializer);
+            let api_scope = <crate::api::live::bhpan::BhpanScopeDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::download_bhpan_file(
+                                api_expected_account,
+                                api_item_id,
+                                api_scope,
                             )
                             .await,
                         )?;
@@ -1416,6 +1602,133 @@ fn wire__crate__api__live__library_loans__library_loans_portal_url_impl(
                 )?;
                 Ok(output_ok)
             })())
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__list_bhpan_dir_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "list_bhpan_dir",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_folder_id = <String>::sse_decode(&mut deserializer);
+            let api_scope = <crate::api::live::bhpan::BhpanScopeDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::list_bhpan_dir(
+                                api_expected_account,
+                                api_folder_id,
+                                api_scope,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__load_bhpan_quota_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_bhpan_quota",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::load_bhpan_quota(api_expected_account).await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__load_bhpan_roots_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_bhpan_roots",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_kind =
+                <crate::api::live::bhpan::BhpanRootKindDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::load_bhpan_roots(
+                                api_expected_account,
+                                api_kind,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
         },
     )
 }
@@ -3725,6 +4038,99 @@ fn wire__crate__api__live__login_impl(
         },
     )
 }
+fn wire__crate__api__live__bhpan__move_bhpan_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "move_bhpan_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_item_id = <String>::sse_decode(&mut deserializer);
+            let api_kind =
+                <crate::api::live::bhpan::BhpanItemKindDto>::sse_decode(&mut deserializer);
+            let api_dest_parent_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::move_bhpan_item(
+                                api_expected_account,
+                                api_item_id,
+                                api_kind,
+                                api_dest_parent_id,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__open_bhpan_share_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "open_bhpan_share",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_share_id = <String>::sse_decode(&mut deserializer);
+            let api_password = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::open_bhpan_share(
+                                api_expected_account,
+                                api_share_id,
+                                api_password,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__homework__pending_homework_submissions_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4065,6 +4471,54 @@ fn wire__crate__api__live__homework__reconcile_homework_file_impl(
         },
     )
 }
+fn wire__crate__api__live__bhpan__rename_bhpan_item_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "rename_bhpan_item",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_item_id = <String>::sse_decode(&mut deserializer);
+            let api_kind =
+                <crate::api::live::bhpan::BhpanItemKindDto>::sse_decode(&mut deserializer);
+            let api_new_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::rename_bhpan_item(
+                                api_expected_account,
+                                api_item_id,
+                                api_kind,
+                                api_new_name,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__library__reserve_library_seat_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4264,6 +4718,51 @@ fn wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
         },
     )
 }
+fn wire__crate__api__live__bhpan__search_bhpan_files_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "search_bhpan_files",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_query = <String>::sse_decode(&mut deserializer);
+            let api_scope_folder_id = <Option<String>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::search_bhpan_files(
+                                api_expected_account,
+                                api_query,
+                                api_scope_folder_id,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__set_route_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4328,6 +4827,51 @@ fn wire__crate__api__live__sign_out_impl(
                 transform_result_sse::<_, ()>(
                     (move || async move {
                         let output_ok = Result::<_, ()>::Ok(crate::api::live::sign_out().await)?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__stat_bhpan_dir_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "stat_bhpan_dir",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_folder_id = <String>::sse_decode(&mut deserializer);
+            let api_scope = <crate::api::live::bhpan::BhpanScopeDto>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::stat_bhpan_dir(
+                                api_expected_account,
+                                api_folder_id,
+                                api_scope,
+                            )
+                            .await,
+                        )?;
                         Ok(output_ok)
                     })()
                     .await,
@@ -4411,6 +4955,51 @@ fn wire__crate__api__live__homework__submit_homework_file_impl(
         },
     )
 }
+fn wire__crate__api__live__bhpan__suggest_bhpan_name_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "suggest_bhpan_name",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_parent_id = <String>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::suggest_bhpan_name(
+                                api_expected_account,
+                                api_parent_id,
+                                api_name,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__switch_verified_route_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4443,6 +5032,55 @@ fn wire__crate__api__live__switch_verified_route_impl(
                             crate::api::live::switch_verified_route(
                                 api_expected_account,
                                 api_route,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__bhpan__upload_bhpan_file_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "upload_bhpan_file",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_parent_id = <String>::sse_decode(&mut deserializer);
+            let api_scope = <crate::api::live::bhpan::BhpanScopeDto>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_bytes = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::bhpan::upload_bhpan_file(
+                                api_expected_account,
+                                api_parent_id,
+                                api_scope,
+                                api_name,
+                                api_bytes,
                             )
                             .await,
                         )?;
@@ -4644,6 +5282,289 @@ impl SseDecode for crate::api::live::BackgroundReminderRead {
             checkin: var_checkin,
             homework: var_homework,
             failure: var_failure,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanDirListingDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_items = <Vec<crate::api::live::bhpan::BhpanItemDto>>::sse_decode(deserializer);
+        let mut var_complete = <bool>::sse_decode(deserializer);
+        let mut var_totalHint = <Option<i64>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanDirListingDto {
+            items: var_items,
+            complete: var_complete,
+            total_hint: var_totalHint,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanDirResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_listing =
+            <Option<crate::api::live::bhpan::BhpanDirListingDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanDirResponse {
+            listing: var_listing,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanDirSizeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_folders = <i64>::sse_decode(deserializer);
+        let mut var_files = <i64>::sse_decode(deserializer);
+        let mut var_totalBytes = <i64>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanDirSizeDto {
+            folders: var_folders,
+            files: var_files,
+            total_bytes: var_totalBytes,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanDirSizeResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_size =
+            <Option<crate::api::live::bhpan::BhpanDirSizeDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanDirSizeResponse {
+            size: var_size,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanDownloadResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_name = <Option<String>>::sse_decode(deserializer);
+        let mut var_bytes = <Option<Vec<u8>>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanDownloadResponse {
+            name: var_name,
+            bytes: var_bytes,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanItemDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_id = <String>::sse_decode(deserializer);
+        let mut var_name = <String>::sse_decode(deserializer);
+        let mut var_kind = <crate::api::live::bhpan::BhpanItemKindDto>::sse_decode(deserializer);
+        let mut var_sizeBytes = <Option<i64>>::sse_decode(deserializer);
+        let mut var_createdAt = <Option<i64>>::sse_decode(deserializer);
+        let mut var_modifiedAt = <Option<i64>>::sse_decode(deserializer);
+        let mut var_scope = <crate::api::live::bhpan::BhpanScopeDto>::sse_decode(deserializer);
+        let mut var_parentPath = <Option<String>>::sse_decode(deserializer);
+        let mut var_rev = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanItemDto {
+            id: var_id,
+            name: var_name,
+            kind: var_kind,
+            size_bytes: var_sizeBytes,
+            created_at: var_createdAt,
+            modified_at: var_modifiedAt,
+            scope: var_scope,
+            parent_path: var_parentPath,
+            rev: var_rev,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanItemKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::bhpan::BhpanItemKindDto::Folder,
+            1 => crate::api::live::bhpan::BhpanItemKindDto::File,
+            _ => unreachable!("Invalid variant for BhpanItemKindDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanQuotaDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_allocatedBytes = <i64>::sse_decode(deserializer);
+        let mut var_usedBytes = <i64>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanQuotaDto {
+            allocated_bytes: var_allocatedBytes,
+            used_bytes: var_usedBytes,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanQuotaResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_quota =
+            <Option<crate::api::live::bhpan::BhpanQuotaDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanQuotaResponse {
+            quota: var_quota,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanReceivedShareDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_shareId = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_root = <crate::api::live::bhpan::BhpanItemDto>::sse_decode(deserializer);
+        let mut var_passwordRequired = <bool>::sse_decode(deserializer);
+        let mut var_canDownload = <bool>::sse_decode(deserializer);
+        let mut var_canSave = <bool>::sse_decode(deserializer);
+        let mut var_canUpload = <bool>::sse_decode(deserializer);
+        let mut var_expiresAt = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanReceivedShareDto {
+            share_id: var_shareId,
+            title: var_title,
+            root: var_root,
+            password_required: var_passwordRequired,
+            can_download: var_canDownload,
+            can_save: var_canSave,
+            can_upload: var_canUpload,
+            expires_at: var_expiresAt,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanRootKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::bhpan::BhpanRootKindDto::All,
+            1 => crate::api::live::bhpan::BhpanRootKindDto::Personal,
+            2 => crate::api::live::bhpan::BhpanRootKindDto::Shared,
+            3 => crate::api::live::bhpan::BhpanRootKindDto::Department,
+            4 => crate::api::live::bhpan::BhpanRootKindDto::Group,
+            _ => unreachable!("Invalid variant for BhpanRootKindDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanRootsResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_roots = <Vec<crate::api::live::bhpan::BhpanItemDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanRootsResponse {
+            roots: var_roots,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanScopeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <i32>::sse_decode(deserializer);
+        return match inner {
+            0 => crate::api::live::bhpan::BhpanScopeDto::Personal,
+            1 => crate::api::live::bhpan::BhpanScopeDto::Shared,
+            2 => crate::api::live::bhpan::BhpanScopeDto::Department,
+            3 => crate::api::live::bhpan::BhpanScopeDto::Group,
+            4 => crate::api::live::bhpan::BhpanScopeDto::ReceivedShare,
+            5 => crate::api::live::bhpan::BhpanScopeDto::Recycle,
+            _ => unreachable!("Invalid variant for BhpanScopeDto: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanSearchHitDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_item = <crate::api::live::bhpan::BhpanItemDto>::sse_decode(deserializer);
+        let mut var_parentPath = <String>::sse_decode(deserializer);
+        let mut var_highlightName = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanSearchHitDto {
+            item: var_item,
+            parent_path: var_parentPath,
+            highlight_name: var_highlightName,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanSearchResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_result =
+            <Option<crate::api::live::bhpan::BhpanSearchResultDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanSearchResponse {
+            result: var_result,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanSearchResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_hits =
+            <Vec<crate::api::live::bhpan::BhpanSearchHitDto>>::sse_decode(deserializer);
+        let mut var_total = <i64>::sse_decode(deserializer);
+        let mut var_hasMore = <bool>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanSearchResultDto {
+            hits: var_hits,
+            total: var_total,
+            has_more: var_hasMore,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanShareOpenResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_share =
+            <Option<crate::api::live::bhpan::BhpanReceivedShareDto>>::sse_decode(deserializer);
+        let mut var_passwordRequired = <bool>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_message = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanShareOpenResponse {
+            share: var_share,
+            password_required: var_passwordRequired,
+            failure: var_failure,
+            message: var_message,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::bhpan::BhpanSuggestNameResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_suggestedName = <Option<String>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        let mut var_failureDetail = <Option<String>>::sse_decode(deserializer);
+        return crate::api::live::bhpan::BhpanSuggestNameResponse {
+            suggested_name: var_suggestedName,
+            failure: var_failure,
+            failure_detail: var_failureDetail,
         };
     }
 }
@@ -7122,6 +8043,34 @@ impl SseDecode for Vec<String> {
     }
 }
 
+impl SseDecode for Vec<crate::api::live::bhpan::BhpanItemDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::bhpan::BhpanItemDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::live::bhpan::BhpanSearchHitDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::live::bhpan::BhpanSearchHitDto>::sse_decode(
+                deserializer,
+            ));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::live::public_catalog::BookHitDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -8168,6 +9117,71 @@ impl SseDecode for Option<crate::api::live::updates::AndroidDownloadDto> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::live::updates::AndroidDownloadDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::bhpan::BhpanDirListingDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::live::bhpan::BhpanDirListingDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::bhpan::BhpanDirSizeDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::live::bhpan::BhpanDirSizeDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::bhpan::BhpanQuotaDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::live::bhpan::BhpanQuotaDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::bhpan::BhpanReceivedShareDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(
+                <crate::api::live::bhpan::BhpanReceivedShareDto>::sse_decode(deserializer),
+            );
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::live::bhpan::BhpanSearchResultDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::live::bhpan::BhpanSearchResultDto>::sse_decode(
                 deserializer,
             ));
         } else {
@@ -9462,483 +10476,530 @@ fn pde_ffi_dispatcher_primary_impl(
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__live__learning__course_announcement_attachment_impl(
+        7 => wire__crate__api__live__bhpan__copy_bhpan_item_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__live__learning__course_announcement_attachment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        8 => wire__crate__api__live__learning__course_announcement_attachment_in_impl(
+        9 => wire__crate__api__live__learning__course_announcement_attachment_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__live__learning__course_announcement_detail_impl(
+        10 => wire__crate__api__live__learning__course_announcement_detail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__live__learning__course_announcement_detail_in_impl(
+        11 => wire__crate__api__live__learning__course_announcement_detail_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__live__learning__course_announcements_impl(
+        12 => wire__crate__api__live__learning__course_announcements_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__live__learning__course_announcements_in_impl(
+        13 => wire__crate__api__live__learning__course_announcements_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => wire__crate__api__live__learning__course_assessments_impl(
+        14 => wire__crate__api__live__learning__course_assessments_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__live__learning__course_assessments_in_impl(
+        15 => wire__crate__api__live__learning__course_assessments_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__live__learning__course_learning_capabilities_impl(
+        16 => wire__crate__api__live__learning__course_learning_capabilities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__live__learning__course_learning_columns_impl(
+        17 => wire__crate__api__live__learning__course_learning_columns_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__live__learning__course_resource_download_impl(
+        18 => wire__crate__api__live__learning__course_resource_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__live__learning__course_resource_download_at_impl(
+        19 => wire__crate__api__live__learning__course_resource_download_at_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__live__learning__course_resources_impl(
+        20 => wire__crate__api__live__learning__course_resources_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__live__learning__course_resources_at_impl(
+        21 => wire__crate__api__live__learning__course_resources_at_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
+        22 => {
+            wire__crate__api__live__bhpan__create_bhpan_dir_impl(port, ptr, rust_vec_len, data_len)
+        }
+        23 => {
+            wire__crate__api__live__bhpan__delete_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
+        }
+        24 => wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => wire__crate__api__live__homework__download_homework_file_impl(
+        25 => wire__crate__api__live__bhpan__download_bhpan_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        23 => wire__crate__api__live__tasks__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
-        24 => wire__crate__api__live__cgyy__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        25 => wire__crate__api__live__snapshots__export_learning_snapshots_impl(
+        26 => wire__crate__api__live__homework__download_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__live__homework__homework_capabilities_impl(
+        27 => wire__crate__api__live__tasks__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
+        28 => wire__crate__api__live__cgyy__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__live__snapshots__export_learning_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__live__homework__homework_file_workspace_impl(
+        30 => wire__crate__api__live__homework__homework_capabilities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        28 => wire__crate__api__live__snapshots__import_learning_snapshots_impl(
+        31 => wire__crate__api__live__homework__homework_file_workspace_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        29 => wire__crate__api__mirror__init_app_impl(port, ptr, rust_vec_len, data_len),
-        30 => wire__crate__api__live__last_verified_route_impl(port, ptr, rust_vec_len, data_len),
-        31 => wire__crate__api__live__learning__learning_courses_impl(
+        32 => wire__crate__api__live__snapshots__import_learning_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__live__bykc__load_bykc_impl(port, ptr, rust_vec_len, data_len),
-        34 => {
+        33 => wire__crate__api__mirror__init_app_impl(port, ptr, rust_vec_len, data_len),
+        34 => wire__crate__api__live__last_verified_route_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__live__learning__learning_courses_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        37 => wire__crate__api__live__bhpan__list_bhpan_dir_impl(port, ptr, rust_vec_len, data_len),
+        38 => {
+            wire__crate__api__live__bhpan__load_bhpan_quota_impl(port, ptr, rust_vec_len, data_len)
+        }
+        39 => {
+            wire__crate__api__live__bhpan__load_bhpan_roots_impl(port, ptr, rust_vec_len, data_len)
+        }
+        40 => wire__crate__api__live__bykc__load_bykc_impl(port, ptr, rust_vec_len, data_len),
+        41 => {
             wire__crate__api__live__bykc__load_bykc_chosen_impl(port, ptr, rust_vec_len, data_len)
         }
-        35 => wire__crate__api__live__bykc__load_bykc_statistics_impl(
+        42 => wire__crate__api__live__bykc__load_bykc_statistics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        36 => wire__crate__api__live__campus_info__load_campus_activities_impl(
+        43 => wire__crate__api__live__campus_info__load_campus_activities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__live__campus_info__load_campus_card_balance_impl(
+        44 => wire__crate__api__live__campus_info__load_campus_card_balance_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        38 => wire__crate__api__live__campus_info__load_career_events_impl(
+        45 => wire__crate__api__live__campus_info__load_career_events_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        39 => wire__crate__api__live__cgyy__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        40 => wire__crate__api__live__checkin__load_checkin_on_date_impl(
+        46 => wire__crate__api__live__cgyy__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        47 => wire__crate__api__live__checkin__load_checkin_on_date_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        41 => wire__crate__api__live__checkin__load_checkin_today_impl(
+        48 => wire__crate__api__live__checkin__load_checkin_today_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        42 => wire__crate__api__live__classroom__load_classrooms_impl(
+        49 => wire__crate__api__live__classroom__load_classrooms_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__live__cloud_print__load_cloud_print_jobs_impl(
+        50 => wire__crate__api__live__cloud_print__load_cloud_print_jobs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__live__cloud_print__load_cloud_print_preview_impl(
+        51 => wire__crate__api__live__cloud_print__load_cloud_print_preview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__live__cloud_print__load_cloud_print_stations_impl(
+        52 => wire__crate__api__live__cloud_print__load_cloud_print_stations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__live__bykc__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
+        53 => wire__crate__api__live__bykc__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
+        54 => wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
+        55 => wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
+        56 => wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => wire__crate__api__live__cgyy__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        51 => wire__crate__api__mirror__load_demo_checkin_impl(port, ptr, rust_vec_len, data_len),
-        52 => {
+        57 => wire__crate__api__live__cgyy__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        58 => wire__crate__api__mirror__load_demo_checkin_impl(port, ptr, rust_vec_len, data_len),
+        59 => {
             wire__crate__api__mirror__load_demo_checkin_qr_impl(port, ptr, rust_vec_len, data_len)
         }
-        53 => {
+        60 => {
             wire__crate__api__mirror__load_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
-        54 => wire__crate__api__mirror__load_demo_grades_impl(port, ptr, rust_vec_len, data_len),
-        55 => wire__crate__api__live__graduate__load_demo_graduate_impl(
+        61 => wire__crate__api__mirror__load_demo_grades_impl(port, ptr, rust_vec_len, data_len),
+        62 => wire__crate__api__live__graduate__load_demo_graduate_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__live__graduate__load_demo_graduate_status_impl(
+        63 => wire__crate__api__live__graduate__load_demo_graduate_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => wire__crate__api__mirror__load_demo_homework_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__mirror__load_demo_library_impl(port, ptr, rust_vec_len, data_len),
-        59 => wire__crate__api__live__library__load_demo_library_history_impl(
+        64 => wire__crate__api__mirror__load_demo_homework_impl(port, ptr, rust_vec_len, data_len),
+        65 => wire__crate__api__mirror__load_demo_library_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__live__library__load_demo_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        60 => wire__crate__api__live__library__load_demo_library_stats_impl(
+        67 => wire__crate__api__live__library__load_demo_library_stats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        61 => wire__crate__api__live__campus_info__load_demo_notices_impl(
+        68 => wire__crate__api__live__campus_info__load_demo_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        62 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
-        63 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
-        64 => wire__crate__api__live__finance__load_finance_incomes_impl(
+        69 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
+        70 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__live__finance__load_finance_incomes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        65 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
+        72 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        66 => wire__crate__api__live__academic__load_grade_terms_impl(
+        73 => wire__crate__api__live__academic__load_grade_terms_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
-        68 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
+        74 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
+        75 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        69 => wire__crate__api__live__graduate__load_graduate_part_impl(
+        76 => wire__crate__api__live__graduate__load_graduate_part_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        70 => {
+        77 => {
             wire__crate__api__live__homework__load_homework_impl(port, ptr, rust_vec_len, data_len)
         }
-        71 => wire__crate__api__live__homework__load_homework_detail_impl(
+        78 => wire__crate__api__live__homework__load_homework_detail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__live__library__load_library_areas_impl(
+        79 => wire__crate__api__live__library__load_library_areas_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__live__library__load_library_bookings_impl(
+        80 => wire__crate__api__live__library__load_library_bookings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => wire__crate__api__live__public_catalog__load_library_books_impl(
+        81 => wire__crate__api__live__public_catalog__load_library_books_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        75 => wire__crate__api__live__library__load_library_history_impl(
+        82 => wire__crate__api__live__library__load_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        76 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
+        83 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__live__library_loans__load_library_loans_impl(
+        84 => wire__crate__api__live__library_loans__load_library_loans_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        78 => wire__crate__api__live__library__load_library_seats_impl(
+        85 => wire__crate__api__live__library__load_library_seats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__live__library__load_library_slots_impl(
+        86 => wire__crate__api__live__library__load_library_slots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        80 => wire__crate__api__live__library__load_library_stats_impl(
+        87 => wire__crate__api__live__library__load_library_stats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__live__library__load_library_venues_impl(
+        88 => wire__crate__api__live__library__load_library_venues_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
+        89 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        83 => wire__crate__api__live__network_account__load_network_account_impl(
+        90 => wire__crate__api__live__network_account__load_network_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__live__campus_info__load_notices_impl(
+        91 => wire__crate__api__live__campus_info__load_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
-        86 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
-        87 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
-        88 => {
+        92 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
+        93 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
+        94 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
+        95 => {
             wire__crate__api__live__academic__load_schedule_impl(port, ptr, rust_vec_len, data_len)
         }
-        89 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
+        96 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
+        97 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        91 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
-        92 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
-        93 => wire__crate__api__live__homework__pending_homework_submissions_impl(
+        98 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
+        99 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
+        100 => {
+            wire__crate__api__live__bhpan__move_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
+        }
+        101 => {
+            wire__crate__api__live__bhpan__open_bhpan_share_impl(port, ptr, rust_vec_len, data_len)
+        }
+        102 => wire__crate__api__live__homework__pending_homework_submissions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        94 => wire__crate__api__live__library__perform_library_action_impl(
+        103 => wire__crate__api__live__library__perform_library_action_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        97 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
+        106 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        98 => {
+        107 => {
             wire__crate__api__mirror__query_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
-        99 => wire__crate__api__live__read_background_reminders_impl(
+        108 => wire__crate__api__live__read_background_reminders_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        100 => wire__crate__api__live__homework__reconcile_homework_file_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        101 => wire__crate__api__live__library__reserve_library_seat_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        102 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        103 => wire__crate__api__live__library__resolve_library_qr_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        104 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
-        105 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
-            port,
-            ptr,
-            rust_vec_len,
-            data_len,
-        ),
-        106 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
-        107 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
-        109 => wire__crate__api__live__homework__submit_homework_file_impl(
+        109 => wire__crate__api__live__homework__reconcile_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
         110 => {
+            wire__crate__api__live__bhpan__rename_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
+        }
+        111 => wire__crate__api__live__library__reserve_library_seat_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        112 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        113 => wire__crate__api__live__library__resolve_library_qr_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        114 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
+        115 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        116 => wire__crate__api__live__bhpan__search_bhpan_files_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        117 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
+        118 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
+        119 => {
+            wire__crate__api__live__bhpan__stat_bhpan_dir_impl(port, ptr, rust_vec_len, data_len)
+        }
+        121 => wire__crate__api__live__homework__submit_homework_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        122 => wire__crate__api__live__bhpan__suggest_bhpan_name_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        123 => {
             wire__crate__api__live__switch_verified_route_impl(port, ptr, rust_vec_len, data_len)
         }
-        111 => wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
+        124 => {
+            wire__crate__api__live__bhpan__upload_bhpan_file_impl(port, ptr, rust_vec_len, data_len)
+        }
+        125 => wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        112 => wire__crate__api__live__homework__upload_homework_file_impl(
+        126 => wire__crate__api__live__homework__upload_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        113 => wire__crate__api__live__verify_credential_storage_impl(
+        127 => wire__crate__api__live__verify_credential_storage_impl(
             port,
             ptr,
             rust_vec_len,
@@ -9958,22 +11019,22 @@ fn pde_ffi_dispatcher_sync_impl(
     match func_id {
         3 => wire__crate__api__rules__checkin_sign_in_window_impl(ptr, rust_vec_len, data_len),
         4 => wire__crate__api__rules__classify_homework_deadline_impl(ptr, rust_vec_len, data_len),
-        32 => wire__crate__api__live__library_loans__library_loans_portal_url_impl(
+        36 => wire__crate__api__live__library_loans__library_loans_portal_url_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        95 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
+        104 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        96 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
+        105 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        108 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
+        120 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -10046,6 +11107,418 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::BackgroundReminderRead>
     for crate::api::live::BackgroundReminderRead
 {
     fn into_into_dart(self) -> crate::api::live::BackgroundReminderRead {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanDirListingDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.items.into_into_dart().into_dart(),
+            self.complete.into_into_dart().into_dart(),
+            self.total_hint.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanDirListingDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanDirListingDto>
+    for crate::api::live::bhpan::BhpanDirListingDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanDirListingDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanDirResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.listing.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanDirResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanDirResponse>
+    for crate::api::live::bhpan::BhpanDirResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanDirResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanDirSizeDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.folders.into_into_dart().into_dart(),
+            self.files.into_into_dart().into_dart(),
+            self.total_bytes.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanDirSizeDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanDirSizeDto>
+    for crate::api::live::bhpan::BhpanDirSizeDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanDirSizeDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanDirSizeResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.size.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanDirSizeResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanDirSizeResponse>
+    for crate::api::live::bhpan::BhpanDirSizeResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanDirSizeResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanDownloadResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.name.into_into_dart().into_dart(),
+            self.bytes.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanDownloadResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanDownloadResponse>
+    for crate::api::live::bhpan::BhpanDownloadResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanDownloadResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanItemDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.id.into_into_dart().into_dart(),
+            self.name.into_into_dart().into_dart(),
+            self.kind.into_into_dart().into_dart(),
+            self.size_bytes.into_into_dart().into_dart(),
+            self.created_at.into_into_dart().into_dart(),
+            self.modified_at.into_into_dart().into_dart(),
+            self.scope.into_into_dart().into_dart(),
+            self.parent_path.into_into_dart().into_dart(),
+            self.rev.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanItemDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanItemDto>
+    for crate::api::live::bhpan::BhpanItemDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanItemDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanItemKindDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Folder => 0.into_dart(),
+            Self::File => 1.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanItemKindDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanItemKindDto>
+    for crate::api::live::bhpan::BhpanItemKindDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanItemKindDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanQuotaDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.allocated_bytes.into_into_dart().into_dart(),
+            self.used_bytes.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanQuotaDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanQuotaDto>
+    for crate::api::live::bhpan::BhpanQuotaDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanQuotaDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanQuotaResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.quota.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanQuotaResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanQuotaResponse>
+    for crate::api::live::bhpan::BhpanQuotaResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanQuotaResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanReceivedShareDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.share_id.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.root.into_into_dart().into_dart(),
+            self.password_required.into_into_dart().into_dart(),
+            self.can_download.into_into_dart().into_dart(),
+            self.can_save.into_into_dart().into_dart(),
+            self.can_upload.into_into_dart().into_dart(),
+            self.expires_at.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanReceivedShareDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanReceivedShareDto>
+    for crate::api::live::bhpan::BhpanReceivedShareDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanReceivedShareDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanRootKindDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::All => 0.into_dart(),
+            Self::Personal => 1.into_dart(),
+            Self::Shared => 2.into_dart(),
+            Self::Department => 3.into_dart(),
+            Self::Group => 4.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanRootKindDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanRootKindDto>
+    for crate::api::live::bhpan::BhpanRootKindDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanRootKindDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanRootsResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.roots.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanRootsResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanRootsResponse>
+    for crate::api::live::bhpan::BhpanRootsResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanRootsResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanScopeDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        match self {
+            Self::Personal => 0.into_dart(),
+            Self::Shared => 1.into_dart(),
+            Self::Department => 2.into_dart(),
+            Self::Group => 3.into_dart(),
+            Self::ReceivedShare => 4.into_dart(),
+            Self::Recycle => 5.into_dart(),
+            _ => unreachable!(),
+        }
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanScopeDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanScopeDto>
+    for crate::api::live::bhpan::BhpanScopeDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanScopeDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanSearchHitDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.item.into_into_dart().into_dart(),
+            self.parent_path.into_into_dart().into_dart(),
+            self.highlight_name.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanSearchHitDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanSearchHitDto>
+    for crate::api::live::bhpan::BhpanSearchHitDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanSearchHitDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanSearchResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.result.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanSearchResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanSearchResponse>
+    for crate::api::live::bhpan::BhpanSearchResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanSearchResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanSearchResultDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.hits.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+            self.has_more.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanSearchResultDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanSearchResultDto>
+    for crate::api::live::bhpan::BhpanSearchResultDto
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanSearchResultDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanShareOpenResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.share.into_into_dart().into_dart(),
+            self.password_required.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.message.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanShareOpenResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanShareOpenResponse>
+    for crate::api::live::bhpan::BhpanShareOpenResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanShareOpenResponse {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::bhpan::BhpanSuggestNameResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.suggested_name.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+            self.failure_detail.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::bhpan::BhpanSuggestNameResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::bhpan::BhpanSuggestNameResponse>
+    for crate::api::live::bhpan::BhpanSuggestNameResponse
+{
+    fn into_into_dart(self) -> crate::api::live::bhpan::BhpanSuggestNameResponse {
         self
     }
 }
@@ -14279,6 +15752,213 @@ impl SseEncode for crate::api::live::BackgroundReminderRead {
     }
 }
 
+impl SseEncode for crate::api::live::bhpan::BhpanDirListingDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::live::bhpan::BhpanItemDto>>::sse_encode(self.items, serializer);
+        <bool>::sse_encode(self.complete, serializer);
+        <Option<i64>>::sse_encode(self.total_hint, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanDirResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::live::bhpan::BhpanDirListingDto>>::sse_encode(self.listing, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanDirSizeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.folders, serializer);
+        <i64>::sse_encode(self.files, serializer);
+        <i64>::sse_encode(self.total_bytes, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanDirSizeResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::live::bhpan::BhpanDirSizeDto>>::sse_encode(self.size, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanDownloadResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.name, serializer);
+        <Option<Vec<u8>>>::sse_encode(self.bytes, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanItemDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.id, serializer);
+        <String>::sse_encode(self.name, serializer);
+        <crate::api::live::bhpan::BhpanItemKindDto>::sse_encode(self.kind, serializer);
+        <Option<i64>>::sse_encode(self.size_bytes, serializer);
+        <Option<i64>>::sse_encode(self.created_at, serializer);
+        <Option<i64>>::sse_encode(self.modified_at, serializer);
+        <crate::api::live::bhpan::BhpanScopeDto>::sse_encode(self.scope, serializer);
+        <Option<String>>::sse_encode(self.parent_path, serializer);
+        <Option<String>>::sse_encode(self.rev, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanItemKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::bhpan::BhpanItemKindDto::Folder => 0,
+                crate::api::live::bhpan::BhpanItemKindDto::File => 1,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanQuotaDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i64>::sse_encode(self.allocated_bytes, serializer);
+        <i64>::sse_encode(self.used_bytes, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanQuotaResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::live::bhpan::BhpanQuotaDto>>::sse_encode(self.quota, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanReceivedShareDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.share_id, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <crate::api::live::bhpan::BhpanItemDto>::sse_encode(self.root, serializer);
+        <bool>::sse_encode(self.password_required, serializer);
+        <bool>::sse_encode(self.can_download, serializer);
+        <bool>::sse_encode(self.can_save, serializer);
+        <bool>::sse_encode(self.can_upload, serializer);
+        <Option<String>>::sse_encode(self.expires_at, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanRootKindDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::bhpan::BhpanRootKindDto::All => 0,
+                crate::api::live::bhpan::BhpanRootKindDto::Personal => 1,
+                crate::api::live::bhpan::BhpanRootKindDto::Shared => 2,
+                crate::api::live::bhpan::BhpanRootKindDto::Department => 3,
+                crate::api::live::bhpan::BhpanRootKindDto::Group => 4,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanRootsResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::live::bhpan::BhpanItemDto>>::sse_encode(self.roots, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanScopeDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(
+            match self {
+                crate::api::live::bhpan::BhpanScopeDto::Personal => 0,
+                crate::api::live::bhpan::BhpanScopeDto::Shared => 1,
+                crate::api::live::bhpan::BhpanScopeDto::Department => 2,
+                crate::api::live::bhpan::BhpanScopeDto::Group => 3,
+                crate::api::live::bhpan::BhpanScopeDto::ReceivedShare => 4,
+                crate::api::live::bhpan::BhpanScopeDto::Recycle => 5,
+                _ => {
+                    unimplemented!("");
+                }
+            },
+            serializer,
+        );
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanSearchHitDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <crate::api::live::bhpan::BhpanItemDto>::sse_encode(self.item, serializer);
+        <String>::sse_encode(self.parent_path, serializer);
+        <Option<String>>::sse_encode(self.highlight_name, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanSearchResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::live::bhpan::BhpanSearchResultDto>>::sse_encode(
+            self.result,
+            serializer,
+        );
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanSearchResultDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Vec<crate::api::live::bhpan::BhpanSearchHitDto>>::sse_encode(self.hits, serializer);
+        <i64>::sse_encode(self.total, serializer);
+        <bool>::sse_encode(self.has_more, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanShareOpenResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::live::bhpan::BhpanReceivedShareDto>>::sse_encode(
+            self.share, serializer,
+        );
+        <bool>::sse_encode(self.password_required, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.message, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::bhpan::BhpanSuggestNameResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<String>>::sse_encode(self.suggested_name, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+        <Option<String>>::sse_encode(self.failure_detail, serializer);
+    }
+}
+
 impl SseEncode for crate::api::live::public_catalog::BookHitDto {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -16006,6 +17686,26 @@ impl SseEncode for Vec<String> {
     }
 }
 
+impl SseEncode for Vec<crate::api::live::bhpan::BhpanItemDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::live::bhpan::BhpanItemDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::live::bhpan::BhpanSearchHitDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::live::bhpan::BhpanSearchHitDto>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::live::public_catalog::BookHitDto> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -16791,6 +18491,56 @@ impl SseEncode for Option<crate::api::live::updates::AndroidDownloadDto> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::live::updates::AndroidDownloadDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::live::bhpan::BhpanDirListingDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::live::bhpan::BhpanDirListingDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::live::bhpan::BhpanDirSizeDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::live::bhpan::BhpanDirSizeDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::live::bhpan::BhpanQuotaDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::live::bhpan::BhpanQuotaDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::live::bhpan::BhpanReceivedShareDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::live::bhpan::BhpanReceivedShareDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::live::bhpan::BhpanSearchResultDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::live::bhpan::BhpanSearchResultDto>::sse_encode(value, serializer);
         }
     }
 }

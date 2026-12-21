@@ -27,7 +27,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/display_preferences_file_store.dart](#infrastructuredisplaypreferencesfilestoredart) (1)
 - [infrastructure/graduate_credit_map_payload.dart](#infrastructuregraduatecreditmappayloaddart) (1)
 - [infrastructure/graduate_decode.dart](#infrastructuregraduatedecodedart) (1)
-- [infrastructure/homework_file_io.dart](#infrastructurehomeworkfileiodart) (7)
+- [infrastructure/homework_file_io.dart](#infrastructurehomeworkfileiodart) (9)
 - [infrastructure/learning_file_actions.dart](#infrastructurelearningfileactionsdart) (1)
 - [infrastructure/learning_snapshot_store.dart](#infrastructurelearningsnapshotstoredart) (4)
 - [infrastructure/library_books_decode.dart](#infrastructurelibrarybooksdecodedart) (1)
@@ -39,6 +39,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/mirror_runtime.dart](#infrastructuremirrorruntimedart) (1)
 - [infrastructure/native_academic.dart](#infrastructurenativeacademicdart) (1)
 - [infrastructure/native_auth_challenge.dart](#infrastructurenativeauthchallengedart) (3)
+- [infrastructure/native_bhpan.dart](#infrastructurenativebhpandart) (9)
 - [infrastructure/native_campus_activities.dart](#infrastructurenativecampusactivitiesdart) (2)
 - [infrastructure/native_campus_info.dart](#infrastructurenativecampusinfodart) (1)
 - [infrastructure/native_career.dart](#infrastructurenativecareerdart) (2)
@@ -137,25 +138,26 @@ native/demo 适配器、运行时与持久化实现。
     - `MutationResponse moveItem(String itemId, String destParentId) {…}`  <sub>:278</sub>
     - `MutationResponse copyItem( String itemId, String destParentId, { bool fromShare = false, }) {…}`  <sub>:305</sub>
     - `MutationResponse deleteItem(String itemId) {…}`  <sub>:362</sub>
-    - `Future<MutationResponse> uploadFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) async {…}`  <sub>:385</sub>
+    - `Future<MutationResponse> uploadFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) async {…}`  <sub>:396</sub>
 - `mixin DemoBhpan implements BhpanGateway`
-  <sub>mixin · infrastructure/demo_bhpan.dart:477</sub>
-    - `bool get isSyntheticDemo => …`  <sub>:482</sub>
-    - `String get shareHost => …`  <sub>:484</sub>
-    - `Future<BhpanQuotaRead> loadBhpanQuota() async => …`  <sub>:486</sub>
-    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind) async => …`  <sub>:489</sub>
-    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, }) async => …`  <sub>:492</sub>
-    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, }) async => …`  <sub>:497</sub>
-    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, }) async => …`  <sub>:502</sub>
-    - `Future<BhpanSuggestNameRead> suggestBhpanName( String parentId, String name, ) async => …`  <sub>:507</sub>
-    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, }) async => …`  <sub>:514</sub>
-    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, }) async => …`  <sub>:519</sub>
-    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, }) async => …`  <sub>:524</sub>
-    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required String newName, }) async => …`  <sub>:529</sub>
-    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required String destParentId, }) async => …`  <sub>:534</sub>
-    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required String destParentId, bool fromShare = false, }) async => …`  <sub>:539</sub>
-    - `Future<MutationResponse> deleteBhpanItem(String itemId) async => …`  <sub>:546</sub>
-    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) => …`  <sub>:549</sub>
+  <sub>mixin · infrastructure/demo_bhpan.dart:488</sub>
+    - `bool get isSyntheticDemo => …`  <sub>:493</sub>
+    - `bool get supportsUploadCancellation => …`  <sub>:495</sub>
+    - `String get shareHost => …`  <sub>:497</sub>
+    - `Future<BhpanQuotaRead> loadBhpanQuota() async => …`  <sub>:499</sub>
+    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind) async => …`  <sub>:502</sub>
+    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, }) async => …`  <sub>:505</sub>
+    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, }) async => …`  <sub>:510</sub>
+    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, }) async => …`  <sub>:515</sub>
+    - `Future<BhpanSuggestNameRead> suggestBhpanName( String parentId, String name, ) async => …`  <sub>:520</sub>
+    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, }) async => …`  <sub>:527</sub>
+    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, }) async => …`  <sub>:532</sub>
+    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, }) async => …`  <sub>:537</sub>
+    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required BhpanItemKind kind, required String newName, }) async => …`  <sub>:542</sub>
+    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, }) async => …`  <sub>:548</sub>
+    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, bool fromShare = false, }) async => …`  <sub>:554</sub>
+    - `Future<MutationResponse> deleteBhpanItem( String itemId, { required BhpanItemKind kind, }) async => …`  <sub>:562</sub>
+    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) => …`  <sub>:567</sub>
 
 ## infrastructure/demo_bhpan_seed.dart
 
@@ -251,25 +253,29 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/homework_file_io.dart
 
 - `Future<XFile?> pickHomeworkFile() => …`
-  <sub>function · infrastructure/homework_file_io.dart:9</sub>
-- `Future<List<XFile>> pickCloudPrintFiles() => …`
-  <sub>function · infrastructure/homework_file_io.dart:11</sub>
+  <sub>function · infrastructure/homework_file_io.dart:10</sub>
+- `Future<List<XFile>> pickMultipleFiles() => …`
+  <sub>function · infrastructure/homework_file_io.dart:12</sub>
+- `Future<List<XFile>> pickCloudPrintFiles() {…}`
+  <sub>function · infrastructure/homework_file_io.dart:14</sub>
 - `Future<FileSaveResult> saveAndOpenSchoolFile( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) => …`
-  <sub>function · infrastructure/homework_file_io.dart:13</sub>
+  <sub>function · infrastructure/homework_file_io.dart:43</sub>
+- `Future<FileSaveResult> saveBhpanFile( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) => …`
+  <sub>function · infrastructure/homework_file_io.dart:53</sub>
 - `class SchoolFileSaveService` — Selection and byte commit are separate so a dismissed page/account never
-  <sub>class · infrastructure/homework_file_io.dart:26</sub>
-    - `const SchoolFileSaveService() : _select = _selectDestination;`  <sub>:27</sub>
-    - `Future<FileSaveResult> save( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) async {…}`  <sub>:33</sub>
+  <sub>class · infrastructure/homework_file_io.dart:64</sub>
+    - `const SchoolFileSaveService({this.maxBytes = 20 * 1024 * 1024})`  <sub>:65</sub>
+    - `Future<FileSaveResult> save( HomeworkFileDownload file, { required bool Function() isCurrent, bool openAfterSave = false, }) async {…}`  <sub>:75</sub>
 - `typedef SchoolFileDestinationPicker = Future<SchoolFileDestination?> Function(`
-  <sub>typedef · infrastructure/homework_file_io.dart:84</sub>
+  <sub>typedef · infrastructure/homework_file_io.dart:126</sub>
 - `class SchoolFileDestination` — Opaque local selection capability. Production never accepts a caller URI.
-  <sub>class · infrastructure/homework_file_io.dart:90</sub>
-    - `const SchoolFileDestination({ required this.commit, required this.discard, this.open, });`  <sub>:91</sub>
-    - `final Future<void> Function(Uint8List bytes) commit;`  <sub>:96</sub>
-    - `final Future<void> Function() discard;`  <sub>:97</sub>
-    - `final Future<FileOpenStatus> Function()? open;`  <sub>:98</sub>
+  <sub>class · infrastructure/homework_file_io.dart:132</sub>
+    - `const SchoolFileDestination({ required this.commit, required this.discard, this.open, });`  <sub>:133</sub>
+    - `final Future<void> Function(Uint8List bytes) commit;`  <sub>:138</sub>
+    - `final Future<void> Function() discard;`  <sub>:139</sub>
+    - `final Future<FileOpenStatus> Function()? open;`  <sub>:140</sub>
 - `String safeSchoolFileName(String raw) {…}`
-  <sub>function · infrastructure/homework_file_io.dart:101</sub>
+  <sub>function · infrastructure/homework_file_io.dart:143</sub>
 
 ## infrastructure/learning_file_actions.dart
 
@@ -383,6 +389,45 @@ native/demo 适配器、运行时与持久化实现。
   <sub>mixin · infrastructure/native_auth_challenge.dart:70</sub>
     - `Future<LoginChallenge?> gatewayChallenge({ String? expectedId, bool refresh = false, }) async {…}`  <sub>:79</sub>
     - `Future<void> answerGatewayChallenge({ required String expectedId, required String answer, }) async {…}`  <sub>:98</sub>
+
+## infrastructure/native_bhpan.dart
+
+- `BhpanQuotaRead decodeBhpanQuota(live.BhpanQuotaResponse response) => …`
+  <sub>function · infrastructure/native_bhpan.dart:53</sub>
+- `BhpanRootsRead decodeBhpanRoots(live.BhpanRootsResponse response) => …`
+  <sub>function · infrastructure/native_bhpan.dart:64</sub>
+- `BhpanDirRead decodeBhpanDir(live.BhpanDirResponse response) => …`
+  <sub>function · infrastructure/native_bhpan.dart:70</sub>
+- `BhpanDirSizeRead decodeBhpanDirSize(live.BhpanDirSizeResponse response) => …`
+  <sub>function · infrastructure/native_bhpan.dart:81</sub>
+- `BhpanSearchRead decodeBhpanSearch(live.BhpanSearchResponse response) => …`
+  <sub>function · infrastructure/native_bhpan.dart:93</sub>
+- `BhpanSuggestNameRead decodeBhpanSuggestName( live.BhpanSuggestNameResponse response, ) => …`
+  <sub>function · infrastructure/native_bhpan.dart:113</sub>
+- `BhpanShareOpenRead decodeBhpanShareOpen(live.BhpanShareOpenResponse response) => …`
+  <sub>function · infrastructure/native_bhpan.dart:120</sub>
+- `BhpanDownloadRead decodeBhpanDownload(live.BhpanDownloadResponse response) => …`
+  <sub>function · infrastructure/native_bhpan.dart:139</sub>
+- `mixin NativeBhpan implements BhpanGateway`
+  <sub>mixin · infrastructure/native_bhpan.dart:148</sub>
+    - `String? studentServiceUrl(String id);`  <sub>:150</sub>
+    - `bool get isSyntheticDemo => …`  <sub>:153</sub>
+    - `bool get supportsUploadCancellation => …`  <sub>:156</sub>
+    - `String get shareHost {…}`  <sub>:159</sub>
+    - `Future<BhpanQuotaRead> loadBhpanQuota() async {…}`  <sub>:169</sub>
+    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind) async {…}`  <sub>:186</sub>
+    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, }) async {…}`  <sub>:206</sub>
+    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, }) async {…}`  <sub>:230</sub>
+    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, }) async {…}`  <sub>:254</sub>
+    - `Future<BhpanSuggestNameRead> suggestBhpanName( String parentId, String name, ) async {…}`  <sub>:278</sub>
+    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, }) async {…}`  <sub>:302</sub>
+    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, }) async {…}`  <sub>:327</sub>
+    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, }) async {…}`  <sub>:351</sub>
+    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required BhpanItemKind kind, required String newName, }) async {…}`  <sub>:379</sub>
+    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, }) async {…}`  <sub>:409</sub>
+    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, bool fromShare = false, }) async {…}`  <sub>:439</sub>
+    - `Future<MutationResponse> deleteBhpanItem( String itemId, { required BhpanItemKind kind, }) async {…}`  <sub>:471</sub>
+    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) async {…}`  <sub>:499</sub>
 
 ## infrastructure/native_campus_activities.dart
 
@@ -516,7 +561,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_mirror_service.dart
 
 - `final class NativeMirrorService` — Live FRB adapter assembled from focused per-domain native mixins.
-  <sub>class · infrastructure/native_mirror_service.dart:36</sub>
+  <sub>class · infrastructure/native_mirror_service.dart:37</sub>
 
 ## infrastructure/native_navigation_links.dart
 

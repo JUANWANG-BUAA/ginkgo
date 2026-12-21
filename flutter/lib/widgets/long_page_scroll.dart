@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_button.dart';
+import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 
 /// Shared long-page navigation without rebuilding the list on each scroll tick.
 /// A separate controller is required so nested horizontal grids stay independent.
@@ -35,61 +37,42 @@ class LongPageScroll extends StatelessWidget {
         child: AnimatedBuilder(
           animation: controller,
           builder: (context, _) {
-            if (!controller.hasClients ||
-                !controller.position.hasContentDimensions ||
-                controller.offset <
-                    controller.position.viewportDimension * 1.5) {
-              return const SizedBox.shrink();
-            }
-            return DecoratedBox(
-              decoration: BoxDecoration(
-                color: CupertinoColors.secondarySystemGroupedBackground
-                    .resolveFrom(context),
-                borderRadius: BorderRadius.circular(GinkgoRadii.sheet),
-                border: Border.all(
-                  color: CupertinoColors.separator.resolveFrom(context),
-                  width: 0.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: CupertinoColors.systemGrey.resolveFrom(context).withValues(alpha: 0.15),
-                    blurRadius: 12,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: CupertinoButton(
-                key: const Key('page-back-to-top'),
-                padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.inset, vertical: GinkgoSpacing.medium),
-                minimumSize: const Size(48, 48),
-                onPressed: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                  if (MediaQuery.disableAnimationsOf(context) ||
-                      controller.offset >
-                          controller.position.viewportDimension * 4) {
-                    controller.jumpTo(0);
-                  } else {
-                    controller.animateTo(
-                      0,
-                      duration: AppleDesign.duration(context, 240),
-                      curve: Curves.easeOutCubic,
-                    );
-                  }
-                },
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(CupertinoIcons.arrow_up_to_line, size: 17),
-                    const SizedBox(width: GinkgoSpacing.small),
-                    Text(
-                      '顶部',
-                      style: TextStyle(
-                        fontSize: GinkgoTypography.subheadline.fontSize,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            final show =
+                controller.hasClients &&
+                controller.position.hasContentDimensions &&
+                controller.offset >=
+                    controller.position.viewportDimension * 1.5;
+            return GinkgoStateSwitcher(
+              duration: GinkgoMotion.micro,
+              style: GinkgoSwitchStyle.scaleFade,
+              alignment: Alignment.bottomRight,
+              child: show
+                  ? GinkgoActionButton(
+                      key: const ValueKey('back-to-top-visible'),
+                      buttonKey: const Key('page-back-to-top'),
+                      label: '顶部',
+                      icon: CupertinoIcons.arrow_up_to_line,
+                      variant: GinkgoButtonVariant.subtle,
+                      pill: true,
+                      onPressed: () {
+                        FocusManager.instance.primaryFocus?.unfocus();
+                        if (MediaQuery.disableAnimationsOf(context) ||
+                            controller.offset >
+                                controller.position.viewportDimension * 4) {
+                          controller.jumpTo(0);
+                        } else {
+                          controller.animateTo(
+                            0,
+                            duration: GinkgoMotion.resolve(
+                              context,
+                              GinkgoMotion.smooth,
+                            ),
+                            curve: GinkgoMotion.decelerate,
+                          );
+                        }
+                      },
+                    )
+                  : const SizedBox.shrink(key: ValueKey('back-to-top-hidden')),
             );
           },
         ),

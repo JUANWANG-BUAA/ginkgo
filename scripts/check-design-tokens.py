@@ -28,7 +28,7 @@ LIB = ROOT / 'flutter' / 'lib'
 # 用了 token 的写法不计为硬编码。
 BUDGET = {
     'font_size': 0,
-    'edge_insets': 3,
+    'edge_insets': 2,
     'sized_box': 14,
     'border_radius': 0,
 }

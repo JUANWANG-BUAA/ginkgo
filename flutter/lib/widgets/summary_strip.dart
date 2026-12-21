@@ -91,7 +91,7 @@ class SummaryStrip extends StatelessWidget {
                           fontSize * 1.3;
                       return Text(
                         note!,
-                        maxLines: wrapsForDynamicType ? null : 1,
+                        maxLines: wrapsForDynamicType ? null : 2,
                         overflow: wrapsForDynamicType
                             ? null
                             : TextOverflow.ellipsis,

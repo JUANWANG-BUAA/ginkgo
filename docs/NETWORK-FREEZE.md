@@ -44,6 +44,10 @@ Flutter 登录编排、平台配置、runtime 组装以及其他业务模块即�
 
 2026-12-11，经全仓分阶段审查并向用户完整汇报后，用户明确回复“同意全部解冻，开始操作”，授权对冻结范围执行锁层级固化、退出/恢复竞态收敛、可信重定向白名单、RFC 6265 Cookie 与保险库加固、`SchoolClient` 业务状态向非冻结 `services/module_state.rs` 解耦，以及 Rust Edition 2024 / workspace lints 升级（`rust/Cargo.lock` 保持原字节不变）。原始 Beta.9 基线（`c4afc0c3f5edad5cded1352da5b536001edb430a`）及全部 64 项 `files` 哈希均保持不动，受保护模式内无新增或删除文件，仅在 `authorized_revisions` 与 `scripts/check-network-freeze.py` 中逐字固定全部 32 个偏离基线文件的当前 SHA-256 摘要，并将 `scripts/check-session-regressions.py` 变异回归门禁扩展至 34/34 全部检出。详见 [2026-12-11 审计记录](_audit/2026-12-11-rust-flutter-decoupling-and-network-hardening.md)。后续任何针对冻结范围的改动仍须重新获得用户明确授权，不得沿用本次例外继续修改冻结文件。
 
+### 2026-12-18 窄范围授权例外（macOS 取消系统钥匙串，改用沙盒私有加密文件保险库）
+
+2026-12-18，用户在本地测试 macOS 版本时明确授权将 Flutter macOS 端的系统钥匙串替换为沙盒私有加密文件（避免无签名/ad-hoc 构建每次触发系统钥匙串反复弹密码框，同时保留“记住密码”跨重启生效）。仅更新 `rust/crates/ginkgo_upstream/src/auth/platform/{keyring_vault.rs,mod.rs}` 与 `rust/crates/ginkgo_upstream/Cargo.toml`（将 `keyring` 限定为 Windows 目标，`rust/Cargo.lock` 保持原字节不变）；Android/Windows 保险库与 CAS、Cookie、重定向、HTTP 传输均保持零改动。原始 Beta.9 基线与 64 项 `files` 哈希保持不变，仅同步更新上述 3 个文件在 `authorized_revisions` 与 `scripts/check-network-freeze.py` 中的摘要，详见 [2026-12-18 审计记录](_audit/2026-12-18-macos-sandbox-vault.md)。后续任何冻结范围改动仍须单独获得用户明确授权。
+
 `python3 scripts/check-network-freeze.py` 无网络、无账号、无需历史 Git 对象，逐文件比较固定 Beta.9 清单；新增、删除、改动或符号链接均失败。完整本地门禁和 Mirror CI 在开始时执行它，并运行检查器自己的反例测试。
 
 这是防止误改和明确代理权限的仓库约束，不是不可绕过的访问控制；有仓库写权限的人仍能改门禁。后续 agent 必须遵守用户授权规则，不得以这种技术限制为理由自行解冻。

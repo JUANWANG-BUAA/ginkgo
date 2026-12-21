@@ -381,10 +381,15 @@ void main() {
       expect(tester.takeException(), isNull);
       expectDarkModeTextResolved(tester, page: 'BhpanPage 320dp 1.6x files');
 
+      // At 1.6x text scale, GinkgoSegmentedControl falls back to ApplePickerTile.
+      await tester.tap(find.byKey(const Key('bhpan-tab-switch')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('全盘搜索'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
+      await tester.tap(find.byKey(const Key('bhpan-tab-switch')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text('打开分享'));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);

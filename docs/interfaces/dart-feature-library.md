@@ -88,21 +88,21 @@
     - `const LibrarySearchField({ super.key, required this.controller, required this.placeholder, required this.onSubmit, required this.busy, this.boxKey, this.searchKey, this.submitKey, this.submitLabel = '检索', this.onScan, this.scanKey, });`  <sub>:10</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:36</sub>
 - `class LibraryFilterField extends StatelessWidget` — A free-text filter over a list that is already on screen. It filters
-  <sub>class · features/library/library_controls.dart:113</sub>
-    - `const LibraryFilterField({ super.key, required this.placeholder, required this.onChanged, this.filterKey, });`  <sub>:114</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:126</sub>
+  <sub>class · features/library/library_controls.dart:94</sub>
+    - `const LibraryFilterField({ super.key, required this.placeholder, required this.onChanged, this.filterKey, });`  <sub>:95</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:107</sub>
 - `class LibrarySortControl extends StatelessWidget` — The sort selector of the public catalogue: one segmented control plus a
-  <sub>class · features/library/library_controls.dart:135</sub>
-    - `const LibrarySortControl({ super.key, required this.sort, required this.descending, required this.busy, required this.onSortChanged, required this.onDirectionToggled, this.rowKey, this.sortKey, this.directionKey, this.options = const {'relevance': '相关度', 'pub_year': '出版年', 'title': '题名'}, });`  <sub>:136</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:160</sub>
+  <sub>class · features/library/library_controls.dart:116</sub>
+    - `const LibrarySortControl({ super.key, required this.sort, required this.descending, required this.busy, required this.onSortChanged, required this.onDirectionToggled, this.rowKey, this.sortKey, this.directionKey, this.options = const {'relevance': '相关度', 'pub_year': '出版年', 'title': '题名'}, });`  <sub>:117</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:141</sub>
 - `class LibraryPager extends StatelessWidget` — The pager of a school-paged list. The current page is always stated in
-  <sub>class · features/library/library_controls.dart:202</sub>
-    - `const LibraryPager({ super.key, required this.page, required this.hasMore, required this.busy, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.labelKey, });`  <sub>:203</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:225</sub>
+  <sub>class · features/library/library_controls.dart:207</sub>
+    - `const LibraryPager({ super.key, required this.page, required this.hasMore, required this.busy, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.labelKey, });`  <sub>:208</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:230</sub>
 - `class LibraryPageButtons extends StatelessWidget` — The plain previous / next controls of a list that the school pages. The
-  <sub>class · features/library/library_controls.dart:288</sub>
-    - `const LibraryPageButtons({ super.key, required this.canGoPrevious, required this.canGoNext, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.spread = true, });`  <sub>:289</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:312</sub>
+  <sub>class · features/library/library_controls.dart:278</sub>
+    - `const LibraryPageButtons({ super.key, required this.canGoPrevious, required this.canGoNext, required this.onPrevious, required this.onNext, this.previousKey, this.nextKey, this.spread = true, });`  <sub>:279</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:302</sub>
 
 ## features/library/library_history_page.dart
 

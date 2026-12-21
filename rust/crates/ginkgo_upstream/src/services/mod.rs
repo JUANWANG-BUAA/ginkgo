@@ -1,4 +1,5 @@
 //! Coarse use cases. Decode untrusted input here; domain never sees Flutter state.
+mod bhpan_service;
 mod bykc_service;
 mod cache;
 mod campus_card_service;

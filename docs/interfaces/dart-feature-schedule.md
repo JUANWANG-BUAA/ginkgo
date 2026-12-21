@@ -40,9 +40,9 @@
 ## features/schedule/schedule_day_strip.dart
 
 - `class ScheduleDayStrip extends StatelessWidget` — iOS Apple Calendar-style 7-day circular date selector with colored course
-  <sub>class · features/schedule/schedule_day_strip.dart:12</sub>
-    - `const ScheduleDayStrip({ super.key, required this.weekStart, required this.selectedDay, required this.onSelected, this.dayCourses = const {}, });`  <sub>:13</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
+  <sub>class · features/schedule/schedule_day_strip.dart:13</sub>
+    - `const ScheduleDayStrip({ super.key, required this.weekStart, required this.selectedDay, required this.onSelected, this.dayCourses = const {}, });`  <sub>:14</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:28</sub>
 
 ## features/schedule/schedule_desktop_inspector.dart
 
@@ -64,11 +64,11 @@
 - `Future<ScheduleExportChoice?> showScheduleExportSheet( BuildContext context, { required List<ScheduleCourse> courses, required int weekNumber, }) {…}` — Modal sheet letting the user choose export format (`.ics` or WakeUp) and
   <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:30</sub>
 - `Future<void> showCustomCourseEditorSheet( BuildContext context, { required int initialWeek, required String termId, required Future<void> Function(CustomCourseEditorOutcome) commit, CustomScheduleCourse? existing, }) => …` — Modal editor for adding, editing, or deleting a local-only custom course.
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:176</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:178</sub>
 - `LearningDownload buildScheduleExportDownload({ required ScheduleResponse snapshot, required List<ScheduleCourse> courses, required ScheduleExportChoice choice, }) => …` — Builds the exported `.ics` or WakeUp download payload for [choice].
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:522</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:527</sub>
 - `Future<ScheduleCourse?> showScheduleConflictSheet( BuildContext context, List<ScheduleCourse> overlap, ) => …` — Modal picker shown when multiple courses overlap in the same timetable slot.
-  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:546</sub>
+  <sub>function · features/schedule/schedule_export_and_custom_sheets.dart:551</sub>
 
 ## features/schedule/schedule_grid.dart
 

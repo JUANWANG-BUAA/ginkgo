@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 import 'cgyy_models.dart';
-import 'cgyy_widgets.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 
 /// A labelled booking field. The label doubles as the placeholder and as the
@@ -59,24 +58,20 @@ class CgyyParticipantStepper extends StatelessWidget {
     trailing: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        CupertinoButton.tinted(
-          padding: const EdgeInsets.all(GinkgoSpacing.sm),
-          minimumSize: const Size(48, 48),
+        GinkgoIconButton(
+          icon: CupertinoIcons.minus,
+          label: '减少参与人数',
+          variant: GinkgoIconButtonVariant.tonal,
+          circular: true,
           onPressed: enabled && value > 1 ? () => onChanged(value - 1) : null,
-          child: const SemanticsLabelIcon(
-            label: '减少参与人数',
-            icon: CupertinoIcons.minus,
-          ),
         ),
         const SizedBox(width: GinkgoSpacing.xxs),
-        CupertinoButton.tinted(
-          padding: const EdgeInsets.all(GinkgoSpacing.sm),
-          minimumSize: const Size(48, 48),
+        GinkgoIconButton(
+          icon: CupertinoIcons.plus,
+          label: '增加参与人数',
+          variant: GinkgoIconButtonVariant.tonal,
+          circular: true,
           onPressed: enabled && value < 100 ? () => onChanged(value + 1) : null,
-          child: const SemanticsLabelIcon(
-            label: '增加参与人数',
-            icon: CupertinoIcons.plus,
-          ),
         ),
       ],
     ),

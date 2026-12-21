@@ -1,3 +1,4 @@
+pub mod bhpan;
 pub mod bykc;
 pub mod campus_card;
 pub mod checkin;

@@ -6,6 +6,7 @@ import 'package:ginkgo_mirror/features/cloud_print/cloud_print_controller.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_hero_card.dart';
 
 class CloudPrintStationsSection extends StatelessWidget {
   const CloudPrintStationsSection({
@@ -26,10 +27,7 @@ class CloudPrintStationsSection extends StatelessWidget {
       return const AppleSection(
         header: Text('自助打印点'),
         children: [
-          Padding(
-            padding: GinkgoSpacing.edgeInsetsCard,
-            child: Center(child: GinkgoActivity(size: GinkgoIconTokens.glyphLg)),
-          ),
+          GinkgoLoadingView(label: '正在读取打印点状态…', compact: true),
         ],
       );
     }
@@ -37,21 +35,33 @@ class CloudPrintStationsSection extends StatelessWidget {
     if (failure != null && stations == null) {
       return AppleStatusSection(
         title: '打印点列表读取失败',
-        description: '${cloudPrintFailureMessage(failure)}\n诊断代码：${failure.name}',
-        action: '重试读取',
+        description: cloudPrintFailureMessage(failure),
+        action: '重试',
         onAction: onRetryLoad,
         error: true,
       );
     }
 
     if (stations == null || stations.isEmpty) {
-      return const AppleSection(
-        header: Text('自助打印点'),
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AppleEmptyState(
-            title: '暂无打印点数据',
-            description: '当前未返回自助文印机状态信息。',
-            icon: CupertinoIcons.printer,
+          if (failure != null)
+            InlineStatusBanner(
+              message:
+                  '${cloudPrintFailureMessage(failure)}（以下保留上次状态快照）',
+              isError: true,
+              onRetry: onRetryLoad,
+            ),
+          const AppleSection(
+            header: Text('自助打印点'),
+            children: [
+              AppleEmptyState(
+                title: '暂无打印点数据',
+                description: '当前未返回自助文印机状态信息。',
+                icon: CupertinoIcons.printer,
+              ),
+            ],
           ),
         ],
       );
@@ -69,12 +79,11 @@ class CloudPrintStationsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (failure != null)
-          AppleStatusSection(
-            title: '打印点状态更新失败',
-            description: '以下保留上次成功读取的结果，可能已过时。',
-            action: '重试读取',
-            onAction: onRetryLoad,
-            error: true,
+          InlineStatusBanner(
+            message:
+                '${cloudPrintFailureMessage(failure)}（以下保留上次状态快照）',
+            isError: true,
+            onRetry: onRetryLoad,
           ),
         for (final entry in grouped.entries)
           AppleSection(

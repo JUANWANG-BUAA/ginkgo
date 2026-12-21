@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_surfaces.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_button.dart';
 
 import 'metric_primitives.dart';
 
@@ -233,46 +234,42 @@ class InlineStatusBanner extends StatelessWidget {
                 : (dark ? const Color(0xFFF59E0B) : const Color(0xFFD97706)))
             .withValues(alpha: dark ? 0.16 : 0.08);
 
-    return Padding(
-      padding: _margin,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(GinkgoRadii.panel),
-        ),
-        child: Padding(
-          padding: _padding,
-          child: Row(
-            children: [
-              Icon(
-                CupertinoIcons.exclamationmark_triangle_fill,
-                size: _iconSize,
-                color: fg,
-              ),
-              const SizedBox(width: GinkgoSpacing.sm),
-              Expanded(
-                child: Text(
-                  message,
-                  style: GinkgoTypography.footnote.copyWith(color: fg),
+    return Semantics(
+      liveRegion: true,
+      child: Padding(
+        padding: _margin,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(GinkgoRadii.panel),
+          ),
+          child: Padding(
+            padding: _padding,
+            child: Row(
+              children: [
+                Icon(
+                  CupertinoIcons.exclamationmark_triangle_fill,
+                  size: _iconSize,
+                  color: fg,
                 ),
-              ),
-              if (onRetry != null)
-                CupertinoButton(
-                  key: retryKey,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: GinkgoSpacing.sm,
-                  ),
-                  minimumSize: GinkgoButtonTokens.minTarget,
-                  onPressed: onRetry,
+                const SizedBox(width: GinkgoSpacing.sm),
+                Expanded(
                   child: Text(
-                    '重试',
-                    style: GinkgoTypography.footnote.copyWith(
-                      fontWeight: FontWeight.w600,
-                      color: fg,
-                    ),
+                    message,
+                    style: GinkgoTypography.footnote.copyWith(color: fg),
                   ),
                 ),
-            ],
+                if (onRetry != null)
+                  GinkgoActionButton(
+                    buttonKey: retryKey,
+                    label: '重试',
+                    icon: CupertinoIcons.arrow_clockwise,
+                    variant: GinkgoButtonVariant.ghost,
+                    tint: fg,
+                    onPressed: onRetry,
+                  ),
+              ],
+            ),
           ),
         ),
       ),

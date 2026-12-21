@@ -28,37 +28,37 @@
 ## workspace/desktop_command_palette.dart
 
 - `Future<void> showDesktopCommandPalette( BuildContext context, { required ValueChanged<String> onSelect, }) => …` — Opens a desktop command palette (`⌘K` / `Ctrl+K`) to jump directly to any
-  <sub>function · workspace/desktop_command_palette.dart:11</sub>
+  <sub>function · workspace/desktop_command_palette.dart:12</sub>
 
 ## workspace/desktop_workspace_shell.dart
 
 - `class DesktopWorkspaceShell extends StatefulWidget` — 桌面侧栏壳：侧栏 + IndexedStack 惰性挂载各目的地。选中状态、已访问
-  <sub>class · workspace/desktop_workspace_shell.dart:21</sub>
-    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:22</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:39</sub>
-    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:42</sub>
+  <sub>class · workspace/desktop_workspace_shell.dart:22</sub>
+    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:23</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:40</sub>
+    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:43</sub>
 
 ## workspace/desktop_workspace_sidebar.dart
 
 - `Widget workspaceBrandIdentity( BuildContext context, { required String? accountName, required bool isDemo, VoidCallback? onCollapseSidebar, }) {…}` — 品牌区与侧栏条目：桌面壳的静态与轻交互部分，不持有导航状态。
-  <sub>function · workspace/desktop_workspace_sidebar.dart:12</sub>
-- `Widget workspaceSidebarSearchTrigger( BuildContext context, { required VoidCallback onPressed, }) {…}`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:116</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:11</sub>
+- `Widget workspaceSidebarSearchTrigger( BuildContext context, { required VoidCallback onPressed, }) => …`
+  <sub>function · workspace/desktop_workspace_sidebar.dart:102</sub>
 - `Widget workspaceSidebarSectionHeader( BuildContext context, { required WorkspaceSection section, required bool collapsed, required VoidCallback onToggle, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:175</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:192</sub>
 - `Widget workspaceSidebarItem( BuildContext context, { required WorkspaceDestination destination, required bool selected, required VoidCallback onPressed, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:213</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:230</sub>
 - `Widget workspaceSidebarFooter( BuildContext context, { required bool Function(String id) isSelected, required void Function(String id) onSelect, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:233</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:250</sub>
 
 ## workspace/mobile_workspace_shell.dart
 
 - `class MobileWorkspaceShell extends StatefulWidget` — 移动标签壳：底部导航 + 每个目的地一个常驻导航栈。选中状态与导航栈
-  <sub>class · workspace/mobile_workspace_shell.dart:20</sub>
-    - `const MobileWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, this.externalDestinations, this.takeInitialDestination, });`  <sub>:21</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:39</sub>
-    - `final Future<String?> Function()? takeInitialDestination;`  <sub>:41</sub>
-    - `State<MobileWorkspaceShell> createState() => …`  <sub>:43</sub>
+  <sub>class · workspace/mobile_workspace_shell.dart:23</sub>
+    - `const MobileWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, this.externalDestinations, this.takeInitialDestination, });`  <sub>:24</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:42</sub>
+    - `final Future<String?> Function()? takeInitialDestination;`  <sub>:44</sub>
+    - `State<MobileWorkspaceShell> createState() => …`  <sub>:46</sub>
 
 ## workspace/more_hub_cards.dart
 
@@ -82,9 +82,9 @@
   <sub>function · workspace/service_directory.dart:15</sub>
 - `class ServiceDirectory extends StatelessWidget` — The grouped feature list of the "更多" surface.
   <sub>class · workspace/service_directory.dart:42</sub>
-    - `const ServiceDirectory({ super.key, required this.service, required this.platformActions, required this.destinations, required this.onSignOut, this.excludedDestinationIds = const {}, this.accountName, this.accountId, this.route, });`  <sub>:43</sub>
-    - `final Future<void> Function() onSignOut;`  <sub>:58</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:69</sub>
+    - `const ServiceDirectory({ super.key, required this.service, required this.platformActions, required this.destinations, required this.onSignOut, this.openFeature, this.excludedDestinationIds = const {}, this.accountName, this.accountId, this.route, });`  <sub>:43</sub>
+    - `final Future<void> Function() onSignOut;`  <sub>:59</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:71</sub>
 
 ## workspace/service_search.dart
 
@@ -101,41 +101,41 @@
 - `List<ServiceDescriptor> searchableServices( List<WorkspaceDestination> destinations, ) => …` — Searches compile-time metadata; it does not request school or personal data.
   <sub>function · workspace/service_search.dart:52</sub>
 - `Future<void> openServiceDescriptor( BuildContext context, WorkspaceContext workspace, ServiceDescriptor entry, ) async {…}`
-  <sub>function · workspace/service_search.dart:201</sub>
+  <sub>function · workspace/service_search.dart:205</sub>
 - `class ServiceSearchContent extends StatelessWidget` — Shared service search field and grouped local results on the More page.
-  <sub>class · workspace/service_search.dart:225</sub>
-    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:226</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:242</sub>
+  <sub>class · workspace/service_search.dart:229</sub>
+    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:230</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:246</sub>
 
 ## workspace/workspace_back_guard.dart
 
 - `class WorkspaceBackController extends SafeChangeNotifier` — Attached to each tab's first route, so detail routes and dialogs retain
-  <sub>class · workspace/workspace_back_guard.dart:11</sub>
-    - `bool get exitArmed => …`  <sub>:18</sub>
-    - `void disarm() {…}`  <sub>:20</sub>
-    - `void back({required bool atWorkspace, required VoidCallback goToWorkspace}) {…}`  <sub>:27</sub>
-    - `void didChangeAppLifecycleState(AppLifecycleState state) {…}`  <sub>:43</sub>
-    - `void dispose() {…}`  <sub>:48</sub>
+  <sub>class · workspace/workspace_back_guard.dart:12</sub>
+    - `bool get exitArmed => …`  <sub>:19</sub>
+    - `void disarm() {…}`  <sub>:21</sub>
+    - `void back({required bool atWorkspace, required VoidCallback goToWorkspace}) {…}`  <sub>:28</sub>
+    - `void didChangeAppLifecycleState(AppLifecycleState state) {…}`  <sub>:44</sub>
+    - `void dispose() {…}`  <sub>:49</sub>
 - `class WorkspaceBackHint extends StatelessWidget`
-  <sub>class · workspace/workspace_back_guard.dart:55</sub>
-    - `const WorkspaceBackHint({super.key, required this.controller});`  <sub>:56</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:60</sub>
+  <sub>class · workspace/workspace_back_guard.dart:56</sub>
+    - `const WorkspaceBackHint({super.key, required this.controller});`  <sub>:57</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:61</sub>
 - `Widget guardWorkspaceBack({ required Widget child, required VoidCallback onBack, }) => …`
-  <sub>function · workspace/workspace_back_guard.dart:96</sub>
+  <sub>function · workspace/workspace_back_guard.dart:104</sub>
 
 ## workspace/workspace_catalog.dart
 
 - `WorkspaceDestination? destinationById(String id) {…}` — 按 id 查找；壳层与今日快捷入口只使用字符串标识。
-  <sub>function · workspace/workspace_catalog.dart:393</sub>
+  <sub>function · workspace/workspace_catalog.dart:398</sub>
 - `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
-  <sub>function · workspace/workspace_catalog.dart:411</sub>
+  <sub>function · workspace/workspace_catalog.dart:416</sub>
 
 ## workspace/workspace_connection_frame.dart
 
 - `class WorkspaceConnectionFrame extends StatelessWidget` — Restored tabs can be the first screen a user sees. Keep the navigation
-  <sub>class · workspace/workspace_connection_frame.dart:10</sub>
-    - `const WorkspaceConnectionFrame({ super.key, required this.destination, required this.child, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:21</sub>
+  <sub>class · workspace/workspace_connection_frame.dart:12</sub>
+    - `const WorkspaceConnectionFrame({ super.key, required this.destination, required this.child, });`  <sub>:13</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:23</sub>
 
 ## workspace/workspace_shell.dart
 

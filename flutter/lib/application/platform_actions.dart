@@ -16,7 +16,9 @@ class PlatformActions {
     this.learningFileSaver,
     this.homeworkFilePicker,
     this.cloudPrintFilesPicker,
+    this.multiFilesPicker,
     this.homeworkFileSave,
+    this.bhpanFileSave,
     this.checkinQrSaver,
     this.galleryImageSaver,
     this.checkinQrHelper,
@@ -36,8 +38,14 @@ class PlatformActions {
   /// Asks the user for one or more files for library cloud print.
   final CloudPrintFilesPicker? cloudPrintFilesPicker;
 
+  /// Asks the user for one or more general local files (e.g. cloud drive).
+  final CloudPrintFilesPicker? multiFilesPicker;
+
   /// Saves the chosen file and reports what happened.
   final HomeworkFileSave? homeworkFileSave;
+
+  /// Saves a cloud-drive file locally (with the cloud-drive size ceiling).
+  final HomeworkFileSave? bhpanFileSave;
 
   /// Writes a single overwritten check-in QR image to the album or chosen file.
   final CheckinQrSaver? checkinQrSaver;

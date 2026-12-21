@@ -13,7 +13,7 @@
 - [login](#login) (4)
 - [mod](#mod) (12)
 - [android_vault](#androidvault) (2)
-- [keyring_vault](#keyringvault) (2)
+- [keyring_vault](#keyringvault) (6)
 - [mod](#mod) (2)
 - [redirect](#redirect) (5)
 - [automatic_route](#automaticroute) (11)
@@ -124,16 +124,24 @@
 ## keyring_vault
 
 - `pub struct KeyringVault;`
-  <sub>struct · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:21</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:36</sub>
 - `pub fn new() -> Result<Self, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:24</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:39</sub>
+- `pub struct MacosFileVault`
+  <sub>struct · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:194</sub>
+- `pub fn new() -> Result<Self, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:199</sub>
+- `pub(super) fn sha256(data: &[u8]) -> [u8; 32] {…}` — Pure-Rust FIPS 180-4 SHA-256 (avoids adding external Cargo dependencies).
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:462</sub>
+- `pub(super) fn hmac_sha256(key: &[u8], msg: &[u8]) -> [u8; 32] {…}` — Pure-Rust RFC 2104 HMAC-SHA256.
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs:539</sub>
 
 ## mod
 
 - `pub fn platform_vault() -> Result<PlatformVault, AppError> {…}` — Build the vault for the current platform. Android's JNI class handle is
-  <sub>fn · rust/crates/ginkgo_upstream/src/auth/platform/mod.rs:25</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/auth/platform/mod.rs:29</sub>
 - `pub struct UnsupportedVault;`
-  <sub>struct · rust/crates/ginkgo_upstream/src/auth/platform/mod.rs:30</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/auth/platform/mod.rs:34</sub>
 
 ## redirect
 

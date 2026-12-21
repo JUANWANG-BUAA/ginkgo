@@ -145,9 +145,9 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
           if (widget.service.supportsUpdates)
             AppleListTile(
               title: Text(busy ? '正在检查…' : '检查更新'),
-              leading: const Icon(
+              leading: Icon(
                 CupertinoIcons.arrow_down_circle,
-                color: AppleDesign.accent,
+                color: CupertinoTheme.of(context).primaryColor,
               ),
               trailing: busy
                   ? const GinkgoActivity(size: 16)
@@ -162,9 +162,9 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
         AppleSection(
           children: [
             AppleListTile(
-              leading: const Icon(
+              leading: Icon(
                 CupertinoIcons.exclamationmark_circle,
-                color: CupertinoColors.systemOrange,
+                color: AppleDesign.statusPending.resolveFrom(context),
               ),
               title: Text(error!),
             ),
@@ -308,9 +308,9 @@ class _DiagnosticsPageState extends State<DiagnosticsPage> {
           AppleListTile(
             title: Text(busy ? '正在检查…' : '开始本机自检'),
             subtitle: const Text('检查组件、文件读写和安全存储'),
-            leading: const Icon(
+            leading: Icon(
               CupertinoIcons.checkmark_shield,
-              color: AppleDesign.accent,
+              color: CupertinoTheme.of(context).primaryColor,
             ),
             trailing: busy
                 ? const GinkgoActivity(size: 16)

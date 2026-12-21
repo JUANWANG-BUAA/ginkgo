@@ -146,8 +146,15 @@ Future<ScheduleExportChoice?> showScheduleExportSheet(
                 ),
                 Padding(
                   padding: GinkgoSpacing.edgeInsetsCard,
-                  child: CupertinoButton.filled(
-                    key: const Key('schedule-export-confirm'),
+                  child: GinkgoActionButton(
+                    buttonKey: const Key('schedule-export-confirm'),
+                    label: format == ScheduleExportFormat.ics
+                        ? '导出已选 ${selected.length} 门为 .ics'
+                        : '导出已选 ${selected.length} 门为 WakeUp 文件',
+                    icon: CupertinoIcons.share,
+                    variant: GinkgoButtonVariant.primary,
+                    compact: false,
+                    expanded: true,
                     onPressed: selected.isEmpty
                         ? null
                         : () => Navigator.of(sheetContext).pop(
@@ -156,11 +163,6 @@ Future<ScheduleExportChoice?> showScheduleExportSheet(
                               selectedIds: Set<String>.of(selected),
                             ),
                           ),
-                    child: Text(
-                      format == ScheduleExportFormat.ics
-                          ? '导出已选 ${selected.length} 门为 .ics'
-                          : '导出已选 ${selected.length} 门为 WakeUp 文件',
-                    ),
                   ),
                 ),
               ],
@@ -364,8 +366,14 @@ class _CustomCourseEditorState extends State<_CustomCourseEditor> {
                     ),
                   ],
                   const SizedBox(height: GinkgoSpacing.md),
-                  CupertinoButton.filled(
-                    key: const Key('custom-course-save'),
+                  GinkgoActionButton(
+                    buttonKey: const Key('custom-course-save'),
+                    label: '保存自建课程',
+                    icon: CupertinoIcons.checkmark_circle_fill,
+                    variant: GinkgoButtonVariant.primary,
+                    compact: false,
+                    expanded: true,
+                    busy: saving,
                     onPressed: () async {
                       final trimmed = nameCtrl.text.trim();
                       if (trimmed.isEmpty) {
@@ -398,9 +406,6 @@ class _CustomCourseEditorState extends State<_CustomCourseEditor> {
                         ),
                       );
                     },
-                    child: saving
-                        ? const CupertinoActivityIndicator()
-                        : const Text('保存自建课程'),
                   ),
                   if (existing != null) ...[
                     const SizedBox(height: GinkgoSpacing.sm),

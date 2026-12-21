@@ -33,7 +33,7 @@
 - [library_service](#libraryservice) (2)
 - [library_stats_service](#librarystatsservice) (1)
 - [mod](#mod) (2)
-- [module_state](#modulestate) (14)
+- [module_state](#modulestate) (15)
 - [public_client](#publicclient) (13)
 - [recovery](#recovery) (16)
 - [mod](#mod) (4)
@@ -386,9 +386,9 @@
 ## mod
 
 - `pub fn demo_classrooms( search: String, section: i32, minimum_free_sections: i32, minimum_consecutive_sections: i32, building: Option<String>, sort: classroom::Sort, ) -> Result<classroom::FilterResult, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:43</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:44</sub>
 - `pub fn demo_rules() -> Result<(school_time::SchoolDay, schedule::Snapshot), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:64</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/mod.rs:65</sub>
 
 ## module_state
 
@@ -398,51 +398,60 @@
   <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:79</sub>
 - `pub(crate) fn commit(mut self, account: &str, from_gen: u64, to_gen: u64) {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:85</sub>
-- `pub(crate) struct ModuleTokens` — Ephemeral per-module tokens bound to a single authenticated `(generation, route)`
+- `pub(crate) struct BhpanShareAuth` — Ephemeral per-module tokens bound to a single authenticated `(generation, route)`
   <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:105</sub>
-    - `iclass: Option<IClassSession>`  <sub>:106</sub>
-    - `library_token: Option<String>`  <sub>:107</sub>
-    - `cgyy_token: Option<String>`  <sub>:108</sub>
-    - `cgyy_booking: Option<BookingContext>`  <sub>:109</sub>
-    - `graduate_schedule: bool` — UBAA remembers a successful GSMIS source for this authenticated lifetime.  <sub>:111</sub>
-    - `cloud_print_cookies: Option<SessionCookies>` — Isolated in-memory print-station cookies scoped to `(generation, route)`.  <sub>:113</sub>
+    - `share_id: String`  <sub>:106</sub>
+    - `root_id: String`  <sub>:107</sub>
+    - `token: String`  <sub>:108</sub>
+- `pub(crate) struct ModuleTokens`
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:122</sub>
+    - `iclass: Option<IClassSession>`  <sub>:123</sub>
+    - `library_token: Option<String>`  <sub>:124</sub>
+    - `cgyy_token: Option<String>`  <sub>:125</sub>
+    - `cgyy_booking: Option<BookingContext>`  <sub>:126</sub>
+    - `graduate_schedule: bool` — UBAA remembers a successful GSMIS source for this authenticated lifetime.  <sub>:128</sub>
+    - `cloud_print_cookies: Option<SessionCookies>` — Isolated in-memory print-station cookies scoped to `(generation, route)`.  <sub>:130</sub>
+    - `bhpan_token: Option<String>` — Isolated in-memory AnyShare OAuth2 Bearer token scoped to `(generation, route)`.  <sub>:132</sub>
+    - `bhpan_share_auth: Option<BhpanShareAuth>` — Isolated in-memory received-share link token scoped to `(generation, route)`.  <sub>:134</sub>
 - `pub(crate) struct GenerationScoped<T: Default>`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:117</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:138</sub>
 - `pub(crate) fn for_scope(&mut self, generation: u64, route: Option<RouteMode>) -> &mut T {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:124</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:145</sub>
 - `pub(crate) struct ModuleRuntimeState`
-  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:135</sub>
-    - `snapshots: ReadSnapshots`  <sub>:136</sub>
-    - `tokens: Mutex<GenerationScoped<ModuleTokens>>`  <sub>:137</sub>
-    - `learning_gate: tokio::sync::Mutex<()>`  <sub>:138</sub>
-    - `homework_files: Mutex<HomeworkFiles>`  <sub>:139</sub>
-    - `homework_file_gate: tokio::sync::Mutex<()>`  <sub>:140</sub>
-    - `bykc_access: tokio::sync::Mutex<()>`  <sub>:141</sub>
-    - `checkin_request_gates: Mutex<BTreeMap<String, Arc<tokio::sync::Mutex<()>>>>`  <sub>:142</sub>
-    - `checkin_progress: Mutex<CheckInProgress>`  <sub>:143</sub>
-    - `graduate_request_gate: tokio::sync::Mutex<()>`  <sub>:144</sub>
-    - `library_login_gate: tokio::sync::Mutex<()>`  <sub>:145</sub>
-    - `cgyy_token_gate: tokio::sync::Mutex<()>` — Serializes CGYY token acquisition across concurrent module reads/actions.  <sub>:147</sub>
-    - `cgyy_safety: Mutex<BTreeMap<String, BookingSafety>>`  <sub>:149</sub>
-    - `cgyy_mutation_gate: tokio::sync::Mutex<()>`  <sub>:150</sub>
-    - `cloud_print_auth_gate: tokio::sync::Mutex<()>` — Serializes isolated cloud-print session establishment.  <sub>:152</sub>
-    - `cloud_print_write_gate: tokio::sync::Mutex<()>` — Serializes non-idempotent cloud-print uploads and deletions.  <sub>:154</sub>
-    - `silent_login_links: Mutex<SilentLoginLedger>` — Bounded ledger of authorized same-account `silent_login()` generation  <sub>:158</sub>
-    - `silent_login_gate: tokio::sync::Mutex<()>` — Serializes non-frozen `silent_login()` callers so sibling reads observe  <sub>:161</sub>
+  <sub>struct · rust/crates/ginkgo_upstream/src/services/module_state.rs:156</sub>
+    - `snapshots: ReadSnapshots`  <sub>:157</sub>
+    - `tokens: Mutex<GenerationScoped<ModuleTokens>>`  <sub>:158</sub>
+    - `learning_gate: tokio::sync::Mutex<()>`  <sub>:159</sub>
+    - `homework_files: Mutex<HomeworkFiles>`  <sub>:160</sub>
+    - `homework_file_gate: tokio::sync::Mutex<()>`  <sub>:161</sub>
+    - `bykc_access: tokio::sync::Mutex<()>`  <sub>:162</sub>
+    - `checkin_request_gates: Mutex<BTreeMap<String, Arc<tokio::sync::Mutex<()>>>>`  <sub>:163</sub>
+    - `checkin_progress: Mutex<CheckInProgress>`  <sub>:164</sub>
+    - `graduate_request_gate: tokio::sync::Mutex<()>`  <sub>:165</sub>
+    - `library_login_gate: tokio::sync::Mutex<()>`  <sub>:166</sub>
+    - `cgyy_token_gate: tokio::sync::Mutex<()>` — Serializes CGYY token acquisition across concurrent module reads/actions.  <sub>:168</sub>
+    - `cgyy_safety: Mutex<BTreeMap<String, BookingSafety>>`  <sub>:170</sub>
+    - `cgyy_mutation_gate: tokio::sync::Mutex<()>`  <sub>:171</sub>
+    - `cloud_print_auth_gate: tokio::sync::Mutex<()>` — Serializes isolated cloud-print session establishment.  <sub>:173</sub>
+    - `cloud_print_write_gate: tokio::sync::Mutex<()>` — Serializes non-idempotent cloud-print uploads and deletions.  <sub>:175</sub>
+    - `bhpan_auth_gate: tokio::sync::Mutex<()>` — Serializes isolated Bhpan Direct OAuth2 token acquisition.  <sub>:177</sub>
+    - `bhpan_write_gate: tokio::sync::Mutex<()>` — Serializes non-idempotent Bhpan mutations and uploads.  <sub>:179</sub>
+    - `silent_login_links: Mutex<SilentLoginLedger>` — Bounded ledger of authorized same-account `silent_login()` generation  <sub>:183</sub>
+    - `silent_login_gate: tokio::sync::Mutex<()>` — Serializes non-frozen `silent_login()` callers so sibling reads observe  <sub>:186</sub>
 - `pub(crate) fn clear_caches(&self) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:165</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:190</sub>
 - `pub(crate) fn clear_checkin_progress(&self) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:176</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:203</sub>
 - `pub(crate) fn record_silent_login_transition(&self, account: &str, from_gen: u64, to_gen: u64) {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:181</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:208</sub>
 - `pub(crate) fn is_silent_login_chain(&self, account: &str, from_gen: u64, to_gen: u64) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:188</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:215</sub>
 - `pub(crate) fn begin_in_flight_silent_login( &self, account: &str, from_gen: u64, active_route: Option<RouteMode>, started_at_ms: i64, ) -> InFlightSilentLoginGuard<'_> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:194</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:221</sub>
 - `pub(crate) fn is_silent_login_chain_with_identity( &self, account: &str, from_gen: u64, to_gen: u64, active_route: Option<RouteMode>, started_at_ms: i64, ) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:213</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:240</sub>
 - `pub(crate) fn poison_events(&self) -> u64 {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:237</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/module_state.rs:264</sub>
 
 ## public_client
 

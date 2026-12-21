@@ -117,6 +117,7 @@ def required_cases(root: Path) -> dict[str, str]:
         'writes:cgyy-confirm-submit-readback': 'manual-write',
         'writes:homework-file-confirm-submit-readback': 'manual-write',
         'writes:cloud-print-confirm-submit-readback': 'manual-write',
+        'writes:bhpan-confirm-submit-readback': 'manual-write',
         'security:auth-vault-tls-review': 'human-review',
         'windows:shared-build-and-tests': 'remote-ci',
     }

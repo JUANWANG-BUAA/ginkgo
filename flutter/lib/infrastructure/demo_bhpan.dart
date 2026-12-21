@@ -373,8 +373,19 @@ class DemoBhpanStore {
         stack.add(child.id);
       }
     }
+    var reclaimedBytes = 0;
     for (final id in toRemove) {
-      _nodes.remove(id);
+      final removed = _nodes.remove(id);
+      final removedSize = removed?.sizeBytes;
+      if (removedSize != null && removedSize > 0) {
+        reclaimedBytes += removedSize;
+      }
+    }
+    if (reclaimedBytes > 0) {
+      _extraUsedBytes = (_extraUsedBytes - reclaimedBytes).clamp(
+        0,
+        _extraUsedBytes,
+      );
     }
     return MutationResponse(
       state: 'accepted',
@@ -481,6 +492,8 @@ mixin DemoBhpan implements BhpanGateway {
   @override
   bool get isSyntheticDemo => true;
   @override
+  bool get supportsUploadCancellation => true;
+  @override
   String get shareHost => 'bhpan.buaa.edu.cn';
   @override
   Future<BhpanQuotaRead> loadBhpanQuota() async =>
@@ -528,23 +541,28 @@ mixin DemoBhpan implements BhpanGateway {
   @override
   Future<MutationResponse> renameBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String newName,
   }) async => _bhpanStore.renameItem(itemId, newName);
   @override
   Future<MutationResponse> moveBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String destParentId,
   }) async => _bhpanStore.moveItem(itemId, destParentId);
   @override
   Future<MutationResponse> copyBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String destParentId,
     bool fromShare = false,
   }) async =>
       _bhpanStore.copyItem(itemId, destParentId, fromShare: fromShare);
   @override
-  Future<MutationResponse> deleteBhpanItem(String itemId) async =>
-      _bhpanStore.deleteItem(itemId);
+  Future<MutationResponse> deleteBhpanItem(
+    String itemId, {
+    required BhpanItemKind kind,
+  }) async => _bhpanStore.deleteItem(itemId);
   @override
   Future<MutationResponse> uploadBhpanFile({
     required String parentId,

@@ -11,6 +11,7 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 - [academic](#academic) (5)
 - [auth_challenge](#authchallenge) (5)
 - [background_reminders](#backgroundreminders) (1)
+- [bhpan](#bhpan) (32)
 - [bykc](#bykc) (17)
 - [campus_info](#campusinfo) (15)
 - [cgyy](#cgyy) (17)
@@ -135,6 +136,130 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 
 - `pub(super) async fn read(owner: String, checkin: bool, homework: bool) -> BackgroundReminderRead {…}`
   <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/background_reminders.rs:37</sub>
+
+## bhpan
+
+- `pub enum BhpanRootKindDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:19</sub>
+- `pub enum BhpanItemKindDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:28</sub>
+- `pub enum BhpanScopeDto`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:34</sub>
+- `pub struct BhpanQuotaDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:43</sub>
+    - `allocated_bytes: i64`  <sub>:44</sub>
+    - `used_bytes: i64`  <sub>:45</sub>
+- `pub struct BhpanItemDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:48</sub>
+    - `id: String`  <sub>:49</sub>
+    - `name: String`  <sub>:50</sub>
+    - `kind: BhpanItemKindDto`  <sub>:51</sub>
+    - `size_bytes: Option<i64>`  <sub>:52</sub>
+    - `created_at: Option<i64>`  <sub>:53</sub>
+    - `modified_at: Option<i64>`  <sub>:54</sub>
+    - `scope: BhpanScopeDto`  <sub>:55</sub>
+    - `parent_path: Option<String>`  <sub>:56</sub>
+    - `rev: Option<String>`  <sub>:57</sub>
+- `pub struct BhpanDirListingDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:60</sub>
+    - `items: Vec<BhpanItemDto>`  <sub>:61</sub>
+    - `complete: bool`  <sub>:62</sub>
+    - `total_hint: Option<i64>`  <sub>:63</sub>
+- `pub struct BhpanDirSizeDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:66</sub>
+    - `folders: i64`  <sub>:67</sub>
+    - `files: i64`  <sub>:68</sub>
+    - `total_bytes: i64`  <sub>:69</sub>
+- `pub struct BhpanSearchHitDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:72</sub>
+    - `item: BhpanItemDto`  <sub>:73</sub>
+    - `parent_path: String`  <sub>:74</sub>
+    - `highlight_name: Option<String>`  <sub>:75</sub>
+- `pub struct BhpanSearchResultDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:78</sub>
+    - `hits: Vec<BhpanSearchHitDto>`  <sub>:79</sub>
+    - `total: i64`  <sub>:80</sub>
+    - `has_more: bool`  <sub>:81</sub>
+- `pub struct BhpanReceivedShareDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:84</sub>
+    - `share_id: String`  <sub>:85</sub>
+    - `title: String`  <sub>:86</sub>
+    - `root: BhpanItemDto`  <sub>:87</sub>
+    - `password_required: bool`  <sub>:88</sub>
+    - `can_download: bool`  <sub>:89</sub>
+    - `can_save: bool`  <sub>:90</sub>
+    - `can_upload: bool`  <sub>:91</sub>
+    - `expires_at: Option<String>`  <sub>:92</sub>
+- `pub struct BhpanQuotaResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:95</sub>
+    - `quota: Option<BhpanQuotaDto>`  <sub>:96</sub>
+    - `failure: Option<FailureCode>`  <sub>:97</sub>
+    - `failure_detail: Option<String>`  <sub>:98</sub>
+- `pub struct BhpanRootsResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:101</sub>
+    - `roots: Vec<BhpanItemDto>`  <sub>:102</sub>
+    - `failure: Option<FailureCode>`  <sub>:103</sub>
+    - `failure_detail: Option<String>`  <sub>:104</sub>
+- `pub struct BhpanDirResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:107</sub>
+    - `listing: Option<BhpanDirListingDto>`  <sub>:108</sub>
+    - `failure: Option<FailureCode>`  <sub>:109</sub>
+    - `failure_detail: Option<String>`  <sub>:110</sub>
+- `pub struct BhpanDirSizeResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:113</sub>
+    - `size: Option<BhpanDirSizeDto>`  <sub>:114</sub>
+    - `failure: Option<FailureCode>`  <sub>:115</sub>
+    - `failure_detail: Option<String>`  <sub>:116</sub>
+- `pub struct BhpanSearchResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:119</sub>
+    - `result: Option<BhpanSearchResultDto>`  <sub>:120</sub>
+    - `failure: Option<FailureCode>`  <sub>:121</sub>
+    - `failure_detail: Option<String>`  <sub>:122</sub>
+- `pub struct BhpanSuggestNameResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:125</sub>
+    - `suggested_name: Option<String>`  <sub>:126</sub>
+    - `failure: Option<FailureCode>`  <sub>:127</sub>
+    - `failure_detail: Option<String>`  <sub>:128</sub>
+- `pub struct BhpanShareOpenResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:131</sub>
+    - `share: Option<BhpanReceivedShareDto>`  <sub>:132</sub>
+    - `password_required: bool`  <sub>:133</sub>
+    - `failure: Option<FailureCode>`  <sub>:134</sub>
+    - `message: Option<String>`  <sub>:135</sub>
+- `pub struct BhpanDownloadResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:138</sub>
+    - `name: Option<String>`  <sub>:139</sub>
+    - `bytes: Option<Vec<u8>>`  <sub>:140</sub>
+    - `failure: Option<FailureCode>`  <sub>:141</sub>
+    - `failure_detail: Option<String>`  <sub>:142</sub>
+- `pub async fn load_bhpan_quota(expected_account: String) -> BhpanQuotaResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:266</sub>
+- `pub async fn load_bhpan_roots( expected_account: String, kind: BhpanRootKindDto, ) -> BhpanRootsResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:289</sub>
+- `pub async fn list_bhpan_dir( expected_account: String, folder_id: String, scope: BhpanScopeDto, ) -> BhpanDirResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:316</sub>
+- `pub async fn stat_bhpan_dir( expected_account: String, folder_id: String, scope: BhpanScopeDto, ) -> BhpanDirSizeResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:344</sub>
+- `pub async fn search_bhpan_files( expected_account: String, query: String, scope_folder_id: Option<String>, ) -> BhpanSearchResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:372</sub>
+- `pub async fn suggest_bhpan_name( expected_account: String, parent_id: String, name: String, ) -> BhpanSuggestNameResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:400</sub>
+- `pub async fn open_bhpan_share( expected_account: String, share_id: String, password: Option<String>, ) -> BhpanShareOpenResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:427</sub>
+- `pub async fn download_bhpan_file( expected_account: String, item_id: String, scope: BhpanScopeDto, ) -> BhpanDownloadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:471</sub>
+- `pub async fn create_bhpan_dir( expected_account: String, parent_id: String, name: String, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:501</sub>
+- `pub async fn rename_bhpan_item( expected_account: String, item_id: String, kind: BhpanItemKindDto, new_name: String, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:535</sub>
+- `pub async fn move_bhpan_item( expected_account: String, item_id: String, kind: BhpanItemKindDto, dest_parent_id: String, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:564</sub>
+- `pub async fn copy_bhpan_item( expected_account: String, item_id: String, kind: BhpanItemKindDto, dest_parent_id: String, from_share: bool, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:599</sub>
+- `pub async fn delete_bhpan_item( expected_account: String, item_id: String, kind: BhpanItemKindDto, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:635</sub>
+- `pub async fn upload_bhpan_file( expected_account: String, parent_id: String, scope: BhpanScopeDto, name: String, bytes: Vec<u8>, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/bhpan.rs:663</sub>
 
 ## bykc
 

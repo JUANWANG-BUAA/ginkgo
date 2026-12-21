@@ -3,12 +3,42 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../application/bhpan.dart' show bhpanMaxDownloadBytesForPlatform;
 import '../application/file_actions.dart';
 import '../application/homework_files.dart';
 
 Future<XFile?> pickHomeworkFile() => openFile();
 
-Future<List<XFile>> pickCloudPrintFiles() => openFiles();
+Future<List<XFile>> pickMultipleFiles() => openFiles();
+
+Future<List<XFile>> pickCloudPrintFiles() {
+  final isDesktop =
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.linux;
+  if (!isDesktop) return openFiles();
+  return openFiles(
+    acceptedTypeGroups: const [
+      XTypeGroup(
+        label: '云打印支持的文档与图片',
+        extensions: [
+          'pdf',
+          'doc',
+          'docx',
+          'xls',
+          'xlsx',
+          'ppt',
+          'pptx',
+          'txt',
+          'jpg',
+          'jpeg',
+          'png',
+          'heic',
+        ],
+      ),
+    ],
+  );
+}
 
 Future<FileSaveResult> saveAndOpenSchoolFile(
   HomeworkFileDownload file, {
@@ -20,15 +50,27 @@ Future<FileSaveResult> saveAndOpenSchoolFile(
   openAfterSave: openAfterSave,
 );
 
+Future<FileSaveResult> saveBhpanFile(
+  HomeworkFileDownload file, {
+  required bool Function() isCurrent,
+  bool openAfterSave = false,
+}) => SchoolFileSaveService(
+  maxBytes: bhpanMaxDownloadBytesForPlatform(defaultTargetPlatform),
+).save(file, isCurrent: isCurrent, openAfterSave: openAfterSave);
+
 /// Selection and byte commit are separate so a dismissed page/account never
 /// writes bytes to a late picker result. The commit is the authorization point:
 /// a completed/in-flight authorized write cannot be recalled by navigation.
 class SchoolFileSaveService {
-  const SchoolFileSaveService() : _select = _selectDestination;
+  const SchoolFileSaveService({this.maxBytes = 20 * 1024 * 1024})
+    : _select = _selectDestination;
   @visibleForTesting
-  const SchoolFileSaveService.forTesting(SchoolFileDestinationPicker select)
-    : _select = select;
+  const SchoolFileSaveService.forTesting(
+    SchoolFileDestinationPicker select, {
+    this.maxBytes = 20 * 1024 * 1024,
+  }) : _select = select;
 
+  final int maxBytes;
   final SchoolFileDestinationPicker _select;
   Future<FileSaveResult> save(
     HomeworkFileDownload file, {
@@ -36,7 +78,7 @@ class SchoolFileSaveService {
     bool openAfterSave = false,
   }) async {
     if (!isCurrent()) return const FileSaveResult.stale();
-    if (file.bytes.length > 20 * 1024 * 1024) {
+    if (file.bytes.length > maxBytes) {
       throw ArgumentError('文件超过本机保存大小限制');
     }
     final name = safeSchoolFileName(file.name);
@@ -139,11 +181,17 @@ Future<SchoolFileDestination?> _selectDestination(String name) async {
     commit: (bytes) =>
         XFile.fromData(bytes, name: name).saveTo(destination.path),
     discard: () async {},
-    // Windows uses the plugin's ShellExecute URL API, never command strings.
-    open: defaultTargetPlatform != TargetPlatform.windows
+    // Desktop opens via the plugin's native URL API (ShellExecute / NSWorkspace),
+    // never shell command strings.
+    open:
+        defaultTargetPlatform != TargetPlatform.windows &&
+            defaultTargetPlatform != TargetPlatform.macOS
         ? null
         : () async {
-            final uri = Uri.file(destination.path, windows: true);
+            final uri = Uri.file(
+              destination.path,
+              windows: defaultTargetPlatform == TargetPlatform.windows,
+            );
             final opened = await launchUrl(
               uri,
               mode: LaunchMode.externalApplication,

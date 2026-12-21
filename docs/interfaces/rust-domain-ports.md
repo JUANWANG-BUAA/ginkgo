@@ -90,11 +90,11 @@
 - `pub trait BhpanMutationSource: Send + Sync`
   <sub>trait · rust/crates/ginkgo_domain/src/ports/bhpan.rs:59</sub>
     - `fn create_bhpan_dir( &self, parent_id: &str, name: &str, ) -> Future<MutationOutcome>;`  <sub>:60</sub>
-    - `fn rename_bhpan_item( &self, item_id: &str, new_name: &str, ) -> Future<MutationOutcome>;`  <sub>:66</sub>
-    - `fn move_bhpan_item( &self, item_id: &str, dest_parent_id: &str, ) -> Future<MutationOutcome>;`  <sub>:72</sub>
-    - `fn copy_bhpan_item( &self, item_id: &str, dest_parent_id: &str, from_share: bool, ) -> Future<MutationOutcome>;`  <sub>:78</sub>
-    - `fn delete_bhpan_item( &self, item_id: &str, ) -> Future<MutationOutcome>;`  <sub>:85</sub>
-    - `fn upload_bhpan_file( &self, parent_id: &str, scope: BhpanScope, name: &str, bytes: Vec<u8>, ) -> Future<MutationOutcome>;`  <sub>:90</sub>
+    - `fn rename_bhpan_item( &self, item_id: &str, kind: BhpanItemKind, new_name: &str, ) -> Future<MutationOutcome>;`  <sub>:66</sub>
+    - `fn move_bhpan_item( &self, item_id: &str, kind: BhpanItemKind, dest_parent_id: &str, ) -> Future<MutationOutcome>;`  <sub>:73</sub>
+    - `fn copy_bhpan_item( &self, item_id: &str, kind: BhpanItemKind, dest_parent_id: &str, from_share: bool, ) -> Future<MutationOutcome>;`  <sub>:80</sub>
+    - `fn delete_bhpan_item( &self, item_id: &str, kind: BhpanItemKind, ) -> Future<MutationOutcome>;`  <sub>:88</sub>
+    - `fn upload_bhpan_file( &self, parent_id: &str, scope: BhpanScope, name: &str, bytes: Vec<u8>, ) -> Future<MutationOutcome>;`  <sub>:94</sub>
 
 ## bykc
 

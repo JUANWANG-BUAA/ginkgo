@@ -34,7 +34,8 @@ abstract final class GinkgoSurfaceTokens {
   }) {
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     if (accent != null) {
-      return accent.withValues(
+      final resolved = CupertinoDynamicColor.resolve(accent, context);
+      return resolved.withValues(
         alpha: emphasized ? (dark ? 0.36 : 0.24) : (dark ? 0.26 : 0.16),
       );
     }
@@ -51,8 +52,9 @@ abstract final class GinkgoSurfaceTokens {
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     final base = GinkgoColors.secondaryGroupedBackground.resolveFrom(context);
     if (!tinted || accent == null) return base;
+    final resolved = CupertinoDynamicColor.resolve(accent, context);
     return Color.alphaBlend(
-      accent.withValues(alpha: dark ? 0.14 : 0.06),
+      resolved.withValues(alpha: dark ? 0.14 : 0.06),
       base,
     );
   }
@@ -65,9 +67,10 @@ abstract final class GinkgoSurfaceTokens {
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
     if (dark || !elevated) return null;
     if (accent != null) {
+      final resolved = CupertinoDynamicColor.resolve(accent, context);
       return [
         BoxShadow(
-          color: accent.withValues(alpha: 0.07),
+          color: resolved.withValues(alpha: 0.07),
           blurRadius: 10,
           offset: const Offset(0, 2),
         ),

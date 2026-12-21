@@ -293,12 +293,22 @@ impl BhpanMutationSource for RecordingBhpanPort {
         MutationOutcome::new(self.write_outcome, "合成目录操作")
     }
 
-    async fn rename_bhpan_item(&self, _item_id: &str, _new_name: &str) -> MutationOutcome {
+    async fn rename_bhpan_item(
+        &self,
+        _item_id: &str,
+        _kind: BhpanItemKind,
+        _new_name: &str,
+    ) -> MutationOutcome {
         self.write_calls.fetch_add(1, Ordering::SeqCst);
         MutationOutcome::new(self.write_outcome, "合成重命名")
     }
 
-    async fn move_bhpan_item(&self, _item_id: &str, _dest_parent_id: &str) -> MutationOutcome {
+    async fn move_bhpan_item(
+        &self,
+        _item_id: &str,
+        _kind: BhpanItemKind,
+        _dest_parent_id: &str,
+    ) -> MutationOutcome {
         self.write_calls.fetch_add(1, Ordering::SeqCst);
         MutationOutcome::new(self.write_outcome, "合成移动")
     }
@@ -306,6 +316,7 @@ impl BhpanMutationSource for RecordingBhpanPort {
     async fn copy_bhpan_item(
         &self,
         _item_id: &str,
+        _kind: BhpanItemKind,
         _dest_parent_id: &str,
         _from_share: bool,
     ) -> MutationOutcome {
@@ -313,7 +324,7 @@ impl BhpanMutationSource for RecordingBhpanPort {
         MutationOutcome::new(self.write_outcome, "合成复制")
     }
 
-    async fn delete_bhpan_item(&self, _item_id: &str) -> MutationOutcome {
+    async fn delete_bhpan_item(&self, _item_id: &str, _kind: BhpanItemKind) -> MutationOutcome {
         self.write_calls.fetch_add(1, Ordering::SeqCst);
         MutationOutcome::new(self.write_outcome, "合成删除")
     }
@@ -371,15 +382,19 @@ async fn bhpan_commands_short_circuit_invalid_inputs_and_never_replay_uncertain_
         MutationState::NotSubmitted
     );
     assert_eq!(
-        app.rename_bhpan_item("gns://f1", "..").await.state,
+        app.rename_bhpan_item("gns://f1", BhpanItemKind::File, "..")
+            .await
+            .state,
         MutationState::NotSubmitted
     );
     assert_eq!(
-        app.move_bhpan_item("gns://same", "gns://same").await.state,
+        app.move_bhpan_item("gns://same", BhpanItemKind::Folder, "gns://same")
+            .await
+            .state,
         MutationState::NotSubmitted
     );
     assert_eq!(
-        app.copy_bhpan_item("gns://same", "gns://same", false)
+        app.copy_bhpan_item("gns://same", BhpanItemKind::Folder, "gns://same", false)
             .await
             .state,
         MutationState::NotSubmitted

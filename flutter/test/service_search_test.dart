@@ -64,6 +64,27 @@ void main() {
       entries.where((e) => e.matches('讲座')).map((e) => e.id),
       contains('campus-activities'),
     );
+    expect(entries.map((e) => e.id), isNot(contains('more')));
+    expect(
+      entries.where((e) => e.matches('GPA')).map((e) => e.id),
+      contains('grades'),
+    );
+    expect(
+      entries.where((e) => e.matches('课件')).map((e) => e.id),
+      contains('learning'),
+    );
+    expect(
+      entries.where((e) => e.matches('博雅课程')).map((e) => e.id),
+      contains('bykc'),
+    );
+    expect(
+      entries.where((e) => e.matches('云盘')).map((e) => e.id),
+      isNot(contains('network-account')),
+    );
+    expect(
+      entries.singleWhere((e) => e.id == 'official-print-guide').area,
+      ServiceArea.spaces,
+    );
     for (final id in ['career-events', 'campus-activities']) {
       final entry = entries.singleWhere((entry) => entry.id == id);
       expect(entry.area, ServiceArea.information);

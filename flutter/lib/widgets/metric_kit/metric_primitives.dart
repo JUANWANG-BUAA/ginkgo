@@ -139,24 +139,33 @@ class SemanticProgressBar extends StatelessWidget {
       1.0 - clampedPrimary,
     );
 
+    final animDuration = GinkgoMotion.resolve(context, GinkgoMotion.standard);
     final Widget bar;
     if (clampedSecondary <= 0 &&
         (clampedPrimary == 0 || clampedPrimary >= _minVisibleRatio)) {
-      final fillChild = clampedPrimary <= 0
-          ? const SizedBox.shrink()
-          : Align(
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: clampedPrimary,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: primaryColor,
-                    borderRadius: BorderRadius.circular(GinkgoRadii.pill),
-                  ),
-                  child: const SizedBox.expand(),
+      final fillChild = TweenAnimationBuilder<double>(
+        tween: Tween<double>(end: clampedPrimary),
+        duration: animDuration,
+        curve: GinkgoMotion.spring,
+        builder: (context, animatedRatio, _) {
+          if (animatedRatio <= 0) return const SizedBox.shrink();
+          return Align(
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: animatedRatio.clamp(0.0, 1.0),
+              child: AnimatedContainer(
+                duration: animDuration,
+                curve: GinkgoMotion.decelerate,
+                decoration: BoxDecoration(
+                  color: primaryColor,
+                  borderRadius: BorderRadius.circular(GinkgoRadii.pill),
                 ),
+                child: const SizedBox.expand(),
               ),
-            );
+            ),
+          );
+        },
+      );
       bar = ClipRRect(
         borderRadius: BorderRadius.circular(GinkgoRadii.pill),
         child: SizedBox(
@@ -180,12 +189,16 @@ class SemanticProgressBar extends StatelessWidget {
                 ? rawW.clamp(height, maxWidth)
                 : rawW;
             children.add(
-              Positioned(
+              AnimatedPositioned(
+                duration: animDuration,
+                curve: GinkgoMotion.spring,
                 left: 0,
                 top: 0,
                 bottom: 0,
                 width: width,
-                child: DecoratedBox(
+                child: AnimatedContainer(
+                  duration: animDuration,
+                  curve: GinkgoMotion.decelerate,
                   decoration: BoxDecoration(
                     color: primaryColor,
                     borderRadius: BorderRadius.circular(GinkgoRadii.pill),
@@ -207,12 +220,16 @@ class SemanticProgressBar extends StatelessWidget {
                 .clamp(0.0, avail);
             if (width > 0) {
               children.add(
-                Positioned(
+                AnimatedPositioned(
+                  duration: animDuration,
+                  curve: GinkgoMotion.spring,
                   left: left,
                   top: 0,
                   bottom: 0,
                   width: width,
-                  child: DecoratedBox(
+                  child: AnimatedContainer(
+                    duration: animDuration,
+                    curve: GinkgoMotion.decelerate,
                     decoration: BoxDecoration(
                       color: secColor,
                       borderRadius: BorderRadius.circular(GinkgoRadii.pill),

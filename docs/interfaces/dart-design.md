@@ -9,6 +9,7 @@ token 层与视觉常量。
 
 - [design/apple_design.dart](#designappledesigndart) (1)
 - [design/ginkgo_theme.dart](#designginkgothemedart) (1)
+- [design/tokens/buttons.dart](#designtokensbuttonsdart) (4)
 - [design/tokens/colors.dart](#designtokenscolorsdart) (1)
 - [design/tokens/components.dart](#designtokenscomponentsdart) (4)
 - [design/tokens/elevation.dart](#designtokenselevationdart) (1)
@@ -59,6 +60,40 @@ token 层与视觉常量。
 - `CupertinoThemeData ginkgoTheme([ Brightness? brightness, Color accent = GinkgoColors.accent, ]) => …`
   <sub>function · design/ginkgo_theme.dart:18</sub>
 
+## design/tokens/buttons.dart
+
+- `enum GinkgoButtonVariant { primary, tinted, subtle, ghost, destructive }` — Visual prominence levels for [GinkgoActionButton].
+  <sub>enum · design/tokens/buttons.dart:10</sub>
+- `enum GinkgoIconButtonVariant { tonal, ghost }` — Visual styles for [GinkgoIconButton].
+  <sub>enum · design/tokens/buttons.dart:13</sub>
+- `class GinkgoButtonStyleSpec` — Resolved visual decoration and foreground for an interactive button state.
+  <sub>class · design/tokens/buttons.dart:16</sub>
+    - `const GinkgoButtonStyleSpec({ required this.decoration, required this.foreground, required this.useLightSpinner, this.focusRingColor, });`  <sub>:17</sub>
+- `abstract final class GinkgoButtonRecipes` — Calibrated button surface, specular gradient, hairline border, shadow,
+  <sub>class · design/tokens/buttons.dart:32</sub>
+    - `static const double compactHeight = 36.0;`  <sub>:33</sub>
+    - `static const double standardHeight = 42.0;`  <sub>:34</sub>
+    - `static const double iconPlateSize = 36.0;`  <sub>:35</sub>
+    - `static const double iconGlyphSize = 18.0;`  <sub>:36</sub>
+    - `static const double glyphCompact = 15.0;`  <sub>:37</sub>
+    - `static const double glyphStandard = 16.0;`  <sub>:38</sub>
+    - `static const double spinnerSize = 16.0;`  <sub>:39</sub>
+    - `static const double spinnerSizeProminent = 17.0;`  <sub>:40</sub>
+    - `static const double focusRingWidth = 2.0;`  <sub>:41</sub>
+    - `static const double focusRingSpread = 1.5;`  <sub>:42</sub>
+    - `static const double pressedScaleDefault = 0.97;`  <sub>:43</sub>
+    - `static const double pressedScaleIcon = 0.93;`  <sub>:44</sub>
+    - `static const EdgeInsets paddingCompact = EdgeInsets.symmetric( horizontal: 13, vertical: 7, );`  <sub>:46</sub>
+    - `static const EdgeInsets paddingStandard = EdgeInsets.symmetric( horizontal: 18, vertical: 10, );`  <sub>:50</sub>
+    - `static const EdgeInsets paddingGhostCompact = EdgeInsets.symmetric( horizontal: 10, vertical: 7, );`  <sub>:54</sub>
+    - `static const EdgeInsets paddingGhostStandard = EdgeInsets.symmetric( horizontal: 14, vertical: 10, );`  <sub>:58</sub>
+    - `static const EdgeInsets paddingPill = EdgeInsets.symmetric( horizontal: 13, vertical: 7, );`  <sub>:62</sub>
+    - `static const EdgeInsets paddingFocusInset = EdgeInsets.all(2);`  <sub>:66</sub>
+    - `static GinkgoButtonStyleSpec resolve( BuildContext context, { required GinkgoButtonVariant variant, required double radius, required bool enabled, required bool hovered, required bool pressed, required bool focused, required bool selected, Color? tint, }) {…}`  <sub>:91</sub>
+    - `static GinkgoButtonStyleSpec resolveIconButton( BuildContext context, { required GinkgoIconButtonVariant variant, required bool circular, required bool enabled, required bool hovered, required bool pressed, required bool focused, Color? tint, }) {…}`  <sub>:309</sub>
+    - `static BoxDecoration segmentedTrackDecoration(BuildContext context) {…}` — Hairline outer border for [GinkgoSegmentedControl].  <sub>:420</sub>
+    - `static BoxDecoration desktopModalDecoration( BuildContext context, { required double radius, }) {…}` — Desktop modal dialog elevated card decoration.  <sub>:437</sub>
+
 ## design/tokens/colors.dart
 
 - `abstract final class GinkgoColors` — Semantic colors for Ginkgo across light and dark brightness modes.
@@ -103,34 +138,34 @@ token 层与视觉常量。
     - `static const double innerCardRadius = GinkgoRadii.panel;`  <sub>:21</sub>
     - `static Color dividerColor(BuildContext context) {…}`  <sub>:23</sub>
     - `static Color borderColor( BuildContext context, { Color? accent, bool emphasized = false, }) {…}`  <sub>:30</sub>
-    - `static Color surfaceFill( BuildContext context, { Color? accent, bool tinted = false, }) {…}`  <sub>:46</sub>
-    - `static List<BoxShadow>? cardShadow( BuildContext context, { Color? accent, bool elevated = true, }) {…}`  <sub>:60</sub>
-    - `static BoxDecoration cardDecoration( BuildContext context, { double? radius, Color? accent, bool tinted = false, bool emphasized = false, bool elevated = true, }) => …`  <sub>:79</sub>
+    - `static Color surfaceFill( BuildContext context, { Color? accent, bool tinted = false, }) {…}`  <sub>:47</sub>
+    - `static List<BoxShadow>? cardShadow( BuildContext context, { Color? accent, bool elevated = true, }) {…}`  <sub>:62</sub>
+    - `static BoxDecoration cardDecoration( BuildContext context, { double? radius, Color? accent, bool tinted = false, bool emphasized = false, bool elevated = true, }) => …`  <sub>:82</sub>
 - `abstract final class GinkgoIconTokens` — Canonical icon container tiers so icons across headers, sections, list rows,
-  <sub>class · design/tokens/components.dart:99</sub>
-    - `static const double sm = 26.0;`  <sub>:100</sub>
-    - `static const double md = 36.0;`  <sub>:101</sub>
-    - `static const double lg = 44.0;`  <sub>:102</sub>
-    - `static const double glyphXs = 12.0;`  <sub>:104</sub>
-    - `static const double glyphSm = 14.0;`  <sub>:105</sub>
-    - `static const double glyphMd = 18.0;`  <sub>:106</sub>
-    - `static const double glyphLg = 22.0;`  <sub>:107</sub>
-    - `static const double chevron = 14.0;`  <sub>:108</sub>
-    - `static double tileRadius(double size) {…}`  <sub>:110</sub>
+  <sub>class · design/tokens/components.dart:102</sub>
+    - `static const double sm = 26.0;`  <sub>:103</sub>
+    - `static const double md = 36.0;`  <sub>:104</sub>
+    - `static const double lg = 44.0;`  <sub>:105</sub>
+    - `static const double glyphXs = 12.0;`  <sub>:107</sub>
+    - `static const double glyphSm = 14.0;`  <sub>:108</sub>
+    - `static const double glyphMd = 18.0;`  <sub>:109</sub>
+    - `static const double glyphLg = 22.0;`  <sub>:110</sub>
+    - `static const double chevron = 14.0;`  <sub>:111</sub>
+    - `static double tileRadius(double size) {…}`  <sub>:113</sub>
 - `abstract final class GinkgoBadgeTokens` — Unified pill / status badge tokens: capsule shape, calibrated tint wash,
-  <sub>class · design/tokens/components.dart:119</sub>
-    - `static const double radius = GinkgoRadii.pill;`  <sub>:120</sub>
-    - `static double fillAlpha(bool dark) => …`  <sub>:122</sub>
-    - `static double borderAlpha(bool dark) => …`  <sub>:123</sub>
+  <sub>class · design/tokens/components.dart:122</sub>
+    - `static const double radius = GinkgoRadii.pill;`  <sub>:123</sub>
+    - `static double fillAlpha(bool dark) => …`  <sub>:125</sub>
+    - `static double borderAlpha(bool dark) => …`  <sub>:126</sub>
 - `abstract final class GinkgoButtonTokens` — Unified action button & interactive chip tokens.
-  <sub>class · design/tokens/components.dart:127</sub>
-    - `static const Size minTarget = Size(48, 48);`  <sub>:128</sub>
-    - `static const double chipRadius = GinkgoRadii.pill;`  <sub>:129</sub>
-    - `static const double actionRadius = GinkgoRadii.compact;`  <sub>:130</sub>
-    - `static const EdgeInsets paddingCompact = EdgeInsets.symmetric( horizontal: GinkgoSpacing.md, vertical: GinkgoSpacing.sm, );`  <sub>:132</sub>
-    - `static const EdgeInsets paddingStandard = EdgeInsets.symmetric( horizontal: GinkgoSpacing.base, vertical: GinkgoSpacing.md, );`  <sub>:136</sub>
-    - `static double tintedFillAlpha(bool dark, {bool selected = false}) => …`  <sub>:141</sub>
-    - `static double subtleFillAlpha(bool dark, {bool selected = false}) => …`  <sub>:145</sub>
+  <sub>class · design/tokens/components.dart:130</sub>
+    - `static const Size minTarget = Size(48, 48);`  <sub>:131</sub>
+    - `static const double chipRadius = GinkgoRadii.pill;`  <sub>:132</sub>
+    - `static const double actionRadius = GinkgoRadii.compact;`  <sub>:133</sub>
+    - `static const EdgeInsets paddingCompact = EdgeInsets.symmetric( horizontal: GinkgoSpacing.md, vertical: GinkgoSpacing.sm, );`  <sub>:135</sub>
+    - `static const EdgeInsets paddingStandard = EdgeInsets.symmetric( horizontal: GinkgoSpacing.base, vertical: GinkgoSpacing.md, );`  <sub>:139</sub>
+    - `static double tintedFillAlpha(bool dark, {bool selected = false}) => …`  <sub>:144</sub>
+    - `static double subtleFillAlpha(bool dark, {bool selected = false}) => …`  <sub>:148</sub>
 
 ## design/tokens/elevation.dart
 
@@ -172,35 +207,44 @@ token 层与视觉常量。
     - `static const double desktopPickerMaxHeight = 440.0;`  <sub>:34</sub>
     - `static const double desktopCommandPaletteMaxWidth = 480.0;`  <sub>:35</sub>
     - `static const double desktopCommandPaletteMaxHeight = 420.0;`  <sub>:36</sub>
-    - `static const double desktopIconTileSize = 36.0;`  <sub>:37</sub>
-    - `static const double desktopToolbarButtonWidth = 32.0;`  <sub>:38</sub>
-    - `static const double desktopToolbarButtonHeight = 30.0;`  <sub>:39</sub>
-    - `static const double desktopSidebarIndicatorWidth = 3.0;`  <sub>:40</sub>
-    - `static const double desktopSidebarIndicatorHeight = 14.0;`  <sub>:41</sub>
-    - `static const double desktopScrollbarThickness = 4.0;`  <sub>:42</sub>
-    - `static const double walletCardMinHeight = 206.0;`  <sub>:43</sub>
-    - `static const double walletCardDesktopMaxWidth = 400.0;`  <sub>:44</sub>
-    - `static const double walletCardBorderWidth = 0.8;`  <sub>:45</sub>
-    - `static bool isDesktop(BuildContext context) => …`  <sub>:48</sub>
-    - `static bool isDesktopPlatform(BuildContext context) => …`  <sub>:51</sub>
-    - `static double panelRadius(BuildContext context) => …`  <sub>:57</sub>
+    - `static const double desktopDialogMaxWidth = 600.0;`  <sub>:37</sub>
+    - `static const double desktopIconTileSize = 36.0;`  <sub>:38</sub>
+    - `static const double desktopToolbarButtonWidth = 32.0;`  <sub>:39</sub>
+    - `static const double desktopToolbarButtonHeight = 30.0;`  <sub>:40</sub>
+    - `static const double desktopSidebarIndicatorWidth = 3.0;`  <sub>:41</sub>
+    - `static const double desktopSidebarIndicatorHeight = 14.0;`  <sub>:42</sub>
+    - `static const double desktopScrollbarThickness = 4.0;`  <sub>:43</sub>
+    - `static const double walletCardMinHeight = 206.0;`  <sub>:44</sub>
+    - `static const double walletCardDesktopMaxWidth = 400.0;`  <sub>:45</sub>
+    - `static const double walletCardBorderWidth = 0.8;`  <sub>:46</sub>
+    - `static bool isDesktop(BuildContext context) => …`  <sub>:49</sub>
+    - `static bool isDesktopPlatform(BuildContext context) => …`  <sub>:52</sub>
+    - `static double panelRadius(BuildContext context) => …`  <sub>:58</sub>
 
 ## design/tokens/motion.dart
 
 - `abstract final class GinkgoMotion` — Motion tokens respecting system accessibility reduce-motion settings.
   <sub>class · design/tokens/motion.dart:4</sub>
-    - `static const Duration snappy = Duration(milliseconds: 120);`  <sub>:6</sub>
-    - `static const Duration quick = Duration(milliseconds: 150);`  <sub>:7</sub>
-    - `static const Duration normal = Duration(milliseconds: 180);`  <sub>:8</sub>
-    - `static const Duration smooth = Duration(milliseconds: 240);`  <sub>:9</sub>
-    - `static const Duration slow = Duration(milliseconds: 300);`  <sub>:10</sub>
-    - `static const Curve easeOut = Curves.easeOut;`  <sub>:13</sub>
-    - `static const Curve easeInOut = Curves.easeInOut;`  <sub>:14</sub>
-    - `static const Curve easeIn = Curves.easeIn;`  <sub>:15</sub>
-    - `static const Curve swiftSpring = Cubic(0.2, 0.9, 0.3, 1.08);` — Soft return with a small overshoot; not a SwiftUI spring parameter mapping.  <sub>:18</sub>
-    - `static const Curve gentleSpring = Curves.decelerate;` — Monotonic easing for content resizing.  <sub>:21</sub>
-    - `static Duration duration(BuildContext context, int milliseconds) => …`  <sub>:23</sub>
-    - `static bool isReducedMotion(BuildContext context) => …`  <sub>:28</sub>
+    - `static const Duration micro = Duration(milliseconds: 120);`  <sub>:6</sub>
+    - `static const Duration standard = Duration(milliseconds: 220);`  <sub>:7</sub>
+    - `static const Duration emphasize = Duration(milliseconds: 320);`  <sub>:8</sub>
+    - `static const Duration snappy = micro;`  <sub>:11</sub>
+    - `static const Duration quick = Duration(milliseconds: 150);`  <sub>:12</sub>
+    - `static const Duration normal = Duration(milliseconds: 180);`  <sub>:13</sub>
+    - `static const Duration smooth = Duration(milliseconds: 240);`  <sub>:14</sub>
+    - `static const Duration slow = Duration(milliseconds: 300);`  <sub>:15</sub>
+    - `static const Curve decelerate = Curves.easeOutCubic;`  <sub>:18</sub>
+    - `static const Curve standardCurve = Cubic(0.25, 0.1, 0.25, 1.0);`  <sub>:19</sub>
+    - `static const Curve spring = Cubic(0.22, 1.0, 0.36, 1.0);` — Crisp Apple ease-out spring curve with zero overshoot on layout/size.  <sub>:22</sub>
+    - `static const Curve easeOut = Curves.easeOut;`  <sub>:24</sub>
+    - `static const Curve easeInOut = Curves.easeInOut;`  <sub>:25</sub>
+    - `static const Curve easeIn = Curves.easeIn;`  <sub>:26</sub>
+    - `static const Curve swiftSpring = Cubic(0.2, 0.9, 0.3, 1.08);` — Soft tactile scale rebound with a small overshoot (scale-only, never size).  <sub>:29</sub>
+    - `static const Curve pressReturn = swiftSpring;`  <sub>:30</sub>
+    - `static const Curve gentleSpring = Curves.decelerate;` — Monotonic easing for content resizing.  <sub>:33</sub>
+    - `static Duration resolve(BuildContext context, Duration base) => …`  <sub>:35</sub>
+    - `static Duration duration(BuildContext context, int milliseconds) => …`  <sub>:38</sub>
+    - `static bool isReducedMotion(BuildContext context) => …`  <sub>:43</sub>
 
 ## design/tokens/opacity.dart
 

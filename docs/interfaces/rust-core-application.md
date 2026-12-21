@@ -76,16 +76,16 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:71</sub>
 - `pub async fn create_bhpan_dir(&self, parent_id: &str, name: &str) -> MutationOutcome {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:85</sub>
-- `pub async fn rename_bhpan_item(&self, item_id: &str, new_name: &str) -> MutationOutcome {…}`
+- `pub async fn rename_bhpan_item( &self, item_id: &str, kind: BhpanItemKind, new_name: &str, ) -> MutationOutcome {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:92</sub>
-- `pub async fn move_bhpan_item(&self, item_id: &str, dest_parent_id: &str) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:99</sub>
-- `pub async fn copy_bhpan_item( &self, item_id: &str, dest_parent_id: &str, from_share: bool, ) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:110</sub>
-- `pub async fn delete_bhpan_item(&self, item_id: &str) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:128</sub>
+- `pub async fn move_bhpan_item( &self, item_id: &str, kind: BhpanItemKind, dest_parent_id: &str, ) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:106</sub>
+- `pub async fn copy_bhpan_item( &self, item_id: &str, kind: BhpanItemKind, dest_parent_id: &str, from_share: bool, ) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:124</sub>
+- `pub async fn delete_bhpan_item(&self, item_id: &str, kind: BhpanItemKind) -> MutationOutcome {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:143</sub>
 - `pub async fn upload_bhpan_file( &self, parent_id: &str, scope: BhpanScope, name: &str, bytes: Vec<u8>, ) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:135</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/bhpan.rs:150</sub>
 
 ## bykc_projection
 

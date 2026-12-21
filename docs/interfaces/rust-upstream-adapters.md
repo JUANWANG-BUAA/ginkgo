@@ -7,6 +7,7 @@
 
 ## 目录
 
+- [bhpan_http](#bhpanhttp) (19)
 - [bykc_http](#bykchttp) (4)
 - [campus_activities_http](#campusactivitieshttp) (2)
 - [campus_card_http](#campuscardhttp) (7)
@@ -41,6 +42,49 @@
 - [spoc_auth](#spocauth) (9)
 - [student_services](#studentservices) (1)
 - [updates_http](#updateshttp) (2)
+
+## bhpan_http
+
+- `pub struct BhpanWriteResult` — Result of a single-attempt Bhpan mutation alongside whether the upstream
+  <sub>struct · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:41</sub>
+    - `outcome: MutationOutcome`  <sub>:42</sub>
+    - `auth_expired: bool`  <sub>:43</sub>
+- `pub const HOST: &str = "bhpan.buaa.edu.cn";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:62</sub>
+- `pub const ORIGIN: &str = "https://bhpan.buaa.edu.cn";`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:63</sub>
+- `pub(crate) fn validate_object_url(raw: &str) -> Result<String, AppError> {…}` — Strict validation for dynamic object-storage signed URLs from AnyShare
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:162</sub>
+- `pub async fn establish_token<T: HttpTransport + Sync>( main: &Session<T>, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<String, AppError> {…}` — Establishes a memory-only AnyShare OAuth2 Bearer token by relaying the main
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:322</sub>
+- `pub async fn open_share<T: HttpTransport + Sync>( main: &Session<T>, share_id: &str, password: Option<&str>, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<(BhpanReceivedShare, String), AppError> {…}` — Opens a public/anonymous received share link in an isolated session (no personal
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:445</sub>
+- `pub async fn load_quota<T: HttpTransport + Sync>( main: &Session<T>, token: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<BhpanQuota, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:614</sub>
+- `pub async fn load_roots<T: HttpTransport + Sync>( main: &Session<T>, token: &str, kind: BhpanRootKind, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<Vec<BhpanItem>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:639</sub>
+- `pub async fn list_dir<T: HttpTransport + Sync>( main: &Session<T>, token: &str, folder_id: &str, scope: BhpanScope, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<BhpanDirListing, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:663</sub>
+- `pub async fn stat_dir<T: HttpTransport + Sync>( main: &Session<T>, token: &str, folder_id: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<BhpanDirSize, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:750</sub>
+- `pub async fn search_files<T: HttpTransport + Sync>( main: &Session<T>, token: &str, query: &str, scope_folder_id: Option<&str>, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<BhpanSearchResult, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:767</sub>
+- `pub async fn suggest_name<T: HttpTransport + Sync>( main: &Session<T>, token: &str, parent_id: &str, name: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<String, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:800</sub>
+- `pub async fn download_file<T: HttpTransport + Sync>( main: &Session<T>, token: &str, item_id: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> Result<BhpanDownloadBytes, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:819</sub>
+- `pub async fn create_dir<T: HttpTransport + Sync>( main: &Session<T>, token: &str, parent_id: &str, name: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> BhpanWriteResult {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:865</sub>
+- `pub async fn rename_item<T: HttpTransport + Sync>( main: &Session<T>, token: &str, item_id: &str, kind: BhpanItemKind, new_name: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> BhpanWriteResult {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:916</sub>
+- `pub async fn move_item<T: HttpTransport + Sync>( main: &Session<T>, token: &str, item_id: &str, kind: BhpanItemKind, dest_parent_id: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> BhpanWriteResult {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:951</sub>
+- `pub async fn copy_item<T: HttpTransport + Sync>( main: &Session<T>, personal_token: &str, share_token: Option<&str>, item_id: &str, kind: BhpanItemKind, dest_parent_id: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> BhpanWriteResult {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:986</sub>
+- `pub async fn delete_item<T: HttpTransport + Sync>( main: &Session<T>, token: &str, item_id: &str, kind: BhpanItemKind, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> BhpanWriteResult {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:1030</sub>
+- `pub async fn upload_file<T: HttpTransport + Sync>( main: &Session<T>, token: &str, parent_id: &str, scope: BhpanScope, name: &str, bytes: Vec<u8>, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> BhpanWriteResult {…}` — Uploads a file ≤ 100 MiB without requiring `PUT` or frozen transport changes:
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/bhpan_http.rs:1066</sub>
 
 ## bykc_http
 

@@ -13,10 +13,12 @@ class BhpanSearchSection extends StatefulWidget {
     super.key,
     required this.controller,
     required this.onItemMore,
+    this.onOpenFolder,
   });
 
   final BhpanController controller;
   final ValueChanged<BhpanItem> onItemMore;
+  final ValueChanged<BhpanItem>? onOpenFolder;
 
   @override
   State<BhpanSearchSection> createState() => _BhpanSearchSectionState();
@@ -40,103 +42,78 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
   }
 
   void _submit(String value) {
-    _queryController.text = value;
-    widget.controller.runSearch(value);
+    final clamped = value.trim().length > kBhpanMaxSearchQueryChars
+        ? value.trim().substring(0, kBhpanMaxSearchQueryChars)
+        : value;
+    _queryController.text = clamped;
+    widget.controller.runSearch(clamped);
   }
 
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    final labelColor = CupertinoColors.label.resolveFrom(context);
-    final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
     final result = controller.searchResult;
     final currentFolder = controller.currentFolder;
     final isDemo = controller.gateway?.isSyntheticDemo ?? false;
+    final searchField = ConstrainedBox(
+      constraints: const BoxConstraints(minHeight: GinkgoSpacing.touchTarget),
+      child: CupertinoSearchTextField(
+        key: const Key('bhpan-search-input'),
+        controller: _queryController,
+        placeholder: '按文件名搜索',
+        onSubmitted: _submit,
+        onSuffixTap: () {
+          _queryController.clear();
+          controller.runSearch('');
+        },
+      ),
+    );
+    final submitButton = GinkgoActionButton(
+      buttonKey: const Key('bhpan-search-submit'),
+      label: '搜索',
+      icon: CupertinoIcons.search,
+      variant: GinkgoButtonVariant.primary,
+      compact: false,
+      busy: controller.searching,
+      onPressed: () => _submit(_queryController.text),
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppleSection(
           header: const Text('跨目录检索'),
-          footer: const Text('按文件名检索个人与共享文档库，支持限定当前目录'),
+          footer: const Text('按文件名检索个人与共享文档库，支持限定当前目录。'),
           children: [
             Padding(
               padding: GinkgoSpacing.edgeInsetsCard,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CupertinoSearchTextField(
-                          key: const Key('bhpan-search-input'),
-                          controller: _queryController,
-                          placeholder: '按文件名搜索',
-                          onSubmitted: _submit,
-                          onSuffixTap: () {
-                            _queryController.clear();
-                            controller.runSearch('');
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: GinkgoSpacing.sm),
-                      CupertinoButton.filled(
-                        key: const Key('bhpan-search-submit'),
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: GinkgoSpacing.md,
-                        ),
-                        minimumSize: const Size(
-                          GinkgoSpacing.touchTarget,
-                          GinkgoSpacing.touchTarget,
-                        ),
-                        onPressed: controller.searching
-                            ? null
-                            : () => _submit(_queryController.text),
-                        child: const Text('搜索'),
-                      ),
-                    ],
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final stacked =
+                          constraints.maxWidth < 300 ||
+                          MediaQuery.textScalerOf(context).scale(1) > 1.35;
+                      if (stacked) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            searchField,
+                            const SizedBox(height: GinkgoSpacing.sm),
+                            submitButton,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: searchField),
+                          const SizedBox(width: GinkgoSpacing.sm),
+                          submitButton,
+                        ],
+                      );
+                    },
                   ),
-                  if (currentFolder != null) ...[
-                    const SizedBox(height: GinkgoSpacing.md),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                '仅在当前目录搜索',
-                                style: GinkgoTypography.callout.copyWith(
-                                  color: labelColor,
-                                ),
-                              ),
-                              Text(
-                                '当前目录：${currentFolder.name}',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: GinkgoTypography.footnote.copyWith(
-                                  color: secondaryColor,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        Semantics(
-                          label: '仅在当前目录搜索',
-                          child: CupertinoSwitch(
-                            key: const Key('bhpan-search-scope-switch'),
-                            value: controller.searchInCurrentFolder,
-                            onChanged: (value) {
-                              controller.setSearchInCurrentFolder(value);
-                              if (_queryController.text.trim().isNotEmpty) {
-                                controller.runSearch(_queryController.text);
-                              }
-                            },
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
                   if (isDemo) ...[
                     const SizedBox(height: GinkgoSpacing.sm),
                     Wrap(
@@ -144,18 +121,13 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
                       runSpacing: GinkgoSpacing.xs,
                       children: [
                         for (final sample in const ['pdf', '复习', '风洞'])
-                          CupertinoButton.tinted(
+                          GinkgoActionButton(
                             key: ValueKey('bhpan-search-sample-$sample'),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: GinkgoSpacing.md,
-                              vertical: GinkgoSpacing.xs,
-                            ),
-                            minimumSize: const Size(
-                              GinkgoSpacing.touchTarget,
-                              GinkgoSpacing.touchTarget,
-                            ),
+                            label: '试搜：$sample',
+                            icon: CupertinoIcons.search,
+                            pill: true,
+                            variant: GinkgoButtonVariant.tinted,
                             onPressed: () => _submit(sample),
-                            child: Text('试搜：$sample'),
                           ),
                       ],
                     ),
@@ -163,6 +135,35 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
                 ],
               ),
             ),
+            if (currentFolder != null)
+              AppleListTile(
+                title: const Text('仅在当前目录搜索'),
+                subtitle: Text(
+                  '当前目录：${currentFolder.name}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onTap: () {
+                  final next = !controller.searchInCurrentFolder;
+                  controller.setSearchInCurrentFolder(next);
+                  if (_queryController.text.trim().isNotEmpty) {
+                    controller.runSearch(_queryController.text);
+                  }
+                },
+                trailing: Semantics(
+                  label: '仅在当前目录搜索',
+                  child: CupertinoSwitch(
+                    key: const Key('bhpan-search-scope-switch'),
+                    value: controller.searchInCurrentFolder,
+                    onChanged: (value) {
+                      controller.setSearchInCurrentFolder(value);
+                      if (_queryController.text.trim().isNotEmpty) {
+                        controller.runSearch(_queryController.text);
+                      }
+                    },
+                  ),
+                ),
+              ),
           ],
         ),
         AppleSection(
@@ -206,9 +207,11 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
                   item: hit.item,
                   subtitleOverride:
                       '${hit.parentPath} · '
-                      '${hit.item.isFolder ? '文件夹' : formatBhpanBytes(hit.item.sizeBytes ?? 0)}'
+                      '${hit.item.isFolder ? '文件夹' : (hit.item.sizeBytes != null ? formatBhpanBytes(hit.item.sizeBytes!) : '大小未知')}'
                       '${hit.item.canSendToCloudPrint ? ' · 可直印' : ''}',
-                  onTap: () => widget.onItemMore(hit.item),
+                  onTap: hit.item.isFolder && widget.onOpenFolder != null
+                      ? () => widget.onOpenFolder!(hit.item)
+                      : () => widget.onItemMore(hit.item),
                   onMore: () => widget.onItemMore(hit.item),
                 ),
           ],

@@ -5,9 +5,15 @@ import 'package:ginkgo_mirror/design/tokens.dart';
 /// Adds a small touch compression without replacing a control's gestures,
 /// focus, keyboard activation or semantics. Scrolling cancels the compression.
 class PressFeedback extends StatefulWidget {
-  const PressFeedback({super.key, required this.child, this.enabled = true});
+  const PressFeedback({
+    super.key,
+    required this.child,
+    this.enabled = true,
+    this.pressedScale = 0.985,
+  });
   final Widget child;
   final bool enabled;
+  final double pressedScale;
 
   @override
   State<PressFeedback> createState() => _PressFeedbackState();
@@ -57,13 +63,15 @@ class _PressFeedbackState extends State<PressFeedback> {
         if (event.pointer == _pointer) _release();
       },
       child: AnimatedScale(
-        scale: _pressed && !reduced && widget.enabled ? 0.985 : 1,
+        scale: _pressed && !reduced && widget.enabled
+            ? widget.pressedScale
+            : 1,
         duration: reduced
             ? Duration.zero
             : _pressed
-            ? GinkgoMotion.snappy
+            ? GinkgoMotion.micro
             : GinkgoMotion.smooth,
-        curve: _pressed ? Curves.easeOutCubic : GinkgoMotion.swiftSpring,
+        curve: _pressed ? GinkgoMotion.decelerate : GinkgoMotion.pressReturn,
         child: widget.child,
       ),
     );

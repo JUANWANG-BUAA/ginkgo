@@ -169,10 +169,12 @@ class _LibrarySlotPageState extends State<LibrarySlotPage> {
                           key: Key('library-slot-${slot.id}'),
                           title: Text('${slot.start}–${slot.end}'),
                           subtitle: Text(slot.day),
-                          trailing: const Icon(
+                          trailing: Icon(
                             CupertinoIcons.chevron_right,
-                            size: 16,
-                            color: CupertinoColors.tertiaryLabel,
+                            size: GinkgoIconTokens.chevron,
+                            color: CupertinoColors.tertiaryLabel.resolveFrom(
+                              context,
+                            ),
                           ),
                           onTap: busy || error != null
                               ? null

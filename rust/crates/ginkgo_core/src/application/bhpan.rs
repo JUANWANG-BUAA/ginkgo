@@ -3,8 +3,8 @@ use super::*;
 use crate::features::bhpan::{
     select_bhpan_upload_channel, validate_bhpan_doc_id, validate_bhpan_name,
     validate_bhpan_search_query, validate_bhpan_share_id, BhpanDirListing, BhpanDirSize,
-    BhpanDownloadBytes, BhpanItem, BhpanQuota, BhpanReceivedShare, BhpanRootKind, BhpanScope,
-    BhpanSearchResult,
+    BhpanDownloadBytes, BhpanItem, BhpanItemKind, BhpanQuota, BhpanReceivedShare, BhpanRootKind,
+    BhpanScope, BhpanSearchResult,
 };
 
 impl<U: BhpanSource> Workspace<U> {
@@ -89,14 +89,26 @@ impl<U: BhpanMutationSource> Workspace<U> {
         self.upstream.create_bhpan_dir(parent_id, name).await
     }
 
-    pub async fn rename_bhpan_item(&self, item_id: &str, new_name: &str) -> MutationOutcome {
+    pub async fn rename_bhpan_item(
+        &self,
+        item_id: &str,
+        kind: BhpanItemKind,
+        new_name: &str,
+    ) -> MutationOutcome {
         if validate_bhpan_doc_id(item_id).is_err() || validate_bhpan_name(new_name).is_err() {
             return MutationOutcome::not_submitted("新名称包含非法字符或目标无效，未重命名");
         }
-        self.upstream.rename_bhpan_item(item_id, new_name).await
+        self.upstream
+            .rename_bhpan_item(item_id, kind, new_name)
+            .await
     }
 
-    pub async fn move_bhpan_item(&self, item_id: &str, dest_parent_id: &str) -> MutationOutcome {
+    pub async fn move_bhpan_item(
+        &self,
+        item_id: &str,
+        kind: BhpanItemKind,
+        dest_parent_id: &str,
+    ) -> MutationOutcome {
         if validate_bhpan_doc_id(item_id).is_err() || validate_bhpan_doc_id(dest_parent_id).is_err()
         {
             return MutationOutcome::not_submitted("移动参数无效，未提交");
@@ -104,12 +116,15 @@ impl<U: BhpanMutationSource> Workspace<U> {
         if item_id == dest_parent_id {
             return MutationOutcome::not_submitted("不能将文件夹移动到自身目录下");
         }
-        self.upstream.move_bhpan_item(item_id, dest_parent_id).await
+        self.upstream
+            .move_bhpan_item(item_id, kind, dest_parent_id)
+            .await
     }
 
     pub async fn copy_bhpan_item(
         &self,
         item_id: &str,
+        kind: BhpanItemKind,
         dest_parent_id: &str,
         from_share: bool,
     ) -> MutationOutcome {
@@ -121,15 +136,15 @@ impl<U: BhpanMutationSource> Workspace<U> {
             return MutationOutcome::not_submitted("不能将文件夹复制到自身目录下");
         }
         self.upstream
-            .copy_bhpan_item(item_id, dest_parent_id, from_share)
+            .copy_bhpan_item(item_id, kind, dest_parent_id, from_share)
             .await
     }
 
-    pub async fn delete_bhpan_item(&self, item_id: &str) -> MutationOutcome {
+    pub async fn delete_bhpan_item(&self, item_id: &str, kind: BhpanItemKind) -> MutationOutcome {
         if validate_bhpan_doc_id(item_id).is_err() {
             return MutationOutcome::not_submitted("目标条目无效，未移入回收站");
         }
-        self.upstream.delete_bhpan_item(item_id).await
+        self.upstream.delete_bhpan_item(item_id, kind).await
     }
 
     pub async fn upload_bhpan_file(

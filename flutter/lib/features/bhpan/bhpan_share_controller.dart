@@ -124,6 +124,7 @@ class BhpanShareSessionController extends SafeChangeNotifier {
     final token = ++_generation;
     _loading = true;
     _error = null;
+    _listing = null;
     notifyListeners();
     await _loadDir(folder.id, token);
   }
@@ -135,6 +136,7 @@ class BhpanShareSessionController extends SafeChangeNotifier {
     final token = ++_generation;
     _loading = true;
     _error = null;
+    _listing = null;
     notifyListeners();
     await _loadDir(target.id, token);
   }

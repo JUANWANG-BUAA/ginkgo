@@ -77,17 +77,17 @@
     - `const HomeworkSubmitActions({ super.key, required this.limitBytes, required this.receipt, required this.uncertain, required this.busy, required this.blocked, required this.onUpload, required this.onSubmit, });`  <sub>:256</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:276</sub>
 - `class HomeworkPendingSubmissionNotice extends StatelessWidget` — 本机待确认提交的提示与回查入口。
-  <sub>class · features/homework/homework_files_widgets.dart:372</sub>
-    - `const HomeworkPendingSubmissionNotice({ super.key, required this.count, required this.busy, required this.onReconcile, });`  <sub>:373</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:385</sub>
+  <sub>class · features/homework/homework_files_widgets.dart:369</sub>
+    - `const HomeworkPendingSubmissionNotice({ super.key, required this.count, required this.busy, required this.onReconcile, });`  <sub>:370</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:382</sub>
 - `class HomeworkFeedbackNote extends StatelessWidget` — 作业的教师评语与退回说明。
-  <sub>class · features/homework/homework_files_widgets.dart:412</sub>
-    - `const HomeworkFeedbackNote({super.key, required this.data});`  <sub>:413</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:418</sub>
+  <sub>class · features/homework/homework_files_widgets.dart:409</sub>
+    - `const HomeworkFeedbackNote({super.key, required this.data});`  <sub>:410</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:415</sub>
 - `class HomeworkBlockedNote extends StatelessWidget` — 作业提交被阻断时的原因说明。
-  <sub>class · features/homework/homework_files_widgets.dart:441</sub>
-    - `const HomeworkBlockedNote({ super.key, required this.blockedReason, required this.canSubmit, });`  <sub>:442</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:452</sub>
+  <sub>class · features/homework/homework_files_widgets.dart:438</sub>
+    - `const HomeworkBlockedNote({ super.key, required this.blockedReason, required this.canSubmit, });`  <sub>:439</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:449</sub>
 
 ## features/homework/homework_list_entries.dart
 

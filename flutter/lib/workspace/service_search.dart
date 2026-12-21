@@ -54,6 +54,7 @@ List<ServiceDescriptor> searchableServices(
 ) => [
   for (final destination in destinations)
     if (destination.id != 'today' &&
+        destination.id != 'more' &&
         destination.id != 'graduate-credit-map' &&
         destination.id != 'undergraduate' &&
         destination.id != 'graduate')
@@ -61,7 +62,7 @@ List<ServiceDescriptor> searchableServices(
   const ServiceDescriptor(
     officialId: 'official-print-guide',
     officialTitle: '自助打印使用指南',
-    area: ServiceArea.academic,
+    area: ServiceArea.spaces,
     aliases: ['打印', '自助打印'],
     description: '智慧北航官方使用指南',
     sensitivity: '公开信息',
@@ -121,7 +122,10 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
         ? const ['账号与设置', '账户', '偏好', '外观', '隐私']
         : switch (id) {
             'schedule' => const ['查课表', '上课'],
+            'grades' => const ['绩点', 'GPA', '加权', '学分', '分数', '成绩单'],
             'exams' => const ['考试', '考试安排', '考场', '座号', '期末'],
+            'learning' => const ['SPOC', '课件', '资料', '测验', '课程公告', '在线学习'],
+            'bykc' => const ['博雅课程', '素质课', '讲座', '选课'],
             'academic' => const [
               '教务',
               '本科',
@@ -143,7 +147,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'classroom' => const ['空教室', '自习'],
             'cgyy' => const ['研讨室', '场馆'],
             'campus-card' => const ['校园卡', '余额'],
-            'network-account' => const ['网费', '流量', '校园网', '云盘', '未读邮件'],
+            'network-account' => const ['网费', '流量', '校园网', '网络账户'],
             'bhpan' => const ['北航云盘', '云盘', '网盘', 'bhpan', '文件', '分享链接', '秒传'],
             'finance-incomes' => const ['财务', '助研', '津贴', '助学金', '劳务费'],
             'notices' => const ['通知', '公告'],
@@ -286,7 +290,21 @@ class ServiceSearchContent extends StatelessWidget {
                           entry.destination == null &&
                               workspace.capabilities.studentServiceLinks == null
                           ? null
-                          : const Icon(CupertinoIcons.chevron_right),
+                          : entry.destination == null
+                          ? Icon(
+                              CupertinoIcons.arrow_up_right_square,
+                              size: GinkgoIconTokens.glyphMd,
+                              color: CupertinoColors.secondaryLabel.resolveFrom(
+                                context,
+                              ),
+                            )
+                          : Icon(
+                              CupertinoIcons.chevron_right,
+                              size: GinkgoIconTokens.chevron,
+                              color: CupertinoColors.tertiaryLabel.resolveFrom(
+                                context,
+                              ),
+                            ),
                       onTap:
                           entry.destination == null &&
                               workspace.capabilities.studentServiceLinks == null

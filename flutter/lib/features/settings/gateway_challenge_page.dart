@@ -218,9 +218,9 @@ class _GatewayChallengePageState extends State<GatewayChallengePage> {
               Semantics(
                 liveRegion: true,
                 child: AppleListTile(
-                  leading: const Icon(
+                  leading: Icon(
                     CupertinoIcons.exclamationmark_triangle,
-                    color: AppleDesign.statusDanger,
+                    color: AppleDesign.statusDanger.resolveFrom(context),
                   ),
                   title: Text(error!),
                 ),

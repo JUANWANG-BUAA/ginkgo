@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 
+import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_controls.dart';
 import 'package:ginkgo_mirror/widgets/apple_surfaces.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
@@ -46,9 +47,19 @@ class AppleRefreshPageHeader extends StatelessWidget {
             label: refreshLabel!,
             busy: busy,
             onPressed: busy || onRefresh == null ? null : () => onRefresh!(),
-            child: busy
-                ? const GinkgoActivity(size: 17)
-                : const Icon(CupertinoIcons.refresh, size: 24),
+            child: TweenAnimationBuilder<double>(
+              key: ValueKey(busy),
+              tween: Tween<double>(begin: 0.86, end: 1.0),
+              duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
+              curve: GinkgoMotion.spring,
+              builder: (context, value, child) => Opacity(
+                opacity: value.clamp(0.0, 1.0),
+                child: Transform.scale(scale: value, child: child),
+              ),
+              child: busy
+                  ? const GinkgoActivity(size: 17)
+                  : const Icon(CupertinoIcons.refresh, size: 22),
+            ),
           ),
   );
 }

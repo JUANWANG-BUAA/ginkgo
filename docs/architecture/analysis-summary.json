@@ -1,14 +1,14 @@
 {
-  "revision": "bb33fcca0dbe7ed7fe37d036f7597d0856333715",
-  "sourceFingerprint": "8dd53e89af1a73581aac0a2a539590b61eac710b4003414381ee807a7c578569",
+  "revision": "2a6c460e4cbe62b878835f6790d9ad218c55c311",
+  "sourceFingerprint": "591ae8626938d2b6d03ec1085930c92d2d9ea544bcfe33b977d98ee6c62cab59",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.100.1 (20ddd0171 2026-11-25)",
     "kotlin": "ast-grep 0.51.4"
   },
   "files": {
-    "dart": 420,
-    "rust": 270,
+    "dart": 430,
+    "rust": 274,
     "kotlin": 14
   },
   "rustConfiguration": {
@@ -28,12 +28,12 @@
     "rustUnprepared": [
       {
         "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
-        "name": "new",
+        "name": "validate_account",
         "reason": "prepareCallHierarchy returned no item"
       },
       {
         "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
-        "name": "validate_account",
+        "name": "new",
         "reason": "prepareCallHierarchy returned no item"
       },
       {
@@ -79,6 +79,111 @@
       {
         "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
         "name": "accounts",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "new",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "with_dir",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "key_path",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "data_path",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "ensure_vault_dir",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "read_regular_file",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "load_existing_key",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "load_or_create_key",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "read_vault_locked",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "write_vault_locked",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "load",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "supports_session_persistence",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "save",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "delete",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "accounts",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "split_key_material",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "seal_envelope",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "unseal_envelope",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "ct_eq",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "sha256",
+        "reason": "prepareCallHierarchy returned no item"
+      },
+      {
+        "file": "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs",
+        "name": "hmac_sha256",
         "reason": "prepareCallHierarchy returned no item"
       },
       {
@@ -139,17 +244,17 @@
     ],
     "ffiUnpaired": []
   },
-  "ffiPairs": 112,
+  "ffiPairs": 126,
   "counts": {
     "syntax-call": 1023,
-    "contains": 3454,
-    "reference": 27939,
-    "call": 25774,
-    "construct": 9560,
-    "invoke": 342,
-    "await": 750,
-    "implementation": 364,
-    "ffi-pair": 112
+    "contains": 3640,
+    "reference": 29363,
+    "call": 27465,
+    "construct": 9729,
+    "invoke": 382,
+    "await": 767,
+    "implementation": 382,
+    "ffi-pair": 126
   },
   "fileCycles": [],
   "directoryCycles": [

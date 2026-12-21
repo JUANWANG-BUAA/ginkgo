@@ -7,6 +7,7 @@ import 'package:ginkgo_mirror/features/bhpan/bhpan_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_hero_card.dart';
 
 /// Received share link opener and isolated share folder browser.
 class BhpanShareSection extends StatefulWidget {
@@ -14,6 +15,7 @@ class BhpanShareSection extends StatefulWidget {
     super.key,
     required this.controller,
     this.canSaveToPersonal = true,
+    this.canUpload = true,
     required this.onItemMore,
     required this.onSaveShareRoot,
     required this.onUploadToShare,
@@ -21,6 +23,7 @@ class BhpanShareSection extends StatefulWidget {
 
   final BhpanController controller;
   final bool canSaveToPersonal;
+  final bool canUpload;
   final ValueChanged<BhpanItem> onItemMore;
   final ValueChanged<BhpanItem> onSaveShareRoot;
   final VoidCallback onUploadToShare;
@@ -58,108 +61,160 @@ class _BhpanShareSectionState extends State<BhpanShareSection> {
     final controller = widget.controller;
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final accent = GinkgoColors.accent.resolveFrom(context);
     final share = controller.activeShare;
     final isDemo = controller.gateway?.isSyntheticDemo ?? false;
     final shareHost = controller.gateway?.shareHost ?? '';
+    final openButton = GinkgoActionButton(
+      buttonKey: const Key('bhpan-share-open-button'),
+      label: '打开分享',
+      icon: CupertinoIcons.link,
+      variant: GinkgoButtonVariant.primary,
+      compact: false,
+      expanded: true,
+      busy: controller.loadingShare,
+      onPressed: _open,
+    );
+    final closeButton = GinkgoActionButton(
+      buttonKey: const Key('bhpan-share-close-button'),
+      label: '关闭',
+      icon: CupertinoIcons.xmark,
+      variant: GinkgoButtonVariant.subtle,
+      compact: false,
+      onPressed: controller.closeActiveShare,
+    );
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         AppleSection(
           header: const Text('打开他人分享链接'),
-          footer: const Text('可直接粘贴含分享链接和提取码的整段消息'),
+          footer: const Text('可直接粘贴含分享链接和提取码的整段消息。'),
           children: [
             Padding(
               padding: GinkgoSpacing.edgeInsetsCard,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CupertinoTextField(
-                    key: const Key('bhpan-share-link-input'),
-                    controller: _linkController,
-                    placeholder: '粘贴分享链接、文案或标识',
-                    style: GinkgoTypography.callout.copyWith(color: labelColor),
-                    placeholderStyle: GinkgoTypography.callout.copyWith(
-                      color: CupertinoColors.placeholderText.resolveFrom(
-                        context,
+                  Semantics(
+                    label: '分享链接、文案或标识',
+                    child: CupertinoTextField(
+                      key: const Key('bhpan-share-link-input'),
+                      controller: _linkController,
+                      placeholder: '粘贴分享链接、文案或标识',
+                      textInputAction: TextInputAction.next,
+                      onSubmitted: (_) => _open(),
+                      style: GinkgoTypography.callout.copyWith(
+                        color: labelColor,
                       ),
-                    ),
-                    padding: GinkgoButtonTokens.paddingCompact,
-                    decoration: BoxDecoration(
-                      color: CupertinoColors.tertiarySystemFill.resolveFrom(
-                        context,
+                      placeholderStyle: GinkgoTypography.callout.copyWith(
+                        color: CupertinoColors.placeholderText.resolveFrom(
+                          context,
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(GinkgoRadii.button),
+                      padding: GinkgoButtonTokens.paddingCompact,
+                      decoration: BoxDecoration(
+                        color: CupertinoColors.tertiarySystemFill.resolveFrom(
+                          context,
+                        ),
+                        borderRadius: BorderRadius.circular(GinkgoRadii.button),
+                      ),
+                      clearButtonMode: OverlayVisibilityMode.editing,
                     ),
-                    clearButtonMode: OverlayVisibilityMode.editing,
                   ),
                   const SizedBox(height: GinkgoSpacing.sm),
-                  CupertinoTextField(
-                    key: const Key('bhpan-share-password-input'),
-                    controller: _passwordController,
-                    placeholder: controller.sharePasswordRequired
-                        ? '请输入提取码（必填）'
+                  Semantics(
+                    label: controller.sharePasswordRequired
+                        ? '提取码（必填）'
                         : '提取码（可选）',
-                    style: GinkgoTypography.callout.copyWith(color: labelColor),
-                    placeholderStyle: GinkgoTypography.callout.copyWith(
-                      color: CupertinoColors.placeholderText.resolveFrom(
-                        context,
+                    child: CupertinoTextField(
+                      key: const Key('bhpan-share-password-input'),
+                      controller: _passwordController,
+                      placeholder: controller.sharePasswordRequired
+                          ? '请输入提取码（必填）'
+                          : '提取码（可选）',
+                      textInputAction: TextInputAction.done,
+                      onSubmitted: (_) => _open(),
+                      style: GinkgoTypography.callout.copyWith(
+                        color: labelColor,
                       ),
-                    ),
-                    padding: GinkgoButtonTokens.paddingCompact,
-                    decoration: BoxDecoration(
-                      color: CupertinoColors.tertiarySystemFill.resolveFrom(
-                        context,
+                      placeholderStyle: GinkgoTypography.callout.copyWith(
+                        color: CupertinoColors.placeholderText.resolveFrom(
+                          context,
+                        ),
                       ),
-                      borderRadius: BorderRadius.circular(GinkgoRadii.button),
+                      padding: GinkgoButtonTokens.paddingCompact,
+                      decoration: BoxDecoration(
+                        color: CupertinoColors.tertiarySystemFill.resolveFrom(
+                          context,
+                        ),
+                        borderRadius: BorderRadius.circular(GinkgoRadii.button),
+                      ),
+                      clearButtonMode: OverlayVisibilityMode.editing,
                     ),
-                    clearButtonMode: OverlayVisibilityMode.editing,
                   ),
                   const SizedBox(height: GinkgoSpacing.md),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CupertinoButton.filled(
-                          key: const Key('bhpan-share-open-button'),
-                          minimumSize: const Size(
-                            GinkgoSpacing.touchTarget,
-                            GinkgoSpacing.touchTarget,
-                          ),
-                          onPressed: controller.loadingShare ? null : _open,
-                          child: Text(
-                            controller.loadingShare ? '正在打开…' : '打开分享',
-                          ),
-                        ),
-                      ),
-                      if (share != null) ...[
-                        const SizedBox(width: GinkgoSpacing.sm),
-                        CupertinoButton.tinted(
-                          key: const Key('bhpan-share-close-button'),
-                          minimumSize: const Size(
-                            GinkgoSpacing.touchTarget,
-                            GinkgoSpacing.touchTarget,
-                          ),
-                          onPressed: controller.closeActiveShare,
-                          child: const Text('关闭'),
-                        ),
-                      ],
-                    ],
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final stacked =
+                          share != null &&
+                          (constraints.maxWidth < 300 ||
+                              MediaQuery.textScalerOf(context).scale(1) > 1.35);
+                      if (stacked) {
+                        return Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            openButton,
+                            const SizedBox(height: GinkgoSpacing.sm),
+                            closeButton,
+                          ],
+                        );
+                      }
+                      return Row(
+                        children: [
+                          Expanded(child: openButton),
+                          if (share != null) ...[
+                            const SizedBox(width: GinkgoSpacing.sm),
+                            closeButton,
+                          ],
+                        ],
+                      );
+                    },
                   ),
-                  if (controller.shareError != null) ...[
+                  if (controller.shareError != null &&
+                      (share == null || controller.shareListing != null)) ...[
                     const SizedBox(height: GinkgoSpacing.sm),
-                    Text(
-                      controller.shareError!,
-                      key: const Key('bhpan-share-error'),
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: GinkgoColors.statusDanger.resolveFrom(context),
+                    Semantics(
+                      liveRegion: true,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Icon(
+                            CupertinoIcons.exclamationmark_circle_fill,
+                            size: GinkgoIconTokens.glyphSm,
+                            color: GinkgoColors.statusDanger.resolveFrom(
+                              context,
+                            ),
+                          ),
+                          const SizedBox(width: GinkgoSpacing.sm),
+                          Expanded(
+                            child: Text(
+                              controller.shareError!,
+                              key: const Key('bhpan-share-error'),
+                              style: GinkgoTypography.footnote.copyWith(
+                                color: GinkgoColors.statusDanger.resolveFrom(
+                                  context,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
                   if (isDemo && shareHost.isNotEmpty) ...[
                     const SizedBox(height: GinkgoSpacing.md),
                     Text(
-                      '仿真演示样例（点击即测）：',
+                      '离线演示样例（点击即测）：',
                       style: GinkgoTypography.footnote.copyWith(
                         color: secondaryColor,
                       ),
@@ -169,47 +224,32 @@ class _BhpanShareSectionState extends State<BhpanShareSection> {
                       spacing: GinkgoSpacing.sm,
                       runSpacing: GinkgoSpacing.xs,
                       children: [
-                        CupertinoButton.tinted(
+                        GinkgoActionButton(
                           key: const Key('bhpan-share-sample-demo01'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GinkgoSpacing.md,
-                            vertical: GinkgoSpacing.xs,
-                          ),
-                          minimumSize: const Size(
-                            GinkgoSpacing.touchTarget,
-                            GinkgoSpacing.touchTarget,
-                          ),
+                          label: '免密资料包',
+                          icon: CupertinoIcons.link,
+                          pill: true,
+                          variant: GinkgoButtonVariant.tinted,
                           onPressed: () =>
                               _fillDemo('https://$shareHost/link/DEMO01'),
-                          child: const Text('免密资料包'),
                         ),
-                        CupertinoButton.tinted(
+                        GinkgoActionButton(
                           key: const Key('bhpan-share-sample-demo02'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GinkgoSpacing.md,
-                            vertical: GinkgoSpacing.xs,
-                          ),
-                          minimumSize: const Size(
-                            GinkgoSpacing.touchTarget,
-                            GinkgoSpacing.touchTarget,
-                          ),
+                          label: '含提取码可上传',
+                          icon: CupertinoIcons.lock,
+                          pill: true,
+                          variant: GinkgoButtonVariant.tinted,
                           onPressed: () => _fillDemo(
                             '老师分享了作业目录：https://$shareHost/link/DEMO02 提取码：buaa',
                           ),
-                          child: const Text('含提取码可上传'),
                         ),
-                        CupertinoButton.tinted(
+                        GinkgoActionButton(
                           key: const Key('bhpan-share-sample-demo03'),
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GinkgoSpacing.md,
-                            vertical: GinkgoSpacing.xs,
-                          ),
-                          minimumSize: const Size(
-                            GinkgoSpacing.touchTarget,
-                            GinkgoSpacing.touchTarget,
-                          ),
+                          label: '单文件分享',
+                          icon: CupertinoIcons.doc_text,
+                          pill: true,
+                          variant: GinkgoButtonVariant.tinted,
                           onPressed: () => _fillDemo('DEMO03'),
-                          child: const Text('单文件分享'),
                         ),
                       ],
                     ),
@@ -254,7 +294,6 @@ class _BhpanShareSectionState extends State<BhpanShareSection> {
                           const GinkgoBadge(
                             label: '可下载',
                             icon: CupertinoIcons.arrow_down_circle,
-                            color: GinkgoColors.accent,
                           ),
                         if (share.canSave)
                           const GinkgoBadge(
@@ -282,34 +321,26 @@ class _BhpanShareSectionState extends State<BhpanShareSection> {
                       runSpacing: GinkgoSpacing.sm,
                       children: [
                         if (share.canSave && widget.canSaveToPersonal)
-                          CupertinoButton.filled(
-                            key: const Key('bhpan-share-save-root'),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: GinkgoSpacing.md,
-                              vertical: GinkgoSpacing.sm,
-                            ),
-                            minimumSize: const Size(
-                              GinkgoSpacing.touchTarget,
-                              GinkgoSpacing.touchTarget,
-                            ),
+                          GinkgoActionButton(
+                            buttonKey: const Key('bhpan-share-save-root'),
+                            label: '全部另存到我的云盘',
+                            icon: CupertinoIcons.folder_badge_plus,
+                            variant: GinkgoButtonVariant.primary,
+                            compact: false,
                             onPressed: () => widget.onSaveShareRoot(share.root),
-                            child: const Text('全部另存到我的云盘'),
                           ),
                         if (share.canUpload && share.root.isFolder)
-                          CupertinoButton.tinted(
-                            key: const Key('bhpan-share-upload'),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: GinkgoSpacing.md,
-                              vertical: GinkgoSpacing.sm,
-                            ),
-                            minimumSize: const Size(
-                              GinkgoSpacing.touchTarget,
-                              GinkgoSpacing.touchTarget,
-                            ),
-                            onPressed: controller.hasRunningTransfer
-                                ? null
-                                : widget.onUploadToShare,
-                            child: const Text('上传到此分享目录'),
+                          GinkgoActionButton(
+                            buttonKey: const Key('bhpan-share-upload'),
+                            label: '上传到此分享目录',
+                            icon: CupertinoIcons.cloud_upload_fill,
+                            variant: GinkgoButtonVariant.tinted,
+                            compact: false,
+                            onPressed:
+                                widget.canUpload &&
+                                    !controller.hasRunningTransfer
+                                ? widget.onUploadToShare
+                                : null,
                           ),
                       ],
                     ),
@@ -328,54 +359,47 @@ class _BhpanShareSectionState extends State<BhpanShareSection> {
               ),
               if (controller.shareBreadcrumbs.length > 1)
                 Padding(
-                  padding: GinkgoSpacing.edgeInsetsCard,
-                  child: Wrap(
-                    spacing: GinkgoSpacing.xs,
-                    crossAxisAlignment: WrapCrossAlignment.center,
-                    children: [
-                      for (
-                        var i = 0;
-                        i < controller.shareBreadcrumbs.length;
-                        i++
-                      ) ...[
-                        if (i > 0)
-                          Icon(
-                            CupertinoIcons.chevron_forward,
-                            size: GinkgoSpacing.md,
-                            color: secondaryColor,
-                          ),
-                        CupertinoButton(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GinkgoSpacing.xs,
-                          ),
-                          minimumSize: const Size(
-                            GinkgoSpacing.touchTarget,
-                            GinkgoSpacing.touchTarget,
-                          ),
-                          onPressed: i == controller.shareBreadcrumbs.length - 1
-                              ? null
-                              : () => controller.navigateShareBreadcrumb(i),
-                          child: Text(
-                            controller.shareBreadcrumbs[i].name,
-                            style: GinkgoTypography.footnote.copyWith(
-                              color: i == controller.shareBreadcrumbs.length - 1
-                                  ? labelColor
-                                  : accent,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
+                  padding: GinkgoSpacing.edgeInsetsListTile,
+                  child: BhpanBreadcrumbBar(
+                    breadcrumbs: controller.shareBreadcrumbs,
+                    keyPrefix: 'bhpan-share-crumb',
+                    onSelect: controller.navigateShareBreadcrumb,
+                    onNavigateUp: () => controller.navigateShareBreadcrumb(
+                      controller.shareBreadcrumbs.length - 2,
+                    ),
                   ),
                 ),
-              for (final item in controller.visibleShareItems)
-                BhpanItemTile(
-                  item: item,
-                  onTap: item.isFolder
-                      ? () => controller.enterShareFolder(item)
-                      : () => widget.onItemMore(item),
-                  onMore: () => widget.onItemMore(item),
-                ),
+              if (controller.loadingShare && controller.shareListing == null)
+                const SectionFeedback(
+                  loading: true,
+                  label: '正在读取分享子目录',
+                  hasData: false,
+                )
+              else if (controller.shareListing == null &&
+                  controller.shareError != null)
+                InlineStatusBanner(
+                  key: const Key('bhpan-share-error'),
+                  message: controller.shareError!,
+                  isError: true,
+                  onRetry: controller.loadingShare
+                      ? null
+                      : controller.refreshActiveShareFolder,
+                )
+              else if (controller.visibleShareItems.isEmpty)
+                const AppleEmptyState(
+                  icon: CupertinoIcons.folder,
+                  title: '分享目录为空',
+                  description: '当前文件夹中暂无可浏览的内容。',
+                )
+              else
+                for (final item in controller.visibleShareItems)
+                  BhpanItemTile(
+                    item: item,
+                    onTap: item.isFolder
+                        ? () => controller.enterShareFolder(item)
+                        : () => widget.onItemMore(item),
+                    onMore: () => widget.onItemMore(item),
+                  ),
             ],
           ),
         ],

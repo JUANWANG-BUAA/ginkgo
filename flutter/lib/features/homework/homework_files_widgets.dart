@@ -292,18 +292,13 @@ class HomeworkSubmitActions extends StatelessWidget {
             ),
           ),
           const SizedBox(height: GinkgoSpacing.md),
-          CupertinoButton.filled(
-            minimumSize: GinkgoButtonTokens.minTarget,
-            padding: GinkgoButtonTokens.paddingStandard,
+          GinkgoActionButton(
+            label: '选择并上传文件',
+            icon: CupertinoIcons.cloud_upload_fill,
+            variant: GinkgoButtonVariant.primary,
+            compact: false,
+            expanded: true,
             onPressed: disabled ? null : onUpload,
-            child: const Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(CupertinoIcons.cloud_upload_fill, size: GinkgoIconTokens.glyphMd),
-                SizedBox(width: GinkgoSpacing.sm),
-                Text('选择并上传文件'),
-              ],
-            ),
           ),
           if (receipt != null) ...[
             const SizedBox(height: GinkgoSpacing.md),
@@ -353,11 +348,13 @@ class HomeworkSubmitActions extends StatelessWidget {
           ],
           if (receipt != null && !uncertain) ...[
             const SizedBox(height: GinkgoSpacing.md),
-            CupertinoButton.filled(
-              minimumSize: GinkgoButtonTokens.minTarget,
-              padding: GinkgoButtonTokens.paddingStandard,
+            GinkgoActionButton(
+              label: '提交作业',
+              icon: CupertinoIcons.paperplane_fill,
+              variant: GinkgoButtonVariant.primary,
+              compact: false,
+              expanded: true,
               onPressed: disabled ? null : onSubmit,
-              child: const Text('提交作业'),
             ),
           ],
         ],
@@ -419,12 +416,12 @@ class HomeworkFeedbackNote extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       if (data.returned)
-        const AppleListTile(
+        AppleListTile(
           leading: Icon(
             CupertinoIcons.exclamationmark_triangle_fill,
-            color: AppleDesign.statusDanger,
+            color: AppleDesign.statusDanger.resolveFrom(context),
           ),
-          title: Text('作业已退回，请查看教师要求'),
+          title: const Text('作业已退回，请查看教师要求'),
         ),
       if (data.text?.isNotEmpty == true)
         Padding(padding: GinkgoSpacing.edgeInsetsCard, child: Text(data.text!)),

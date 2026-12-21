@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 
 /// Attached to each tab's first route, so detail routes and dialogs retain
 /// their own back behavior. The exit window never survives leaving the tab.
@@ -59,15 +60,18 @@ class WorkspaceBackHint extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: controller,
-    builder: (context, _) {
-      return controller.exitArmed
-          ? Positioned(
-              bottom: MediaQuery.paddingOf(context).bottom + 72,
-              left: 32,
-              right: 32,
-              child: IgnorePointer(
-                child: Center(
-                  child: Semantics(
+    builder: (context, _) => Positioned(
+      bottom: MediaQuery.paddingOf(context).bottom + 72,
+      left: 32,
+      right: 32,
+      child: IgnorePointer(
+        child: Center(
+          child: GinkgoReveal(
+            visible: controller.exitArmed,
+            duration: GinkgoMotion.micro,
+            alignment: Alignment.bottomCenter,
+            child: controller.exitArmed
+                ? Semantics(
                     liveRegion: true,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -76,20 +80,24 @@ class WorkspaceBackHint extends StatelessWidget {
                         borderRadius: BorderRadius.circular(GinkgoRadii.group),
                         border: Border.all(
                           color: CupertinoColors.separator.resolveFrom(context),
-                          width: 0.5,
+                          width: GinkgoSpacing.hairline,
                         ),
+                        boxShadow: GinkgoElevation.md,
                       ),
                       child: const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: GinkgoSpacing.lg, vertical: GinkgoSpacing.inset),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: GinkgoSpacing.lg,
+                          vertical: GinkgoSpacing.inset,
+                        ),
                         child: Text('再返回一次退出 Ginkgo'),
                       ),
                     ),
-                  ),
-                ),
-              ),
-            )
-          : const SizedBox.shrink();
-    },
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ),
+      ),
+    ),
   );
 }
 

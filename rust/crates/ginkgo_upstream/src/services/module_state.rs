@@ -101,6 +101,23 @@ impl Drop for InFlightSilentLoginGuard<'_> {
 /// Ephemeral per-module tokens bound to a single authenticated `(generation, route)`
 /// scope. Accessing with a new generation or route automatically discards stale
 /// tokens from prior logins, sign-outs, or route switches.
+#[derive(Clone)]
+pub(crate) struct BhpanShareAuth {
+    pub share_id: String,
+    pub root_id: String,
+    pub token: String,
+}
+
+impl std::fmt::Debug for BhpanShareAuth {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("BhpanShareAuth")
+            .field("share_id", &self.share_id)
+            .field("root_id", &self.root_id)
+            .field("token", &"<redacted>")
+            .finish()
+    }
+}
+
 #[derive(Default)]
 pub(crate) struct ModuleTokens {
     pub iclass: Option<IClassSession>,
@@ -111,6 +128,10 @@ pub(crate) struct ModuleTokens {
     pub graduate_schedule: bool,
     /// Isolated in-memory print-station cookies scoped to `(generation, route)`.
     pub cloud_print_cookies: Option<SessionCookies>,
+    /// Isolated in-memory AnyShare OAuth2 Bearer token scoped to `(generation, route)`.
+    pub bhpan_token: Option<String>,
+    /// Isolated in-memory received-share link token scoped to `(generation, route)`.
+    pub bhpan_share_auth: Option<BhpanShareAuth>,
 }
 
 #[derive(Default)]
@@ -152,6 +173,10 @@ pub(crate) struct ModuleRuntimeState {
     pub cloud_print_auth_gate: tokio::sync::Mutex<()>,
     /// Serializes non-idempotent cloud-print uploads and deletions.
     pub cloud_print_write_gate: tokio::sync::Mutex<()>,
+    /// Serializes isolated Bhpan Direct OAuth2 token acquisition.
+    pub bhpan_auth_gate: tokio::sync::Mutex<()>,
+    /// Serializes non-idempotent Bhpan mutations and uploads.
+    pub bhpan_write_gate: tokio::sync::Mutex<()>,
     /// Bounded ledger of authorized same-account `silent_login()` generation
     /// transitions so concurrent reads reconcile cleanly without loosening
     /// sign-out / account-switch / `A -> B -> A` fail-closed isolation.
@@ -169,6 +194,8 @@ impl ModuleRuntimeState {
             scoped.value.cgyy_token = None;
             scoped.value.cgyy_booking = None;
             scoped.value.cloud_print_cookies = None;
+            scoped.value.bhpan_token = None;
+            scoped.value.bhpan_share_auth = None;
         }
         *self.checkin_progress.lock() = Default::default();
     }

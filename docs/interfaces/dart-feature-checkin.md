@@ -46,11 +46,11 @@
 ## features/checkin/checkin_qr_sheet.dart
 
 - `class CheckinQrSheet extends StatefulWidget` — Live classroom QR modal for scanning in 智慧北航 (either from another screen,
-  <sub>class · features/checkin/checkin_qr_sheet.dart:20</sub>
-    - `const CheckinQrSheet({ super.key, required this.course, required this.dateLabel, required this.service, required this.platformActions, required this.isContextValid, required this.onVerifySigned, });`  <sub>:21</sub>
-    - `final bool Function() isContextValid;`  <sub>:35</sub>
-    - `final Future<bool> Function() onVerifySigned;`  <sub>:36</sub>
-    - `State<CheckinQrSheet> createState() => …`  <sub>:39</sub>
+  <sub>class · features/checkin/checkin_qr_sheet.dart:19</sub>
+    - `const CheckinQrSheet({ super.key, required this.course, required this.dateLabel, required this.service, required this.platformActions, required this.isContextValid, required this.onVerifySigned, });`  <sub>:20</sub>
+    - `final bool Function() isContextValid;`  <sub>:34</sub>
+    - `final Future<bool> Function() onVerifySigned;`  <sub>:35</sub>
+    - `State<CheckinQrSheet> createState() => …`  <sub>:38</sub>
 
 ## features/checkin/checkin_widgets.dart
 

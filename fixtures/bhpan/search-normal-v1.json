@@ -1,0 +1,48 @@
+{
+  "contract": "bhpan.search",
+  "version": 1,
+  "source": "synthetic",
+  "input": {
+    "hits": 2,
+    "next": 2,
+    "files": [
+      {
+        "doc_id": "gns://SYNTH-ROOT/FILE2",
+        "basename": "操作系统复习",
+        "extension": ".pdf",
+        "parent_path": "个人文档/课程资料",
+        "size": 524288,
+        "modified_at": 1760500000,
+        "doc_lib_type": "user_doc_lib",
+        "highlight": {
+          "basename": [
+            "<em>操作系统</em>复习"
+          ]
+        }
+      }
+    ]
+  },
+  "expected": {
+    "result": {
+      "hits": [
+        {
+          "item": {
+            "id": "gns://SYNTH-ROOT/FILE2",
+            "name": "操作系统复习.pdf",
+            "kind": "File",
+            "size_bytes": 524288,
+            "created_at": null,
+            "modified_at": 1760500000,
+            "scope": "Personal",
+            "parent_path": "个人文档/课程资料",
+            "rev": null
+          },
+          "parent_path": "个人文档/课程资料",
+          "highlight_name": "操作系统复习"
+        }
+      ],
+      "total": 2,
+      "has_more": false
+    }
+  }
+}

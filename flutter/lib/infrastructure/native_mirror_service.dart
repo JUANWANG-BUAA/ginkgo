@@ -11,6 +11,7 @@ import 'learning_snapshot_store.dart';
 import 'local_feature_file_store.dart';
 import 'native_academic.dart';
 import 'native_auth_challenge.dart';
+import 'native_bhpan.dart';
 import 'native_campus_activities.dart';
 import 'native_campus_info.dart';
 import 'native_career.dart';
@@ -48,6 +49,7 @@ final class NativeMirrorService
         NativeLibrary,
         NativeLibraryLoans,
         NativeCloudPrint,
+        NativeBhpan,
         NativeFinance,
         NativeNetworkAccount,
         NativeEvaluation,

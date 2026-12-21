@@ -1,5 +1,7 @@
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show TargetPlatform;
+
 import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 
@@ -8,6 +10,16 @@ const String kBhpanOfficialServiceId = 'official-bhpan';
 
 /// Single-request upload ceiling before switching to 20 MiB multipart parts.
 const int kBhpanSingleUploadMaxBytes = 100 * 1024 * 1024;
+
+/// Phase 1 Android in-memory SAF save limit (matches `HomeworkFileSaver.LIMIT`).
+/// Desktop platforms (macOS/Windows) support up to [kBhpanSingleUploadMaxBytes].
+const int kBhpanAndroidDownloadMaxBytes = 20 * 1024 * 1024;
+
+/// Returns the Phase 1 maximum local download/save size for [platform].
+int bhpanMaxDownloadBytesForPlatform(TargetPlatform platform) =>
+    platform == TargetPlatform.android
+    ? kBhpanAndroidDownloadMaxBytes
+    : kBhpanSingleUploadMaxBytes;
 
 /// Fixed multipart chunk size (20 MiB).
 const int kBhpanMultipartChunkBytes = 20 * 1024 * 1024;
@@ -50,6 +62,14 @@ enum BhpanScope {
 
   bool get isPersonalWritable => this == BhpanScope.personal;
   bool get isReadOnlyRecycle => this == BhpanScope.recycle;
+
+  BhpanRootKind? get rootKind => switch (this) {
+    BhpanScope.personal => BhpanRootKind.personal,
+    BhpanScope.shared => BhpanRootKind.shared,
+    BhpanScope.department => BhpanRootKind.department,
+    BhpanScope.group => BhpanRootKind.group,
+    BhpanScope.receivedShare || BhpanScope.recycle => null,
+  };
 }
 
 enum BhpanSortField {
@@ -59,6 +79,29 @@ enum BhpanSortField {
 
   const BhpanSortField(this.label);
   final String label;
+}
+
+/// Sorts BUAA Cloud Drive items with folders always preceding files.
+List<BhpanItem> sortBhpanItems(
+  List<BhpanItem> raw, {
+  required BhpanSortField field,
+  required bool ascending,
+}) {
+  final copy = List<BhpanItem>.of(raw);
+  copy.sort((a, b) {
+    if (a.isFolder != b.isFolder) return a.isFolder ? -1 : 1;
+    final cmp = switch (field) {
+      BhpanSortField.name => a.name.toLowerCase().compareTo(
+        b.name.toLowerCase(),
+      ),
+      BhpanSortField.modified => (a.modifiedAt ?? 0).compareTo(
+        b.modifiedAt ?? 0,
+      ),
+      BhpanSortField.size => (a.sizeBytes ?? -1).compareTo(b.sizeBytes ?? -1),
+    };
+    return ascending ? cmp : -cmp;
+  });
+  return List.unmodifiable(copy);
 }
 
 enum BhpanUploadChannel {
@@ -243,6 +286,7 @@ class BhpanTransferTask {
     required this.phase,
     required this.transferredBytes,
     required this.totalBytes,
+    this.canCancel = true,
     this.channel,
     this.message,
   });
@@ -253,6 +297,7 @@ class BhpanTransferTask {
   final BhpanTransferPhase phase;
   final int transferredBytes;
   final int totalBytes;
+  final bool canCancel;
   final BhpanUploadChannel? channel;
   final String? message;
 
@@ -265,6 +310,7 @@ class BhpanTransferTask {
     BhpanTransferPhase? phase,
     int? transferredBytes,
     int? totalBytes,
+    bool? canCancel,
     BhpanUploadChannel? channel,
     String? message,
   }) => BhpanTransferTask(
@@ -274,6 +320,7 @@ class BhpanTransferTask {
     phase: phase ?? this.phase,
     transferredBytes: transferredBytes ?? this.transferredBytes,
     totalBytes: totalBytes ?? this.totalBytes,
+    canCancel: canCancel ?? this.canCancel,
     channel: channel ?? this.channel,
     message: message ?? this.message,
   );
@@ -461,6 +508,7 @@ typedef BhpanUploadProgressCallback = void Function(
 /// received share links + file mutations).
 abstract interface class BhpanGateway {
   bool get isSyntheticDemo;
+  bool get supportsUploadCancellation;
   String get shareHost;
 
   Future<BhpanQuotaRead> loadBhpanQuota();
@@ -492,18 +540,24 @@ abstract interface class BhpanGateway {
   });
   Future<MutationResponse> renameBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String newName,
   });
   Future<MutationResponse> moveBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String destParentId,
   });
   Future<MutationResponse> copyBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String destParentId,
     bool fromShare = false,
   });
-  Future<MutationResponse> deleteBhpanItem(String itemId);
+  Future<MutationResponse> deleteBhpanItem(
+    String itemId, {
+    required BhpanItemKind kind,
+  });
   Future<MutationResponse> uploadBhpanFile({
     required String parentId,
     required BhpanScope scope,

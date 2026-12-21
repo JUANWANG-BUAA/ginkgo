@@ -195,6 +195,7 @@ mod lifecycle_tests;
 
 pub mod academic;
 pub mod auth_challenge;
+pub mod bhpan;
 pub mod bykc;
 pub mod campus_info;
 pub mod cgyy;

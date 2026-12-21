@@ -4,6 +4,9 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
+export 'package:ginkgo_mirror/widgets/ginkgo_button.dart';
+export 'package:ginkgo_mirror/widgets/ginkgo_icon_button.dart';
+
 /// Shared visual surface for standalone cards and grouped panels.
 class GinkgoCard extends StatelessWidget {
   const GinkgoCard({
@@ -64,137 +67,6 @@ class GinkgoCard extends StatelessWidget {
       );
     }
     return margin == null ? body : Padding(padding: margin!, child: body);
-  }
-}
-
-/// Visual prominence levels for [GinkgoActionButton].
-enum GinkgoButtonVariant { primary, tinted, subtle }
-
-/// Token-driven action button and selectable filter chip with a guaranteed
-/// 48dp hit target, consistent icon-label rhythm, and unified radius.
-class GinkgoActionButton extends StatelessWidget {
-  const GinkgoActionButton({
-    super.key,
-    required this.label,
-    required this.onPressed,
-    this.icon,
-    this.variant = GinkgoButtonVariant.tinted,
-    this.tint,
-    this.selected = false,
-    this.compact = true,
-    this.pill = false,
-  });
-
-  final String label;
-  final VoidCallback? onPressed;
-  final IconData? icon;
-  final GinkgoButtonVariant variant;
-  final Color? tint;
-  final bool selected;
-  final bool compact;
-  final bool pill;
-
-  @override
-  Widget build(BuildContext context) {
-    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    final resolvedTint = CupertinoDynamicColor.resolve(
-      tint ?? CupertinoTheme.of(context).primaryColor,
-      context,
-    );
-    final labelColor = switch (variant) {
-      GinkgoButtonVariant.primary => CupertinoDynamicColor.resolve(
-        CupertinoTheme.of(context).primaryContrastingColor,
-        context,
-      ),
-      GinkgoButtonVariant.tinted => resolvedTint,
-      GinkgoButtonVariant.subtle =>
-        selected
-            ? resolvedTint
-            : CupertinoColors.secondaryLabel.resolveFrom(context),
-    };
-    final fillColor = switch (variant) {
-      GinkgoButtonVariant.primary => resolvedTint,
-      GinkgoButtonVariant.tinted => resolvedTint.withValues(
-        alpha: GinkgoButtonTokens.tintedFillAlpha(dark, selected: selected),
-      ),
-      GinkgoButtonVariant.subtle =>
-        (selected
-                ? resolvedTint
-                : CupertinoColors.label.resolveFrom(context))
-            .withValues(
-              alpha: GinkgoButtonTokens.subtleFillAlpha(
-                dark,
-                selected: selected,
-              ),
-            ),
-    };
-    final borderColor = switch (variant) {
-      GinkgoButtonVariant.primary => null,
-      GinkgoButtonVariant.tinted => resolvedTint.withValues(
-        alpha: selected ? (dark ? 0.45 : 0.30) : (dark ? 0.24 : 0.14),
-      ),
-      GinkgoButtonVariant.subtle =>
-        selected
-            ? resolvedTint.withValues(alpha: dark ? 0.36 : 0.24)
-            : GinkgoSurfaceTokens.borderColor(context),
-    };
-    final radius = pill
-        ? GinkgoButtonTokens.chipRadius
-        : GinkgoButtonTokens.actionRadius;
-
-    return PressFeedback(
-      enabled: onPressed != null,
-      child: CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: GinkgoButtonTokens.minTarget,
-        onPressed: onPressed,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: fillColor,
-            borderRadius: BorderRadius.circular(radius),
-            border: borderColor == null
-                ? null
-                : Border.all(
-                    color: borderColor,
-                    width: GinkgoSurfaceTokens.borderWidth,
-                  ),
-          ),
-          child: Padding(
-            padding: compact
-                ? GinkgoButtonTokens.paddingCompact
-                : GinkgoButtonTokens.paddingStandard,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[
-                  Icon(
-                    icon,
-                    size: GinkgoIconTokens.glyphSm,
-                    color: labelColor,
-                  ),
-                  const SizedBox(width: GinkgoSpacing.small),
-                ],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style:
-                        (compact
-                                ? GinkgoTypography.footnote
-                                : GinkgoTypography.callout)
-                            .copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: labelColor,
-                            ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
   }
 }
 

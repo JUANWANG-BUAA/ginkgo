@@ -1,6 +1,5 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart' show Tooltip;
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
@@ -86,27 +85,14 @@ Widget workspaceBrandIdentity(
           ),
         ),
         if (onCollapseSidebar != null)
-          Tooltip(
-            message: defaultTargetPlatform == TargetPlatform.macOS
+          GinkgoIconButton(
+            buttonKey: const Key('desktop-sidebar-collapse'),
+            icon: CupertinoIcons.sidebar_left,
+            label: defaultTargetPlatform == TargetPlatform.macOS
                 ? '收起侧栏 (⌘\\)'
                 : '收起侧栏 (Ctrl+\\)',
-            child: MouseRegion(
-              cursor: SystemMouseCursors.click,
-              child: CupertinoButton(
-                key: const Key('desktop-sidebar-collapse'),
-                padding: const EdgeInsets.all(GinkgoSpacing.small),
-                minimumSize: const Size(
-                  GinkgoLayout.desktopToolbarButtonWidth,
-                  GinkgoLayout.desktopToolbarButtonHeight,
-                ),
-                onPressed: onCollapseSidebar,
-                child: Icon(
-                  CupertinoIcons.sidebar_left,
-                  size: GinkgoIconTokens.glyphMd,
-                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                ),
-              ),
-            ),
+            variant: GinkgoIconButtonVariant.ghost,
+            onPressed: onCollapseSidebar,
           ),
       ],
     ),
@@ -116,60 +102,91 @@ Widget workspaceBrandIdentity(
 Widget workspaceSidebarSearchTrigger(
   BuildContext context, {
   required VoidCallback onPressed,
-}) {
-  final shortcut = defaultTargetPlatform == TargetPlatform.macOS
-      ? '⌘K'
-      : 'Ctrl+K';
-  return Padding(
-    padding: GinkgoSpacing.edgeInsetsDesktopSidebarSearch,
-    child: MouseRegion(
-      cursor: SystemMouseCursors.click,
-      child: CupertinoButton(
-        key: const Key('desktop-sidebar-command-trigger'),
-        padding: EdgeInsets.zero,
-        onPressed: onPressed,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-            borderRadius: BorderRadius.circular(GinkgoRadii.button),
-            border: Border.all(
-              color: GinkgoSurfaceTokens.borderColor(context),
-              width: GinkgoSpacing.hairline,
-            ),
-          ),
-          child: Padding(
-            padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
-            child: Row(
-              children: [
-                Icon(
-                  CupertinoIcons.search,
-                  size: GinkgoIconTokens.glyphSm,
-                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                ),
-                const SizedBox(width: GinkgoSpacing.sm),
-                Expanded(
-                  child: Text(
-                    '快速跳转…',
-                    style: GinkgoTypography.caption.copyWith(
-                      color: CupertinoColors.secondaryLabel.resolveFrom(
+}) => _SidebarSearchTrigger(onPressed: onPressed);
+
+class _SidebarSearchTrigger extends StatefulWidget {
+  const _SidebarSearchTrigger({required this.onPressed});
+  final VoidCallback onPressed;
+
+  @override
+  State<_SidebarSearchTrigger> createState() => _SidebarSearchTriggerState();
+}
+
+class _SidebarSearchTriggerState extends State<_SidebarSearchTrigger> {
+  bool _hovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final shortcut = defaultTargetPlatform == TargetPlatform.macOS
+        ? '⌘K'
+        : 'Ctrl+K';
+    final fill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    return Padding(
+      padding: GinkgoSpacing.edgeInsetsDesktopSidebarSearch,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: CupertinoButton(
+          key: const Key('desktop-sidebar-command-trigger'),
+          padding: EdgeInsets.zero,
+          pressedOpacity: 1.0,
+          onPressed: widget.onPressed,
+          child: AnimatedContainer(
+            duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
+            curve: GinkgoMotion.decelerate,
+            decoration: BoxDecoration(
+              color: _hovered
+                  ? Color.alphaBlend(
+                      fill.withValues(alpha: 0.45),
+                      GinkgoColors.secondaryGroupedBackground.resolveFrom(
                         context,
+                      ),
+                    )
+                  : fill,
+              borderRadius: BorderRadius.circular(GinkgoRadii.button),
+              border: Border.all(
+                color: GinkgoSurfaceTokens.borderColor(
+                  context,
+                  emphasized: _hovered,
+                ),
+                width: GinkgoSpacing.hairline,
+              ),
+            ),
+            child: Padding(
+              padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
+              child: Row(
+                children: [
+                  Icon(
+                    CupertinoIcons.search,
+                    size: GinkgoIconTokens.glyphSm,
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  ),
+                  const SizedBox(width: GinkgoSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      '快速跳转…',
+                      style: GinkgoTypography.caption.copyWith(
+                        color: CupertinoColors.secondaryLabel.resolveFrom(
+                          context,
+                        ),
                       ),
                     ),
                   ),
-                ),
-                Text(
-                  shortcut,
-                  style: GinkgoTypography.caption2.copyWith(
-                    color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                  Text(
+                    shortcut,
+                    style: GinkgoTypography.caption2.copyWith(
+                      color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 Widget workspaceSidebarSectionHeader(
@@ -200,10 +217,10 @@ Widget workspaceSidebarSectionHeader(
             ),
           ),
         ),
-        Icon(
-          collapsed ? CupertinoIcons.chevron_right : CupertinoIcons.chevron_down,
+        GinkgoRotateChevron(
+          rotated: !collapsed,
+          icon: CupertinoIcons.chevron_right,
           size: GinkgoIconTokens.glyphXs,
-          color: CupertinoColors.tertiaryLabel.resolveFrom(context),
         ),
       ],
     ),

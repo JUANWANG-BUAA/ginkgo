@@ -26,17 +26,17 @@
 ## features/cgyy/cgyy_booking_fields.dart
 
 - `class CgyyBookingTextField extends StatelessWidget` — A labelled booking field. The label doubles as the placeholder and as the
-  <sub>class · features/cgyy/cgyy_booking_fields.dart:11</sub>
-    - `const CgyyBookingTextField({ super.key, required this.label, required this.controller, this.number = false, this.multiline = false, this.enabled = true, });`  <sub>:12</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:25</sub>
+  <sub>class · features/cgyy/cgyy_booking_fields.dart:10</sub>
+    - `const CgyyBookingTextField({ super.key, required this.label, required this.controller, this.number = false, this.multiline = false, this.enabled = true, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:24</sub>
 - `class CgyyParticipantStepper extends StatelessWidget` — The participant counter. The stepper never leaves the 1–100 range the
-  <sub>class · features/cgyy/cgyy_booking_fields.dart:45</sub>
-    - `const CgyyParticipantStepper({ super.key, required this.value, required this.onChanged, this.enabled = true, });`  <sub>:46</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:57</sub>
+  <sub>class · features/cgyy/cgyy_booking_fields.dart:44</sub>
+    - `const CgyyParticipantStepper({ super.key, required this.value, required this.onChanged, this.enabled = true, });`  <sub>:45</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:56</sub>
 - `class CgyyPurposePicker extends StatelessWidget` — The activity type picker. The anchored menu keeps every option above the
-  <sub>class · features/cgyy/cgyy_booking_fields.dart:88</sub>
-    - `const CgyyPurposePicker({ super.key, required this.purposes, required this.purposeId, required this.onChanged, this.enabled = true, });`  <sub>:89</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:102</sub>
+  <sub>class · features/cgyy/cgyy_booking_fields.dart:83</sub>
+    - `const CgyyPurposePicker({ super.key, required this.purposes, required this.purposeId, required this.onChanged, this.enabled = true, });`  <sub>:84</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:97</sub>
 
 ## features/cgyy/cgyy_booking_form.dart
 
@@ -119,11 +119,11 @@
 - `class CgyyOrderManageSection extends StatelessWidget` — The bookings that may still be cancelled. The school decides which ones
   <sub>class · features/cgyy/cgyy_day_view.dart:216</sub>
     - `const CgyyOrderManageSection({ super.key, required this.orders, required this.enabled, required this.onCancel, });`  <sub>:217</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:228</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:228</sub>
 - `Future<DateTime?> cgyyPickDate(BuildContext context, DateTime initial) async {…}` — The date picker of the day page. Returns the picked date, or null when the
-  <sub>function · features/cgyy/cgyy_day_view.dart:245</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:248</sub>
 - `String cgyyDisplayDate(String value) {…}` — The school date plus its weekday, shown wherever a raw date is presented.
-  <sub>function · features/cgyy/cgyy_day_view.dart:293</sub>
+  <sub>function · features/cgyy/cgyy_day_view.dart:296</sub>
 
 ## features/cgyy/cgyy_gateway.dart
 

@@ -30,7 +30,7 @@ test-support = []
 default = []
 network = ["dep:reqwest", "tokio/rt", "tokio/rt-multi-thread", "tokio/time"]
 
-[target.'cfg(any(target_os = "windows", target_os = "macos"))'.dependencies]
+[target.'cfg(target_os = "windows")'.dependencies]
 keyring = { version = "3.6", default-features = false, features = ["apple-native", "windows-native"] }
 
 [target.'cfg(target_os = "android")'.dependencies]

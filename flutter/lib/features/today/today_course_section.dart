@@ -6,6 +6,7 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/checkin_visibility.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'today_action_row.dart';
@@ -174,32 +175,46 @@ class TodayCourseSection extends StatelessWidget {
                       ),
                     ),
                   ),
-                  Icon(
-                    expanded
-                        ? CupertinoIcons.chevron_up
-                        : CupertinoIcons.chevron_down,
+                  GinkgoRotateChevron(
+                    rotated: expanded,
+                    icon: CupertinoIcons.chevron_down,
+                    rotatedTurns: 0.5,
                     size: GinkgoIconTokens.glyphSm,
+                    color: CupertinoTheme.of(context).primaryColor,
                   ),
                 ],
               ),
             ),
           ),
-          if (expanded)
-            for (final (index, course) in courses.indexed) ...[
-              const TodayVisualDivider(),
-              TodayCourseRow(
-                key: Key('today-course-$index-${course.name}'),
-                course: course,
-                status:
-                    TodayCourseWindow.parse(
-                      data.date,
-                      course.time,
-                    )?.status(now) ??
-                    '时间待确认',
-                checkin: matchCheckInForTodayCourse(course, checkinCourses),
-                onOpenCheckIn: onOpenCheckIn,
-              ),
-            ],
+          GinkgoReveal(
+            visible: expanded,
+            child: expanded
+                ? Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final (index, course) in courses.indexed) ...[
+                        const TodayVisualDivider(),
+                        TodayCourseRow(
+                          key: Key('today-course-$index-${course.name}'),
+                          course: course,
+                          status:
+                              TodayCourseWindow.parse(
+                                data.date,
+                                course.time,
+                              )?.status(now) ??
+                              '时间待确认',
+                          checkin: matchCheckInForTodayCourse(
+                            course,
+                            checkinCourses,
+                          ),
+                          onOpenCheckIn: onOpenCheckIn,
+                        ),
+                      ],
+                    ],
+                  )
+                : const SizedBox.shrink(),
+          ),
           if (showInlineCheckInStrip) ...[
             const TodayVisualDivider(),
             KeyedSubtree(

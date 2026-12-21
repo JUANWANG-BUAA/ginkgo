@@ -6,6 +6,7 @@
 import 'api/live.dart';
 import 'api/live/academic.dart';
 import 'api/live/auth_challenge.dart';
+import 'api/live/bhpan.dart';
 import 'api/live/bykc.dart';
 import 'api/live/campus_info.dart';
 import 'api/live/cgyy.dart';
@@ -57,6 +58,60 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BackgroundReminderRead dco_decode_background_reminder_read(dynamic raw);
 
   @protected
+  BhpanDirListingDto dco_decode_bhpan_dir_listing_dto(dynamic raw);
+
+  @protected
+  BhpanDirResponse dco_decode_bhpan_dir_response(dynamic raw);
+
+  @protected
+  BhpanDirSizeDto dco_decode_bhpan_dir_size_dto(dynamic raw);
+
+  @protected
+  BhpanDirSizeResponse dco_decode_bhpan_dir_size_response(dynamic raw);
+
+  @protected
+  BhpanDownloadResponse dco_decode_bhpan_download_response(dynamic raw);
+
+  @protected
+  BhpanItemDto dco_decode_bhpan_item_dto(dynamic raw);
+
+  @protected
+  BhpanItemKindDto dco_decode_bhpan_item_kind_dto(dynamic raw);
+
+  @protected
+  BhpanQuotaDto dco_decode_bhpan_quota_dto(dynamic raw);
+
+  @protected
+  BhpanQuotaResponse dco_decode_bhpan_quota_response(dynamic raw);
+
+  @protected
+  BhpanReceivedShareDto dco_decode_bhpan_received_share_dto(dynamic raw);
+
+  @protected
+  BhpanRootKindDto dco_decode_bhpan_root_kind_dto(dynamic raw);
+
+  @protected
+  BhpanRootsResponse dco_decode_bhpan_roots_response(dynamic raw);
+
+  @protected
+  BhpanScopeDto dco_decode_bhpan_scope_dto(dynamic raw);
+
+  @protected
+  BhpanSearchHitDto dco_decode_bhpan_search_hit_dto(dynamic raw);
+
+  @protected
+  BhpanSearchResponse dco_decode_bhpan_search_response(dynamic raw);
+
+  @protected
+  BhpanSearchResultDto dco_decode_bhpan_search_result_dto(dynamic raw);
+
+  @protected
+  BhpanShareOpenResponse dco_decode_bhpan_share_open_response(dynamic raw);
+
+  @protected
+  BhpanSuggestNameResponse dco_decode_bhpan_suggest_name_response(dynamic raw);
+
+  @protected
   BookHitDto dco_decode_book_hit_dto(dynamic raw);
 
   @protected
@@ -79,6 +134,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AndroidDownloadDto dco_decode_box_autoadd_android_download_dto(dynamic raw);
+
+  @protected
+  BhpanDirListingDto dco_decode_box_autoadd_bhpan_dir_listing_dto(dynamic raw);
+
+  @protected
+  BhpanDirSizeDto dco_decode_box_autoadd_bhpan_dir_size_dto(dynamic raw);
+
+  @protected
+  BhpanQuotaDto dco_decode_box_autoadd_bhpan_quota_dto(dynamic raw);
+
+  @protected
+  BhpanReceivedShareDto dco_decode_box_autoadd_bhpan_received_share_dto(
+    dynamic raw,
+  );
+
+  @protected
+  BhpanSearchResultDto dco_decode_box_autoadd_bhpan_search_result_dto(
+    dynamic raw,
+  );
 
   @protected
   BookPageDto dco_decode_box_autoadd_book_page_dto(dynamic raw);
@@ -720,6 +794,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> dco_decode_list_String(dynamic raw);
 
   @protected
+  List<BhpanItemDto> dco_decode_list_bhpan_item_dto(dynamic raw);
+
+  @protected
+  List<BhpanSearchHitDto> dco_decode_list_bhpan_search_hit_dto(dynamic raw);
+
+  @protected
   List<BookHitDto> dco_decode_list_book_hit_dto(dynamic raw);
 
   @protected
@@ -978,6 +1058,27 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AndroidDownloadDto? dco_decode_opt_box_autoadd_android_download_dto(
+    dynamic raw,
+  );
+
+  @protected
+  BhpanDirListingDto? dco_decode_opt_box_autoadd_bhpan_dir_listing_dto(
+    dynamic raw,
+  );
+
+  @protected
+  BhpanDirSizeDto? dco_decode_opt_box_autoadd_bhpan_dir_size_dto(dynamic raw);
+
+  @protected
+  BhpanQuotaDto? dco_decode_opt_box_autoadd_bhpan_quota_dto(dynamic raw);
+
+  @protected
+  BhpanReceivedShareDto? dco_decode_opt_box_autoadd_bhpan_received_share_dto(
+    dynamic raw,
+  );
+
+  @protected
+  BhpanSearchResultDto? dco_decode_opt_box_autoadd_bhpan_search_result_dto(
     dynamic raw,
   );
 
@@ -1320,6 +1421,82 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  BhpanDirListingDto sse_decode_bhpan_dir_listing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanDirResponse sse_decode_bhpan_dir_response(SseDeserializer deserializer);
+
+  @protected
+  BhpanDirSizeDto sse_decode_bhpan_dir_size_dto(SseDeserializer deserializer);
+
+  @protected
+  BhpanDirSizeResponse sse_decode_bhpan_dir_size_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanDownloadResponse sse_decode_bhpan_download_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanItemDto sse_decode_bhpan_item_dto(SseDeserializer deserializer);
+
+  @protected
+  BhpanItemKindDto sse_decode_bhpan_item_kind_dto(SseDeserializer deserializer);
+
+  @protected
+  BhpanQuotaDto sse_decode_bhpan_quota_dto(SseDeserializer deserializer);
+
+  @protected
+  BhpanQuotaResponse sse_decode_bhpan_quota_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanReceivedShareDto sse_decode_bhpan_received_share_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanRootKindDto sse_decode_bhpan_root_kind_dto(SseDeserializer deserializer);
+
+  @protected
+  BhpanRootsResponse sse_decode_bhpan_roots_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanScopeDto sse_decode_bhpan_scope_dto(SseDeserializer deserializer);
+
+  @protected
+  BhpanSearchHitDto sse_decode_bhpan_search_hit_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanSearchResponse sse_decode_bhpan_search_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanSearchResultDto sse_decode_bhpan_search_result_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanShareOpenResponse sse_decode_bhpan_share_open_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanSuggestNameResponse sse_decode_bhpan_suggest_name_response(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   BookHitDto sse_decode_book_hit_dto(SseDeserializer deserializer);
 
   @protected
@@ -1346,6 +1523,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AndroidDownloadDto sse_decode_box_autoadd_android_download_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanDirListingDto sse_decode_box_autoadd_bhpan_dir_listing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanDirSizeDto sse_decode_box_autoadd_bhpan_dir_size_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanQuotaDto sse_decode_box_autoadd_bhpan_quota_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanReceivedShareDto sse_decode_box_autoadd_bhpan_received_share_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanSearchResultDto sse_decode_box_autoadd_bhpan_search_result_dto(
     SseDeserializer deserializer,
   );
 
@@ -2177,6 +2379,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
+  List<BhpanItemDto> sse_decode_list_bhpan_item_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<BhpanSearchHitDto> sse_decode_list_bhpan_search_hit_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<BookHitDto> sse_decode_list_book_hit_dto(SseDeserializer deserializer);
 
   @protected
@@ -2525,6 +2737,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AndroidDownloadDto? sse_decode_opt_box_autoadd_android_download_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanDirListingDto? sse_decode_opt_box_autoadd_bhpan_dir_listing_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanDirSizeDto? sse_decode_opt_box_autoadd_bhpan_dir_size_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanQuotaDto? sse_decode_opt_box_autoadd_bhpan_quota_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanReceivedShareDto? sse_decode_opt_box_autoadd_bhpan_received_share_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  BhpanSearchResultDto? sse_decode_opt_box_autoadd_bhpan_search_result_dto(
     SseDeserializer deserializer,
   );
 
@@ -2946,6 +3183,105 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_bhpan_dir_listing_dto(
+    BhpanDirListingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_dir_response(
+    BhpanDirResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_dir_size_dto(
+    BhpanDirSizeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_dir_size_response(
+    BhpanDirSizeResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_download_response(
+    BhpanDownloadResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_item_dto(BhpanItemDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bhpan_item_kind_dto(
+    BhpanItemKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_quota_dto(BhpanQuotaDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bhpan_quota_response(
+    BhpanQuotaResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_received_share_dto(
+    BhpanReceivedShareDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_root_kind_dto(
+    BhpanRootKindDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_roots_response(
+    BhpanRootsResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_scope_dto(BhpanScopeDto self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_bhpan_search_hit_dto(
+    BhpanSearchHitDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_search_response(
+    BhpanSearchResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_search_result_dto(
+    BhpanSearchResultDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_share_open_response(
+    BhpanShareOpenResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_bhpan_suggest_name_response(
+    BhpanSuggestNameResponse self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_book_hit_dto(BookHitDto self, SseSerializer serializer);
 
   @protected
@@ -2981,6 +3317,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_android_download_dto(
     AndroidDownloadDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_dir_listing_dto(
+    BhpanDirListingDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_dir_size_dto(
+    BhpanDirSizeDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_quota_dto(
+    BhpanQuotaDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_received_share_dto(
+    BhpanReceivedShareDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_search_result_dto(
+    BhpanSearchResultDto self,
     SseSerializer serializer,
   );
 
@@ -4026,6 +4392,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_bhpan_item_dto(
+    List<BhpanItemDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_bhpan_search_hit_dto(
+    List<BhpanSearchHitDto> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_book_hit_dto(
     List<BookHitDto> self,
     SseSerializer serializer,
@@ -4472,6 +4850,36 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_android_download_dto(
     AndroidDownloadDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_dir_listing_dto(
+    BhpanDirListingDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_dir_size_dto(
+    BhpanDirSizeDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_quota_dto(
+    BhpanQuotaDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_received_share_dto(
+    BhpanReceivedShareDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_search_result_dto(
+    BhpanSearchResultDto? self,
     SseSerializer serializer,
   );
 

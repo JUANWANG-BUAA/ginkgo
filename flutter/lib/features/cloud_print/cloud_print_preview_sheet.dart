@@ -1,7 +1,7 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/services.dart';
 
 import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
@@ -17,6 +17,8 @@ Future<void> showCloudPrintPreviewSheet({
   required CloudPrintJob job,
 }) => showGinkgoModalSheet<void>(
   context: context,
+  enableBodySwipeDismiss: false,
+  desktopMaxWidth: 720,
   builder: (sheetContext) => _CloudPrintPreviewSheet(
     gateway: gateway,
     job: job,
@@ -35,14 +37,14 @@ class _CloudPrintPreviewSheet extends StatefulWidget {
 }
 
 class _CloudPrintPreviewSheetState extends State<_CloudPrintPreviewSheet> {
+  final TransformationController _transform = TransformationController();
   int _page = 1;
+  int _pageDirection = 1;
   bool _loading = false;
   Uint8List? _pngBytes;
   FailureCode? _failure;
   bool _imagePreviewUnsupported = false;
   int _token = 0;
-
-  int get _totalPages => widget.job.pages ?? 1;
 
   @override
   void initState() {
@@ -52,11 +54,27 @@ class _CloudPrintPreviewSheetState extends State<_CloudPrintPreviewSheet> {
     }
   }
 
+  @override
+  void dispose() {
+    _transform.dispose();
+    super.dispose();
+  }
+
+  void _setZoom(double scale) {
+    final clamped = scale.clamp(1.0, 4.0);
+    _transform.value = Matrix4.diagonal3Values(clamped, clamped, 1.0);
+  }
+
+  double get _currentZoom => _transform.value.getMaxScaleOnAxis();
+
   Future<void> _loadPage(int page) async {
     final total = widget.job.pages;
     if (page < 1 || (total != null && page > total)) return;
     final token = ++_token;
+    final nextDirection = page < _page ? -1 : 1;
+    _transform.value = Matrix4.identity();
     setState(() {
+      _pageDirection = nextDirection;
       _page = page;
       _loading = true;
       _failure = null;
@@ -96,124 +114,174 @@ class _CloudPrintPreviewSheetState extends State<_CloudPrintPreviewSheet> {
       340.0,
       720.0,
     );
+    final desktop = GinkgoLayout.isDesktopPlatform(context);
     final label = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final canvasFill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
     final totalKnown = widget.job.pages;
     final hasPrev = _page > 1 && !_loading;
-    final hasNext = totalKnown != null && _page < totalKnown && !_loading;
+    final hasNext = (totalKnown == null || _page < totalKnown) && !_loading;
+    final showPager = totalKnown == null || totalKnown > 1;
+    final subtitleParts = <String>[
+      if (totalKnown == null)
+        '第 $_page 页'
+      else if (totalKnown > 0)
+        '第 $_page / $totalKnown 页',
+      '${widget.job.copies} 份',
+      if (_pngBytes != null) desktop ? '可用按钮或方向键翻页缩放' : '双指可缩放',
+    ];
 
-    return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: sheetHeight),
-      child: SafeArea(
-        top: false,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: GinkgoSpacing.edgeInsetsCard,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.job.name,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: GinkgoTypography.headline.copyWith(
-                            color: label,
+    return CallbackShortcuts(
+      bindings: {
+        const SingleActivator(LogicalKeyboardKey.arrowLeft): () {
+          if (hasPrev) unawaited(_loadPage(_page - 1));
+        },
+        const SingleActivator(LogicalKeyboardKey.arrowRight): () {
+          if (hasNext) unawaited(_loadPage(_page + 1));
+        },
+      },
+      child: Focus(
+        autofocus: desktop,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: sheetHeight),
+          child: SafeArea(
+            top: false,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: GinkgoSpacing.edgeInsetsCard,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              widget.job.name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: GinkgoTypography.headline.copyWith(
+                                color: label,
+                              ),
+                            ),
+                            const SizedBox(height: GinkgoSpacing.xs),
+                            Text(
+                              subtitleParts.join(' · '),
+                              style: GinkgoTypography.footnote.copyWith(
+                                color: secondary,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (desktop && _pngBytes != null) ...[
+                        GinkgoIconButton(
+                          icon: CupertinoIcons.zoom_out,
+                          label: '缩小预览',
+                          variant: GinkgoIconButtonVariant.tonal,
+                          onPressed: _currentZoom > 1.01
+                              ? () => setState(
+                                  () => _setZoom(_currentZoom - 0.5),
+                                )
+                              : null,
+                        ),
+                        GinkgoIconButton(
+                          icon: CupertinoIcons.zoom_in,
+                          label: '放大预览',
+                          variant: GinkgoIconButtonVariant.tonal,
+                          onPressed: _currentZoom < 3.99
+                              ? () => setState(
+                                  () => _setZoom(_currentZoom + 0.5),
+                                )
+                              : null,
+                        ),
+                      ],
+                      GinkgoActionButton(
+                        buttonKey: const Key('cloud-print-preview-close'),
+                        label: '关闭',
+                        variant: GinkgoButtonVariant.ghost,
+                        onPressed: () => Navigator.of(context).pop(),
+                      ),
+                    ],
+                  ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: GinkgoSpacing.edgeInsetsPage,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: canvasFill,
+                        borderRadius: BorderRadius.circular(
+                          GinkgoSurfaceTokens.cardRadius(context),
+                        ),
+                        border: Border.all(
+                          color: GinkgoSurfaceTokens.borderColor(context),
+                          width: GinkgoSurfaceTokens.borderWidth,
+                        ),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(
+                          GinkgoSurfaceTokens.cardRadius(context),
+                        ),
+                        child: GinkgoDirectionalSlide(
+                          direction: _pageDirection,
+                          child: KeyedSubtree(
+                            key: ValueKey(
+                              'preview-$_page-${_loading ? 'loading' : (_pngBytes != null ? 'img' : 'state')}',
+                            ),
+                            child: _buildPreviewBody(),
                           ),
                         ),
-                        const SizedBox(height: GinkgoSpacing.xs),
+                      ),
+                    ),
+                  ),
+                ),
+                if (showPager)
+                  Padding(
+                    padding: GinkgoSpacing.edgeInsetsCard,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: GinkgoSpacing.sm,
+                      runSpacing: GinkgoSpacing.xs,
+                      children: [
+                        GinkgoActionButton(
+                          key: const Key('cloud-print-preview-prev'),
+                          label: '上一页',
+                          icon: CupertinoIcons.chevron_left,
+                          variant: hasPrev
+                              ? GinkgoButtonVariant.tinted
+                              : GinkgoButtonVariant.subtle,
+                          onPressed: hasPrev ? () => _loadPage(_page - 1) : null,
+                        ),
                         Text(
                           totalKnown != null
-                              ? '第 $_page / $totalKnown 页 · ${widget.job.copies} 份 · 双指可缩放'
-                              : '第 $_page 页 · ${widget.job.copies} 份 · 双指可缩放',
-                          style: GinkgoTypography.footnote.copyWith(
-                            color: secondary,
+                              ? '$_page / $totalKnown'
+                              : '第 $_page 页',
+                          style: GinkgoTypography.callout.copyWith(
+                            color: label,
+                            fontFeatures: GinkgoTypography.tabularDigits,
                           ),
+                        ),
+                        GinkgoActionButton(
+                          key: const Key('cloud-print-preview-next'),
+                          label: '下一页',
+                          icon: CupertinoIcons.chevron_right,
+                          iconAfterLabel: true,
+                          variant: hasNext
+                              ? GinkgoButtonVariant.tinted
+                              : GinkgoButtonVariant.subtle,
+                          onPressed: hasNext ? () => _loadPage(_page + 1) : null,
                         ),
                       ],
                     ),
-                  ),
-                  CupertinoButton(
-                    key: const Key('cloud-print-preview-close'),
-                    padding: EdgeInsets.zero,
-                    minimumSize: GinkgoButtonTokens.minTarget,
-                    onPressed: () => Navigator.of(context).pop(),
-                    child: const Text('关闭'),
-                  ),
-                ],
-              ),
+                  )
+                else
+                  const SizedBox(height: GinkgoSpacing.base),
+              ],
             ),
-            Expanded(
-              child: Padding(
-                padding: GinkgoSpacing.edgeInsetsPage,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: canvasFill,
-                    borderRadius: BorderRadius.circular(
-                      GinkgoSurfaceTokens.cardRadius(context),
-                    ),
-                    border: Border.all(
-                      color: GinkgoSurfaceTokens.borderColor(context),
-                      width: GinkgoSurfaceTokens.borderWidth,
-                    ),
-                  ),
-                  child: ClipRRect(
-                    borderRadius: BorderRadius.circular(
-                      GinkgoSurfaceTokens.cardRadius(context),
-                    ),
-                    child: _buildPreviewBody(),
-                  ),
-                ),
-              ),
-            ),
-            if (totalKnown != null && totalKnown > 1)
-              Padding(
-                padding: GinkgoSpacing.edgeInsetsCard,
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Opacity(
-                      opacity: hasPrev ? 1.0 : 0.4,
-                      child: GinkgoActionButton(
-                        key: const Key('cloud-print-preview-prev'),
-                        label: '上一页',
-                        icon: CupertinoIcons.chevron_left,
-                        variant: hasPrev
-                            ? GinkgoButtonVariant.tinted
-                            : GinkgoButtonVariant.subtle,
-                        onPressed: hasPrev ? () => _loadPage(_page - 1) : null,
-                      ),
-                    ),
-                    Text(
-                      '$_page / $_totalPages',
-                      style: GinkgoTypography.callout.copyWith(
-                        color: label,
-                        fontFeatures: GinkgoTypography.tabularDigits,
-                      ),
-                    ),
-                    Opacity(
-                      opacity: hasNext ? 1.0 : 0.4,
-                      child: GinkgoActionButton(
-                        key: const Key('cloud-print-preview-next'),
-                        label: '下一页',
-                        icon: CupertinoIcons.chevron_right,
-                        variant: hasNext
-                            ? GinkgoButtonVariant.tinted
-                            : GinkgoButtonVariant.subtle,
-                        onPressed: hasNext ? () => _loadPage(_page + 1) : null,
-                      ),
-                    ),
-                  ],
-                ),
-              )
-            else
-              const SizedBox(height: GinkgoSpacing.base),
-          ],
+          ),
         ),
       ),
     );
@@ -221,39 +289,48 @@ class _CloudPrintPreviewSheetState extends State<_CloudPrintPreviewSheet> {
 
   Widget _buildPreviewBody() {
     if (_loading) {
-      return const Center(child: GinkgoActivity(size: GinkgoIconTokens.glyphLg));
+      return const Center(
+        child: GinkgoLoadingView(label: '正在加载页面预览…', compact: true),
+      );
     }
     if (_imagePreviewUnsupported) {
       return const Center(
-        child: AppleEmptyState(
-          title: '原格式图片暂不支持预览',
-          description: '打印站无法预览原格式图片；开启「JPEG 自动封装为 PDF」后重新上传即可预览。',
-          icon: CupertinoIcons.photo,
+        child: SingleChildScrollView(
+          child: AppleEmptyState(
+            title: '原格式图片暂不支持预览',
+            description: '打印站无法预览原格式图片；开启「JPEG 自动封装为 PDF」后重新上传即可预览。',
+            icon: CupertinoIcons.photo,
+          ),
         ),
       );
     }
     if (_failure != null) {
       return Center(
-        child: AppleEmptyState(
-          title: '页面预览读取失败',
-          description: cloudPrintFailureMessage(_failure!),
-          error: true,
-          action: '重试',
-          onAction: () => _loadPage(_page),
+        child: SingleChildScrollView(
+          child: AppleEmptyState(
+            title: '页面预览读取失败',
+            description: cloudPrintFailureMessage(_failure!),
+            error: true,
+            action: '重试',
+            onAction: () => _loadPage(_page),
+          ),
         ),
       );
     }
     final bytes = _pngBytes;
     if (bytes == null) {
       return const Center(
-        child: AppleEmptyState(
-          title: '暂无可预览页面',
-          description: '该文档尚未生成可预览的页码信息。',
-          icon: CupertinoIcons.doc_text,
+        child: SingleChildScrollView(
+          child: AppleEmptyState(
+            title: '暂无可预览页面',
+            description: '该文档尚未生成可预览的页码信息。',
+            icon: CupertinoIcons.doc_text,
+          ),
         ),
       );
     }
     return InteractiveViewer(
+      transformationController: _transform,
       minScale: 1.0,
       maxScale: 4.0,
       child: Center(

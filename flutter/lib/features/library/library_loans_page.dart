@@ -174,7 +174,10 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
                     child: Text('当前服务未提供本人借阅读取能力。'),
                   )
                 else if (_busy)
-                  const GinkgoActivity(size: 24),
+                  const GinkgoLoadingView(
+                    label: '正在读取借阅记录…',
+                    compact: true,
+                  ),
                 if (widget.gateway != null &&
                     data == null &&
                     failure == null &&
@@ -185,19 +188,30 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
                     icon: CupertinoIcons.book,
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(left: GinkgoSpacing.base, right: GinkgoSpacing.base, bottom: GinkgoSpacing.md),
-                    child: CupertinoButton.filled(
-                      key: const Key('library-loans-first-read'),
-                      minimumSize: const Size(48, 48),
+                    padding: const EdgeInsets.only(
+                      left: GinkgoSpacing.base,
+                      right: GinkgoSpacing.base,
+                      bottom: GinkgoSpacing.md,
+                    ),
+                    child: GinkgoActionButton(
+                      buttonKey: const Key('library-loans-first-read'),
+                      label: '读取借阅记录',
+                      icon: CupertinoIcons.book_fill,
+                      variant: GinkgoButtonVariant.primary,
+                      compact: false,
+                      expanded: true,
                       onPressed: () => _read(1),
-                      child: const Text('读取借阅记录'),
                     ),
                   ),
                 ],
                 if (widget.officialGateway != null)
-                  CupertinoButton(
-                    onPressed: _openOfficial,
-                    child: const Text('打开图书馆官网'),
+                  Center(
+                    child: GinkgoActionButton(
+                      label: '打开图书馆官网',
+                      icon: CupertinoIcons.arrow_up_right_square,
+                      variant: GinkgoButtonVariant.ghost,
+                      onPressed: _openOfficial,
+                    ),
                   ),
                 if (failure != null)
                   AppleEmptyState(
@@ -282,9 +296,9 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
           slivers: [
             ApplePageHeader(
               largeTitle: const Text('本人借阅'),
-              section: '校园',
+              section: '空间资源',
               subtitle: '当前借阅图书与归还期限',
-              icon: CupertinoIcons.book,
+              icon: CupertinoIcons.bookmark,
               trailing: trailing,
             ),
             SliverList.list(children: children),

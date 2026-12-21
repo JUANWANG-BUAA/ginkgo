@@ -159,6 +159,7 @@ class _MorePageState extends State<MorePage> {
                   destinations: widget.destinations,
                   excludedDestinationIds: _pinnedIds,
                   onSignOut: widget.onSignOut,
+                  openFeature: widget.openFeature,
                   accountName: widget.accountName,
                   accountId: widget.accountId,
                   route: widget.route,

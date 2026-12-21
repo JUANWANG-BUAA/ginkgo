@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 
 /// Opens a desktop-native modal picker dialog for discrete selections.
 Future<T?> showDesktopPickerDialog<T>(
@@ -12,9 +13,10 @@ Future<T?> showDesktopPickerDialog<T>(
   T? selected,
 }) {
   if (values.isEmpty) return Future<T?>.value();
-  return showCupertinoDialog<T>(
+  return showGinkgoDesktopDialog<T>(
     context: context,
     barrierDismissible: true,
+    barrierLabel: '关闭选择器',
     builder: (dialogContext) => _DesktopPickerDialog<T>(
       title: title,
       values: values,
@@ -219,7 +221,9 @@ class _DesktopPickerRowState extends State<_DesktopPickerRow> {
       child: CupertinoButton(
         padding: EdgeInsets.zero,
         onPressed: widget.onTap,
-        child: DecoratedBox(
+        child: AnimatedContainer(
+          duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
+          curve: GinkgoMotion.decelerate,
           decoration: BoxDecoration(
             color: background,
             borderRadius: BorderRadius.circular(GinkgoRadii.button),

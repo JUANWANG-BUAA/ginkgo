@@ -4,6 +4,7 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
 import 'schedule_style.dart';
 
@@ -92,94 +93,103 @@ class ScheduleDayStrip extends StatelessWidget {
           : const EdgeInsets.symmetric(
               horizontal: GinkgoSpacing.opticalIconInset,
             ),
-      child: CupertinoButton(
-        key: Key('schedule-day-$day'),
-        minimumSize: const Size(48, 60),
-        padding: const EdgeInsets.symmetric(
-          horizontal: GinkgoSpacing.opticalIconInset,
-          vertical: GinkgoSpacing.xs,
-        ),
-        onPressed: () => onSelected(day),
-        child: Semantics(
-          selected: selected,
-          label:
-              '${weekdayNames[index]}${today ? ' 今天' : ''}${coursesOnDay.isEmpty ? '' : ' ${coursesOnDay.length}节课'}',
-          excludeSemantics: true,
-          child: SizedBox(
-            width: compact ? double.infinity : null,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  shortWeekdayLetters[index],
-                  maxLines: 1,
-                  style: GinkgoTypography.caption2.copyWith(
-                    height: 1.1,
-                    fontWeight: selected || today
-                        ? FontWeight.w700
-                        : FontWeight.w500,
-                    color: selected || today
-                        ? primary
-                        : CupertinoColors.secondaryLabel.resolveFrom(context),
-                  ),
-                ),
-                const SizedBox(height: GinkgoSpacing.xs),
-                Container(
-                  width: 30,
-                  height: 30,
-                  alignment: Alignment.center,
-                  decoration: selected
-                      ? BoxDecoration(
-                          color: primary.withValues(alpha: dark ? 0.30 : 0.18),
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: primary.withValues(alpha: 0.55),
-                          ),
-                        )
-                      : today
-                      ? BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                            color: primary.withValues(alpha: 0.40),
-                          ),
-                        )
-                      : null,
-                  child: Text(
-                    numberText,
+      child: PressFeedback(
+        pressedScale: GinkgoButtonRecipes.pressedScaleIcon,
+        child: CupertinoButton(
+          key: Key('schedule-day-$day'),
+          minimumSize: const Size(48, 60),
+          padding: const EdgeInsets.symmetric(
+            horizontal: GinkgoSpacing.opticalIconInset,
+            vertical: GinkgoSpacing.xs,
+          ),
+          onPressed: () => onSelected(day),
+          child: Semantics(
+            selected: selected,
+            label:
+                '${weekdayNames[index]}${today ? ' 今天' : ''}${coursesOnDay.isEmpty ? '' : ' ${coursesOnDay.length}节课'}',
+            excludeSemantics: true,
+            child: SizedBox(
+              width: compact ? double.infinity : null,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    shortWeekdayLetters[index],
                     maxLines: 1,
-                    style: GinkgoTypography.subheadline.copyWith(
-                      height: 1.0,
+                    style: GinkgoTypography.caption2.copyWith(
+                      height: 1.1,
                       fontWeight: selected || today
                           ? FontWeight.w700
-                          : FontWeight.w600,
-                      fontFeatures: GinkgoTypography.tabularDigits,
+                          : FontWeight.w500,
                       color: selected || today
                           ? primary
-                          : CupertinoColors.label.resolveFrom(context),
+                          : CupertinoColors.secondaryLabel.resolveFrom(context),
                     ),
                   ),
-                ),
-                const SizedBox(height: GinkgoSpacing.xs),
-                SizedBox(
-                  height: GinkgoSpacing.compact,
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      for (final c in coursesOnDay.take(3))
-                        Container(
-                          width: 4.5,
-                          height: 4.5,
-                          margin: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.opticalIconInset),
-                          decoration: BoxDecoration(
-                            color: courseColor(context, c.color, c.name),
+                  const SizedBox(height: GinkgoSpacing.xs),
+                  AnimatedContainer(
+                    duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
+                    curve: GinkgoMotion.spring,
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: selected
+                        ? BoxDecoration(
+                            color: primary.withValues(
+                              alpha: dark ? 0.30 : 0.18,
+                            ),
                             shape: BoxShape.circle,
-                          ),
-                        ),
-                    ],
+                            border: Border.all(
+                              color: primary.withValues(alpha: 0.55),
+                            ),
+                          )
+                        : today
+                        ? BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: primary.withValues(alpha: 0.40),
+                            ),
+                          )
+                        : const BoxDecoration(shape: BoxShape.circle),
+                    child: Text(
+                      numberText,
+                      maxLines: 1,
+                      style: GinkgoTypography.subheadline.copyWith(
+                        height: 1.0,
+                        fontWeight: selected || today
+                            ? FontWeight.w700
+                            : FontWeight.w600,
+                        fontFeatures: GinkgoTypography.tabularDigits,
+                        color: selected || today
+                            ? primary
+                            : CupertinoColors.label.resolveFrom(context),
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: GinkgoSpacing.xs),
+                  SizedBox(
+                    height: GinkgoSpacing.compact,
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        for (final c in coursesOnDay.take(3))
+                          Container(
+                            width: 4.5,
+                            height: 4.5,
+                            margin: const EdgeInsets.symmetric(
+                              horizontal: GinkgoSpacing.opticalIconInset,
+                            ),
+                            decoration: BoxDecoration(
+                              color: courseColor(context, c.color, c.name),
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

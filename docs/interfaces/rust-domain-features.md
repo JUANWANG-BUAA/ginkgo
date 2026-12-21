@@ -122,17 +122,17 @@
 - `pub fn validate_bhpan_doc_id(id: &str) -> Result<(), AppError> {…}` — Validates an opaque AnyShare document/folder identifier (`gns://...` or synthetic handle).
   <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:179</sub>
 - `pub fn validate_bhpan_search_query(query: &str) -> Result<&str, AppError> {…}` — Validates and trims a full-disk search keyword.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:187</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:191</sub>
 - `pub fn validate_bhpan_share_id(id: &str) -> Result<&str, AppError> {…}` — Validates a bare AnyShare anonymous share link identifier.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:199</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:203</sub>
 - `pub fn parse_bhpan_share_input( raw: &str, allowed_host: &str, ) -> Result<BhpanParsedShareInput, AppError> {…}` — Parses a bare share ID, an `https://<allowed_host>/link/<id>` URL, or a
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:214</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:218</sub>
 - `pub fn select_bhpan_upload_channel( scope: BhpanScope, bytes: u64, fast_match: bool, ) -> Result<BhpanUploadChannel, AppError> {…}` — Chooses the AnyShare upload channel for a destination scope and file length.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:297</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:301</sub>
 - `pub fn crc32_ieee(bytes: &[u8]) -> u32 {…}` — Pure-Rust IEEE 802.3 CRC32 (no extra crate dependency, lockfile-neutral).
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:317</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:321</sub>
 - `pub fn crc32_hex(bytes: &[u8]) -> String {…}` — Lowercase 8-character hex IEEE CRC32 required by AnyShare `file/dupload`.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:331</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/bhpan.rs:335</sub>
 
 ## bykc
 
@@ -483,28 +483,28 @@
 - `pub fn validate_cloud_print_file(name: &str, size: usize) -> Result<CloudPrintFileKind, AppError> {…}` — Validates a candidate print file name and byte length against the documented
   <sub>fn · rust/crates/ginkgo_domain/src/features/cloud_print.rs:136</sub>
 - `pub fn validate_job_id(id: &str) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/cloud_print.rs:210</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/cloud_print.rs:216</sub>
 - `pub struct CloudPrintJob`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:219</sub>
-    - `id: String`  <sub>:220</sub>
-    - `name: String`  <sub>:221</sub>
-    - `date: String`  <sub>:222</sub>
-    - `time: String`  <sub>:223</sub>
-    - `raw_create_time: String`  <sub>:224</sub>
-    - `pages: Option<u32>`  <sub>:225</sub>
-    - `copies: u32`  <sub>:226</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:225</sub>
+    - `id: String`  <sub>:226</sub>
+    - `name: String`  <sub>:227</sub>
+    - `date: String`  <sub>:228</sub>
+    - `time: String`  <sub>:229</sub>
+    - `raw_create_time: String`  <sub>:230</sub>
+    - `pages: Option<u32>`  <sub>:231</sub>
+    - `copies: u32`  <sub>:232</sub>
 - `pub enum CloudPrintStationState`
-  <sub>enum · rust/crates/ginkgo_domain/src/features/cloud_print.rs:231</sub>
+  <sub>enum · rust/crates/ginkgo_domain/src/features/cloud_print.rs:237</sub>
 - `pub struct CloudPrintStation`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:240</sub>
-    - `name: String`  <sub>:241</sub>
-    - `group: Option<String>`  <sub>:242</sub>
-    - `state: CloudPrintStationState`  <sub>:243</sub>
-    - `papers: Vec<String>`  <sub>:244</sub>
-    - `capabilities: Vec<String>`  <sub>:245</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:246</sub>
+    - `name: String`  <sub>:247</sub>
+    - `group: Option<String>`  <sub>:248</sub>
+    - `state: CloudPrintStationState`  <sub>:249</sub>
+    - `papers: Vec<String>`  <sub>:250</sub>
+    - `capabilities: Vec<String>`  <sub>:251</sub>
 - `pub struct CloudPrintPreview`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:249</sub>
-    - `png_bytes: Vec<u8>`  <sub>:250</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/cloud_print.rs:255</sub>
+    - `png_bytes: Vec<u8>`  <sub>:256</sub>
 
 ## evaluation
 

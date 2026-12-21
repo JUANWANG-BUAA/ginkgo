@@ -1,0 +1,15 @@
+{
+  "contract": "bhpan.quota",
+  "version": 1,
+  "source": "synthetic",
+  "input": {
+    "allocated": 214748364800,
+    "used": 45678912345
+  },
+  "expected": {
+    "quota": {
+      "allocated_bytes": 214748364800,
+      "used_bytes": 45678912345
+    }
+  }
+}

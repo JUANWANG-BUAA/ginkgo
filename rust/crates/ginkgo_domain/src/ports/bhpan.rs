@@ -1,8 +1,8 @@
 use crate::{
     features::{
         bhpan::{
-            BhpanDirListing, BhpanDirSize, BhpanDownloadBytes, BhpanItem, BhpanQuota,
-            BhpanReceivedShare, BhpanRootKind, BhpanScope, BhpanSearchResult,
+            BhpanDirListing, BhpanDirSize, BhpanDownloadBytes, BhpanItem, BhpanItemKind,
+            BhpanQuota, BhpanReceivedShare, BhpanRootKind, BhpanScope, BhpanSearchResult,
         },
         mutation::MutationOutcome,
     },
@@ -66,18 +66,21 @@ pub trait BhpanMutationSource: Send + Sync {
     fn rename_bhpan_item(
         &self,
         item_id: &str,
+        kind: BhpanItemKind,
         new_name: &str,
     ) -> impl std::future::Future<Output = MutationOutcome> + Send;
 
     fn move_bhpan_item(
         &self,
         item_id: &str,
+        kind: BhpanItemKind,
         dest_parent_id: &str,
     ) -> impl std::future::Future<Output = MutationOutcome> + Send;
 
     fn copy_bhpan_item(
         &self,
         item_id: &str,
+        kind: BhpanItemKind,
         dest_parent_id: &str,
         from_share: bool,
     ) -> impl std::future::Future<Output = MutationOutcome> + Send;
@@ -85,6 +88,7 @@ pub trait BhpanMutationSource: Send + Sync {
     fn delete_bhpan_item(
         &self,
         item_id: &str,
+        kind: BhpanItemKind,
     ) -> impl std::future::Future<Output = MutationOutcome> + Send;
 
     fn upload_bhpan_file(

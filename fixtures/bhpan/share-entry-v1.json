@@ -1,0 +1,37 @@
+{
+  "contract": "bhpan.share_entry",
+  "version": 1,
+  "source": "synthetic",
+  "input": {
+    "meta": {
+      "title": "工科数学分析课件",
+      "password_required": false,
+      "expires_at": "1970-01-01T08:00:00+08:00",
+      "type": "anonymous"
+    },
+    "entry": [
+      {
+        "id": "gns://SYNTH-SHARE/ROOT",
+        "name": "李文\\工科数学分析课件",
+        "created_at": "2026-09-01T00:00:00Z",
+        "modified_at": "2026-09-02T00:00:00Z"
+      }
+    ]
+  },
+  "expected": {
+    "title": "工科数学分析课件",
+    "password_required": false,
+    "expires_at": null,
+    "root": {
+      "id": "gns://SYNTH-SHARE/ROOT",
+      "name": "工科数学分析课件",
+      "kind": "Folder",
+      "size_bytes": null,
+      "created_at": 1788220800,
+      "modified_at": 1788307200,
+      "scope": "ReceivedShare",
+      "parent_path": null,
+      "rev": null
+    }
+  }
+}

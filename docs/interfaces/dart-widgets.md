@@ -8,7 +8,7 @@
 ## 目录
 
 - [widgets/academic_widgets.dart](#widgetsacademicwidgetsdart) (5)
-- [widgets/apple_controls.dart](#widgetsapplecontrolsdart) (2)
+- [widgets/apple_controls.dart](#widgetsapplecontrolsdart) (3)
 - [widgets/apple_navigation.dart](#widgetsapplenavigationdart) (2)
 - [widgets/apple_page_chrome.dart](#widgetsapplepagechromedart) (2)
 - [widgets/apple_surfaces.dart](#widgetsapplesurfacesdart) (4)
@@ -20,15 +20,19 @@
 - [widgets/desktop_split_pane.dart](#widgetsdesktopsplitpanedart) (2)
 - [widgets/diagnostic_hints.dart](#widgetsdiagnostichintsdart) (1)
 - [widgets/feature_intro.dart](#widgetsfeatureintrodart) (2)
+- [widgets/ginkgo_activity.dart](#widgetsginkgoactivitydart) (1)
+- [widgets/ginkgo_button.dart](#widgetsginkgobuttondart) (1)
+- [widgets/ginkgo_icon_button.dart](#widgetsginkgoiconbuttondart) (1)
 - [widgets/ginkgo_mark.dart](#widgetsginkgomarkdart) (2)
-- [widgets/ginkgo_primitives.dart](#widgetsginkgoprimitivesdart) (4)
+- [widgets/ginkgo_primitives.dart](#widgetsginkgoprimitivesdart) (2)
 - [widgets/ginkgo_visuals.dart](#widgetsginkgovisualsdart) (2)
-- [widgets/loading_widgets.dart](#widgetsloadingwidgetsdart) (5)
+- [widgets/loading_widgets.dart](#widgetsloadingwidgetsdart) (4)
 - [widgets/long_page_scroll.dart](#widgetslongpagescrolldart) (1)
 - [widgets/maintenance_scaffold.dart](#widgetsmaintenancescaffolddart) (1)
 - [widgets/metric_kit/compact_distribution_bar.dart](#widgetsmetrickitcompactdistributionbardart) (2)
 - [widgets/metric_kit/metric_hero_card.dart](#widgetsmetrickitmetricherocarddart) (4)
 - [widgets/metric_kit/metric_primitives.dart](#widgetsmetrickitmetricprimitivesdart) (4)
+- [widgets/motion_widgets.dart](#widgetsmotionwidgetsdart) (5)
 - [widgets/mutation_dialog.dart](#widgetsmutationdialogdart) (1)
 - [widgets/press_feedback.dart](#widgetspressfeedbackdart) (1)
 - [widgets/public_information_page.dart](#widgetspublicinformationpagedart) (1)
@@ -69,57 +73,63 @@
 ## widgets/apple_controls.dart
 
 - `class AppleToolbarButton extends StatelessWidget`
-  <sub>class · widgets/apple_controls.dart:170</sub>
-    - `const AppleToolbarButton({ super.key, required this.child, required this.onPressed, required this.label, this.busy = false, });`  <sub>:171</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:183</sub>
+  <sub>class · widgets/apple_controls.dart:171</sub>
+    - `const AppleToolbarButton({ super.key, required this.child, required this.onPressed, required this.label, this.busy = false, });`  <sub>:172</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:184</sub>
 - `class ApplePickerTile<T> extends StatelessWidget`
-  <sub>class · widgets/apple_controls.dart:234</sub>
-    - `const ApplePickerTile({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, this.enabled = true, this.useWheel = false, });`  <sub>:235</sub>
-    - `final String Function(T) label;`  <sub>:248</sub>
-    - `final void Function(T) onSelected;`  <sub>:249</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:253</sub>
+  <sub>class · widgets/apple_controls.dart:246</sub>
+    - `const ApplePickerTile({ super.key, required this.title, required this.value, required this.values, required this.label, required this.onSelected, this.enabled = true, this.useWheel = false, });`  <sub>:247</sub>
+    - `final String Function(T) label;`  <sub>:260</sub>
+    - `final void Function(T) onSelected;`  <sub>:261</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:265</sub>
+- `class GinkgoSegmentedControl<T extends Object> extends StatelessWidget` — Accessible segmented control that keeps 48dp touch height on mobile, scales
+  <sub>class · widgets/apple_controls.dart:375</sub>
+    - `const GinkgoSegmentedControl({ super.key, required this.title, required this.groupValue, required this.values, required this.label, required this.onChanged, this.enabled = true, this.allowPickerFallback = true, this.itemKey, });`  <sub>:376</sub>
+    - `final String Function(T) label;`  <sub>:391</sub>
+    - `final Key Function(T)? itemKey;`  <sub>:395</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:398</sub>
 
 ## widgets/apple_navigation.dart
 
 - `class AppleContentTransition extends StatelessWidget` — macOS reference uses 180–200ms easeInOut for content/state changes.
-  <sub>class · widgets/apple_navigation.dart:8</sub>
-    - `const AppleContentTransition({ super.key, required this.identity, required this.child, });`  <sub>:9</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:17</sub>
+  <sub>class · widgets/apple_navigation.dart:9</sub>
+    - `const AppleContentTransition({ super.key, required this.identity, required this.child, });`  <sub>:10</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:18</sub>
 - `class AppleNavigationItem extends StatefulWidget` — A persistent desktop destination with pointer, focus and selection feedback.
-  <sub>class · widgets/apple_navigation.dart:28</sub>
-    - `const AppleNavigationItem({ super.key, required this.title, required this.icon, required this.selected, required this.onPressed, this.unreadCount = 0, });`  <sub>:29</sub>
-    - `State<AppleNavigationItem> createState() => …`  <sub>:43</sub>
+  <sub>class · widgets/apple_navigation.dart:29</sub>
+    - `const AppleNavigationItem({ super.key, required this.title, required this.icon, required this.selected, required this.onPressed, this.unreadCount = 0, });`  <sub>:30</sub>
+    - `State<AppleNavigationItem> createState() => …`  <sub>:44</sub>
 
 ## widgets/apple_page_chrome.dart
 
 - `class AppleRefreshPageHeader extends StatelessWidget`
-  <sub>class · widgets/apple_page_chrome.dart:7</sub>
-    - `const AppleRefreshPageHeader({ super.key, required this.title, required this.subtitle, required this.icon, this.leading, this.section = '空间资源', this.refreshLabel, this.busy = false, this.onRefresh, this.refreshKey, });`  <sub>:8</sub>
-    - `final Future<void> Function()? onRefresh;`  <sub>:28</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:35</sub>
+  <sub>class · widgets/apple_page_chrome.dart:8</sub>
+    - `const AppleRefreshPageHeader({ super.key, required this.title, required this.subtitle, required this.icon, this.leading, this.section = '空间资源', this.refreshLabel, this.busy = false, this.onRefresh, this.refreshKey, });`  <sub>:9</sub>
+    - `final Future<void> Function()? onRefresh;`  <sub>:29</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:36</sub>
 - `class AppleStatusSection extends StatelessWidget`
-  <sub>class · widgets/apple_page_chrome.dart:56</sub>
-    - `const AppleStatusSection({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.animateSize = true, });`  <sub>:57</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:75</sub>
+  <sub>class · widgets/apple_page_chrome.dart:67</sub>
+    - `const AppleStatusSection({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.animateSize = true, });`  <sub>:68</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:86</sub>
 
 ## widgets/apple_surfaces.dart
 
 - `class ApplePageHeader extends StatelessWidget` — Phone pages keep the native collapsing title. Wide windows use the same
-  <sub>class · widgets/apple_surfaces.dart:13</sub>
-    - `const ApplePageHeader({ super.key, required this.largeTitle, this.trailing, this.leading, this.previousPageTitle, this.border, this.section, this.subtitle, this.icon, });`  <sub>:14</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:38</sub>
+  <sub>class · widgets/apple_surfaces.dart:14</sub>
+    - `const ApplePageHeader({ super.key, required this.largeTitle, this.trailing, this.leading, this.previousPageTitle, this.border, this.section, this.subtitle, this.icon, });`  <sub>:15</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:39</sub>
 - `class AppleEmptyState extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:208</sub>
-    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:209</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:224</sub>
+  <sub>class · widgets/apple_surfaces.dart:209</sub>
+    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:210</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:225</sub>
 - `class AppleSection extends StatelessWidget` — Modern inset groups use a continuous corner, a quiet content surface and
-  <sub>class · widgets/apple_surfaces.dart:268</sub>
-    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, this.compactHeader = false, });`  <sub>:269</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:282</sub>
+  <sub>class · widgets/apple_surfaces.dart:276</sub>
+    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, this.compactHeader = false, });`  <sub>:277</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:290</sub>
 - `class AppleListTile extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:373</sub>
-    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:374</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:391</sub>
+  <sub>class · widgets/apple_surfaces.dart:381</sub>
+    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:382</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:399</sub>
 
 ## widgets/collection_toolbar.dart
 
@@ -199,6 +209,27 @@
     - `const FeatureSectionTitle( this.title, { super.key, required this.icon, this.color, });`  <sub>:57</sub>
     - `Widget build(BuildContext context) => …`  <sub>:67</sub>
 
+## widgets/ginkgo_activity.dart
+
+- `class GinkgoActivity extends StatefulWidget` — A small ginkgo fan breathes without suggesting a measured percentage.
+  <sub>class · widgets/ginkgo_activity.dart:9</sub>
+    - `const GinkgoActivity({super.key, this.size = 22});`  <sub>:10</sub>
+    - `State<GinkgoActivity> createState() => …`  <sub>:14</sub>
+
+## widgets/ginkgo_button.dart
+
+- `class GinkgoActionButton extends StatefulWidget` — High-craft token-driven action button and selectable filter chip.
+  <sub>class · widgets/ginkgo_button.dart:15</sub>
+    - `const GinkgoActionButton({ super.key, this.buttonKey, this.busyKey, this.busyLabel, required this.label, required this.onPressed, this.icon, this.variant = GinkgoButtonVariant.tinted, this.tint, this.selected = false, this.compact = true, this.pill = false, this.expanded = false, this.busy = false, this.busySize = GinkgoButtonRecipes.spinnerSize, this.iconAfterLabel = false, this.pressedScale = GinkgoButtonRecipes.pressedScaleDefault, });`  <sub>:16</sub>
+    - `State<GinkgoActionButton> createState() => …`  <sub>:55</sub>
+
+## widgets/ginkgo_icon_button.dart
+
+- `class GinkgoIconButton extends StatefulWidget` — Compact 36dp visual icon button inside a guaranteed 48dp hit target,
+  <sub>class · widgets/ginkgo_icon_button.dart:11</sub>
+    - `const GinkgoIconButton({ super.key, this.buttonKey, required this.icon, required this.label, required this.onPressed, this.variant = GinkgoIconButtonVariant.ghost, this.circular = false, this.tint, this.iconSize = GinkgoButtonRecipes.iconGlyphSize, });`  <sub>:12</sub>
+    - `State<GinkgoIconButton> createState() => …`  <sub>:34</sub>
+
 ## widgets/ginkgo_mark.dart
 
 - `class GinkgoBrandBadge extends StatelessWidget` — Squircle-framed Ginkgo brand badge matching `docs/images/ginkgo-mark.svg`.
@@ -213,19 +244,13 @@
 ## widgets/ginkgo_primitives.dart
 
 - `class GinkgoCard extends StatelessWidget` — Shared visual surface for standalone cards and grouped panels.
-  <sub>class · widgets/ginkgo_primitives.dart:8</sub>
-    - `const GinkgoCard({ super.key, required this.child, this.padding, this.margin, this.radius, this.accent, this.tinted = false, this.emphasized = false, this.elevated = true, this.onTap, });`  <sub>:9</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:33</sub>
-- `enum GinkgoButtonVariant { primary, tinted, subtle }` — Visual prominence levels for [GinkgoActionButton].
-  <sub>enum · widgets/ginkgo_primitives.dart:71</sub>
-- `class GinkgoActionButton extends StatelessWidget` — Token-driven action button and selectable filter chip with a guaranteed
-  <sub>class · widgets/ginkgo_primitives.dart:75</sub>
-    - `const GinkgoActionButton({ super.key, required this.label, required this.onPressed, this.icon, this.variant = GinkgoButtonVariant.tinted, this.tint, this.selected = false, this.compact = true, this.pill = false, });`  <sub>:76</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:98</sub>
+  <sub>class · widgets/ginkgo_primitives.dart:11</sub>
+    - `const GinkgoCard({ super.key, required this.child, this.padding, this.margin, this.radius, this.accent, this.tinted = false, this.emphasized = false, this.elevated = true, this.onTap, });`  <sub>:12</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:36</sub>
 - `class GinkgoProgressiveRow extends StatelessWidget` — Layered progressive-disclosure row for actionable school items (assignments,
-  <sub>class · widgets/ginkgo_primitives.dart:204</sub>
-    - `const GinkgoProgressiveRow({ super.key, required this.title, this.subtitle, this.meta, this.badgeLabel, this.badgeIcon, this.extraBadges = const [], this.accent, this.subtitleDotColor, this.emphasized = false, this.onTap, });`  <sub>:205</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:233</sub>
+  <sub>class · widgets/ginkgo_primitives.dart:76</sub>
+    - `const GinkgoProgressiveRow({ super.key, required this.title, this.subtitle, this.meta, this.badgeLabel, this.badgeIcon, this.extraBadges = const [], this.accent, this.subtitleDotColor, this.emphasized = false, this.onTap, });`  <sub>:77</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:105</sub>
 
 ## widgets/ginkgo_visuals.dart
 
@@ -240,33 +265,29 @@
 
 ## widgets/loading_widgets.dart
 
-- `class GinkgoActivity extends StatefulWidget` — A small ginkgo fan breathes without suggesting a measured percentage.
-  <sub>class · widgets/loading_widgets.dart:10</sub>
-    - `const GinkgoActivity({super.key, this.size = 22});`  <sub>:11</sub>
-    - `State<GinkgoActivity> createState() => …`  <sub>:15</sub>
 - `class GinkgoLoadingView extends StatelessWidget` — Unified first-load feedback: a branded leaf plus one stable live-region
-  <sub>class · widgets/loading_widgets.dart:118</sub>
-    - `const GinkgoLoadingView({ super.key, required this.label, this.detail, this.compact = false, });`  <sub>:119</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:131</sub>
+  <sub>class · widgets/loading_widgets.dart:12</sub>
+    - `const GinkgoLoadingView({ super.key, required this.label, this.detail, this.compact = false, });`  <sub>:13</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:25</sub>
 - `class SectionFeedback extends StatelessWidget` — Stable, inline status: stale content stays in place during refresh/failure.
-  <sub>class · widgets/loading_widgets.dart:173</sub>
-    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:174</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:192</sub>
+  <sub>class · widgets/loading_widgets.dart:67</sub>
+    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:68</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:86</sub>
 - `class SectionReveal extends StatelessWidget` — Fade only on first insertion; later refreshes keep layout and content steady.
-  <sub>class · widgets/loading_widgets.dart:266</sub>
-    - `const SectionReveal({super.key, required this.child});`  <sub>:267</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:271</sub>
+  <sub>class · widgets/loading_widgets.dart:162</sub>
+    - `const SectionReveal({super.key, required this.child});`  <sub>:163</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:167</sub>
 - `class PageRefreshShortcut extends StatelessWidget` — Desktop refresh lives in the focused page, including its search fields.
-  <sub>class · widgets/loading_widgets.dart:280</sub>
-    - `const PageRefreshShortcut({super.key, required this.child, this.onRefresh});`  <sub>:281</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:286</sub>
+  <sub>class · widgets/loading_widgets.dart:176</sub>
+    - `const PageRefreshShortcut({super.key, required this.child, this.onRefresh});`  <sub>:177</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:182</sub>
 
 ## widgets/long_page_scroll.dart
 
 - `class LongPageScroll extends StatelessWidget` — Shared long-page navigation without rebuilding the list on each scroll tick.
-  <sub>class · widgets/long_page_scroll.dart:7</sub>
-    - `const LongPageScroll({ super.key, required this.controller, required this.child, });`  <sub>:8</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:17</sub>
+  <sub>class · widgets/long_page_scroll.dart:9</sub>
+    - `const LongPageScroll({ super.key, required this.controller, required this.child, });`  <sub>:10</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:19</sub>
 
 ## widgets/maintenance_scaffold.dart
 
@@ -288,21 +309,21 @@
 ## widgets/metric_kit/metric_hero_card.dart
 
 - `class MetricHeroCard extends StatelessWidget` — Full-width Apple HIG metric hero card built on [AppleSection], replacing
-  <sub>class · widgets/metric_kit/metric_hero_card.dart:10</sub>
-    - `const MetricHeroCard({ super.key, required this.eyebrow, this.trailing, this.headerExtension, required this.primaryValue, this.primaryUnit, this.primaryColor, this.subtitle, this.visual, this.visualLeadingCaption, this.visualTrailingCaption, this.breakdown = const [], this.footer, this.sectionFooter, this.semanticLabel, this.compactPrimary = false, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:47</sub>
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:11</sub>
+    - `const MetricHeroCard({ super.key, required this.eyebrow, this.trailing, this.headerExtension, required this.primaryValue, this.primaryUnit, this.primaryColor, this.subtitle, this.visual, this.visualLeadingCaption, this.visualTrailingCaption, this.breakdown = const [], this.footer, this.sectionFooter, this.semanticLabel, this.compactPrimary = false, });`  <sub>:12</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:48</sub>
 - `class InlineStatusBanner extends StatelessWidget` — Non-blocking inline warning/error banner that preserves stale data below.
-  <sub>class · widgets/metric_kit/metric_hero_card.dart:199</sub>
-    - `const InlineStatusBanner({ super.key, required this.message, this.onRetry, this.retryKey, this.isError = true, });`  <sub>:200</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:225</sub>
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:200</sub>
+    - `const InlineStatusBanner({ super.key, required this.message, this.onRetry, this.retryKey, this.isError = true, });`  <sub>:201</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:226</sub>
 - `class DataFreshnessHeader extends StatelessWidget` — Unified above-the-fold freshness caption aligned right under the navbar.
-  <sub>class · widgets/metric_kit/metric_hero_card.dart:284</sub>
-    - `const DataFreshnessHeader({ super.key, required this.text, this.isStale = false, });`  <sub>:285</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:295</sub>
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:281</sub>
+    - `const DataFreshnessHeader({ super.key, required this.text, this.isStale = false, });`  <sub>:282</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:292</sub>
 - `class DataFreshnessFooter extends StatelessWidget` — Consistent freshness caption footer aligned with inset grouped cards.
-  <sub>class · widgets/metric_kit/metric_hero_card.dart:313</sub>
-    - `const DataFreshnessFooter({super.key, required this.text});`  <sub>:314</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:325</sub>
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:310</sub>
+    - `const DataFreshnessFooter({super.key, required this.text});`  <sub>:311</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:322</sub>
 
 ## widgets/metric_kit/metric_primitives.dart
 
@@ -315,12 +336,33 @@
     - `const SemanticProgressBar({ super.key, required this.ratio, this.secondaryRatio, this.fillColor, this.secondaryColor, this.height = GinkgoSpacing.small, this.semanticLabel, this.semanticValue, });`  <sub>:102</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:126</sub>
 - `class MetricBreakdownItem` — Key-value item displayed in [MetricBreakdownRow].
-  <sub>class · widgets/metric_kit/metric_primitives.dart:252</sub>
-    - `const MetricBreakdownItem({ required this.label, required this.value, this.valueColor, });`  <sub>:253</sub>
+  <sub>class · widgets/metric_kit/metric_primitives.dart:269</sub>
+    - `const MetricBreakdownItem({ required this.label, required this.value, this.valueColor, });`  <sub>:270</sub>
 - `class MetricBreakdownRow extends StatelessWidget` — Responsive breakdown footer: side-by-side equal columns on normal widths,
-  <sub>class · widgets/metric_kit/metric_primitives.dart:266</sub>
-    - `const MetricBreakdownRow({super.key, required this.items});`  <sub>:267</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:275</sub>
+  <sub>class · widgets/metric_kit/metric_primitives.dart:283</sub>
+    - `const MetricBreakdownRow({super.key, required this.items});`  <sub>:284</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:292</sub>
+
+## widgets/motion_widgets.dart
+
+- `enum GinkgoSwitchStyle { fadeLift, scaleFade, fade }` — Transition preset for [GinkgoStateSwitcher].
+  <sub>enum · widgets/motion_widgets.dart:6</sub>
+- `class GinkgoStateSwitcher extends StatelessWidget` — Smooth state/tab content switcher with Apple-grade decelerate curves,
+  <sub>class · widgets/motion_widgets.dart:10</sub>
+    - `const GinkgoStateSwitcher({ super.key, required this.child, this.duration = GinkgoMotion.standard, this.style = GinkgoSwitchStyle.fadeLift, this.alignment = Alignment.topCenter, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
+- `class GinkgoDirectionalSlide extends StatelessWidget` — Directional horizontal slide + fade transition for directory drill-in/back
+  <sub>class · widgets/motion_widgets.dart:67</sub>
+    - `const GinkgoDirectionalSlide({ super.key, required this.child, this.direction = 1, this.duration = GinkgoMotion.standard, });`  <sub>:68</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:82</sub>
+- `class GinkgoReveal extends StatelessWidget` — Smooth expand/collapse + fade container for banners, disclosures, toasts,
+  <sub>class · widgets/motion_widgets.dart:124</sub>
+    - `const GinkgoReveal({ super.key, required this.visible, required this.child, this.duration = GinkgoMotion.standard, this.alignment = Alignment.topCenter, });`  <sub>:125</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:139</sub>
+- `class GinkgoRotateChevron extends StatelessWidget` — Animated chevron / directional icon rotation for expandable sections and
+  <sub>class · widgets/motion_widgets.dart:162</sub>
+    - `const GinkgoRotateChevron({ super.key, required this.rotated, this.icon = CupertinoIcons.chevron_right, this.rotatedTurns = 0.25, this.restTurns = 0.0, this.size = GinkgoIconTokens.glyphXs, this.color, });`  <sub>:163</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:181</sub>
 
 ## widgets/mutation_dialog.dart
 
@@ -331,8 +373,8 @@
 
 - `class PressFeedback extends StatefulWidget` — Adds a small touch compression without replacing a control's gestures,
   <sub>class · widgets/press_feedback.dart:7</sub>
-    - `const PressFeedback({super.key, required this.child, this.enabled = true});`  <sub>:8</sub>
-    - `State<PressFeedback> createState() => …`  <sub>:13</sub>
+    - `const PressFeedback({ super.key, required this.child, this.enabled = true, this.pressedScale = 0.985, });`  <sub>:8</sub>
+    - `State<PressFeedback> createState() => …`  <sub>:19</sub>
 
 ## widgets/public_information_page.dart
 
@@ -387,10 +429,10 @@
 
 ## widgets/reservation_widgets.dart
 
-- `class ReservationActionButton extends StatefulWidget` — The shared reservation action control, aligned with native button styles:
-  <sub>class · widgets/reservation_widgets.dart:11</sub>
-    - `const ReservationActionButton({ super.key, this.buttonKey, required this.label, required this.icon, required this.onPressed, this.tint, this.primary = false, this.busy = false, this.compact = false, });`  <sub>:12</sub>
-    - `State<ReservationActionButton> createState() => …`  <sub>:30</sub>
+- `class ReservationActionButton extends StatelessWidget` — The shared reservation action control built on [GinkgoActionButton]:
+  <sub>class · widgets/reservation_widgets.dart:8</sub>
+    - `const ReservationActionButton({ super.key, this.buttonKey, required this.label, required this.icon, required this.onPressed, this.tint, this.primary = false, this.busy = false, this.compact = false, });`  <sub>:9</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:33</sub>
 
 ## widgets/resource_meter.dart
 

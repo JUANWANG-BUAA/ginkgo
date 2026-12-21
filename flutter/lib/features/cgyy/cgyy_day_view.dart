@@ -225,19 +225,22 @@ class CgyyOrderManageSection extends StatelessWidget {
   final ValueChanged<CgyyOrder> onCancel;
 
   @override
-  Widget build(BuildContext context) => AppleSection(
-    header: const Text('预约管理'),
-    children: [
-      for (final order in orders)
-        if (order.canCancel)
+  Widget build(BuildContext context) {
+    final cancellable = orders.where((order) => order.canCancel).toList();
+    if (cancellable.isEmpty) return const SizedBox.shrink();
+    return AppleSection(
+      header: const Text('预约管理'),
+      children: [
+        for (final order in cancellable)
           AppleListTile(
             key: ValueKey('cgyy-cancel-${order.id}'),
             title: Text('取消 · ${order.place}'),
             subtitle: Text(order.summary),
             onTap: enabled ? () => onCancel(order) : null,
           ),
-    ],
-  );
+      ],
+    );
+  }
 }
 
 /// The date picker of the day page. Returns the picked date, or null when the

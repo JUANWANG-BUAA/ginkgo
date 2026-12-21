@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_search_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_share_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_transfer_controller.dart';
 
@@ -13,13 +14,16 @@ enum BhpanViewTab { files, search, share }
 /// transfer progress/cancellation, and single-attempt file mutations.
 class BhpanController extends SafeChangeNotifier {
   BhpanController(this.gateway)
-    : shareSession = BhpanShareSessionController(gateway),
+    : search = BhpanSearchController(gateway),
+      shareSession = BhpanShareSessionController(gateway),
       transfers = BhpanTransferController(gateway) {
+    search.addListener(notifyListeners);
     shareSession.addListener(notifyListeners);
     transfers.addListener(notifyListeners);
   }
 
   final BhpanGateway? gateway;
+  final BhpanSearchController search;
   final BhpanShareSessionController shareSession;
   final BhpanTransferController transfers;
 
@@ -33,6 +37,7 @@ class BhpanController extends SafeChangeNotifier {
   int _quotaGeneration = 0;
 
   // Directory browser state.
+  final Map<BhpanRootKind, BhpanBreadcrumb> _knownRoots = {};
   List<BhpanBreadcrumb> _breadcrumbs = const [];
   BhpanDirListing? _listing;
   bool _loadingDir = false;
@@ -41,14 +46,6 @@ class BhpanController extends SafeChangeNotifier {
   BhpanSortField _sortField = BhpanSortField.name;
   bool _sortAscending = true;
   String _localFilter = '';
-
-  // Full-disk search state.
-  String _searchQuery = '';
-  bool _searchInCurrentFolder = false;
-  BhpanSearchResult? _searchResult;
-  bool _searching = false;
-  FailureCode? _searchFailure;
-  int _searchGeneration = 0;
 
   // Mutation feedback state.
   bool _mutating = false;
@@ -71,11 +68,11 @@ class BhpanController extends SafeChangeNotifier {
   bool get sortAscending => _sortAscending;
   String get localFilter => _localFilter;
 
-  String get searchQuery => _searchQuery;
-  bool get searchInCurrentFolder => _searchInCurrentFolder;
-  BhpanSearchResult? get searchResult => _searchResult;
-  bool get searching => _searching;
-  FailureCode? get searchFailure => _searchFailure;
+  String get searchQuery => search.query;
+  bool get searchInCurrentFolder => search.inCurrentFolder;
+  BhpanSearchResult? get searchResult => search.result;
+  bool get searching => search.searching;
+  FailureCode? get searchFailure => search.failure;
 
   // Delegated received-share accessors for UI convenience.
   BhpanReceivedShare? get activeShare => shareSession.activeShare;
@@ -102,8 +99,11 @@ class BhpanController extends SafeChangeNotifier {
 
   List<BhpanItem> get visibleItems => _sortAndFilter(_listing?.items ?? const []);
 
-  List<BhpanItem> get visibleShareItems =>
-      _sortItems(shareSession.listing?.items ?? const []);
+  List<BhpanItem> get visibleShareItems => sortBhpanItems(
+    shareSession.listing?.items ?? const [],
+    field: _sortField,
+    ascending: _sortAscending,
+  );
 
   List<BhpanItem> _sortAndFilter(List<BhpanItem> raw) {
     final needle = _localFilter.trim().toLowerCase();
@@ -112,27 +112,11 @@ class BhpanController extends SafeChangeNotifier {
         : raw
               .where((item) => item.name.toLowerCase().contains(needle))
               .toList(growable: false);
-    return _sortItems(filtered);
-  }
-
-  List<BhpanItem> _sortItems(List<BhpanItem> raw) {
-    final copy = List<BhpanItem>.of(raw);
-    copy.sort((a, b) {
-      if (a.isFolder != b.isFolder) return a.isFolder ? -1 : 1;
-      final cmp = switch (_sortField) {
-        BhpanSortField.name => a.name.toLowerCase().compareTo(
-          b.name.toLowerCase(),
-        ),
-        BhpanSortField.modified => (a.modifiedAt ?? 0).compareTo(
-          b.modifiedAt ?? 0,
-        ),
-        BhpanSortField.size => (a.sizeBytes ?? -1).compareTo(
-          b.sizeBytes ?? -1,
-        ),
-      };
-      return _sortAscending ? cmp : -cmp;
-    });
-    return List.unmodifiable(copy);
+    return sortBhpanItems(
+      filtered,
+      field: _sortField,
+      ascending: _sortAscending,
+    );
   }
 
   void selectTab(BhpanViewTab next) {
@@ -157,11 +141,8 @@ class BhpanController extends SafeChangeNotifier {
     notifyListeners();
   }
 
-  void setSearchInCurrentFolder(bool scoped) {
-    if (_searchInCurrentFolder == scoped) return;
-    _searchInCurrentFolder = scoped;
-    notifyListeners();
-  }
+  void setSearchInCurrentFolder(bool scoped) =>
+      search.setInCurrentFolder(scoped);
 
   void clearMutationNotice() {
     if (_mutationNotice == null) return;
@@ -176,7 +157,12 @@ class BhpanController extends SafeChangeNotifier {
 
   Future<void> refreshActiveShareFolder() => shareSession.refreshCurrentFolder();
 
-  void dismissCompletedTransfer() => transfers.dismissCompleted();
+  void dismissCompletedTransfer() {
+    final task = transfers.activeTransfer;
+    if (task == null || !task.phase.isTerminal) return;
+    if (isMutationRedundantWithTransfer) _mutationNotice = null;
+    transfers.dismissCompleted();
+  }
 
   void cancelActiveTransfer() => transfers.cancelActive();
 
@@ -213,7 +199,10 @@ class BhpanController extends SafeChangeNotifier {
   Future<void> selectRootKind(BhpanRootKind kind, {bool force = false}) async {
     final currentGateway = gateway;
     if (currentGateway == null) return;
-    if (!force && _rootKind == kind && _breadcrumbs.isNotEmpty) return;
+    final atLoadedRoot =
+        _breadcrumbs.length == 1 &&
+        _knownRoots[kind]?.id == _breadcrumbs.first.id;
+    if (!force && _rootKind == kind && atLoadedRoot) return;
     _rootKind = kind;
     _localFilter = '';
     final token = ++_dirGeneration;
@@ -243,9 +232,13 @@ class BhpanController extends SafeChangeNotifier {
       return;
     }
     final root = rootsRead.roots.first;
-    _breadcrumbs = [
-      BhpanBreadcrumb(id: root.id, name: root.name, scope: root.scope),
-    ];
+    final rootCrumb = BhpanBreadcrumb(
+      id: root.id,
+      name: root.name,
+      scope: root.scope,
+    );
+    _knownRoots[kind] = rootCrumb;
+    _breadcrumbs = [rootCrumb];
     await _loadDirForToken(root.id, root.scope, token);
   }
 
@@ -262,6 +255,15 @@ class BhpanController extends SafeChangeNotifier {
     await _loadDirForToken(folder.id, folder.scope, token);
   }
 
+  Future<void> _beginDirLoad(String folderId, BhpanScope scope) {
+    final token = ++_dirGeneration;
+    _loadingDir = true;
+    _dirFailure = null;
+    _listing = null;
+    notifyListeners();
+    return _loadDirForToken(folderId, scope, token);
+  }
+
   Future<void> enterFolder(BhpanItem folder) async {
     if (!folder.isFolder || gateway == null) return;
     _localFilter = '';
@@ -269,12 +271,7 @@ class BhpanController extends SafeChangeNotifier {
       ..._breadcrumbs,
       BhpanBreadcrumb(id: folder.id, name: folder.name, scope: folder.scope),
     ];
-    final token = ++_dirGeneration;
-    _loadingDir = true;
-    _dirFailure = null;
-    _listing = null;
-    notifyListeners();
-    await _loadDirForToken(folder.id, folder.scope, token);
+    await _beginDirLoad(folder.id, folder.scope);
   }
 
   Future<void> navigateToBreadcrumb(int index) async {
@@ -282,18 +279,45 @@ class BhpanController extends SafeChangeNotifier {
     _localFilter = '';
     _breadcrumbs = _breadcrumbs.sublist(0, index + 1);
     final target = _breadcrumbs.last;
-    final token = ++_dirGeneration;
-    _loadingDir = true;
-    _dirFailure = null;
-    _listing = null;
-    notifyListeners();
-    await _loadDirForToken(target.id, target.scope, token);
+    await _beginDirLoad(target.id, target.scope);
   }
 
   Future<void> navigateUp() async {
     if (_breadcrumbs.length <= 1) return;
     await navigateToBreadcrumb(_breadcrumbs.length - 2);
   }
+
+  Future<void> openFolderFromSearch(BhpanItem folder) async {
+    if (!folder.isFolder || gateway == null) return;
+    _tab = BhpanViewTab.files;
+    _localFilter = '';
+    final targetKind = folder.scope.rootKind;
+    if (targetKind != null) _rootKind = targetKind;
+    final crumb = BhpanBreadcrumb(
+      id: folder.id,
+      name: folder.name,
+      scope: folder.scope,
+    );
+    final knownRoot = targetKind == null ? null : _knownRoots[targetKind];
+    _breadcrumbs = knownRoot != null && knownRoot.id != folder.id
+        ? [knownRoot, crumb]
+        : [crumb];
+    await _beginDirLoad(folder.id, folder.scope);
+  }
+
+  bool get isMutationRedundantWithTransfer {
+    final notice = _mutationNotice;
+    final task = transfers.activeTransfer;
+    return notice != null &&
+        task != null &&
+        task.isUpload &&
+        task.message == notice.message;
+  }
+
+  void updateTransferOutcome({
+    required BhpanTransferPhase phase,
+    required String message,
+  }) => transfers.updateTransferOutcome(phase: phase, message: message);
 
   Future<void> _loadDirForToken(
     String folderId,
@@ -323,44 +347,8 @@ class BhpanController extends SafeChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> runSearch(String query) async {
-    final currentGateway = gateway;
-    final trimmed = query.trim();
-    _searchQuery = trimmed;
-    if (trimmed.isEmpty) {
-      _searchGeneration++;
-      _searching = false;
-      _searchResult = null;
-      _searchFailure = null;
-      notifyListeners();
-      return;
-    }
-    if (currentGateway == null) return;
-    final token = ++_searchGeneration;
-    _searching = true;
-    _searchFailure = null;
-    notifyListeners();
-
-    final scopeFolderId = _searchInCurrentFolder ? currentFolder?.id : null;
-    BhpanSearchRead read;
-    try {
-      read = await currentGateway.searchBhpanFiles(
-        trimmed,
-        scopeFolderId: scopeFolderId,
-      );
-    } catch (_) {
-      read = const BhpanSearchRead(failure: FailureCode.serviceUnavailable);
-    }
-    if (isDisposed || token != _searchGeneration) return;
-    _searching = false;
-    if (read.failure == null && read.result != null) {
-      _searchResult = read.result;
-      _searchFailure = null;
-    } else {
-      _searchFailure = read.failure ?? FailureCode.changedResponse;
-    }
-    notifyListeners();
-  }
+  Future<void> runSearch(String query) =>
+      search.run(query, currentFolderId: currentFolder?.id);
 
   Future<void> openShareInput(String rawInput, {String? password}) =>
       shareSession.openInput(rawInput, password: password);
@@ -428,7 +416,11 @@ class BhpanController extends SafeChangeNotifier {
       return MutationResponse(state: 'notSubmitted', message: nameErr);
     }
     return _runMutation(
-      () => gateway!.renameBhpanItem(itemId: item.id, newName: newName),
+      () => gateway!.renameBhpanItem(
+        itemId: item.id,
+        kind: item.kind,
+        newName: newName,
+      ),
       refreshDir: true,
     );
   }
@@ -438,7 +430,11 @@ class BhpanController extends SafeChangeNotifier {
       return const MutationResponse(state: 'notSubmitted', message: '当前无法移动');
     }
     return _runMutation(
-      () => gateway!.moveBhpanItem(itemId: item.id, destParentId: destParentId),
+      () => gateway!.moveBhpanItem(
+        itemId: item.id,
+        kind: item.kind,
+        destParentId: destParentId,
+      ),
       refreshDir: true,
     );
   }
@@ -454,6 +450,7 @@ class BhpanController extends SafeChangeNotifier {
     return _runMutation(
       () => gateway!.copyBhpanItem(
         itemId: item.id,
+        kind: item.kind,
         destParentId: destParentId,
         fromShare: fromShare,
       ),
@@ -467,7 +464,7 @@ class BhpanController extends SafeChangeNotifier {
       return const MutationResponse(state: 'notSubmitted', message: '当前无法删除');
     }
     return _runMutation(
-      () => gateway!.deleteBhpanItem(item.id),
+      () => gateway!.deleteBhpanItem(item.id, kind: item.kind),
       refreshDir: true,
       refreshQuota: true,
     );
@@ -549,8 +546,9 @@ class BhpanController extends SafeChangeNotifier {
   void dispose() {
     _quotaGeneration++;
     _dirGeneration++;
-    _searchGeneration++;
     _uploadGeneration++;
+    search.removeListener(notifyListeners);
+    search.dispose();
     shareSession.removeListener(notifyListeners);
     shareSession.dispose();
     transfers.removeListener(notifyListeners);

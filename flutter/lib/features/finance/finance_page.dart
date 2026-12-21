@@ -451,7 +451,7 @@ class _FinancePageState extends State<FinancePage> {
     final failure = _failure;
     return AdaptiveGroupedPageScaffold(
       title: '财务收入',
-      section: '学业与财务',
+      section: '校园',
       subtitle: '个人校内劳务与奖助发放记录',
       icon: CupertinoIcons.money_yen_circle,
       trailingBuilder: _buildTrailing,

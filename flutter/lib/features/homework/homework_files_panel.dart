@@ -42,6 +42,7 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
   List<HomeworkPendingSubmission> pending = const [];
   List<HomeworkCapabilityEvidence> capabilities = const [];
   String? message, recoveryMessage;
+  bool messageIsError = false, messageIsNeutral = false;
   FileSaveResult? savedFile;
   bool busy = false, uncertain = false, accepted = false, confirming = false;
   bool recoveryLoaded = false;
@@ -67,6 +68,7 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       capabilities = const [];
       busy = uncertain = accepted = confirming = recoveryLoaded = false;
       message = recoveryMessage = null;
+      messageIsError = messageIsNeutral = false;
       savedFile = null;
       load();
     } else if (old.refreshGeneration != widget.refreshGeneration) {
@@ -102,12 +104,20 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       if (current(e)) {
         setState(() {
           data = value;
-          if (!uncertain && !accepted) message = null;
+          if (!uncertain && !accepted) {
+            message = null;
+            messageIsError = false;
+            messageIsNeutral = false;
+          }
         });
       }
     } catch (_) {
       if (current(e)) {
-        setState(() => message = '附件及提交信息加载失败，请重试或前往官网');
+        setState(() {
+          message = '附件及提交信息加载失败，请重试或前往官网';
+          messageIsError = true;
+          messageIsNeutral = false;
+        });
       }
     }
     if (!current(e)) return;
@@ -165,14 +175,20 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       final length = await file.length();
       if (!current(e)) return;
       if (length == 0 || length > d.limitBytes) {
-        setState(() => message = '文件为空或超过客户端大小限制');
+        setState(() {
+          message = '文件为空或超过客户端大小限制';
+          messageIsError = true;
+        });
         return;
       }
       final extension = file.name.contains('.')
           ? file.name.split('.').last.toLowerCase()
           : '';
       if (d.extensions.isNotEmpty && !d.extensions.contains(extension)) {
-        setState(() => message = '不支持此文件格式');
+        setState(() {
+          message = '不支持此文件格式';
+          messageIsError = true;
+        });
         return;
       }
       final Uint8List bytes = await file.readAsBytes();
@@ -180,7 +196,10 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       if (bytes.length != length ||
           bytes.isEmpty ||
           bytes.length > d.limitBytes) {
-        setState(() => message = '读取期间文件已变化，请重新选择文件');
+        setState(() {
+          message = '读取期间文件已变化，请重新选择文件';
+          messageIsError = true;
+        });
         return;
       }
       setState(() => receipt = null);
@@ -194,11 +213,17 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
         setState(() {
           receipt = result;
           message = '文件已上传，尚未提交作业';
+          messageIsError = false;
+          messageIsNeutral = false;
         });
       }
     } catch (_) {
       if (current(e)) {
-        setState(() => message = '上传未完成，作业尚未提交；可能存在未绑定的服务器文件');
+        setState(() {
+          message = '上传未完成，作业尚未提交；可能存在未绑定的服务器文件';
+          messageIsError = true;
+          messageIsNeutral = false;
+        });
       }
     } finally {
       if (current(e)) setState(() => busy = false);
@@ -272,6 +297,8 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       message = known
           ? result.message
           : '${result.message}\n提交结果仍未知，只能回查，勿重复提交。';
+      messageIsError = result.state == 'rejected' || result.state == 'notSubmitted';
+      messageIsNeutral = false;
       if (known) {
         pending = pending.where((p) => p.handle != handle).toList();
         if (receipt?.handle == handle) receipt = null;
@@ -308,7 +335,12 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       if (current(e)) applyResult(result, handle);
     } catch (_) {
       if (current(e)) {
-        setState(() => message = '回查失败，请在官网确认，勿重发');
+        setState(() {
+          message = '回查失败，请在官网确认，勿重发';
+          messageIsError = true;
+          messageIsNeutral = false;
+          uncertain = true;
+        });
       }
     } finally {
       if (current(e)) setState(() => busy = false);
@@ -328,6 +360,8 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       if (!current(e)) return;
       setState(() {
         savedFile = result.status == FileSaveStatus.saved ? result : null;
+        messageIsError = false;
+        messageIsNeutral = result.status != FileSaveStatus.saved;
         message = switch (result.status) {
           FileSaveStatus.saved => '文件已保存',
           FileSaveStatus.cancelled => '已取消保存',
@@ -335,7 +369,13 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
         };
       });
     } catch (_) {
-      if (current(e)) setState(() => message = '附件保存失败，请在官网查看');
+      if (current(e)) {
+        setState(() {
+          message = '附件保存失败，请在官网查看';
+          messageIsError = true;
+          messageIsNeutral = false;
+        });
+      }
     } finally {
       if (current(e)) setState(() => busy = false);
     }
@@ -349,17 +389,25 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
     try {
       final status = await file.open();
       if (current(e)) {
-        setState(
-          () => message = switch (status) {
+        setState(() {
+          messageIsError = false;
+          messageIsNeutral = status != FileOpenStatus.opened;
+          message = switch (status) {
             FileOpenStatus.opened => '已请求系统打开文件',
             FileOpenStatus.unsupported => '此平台暂不支持直接打开，请在文件管理器中查看',
             FileOpenStatus.unavailable => '没有可用的打开方式，请在文件管理器中查看',
             FileOpenStatus.stale => '页面已变化，已停止打开文件',
-          },
-        );
+          };
+        });
       }
     } catch (_) {
-      if (current(e)) setState(() => message = '打开失败，请在文件管理器中查看');
+      if (current(e)) {
+        setState(() {
+          message = '打开失败，请在文件管理器中查看';
+          messageIsError = true;
+          messageIsNeutral = false;
+        });
+      }
     } finally {
       if (current(e)) setState(() => busy = false);
     }
@@ -394,16 +442,25 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
             onRetry: busy ? null : load,
           )
         else if (message != null)
-          AppleListTile(
-            leading: Icon(
-              uncertain
-                  ? CupertinoIcons.exclamationmark_triangle_fill
-                  : CupertinoIcons.checkmark_circle_fill,
-              color: uncertain
-                  ? AppleDesign.statusPending
-                  : AppleDesign.statusSuccess,
+          Semantics(
+            liveRegion: true,
+            child: AppleListTile(
+              leading: Icon(
+                uncertain || messageIsError
+                    ? CupertinoIcons.exclamationmark_triangle_fill
+                    : messageIsNeutral
+                    ? CupertinoIcons.info_circle
+                    : CupertinoIcons.checkmark_circle_fill,
+                color: uncertain
+                    ? AppleDesign.statusPending.resolveFrom(context)
+                    : messageIsError
+                    ? AppleDesign.statusDanger.resolveFrom(context)
+                    : messageIsNeutral
+                    ? CupertinoColors.secondaryLabel.resolveFrom(context)
+                    : AppleDesign.statusSuccess.resolveFrom(context),
+              ),
+              title: Text(message!, maxLines: 8),
             ),
-            title: Text(message!, maxLines: 8),
           ),
         if (savedFile?.canOpen == true)
           Padding(

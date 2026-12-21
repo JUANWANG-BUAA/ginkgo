@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/design/tokens/spacing.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 class SessionRecoveryPage extends StatelessWidget {
   const SessionRecoveryPage({
@@ -28,11 +29,20 @@ class SessionRecoveryPage extends StatelessWidget {
               const SizedBox(height: GinkgoSpacing.md),
               Text(message ?? '恢复暂时失败，请稍后重试', textAlign: TextAlign.center),
               const SizedBox(height: GinkgoSpacing.base),
-              CupertinoButton.filled(
+              GinkgoActionButton(
+                label: '重试恢复',
+                icon: CupertinoIcons.arrow_clockwise,
+                variant: GinkgoButtonVariant.primary,
+                compact: false,
                 onPressed: onRetry,
-                child: const Text('重试恢复'),
               ),
-              CupertinoButton(onPressed: onLogin, child: const Text('手动登录')),
+              const SizedBox(height: GinkgoSpacing.xs),
+              GinkgoActionButton(
+                label: '手动登录',
+                icon: CupertinoIcons.person_crop_circle,
+                variant: GinkgoButtonVariant.ghost,
+                onPressed: onLogin,
+              ),
             ],
           ),
         ),

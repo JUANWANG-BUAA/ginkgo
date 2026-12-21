@@ -5,6 +5,7 @@ import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
+import 'package:ginkgo_mirror/widgets/metric_kit/metric_primitives.dart';
 
 /// Displays real-time personal cloud storage usage bar cleanly inline.
 class BhpanQuotaCard extends StatelessWidget {
@@ -12,23 +13,34 @@ class BhpanQuotaCard extends StatelessWidget {
     super.key,
     required this.quota,
     required this.loading,
+    this.failure,
+    this.onRetry,
   });
 
   final BhpanQuota? quota;
   final bool loading;
+  final FailureCode? failure;
+  final VoidCallback? onRetry;
 
   @override
   Widget build(BuildContext context) {
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final trackColor = CupertinoColors.systemFill.resolveFrom(context);
-    final accent = GinkgoColors.accent.resolveFrom(context);
+    final accent = CupertinoTheme.of(context).primaryColor;
+    final ratio = quota?.usageRatio;
+    final barColor = ratio != null && ratio > 0.85
+        ? GinkgoColors.statusPending.resolveFrom(context)
+        : accent;
 
-    final ratio = quota?.usageRatio ?? 0.0;
-    final detailText = quota == null
-        ? (loading ? '正在查询空间配额…' : '刷新以读取空间配额')
-        : '剩余 ${formatBhpanBytes(quota!.remainingBytes)} · '
-              '共 ${formatBhpanBytes(quota!.allocatedBytes)}';
+    final detailText = quota != null
+        ? '已用 ${formatBhpanBytes(quota!.usedBytes)} · 剩余 '
+              '${formatBhpanBytes(quota!.remainingBytes)} / '
+              '${formatBhpanBytes(quota!.allocatedBytes)}'
+        : loading
+        ? '正在查询空间配额…'
+        : failure != null
+        ? '空间配额读取失败：${bhpanFailureMessage(failure!)}'
+        : '下拉或点击刷新读取空间配额';
 
     return Padding(
       key: const Key('bhpan-quota-card'),
@@ -43,10 +55,14 @@ class BhpanQuotaCard extends StatelessWidget {
                   detailText,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: GinkgoTypography.footnote.copyWith(color: labelColor),
+                  style: GinkgoTypography.footnote.copyWith(
+                    color: quota == null && failure != null
+                        ? GinkgoColors.statusDanger.resolveFrom(context)
+                        : labelColor,
+                  ),
                 ),
               ),
-              if (quota != null) ...[
+              if (ratio != null) ...[
                 const SizedBox(width: GinkgoSpacing.sm),
                 Text(
                   '${(ratio * 100).toStringAsFixed(1)}%',
@@ -55,22 +71,25 @@ class BhpanQuotaCard extends StatelessWidget {
                     fontFeatures: GinkgoTypography.tabularDigits,
                   ),
                 ),
+              ] else if (failure != null && !loading && onRetry != null) ...[
+                const SizedBox(width: GinkgoSpacing.sm),
+                GinkgoActionButton(
+                  label: '重试',
+                  icon: CupertinoIcons.arrow_clockwise,
+                  variant: GinkgoButtonVariant.ghost,
+                  onPressed: onRetry,
+                ),
               ],
             ],
           ),
-          const SizedBox(height: GinkgoSpacing.xs),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(GinkgoRadii.pill),
-            child: Container(
-              height: GinkgoSpacing.xs,
-              color: trackColor,
-              alignment: Alignment.centerLeft,
-              child: FractionallySizedBox(
-                widthFactor: ratio.clamp(0.0, 1.0),
-                child: Container(color: accent),
-              ),
+          if (ratio != null) ...[
+            const SizedBox(height: GinkgoSpacing.xs),
+            SemanticProgressBar(
+              ratio: ratio,
+              fillColor: barColor,
+              semanticLabel: '云盘已用空间 ${(ratio * 100).toStringAsFixed(1)}%',
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -94,118 +113,126 @@ class BhpanTransferBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final accent = GinkgoColors.accent.resolveFrom(context);
-    final trackColor = CupertinoColors.systemFill.resolveFrom(context);
+    final accent = CupertinoTheme.of(context).primaryColor;
 
     final statusColor = switch (task.phase) {
       BhpanTransferPhase.completed => GinkgoColors.statusSuccess,
       BhpanTransferPhase.failed => GinkgoColors.statusDanger,
       BhpanTransferPhase.uncertain => GinkgoColors.statusPending,
       BhpanTransferPhase.cancelled => GinkgoColors.statusInactive,
-      _ => GinkgoColors.accent,
+      _ => accent,
     };
     final statusIcon = switch (task.phase) {
       BhpanTransferPhase.completed => CupertinoIcons.checkmark_circle_fill,
       BhpanTransferPhase.failed => CupertinoIcons.exclamationmark_circle_fill,
       BhpanTransferPhase.uncertain => CupertinoIcons.question_circle_fill,
       BhpanTransferPhase.cancelled => CupertinoIcons.xmark_circle_fill,
-      _ => task.isUpload
-          ? CupertinoIcons.arrow_up_circle_fill
-          : CupertinoIcons.arrow_down_circle_fill,
+      _ =>
+        task.isUpload
+            ? CupertinoIcons.arrow_up_circle_fill
+            : CupertinoIcons.arrow_down_circle_fill,
     };
+    final badge = GinkgoBadge(
+      label: task.channel != null && task.isUpload
+          ? '${task.channel!.label}·${task.phase.label}'
+          : task.phase.label,
+      icon: statusIcon,
+      color: statusColor,
+    );
+    final showProgressBar =
+        !(task.phase == BhpanTransferPhase.downloading &&
+            task.transferredBytes == 0);
 
-    return AppleSection(
-      header: Text(task.isUpload ? '上传任务' : '下载任务'),
-      children: [
-        Padding(
-          key: const Key('bhpan-transfer-banner'),
-          padding: GinkgoSpacing.edgeInsetsCard,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      task.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GinkgoTypography.callout.copyWith(
-                        color: labelColor,
-                        fontWeight: FontWeight.w600,
+    return Semantics(
+      liveRegion: true,
+      child: AppleSection(
+        header: Text(task.isUpload ? '上传任务' : '下载任务'),
+        children: [
+          Padding(
+            key: const Key('bhpan-transfer-banner'),
+            padding: GinkgoSpacing.edgeInsetsCard,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked =
+                    constraints.maxWidth < 300 ||
+                    MediaQuery.textScalerOf(context).scale(1) > 1.3;
+                final nameText = Text(
+                  task.name,
+                  maxLines: stacked ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GinkgoTypography.callout.copyWith(
+                    color: labelColor,
+                    fontWeight: FontWeight.w600,
+                  ),
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (stacked) ...[
+                      Align(alignment: Alignment.centerLeft, child: badge),
+                      const SizedBox(height: GinkgoSpacing.xs),
+                      nameText,
+                    ] else
+                      Row(
+                        children: [
+                          Expanded(child: nameText),
+                          const SizedBox(width: GinkgoSpacing.sm),
+                          badge,
+                        ],
                       ),
+                    if (showProgressBar) ...[
+                      const SizedBox(height: GinkgoSpacing.sm),
+                      SemanticProgressBar(
+                        ratio: task.progress,
+                        fillColor: CupertinoDynamicColor.resolve(
+                          statusColor,
+                          context,
+                        ),
+                        semanticLabel:
+                            '传输进度 ${(task.progress * 100).round()}%',
+                      ),
+                    ],
+                    const SizedBox(height: GinkgoSpacing.sm),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            task.message ??
+                                (task.phase == BhpanTransferPhase.downloading &&
+                                        task.transferredBytes == 0
+                                    ? '正在准备下载…'
+                                    : '${formatBhpanBytes(task.transferredBytes)} / '
+                                          '${formatBhpanBytes(task.totalBytes)}'),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: GinkgoTypography.footnote.copyWith(
+                              color: secondaryColor,
+                            ),
+                          ),
+                        ),
+                        if (!task.phase.isTerminal && task.canCancel)
+                          GinkgoActionButton(
+                            buttonKey: const Key('bhpan-transfer-cancel'),
+                            label: '取消',
+                            variant: GinkgoButtonVariant.ghost,
+                            onPressed: onCancel,
+                          )
+                        else if (task.phase.isTerminal)
+                          GinkgoActionButton(
+                            buttonKey: const Key('bhpan-transfer-dismiss'),
+                            label: '关闭',
+                            variant: GinkgoButtonVariant.ghost,
+                            onPressed: onDismiss,
+                          ),
+                      ],
                     ),
-                  ),
-                  const SizedBox(width: GinkgoSpacing.sm),
-                  GinkgoBadge(
-                    label: task.channel != null && task.isUpload
-                        ? '${task.channel!.label}·${task.phase.label}'
-                        : task.phase.label,
-                    icon: statusIcon,
-                    color: statusColor,
-                  ),
-                ],
-              ),
-              const SizedBox(height: GinkgoSpacing.sm),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(GinkgoRadii.pill),
-                child: Container(
-                  height: GinkgoSpacing.xs,
-                  color: trackColor,
-                  alignment: Alignment.centerLeft,
-                  child: FractionallySizedBox(
-                    widthFactor: task.progress,
-                    child: Container(color: accent),
-                  ),
-                ),
-              ),
-              const SizedBox(height: GinkgoSpacing.sm),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      task.message ??
-                          '${formatBhpanBytes(task.transferredBytes)} / '
-                              '${formatBhpanBytes(task.totalBytes)}',
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: secondaryColor,
-                      ),
-                    ),
-                  ),
-                  if (!task.phase.isTerminal)
-                    CupertinoButton(
-                      key: const Key('bhpan-transfer-cancel'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: GinkgoSpacing.sm,
-                      ),
-                      minimumSize: const Size(
-                        GinkgoSpacing.touchTarget,
-                        GinkgoSpacing.touchTarget,
-                      ),
-                      onPressed: onCancel,
-                      child: const Text('取消'),
-                    )
-                  else
-                    CupertinoButton(
-                      key: const Key('bhpan-transfer-dismiss'),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: GinkgoSpacing.sm,
-                      ),
-                      minimumSize: const Size(
-                        GinkgoSpacing.touchTarget,
-                        GinkgoSpacing.touchTarget,
-                      ),
-                      onPressed: onDismiss,
-                      child: const Text('关闭'),
-                    ),
-                ],
-              ),
-            ],
+                  ],
+                );
+              },
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -247,37 +274,170 @@ class BhpanMutationBanner extends StatelessWidget {
         '未提交',
       ),
     };
-    return AppleSection(
-      children: [
-        Padding(
-          key: const Key('bhpan-mutation-banner'),
-          padding: GinkgoSpacing.edgeInsetsCard,
-          child: Row(
-            children: [
-              GinkgoBadge(label: title, icon: icon, color: badgeColor),
-              const SizedBox(width: GinkgoSpacing.sm),
-              Expanded(
-                child: Text(
-                  response.message,
-                  style: GinkgoTypography.footnote.copyWith(color: labelColor),
-                ),
+    final badge = GinkgoBadge(label: title, icon: icon, color: badgeColor);
+    final dismiss = GinkgoActionButton(
+      buttonKey: const Key('bhpan-mutation-dismiss'),
+      label: '知道了',
+      variant: GinkgoButtonVariant.ghost,
+      onPressed: onDismiss,
+    );
+    final message = Text(
+      response.message,
+      style: GinkgoTypography.footnote.copyWith(color: labelColor),
+    );
+    return Semantics(
+      liveRegion: true,
+      child: AppleSection(
+        children: [
+          Padding(
+            key: const Key('bhpan-mutation-banner'),
+            padding: GinkgoSpacing.edgeInsetsCard,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final stacked =
+                    constraints.maxWidth < 300 ||
+                    MediaQuery.textScalerOf(context).scale(1) > 1.3;
+                if (stacked) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Flexible(child: badge),
+                          dismiss,
+                        ],
+                      ),
+                      const SizedBox(height: GinkgoSpacing.xs),
+                      message,
+                    ],
+                  );
+                }
+                return Row(
+                  children: [
+                    badge,
+                    const SizedBox(width: GinkgoSpacing.sm),
+                    Expanded(child: message),
+                    dismiss,
+                  ],
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Auto-scrolling breadcrumb strip shared between file browser and share views.
+class BhpanBreadcrumbBar extends StatefulWidget {
+  const BhpanBreadcrumbBar({
+    super.key,
+    required this.breadcrumbs,
+    required this.onSelect,
+    this.onNavigateUp,
+    this.keyPrefix = 'bhpan-crumb',
+    this.navUpKey,
+  });
+
+  final List<BhpanBreadcrumb> breadcrumbs;
+  final ValueChanged<int> onSelect;
+  final VoidCallback? onNavigateUp;
+  final String keyPrefix;
+  final Key? navUpKey;
+
+  @override
+  State<BhpanBreadcrumbBar> createState() => _BhpanBreadcrumbBarState();
+}
+
+class _BhpanBreadcrumbBarState extends State<BhpanBreadcrumbBar> {
+  final ScrollController _scroll = ScrollController();
+
+  @override
+  void didUpdateWidget(BhpanBreadcrumbBar oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.breadcrumbs.length != widget.breadcrumbs.length ||
+        (widget.breadcrumbs.isNotEmpty &&
+            oldWidget.breadcrumbs.isNotEmpty &&
+            oldWidget.breadcrumbs.last.id != widget.breadcrumbs.last.id)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted || !_scroll.hasClients) return;
+        final target = _scroll.position.maxScrollExtent;
+        final duration = GinkgoMotion.resolve(context, GinkgoMotion.standard);
+        if (duration == Duration.zero) {
+          _scroll.jumpTo(target);
+        } else {
+          _scroll.animateTo(
+            target,
+            duration: duration,
+            curve: GinkgoMotion.decelerate,
+          );
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final accent = CupertinoTheme.of(context).primaryColor;
+    final crumbs = widget.breadcrumbs;
+    return SingleChildScrollView(
+      controller: _scroll,
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: [
+          if (crumbs.length > 1 && widget.onNavigateUp != null)
+            GinkgoIconButton(
+              buttonKey: widget.navUpKey,
+              icon: CupertinoIcons.chevron_left,
+              label: '返回上一级目录',
+              variant: GinkgoIconButtonVariant.tonal,
+              tint: accent,
+              onPressed: widget.onNavigateUp,
+            ),
+          for (var i = 0; i < crumbs.length; i++) ...[
+            if (i > 0)
+              Icon(
+                CupertinoIcons.chevron_forward,
+                size: GinkgoIconTokens.glyphXs,
+                color: secondaryColor,
               ),
-              CupertinoButton(
-                key: const Key('bhpan-mutation-dismiss'),
+            MouseRegion(
+              cursor: i == crumbs.length - 1
+                  ? SystemMouseCursors.basic
+                  : SystemMouseCursors.click,
+              child: CupertinoButton(
+                key: ValueKey('${widget.keyPrefix}-$i'),
                 padding: const EdgeInsets.symmetric(
                   horizontal: GinkgoSpacing.xs,
                 ),
-                minimumSize: const Size(
-                  GinkgoSpacing.touchTarget,
-                  GinkgoSpacing.touchTarget,
+                minimumSize: GinkgoButtonTokens.minTarget,
+                onPressed: i == crumbs.length - 1
+                    ? null
+                    : () => widget.onSelect(i),
+                child: Text(
+                  crumbs[i].name,
+                  style: GinkgoTypography.footnote.copyWith(
+                    color: i == crumbs.length - 1 ? labelColor : accent,
+                    fontWeight: i == crumbs.length - 1
+                        ? FontWeight.w600
+                        : FontWeight.w400,
+                  ),
                 ),
-                onPressed: onDismiss,
-                child: const Text('知道了'),
               ),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        ],
+      ),
     );
   }
 }
@@ -298,20 +458,23 @@ class BhpanItemTile extends StatelessWidget {
   final VoidCallback? onTap;
   final VoidCallback onMore;
 
-  (IconData, Color) _iconFor(BhpanItem item) {
+  (IconData, Color) _iconFor(BuildContext context, BhpanItem item) {
     if (item.isFolder) {
       return (CupertinoIcons.folder_fill, GinkgoColors.resourceBlue);
     }
     return switch (item.extensionLower) {
-      'pdf' => (CupertinoIcons.doc_richtext, GinkgoColors.statusDanger),
-      'doc' || 'docx' => (CupertinoIcons.doc_text_fill, GinkgoColors.accent),
+      'pdf' => (CupertinoIcons.doc_richtext, CupertinoColors.systemRed),
+      'doc' || 'docx' => (
+        CupertinoIcons.doc_text_fill,
+        GinkgoColors.resourceBlue,
+      ),
       'xls' || 'xlsx' || 'csv' => (
         CupertinoIcons.table_fill,
-        GinkgoColors.statusSuccess,
+        GinkgoColors.resourceTeal,
       ),
       'ppt' || 'pptx' => (
         CupertinoIcons.rectangle_on_rectangle_angled,
-        GinkgoColors.statusPending,
+        CupertinoColors.systemOrange,
       ),
       'jpg' || 'jpeg' || 'png' || 'heic' => (
         CupertinoIcons.photo_fill,
@@ -321,19 +484,21 @@ class BhpanItemTile extends StatelessWidget {
         CupertinoIcons.archivebox_fill,
         GinkgoColors.resourceTeal,
       ),
-      _ => (CupertinoIcons.doc_fill, GinkgoColors.resourceBlue),
+      _ => (
+        CupertinoIcons.doc_fill,
+        CupertinoTheme.of(context).primaryColor,
+      ),
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    final (icon, tint) = _iconFor(item);
-    final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final (icon, tint) = _iconFor(context, item);
     final meta =
         subtitleOverride ??
         (item.isFolder
             ? '文件夹 · ${formatBhpanTimestamp(item.modifiedAt)}'
-            : '${formatBhpanBytes(item.sizeBytes ?? 0)} · '
+            : '${item.sizeBytes != null ? formatBhpanBytes(item.sizeBytes!) : '大小未知'} · '
                   '${formatBhpanTimestamp(item.modifiedAt)}'
                   '${item.canSendToCloudPrint ? ' · 可直印' : ''}');
 
@@ -341,26 +506,18 @@ class BhpanItemTile extends StatelessWidget {
       key: ValueKey('bhpan-item-${item.id}'),
       leading: GinkgoIconTile(
         icon: icon,
-        size: GinkgoSpacing.xxl,
-        iconSize: GinkgoSpacing.lg,
+        size: GinkgoIconTokens.md,
+        iconSize: GinkgoIconTokens.glyphMd,
         color: tint,
       ),
-      leadingSize: GinkgoSpacing.xxl,
       title: Text(item.name, maxLines: 2, overflow: TextOverflow.ellipsis),
       subtitle: Text(meta, maxLines: 2, overflow: TextOverflow.ellipsis),
-      trailing: CupertinoButton(
-        key: ValueKey('bhpan-more-${item.id}'),
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(
-          GinkgoSpacing.touchTarget,
-          GinkgoSpacing.touchTarget,
-        ),
+      trailing: GinkgoIconButton(
+        buttonKey: ValueKey('bhpan-more-${item.id}'),
+        icon: CupertinoIcons.ellipsis,
+        label: '更多操作：${item.name}',
+        variant: GinkgoIconButtonVariant.ghost,
         onPressed: onMore,
-        child: Icon(
-          CupertinoIcons.ellipsis,
-          color: secondaryColor,
-          semanticLabel: '更多操作：${item.name}',
-        ),
       ),
       onTap: onTap ?? onMore,
     );

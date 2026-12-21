@@ -6,6 +6,7 @@
 import 'api/live.dart';
 import 'api/live/academic.dart';
 import 'api/live/auth_challenge.dart';
+import 'api/live/bhpan.dart';
 import 'api/live/bykc.dart';
 import 'api/live/campus_info.dart';
 import 'api/live/cgyy.dart';
@@ -92,7 +93,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.12.0';
 
   @override
-  int get rustContentHash => -1704106524;
+  int get rustContentHash => -1223424638;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -128,6 +129,14 @@ abstract class RustLibApi extends BaseApi {
   crateApiLiveHomeworkConfigureHomeworkRecovery({
     required String expectedAccount,
     required String storageRoot,
+  });
+
+  Future<MutationResponse> crateApiLiveBhpanCopyBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+    required String destParentId,
+    required bool fromShare,
   });
 
   Future<HomeworkFileDownloadResponse>
@@ -235,9 +244,27 @@ abstract class RustLibApi extends BaseApi {
     required bool force,
   });
 
+  Future<MutationResponse> crateApiLiveBhpanCreateBhpanDir({
+    required String expectedAccount,
+    required String parentId,
+    required String name,
+  });
+
+  Future<MutationResponse> crateApiLiveBhpanDeleteBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+  });
+
   Future<MutationResponse> crateApiLiveCloudPrintDeleteCloudPrintJob({
     required String expectedAccount,
     required String jobId,
+  });
+
+  Future<BhpanDownloadResponse> crateApiLiveBhpanDownloadBhpanFile({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanScopeDto scope,
   });
 
   Future<HomeworkFileDownloadResponse>
@@ -293,6 +320,21 @@ abstract class RustLibApi extends BaseApi {
   });
 
   String crateApiLiveLibraryLoansLibraryLoansPortalUrl();
+
+  Future<BhpanDirResponse> crateApiLiveBhpanListBhpanDir({
+    required String expectedAccount,
+    required String folderId,
+    required BhpanScopeDto scope,
+  });
+
+  Future<BhpanQuotaResponse> crateApiLiveBhpanLoadBhpanQuota({
+    required String expectedAccount,
+  });
+
+  Future<BhpanRootsResponse> crateApiLiveBhpanLoadBhpanRoots({
+    required String expectedAccount,
+    required BhpanRootKindDto kind,
+  });
 
   Future<BykcCatalogResponse> crateApiLiveBykcLoadBykc({
     required bool forceRefresh,
@@ -530,6 +572,19 @@ abstract class RustLibApi extends BaseApi {
     required bool remember,
   });
 
+  Future<MutationResponse> crateApiLiveBhpanMoveBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+    required String destParentId,
+  });
+
+  Future<BhpanShareOpenResponse> crateApiLiveBhpanOpenBhpanShare({
+    required String expectedAccount,
+    required String shareId,
+    String? password,
+  });
+
   Future<HomeworkPendingResponse>
   crateApiLiveHomeworkPendingHomeworkSubmissions({
     required String expectedAccount,
@@ -575,6 +630,13 @@ abstract class RustLibApi extends BaseApi {
     required String handle,
   });
 
+  Future<MutationResponse> crateApiLiveBhpanRenameBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+    required String newName,
+  });
+
   Future<MutationResponse> crateApiLiveLibraryReserveLibrarySeat({
     required String areaId,
     required String seatId,
@@ -598,9 +660,21 @@ abstract class RustLibApi extends BaseApi {
     required String answer,
   });
 
+  Future<BhpanSearchResponse> crateApiLiveBhpanSearchBhpanFiles({
+    required String expectedAccount,
+    required String query,
+    String? scopeFolderId,
+  });
+
   Future<SessionResponse> crateApiLiveSetRoute({required RouteChoice route});
 
   Future<SessionResponse> crateApiLiveSignOut();
+
+  Future<BhpanDirSizeResponse> crateApiLiveBhpanStatBhpanDir({
+    required String expectedAccount,
+    required String folderId,
+    required BhpanScopeDto scope,
+  });
 
   String? crateApiLiveStudentServiceUrl({required String id});
 
@@ -610,9 +684,23 @@ abstract class RustLibApi extends BaseApi {
     required bool confirmed,
   });
 
+  Future<BhpanSuggestNameResponse> crateApiLiveBhpanSuggestBhpanName({
+    required String expectedAccount,
+    required String parentId,
+    required String name,
+  });
+
   Future<FailureCode?> crateApiLiveSwitchVerifiedRoute({
     required String expectedAccount,
     required RouteChoice route,
+  });
+
+  Future<MutationResponse> crateApiLiveBhpanUploadBhpanFile({
+    required String expectedAccount,
+    required String parentId,
+    required BhpanScopeDto scope,
+    required String name,
+    required List<int> bytes,
   });
 
   Future<MutationResponse> crateApiLiveCloudPrintUploadCloudPrintFile({
@@ -831,6 +919,53 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<MutationResponse> crateApiLiveBhpanCopyBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+    required String destParentId,
+    required bool fromShare,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(itemId, serializer);
+          sse_encode_bhpan_item_kind_dto(kind, serializer);
+          sse_encode_String(destParentId, serializer);
+          sse_encode_bool(fromShare, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_mutation_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanCopyBhpanItemConstMeta,
+        argValues: [expectedAccount, itemId, kind, destParentId, fromShare],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanCopyBhpanItemConstMeta =>
+      const TaskConstMeta(
+        debugName: "copy_bhpan_item",
+        argNames: [
+          "expectedAccount",
+          "itemId",
+          "kind",
+          "destParentId",
+          "fromShare",
+        ],
+      );
+
+  @override
   Future<HomeworkFileDownloadResponse>
   crateApiLiveLearningCourseAnnouncementAttachment({
     required String expectedAccount,
@@ -849,7 +984,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -892,7 +1027,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -931,7 +1066,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 10,
             port: port_,
           );
         },
@@ -971,7 +1106,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -1008,7 +1143,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -1048,7 +1183,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 13,
             port: port_,
           );
         },
@@ -1085,7 +1220,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 14,
             port: port_,
           );
         },
@@ -1124,7 +1259,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 15,
             port: port_,
           );
         },
@@ -1160,7 +1295,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 16,
             port: port_,
           );
         },
@@ -1197,7 +1332,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 17,
             port: port_,
           );
         },
@@ -1239,7 +1374,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 18,
             port: port_,
           );
         },
@@ -1281,7 +1416,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 19,
             port: port_,
           );
         },
@@ -1322,7 +1457,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 20,
             port: port_,
           );
         },
@@ -1363,7 +1498,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 21,
             port: port_,
           );
         },
@@ -1385,6 +1520,80 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<MutationResponse> crateApiLiveBhpanCreateBhpanDir({
+    required String expectedAccount,
+    required String parentId,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(parentId, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 22,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_mutation_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanCreateBhpanDirConstMeta,
+        argValues: [expectedAccount, parentId, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanCreateBhpanDirConstMeta =>
+      const TaskConstMeta(
+        debugName: "create_bhpan_dir",
+        argNames: ["expectedAccount", "parentId", "name"],
+      );
+
+  @override
+  Future<MutationResponse> crateApiLiveBhpanDeleteBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(itemId, serializer);
+          sse_encode_bhpan_item_kind_dto(kind, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_mutation_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanDeleteBhpanItemConstMeta,
+        argValues: [expectedAccount, itemId, kind],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanDeleteBhpanItemConstMeta =>
+      const TaskConstMeta(
+        debugName: "delete_bhpan_item",
+        argNames: ["expectedAccount", "itemId", "kind"],
+      );
+
+  @override
   Future<MutationResponse> crateApiLiveCloudPrintDeleteCloudPrintJob({
     required String expectedAccount,
     required String jobId,
@@ -1398,7 +1607,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1420,6 +1629,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<BhpanDownloadResponse> crateApiLiveBhpanDownloadBhpanFile({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanScopeDto scope,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(itemId, serializer);
+          sse_encode_bhpan_scope_dto(scope, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 25,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_download_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanDownloadBhpanFileConstMeta,
+        argValues: [expectedAccount, itemId, scope],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanDownloadBhpanFileConstMeta =>
+      const TaskConstMeta(
+        debugName: "download_bhpan_file",
+        argNames: ["expectedAccount", "itemId", "scope"],
+      );
+
+  @override
   Future<HomeworkFileDownloadResponse>
   crateApiLiveHomeworkDownloadHomeworkFile({
     required String expectedAccount,
@@ -1436,7 +1682,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1481,7 +1727,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1513,7 +1759,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1544,7 +1790,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1580,7 +1826,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1616,7 +1862,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1651,7 +1897,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1681,7 +1927,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 33,
             port: port_,
           );
         },
@@ -1708,7 +1954,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 30,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1740,7 +1986,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 35,
             port: port_,
           );
         },
@@ -1767,7 +2013,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 32)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 36)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1784,6 +2030,111 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "library_loans_portal_url", argNames: []);
 
   @override
+  Future<BhpanDirResponse> crateApiLiveBhpanListBhpanDir({
+    required String expectedAccount,
+    required String folderId,
+    required BhpanScopeDto scope,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(folderId, serializer);
+          sse_encode_bhpan_scope_dto(scope, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 37,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_dir_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanListBhpanDirConstMeta,
+        argValues: [expectedAccount, folderId, scope],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanListBhpanDirConstMeta =>
+      const TaskConstMeta(
+        debugName: "list_bhpan_dir",
+        argNames: ["expectedAccount", "folderId", "scope"],
+      );
+
+  @override
+  Future<BhpanQuotaResponse> crateApiLiveBhpanLoadBhpanQuota({
+    required String expectedAccount,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 38,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_quota_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanLoadBhpanQuotaConstMeta,
+        argValues: [expectedAccount],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanLoadBhpanQuotaConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_bhpan_quota",
+        argNames: ["expectedAccount"],
+      );
+
+  @override
+  Future<BhpanRootsResponse> crateApiLiveBhpanLoadBhpanRoots({
+    required String expectedAccount,
+    required BhpanRootKindDto kind,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_bhpan_root_kind_dto(kind, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 39,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_roots_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanLoadBhpanRootsConstMeta,
+        argValues: [expectedAccount, kind],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanLoadBhpanRootsConstMeta =>
+      const TaskConstMeta(
+        debugName: "load_bhpan_roots",
+        argNames: ["expectedAccount", "kind"],
+      );
+
+  @override
   Future<BykcCatalogResponse> crateApiLiveBykcLoadBykc({
     required bool forceRefresh,
   }) {
@@ -1795,7 +2146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 33,
+            funcId: 40,
             port: port_,
           );
         },
@@ -1825,7 +2176,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 34,
+            funcId: 41,
             port: port_,
           );
         },
@@ -1858,7 +2209,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 35,
+            funcId: 42,
             port: port_,
           );
         },
@@ -1893,7 +2244,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 36,
+            funcId: 43,
             port: port_,
           );
         },
@@ -1924,7 +2275,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 37,
+            funcId: 44,
             port: port_,
           );
         },
@@ -1956,7 +2307,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 38,
+            funcId: 45,
             port: port_,
           );
         },
@@ -1995,7 +2346,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 39,
+            funcId: 46,
             port: port_,
           );
         },
@@ -2029,7 +2380,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 40,
+            funcId: 47,
             port: port_,
           );
         },
@@ -2062,7 +2413,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 41,
+            funcId: 48,
             port: port_,
           );
         },
@@ -2097,7 +2448,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 42,
+            funcId: 49,
             port: port_,
           );
         },
@@ -2130,7 +2481,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 43,
+            funcId: 50,
             port: port_,
           );
         },
@@ -2170,7 +2521,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 44,
+            funcId: 51,
             port: port_,
           );
         },
@@ -2204,7 +2555,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 45,
+            funcId: 52,
             port: port_,
           );
         },
@@ -2234,7 +2585,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 46,
+            funcId: 53,
             port: port_,
           );
         },
@@ -2261,7 +2612,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 47,
+            funcId: 54,
             port: port_,
           );
         },
@@ -2288,7 +2639,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 48,
+            funcId: 55,
             port: port_,
           );
         },
@@ -2316,7 +2667,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 49,
+            funcId: 56,
             port: port_,
           );
         },
@@ -2349,7 +2700,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 50,
+            funcId: 57,
             port: port_,
           );
         },
@@ -2376,7 +2727,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 51,
+            funcId: 58,
             port: port_,
           );
         },
@@ -2406,7 +2757,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 52,
+            funcId: 59,
             port: port_,
           );
         },
@@ -2439,7 +2790,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 53,
+            funcId: 60,
             port: port_,
           );
         },
@@ -2469,7 +2820,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 54,
+            funcId: 61,
             port: port_,
           );
         },
@@ -2496,7 +2847,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 55,
+            funcId: 62,
             port: port_,
           );
         },
@@ -2523,7 +2874,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 56,
+            funcId: 63,
             port: port_,
           );
         },
@@ -2550,7 +2901,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 57,
+            funcId: 64,
             port: port_,
           );
         },
@@ -2577,7 +2928,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 58,
+            funcId: 65,
             port: port_,
           );
         },
@@ -2607,7 +2958,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 59,
+            funcId: 66,
             port: port_,
           );
         },
@@ -2637,7 +2988,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 60,
+            funcId: 67,
             port: port_,
           );
         },
@@ -2664,7 +3015,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 61,
+            funcId: 68,
             port: port_,
           );
         },
@@ -2691,7 +3042,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 62,
+            funcId: 69,
             port: port_,
           );
         },
@@ -2718,7 +3069,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 63,
+            funcId: 70,
             port: port_,
           );
         },
@@ -2748,7 +3099,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 64,
+            funcId: 71,
             port: port_,
           );
         },
@@ -2785,7 +3136,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 65,
+            funcId: 72,
             port: port_,
           );
         },
@@ -2815,7 +3166,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 66,
+            funcId: 73,
             port: port_,
           );
         },
@@ -2847,7 +3198,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 67,
+            funcId: 74,
             port: port_,
           );
         },
@@ -2882,7 +3233,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 68,
+            funcId: 75,
             port: port_,
           );
         },
@@ -2917,7 +3268,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 69,
+            funcId: 76,
             port: port_,
           );
         },
@@ -2950,7 +3301,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 70,
+            funcId: 77,
             port: port_,
           );
         },
@@ -2985,7 +3336,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 71,
+            funcId: 78,
             port: port_,
           );
         },
@@ -3018,7 +3369,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 72,
+            funcId: 79,
             port: port_,
           );
         },
@@ -3051,7 +3402,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 73,
+            funcId: 80,
             port: port_,
           );
         },
@@ -3090,7 +3441,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 74,
+            funcId: 81,
             port: port_,
           );
         },
@@ -3125,7 +3476,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 75,
+            funcId: 82,
             port: port_,
           );
         },
@@ -3158,7 +3509,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 76,
+            funcId: 83,
             port: port_,
           );
         },
@@ -3193,7 +3544,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 77,
+            funcId: 84,
             port: port_,
           );
         },
@@ -3234,7 +3585,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 78,
+            funcId: 85,
             port: port_,
           );
         },
@@ -3267,7 +3618,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 79,
+            funcId: 86,
             port: port_,
           );
         },
@@ -3300,7 +3651,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 80,
+            funcId: 87,
             port: port_,
           );
         },
@@ -3333,7 +3684,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 81,
+            funcId: 88,
             port: port_,
           );
         },
@@ -3368,7 +3719,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 82,
+            funcId: 89,
             port: port_,
           );
         },
@@ -3401,7 +3752,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 83,
+            funcId: 90,
             port: port_,
           );
         },
@@ -3434,7 +3785,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 84,
+            funcId: 91,
             port: port_,
           );
         },
@@ -3465,7 +3816,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 85,
+            funcId: 92,
             port: port_,
           );
         },
@@ -3492,7 +3843,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 86,
+            funcId: 93,
             port: port_,
           );
         },
@@ -3519,7 +3870,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 87,
+            funcId: 94,
             port: port_,
           );
         },
@@ -3553,7 +3904,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 88,
+            funcId: 95,
             port: port_,
           );
         },
@@ -3584,7 +3935,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 89,
+            funcId: 96,
             port: port_,
           );
         },
@@ -3617,7 +3968,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 90,
+            funcId: 97,
             port: port_,
           );
         },
@@ -3650,7 +4001,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 91,
+            funcId: 98,
             port: port_,
           );
         },
@@ -3686,7 +4037,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 92,
+            funcId: 99,
             port: port_,
           );
         },
@@ -3707,6 +4058,82 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  Future<MutationResponse> crateApiLiveBhpanMoveBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+    required String destParentId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(itemId, serializer);
+          sse_encode_bhpan_item_kind_dto(kind, serializer);
+          sse_encode_String(destParentId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 100,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_mutation_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanMoveBhpanItemConstMeta,
+        argValues: [expectedAccount, itemId, kind, destParentId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanMoveBhpanItemConstMeta =>
+      const TaskConstMeta(
+        debugName: "move_bhpan_item",
+        argNames: ["expectedAccount", "itemId", "kind", "destParentId"],
+      );
+
+  @override
+  Future<BhpanShareOpenResponse> crateApiLiveBhpanOpenBhpanShare({
+    required String expectedAccount,
+    required String shareId,
+    String? password,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(shareId, serializer);
+          sse_encode_opt_String(password, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 101,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_share_open_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanOpenBhpanShareConstMeta,
+        argValues: [expectedAccount, shareId, password],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanOpenBhpanShareConstMeta =>
+      const TaskConstMeta(
+        debugName: "open_bhpan_share",
+        argNames: ["expectedAccount", "shareId", "password"],
+      );
+
+  @override
   Future<HomeworkPendingResponse>
   crateApiLiveHomeworkPendingHomeworkSubmissions({
     required String expectedAccount,
@@ -3721,7 +4148,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 93,
+            funcId: 102,
             port: port_,
           );
         },
@@ -3756,7 +4183,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 94,
+            funcId: 103,
             port: port_,
           );
         },
@@ -3790,7 +4217,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_list_check_in_reminder_seed(checkin, serializer);
           sse_encode_list_homework_reminder_seed(homework, serializer);
           sse_encode_i_64(nowMillis, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 95)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 104,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_reminder_plan_response,
@@ -3824,7 +4255,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_list_course_reminder_seed(courses, serializer);
           sse_encode_list_task_reminder_seed(tasks, serializer);
           sse_encode_i_64(nowMillis, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 96)!;
+          return pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 105,
+          )!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_reminder_plan_response,
@@ -3859,7 +4294,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 97,
+            funcId: 106,
             port: port_,
           );
         },
@@ -3894,7 +4329,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 98,
+            funcId: 107,
             port: port_,
           );
         },
@@ -3931,7 +4366,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 99,
+            funcId: 108,
             port: port_,
           );
         },
@@ -3966,7 +4401,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 100,
+            funcId: 109,
             port: port_,
           );
         },
@@ -3988,6 +4423,45 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<MutationResponse> crateApiLiveBhpanRenameBhpanItem({
+    required String expectedAccount,
+    required String itemId,
+    required BhpanItemKindDto kind,
+    required String newName,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(itemId, serializer);
+          sse_encode_bhpan_item_kind_dto(kind, serializer);
+          sse_encode_String(newName, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 110,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_mutation_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanRenameBhpanItemConstMeta,
+        argValues: [expectedAccount, itemId, kind, newName],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanRenameBhpanItemConstMeta =>
+      const TaskConstMeta(
+        debugName: "rename_bhpan_item",
+        argNames: ["expectedAccount", "itemId", "kind", "newName"],
+      );
+
+  @override
   Future<MutationResponse> crateApiLiveLibraryReserveLibrarySeat({
     required String areaId,
     required String seatId,
@@ -4003,7 +4477,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 101,
+            funcId: 111,
             port: port_,
           );
         },
@@ -4036,7 +4510,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 102,
+            funcId: 112,
             port: port_,
           );
         },
@@ -4069,7 +4543,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 103,
+            funcId: 113,
             port: port_,
           );
         },
@@ -4096,7 +4570,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 104,
+            funcId: 114,
             port: port_,
           );
         },
@@ -4131,7 +4605,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 105,
+            funcId: 115,
             port: port_,
           );
         },
@@ -4153,6 +4627,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<BhpanSearchResponse> crateApiLiveBhpanSearchBhpanFiles({
+    required String expectedAccount,
+    required String query,
+    String? scopeFolderId,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(query, serializer);
+          sse_encode_opt_String(scopeFolderId, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 116,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_search_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanSearchBhpanFilesConstMeta,
+        argValues: [expectedAccount, query, scopeFolderId],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanSearchBhpanFilesConstMeta =>
+      const TaskConstMeta(
+        debugName: "search_bhpan_files",
+        argNames: ["expectedAccount", "query", "scopeFolderId"],
+      );
+
+  @override
   Future<SessionResponse> crateApiLiveSetRoute({required RouteChoice route}) {
     return handler.executeNormal(
       NormalTask(
@@ -4162,7 +4673,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 106,
+            funcId: 117,
             port: port_,
           );
         },
@@ -4189,7 +4700,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 107,
+            funcId: 118,
             port: port_,
           );
         },
@@ -4208,6 +4719,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "sign_out", argNames: []);
 
   @override
+  Future<BhpanDirSizeResponse> crateApiLiveBhpanStatBhpanDir({
+    required String expectedAccount,
+    required String folderId,
+    required BhpanScopeDto scope,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(folderId, serializer);
+          sse_encode_bhpan_scope_dto(scope, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 119,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_dir_size_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanStatBhpanDirConstMeta,
+        argValues: [expectedAccount, folderId, scope],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanStatBhpanDirConstMeta =>
+      const TaskConstMeta(
+        debugName: "stat_bhpan_dir",
+        argNames: ["expectedAccount", "folderId", "scope"],
+      );
+
+  @override
   String? crateApiLiveStudentServiceUrl({required String id}) {
     return handler.executeSync(
       SyncTask(
@@ -4217,7 +4765,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           return pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 108,
+            funcId: 120,
           )!;
         },
         codec: SseCodec(
@@ -4250,7 +4798,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 109,
+            funcId: 121,
             port: port_,
           );
         },
@@ -4272,6 +4820,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<BhpanSuggestNameResponse> crateApiLiveBhpanSuggestBhpanName({
+    required String expectedAccount,
+    required String parentId,
+    required String name,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(parentId, serializer);
+          sse_encode_String(name, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 122,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_bhpan_suggest_name_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanSuggestBhpanNameConstMeta,
+        argValues: [expectedAccount, parentId, name],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanSuggestBhpanNameConstMeta =>
+      const TaskConstMeta(
+        debugName: "suggest_bhpan_name",
+        argNames: ["expectedAccount", "parentId", "name"],
+      );
+
+  @override
   Future<FailureCode?> crateApiLiveSwitchVerifiedRoute({
     required String expectedAccount,
     required RouteChoice route,
@@ -4285,7 +4870,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 110,
+            funcId: 123,
             port: port_,
           );
         },
@@ -4307,6 +4892,47 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<MutationResponse> crateApiLiveBhpanUploadBhpanFile({
+    required String expectedAccount,
+    required String parentId,
+    required BhpanScopeDto scope,
+    required String name,
+    required List<int> bytes,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(expectedAccount, serializer);
+          sse_encode_String(parentId, serializer);
+          sse_encode_bhpan_scope_dto(scope, serializer);
+          sse_encode_String(name, serializer);
+          sse_encode_list_prim_u_8_loose(bytes, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 124,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_mutation_response,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiLiveBhpanUploadBhpanFileConstMeta,
+        argValues: [expectedAccount, parentId, scope, name, bytes],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiLiveBhpanUploadBhpanFileConstMeta =>
+      const TaskConstMeta(
+        debugName: "upload_bhpan_file",
+        argNames: ["expectedAccount", "parentId", "scope", "name", "bytes"],
+      );
+
+  @override
   Future<MutationResponse> crateApiLiveCloudPrintUploadCloudPrintFile({
     required String expectedAccount,
     required String name,
@@ -4324,7 +4950,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 111,
+            funcId: 125,
             port: port_,
           );
         },
@@ -4363,7 +4989,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 112,
+            funcId: 126,
             port: port_,
           );
         },
@@ -4398,7 +5024,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 113,
+            funcId: 127,
             port: port_,
           );
         },
@@ -4464,6 +5090,231 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       checkin: dco_decode_opt_box_autoadd_check_in_response(arr[1]),
       homework: dco_decode_opt_box_autoadd_homework_response(arr[2]),
       failure: dco_decode_opt_box_autoadd_failure_code(arr[3]),
+    );
+  }
+
+  @protected
+  BhpanDirListingDto dco_decode_bhpan_dir_listing_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanDirListingDto(
+      items: dco_decode_list_bhpan_item_dto(arr[0]),
+      complete: dco_decode_bool(arr[1]),
+      totalHint: dco_decode_opt_box_autoadd_i_64(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanDirResponse dco_decode_bhpan_dir_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanDirResponse(
+      listing: dco_decode_opt_box_autoadd_bhpan_dir_listing_dto(arr[0]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[1]),
+      failureDetail: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanDirSizeDto dco_decode_bhpan_dir_size_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanDirSizeDto(
+      folders: dco_decode_i_64(arr[0]),
+      files: dco_decode_i_64(arr[1]),
+      totalBytes: dco_decode_i_64(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanDirSizeResponse dco_decode_bhpan_dir_size_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanDirSizeResponse(
+      size: dco_decode_opt_box_autoadd_bhpan_dir_size_dto(arr[0]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[1]),
+      failureDetail: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanDownloadResponse dco_decode_bhpan_download_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return BhpanDownloadResponse(
+      name: dco_decode_opt_String(arr[0]),
+      bytes: dco_decode_opt_list_prim_u_8_strict(arr[1]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[2]),
+      failureDetail: dco_decode_opt_String(arr[3]),
+    );
+  }
+
+  @protected
+  BhpanItemDto dco_decode_bhpan_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return BhpanItemDto(
+      id: dco_decode_String(arr[0]),
+      name: dco_decode_String(arr[1]),
+      kind: dco_decode_bhpan_item_kind_dto(arr[2]),
+      sizeBytes: dco_decode_opt_box_autoadd_i_64(arr[3]),
+      createdAt: dco_decode_opt_box_autoadd_i_64(arr[4]),
+      modifiedAt: dco_decode_opt_box_autoadd_i_64(arr[5]),
+      scope: dco_decode_bhpan_scope_dto(arr[6]),
+      parentPath: dco_decode_opt_String(arr[7]),
+      rev: dco_decode_opt_String(arr[8]),
+    );
+  }
+
+  @protected
+  BhpanItemKindDto dco_decode_bhpan_item_kind_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return BhpanItemKindDto.values[raw as int];
+  }
+
+  @protected
+  BhpanQuotaDto dco_decode_bhpan_quota_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return BhpanQuotaDto(
+      allocatedBytes: dco_decode_i_64(arr[0]),
+      usedBytes: dco_decode_i_64(arr[1]),
+    );
+  }
+
+  @protected
+  BhpanQuotaResponse dco_decode_bhpan_quota_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanQuotaResponse(
+      quota: dco_decode_opt_box_autoadd_bhpan_quota_dto(arr[0]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[1]),
+      failureDetail: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanReceivedShareDto dco_decode_bhpan_received_share_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 8)
+      throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
+    return BhpanReceivedShareDto(
+      shareId: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      root: dco_decode_bhpan_item_dto(arr[2]),
+      passwordRequired: dco_decode_bool(arr[3]),
+      canDownload: dco_decode_bool(arr[4]),
+      canSave: dco_decode_bool(arr[5]),
+      canUpload: dco_decode_bool(arr[6]),
+      expiresAt: dco_decode_opt_String(arr[7]),
+    );
+  }
+
+  @protected
+  BhpanRootKindDto dco_decode_bhpan_root_kind_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return BhpanRootKindDto.values[raw as int];
+  }
+
+  @protected
+  BhpanRootsResponse dco_decode_bhpan_roots_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanRootsResponse(
+      roots: dco_decode_list_bhpan_item_dto(arr[0]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[1]),
+      failureDetail: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanScopeDto dco_decode_bhpan_scope_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return BhpanScopeDto.values[raw as int];
+  }
+
+  @protected
+  BhpanSearchHitDto dco_decode_bhpan_search_hit_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanSearchHitDto(
+      item: dco_decode_bhpan_item_dto(arr[0]),
+      parentPath: dco_decode_String(arr[1]),
+      highlightName: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanSearchResponse dco_decode_bhpan_search_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanSearchResponse(
+      result: dco_decode_opt_box_autoadd_bhpan_search_result_dto(arr[0]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[1]),
+      failureDetail: dco_decode_opt_String(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanSearchResultDto dco_decode_bhpan_search_result_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanSearchResultDto(
+      hits: dco_decode_list_bhpan_search_hit_dto(arr[0]),
+      total: dco_decode_i_64(arr[1]),
+      hasMore: dco_decode_bool(arr[2]),
+    );
+  }
+
+  @protected
+  BhpanShareOpenResponse dco_decode_bhpan_share_open_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return BhpanShareOpenResponse(
+      share: dco_decode_opt_box_autoadd_bhpan_received_share_dto(arr[0]),
+      passwordRequired: dco_decode_bool(arr[1]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[2]),
+      message: dco_decode_opt_String(arr[3]),
+    );
+  }
+
+  @protected
+  BhpanSuggestNameResponse dco_decode_bhpan_suggest_name_response(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3)
+      throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return BhpanSuggestNameResponse(
+      suggestedName: dco_decode_opt_String(arr[0]),
+      failure: dco_decode_opt_box_autoadd_failure_code(arr[1]),
+      failureDetail: dco_decode_opt_String(arr[2]),
     );
   }
 
@@ -4557,6 +5408,40 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   AndroidDownloadDto dco_decode_box_autoadd_android_download_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_android_download_dto(raw);
+  }
+
+  @protected
+  BhpanDirListingDto dco_decode_box_autoadd_bhpan_dir_listing_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_bhpan_dir_listing_dto(raw);
+  }
+
+  @protected
+  BhpanDirSizeDto dco_decode_box_autoadd_bhpan_dir_size_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_bhpan_dir_size_dto(raw);
+  }
+
+  @protected
+  BhpanQuotaDto dco_decode_box_autoadd_bhpan_quota_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_bhpan_quota_dto(raw);
+  }
+
+  @protected
+  BhpanReceivedShareDto dco_decode_box_autoadd_bhpan_received_share_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_bhpan_received_share_dto(raw);
+  }
+
+  @protected
+  BhpanSearchResultDto dco_decode_box_autoadd_bhpan_search_result_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_bhpan_search_result_dto(raw);
   }
 
   @protected
@@ -6792,6 +7677,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<BhpanItemDto> dco_decode_list_bhpan_item_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_bhpan_item_dto).toList();
+  }
+
+  @protected
+  List<BhpanSearchHitDto> dco_decode_list_bhpan_search_hit_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_bhpan_search_hit_dto).toList();
+  }
+
+  @protected
   List<BookHitDto> dco_decode_list_book_hit_dto(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_book_hit_dto).toList();
@@ -7406,6 +8303,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     return raw == null
         ? null
         : dco_decode_box_autoadd_android_download_dto(raw);
+  }
+
+  @protected
+  BhpanDirListingDto? dco_decode_opt_box_autoadd_bhpan_dir_listing_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_bhpan_dir_listing_dto(raw);
+  }
+
+  @protected
+  BhpanDirSizeDto? dco_decode_opt_box_autoadd_bhpan_dir_size_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_bhpan_dir_size_dto(raw);
+  }
+
+  @protected
+  BhpanQuotaDto? dco_decode_opt_box_autoadd_bhpan_quota_dto(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_bhpan_quota_dto(raw);
+  }
+
+  @protected
+  BhpanReceivedShareDto? dco_decode_opt_box_autoadd_bhpan_received_share_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_bhpan_received_share_dto(raw);
+  }
+
+  @protected
+  BhpanSearchResultDto? dco_decode_opt_box_autoadd_bhpan_search_result_dto(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null
+        ? null
+        : dco_decode_box_autoadd_bhpan_search_result_dto(raw);
   }
 
   @protected
@@ -8334,6 +9273,278 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  BhpanDirListingDto sse_decode_bhpan_dir_listing_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_items = sse_decode_list_bhpan_item_dto(deserializer);
+    var var_complete = sse_decode_bool(deserializer);
+    var var_totalHint = sse_decode_opt_box_autoadd_i_64(deserializer);
+    return BhpanDirListingDto(
+      items: var_items,
+      complete: var_complete,
+      totalHint: var_totalHint,
+    );
+  }
+
+  @protected
+  BhpanDirResponse sse_decode_bhpan_dir_response(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_listing = sse_decode_opt_box_autoadd_bhpan_dir_listing_dto(
+      deserializer,
+    );
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return BhpanDirResponse(
+      listing: var_listing,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
+  }
+
+  @protected
+  BhpanDirSizeDto sse_decode_bhpan_dir_size_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_folders = sse_decode_i_64(deserializer);
+    var var_files = sse_decode_i_64(deserializer);
+    var var_totalBytes = sse_decode_i_64(deserializer);
+    return BhpanDirSizeDto(
+      folders: var_folders,
+      files: var_files,
+      totalBytes: var_totalBytes,
+    );
+  }
+
+  @protected
+  BhpanDirSizeResponse sse_decode_bhpan_dir_size_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_size = sse_decode_opt_box_autoadd_bhpan_dir_size_dto(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return BhpanDirSizeResponse(
+      size: var_size,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
+  }
+
+  @protected
+  BhpanDownloadResponse sse_decode_bhpan_download_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_name = sse_decode_opt_String(deserializer);
+    var var_bytes = sse_decode_opt_list_prim_u_8_strict(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return BhpanDownloadResponse(
+      name: var_name,
+      bytes: var_bytes,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
+  }
+
+  @protected
+  BhpanItemDto sse_decode_bhpan_item_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_name = sse_decode_String(deserializer);
+    var var_kind = sse_decode_bhpan_item_kind_dto(deserializer);
+    var var_sizeBytes = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_createdAt = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_modifiedAt = sse_decode_opt_box_autoadd_i_64(deserializer);
+    var var_scope = sse_decode_bhpan_scope_dto(deserializer);
+    var var_parentPath = sse_decode_opt_String(deserializer);
+    var var_rev = sse_decode_opt_String(deserializer);
+    return BhpanItemDto(
+      id: var_id,
+      name: var_name,
+      kind: var_kind,
+      sizeBytes: var_sizeBytes,
+      createdAt: var_createdAt,
+      modifiedAt: var_modifiedAt,
+      scope: var_scope,
+      parentPath: var_parentPath,
+      rev: var_rev,
+    );
+  }
+
+  @protected
+  BhpanItemKindDto sse_decode_bhpan_item_kind_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return BhpanItemKindDto.values[inner];
+  }
+
+  @protected
+  BhpanQuotaDto sse_decode_bhpan_quota_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_allocatedBytes = sse_decode_i_64(deserializer);
+    var var_usedBytes = sse_decode_i_64(deserializer);
+    return BhpanQuotaDto(
+      allocatedBytes: var_allocatedBytes,
+      usedBytes: var_usedBytes,
+    );
+  }
+
+  @protected
+  BhpanQuotaResponse sse_decode_bhpan_quota_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_quota = sse_decode_opt_box_autoadd_bhpan_quota_dto(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return BhpanQuotaResponse(
+      quota: var_quota,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
+  }
+
+  @protected
+  BhpanReceivedShareDto sse_decode_bhpan_received_share_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_shareId = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_root = sse_decode_bhpan_item_dto(deserializer);
+    var var_passwordRequired = sse_decode_bool(deserializer);
+    var var_canDownload = sse_decode_bool(deserializer);
+    var var_canSave = sse_decode_bool(deserializer);
+    var var_canUpload = sse_decode_bool(deserializer);
+    var var_expiresAt = sse_decode_opt_String(deserializer);
+    return BhpanReceivedShareDto(
+      shareId: var_shareId,
+      title: var_title,
+      root: var_root,
+      passwordRequired: var_passwordRequired,
+      canDownload: var_canDownload,
+      canSave: var_canSave,
+      canUpload: var_canUpload,
+      expiresAt: var_expiresAt,
+    );
+  }
+
+  @protected
+  BhpanRootKindDto sse_decode_bhpan_root_kind_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return BhpanRootKindDto.values[inner];
+  }
+
+  @protected
+  BhpanRootsResponse sse_decode_bhpan_roots_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_roots = sse_decode_list_bhpan_item_dto(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return BhpanRootsResponse(
+      roots: var_roots,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
+  }
+
+  @protected
+  BhpanScopeDto sse_decode_bhpan_scope_dto(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return BhpanScopeDto.values[inner];
+  }
+
+  @protected
+  BhpanSearchHitDto sse_decode_bhpan_search_hit_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_item = sse_decode_bhpan_item_dto(deserializer);
+    var var_parentPath = sse_decode_String(deserializer);
+    var var_highlightName = sse_decode_opt_String(deserializer);
+    return BhpanSearchHitDto(
+      item: var_item,
+      parentPath: var_parentPath,
+      highlightName: var_highlightName,
+    );
+  }
+
+  @protected
+  BhpanSearchResponse sse_decode_bhpan_search_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_result = sse_decode_opt_box_autoadd_bhpan_search_result_dto(
+      deserializer,
+    );
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return BhpanSearchResponse(
+      result: var_result,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
+  }
+
+  @protected
+  BhpanSearchResultDto sse_decode_bhpan_search_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_hits = sse_decode_list_bhpan_search_hit_dto(deserializer);
+    var var_total = sse_decode_i_64(deserializer);
+    var var_hasMore = sse_decode_bool(deserializer);
+    return BhpanSearchResultDto(
+      hits: var_hits,
+      total: var_total,
+      hasMore: var_hasMore,
+    );
+  }
+
+  @protected
+  BhpanShareOpenResponse sse_decode_bhpan_share_open_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_share = sse_decode_opt_box_autoadd_bhpan_received_share_dto(
+      deserializer,
+    );
+    var var_passwordRequired = sse_decode_bool(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_message = sse_decode_opt_String(deserializer);
+    return BhpanShareOpenResponse(
+      share: var_share,
+      passwordRequired: var_passwordRequired,
+      failure: var_failure,
+      message: var_message,
+    );
+  }
+
+  @protected
+  BhpanSuggestNameResponse sse_decode_bhpan_suggest_name_response(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_suggestedName = sse_decode_opt_String(deserializer);
+    var var_failure = sse_decode_opt_box_autoadd_failure_code(deserializer);
+    var var_failureDetail = sse_decode_opt_String(deserializer);
+    return BhpanSuggestNameResponse(
+      suggestedName: var_suggestedName,
+      failure: var_failure,
+      failureDetail: var_failureDetail,
+    );
+  }
+
+  @protected
   BookHitDto sse_decode_book_hit_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_bibId = sse_decode_String(deserializer);
@@ -8432,6 +9643,46 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_android_download_dto(deserializer));
+  }
+
+  @protected
+  BhpanDirListingDto sse_decode_box_autoadd_bhpan_dir_listing_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_bhpan_dir_listing_dto(deserializer));
+  }
+
+  @protected
+  BhpanDirSizeDto sse_decode_box_autoadd_bhpan_dir_size_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_bhpan_dir_size_dto(deserializer));
+  }
+
+  @protected
+  BhpanQuotaDto sse_decode_box_autoadd_bhpan_quota_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_bhpan_quota_dto(deserializer));
+  }
+
+  @protected
+  BhpanReceivedShareDto sse_decode_box_autoadd_bhpan_received_share_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_bhpan_received_share_dto(deserializer));
+  }
+
+  @protected
+  BhpanSearchResultDto sse_decode_box_autoadd_bhpan_search_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_bhpan_search_result_dto(deserializer));
   }
 
   @protected
@@ -11012,6 +12263,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<BhpanItemDto> sse_decode_list_bhpan_item_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <BhpanItemDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_bhpan_item_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<BhpanSearchHitDto> sse_decode_list_bhpan_search_hit_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <BhpanSearchHitDto>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_bhpan_search_hit_dto(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<BookHitDto> sse_decode_list_book_hit_dto(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -12078,6 +13357,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
     if (sse_decode_bool(deserializer)) {
       return (sse_decode_box_autoadd_android_download_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BhpanDirListingDto? sse_decode_opt_box_autoadd_bhpan_dir_listing_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_bhpan_dir_listing_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BhpanDirSizeDto? sse_decode_opt_box_autoadd_bhpan_dir_size_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_bhpan_dir_size_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BhpanQuotaDto? sse_decode_opt_box_autoadd_bhpan_quota_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_bhpan_quota_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BhpanReceivedShareDto? sse_decode_opt_box_autoadd_bhpan_received_share_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_bhpan_received_share_dto(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  BhpanSearchResultDto? sse_decode_opt_box_autoadd_bhpan_search_result_dto(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_bhpan_search_result_dto(deserializer));
     } else {
       return null;
     }
@@ -13337,6 +14681,207 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_bhpan_dir_listing_dto(
+    BhpanDirListingDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_bhpan_item_dto(self.items, serializer);
+    sse_encode_bool(self.complete, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.totalHint, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_dir_response(
+    BhpanDirResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_bhpan_dir_listing_dto(self.listing, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_dir_size_dto(
+    BhpanDirSizeDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.folders, serializer);
+    sse_encode_i_64(self.files, serializer);
+    sse_encode_i_64(self.totalBytes, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_dir_size_response(
+    BhpanDirSizeResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_bhpan_dir_size_dto(self.size, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_download_response(
+    BhpanDownloadResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.name, serializer);
+    sse_encode_opt_list_prim_u_8_strict(self.bytes, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_item_dto(BhpanItemDto self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.name, serializer);
+    sse_encode_bhpan_item_kind_dto(self.kind, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.sizeBytes, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.createdAt, serializer);
+    sse_encode_opt_box_autoadd_i_64(self.modifiedAt, serializer);
+    sse_encode_bhpan_scope_dto(self.scope, serializer);
+    sse_encode_opt_String(self.parentPath, serializer);
+    sse_encode_opt_String(self.rev, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_item_kind_dto(
+    BhpanItemKindDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_quota_dto(
+    BhpanQuotaDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_64(self.allocatedBytes, serializer);
+    sse_encode_i_64(self.usedBytes, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_quota_response(
+    BhpanQuotaResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_bhpan_quota_dto(self.quota, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_received_share_dto(
+    BhpanReceivedShareDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.shareId, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_bhpan_item_dto(self.root, serializer);
+    sse_encode_bool(self.passwordRequired, serializer);
+    sse_encode_bool(self.canDownload, serializer);
+    sse_encode_bool(self.canSave, serializer);
+    sse_encode_bool(self.canUpload, serializer);
+    sse_encode_opt_String(self.expiresAt, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_root_kind_dto(
+    BhpanRootKindDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_roots_response(
+    BhpanRootsResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_bhpan_item_dto(self.roots, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_scope_dto(
+    BhpanScopeDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_search_hit_dto(
+    BhpanSearchHitDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bhpan_item_dto(self.item, serializer);
+    sse_encode_String(self.parentPath, serializer);
+    sse_encode_opt_String(self.highlightName, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_search_response(
+    BhpanSearchResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_bhpan_search_result_dto(self.result, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_search_result_dto(
+    BhpanSearchResultDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_list_bhpan_search_hit_dto(self.hits, serializer);
+    sse_encode_i_64(self.total, serializer);
+    sse_encode_bool(self.hasMore, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_share_open_response(
+    BhpanShareOpenResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_box_autoadd_bhpan_received_share_dto(self.share, serializer);
+    sse_encode_bool(self.passwordRequired, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.message, serializer);
+  }
+
+  @protected
+  void sse_encode_bhpan_suggest_name_response(
+    BhpanSuggestNameResponse self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_opt_String(self.suggestedName, serializer);
+    sse_encode_opt_box_autoadd_failure_code(self.failure, serializer);
+    sse_encode_opt_String(self.failureDetail, serializer);
+  }
+
+  @protected
   void sse_encode_book_hit_dto(BookHitDto self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.bibId, serializer);
@@ -13416,6 +14961,51 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_android_download_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_dir_listing_dto(
+    BhpanDirListingDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bhpan_dir_listing_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_dir_size_dto(
+    BhpanDirSizeDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bhpan_dir_size_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_quota_dto(
+    BhpanQuotaDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bhpan_quota_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_received_share_dto(
+    BhpanReceivedShareDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bhpan_received_share_dto(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_bhpan_search_result_dto(
+    BhpanSearchResultDto self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bhpan_search_result_dto(self, serializer);
   }
 
   @protected
@@ -15484,6 +17074,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_bhpan_item_dto(
+    List<BhpanItemDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_bhpan_item_dto(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_bhpan_search_hit_dto(
+    List<BhpanSearchHitDto> self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_bhpan_search_hit_dto(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_book_hit_dto(
     List<BookHitDto> self,
     SseSerializer serializer,
@@ -16408,6 +18022,71 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_android_download_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_dir_listing_dto(
+    BhpanDirListingDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_bhpan_dir_listing_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_dir_size_dto(
+    BhpanDirSizeDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_bhpan_dir_size_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_quota_dto(
+    BhpanQuotaDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_bhpan_quota_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_received_share_dto(
+    BhpanReceivedShareDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_bhpan_received_share_dto(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_bhpan_search_result_dto(
+    BhpanSearchResultDto? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_bhpan_search_result_dto(self, serializer);
     }
   }
 

@@ -15,6 +15,7 @@ class CloudPrintPageNumberField extends StatelessWidget {
     required this.enabled,
     required this.placeholder,
     required this.onChanged,
+    this.textInputAction = TextInputAction.done,
   });
 
   final Key fieldKey;
@@ -22,6 +23,7 @@ class CloudPrintPageNumberField extends StatelessWidget {
   final bool enabled;
   final String placeholder;
   final VoidCallback onChanged;
+  final TextInputAction textInputAction;
 
   @override
   Widget build(BuildContext context) {
@@ -29,23 +31,27 @@ class CloudPrintPageNumberField extends StatelessWidget {
     final placeholderColor = CupertinoColors.placeholderText.resolveFrom(
       context,
     );
-    return CupertinoTextField(
-      key: fieldKey,
-      controller: controller,
-      enabled: enabled,
-      keyboardType: TextInputType.number,
-      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      placeholder: placeholder,
-      style: GinkgoTypography.callout.copyWith(color: label),
-      placeholderStyle: GinkgoTypography.callout.copyWith(
-        color: placeholderColor,
+    return Semantics(
+      label: placeholder,
+      child: CupertinoTextField(
+        key: fieldKey,
+        controller: controller,
+        enabled: enabled,
+        keyboardType: TextInputType.number,
+        textInputAction: textInputAction,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        placeholder: placeholder,
+        style: GinkgoTypography.callout.copyWith(color: label),
+        placeholderStyle: GinkgoTypography.callout.copyWith(
+          color: placeholderColor,
+        ),
+        padding: GinkgoButtonTokens.paddingCompact,
+        decoration: BoxDecoration(
+          color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
+          borderRadius: BorderRadius.circular(GinkgoRadii.button),
+        ),
+        onChanged: (_) => onChanged(),
       ),
-      padding: GinkgoButtonTokens.paddingCompact,
-      decoration: BoxDecoration(
-        color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-        borderRadius: BorderRadius.circular(GinkgoRadii.button),
-      ),
-      onChanged: (_) => onChanged(),
     );
   }
 }
@@ -63,7 +69,6 @@ class CloudPrintSelectedFileRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final v = file.validation;
-    final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final leadingIcon = !v.supported
         ? CupertinoIcons.exclamationmark_triangle_fill
         : v.isImage
@@ -112,18 +117,14 @@ class CloudPrintSelectedFileRow extends StatelessWidget {
           badge,
         ],
       ),
-      trailing: CupertinoButton(
-        key: Key('cloud-print-remove-${file.id}'),
-        padding: EdgeInsets.zero,
-        minimumSize: GinkgoButtonTokens.minTarget,
+      trailing: GinkgoIconButton(
+        buttonKey: Key('cloud-print-remove-${file.id}'),
+        icon: CupertinoIcons.xmark_circle_fill,
+        label: '移除文件',
+        variant: GinkgoIconButtonVariant.ghost,
         onPressed: controller.uploading
             ? null
             : () => controller.removeSelectedFile(file.id),
-        child: Icon(
-          CupertinoIcons.xmark_circle_fill,
-          color: secondary,
-          semanticLabel: '移除文件',
-        ),
       ),
     );
   }
@@ -181,52 +182,122 @@ class CloudPrintCopiesRow extends StatelessWidget {
   final bool disabled;
   final ValueChanged<int> onChanged;
 
+  Future<void> _editCopies(BuildContext context) async {
+    final controller = TextEditingController(text: '$copies');
+    try {
+      final entered = await showCupertinoDialog<int>(
+        context: context,
+        builder: (dialogContext) {
+          void submit() {
+            final parsed = int.tryParse(controller.text.trim());
+            if (parsed != null && parsed >= 1 && parsed <= 999) {
+              Navigator.of(dialogContext).pop(parsed);
+            }
+          }
+
+          return CupertinoAlertDialog(
+            title: const Text('输入打印份数'),
+            content: Padding(
+              padding: const EdgeInsets.only(top: GinkgoSpacing.sm),
+              child: CupertinoTextField(
+                controller: controller,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                textInputAction: TextInputAction.done,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                placeholder: '1–999',
+                onSubmitted: (_) => submit(),
+              ),
+            ),
+            actions: [
+              CupertinoDialogAction(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: const Text('取消'),
+              ),
+              CupertinoDialogAction(
+                isDefaultAction: true,
+                onPressed: submit,
+                child: const Text('确定'),
+              ),
+            ],
+          );
+        },
+      );
+      if (entered != null) onChanged(entered);
+    } finally {
+      controller.dispose();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final primary = CupertinoColors.label.resolveFrom(context);
+    final controls = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        GinkgoIconButton(
+          buttonKey: const Key('cloud-print-copies-dec'),
+          icon: CupertinoIcons.minus,
+          label: '减少份数',
+          variant: GinkgoIconButtonVariant.tonal,
+          circular: true,
+          onPressed: disabled || copies <= 1
+              ? null
+              : () => onChanged(copies - 1),
+        ),
+        CupertinoButton(
+          padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.sm),
+          minimumSize: GinkgoButtonTokens.minTarget,
+          onPressed: disabled ? null : () => _editCopies(context),
+          child: Text(
+            '$copies 份',
+            key: const Key('cloud-print-copies-value'),
+            style: GinkgoTypography.headline.copyWith(
+              color: primary,
+              fontFeatures: GinkgoTypography.tabularDigits,
+            ),
+          ),
+        ),
+        GinkgoIconButton(
+          buttonKey: const Key('cloud-print-copies-inc'),
+          icon: CupertinoIcons.plus,
+          label: '增加份数',
+          variant: GinkgoIconButtonVariant.tonal,
+          circular: true,
+          onPressed: disabled || copies >= 999
+              ? null
+              : () => onChanged(copies + 1),
+        ),
+      ],
+    );
     return Padding(
       padding: GinkgoSpacing.edgeInsetsListTile,
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              '打印份数',
-              style: GinkgoTypography.subheadline.copyWith(color: primary),
-            ),
-          ),
-          CupertinoButton(
-            key: const Key('cloud-print-copies-dec'),
-            padding: EdgeInsets.zero,
-            minimumSize: GinkgoButtonTokens.minTarget,
-            onPressed: disabled || copies <= 1
-                ? null
-                : () => onChanged(copies - 1),
-            child: const Icon(
-              CupertinoIcons.minus_circle,
-              semanticLabel: '减少份数',
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.sm),
-            child: Text(
-              '$copies 份',
-              key: const Key('cloud-print-copies-value'),
-              style: GinkgoTypography.headline.copyWith(color: primary),
-            ),
-          ),
-          CupertinoButton(
-            key: const Key('cloud-print-copies-inc'),
-            padding: EdgeInsets.zero,
-            minimumSize: GinkgoButtonTokens.minTarget,
-            onPressed: disabled || copies >= 999
-                ? null
-                : () => onChanged(copies + 1),
-            child: const Icon(
-              CupertinoIcons.plus_circle,
-              semanticLabel: '增加份数',
-            ),
-          ),
-        ],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final stacked =
+              constraints.maxWidth < 300 ||
+              MediaQuery.textScalerOf(context).scale(1) > 1.35;
+          final labelText = Text(
+            '打印份数',
+            style: GinkgoTypography.subheadline.copyWith(color: primary),
+          );
+          if (stacked) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                labelText,
+                const SizedBox(height: GinkgoSpacing.xs),
+                controls,
+              ],
+            );
+          }
+          return Row(
+            children: [
+              Expanded(child: labelText),
+              controls,
+            ],
+          );
+        },
       ),
     );
   }

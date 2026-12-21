@@ -1,8 +1,10 @@
 //! Platform credential-vault adapters.
 //!
-//! Android uses the Android Keystore through a small Kotlin bridge; Windows and
-//! macOS use the system keychain. Other targets deliberately fail closed rather
-//! than falling back to a plaintext store.
+//! Android uses the Android Keystore through a small Kotlin bridge; Windows
+//! uses Windows Credential Manager; macOS uses an app-sandboxed owner-only
+//! (`0600`) encrypted local file vault (`AES-256-CFB + HMAC-SHA256`) so ad-hoc
+//! local builds never trigger repeated system Keychain password prompts. Other
+//! targets deliberately fail closed rather than falling back to a plaintext store.
 #[cfg(not(any(target_os = "android", target_os = "windows", target_os = "macos")))]
 use super::{CredentialSource, CredentialVault, Credentials};
 use crate::AppError;
@@ -14,8 +16,10 @@ mod keyring_vault;
 
 #[cfg(target_os = "android")]
 pub use android_vault::{jni_on_load, AndroidVault as PlatformVault};
-#[cfg(any(target_os = "windows", target_os = "macos"))]
+#[cfg(target_os = "windows")]
 pub use keyring_vault::KeyringVault as PlatformVault;
+#[cfg(target_os = "macos")]
+pub use keyring_vault::MacosFileVault as PlatformVault;
 
 #[cfg(not(any(target_os = "android", target_os = "windows", target_os = "macos")))]
 pub use UnsupportedVault as PlatformVault;

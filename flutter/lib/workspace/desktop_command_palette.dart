@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 import 'package:ginkgo_mirror/workspace/service_search.dart';
 import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
 
@@ -11,9 +12,10 @@ import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
 Future<void> showDesktopCommandPalette(
   BuildContext context, {
   required ValueChanged<String> onSelect,
-}) => showCupertinoDialog<void>(
+}) => showGinkgoDesktopDialog<void>(
   context: context,
   barrierDismissible: true,
+  barrierLabel: '关闭快速跳转',
   builder: (dialogContext) => _DesktopCommandPaletteDialog(
     onSelect: (id) {
       Navigator.of(dialogContext).pop();
@@ -234,7 +236,9 @@ class _PaletteRow extends StatelessWidget {
       key: ValueKey('command-palette-${entry.destination.id}'),
       padding: EdgeInsets.zero,
       onPressed: onTap,
-      child: DecoratedBox(
+      child: AnimatedContainer(
+        duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
+        curve: GinkgoMotion.decelerate,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(GinkgoRadii.button),
           color: selected

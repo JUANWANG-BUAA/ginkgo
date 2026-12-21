@@ -15,6 +15,7 @@ enum ServiceEndpointId {
   libraryVenues('图书馆选座', 'booking.lib'),
   libraryLoans('本人借阅', 'OPAC'),
   cloudPrint('图书馆云打印', 'print.lib'),
+  bhpan('北航云盘', 'bhpan.buaa'),
   classroom('空教室查询', '空教室系统'),
   cgyy('教学楼研讨室', 'CGYY'),
   campusCard('校园卡余额', '航财通'),

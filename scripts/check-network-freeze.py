@@ -25,7 +25,7 @@ APPROVED_REVISIONS = {
     "rust/crates/ginkgo_runtime/Cargo.toml":
         "e38bcba4dc2b963c921ad9cf540f8eb02bb12492f931c74fa5144dec9653dc13",
     "rust/crates/ginkgo_upstream/Cargo.toml":
-        "06c511d046c6dd96ced9568e14828cff0749db2b026599081c64cf7d1f575852",
+        "10850d1f85cc4e751cdffdeb3292d46d8b0a4a7d3b4eea088d07ecb5ef6159d3",
     "rust/crates/ginkgo_upstream/src/adapters/reqwest_transport.rs":
         "54245491d5493157827bc1f1103188f3cc03b3281e1105efcc2e4bd74985674a",
     "rust/crates/ginkgo_upstream/src/adapters/reqwest_transport/lifecycle_tests.rs":
@@ -39,9 +39,9 @@ APPROVED_REVISIONS = {
     "rust/crates/ginkgo_upstream/src/auth/platform/android_vault.rs":
         "7e0706b3a90d9f09753778a2473e84f371fd48aac1efa74b2c556d7c6f169edc",
     "rust/crates/ginkgo_upstream/src/auth/platform/keyring_vault.rs":
-        "e4f3dc77f602e71cee0c318442f1f4ea4ba3f68de4f27e320db1498aaacff63b",
+        "88f90a6feb2f6a9ecc5711415a9e7e0ee33548a192d26f96a9a089e51f831470",
     "rust/crates/ginkgo_upstream/src/auth/platform/mod.rs":
-        "62af900eb989fc5779cd935b135a99ad475b1eb7df688d333b9f31befe2e3692",
+        "6da82ca737b6c7cd1e128e0866649653b4948548c4bd3c16812f8b5295743e6e",
     "rust/crates/ginkgo_upstream/src/auth/redirect.rs":
         "23b89d3d59b89036478d4626730b80163bc81d28c274b75c44000c13ec9178e9",
     "rust/crates/ginkgo_upstream/src/auth/session.rs":
@@ -77,7 +77,7 @@ APPROVED_REVISIONS = {
     "scripts/check-session-regressions.py":
         "4fc20399295f273d58dba0045b385227332acd27b8e9f39e82b4729139b1a842",
 }
-APPROVAL_RECORD = "docs/_audit/2026-12-11-rust-flutter-decoupling-and-network-hardening.md"
+APPROVAL_RECORD = "docs/_audit/2026-12-18-macos-sandbox-vault.md"
 
 
 class Freeze(TypedDict):

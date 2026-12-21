@@ -18,8 +18,15 @@ class _DemoBhpanGateway with DemoBhpan {}
 /// Controllable fake gateway for deterministic async-race, cancellation, and
 /// uncertain-outcome invariants.
 class _ScriptedBhpanGateway implements BhpanGateway {
+  _ScriptedBhpanGateway({this.canCancelUploads = true});
+
+  final bool canCancelUploads;
+
   @override
   bool get isSyntheticDemo => false;
+
+  @override
+  bool get supportsUploadCancellation => canCancelUploads;
 
   @override
   String get shareHost => 'bhpan.buaa.edu.cn';
@@ -130,25 +137,30 @@ class _ScriptedBhpanGateway implements BhpanGateway {
   @override
   Future<MutationResponse> renameBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String newName,
   }) async => const MutationResponse(state: 'accepted', message: 'ok');
 
   @override
   Future<MutationResponse> moveBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String destParentId,
   }) async => const MutationResponse(state: 'accepted', message: 'ok');
 
   @override
   Future<MutationResponse> copyBhpanItem({
     required String itemId,
+    required BhpanItemKind kind,
     required String destParentId,
     bool fromShare = false,
   }) async => const MutationResponse(state: 'accepted', message: 'ok');
 
   @override
-  Future<MutationResponse> deleteBhpanItem(String itemId) async =>
-      const MutationResponse(state: 'accepted', message: 'ok');
+  Future<MutationResponse> deleteBhpanItem(
+    String itemId, {
+    required BhpanItemKind kind,
+  }) async => const MutationResponse(state: 'accepted', message: 'ok');
 
   @override
   Future<MutationResponse> uploadBhpanFile({
@@ -778,6 +790,56 @@ void main() {
         expect(controller.activeShare, isNull);
         expect(controller.shareListing, isNull);
         expect(controller.shareError, isNotNull);
+      },
+    );
+
+    test(
+      'non-cancellable live upload ignores cancel requests and preserves true accepted outcome',
+      () async {
+        final fake = _ScriptedBhpanGateway(canCancelUploads: false);
+        final gate = Completer<void>();
+        fake.onUpload =
+            ({
+              required parentId,
+              required scope,
+              required name,
+              required bytes,
+              onProgress,
+              isCancelled,
+            }) async {
+              expect(isCancelled, isNull);
+              await gate.future;
+              return const MutationResponse(
+                state: 'accepted',
+                message: '已上传“report.pdf”',
+              );
+            };
+
+        final controller = BhpanController(fake);
+        addTearDown(controller.dispose);
+        await controller.initialize();
+
+        final inFlight = controller.uploadFile(
+          name: 'report.pdf',
+          bytes: Uint8List(64),
+        );
+        expect(controller.activeTransfer?.canCancel, isFalse);
+        expect(controller.hasRunningTransfer, isTrue);
+
+        // Attempting to cancel an unstoppable in-flight native upload must not
+        // flip it to cancelled or unlock a second overlapping upload.
+        controller.cancelActiveTransfer();
+        expect(controller.hasRunningTransfer, isTrue);
+        expect(
+          controller.activeTransfer?.phase,
+          isNot(BhpanTransferPhase.cancelled),
+        );
+
+        gate.complete();
+        final response = await inFlight;
+        expect(response.state, 'accepted');
+        expect(controller.activeTransfer?.phase, BhpanTransferPhase.completed);
+        expect(controller.mutationNotice?.state, 'accepted');
       },
     );
   });

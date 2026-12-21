@@ -7,6 +7,7 @@
 
 ## 目录
 
+- [bhpan](#bhpan) (23)
 - [bykc](#bykc) (4)
 - [campus_card](#campuscard) (3)
 - [cgyy](#cgyy) (10)
@@ -39,6 +40,67 @@
 - [shuttle](#shuttle) (2)
 - [today](#today) (1)
 - [updates](#updates) (2)
+
+## bhpan
+
+- `pub struct ShareLinkMeta` — Parsed metadata from `GET /api/shared-link/v1/links/{id}`.
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:19</sub>
+    - `title: String`  <sub>:20</sub>
+    - `password_required: bool`  <sub>:21</sub>
+    - `expires_at: Option<String>`  <sub>:22</sub>
+    - `is_anonymous: bool`  <sub>:23</sub>
+- `pub struct OsDownloadAuth` — Parsed single-file download authorization from `POST /api/efast/v1/file/osdownload`.
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:28</sub>
+    - `name: Option<String>`  <sub>:29</sub>
+    - `size: Option<u64>`  <sub>:30</sub>
+    - `url: String`  <sub>:31</sub>
+    - `headers: Vec<(String, String)>`  <sub>:32</sub>
+- `pub struct OsBeginUploadAuth` — Parsed single-file POST upload authorization from `POST /api/efast/v1/file/osbeginupload`.
+  <sub>struct · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:48</sub>
+    - `docid: String`  <sub>:49</sub>
+    - `rev: String`  <sub>:50</sub>
+    - `url: Option<String>` — `None` only for 0-byte files when AnyShare returns `authrequest: []`  <sub>:53</sub>
+    - `form_fields: Vec<(String, String)>`  <sub>:54</sub>
+- `pub fn parse_api_error_code(body: &str) -> Option<i64> {…}` — Extracts AnyShare numeric `code` from an error JSON payload, if present.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:68</sub>
+- `pub fn is_auth_expired_response(status: u16, body: &str) -> bool {…}` — Returns true when an AnyShare HTTP response indicates an expired/invalid
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:76</sub>
+- `pub fn parse_read_json(status: u16, body: &str) -> Result<Value, AppError> {…}` — Classifies an AnyShare read HTTP response into parsed JSON or a typed `AppError`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:81</sub>
+- `pub fn classify_mutation_error(status: u16, body: &str, action_label: &str) -> MutationOutcome {…}` — Classifies a non-2xx write response from an AnyShare API endpoint after
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:120</sub>
+- `pub fn parse_quota(value: &Value) -> Result<BhpanQuota, AppError> {…}` — Parses `GET /api/efast/v1/quota/user` or `/api/efast/v1/quota/doc-lib/{id}`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:167</sub>
+- `pub fn parse_roots(value: &Value, kind: BhpanRootKind) -> Result<Vec<BhpanItem>, AppError> {…}` — Parses `GET /api/efast/v1/entry-doc-lib` or `GET /api/efast/v1/owned-doc-lib`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:177</sub>
+- `pub fn parse_sub_objects( value: &Value, scope: BhpanScope, ) -> Result<(Vec<BhpanItem>, Option<String>), AppError> {…}` — Parses one page of `GET /api/efast/v1/folders/{id}/sub_objects`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:209</sub>
+- `pub fn parse_dir_list(value: &Value, scope: BhpanScope) -> Result<Vec<BhpanItem>, AppError> {…}` — Parses `POST /api/efast/v1/dir/list`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:243</sub>
+- `pub fn parse_dir_size(value: &Value) -> Result<BhpanDirSize, AppError> {…}` — Parses `POST /api/efast/v1/dir/size`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:300</sub>
+- `pub fn parse_search_result(value: &Value) -> Result<BhpanSearchResult, AppError> {…}` — Parses `POST /api/ecosearch/v1/file-search`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:312</sub>
+- `pub fn parse_suggest_name(value: &Value) -> Result<String, AppError> {…}` — Parses `POST /api/efast/v1/file/getsuggestname`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:420</sub>
+- `pub fn parse_share_link_meta(value: &Value) -> Result<ShareLinkMeta, AppError> {…}` — Parses `GET /api/shared-link/v1/links/{id}`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:425</sub>
+- `pub fn parse_entry_item(value: &Value) -> Result<BhpanItem, AppError> {…}` — Parses `GET /api/efast/v1/entry-item` (strict single-element array for a share root).
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:457</sub>
+- `pub fn parse_perm_check(value: &Value) -> Result<bool, AppError> {…}` — Parses `POST /api/eacp/v1/perm1/check` (`{"result": 0}` means granted).
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:512</sub>
+- `pub fn parse_osdownload(value: &Value) -> Result<OsDownloadAuth, AppError> {…}` — Parses `POST /api/efast/v1/file/osdownload`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:521</sub>
+- `pub fn parse_predupload(value: &Value) -> Result<bool, AppError> {…}` — Parses `POST /api/efast/v1/file/predupload`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:571</sub>
+- `pub fn parse_dupload(value: &Value) -> Result<bool, AppError> {…}` — Parses `POST /api/efast/v1/file/dupload`.
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:579</sub>
+- `pub fn parse_osbeginupload( value: &Value, allow_empty_auth: bool, ) -> Result<OsBeginUploadAuth, AppError> {…}` — Parses `POST /api/efast/v1/file/osbeginupload` (with `reqmethod: "POST"`).
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:590</sub>
+- `pub fn parse_docid_field(value: &Value) -> Result<String, AppError> {…}` — Extracts a required non-empty `docid` from mutation responses (`dir/create`, `move`, `copy`).
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:642</sub>
+- `pub fn parse_timestamp_seconds(value: &Value) -> Option<i64> {…}` — Normalizes AnyShare timestamps (RFC 3339 string, microseconds, milliseconds,
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/bhpan.rs:650</sub>
 
 ## bykc
 

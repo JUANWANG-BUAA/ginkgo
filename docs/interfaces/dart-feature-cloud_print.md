@@ -42,28 +42,29 @@
     - `Future<void> loadJobs({bool force = false}) async {…}`  <sub>:114</sub>
     - `Future<void> loadStations({bool force = false}) async {…}`  <sub>:158</sub>
     - `Future<void> addPickedFiles(List<XFile> files) async {…}`  <sub>:190</sub>
-    - `void removeSelectedFile(String id) {…}`  <sub>:261</sub>
-    - `void clearSelectedFiles() {…}`  <sub>:268</sub>
-    - `void clearUploadRecords() {…}`  <sub>:275</sub>
-    - `void clearDeleteNotice() {…}`  <sub>:281</sub>
-    - `void setColor(CloudPrintColor color) {…}`  <sub>:287</sub>
-    - `void setPaper(CloudPrintPaper paper) {…}`  <sub>:293</sub>
-    - `void setDuplex(CloudPrintDuplex duplex) {…}`  <sub>:299</sub>
-    - `void setCopies(int copies) {…}`  <sub>:305</sub>
-    - `void setPageRange({int? from, int? to, bool clear = false}) {…}`  <sub>:312</sub>
-    - `void setConvertJpegToPdf(bool enabled) {…}`  <sub>:328</sub>
-    - `Future<void> submitSelectedUploads() async {…}` — Submits each valid selected file once after explicit user confirmation.  <sub>:336</sub>
-    - `Future<void> deleteJob(CloudPrintJob job) async {…}` — Deletes one queued print job once after explicit user confirmation.  <sub>:406</sub>
-    - `void dispose() {…}`  <sub>:441</sub>
+    - `void reportSelectionNotice(String message) {…}`  <sub>:275</sub>
+    - `void removeSelectedFile(String id) {…}`  <sub>:281</sub>
+    - `void clearSelectedFiles() {…}`  <sub>:288</sub>
+    - `void clearUploadRecords() {…}`  <sub>:295</sub>
+    - `void clearDeleteNotice() {…}`  <sub>:301</sub>
+    - `void setColor(CloudPrintColor color) {…}`  <sub>:307</sub>
+    - `void setPaper(CloudPrintPaper paper) {…}`  <sub>:313</sub>
+    - `void setDuplex(CloudPrintDuplex duplex) {…}`  <sub>:319</sub>
+    - `void setCopies(int copies) {…}`  <sub>:325</sub>
+    - `void setPageRange({int? from, int? to, bool clear = false}) {…}`  <sub>:332</sub>
+    - `void setConvertJpegToPdf(bool enabled) {…}`  <sub>:348</sub>
+    - `Future<void> submitSelectedUploads() async {…}` — Submits each valid selected file once after explicit user confirmation.  <sub>:356</sub>
+    - `Future<void> deleteJob(CloudPrintJob job) async {…}` — Deletes one queued print job once after explicit user confirmation.  <sub>:429</sub>
+    - `void dispose() {…}`  <sub>:464</sub>
 - `String cloudPrintFailureMessage(FailureCode code) => …`
-  <sub>function · features/cloud_print/cloud_print_controller.dart:449</sub>
+  <sub>function · features/cloud_print/cloud_print_controller.dart:472</sub>
 
 ## features/cloud_print/cloud_print_page.dart
 
 - `class CloudPrintPage extends StatefulWidget` — Library Cloud Print page: stage & upload documents to the print queue,
-  <sub>class · features/cloud_print/cloud_print_page.dart:25</sub>
-    - `const CloudPrintPage({ super.key, this.gateway, this.officialLinks, this.platformActions = const PlatformActions(), this.initialFiles = const [], });`  <sub>:26</sub>
-    - `State<CloudPrintPage> createState() => …`  <sub>:43</sub>
+  <sub>class · features/cloud_print/cloud_print_page.dart:28</sub>
+    - `const CloudPrintPage({ super.key, this.gateway, this.officialLinks, this.platformActions = const PlatformActions(), this.initialFiles = const [], this.isDemo = false, this.onOpenBhpan, });`  <sub>:29</sub>
+    - `State<CloudPrintPage> createState() => …`  <sub>:50</sub>
 
 ## features/cloud_print/cloud_print_preview_sheet.dart
 
@@ -73,43 +74,43 @@
 ## features/cloud_print/cloud_print_queue_section.dart
 
 - `class CloudPrintQueueSection extends StatelessWidget`
-  <sub>class · features/cloud_print/cloud_print_queue_section.dart:10</sub>
-    - `const CloudPrintQueueSection({ super.key, required this.controller, required this.onRetryLoad, required this.onPreviewJob, required this.onRequestDelete, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:25</sub>
+  <sub>class · features/cloud_print/cloud_print_queue_section.dart:11</sub>
+    - `const CloudPrintQueueSection({ super.key, required this.controller, required this.onRetryLoad, required this.onPreviewJob, required this.onRequestDelete, });`  <sub>:12</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:26</sub>
 
 ## features/cloud_print/cloud_print_stations_section.dart
 
 - `class CloudPrintStationsSection extends StatelessWidget`
-  <sub>class · features/cloud_print/cloud_print_stations_section.dart:10</sub>
-    - `const CloudPrintStationsSection({ super.key, required this.controller, required this.onRetryLoad, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:21</sub>
+  <sub>class · features/cloud_print/cloud_print_stations_section.dart:11</sub>
+    - `const CloudPrintStationsSection({ super.key, required this.controller, required this.onRetryLoad, });`  <sub>:12</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:22</sub>
 
 ## features/cloud_print/cloud_print_upload_section.dart
 
 - `class CloudPrintUploadSection extends StatefulWidget`
   <sub>class · features/cloud_print/cloud_print_upload_section.dart:11</sub>
-    - `const CloudPrintUploadSection({ super.key, required this.controller, required this.canPickFiles, required this.onPickFiles, required this.onRequestUpload, });`  <sub>:12</sub>
-    - `State<CloudPrintUploadSection> createState() => …`  <sub>:26</sub>
+    - `const CloudPrintUploadSection({ super.key, required this.controller, required this.canPickFiles, this.picking = false, required this.onPickFiles, this.onOpenBhpan, required this.onRequestUpload, });`  <sub>:12</sub>
+    - `State<CloudPrintUploadSection> createState() => …`  <sub>:30</sub>
 
 ## features/cloud_print/cloud_print_upload_widgets.dart
 
 - `class CloudPrintPageNumberField extends StatelessWidget`
   <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:10</sub>
-    - `const CloudPrintPageNumberField({ super.key, required this.fieldKey, required this.controller, required this.enabled, required this.placeholder, required this.onChanged, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
+    - `const CloudPrintPageNumberField({ super.key, required this.fieldKey, required this.controller, required this.enabled, required this.placeholder, required this.onChanged, this.textInputAction = TextInputAction.done, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:29</sub>
 - `class CloudPrintSelectedFileRow extends StatelessWidget`
-  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:53</sub>
-    - `const CloudPrintSelectedFileRow({ super.key, required this.file, required this.controller, });`  <sub>:54</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:64</sub>
+  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:59</sub>
+    - `const CloudPrintSelectedFileRow({ super.key, required this.file, required this.controller, });`  <sub>:60</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:70</sub>
 - `class CloudPrintOptionRow extends StatelessWidget`
-  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:132</sub>
-    - `const CloudPrintOptionRow({ super.key, required this.label, required this.child, this.note, });`  <sub>:133</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:145</sub>
+  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:133</sub>
+    - `const CloudPrintOptionRow({ super.key, required this.label, required this.child, this.note, });`  <sub>:134</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:146</sub>
 - `class CloudPrintCopiesRow extends StatelessWidget`
-  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:172</sub>
-    - `const CloudPrintCopiesRow({ super.key, required this.copies, required this.disabled, required this.onChanged, });`  <sub>:173</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:185</sub>
+  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:173</sub>
+    - `const CloudPrintCopiesRow({ super.key, required this.copies, required this.disabled, required this.onChanged, });`  <sub>:174</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:233</sub>
 - `class CloudPrintUploadOutcomeBadge extends StatelessWidget`
-  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:235</sub>
-    - `const CloudPrintUploadOutcomeBadge({super.key, required this.state});`  <sub>:236</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:241</sub>
+  <sub>class · features/cloud_print/cloud_print_upload_widgets.dart:306</sub>
+    - `const CloudPrintUploadOutcomeBadge({super.key, required this.state});`  <sub>:307</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:312</sub>

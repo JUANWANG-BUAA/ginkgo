@@ -125,7 +125,11 @@ class _SettingsPageState extends State<SettingsPage> {
 
   RouteChoice get _route => _routeFrom(AppPreferencesScope.of(context));
 
-  Future<bool> _confirm(String title, String message) async {
+  Future<bool> _confirm(
+    String title,
+    String message, {
+    bool destructive = true,
+  }) async {
     final value = await showCupertinoDialog<bool>(
       context: context,
       builder: (context) => CupertinoAlertDialog(
@@ -138,7 +142,7 @@ class _SettingsPageState extends State<SettingsPage> {
             child: const Text('取消'),
           ),
           CupertinoDialogAction(
-            isDestructiveAction: true,
+            isDestructiveAction: destructive,
             onPressed: () => Navigator.pop(context, true),
             child: const Text('继续'),
           ),
@@ -238,7 +242,14 @@ class _SettingsPageState extends State<SettingsPage> {
   Future<void> _signOut() async {
     if (signingOut) return;
     final epoch = _serviceEpoch;
-    if (!await _confirm('退出登录？', '退出后会清除本机会话和已保存的密码。')) return;
+    final confirmed = widget.service.isDemo
+        ? await _confirm(
+            '返回登录页？',
+            '将退出离线演示，不会影响已保存的账号密码。',
+            destructive: false,
+          )
+        : await _confirm('退出登录？', '退出后会清除本机会话和已保存的密码。');
+    if (!confirmed) return;
     if (!mounted || epoch != _serviceEpoch) return;
     setState(() => signingOut = true);
     try {
@@ -309,7 +320,13 @@ class _SettingsPageState extends State<SettingsPage> {
                     key: const Key('settings-sign-out'),
                     title: Text(
                       widget.service.isDemo ? '返回登录' : '退出登录',
-                      style: const TextStyle(color: CupertinoColors.systemRed),
+                      style: TextStyle(
+                        color:
+                            (widget.service.isDemo
+                                    ? GinkgoColors.accent
+                                    : CupertinoColors.systemRed)
+                                .resolveFrom(context),
+                      ),
                     ),
                     trailing: signingOut
                         ? const GinkgoActivity(size: 16)
@@ -414,17 +431,20 @@ class _SettingsPageState extends State<SettingsPage> {
                 ],
               ),
               if (notice != null)
-                AppleSection(
-                  children: [
-                    AppleListTile(
-                      leading: const Icon(
-                        CupertinoIcons.info_circle,
-                        color: AppleDesign.accent,
-                        size: 20,
+                Semantics(
+                  liveRegion: true,
+                  child: AppleSection(
+                    children: [
+                      AppleListTile(
+                        leading: Icon(
+                          CupertinoIcons.info_circle,
+                          color: CupertinoTheme.of(context).primaryColor,
+                          size: GinkgoIconTokens.glyphLg,
+                        ),
+                        title: Text(notice!),
                       ),
-                      title: Text(notice!),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               AppleSection(
                 header: const Text('支持与更新'),

@@ -4,6 +4,8 @@ import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 
 import 'package:ginkgo_mirror/application/session_reauth.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_button.dart';
+import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 
 /// Restored tabs can be the first screen a user sees. Keep the navigation
 /// subtree mounted across status changes. Today has its own diagnostic strip.
@@ -48,8 +50,9 @@ class WorkspaceConnectionFrame extends StatelessWidget {
             : EdgeInsets.zero,
         child: Column(
           children: [
-            if (visible)
-              Semantics(
+            GinkgoReveal(
+              visible: visible,
+              child: Semantics(
                 liveRegion: true,
                 child: Padding(
                   padding: GinkgoSpacing.edgeInsetsPage,
@@ -78,23 +81,18 @@ class WorkspaceConnectionFrame extends StatelessWidget {
                           ),
                         ),
                         if (!restoring && scope?.onRetryRestore != null)
-                          CupertinoButton(
-                            minimumSize: GinkgoButtonTokens.minTarget,
-                            padding: EdgeInsets.zero,
-                            onPressed: scope!.onRetryRestore,
-                            child: Text(
-                              scope.restoreLabel,
-                              style: GinkgoTypography.footnote.copyWith(
-                                color: CupertinoTheme.of(context).primaryColor,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
+                          GinkgoActionButton(
+                            label: scope!.restoreLabel,
+                            icon: CupertinoIcons.arrow_clockwise,
+                            variant: GinkgoButtonVariant.ghost,
+                            onPressed: scope.onRetryRestore,
                           ),
                       ],
                     ),
                   ),
                 ),
               ),
+            ),
             Expanded(key: const ValueKey('workspace-page'), child: child),
           ],
         ),

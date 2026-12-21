@@ -227,9 +227,9 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
           AppleSection(
             children: [
               AppleListTile(
-                leading: const Icon(
+                leading: Icon(
                   CupertinoIcons.globe,
-                  color: CupertinoColors.activeBlue,
+                  color: CupertinoColors.activeBlue.resolveFrom(context),
                 ),
                 title: const Text('在 SPOC 官网继续处理'),
                 subtitle: const Text('查看完整排版、在线作答或提交'),

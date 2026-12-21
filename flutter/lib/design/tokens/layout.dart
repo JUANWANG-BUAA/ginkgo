@@ -34,6 +34,7 @@ abstract final class GinkgoLayout {
   static const double desktopPickerMaxHeight = 440.0;
   static const double desktopCommandPaletteMaxWidth = 480.0;
   static const double desktopCommandPaletteMaxHeight = 420.0;
+  static const double desktopDialogMaxWidth = 600.0;
   static const double desktopIconTileSize = 36.0;
   static const double desktopToolbarButtonWidth = 32.0;
   static const double desktopToolbarButtonHeight = 30.0;

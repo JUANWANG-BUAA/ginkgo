@@ -46,6 +46,7 @@ class ServiceDirectory extends StatelessWidget {
     required this.platformActions,
     required this.destinations,
     required this.onSignOut,
+    this.openFeature,
     this.excludedDestinationIds = const {},
     this.accountName,
     this.accountId,
@@ -56,6 +57,7 @@ class ServiceDirectory extends StatelessWidget {
   final PlatformActions platformActions;
   final List<WorkspaceDestination> destinations;
   final Future<void> Function() onSignOut;
+  final ValueChanged<String>? openFeature;
   final Set<String> excludedDestinationIds;
   final String? accountName;
   final String? accountId;
@@ -184,7 +186,7 @@ class ServiceDirectory extends StatelessWidget {
         accountName: accountName,
         accountId: accountId,
         route: route,
-        openDestination: (id) => _pushDestination(context, id),
+        openDestination: (id) => _openDestination(context, id),
       );
 
   WorkspaceDestination? _destinationById(String id) {
@@ -194,7 +196,12 @@ class ServiceDirectory extends StatelessWidget {
     return null;
   }
 
-  void _pushDestination(BuildContext context, String id) {
+  void _openDestination(BuildContext context, String id) {
+    final handler = openFeature;
+    if (handler != null) {
+      handler(id);
+      return;
+    }
     final destination = _destinationById(id);
     if (destination != null) {
       _push(context, destination.build(_featureContext(context)));
@@ -232,12 +239,12 @@ class ServiceDirectory extends StatelessWidget {
                 color: CupertinoColors.secondaryLabel.resolveFrom(context),
               ),
             )
-          : const Icon(
+          : Icon(
               CupertinoIcons.chevron_right,
-              size: 16,
-              color: CupertinoColors.tertiaryLabel,
+              size: GinkgoIconTokens.chevron,
+              color: CupertinoColors.tertiaryLabel.resolveFrom(context),
             ),
-      onTap: () => _pushDestination(context, id),
+      onTap: () => _openDestination(context, id),
     );
   }
 }

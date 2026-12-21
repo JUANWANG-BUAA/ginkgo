@@ -130,13 +130,8 @@ class _LibraryPageState extends State<LibraryPage> {
           service: widget.service,
           venue: venue,
           onReservationChanged: controller.reservationChanged,
-          onViewReservations: () => _push(
-            LibraryPage(
-              service: widget.service,
-              onOpenLoans: widget.onOpenLoans,
-              onOpenCloudPrint: widget.onOpenCloudPrint,
-            ),
-          ),
+          onViewReservations: () =>
+              Navigator.of(context).popUntil((route) => route.isFirst),
         ),
       ),
     ),
@@ -239,13 +234,9 @@ class _LibraryPageState extends State<LibraryPage> {
                               total: 0,
                             ),
                             onReservationChanged: controller.reservationChanged,
-                            onViewReservations: () => _push(
-                              LibraryPage(
-                                service: widget.service,
-                                onOpenLoans: widget.onOpenLoans,
-                                onOpenCloudPrint: widget.onOpenCloudPrint,
-                              ),
-                            ),
+                            onViewReservations: () => Navigator.of(
+                              context,
+                            ).popUntil((route) => route.isFirst),
                           ),
                         );
                       },

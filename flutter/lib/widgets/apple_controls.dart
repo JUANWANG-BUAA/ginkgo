@@ -5,6 +5,7 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_surfaces.dart';
 import 'package:ginkgo_mirror/widgets/desktop_picker_dialog.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_modal_sheet.dart';
+import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
 /// Presents a discrete choice with the system action sheet.
 ///
@@ -207,21 +208,32 @@ class AppleToolbarButton extends StatelessWidget {
       enabled: onPressed != null,
       onTap: onPressed,
       excludeSemantics: true,
-      child: CupertinoButton(
-        padding: EdgeInsets.zero,
-        minimumSize: const Size(48, 48),
-        onPressed: onPressed,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
-          ),
-          child: SizedBox(width: GinkgoSpacing.touchTarget,
-            height: 48,
-            child: Center(
-              child: IconTheme.merge(
-                data: const IconThemeData(size: 20),
-                child: child,
+      child: PressFeedback(
+        enabled: onPressed != null,
+        pressedScale: GinkgoButtonRecipes.pressedScaleIcon,
+        child: CupertinoButton(
+          padding: EdgeInsets.zero,
+          pressedOpacity: 1.0,
+          minimumSize: GinkgoButtonTokens.minTarget,
+          onPressed: onPressed,
+          child: DecoratedBox(
+            decoration: GinkgoButtonRecipes.resolveIconButton(
+              context,
+              variant: GinkgoIconButtonVariant.tonal,
+              circular: true,
+              enabled: onPressed != null,
+              hovered: false,
+              pressed: false,
+              focused: false,
+            ).decoration,
+            child: SizedBox(
+              width: GinkgoButtonRecipes.iconPlateSize,
+              height: GinkgoButtonRecipes.iconPlateSize,
+              child: Center(
+                child: IconTheme.merge(
+                  data: const IconThemeData(size: GinkgoIconTokens.glyphMd),
+                  child: child,
+                ),
               ),
             ),
           ),
@@ -258,15 +270,15 @@ class ApplePickerTile<T> extends StatelessWidget {
         style: TextStyle(
           color: enabled
               ? CupertinoTheme.of(context).primaryColor
-              : CupertinoColors.inactiveGray,
+              : CupertinoColors.inactiveGray.resolveFrom(context),
         ),
       ),
       trailing: Icon(
         CupertinoIcons.chevron_up_chevron_down,
-        size: 16,
+        size: GinkgoIconTokens.chevron,
         color: enabled
             ? CupertinoTheme.of(context).primaryColor
-            : CupertinoColors.inactiveGray,
+            : CupertinoColors.inactiveGray.resolveFrom(context),
       ),
       onTap: !enabled
           ? null
@@ -314,33 +326,33 @@ class _DesktopToolbarHoverButtonState
 
   @override
   Widget build(BuildContext context) {
-    final activeHover = _hovered && widget.onPressed != null;
-    return MouseRegion(
-      cursor: widget.onPressed != null
-          ? SystemMouseCursors.click
-          : SystemMouseCursors.basic,
-      onEnter: (_) => setState(() => _hovered = true),
-      onExit: (_) => setState(() => _hovered = false),
-      child: CupertinoButton(
-        padding: const EdgeInsets.all(GinkgoSpacing.sm),
-        minimumSize: const Size(48, 48),
-        onPressed: widget.onPressed,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: activeHover
-                ? CupertinoColors.tertiarySystemFill.resolveFrom(context)
-                : CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
-                    context,
-                  ),
-            borderRadius: BorderRadius.circular(GinkgoRadii.button),
-            border: Border.all(
-              color: CupertinoColors.separator
-                  .resolveFrom(context)
-                  .withValues(alpha: activeHover ? 0.55 : 0.35),
-              width: 0.5,
-            ),
-          ),
-          child: SizedBox(
+    final enabled = widget.onPressed != null;
+    final activeHover = _hovered && enabled;
+    final spec = GinkgoButtonRecipes.resolveIconButton(
+      context,
+      variant: GinkgoIconButtonVariant.tonal,
+      circular: false,
+      enabled: enabled,
+      hovered: activeHover,
+      pressed: false,
+      focused: false,
+    );
+    return PressFeedback(
+      enabled: enabled,
+      pressedScale: GinkgoButtonRecipes.pressedScaleIcon,
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        onEnter: (_) => setState(() => _hovered = true),
+        onExit: (_) => setState(() => _hovered = false),
+        child: CupertinoButton(
+          padding: const EdgeInsets.all(GinkgoSpacing.sm),
+          pressedOpacity: 1.0,
+          minimumSize: GinkgoButtonTokens.minTarget,
+          onPressed: widget.onPressed,
+          child: AnimatedContainer(
+            duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
+            curve: GinkgoMotion.decelerate,
+            decoration: spec.decoration,
             width: GinkgoLayout.desktopToolbarButtonWidth,
             height: GinkgoLayout.desktopToolbarButtonHeight,
             child: Center(
@@ -352,6 +364,125 @@ class _DesktopToolbarHoverButtonState
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Accessible segmented control that keeps 48dp touch height on mobile, scales
+/// labels down before wrapping, dims visibly when disabled, and falls back to
+/// [ApplePickerTile] at large text scales so multi-segment Chinese labels never
+/// break across narrow screens.
+class GinkgoSegmentedControl<T extends Object> extends StatelessWidget {
+  const GinkgoSegmentedControl({
+    super.key,
+    required this.title,
+    required this.groupValue,
+    required this.values,
+    required this.label,
+    required this.onChanged,
+    this.enabled = true,
+    this.allowPickerFallback = true,
+    this.itemKey,
+  });
+
+  final String title;
+  final T groupValue;
+  final List<T> values;
+  final String Function(T) label;
+  final ValueChanged<T> onChanged;
+  final bool enabled;
+  final bool allowPickerFallback;
+  final Key Function(T)? itemKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(14);
+    if (allowPickerFallback && textScale > 20) {
+      final radius = BorderRadius.circular(GinkgoRadii.group);
+      return ClipRRect(
+        borderRadius: radius,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: CupertinoColors.secondarySystemGroupedBackground.resolveFrom(
+              context,
+            ),
+            borderRadius: radius,
+          ),
+          child: ApplePickerTile<T>(
+            title: title,
+            value: groupValue,
+            values: values,
+            label: label,
+            enabled: enabled,
+            onSelected: onChanged,
+          ),
+        ),
+      );
+    }
+    final isDesktop = GinkgoLayout.isDesktopPlatform(context);
+    final labelColor = CupertinoColors.label.resolveFrom(context);
+    final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final control = DecoratedBox(
+      decoration: GinkgoButtonRecipes.segmentedTrackDecoration(context),
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        child: SizedBox(
+          width: double.infinity,
+          child: CupertinoSlidingSegmentedControl<T>(
+            backgroundColor: const Color(0x00000000),
+            groupValue: groupValue,
+            onValueChanged: (value) {
+              if (enabled && value != null) onChanged(value);
+            },
+            children: {
+              for (final item in values)
+                item: ConstrainedBox(
+                  key: itemKey?.call(item),
+                  constraints: BoxConstraints(
+                    minHeight: isDesktop
+                        ? GinkgoLayout.desktopToolbarButtonHeight
+                        : GinkgoSpacing.touchTarget,
+                  ),
+                  child: Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: GinkgoSpacing.xs,
+                      ),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: AnimatedDefaultTextStyle(
+                          duration: GinkgoMotion.resolve(
+                            context,
+                            GinkgoMotion.micro,
+                          ),
+                          curve: GinkgoMotion.decelerate,
+                          style: GinkgoTypography.footnote.copyWith(
+                            fontWeight: item == groupValue
+                                ? FontWeight.w600
+                                : FontWeight.w500,
+                            color: item == groupValue
+                                ? labelColor
+                                : secondaryColor,
+                          ),
+                          child: Text(
+                            label(item),
+                            maxLines: 1,
+                            softWrap: false,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+            },
+          ),
+        ),
+      ),
+    );
+    if (enabled) return control;
+    return Semantics(
+      enabled: false,
+      child: IgnorePointer(child: Opacity(opacity: 0.45, child: control)),
     );
   }
 }

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart' show Tooltip;
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_button.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
@@ -85,7 +86,7 @@ class ApplePageHeader extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: sidebarCollapsed && isMac && !canPop
+            padding: sidebarCollapsed && isMac
                 ? const EdgeInsets.only(
                     top: GinkgoSpacing.desktopTrafficLightInset,
                   )
@@ -96,29 +97,7 @@ class ApplePageHeader extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  if (leading != null) ...[
-                    leading!,
-                    const SizedBox(width: GinkgoSpacing.sm),
-                  ] else if (canPop) ...[
-                    MouseRegion(
-                      cursor: SystemMouseCursors.click,
-                      child: CupertinoButton(
-                        key: const Key('desktop-page-back'),
-                        padding: const EdgeInsets.all(GinkgoSpacing.sm),
-                        minimumSize: const Size(48, 48),
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        child: Semantics(
-                          label: '返回上一页',
-                          child: const Icon(
-                            CupertinoIcons.chevron_left,
-                            size: 20,
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: GinkgoSpacing.sm),
-                  ] else if (sidebarCollapsed &&
-                      scope?.onExpandSidebar != null) ...[
+                  if (sidebarCollapsed && scope?.onExpandSidebar != null) ...[
                     Tooltip(
                       message: isMac ? '显示侧栏 (⌘\\)' : '显示侧栏 (Ctrl+\\)',
                       child: MouseRegion(
@@ -137,6 +116,28 @@ class ApplePageHeader extends StatelessWidget {
                             color: CupertinoColors.secondaryLabel.resolveFrom(
                               context,
                             ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: GinkgoSpacing.sm),
+                  ],
+                  if (leading != null) ...[
+                    leading!,
+                    const SizedBox(width: GinkgoSpacing.sm),
+                  ] else if (canPop) ...[
+                    MouseRegion(
+                      cursor: SystemMouseCursors.click,
+                      child: CupertinoButton(
+                        key: const Key('desktop-page-back'),
+                        padding: const EdgeInsets.all(GinkgoSpacing.sm),
+                        minimumSize: GinkgoButtonTokens.minTarget,
+                        onPressed: () => Navigator.of(context).maybePop(),
+                        child: Semantics(
+                          label: '返回上一页',
+                          child: const Icon(
+                            CupertinoIcons.chevron_left,
+                            size: GinkgoIconTokens.glyphLg,
                           ),
                         ),
                       ),
@@ -256,8 +257,15 @@ class AppleEmptyState extends StatelessWidget {
             ),
           ),
         ],
-        if (action != null)
-          CupertinoButton(onPressed: onAction, child: Text(action!)),
+        if (action != null) ...[
+          const SizedBox(height: GinkgoSpacing.sm),
+          GinkgoActionButton(
+            label: action!,
+            icon: error ? CupertinoIcons.arrow_clockwise : null,
+            variant: GinkgoButtonVariant.tinted,
+            onPressed: onAction,
+          ),
+        ],
       ],
     ),
   );
@@ -462,7 +470,10 @@ class AppleListTile extends StatelessWidget {
                         ? GinkgoSpacing.edgeInsetsDesktopListTile
                         : GinkgoSpacing.edgeInsetsListTile),
               leadingToTitle: 12,
-              leadingSize: leadingSize,
+              leadingSize:
+                  leading is GinkgoIconTile && leadingSize == 30
+                      ? (leading as GinkgoIconTile).size
+                      : leadingSize,
             ),
           );
         },
@@ -505,7 +516,9 @@ class _DesktopHoverTileState extends State<_DesktopHoverTile> {
     cursor: SystemMouseCursors.click,
     onEnter: (_) => setState(() => _hovered = true),
     onExit: (_) => setState(() => _hovered = false),
-    child: DecoratedBox(
+    child: AnimatedContainer(
+      duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
+      curve: GinkgoMotion.decelerate,
       decoration: BoxDecoration(
         color: _hovered
             ? CupertinoColors.tertiarySystemFill

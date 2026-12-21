@@ -1,7 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 /// The catalogue search field: one magnifier row with a submit button. The
 /// button is disabled while a read is in flight, so a second search never
@@ -67,40 +67,21 @@ class LibrarySearchField extends StatelessWidget {
             ),
           ),
           if (onScan != null)
-            Semantics(
-              button: true,
+            GinkgoIconButton(
+              buttonKey: scanKey,
+              icon: CupertinoIcons.barcode_viewfinder,
               label: '扫描图书 ISBN 条码',
-              child: CupertinoButton(
-                key: scanKey,
-                padding: EdgeInsets.zero,
-                minimumSize: const Size(
-                  GinkgoSpacing.touchTarget,
-                  GinkgoSpacing.touchTarget,
-                ),
-                onPressed: busy ? null : onScan,
-                child: const Icon(
-                  CupertinoIcons.barcode_viewfinder,
-                  size: GinkgoIconTokens.glyphLg,
-                ),
-              ),
+              variant: GinkgoIconButtonVariant.ghost,
+              iconSize: GinkgoIconTokens.glyphLg,
+              onPressed: busy ? null : onScan,
             ),
-          CupertinoButton(
-            key: submitKey,
-            padding: const EdgeInsets.symmetric(
-              horizontal: GinkgoSpacing.md,
-              vertical: GinkgoSpacing.sm,
-            ),
-            minimumSize: const Size(48, 48),
-            onPressed: busy ? null : onSubmit,
-            child: busy
-                ? const GinkgoActivity(size: 17)
-                : Text(
-                    submitLabel,
-                    style: const TextStyle(
-                      fontSize: AppleDesign.calloutSize,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+          GinkgoActionButton(
+            buttonKey: submitKey,
+            label: submitLabel,
+            variant: GinkgoButtonVariant.tinted,
+            busy: busy,
+            busySize: GinkgoButtonRecipes.spinnerSizeProminent,
+            onPressed: onSubmit,
           ),
         ],
       ),
@@ -161,35 +142,59 @@ class LibrarySortControl extends StatelessWidget {
     key: rowKey,
     children: [
       Expanded(
-        child: CupertinoSlidingSegmentedControl<String>(
+        child: GinkgoSegmentedControl<String>(
           key: sortKey,
+          title: '排序方式',
           groupValue: sort,
-          children: {
-            for (final entry in options.entries)
-              entry.key: Padding(
-                padding: const EdgeInsets.symmetric(
-                  vertical: GinkgoSpacing.small,
-                ),
-                child: Text(entry.value),
-              ),
-          },
-          onValueChanged: (value) {
-            if (busy || value == null || value == sort) return;
+          values: options.keys.toList(growable: false),
+          label: (value) => options[value] ?? value,
+          enabled: !busy,
+          allowPickerFallback: false,
+          onChanged: (value) {
+            if (busy || value == sort) return;
             onSortChanged(value);
           },
         ),
       ),
       const SizedBox(width: GinkgoSpacing.sm),
       Semantics(
+        container: true,
         label: descending ? '当前降序，切换为升序' : '当前升序，切换为降序',
+        button: true,
+        enabled: !busy,
+        onTap: busy ? null : onDirectionToggled,
+        excludeSemantics: true,
         child: CupertinoButton(
           key: directionKey,
-          padding: const EdgeInsets.all(GinkgoSpacing.sm),
-          minimumSize: const Size(48, 48),
+          padding: EdgeInsets.zero,
+          pressedOpacity: 1.0,
+          minimumSize: GinkgoButtonTokens.minTarget,
           onPressed: busy ? null : onDirectionToggled,
-          child: Icon(
-            descending ? CupertinoIcons.arrow_down : CupertinoIcons.arrow_up,
-            size: 20,
+          child: DecoratedBox(
+            decoration: GinkgoButtonRecipes.resolveIconButton(
+              context,
+              variant: GinkgoIconButtonVariant.tonal,
+              circular: false,
+              enabled: !busy,
+              hovered: false,
+              pressed: false,
+              focused: false,
+            ).decoration,
+            child: SizedBox(
+              width: GinkgoButtonRecipes.iconPlateSize,
+              height: GinkgoButtonRecipes.iconPlateSize,
+              child: Center(
+                child: GinkgoRotateChevron(
+                  rotated: descending,
+                  icon: CupertinoIcons.arrow_up,
+                  rotatedTurns: 0.5,
+                  size: GinkgoIconTokens.glyphMd,
+                  color: busy
+                      ? CupertinoColors.tertiaryLabel.resolveFrom(context)
+                      : CupertinoTheme.of(context).primaryColor,
+                ),
+              ),
+            ),
           ),
         ),
       ),
@@ -234,22 +239,14 @@ class LibraryPager extends StatelessWidget {
       crossAxisAlignment: WrapCrossAlignment.center,
       runSpacing: GinkgoSpacing.xs,
       children: [
-        CupertinoButton(
-          key: previousKey,
-          padding: const EdgeInsets.symmetric(
-            horizontal: GinkgoSpacing.md,
-            vertical: GinkgoSpacing.sm,
-          ),
-          minimumSize: const Size(48, 48),
+        GinkgoActionButton(
+          buttonKey: previousKey,
+          label: '上一页',
+          icon: CupertinoIcons.chevron_left,
+          variant: busy || page <= 1
+              ? GinkgoButtonVariant.subtle
+              : GinkgoButtonVariant.tinted,
           onPressed: busy || page <= 1 ? null : onPrevious,
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(CupertinoIcons.chevron_left, size: 15),
-              SizedBox(width: GinkgoSpacing.xs),
-              Text('上一页', style: TextStyle(fontSize: AppleDesign.calloutSize)),
-            ],
-          ),
         ),
         Semantics(
           header: true,
@@ -261,22 +258,15 @@ class LibraryPager extends StatelessWidget {
             ),
           ),
         ),
-        CupertinoButton(
-          key: nextKey,
-          padding: const EdgeInsets.symmetric(
-            horizontal: GinkgoSpacing.md,
-            vertical: GinkgoSpacing.sm,
-          ),
-          minimumSize: const Size(48, 48),
+        GinkgoActionButton(
+          buttonKey: nextKey,
+          label: '下一页',
+          icon: CupertinoIcons.chevron_right,
+          iconAfterLabel: true,
+          variant: busy || !hasMore
+              ? GinkgoButtonVariant.subtle
+              : GinkgoButtonVariant.tinted,
           onPressed: busy || !hasMore ? null : onNext,
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text('下一页', style: TextStyle(fontSize: AppleDesign.calloutSize)),
-              SizedBox(width: GinkgoSpacing.xs),
-              Icon(CupertinoIcons.chevron_right, size: 15),
-            ],
-          ),
         ),
       ],
     ),
@@ -310,15 +300,24 @@ class LibraryPageButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final previous = CupertinoButton(
-      key: previousKey,
+    final previous = GinkgoActionButton(
+      buttonKey: previousKey,
+      label: '上一页',
+      icon: CupertinoIcons.chevron_left,
+      variant: canGoPrevious
+          ? GinkgoButtonVariant.tinted
+          : GinkgoButtonVariant.subtle,
       onPressed: canGoPrevious ? onPrevious : null,
-      child: const Text('上一页'),
     );
-    final next = CupertinoButton(
-      key: nextKey,
+    final next = GinkgoActionButton(
+      buttonKey: nextKey,
+      label: '下一页',
+      icon: CupertinoIcons.chevron_right,
+      iconAfterLabel: true,
+      variant: canGoNext
+          ? GinkgoButtonVariant.tinted
+          : GinkgoButtonVariant.subtle,
       onPressed: canGoNext ? onNext : null,
-      child: const Text('下一页'),
     );
     if (!spread) {
       return Wrap(children: [previous, next]);

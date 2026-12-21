@@ -23,7 +23,7 @@ Future<({String name, Uint8List? bytes, String? error})> readBhpanLocalUpload(
     return (
       name: fileName,
       bytes: null,
-      error: '“$fileName”超过当前内存上传上限（100 MiB），大文件流式分片上传待后续实网阶段开放',
+      error: '“$fileName”超过单次上传上限（100 MiB）',
     );
   }
   Uint8List bytes;
@@ -40,7 +40,7 @@ Future<({String name, Uint8List? bytes, String? error})> readBhpanLocalUpload(
     return (
       name: fileName,
       bytes: null,
-      error: '“$fileName”超过当前内存上传上限（100 MiB），大文件流式分片上传待后续实网阶段开放',
+      error: '“$fileName”超过单次上传上限（100 MiB）',
     );
   }
   return (name: fileName, bytes: bytes, error: null);
@@ -72,8 +72,21 @@ class BhpanTransferController extends SafeChangeNotifier {
     notifyListeners();
   }
 
+  void updateTransferOutcome({
+    required BhpanTransferPhase phase,
+    required String message,
+  }) {
+    if (isDisposed || _activeTransfer == null) return;
+    _activeTransfer = _activeTransfer!.copyWith(
+      phase: phase,
+      message: message,
+    );
+    notifyListeners();
+  }
+
   void cancelActive() {
     if (!hasRunningTransfer) return;
+    if (!(_activeTransfer?.canCancel ?? false)) return;
     _activeCancelToken?.cancelled = true;
     _activeCancelToken = null;
     _activeTransfer = _activeTransfer?.copyWith(
@@ -101,6 +114,7 @@ class BhpanTransferController extends SafeChangeNotifier {
       return MutationResponse(state: 'notSubmitted', message: nameErr);
     }
 
+    final canCancel = currentGateway.supportsUploadCancellation;
     final taskId = 'tx-${++_seq}';
     final cancelToken = _TransferCancelToken();
     _activeCancelToken = cancelToken;
@@ -111,6 +125,7 @@ class BhpanTransferController extends SafeChangeNotifier {
       phase: BhpanTransferPhase.queued,
       transferredBytes: 0,
       totalBytes: bytes.length,
+      canCancel: canCancel,
     );
     notifyListeners();
 
@@ -121,10 +136,10 @@ class BhpanTransferController extends SafeChangeNotifier {
         scope: scope,
         name: name,
         bytes: bytes,
-        isCancelled: () => cancelToken.cancelled || isDisposed,
+        isCancelled: canCancel ? () => cancelToken.cancelled || isDisposed : null,
         onProgress: (phase, transferred, total, channel) {
           if (isDisposed ||
-              cancelToken.cancelled ||
+              (canCancel && cancelToken.cancelled) ||
               _activeTransfer?.id != taskId) {
             return;
           }
@@ -148,12 +163,19 @@ class BhpanTransferController extends SafeChangeNotifier {
     }
     if (isDisposed) return response;
     if (_activeTransfer?.id != taskId) {
-      return cancelToken.cancelled
+      return (canCancel && cancelToken.cancelled)
           ? const MutationResponse(state: 'notSubmitted', message: '已取消上传')
           : response;
     }
 
-    final finalPhase = cancelToken.cancelled
+    // Never rewrite an already-committed or uncertain server upload into
+    // `notSubmitted`: only cooperative cancellation before commit may cancel.
+    final honorCancel =
+        canCancel &&
+        cancelToken.cancelled &&
+        response.state != 'accepted' &&
+        response.state != 'uncertain';
+    final finalPhase = honorCancel
         ? BhpanTransferPhase.cancelled
         : switch (response.state) {
             'accepted' => BhpanTransferPhase.completed,
@@ -165,10 +187,10 @@ class BhpanTransferController extends SafeChangeNotifier {
       transferredBytes: finalPhase == BhpanTransferPhase.completed
           ? bytes.length
           : _activeTransfer!.transferredBytes,
-      message: cancelToken.cancelled ? '已取消上传' : response.message,
+      message: honorCancel ? '已取消上传' : response.message,
     );
     notifyListeners();
-    return cancelToken.cancelled
+    return honorCancel
         ? const MutationResponse(state: 'notSubmitted', message: '已取消上传')
         : response;
   }

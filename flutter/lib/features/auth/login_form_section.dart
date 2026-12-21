@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
 import 'package:ginkgo_mirror/application/contracts.dart' show RouteChoice;
 import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 import 'login_challenge_row.dart';
 import 'login_credential_field.dart';
@@ -86,10 +86,11 @@ class LoginFormSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final contrasting = CupertinoDynamicColor.resolve(
-      CupertinoTheme.of(context).primaryContrastingColor,
-      context,
-    );
+    final canSubmit =
+        !busy &&
+        !retryPauseActive &&
+        !challengeBusy &&
+        !(needCaptcha && challenge?.textSupported != true);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -188,34 +189,18 @@ class LoginFormSection extends StatelessWidget {
             onRetry: busy || challengeBusy ? null : onRetryPreferences,
           ),
         const SizedBox(height: GinkgoSpacing.xl),
-        CupertinoButton.filled(
-          key: const Key('login-submit'),
-          borderRadius: GinkgoRadii.borderRadiusDialog,
-          padding: GinkgoSpacing.edgeInsetsCard,
-          onPressed:
-              busy ||
-                  retryPauseActive ||
-                  challengeBusy ||
-                  (needCaptcha && challenge?.textSupported != true)
-              ? null
-              : onSubmit,
-          child: busy
-              ? Semantics(
-                  key: const Key('login-busy-status'),
-                  liveRegion: true,
-                  label: '正在登录',
-                  child: ColorFiltered(
-                    colorFilter: ColorFilter.mode(contrasting, BlendMode.srcIn),
-                    child: const GinkgoActivity(size: 17),
-                  ),
-                )
-              : Text(
-                  '登录',
-                  style: GinkgoTypography.headline.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: contrasting,
-                  ),
-                ),
+        GinkgoActionButton(
+          buttonKey: const Key('login-submit'),
+          busyKey: const Key('login-busy-status'),
+          busyLabel: '正在登录',
+          label: '登录',
+          icon: CupertinoIcons.arrow_right_circle_fill,
+          variant: GinkgoButtonVariant.primary,
+          compact: false,
+          expanded: true,
+          busy: busy,
+          busySize: GinkgoButtonRecipes.spinnerSizeProminent,
+          onPressed: canSubmit ? onSubmit : null,
         ),
         const SizedBox(height: GinkgoSpacing.md),
         Text(
@@ -227,14 +212,12 @@ class LoginFormSection extends StatelessWidget {
         ),
         const SizedBox(height: GinkgoSpacing.sm),
         const LoginNetworkNote(),
-        CupertinoButton(
-          onPressed: busy ? null : onDemo,
-          minimumSize: const Size(48, 48),
-          child: Text(
-            '先看看离线演示',
-            style: GinkgoTypography.footnote.copyWith(
-              color: CupertinoTheme.of(context).primaryColor,
-            ),
+        Center(
+          child: GinkgoActionButton(
+            label: '先看看离线演示',
+            icon: CupertinoIcons.sparkles,
+            variant: GinkgoButtonVariant.ghost,
+            onPressed: busy ? null : onDemo,
           ),
         ),
       ],

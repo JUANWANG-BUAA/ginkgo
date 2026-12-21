@@ -4,13 +4,12 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/application/checkin_qr.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
-import 'package:ginkgo_mirror/application/failure_message.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/checkin/checkin_qr_render.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
-import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 export 'package:ginkgo_mirror/features/checkin/checkin_qr_render.dart';
 
@@ -440,18 +439,19 @@ class _CheckinQrSheetState extends State<CheckinQrSheet>
                   ],
                   const SizedBox(height: GinkgoSpacing.md),
                   if (!_confirmedSigned && saverAvailable) ...[
-                    CupertinoButton.filled(
-                      key: const Key('checkin-qr-save'),
-                      onPressed: _saving || (ticket == null && _loadingQr)
+                    GinkgoActionButton(
+                      buttonKey: const Key('checkin-qr-save'),
+                      label: canLaunchScanner
+                          ? '存相册并打开${_scannerHost.displayName}'
+                          : '保存到相册（单机扫码）',
+                      icon: CupertinoIcons.photo_on_rectangle,
+                      variant: GinkgoButtonVariant.primary,
+                      compact: false,
+                      expanded: true,
+                      busy: _saving,
+                      onPressed: ticket == null && _loadingQr
                           ? null
                           : () => _saveToAlbum(launchScanner: canLaunchScanner),
-                      child: _saving
-                          ? const GinkgoActivity()
-                          : Text(
-                              canLaunchScanner
-                                  ? '存相册并打开${_scannerHost.displayName}'
-                                  : '保存到相册（单机扫码）',
-                            ),
                     ),
                     const SizedBox(height: GinkgoSpacing.sm),
                   ],
@@ -460,40 +460,44 @@ class _CheckinQrSheetState extends State<CheckinQrSheet>
                         ? Row(
                             children: [
                               Expanded(
-                                child: CupertinoButton.tinted(
-                                  key: const Key('checkin-qr-save-only'),
-                                  padding: GinkgoSpacing.edgeInsetsListTile,
+                                child: GinkgoActionButton(
+                                  buttonKey: const Key('checkin-qr-save-only'),
+                                  label: '仅存相册',
+                                  icon: CupertinoIcons.square_arrow_down,
+                                  variant: GinkgoButtonVariant.tinted,
+                                  compact: false,
+                                  expanded: true,
                                   onPressed:
                                       _saving || (ticket == null && _loadingQr)
                                       ? null
                                       : () =>
                                             _saveToAlbum(launchScanner: false),
-                                  child: const Text('仅存相册'),
                                 ),
                               ),
                               const SizedBox(width: GinkgoSpacing.sm),
                               Expanded(
-                                child: CupertinoButton.tinted(
-                                  key: const Key('checkin-qr-verify'),
-                                  padding: GinkgoSpacing.edgeInsetsListTile,
-                                  onPressed: _verifying
-                                      ? null
-                                      : () => _verifyStatus(),
-                                  child: _verifying
-                                      ? const GinkgoActivity()
-                                      : const Text('核对结果'),
+                                child: GinkgoActionButton(
+                                  buttonKey: const Key('checkin-qr-verify'),
+                                  label: '核对结果',
+                                  icon: CupertinoIcons.checkmark_shield,
+                                  variant: GinkgoButtonVariant.tinted,
+                                  compact: false,
+                                  expanded: true,
+                                  busy: _verifying,
+                                  onPressed: () => _verifyStatus(),
                                 ),
                               ),
                             ],
                           )
-                        : CupertinoButton.tinted(
-                            key: const Key('checkin-qr-verify'),
-                            onPressed: _verifying
-                                ? null
-                                : () => _verifyStatus(),
-                            child: _verifying
-                                ? const GinkgoActivity()
-                                : const Text('我已扫码，核对结果'),
+                        : GinkgoActionButton(
+                            buttonKey: const Key('checkin-qr-verify'),
+                            label: '我已扫码，核对结果',
+                            icon: CupertinoIcons.checkmark_shield,
+                            variant: GinkgoButtonVariant.tinted,
+                            compact: false,
+                            expanded: true,
+                            busy: _verifying,
+                            onPressed: () => _verifyStatus(),
                           ),
                   const SizedBox(height: GinkgoSpacing.sm),
                   Text(

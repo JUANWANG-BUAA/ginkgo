@@ -268,9 +268,13 @@ class _NoticeDetailBodyState extends State<_NoticeDetailBody> {
               : widget.notice.summary,
         ),
         const SizedBox(height: GinkgoSpacing.xl),
-        CupertinoButton.filled(
+        GinkgoActionButton(
+          label: '在浏览器查看原文',
+          icon: CupertinoIcons.arrow_up_right_square,
+          variant: GinkgoButtonVariant.primary,
+          compact: false,
+          expanded: true,
           onPressed: open,
-          child: const Text('在浏览器查看原文'),
         ),
         if (error != null)
           Padding(

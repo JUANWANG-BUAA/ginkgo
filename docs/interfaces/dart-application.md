@@ -9,7 +9,7 @@
 
 - [application/auth_challenge.dart](#applicationauthchallengedart) (3)
 - [application/background_reminders.dart](#applicationbackgroundremindersdart) (2)
-- [application/bhpan.dart](#applicationbhpandart) (32)
+- [application/bhpan.dart](#applicationbhpandart) (34)
 - [application/busy_gate.dart](#applicationbusygatedart) (1)
 - [application/bykc.dart](#applicationbykcdart) (12)
 - [application/bykc_rules.dart](#applicationbykcrulesdart) (14)
@@ -98,118 +98,123 @@
 
 ## application/bhpan.dart
 
+- `int bhpanMaxDownloadBytesForPlatform(TargetPlatform platform) => …` — Returns the Phase 1 maximum local download/save size for [platform].
+  <sub>function · application/bhpan.dart:19</sub>
 - `enum BhpanRootKind`
-  <sub>enum · application/bhpan.dart:21</sub>
-    - `const BhpanRootKind(this.label);`  <sub>:27</sub>
-    - `BhpanScope get scope => …`  <sub>:30</sub>
+  <sub>enum · application/bhpan.dart:33</sub>
+    - `const BhpanRootKind(this.label);`  <sub>:39</sub>
+    - `BhpanScope get scope => …`  <sub>:42</sub>
 - `enum BhpanItemKind { folder, file }`
-  <sub>enum · application/bhpan.dart:38</sub>
+  <sub>enum · application/bhpan.dart:50</sub>
 - `enum BhpanScope`
-  <sub>enum · application/bhpan.dart:40</sub>
-    - `const BhpanScope(this.label);`  <sub>:48</sub>
-    - `bool get isPersonalWritable => …`  <sub>:51</sub>
-    - `bool get isReadOnlyRecycle => …`  <sub>:52</sub>
+  <sub>enum · application/bhpan.dart:52</sub>
+    - `const BhpanScope(this.label);`  <sub>:60</sub>
+    - `bool get isPersonalWritable => …`  <sub>:63</sub>
+    - `bool get isReadOnlyRecycle => …`  <sub>:64</sub>
+    - `BhpanRootKind? get rootKind => …`  <sub>:66</sub>
 - `enum BhpanSortField`
-  <sub>enum · application/bhpan.dart:55</sub>
-    - `const BhpanSortField(this.label);`  <sub>:60</sub>
+  <sub>enum · application/bhpan.dart:75</sub>
+    - `const BhpanSortField(this.label);`  <sub>:80</sub>
+- `List<BhpanItem> sortBhpanItems( List<BhpanItem> raw, { required BhpanSortField field, required bool ascending, }) {…}` — Sorts BUAA Cloud Drive items with folders always preceding files.
+  <sub>function · application/bhpan.dart:85</sub>
 - `enum BhpanUploadChannel`
-  <sub>enum · application/bhpan.dart:64</sub>
-    - `const BhpanUploadChannel(this.label);`  <sub>:69</sub>
+  <sub>enum · application/bhpan.dart:107</sub>
+    - `const BhpanUploadChannel(this.label);`  <sub>:112</sub>
 - `enum BhpanTransferPhase`
-  <sub>enum · application/bhpan.dart:73</sub>
-    - `const BhpanTransferPhase(this.label);`  <sub>:83</sub>
-    - `bool get isTerminal => …`  <sub>:86</sub>
+  <sub>enum · application/bhpan.dart:116</sub>
+    - `const BhpanTransferPhase(this.label);`  <sub>:126</sub>
+    - `bool get isTerminal => …`  <sub>:129</sub>
 - `class BhpanQuota`
-  <sub>class · application/bhpan.dart:95</sub>
-    - `const BhpanQuota({required this.allocatedBytes, required this.usedBytes});`  <sub>:96</sub>
-    - `int get remainingBytes => …`  <sub>:101</sub>
-    - `double get usageRatio {…}`  <sub>:104</sub>
+  <sub>class · application/bhpan.dart:138</sub>
+    - `const BhpanQuota({required this.allocatedBytes, required this.usedBytes});`  <sub>:139</sub>
+    - `int get remainingBytes => …`  <sub>:144</sub>
+    - `double get usageRatio {…}`  <sub>:147</sub>
 - `class BhpanItem`
-  <sub>class · application/bhpan.dart:110</sub>
-    - `const BhpanItem({ required this.id, required this.name, required this.kind, this.sizeBytes, this.modifiedAt, required this.scope, this.parentPath, this.rev, });`  <sub>:111</sub>
-    - `bool get isFolder => …`  <sub>:131</sub>
-    - `bool get canSendToCloudPrint {…}` — Whether this file satisfies library cloud print extension and 32 MiB limits.  <sub>:134</sub>
-    - `String get extensionLower {…}`  <sub>:141</sub>
+  <sub>class · application/bhpan.dart:153</sub>
+    - `const BhpanItem({ required this.id, required this.name, required this.kind, this.sizeBytes, this.modifiedAt, required this.scope, this.parentPath, this.rev, });`  <sub>:154</sub>
+    - `bool get isFolder => …`  <sub>:174</sub>
+    - `bool get canSendToCloudPrint {…}` — Whether this file satisfies library cloud print extension and 32 MiB limits.  <sub>:177</sub>
+    - `String get extensionLower {…}`  <sub>:184</sub>
 - `class BhpanDirListing`
-  <sub>class · application/bhpan.dart:149</sub>
-    - `const BhpanDirListing({ this.items = const [], this.complete = true, this.totalHint, });`  <sub>:150</sub>
+  <sub>class · application/bhpan.dart:192</sub>
+    - `const BhpanDirListing({ this.items = const [], this.complete = true, this.totalHint, });`  <sub>:193</sub>
 - `class BhpanDirSize`
-  <sub>class · application/bhpan.dart:161</sub>
-    - `const BhpanDirSize({ required this.folders, required this.files, required this.totalBytes, });`  <sub>:162</sub>
+  <sub>class · application/bhpan.dart:204</sub>
+    - `const BhpanDirSize({ required this.folders, required this.files, required this.totalBytes, });`  <sub>:205</sub>
 - `class BhpanSearchHit`
-  <sub>class · application/bhpan.dart:173</sub>
-    - `const BhpanSearchHit({ required this.item, required this.parentPath, this.highlightName, });`  <sub>:174</sub>
+  <sub>class · application/bhpan.dart:216</sub>
+    - `const BhpanSearchHit({ required this.item, required this.parentPath, this.highlightName, });`  <sub>:217</sub>
 - `class BhpanSearchResult`
-  <sub>class · application/bhpan.dart:185</sub>
-    - `const BhpanSearchResult({ this.hits = const [], this.total = 0, this.hasMore = false, });`  <sub>:186</sub>
+  <sub>class · application/bhpan.dart:228</sub>
+    - `const BhpanSearchResult({ this.hits = const [], this.total = 0, this.hasMore = false, });`  <sub>:229</sub>
 - `class BhpanReceivedShare`
-  <sub>class · application/bhpan.dart:197</sub>
-    - `const BhpanReceivedShare({ required this.shareId, required this.title, required this.root, required this.passwordRequired, required this.canDownload, required this.canSave, required this.canUpload, this.expiresAt, });`  <sub>:198</sub>
+  <sub>class · application/bhpan.dart:240</sub>
+    - `const BhpanReceivedShare({ required this.shareId, required this.title, required this.root, required this.passwordRequired, required this.canDownload, required this.canSave, required this.canUpload, this.expiresAt, });`  <sub>:241</sub>
 - `class BhpanParsedShareInput`
-  <sub>class · application/bhpan.dart:219</sub>
-    - `const BhpanParsedShareInput({required this.shareId, this.extractedPassword});`  <sub>:220</sub>
+  <sub>class · application/bhpan.dart:262</sub>
+    - `const BhpanParsedShareInput({required this.shareId, this.extractedPassword});`  <sub>:263</sub>
 - `class BhpanBreadcrumb`
-  <sub>class · application/bhpan.dart:226</sub>
-    - `const BhpanBreadcrumb({ required this.id, required this.name, required this.scope, });`  <sub>:227</sub>
+  <sub>class · application/bhpan.dart:269</sub>
+    - `const BhpanBreadcrumb({ required this.id, required this.name, required this.scope, });`  <sub>:270</sub>
 - `class BhpanTransferTask`
-  <sub>class · application/bhpan.dart:238</sub>
-    - `const BhpanTransferTask({ required this.id, required this.name, required this.isUpload, required this.phase, required this.transferredBytes, required this.totalBytes, this.channel, this.message, });`  <sub>:239</sub>
-    - `double get progress {…}`  <sub>:259</sub>
-    - `BhpanTransferTask copyWith({ BhpanTransferPhase? phase, int? transferredBytes, int? totalBytes, BhpanUploadChannel? channel, String? message, }) => …`  <sub>:264</sub>
+  <sub>class · application/bhpan.dart:281</sub>
+    - `const BhpanTransferTask({ required this.id, required this.name, required this.isUpload, required this.phase, required this.transferredBytes, required this.totalBytes, this.canCancel = true, this.channel, this.message, });`  <sub>:282</sub>
+    - `double get progress {…}`  <sub>:304</sub>
+    - `BhpanTransferTask copyWith({ BhpanTransferPhase? phase, int? transferredBytes, int? totalBytes, bool? canCancel, BhpanUploadChannel? channel, String? message, }) => …`  <sub>:309</sub>
 - `class BhpanQuotaRead`
-  <sub>class · application/bhpan.dart:282</sub>
-    - `const BhpanQuotaRead({this.quota, this.failure});`  <sub>:283</sub>
+  <sub>class · application/bhpan.dart:329</sub>
+    - `const BhpanQuotaRead({this.quota, this.failure});`  <sub>:330</sub>
 - `class BhpanRootsRead`
-  <sub>class · application/bhpan.dart:288</sub>
-    - `const BhpanRootsRead({this.roots = const [], this.failure});`  <sub>:289</sub>
+  <sub>class · application/bhpan.dart:335</sub>
+    - `const BhpanRootsRead({this.roots = const [], this.failure});`  <sub>:336</sub>
 - `class BhpanDirRead`
-  <sub>class · application/bhpan.dart:294</sub>
-    - `const BhpanDirRead({this.listing, this.failure});`  <sub>:295</sub>
+  <sub>class · application/bhpan.dart:341</sub>
+    - `const BhpanDirRead({this.listing, this.failure});`  <sub>:342</sub>
 - `class BhpanDirSizeRead`
-  <sub>class · application/bhpan.dart:300</sub>
-    - `const BhpanDirSizeRead({this.size, this.failure});`  <sub>:301</sub>
+  <sub>class · application/bhpan.dart:347</sub>
+    - `const BhpanDirSizeRead({this.size, this.failure});`  <sub>:348</sub>
 - `class BhpanSearchRead`
-  <sub>class · application/bhpan.dart:306</sub>
-    - `const BhpanSearchRead({this.result, this.failure});`  <sub>:307</sub>
+  <sub>class · application/bhpan.dart:353</sub>
+    - `const BhpanSearchRead({this.result, this.failure});`  <sub>:354</sub>
 - `class BhpanSuggestNameRead`
-  <sub>class · application/bhpan.dart:312</sub>
-    - `const BhpanSuggestNameRead({this.suggestedName, this.failure});`  <sub>:313</sub>
+  <sub>class · application/bhpan.dart:359</sub>
+    - `const BhpanSuggestNameRead({this.suggestedName, this.failure});`  <sub>:360</sub>
 - `class BhpanShareOpenRead`
-  <sub>class · application/bhpan.dart:318</sub>
-    - `const BhpanShareOpenRead({ this.share, this.passwordRequired = false, this.failure, this.message, });`  <sub>:319</sub>
+  <sub>class · application/bhpan.dart:365</sub>
+    - `const BhpanShareOpenRead({ this.share, this.passwordRequired = false, this.failure, this.message, });`  <sub>:366</sub>
 - `class BhpanDownloadRead`
-  <sub>class · application/bhpan.dart:331</sub>
-    - `const BhpanDownloadRead({this.name, this.bytes, this.failure});`  <sub>:332</sub>
+  <sub>class · application/bhpan.dart:378</sub>
+    - `const BhpanDownloadRead({this.name, this.bytes, this.failure});`  <sub>:379</sub>
 - `String? validateBhpanName(String raw) {…}` — Validates a cloud drive file or folder name; returns `null` when valid.
-  <sub>function · application/bhpan.dart:339</sub>
+  <sub>function · application/bhpan.dart:386</sub>
 - `BhpanParsedShareInput? parseBhpanShareInput( String raw, { required String allowedHost, }) {…}` — Parses a bare share ID, an HTTPS link on [allowedHost], or a full pasted
-  <sub>function · application/bhpan.dart:358</sub>
+  <sub>function · application/bhpan.dart:405</sub>
 - `BhpanUploadChannel selectBhpanUploadChannel({ required BhpanScope scope, required int bytes, required bool fastMatch, }) {…}` — Chooses the AnyShare upload channel for [scope] and file size in [bytes].
-  <sub>function · application/bhpan.dart:408</sub>
+  <sub>function · application/bhpan.dart:455</sub>
 - `String formatBhpanBytes(int bytes) {…}`
-  <sub>function · application/bhpan.dart:422</sub>
+  <sub>function · application/bhpan.dart:469</sub>
 - `String formatBhpanTimestamp(int? epochSeconds) {…}`
-  <sub>function · application/bhpan.dart:432</sub>
+  <sub>function · application/bhpan.dart:479</sub>
 - `String bhpanFailureMessage(FailureCode code) => …`
-  <sub>function · application/bhpan.dart:443</sub>
+  <sub>function · application/bhpan.dart:490</sub>
 - `typedef BhpanUploadProgressCallback = void Function(`
-  <sub>typedef · application/bhpan.dart:453</sub>
+  <sub>typedef · application/bhpan.dart:500</sub>
 - `abstract interface class BhpanGateway` — Application port for BUAA Cloud Drive (Phase 1 core workbench + search +
-  <sub>class · application/bhpan.dart:462</sub>
-    - `Future<BhpanQuotaRead> loadBhpanQuota();`  <sub>:466</sub>
-    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind);`  <sub>:467</sub>
-    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:468</sub>
-    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:472</sub>
-    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, });`  <sub>:476</sub>
-    - `Future<BhpanSuggestNameRead> suggestBhpanName(String parentId, String name);`  <sub>:480</sub>
-    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, });`  <sub>:481</sub>
-    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, });`  <sub>:485</sub>
-    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, });`  <sub>:489</sub>
-    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required String newName, });`  <sub>:493</sub>
-    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required String destParentId, });`  <sub>:497</sub>
-    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required String destParentId, bool fromShare = false, });`  <sub>:501</sub>
-    - `Future<MutationResponse> deleteBhpanItem(String itemId);`  <sub>:506</sub>
-    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, });`  <sub>:507</sub>
+  <sub>class · application/bhpan.dart:509</sub>
+    - `Future<BhpanQuotaRead> loadBhpanQuota();`  <sub>:514</sub>
+    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind);`  <sub>:515</sub>
+    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:516</sub>
+    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:520</sub>
+    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, });`  <sub>:524</sub>
+    - `Future<BhpanSuggestNameRead> suggestBhpanName(String parentId, String name);`  <sub>:528</sub>
+    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, });`  <sub>:529</sub>
+    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, });`  <sub>:533</sub>
+    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, });`  <sub>:537</sub>
+    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required BhpanItemKind kind, required String newName, });`  <sub>:541</sub>
+    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, });`  <sub>:546</sub>
+    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, bool fromShare = false, });`  <sub>:551</sub>
+    - `Future<MutationResponse> deleteBhpanItem( String itemId, { required BhpanItemKind kind, });`  <sub>:557</sub>
+    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, });`  <sub>:561</sub>
 
 ## application/busy_gate.dart
 
@@ -1090,9 +1095,9 @@
 
 - `class PlatformActions` — The platform actions the presentation layer needs.
   <sub>class · application/platform_actions.dart:14</sub>
-    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.cloudPrintFilesPicker, this.homeworkFileSave, this.checkinQrSaver, this.galleryImageSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, this.localFeatureStore, this.qrScanner, });`  <sub>:15</sub>
-    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:56</sub>
-    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:59</sub>
+    - `const PlatformActions({ this.learningFileSaver, this.homeworkFilePicker, this.cloudPrintFilesPicker, this.multiFilesPicker, this.homeworkFileSave, this.bhpanFileSave, this.checkinQrSaver, this.galleryImageSaver, this.checkinQrHelper, this.maintenance, this.networkStatus, this.openWifiSettings, this.localFeatureStore, this.qrScanner, });`  <sub>:15</sub>
+    - `final Future<String> Function()? networkStatus;` — Checks Android network capability (e.g. `captivePortal`, `offline`, `validated`).  <sub>:64</sub>
+    - `final Future<bool> Function()? openWifiSettings;` — Opens system Wi-Fi settings so the user can complete campus portal login.  <sub>:67</sub>
 
 ## application/qr_scanner.dart
 
@@ -1256,28 +1261,28 @@
 
 - `enum ServiceEndpointId`
   <sub>enum · application/service_health.dart:6</sub>
-    - `const ServiceEndpointId(this.title, this.system, {this.isPublic = false});`  <sub>:31</sub>
+    - `const ServiceEndpointId(this.title, this.system, {this.isPublic = false});`  <sub>:32</sub>
 - `enum EndpointHealthState`
-  <sub>enum · application/service_health.dart:38</sub>
+  <sub>enum · application/service_health.dart:39</sub>
 - `class EndpointHealthSnapshot`
-  <sub>class · application/service_health.dart:48</sub>
-    - `const EndpointHealthSnapshot({ required this.endpoint, this.state = EndpointHealthState.idle, this.latencyMs, this.failure, this.updatedAt, this.inFlight = 0, });`  <sub>:49</sub>
-    - `bool get isHealthy => …`  <sub>:65</sub>
-    - `bool get hasIssue => …`  <sub>:69</sub>
+  <sub>class · application/service_health.dart:49</sub>
+    - `const EndpointHealthSnapshot({ required this.endpoint, this.state = EndpointHealthState.idle, this.latencyMs, this.failure, this.updatedAt, this.inFlight = 0, });`  <sub>:50</sub>
+    - `bool get isHealthy => …`  <sub>:66</sub>
+    - `bool get hasIssue => …`  <sub>:70</sub>
 - `class ServiceHealthTracker extends SafeChangeNotifier` — Passive, privacy-preserving in-memory telemetry of upstream endpoint status.
-  <sub>class · application/service_health.dart:79</sub>
-    - `static final shared = ServiceHealthTracker();`  <sub>:83</sub>
-    - `final DateTime Function() _clock;`  <sub>:85</sub>
-    - `EndpointHealthSnapshot snapshotOf(ServiceEndpointId id) => …`  <sub>:92</sub>
-    - `List<EndpointHealthSnapshot> get snapshots => …`  <sub>:95</sub>
-    - `List<EndpointHealthSnapshot> get loadingSnapshots => …`  <sub>:99</sub>
-    - `int get loadingCount => …`  <sub>:105</sub>
-    - `int get healthyCount => …`  <sub>:107</sub>
-    - `int get degradedCount => …`  <sub>:109</sub>
-    - `bool get hasSessionExpired => …`  <sub>:111</sub>
-    - `int get observedCount => …`  <sub>:114</sub>
-    - `DateTime? get lastUpdatedAt {…}`  <sub>:118</sub>
-    - `void clear() {…}`  <sub>:152</sub>
+  <sub>class · application/service_health.dart:80</sub>
+    - `static final shared = ServiceHealthTracker();`  <sub>:84</sub>
+    - `final DateTime Function() _clock;`  <sub>:86</sub>
+    - `EndpointHealthSnapshot snapshotOf(ServiceEndpointId id) => …`  <sub>:93</sub>
+    - `List<EndpointHealthSnapshot> get snapshots => …`  <sub>:96</sub>
+    - `List<EndpointHealthSnapshot> get loadingSnapshots => …`  <sub>:100</sub>
+    - `int get loadingCount => …`  <sub>:106</sub>
+    - `int get healthyCount => …`  <sub>:108</sub>
+    - `int get degradedCount => …`  <sub>:110</sub>
+    - `bool get hasSessionExpired => …`  <sub>:112</sub>
+    - `int get observedCount => …`  <sub>:115</sub>
+    - `DateTime? get lastUpdatedAt {…}`  <sub>:119</sub>
+    - `void clear() {…}`  <sub>:153</sub>
 
 ## application/session_memory_cache.dart
 

@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
+
+import 'package:ginkgo_mirror/design/apple_design.dart';
 
 import '../application/contracts.dart' show RouteChoice;
 import '../application/platform_actions.dart';
@@ -158,7 +161,11 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
   @override
   Widget build(BuildContext context) {
     final destinations = mobileDestinations;
-    return guardWorkspaceBack(
+    final media = MediaQuery.of(context);
+    final needsMacTrafficLightInset =
+        defaultTargetPlatform == TargetPlatform.macOS &&
+        media.padding.top < GinkgoSpacing.desktopTrafficLightInset;
+    final body = guardWorkspaceBack(
       // Keep Android back delivery in Flutter while a newly selected tab's
       // navigator is mounting. Its own first-route guard handles the action.
       onBack: () {},
@@ -206,6 +213,15 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
           WorkspaceBackHint(controller: back),
         ],
       ),
+    );
+    if (!needsMacTrafficLightInset) return body;
+    return MediaQuery(
+      data: media.copyWith(
+        padding: media.padding.copyWith(
+          top: GinkgoSpacing.desktopTrafficLightInset,
+        ),
+      ),
+      child: body,
     );
   }
 }

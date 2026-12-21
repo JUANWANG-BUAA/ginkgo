@@ -177,7 +177,11 @@ pub fn validate_bhpan_name(name: &str) -> Result<(), AppError> {
 
 /// Validates an opaque AnyShare document/folder identifier (`gns://...` or synthetic handle).
 pub fn validate_bhpan_doc_id(id: &str) -> Result<(), AppError> {
-    if id.is_empty() || id.len() > 512 || id.chars().any(|c| c.is_control() || c.is_whitespace()) {
+    if id.is_empty()
+        || id.len() > 512
+        || id.chars().any(|c| c.is_control() || c.is_whitespace())
+        || id.split('/').any(|segment| segment == "..")
+    {
         return Err(AppError::invalid());
     }
     Ok(())

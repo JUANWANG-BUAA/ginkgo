@@ -70,13 +70,13 @@
 ## features/today/today_course_section.dart
 
 - `class TodayCoursePlaceholder extends StatelessWidget` — Shown until the first course payload lands. The section keeps the same
-  <sub>class · features/today/today_course_section.dart:18</sub>
-    - `const TodayCoursePlaceholder({ super.key, required this.loading, required this.error, required this.onRetry, });`  <sub>:19</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:31</sub>
+  <sub>class · features/today/today_course_section.dart:19</sub>
+    - `const TodayCoursePlaceholder({ super.key, required this.loading, required this.error, required this.onRetry, });`  <sub>:20</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:32</sub>
 - `class TodayCourseSection extends StatelessWidget` — The loaded "today's courses" section: timeline focus card, fused inline
-  <sub>class · features/today/today_course_section.dart:47</sub>
-    - `const TodayCourseSection({ super.key, required this.data, required this.now, required this.loading, required this.error, required this.expanded, required this.onToggleExpanded, required this.onRetry, this.onOpenSchedule, this.demo = false, this.checkinSection, this.checkinCourses = const [], this.onCheckInRetry, this.onOpenCheckIn, });`  <sub>:48</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:82</sub>
+  <sub>class · features/today/today_course_section.dart:48</sub>
+    - `const TodayCourseSection({ super.key, required this.data, required this.now, required this.loading, required this.error, required this.expanded, required this.onToggleExpanded, required this.onRetry, this.onOpenSchedule, this.demo = false, this.checkinSection, this.checkinCourses = const [], this.onCheckInRetry, this.onOpenCheckIn, });`  <sub>:49</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:83</sub>
 
 ## features/today/today_desktop_board.dart
 

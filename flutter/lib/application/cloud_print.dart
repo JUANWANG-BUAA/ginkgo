@@ -240,7 +240,7 @@ CloudPrintFileValidation validateCloudPrintCandidate(String name, int size) {
     );
   }
   final isJpeg = ext == 'jpg' || ext == 'jpeg';
-  final isImage = isJpeg || ext == 'png';
+  final isImage = isJpeg || ext == 'png' || ext == 'heic';
   final isTxt = ext == 'txt';
   return CloudPrintFileValidation(
     supported: true,
@@ -315,7 +315,7 @@ class CloudPrintJob {
     final dot = name.lastIndexOf('.');
     if (dot < 0 || dot + 1 >= name.length) return false;
     final ext = name.substring(dot + 1).toLowerCase();
-    return ext == 'jpg' || ext == 'jpeg' || ext == 'png';
+    return ext == 'jpg' || ext == 'jpeg' || ext == 'png' || ext == 'heic';
   }
 }
 

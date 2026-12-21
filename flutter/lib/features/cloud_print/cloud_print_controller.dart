@@ -192,16 +192,18 @@ class CloudPrintController extends SafeChangeNotifier {
     _selectionNotice = null;
     var truncated = false;
     var readFailed = 0;
+    final staged = <CloudPrintSelectedFile>[];
+    final availableSlots = kCloudPrintMaxBatchFiles - _selectedFiles.length;
 
     for (final picked in files) {
-      if (_selectedFiles.length >= kCloudPrintMaxBatchFiles) {
+      if (staged.length >= availableSlots) {
         truncated = true;
         break;
       }
       final name = picked.name.trim();
       final nameCheck = validateCloudPrintCandidate(name, 1);
       if (!nameCheck.supported) {
-        _selectedFiles.add(
+        staged.add(
           CloudPrintSelectedFile(
             id: 'file-${++_nextFileSeq}',
             name: name,
@@ -219,7 +221,7 @@ class CloudPrintController extends SafeChangeNotifier {
       }
       if (isDisposed || _uploading) return;
       if (knownLength != null && knownLength > kCloudPrintMaxBytes) {
-        _selectedFiles.add(
+        staged.add(
           CloudPrintSelectedFile(
             id: 'file-${++_nextFileSeq}',
             name: name,
@@ -237,7 +239,7 @@ class CloudPrintController extends SafeChangeNotifier {
         continue;
       }
       if (isDisposed || _uploading) return;
-      _selectedFiles.add(
+      staged.add(
         CloudPrintSelectedFile(
           id: 'file-${++_nextFileSeq}',
           name: name,
@@ -245,6 +247,18 @@ class CloudPrintController extends SafeChangeNotifier {
           validation: validateCloudPrintCandidate(name, bytes.length),
         ),
       );
+    }
+
+    final remaining = kCloudPrintMaxBatchFiles - _selectedFiles.length;
+    if (remaining > 0 && staged.isNotEmpty) {
+      if (staged.length > remaining) {
+        truncated = true;
+        _selectedFiles.addAll(staged.take(remaining));
+      } else {
+        _selectedFiles.addAll(staged);
+      }
+    } else if (staged.isNotEmpty) {
+      truncated = true;
     }
 
     if (truncated && readFailed > 0) {
@@ -255,6 +269,12 @@ class CloudPrintController extends SafeChangeNotifier {
     } else if (readFailed > 0) {
       _selectionNotice = '有 $readFailed 个文件无法读取，请确认文件权限后重选。';
     }
+    notifyListeners();
+  }
+
+  void reportSelectionNotice(String message) {
+    if (isDisposed) return;
+    _selectionNotice = message;
     notifyListeners();
   }
 
@@ -395,6 +415,9 @@ class CloudPrintController extends SafeChangeNotifier {
     if (isDisposed) return;
     _uploading = false;
     _uploadingFileName = null;
+    if (shouldRefreshQueue) {
+      _options = _options.copyWith(clearPageRange: true);
+    }
     notifyListeners();
 
     if (shouldRefreshQueue) {

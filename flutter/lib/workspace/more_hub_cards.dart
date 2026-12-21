@@ -34,7 +34,7 @@ class MoreControlHub extends StatelessWidget {
         builder: (context, constraints) {
           final stacked =
               constraints.maxWidth < 330 ||
-              MediaQuery.textScalerOf(context).scale(1) > 1.4;
+              MediaQuery.textScalerOf(context).scale(1) > 1.25;
           final accountCard = _HubCard(
             key: const Key('more-account-settings'),
             icon: CupertinoIcons.person_crop_circle_fill,
@@ -125,11 +125,12 @@ class _HubCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    final resolved = CupertinoDynamicColor.resolve(color, context);
     final surface = CupertinoColors.secondarySystemGroupedBackground
         .resolveFrom(context);
     final label = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final border = color.withValues(alpha: dark ? 0.3 : 0.2);
+    final border = resolved.withValues(alpha: dark ? 0.3 : 0.2);
 
     return CupertinoButton(
       padding: EdgeInsets.zero,
@@ -144,7 +145,7 @@ class _HubCard extends StatelessWidget {
               ? null
               : [
                   BoxShadow(
-                    color: color.withValues(alpha: 0.08),
+                    color: resolved.withValues(alpha: 0.08),
                     blurRadius: GinkgoSpacing.md,
                     offset: const Offset(0, GinkgoSpacing.xs),
                   ),
@@ -159,10 +160,10 @@ class _HubCard extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  GinkgoIconTile(icon: icon, size: _iconSize, color: color),
+                  GinkgoIconTile(icon: icon, size: _iconSize, color: resolved),
                   DecoratedBox(
                     decoration: BoxDecoration(
-                      color: color.withValues(alpha: dark ? 0.22 : 0.12),
+                      color: resolved.withValues(alpha: dark ? 0.22 : 0.12),
                       borderRadius: BorderRadius.circular(GinkgoRadii.pill),
                     ),
                     child: Padding(
@@ -173,7 +174,7 @@ class _HubCard extends StatelessWidget {
                       child: Text(
                         badgeText,
                         style: GinkgoTypography.caption.copyWith(
-                          color: color,
+                          color: resolved,
                           fontWeight: FontWeight.w600,
                         ),
                       ),

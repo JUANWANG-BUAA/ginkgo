@@ -45,6 +45,8 @@ class _CgyyDayPageState extends State<CgyyDayPage> {
   CgyyDay? day;
   List<CgyyOrder>? orders;
   String? error;
+  String? mutationNotice;
+  bool mutationIsError = false;
   bool busy = false;
   int request = 0;
   bool actionBusy = false;
@@ -71,6 +73,8 @@ class _CgyyDayPageState extends State<CgyyDayPage> {
       day = null;
       orders = null;
       error = null;
+      mutationNotice = null;
+      mutationIsError = false;
       busy = false;
       guardKnown = false;
       reviewRequired = true;
@@ -197,6 +201,7 @@ class _CgyyDayPageState extends State<CgyyDayPage> {
     }
     setState(() => actionBusy = true);
     String? message;
+    var noticeIsError = false;
     try {
       final confirmed = await showCgyyConfirmDialog(
         context,
@@ -213,15 +218,20 @@ class _CgyyDayPageState extends State<CgyyDayPage> {
         CgyyCancelCommand(order.id),
       );
       message = result.message;
+      noticeIsError = result.state != 'accepted';
       if (mounted) await load(force: true);
     } catch (_) {
       message = '取消结果待核实，请核对最新记录，勿重复提交';
+      noticeIsError = true;
       if (mounted) await readGuard();
     } finally {
       if (mounted) {
         setState(() {
           actionBusy = false;
-          if (message != null) error = message;
+          if (message != null) {
+            mutationNotice = message;
+            mutationIsError = noticeIsError;
+          }
         });
       }
     }
@@ -302,6 +312,17 @@ class _CgyyDayPageState extends State<CgyyDayPage> {
                 onTap: openBooking,
               ),
             if (busy) const GinkgoLoadingView(label: '正在读取预约信息…'),
+            if (mutationNotice != null)
+              Semantics(
+                liveRegion: true,
+                child: AppleStatusSection(
+                  title: mutationNotice!,
+                  description: mutationIsError
+                      ? '请核对下方最新记录，勿重复提交。'
+                      : '已刷新当前预约记录。',
+                  error: mutationIsError,
+                ),
+              ),
             if (error != null)
               AppleStatusSection(
                 title: error!,

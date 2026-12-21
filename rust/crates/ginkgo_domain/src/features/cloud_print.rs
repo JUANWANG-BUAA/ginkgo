@@ -192,11 +192,17 @@ pub fn validate_cloud_print_file(name: &str, size: usize) -> Result<CloudPrintFi
             is_jpeg: false,
             disables_auto_paper: true,
         }),
+        Some("heic") => Ok(CloudPrintFileKind {
+            mime: "application/octet-stream",
+            is_image: true,
+            is_jpeg: false,
+            disables_auto_paper: true,
+        }),
         Some(
-            "heic" | "doc" | "xls" | "xslx" | "ppt" | "wps" | "wpt" | "dot" | "rtf" | "dotx"
-            | "docm" | "dotm" | "xml" | "mht" | "mhtml" | "html" | "htm" | "xps" | "odt" | "xlsm"
-            | "xlsb" | "csv" | "xltx" | "xltm" | "xlt" | "prn" | "dif" | "slk" | "xla" | "xlam"
-            | "ods" | "dps" | "dpt" | "pot" | "pps" | "pptm" | "potm" | "ppsm",
+            "doc" | "xls" | "xslx" | "ppt" | "wps" | "wpt" | "dot" | "rtf" | "dotx" | "docm"
+            | "dotm" | "xml" | "mht" | "mhtml" | "html" | "htm" | "xps" | "odt" | "xlsm" | "xlsb"
+            | "csv" | "xltx" | "xltm" | "xlt" | "prn" | "dif" | "slk" | "xla" | "xlam" | "ods"
+            | "dps" | "dpt" | "pot" | "pps" | "pptm" | "potm" | "ppsm",
         ) => Ok(CloudPrintFileKind {
             mime: "application/octet-stream",
             is_image: false,

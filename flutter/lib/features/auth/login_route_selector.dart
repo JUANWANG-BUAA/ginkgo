@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/design/tokens/spacing.dart';
 import 'package:ginkgo_mirror/design/tokens/typography.dart';
+import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 
 /// Persistent network-route choice shown on the login page.
 class LoginRouteSelector extends StatelessWidget {
@@ -15,13 +16,14 @@ class LoginRouteSelector extends StatelessWidget {
   final RouteChoice route;
   final ValueChanged<RouteChoice>? onChanged;
 
+  static String _labelFor(RouteChoice choice) => switch (choice) {
+    RouteChoice.automatic => '自动',
+    RouteChoice.direct => '仅直连',
+    RouteChoice.webVpn => '仅 WebVPN',
+  };
+
   @override
   Widget build(BuildContext context) {
-    final group = <String, Widget>{
-      'automatic': Text('自动'),
-      'direct': Text('仅直连'),
-      'webVpn': Text('仅 WebVPN'),
-    };
     return Padding(
       padding: GinkgoSpacing.edgeInsetsCard,
       child: Column(
@@ -40,30 +42,22 @@ class LoginRouteSelector extends StatelessWidget {
                   constraints.maxWidth /
                       MediaQuery.textScalerOf(context).scale(1) <
                   300;
-              void select(String value) {
-                onChanged?.call(
-                  RouteChoice.values.firstWhere(
-                    (choice) => choice.name == value,
-                  ),
-                );
-              }
-
               if (expanded) {
                 return Column(
                   children: [
-                    for (final entry in group.entries)
+                    for (final choice in RouteChoice.values)
                       Semantics(
-                        selected: route.name == entry.key,
+                        selected: route == choice,
                         child: CupertinoButton(
                           minimumSize: const Size(48, 48),
                           padding: GinkgoSpacing.edgeInsetsListTile,
                           onPressed: onChanged == null
                               ? null
-                              : () => select(entry.key),
+                              : () => onChanged!(choice),
                           child: Row(
                             children: [
-                              Expanded(child: entry.value),
-                              if (route.name == entry.key)
+                              Expanded(child: Text(_labelFor(choice))),
+                              if (route == choice)
                                 const Icon(CupertinoIcons.checkmark_alt),
                             ],
                           ),
@@ -72,15 +66,13 @@ class LoginRouteSelector extends StatelessWidget {
                   ],
                 );
               }
-              return IgnorePointer(
-                ignoring: onChanged == null,
-                child: CupertinoSlidingSegmentedControl<String>(
-                  groupValue: route.name,
-                  children: group,
-                  onValueChanged: (value) {
-                    if (value != null && onChanged != null) select(value);
-                  },
-                ),
+              return GinkgoSegmentedControl<RouteChoice>(
+                title: '网络路线',
+                groupValue: route,
+                values: RouteChoice.values,
+                label: _labelFor,
+                enabled: onChanged != null,
+                onChanged: (value) => onChanged?.call(value),
               );
             },
           ),
