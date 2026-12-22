@@ -431,53 +431,6 @@ function initLandingUI() {
       heroCtaLabel.textContent = labelMap[detectedPlatform];
     }
   }
-
-  // 10. One-click copy for macOS terminal quarantine command.
-  document.querySelectorAll("[data-copy-text]").forEach((button) => {
-    let resetTimer = null;
-    button.addEventListener("click", async () => {
-      const value = button.getAttribute("data-copy-text") || "";
-      if (!value) return;
-      let copied = false;
-      try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          await navigator.clipboard.writeText(value);
-          copied = true;
-        }
-      } catch {
-        copied = false;
-      }
-      if (!copied && typeof document.execCommand === "function") {
-        try {
-          const area = document.createElement("textarea");
-          area.value = value;
-          area.setAttribute("readonly", "");
-          area.className = "sr-only";
-          document.body.appendChild(area);
-          area.select();
-          copied = document.execCommand("copy");
-          document.body.removeChild(area);
-        } catch {
-          copied = false;
-        }
-      }
-      const status = button.closest(".download-note")?.querySelector("[data-copy-status]");
-      if (copied) {
-        button.textContent = "已复制";
-        button.classList.add("is-copied");
-        if (status) status.textContent = "已复制终端命令到剪贴板";
-      } else {
-        button.textContent = "请手动复制";
-        if (status) status.textContent = "自动复制不可用，请手动选中命令复制";
-      }
-      if (resetTimer) clearTimeout(resetTimer);
-      resetTimer = setTimeout(() => {
-        button.textContent = "复制";
-        button.classList.remove("is-copied");
-        if (status) status.textContent = "";
-      }, 2200);
-    });
-  });
 }
 
 if (
@@ -488,41 +441,35 @@ if (
   initLandingUI();
 }
 
-// Mac, Android and Windows are independent release streams. A newer build on one
-// platform must never replace another platform's CTA. Verified static assets
-// survive API/network failure.
-const releaseRoot = "/JUANWANG-BUAA/ginkgo/releases/";
-function trustedReleaseURL(value, prefix) {
-  if (typeof value !== "string") return false;
-  try {
-    const url = new URL(value);
-    return (
-      url.origin === "https://github.com" &&
-      !url.username &&
-      !url.password &&
-      url.pathname.startsWith(releaseRoot + prefix)
-    );
-  } catch {
-    return false;
+// Android and Desktop publish separately. Only switch a complete set of links.
+const releaseRoot = "https://github.com/JUANWANG-BUAA/ginkgo/releases/";
+function assetURL(release, name) {
+  const url = releaseRoot + "download/" + release.tag_name + "/" + name;
+  return Array.isArray(release.assets) && release.assets.some(
+    (asset) => asset?.name === name && asset.size > 0 && asset.browser_download_url === url,
+  ) ? url : null;
+}
+function releaseLinks(release) {
+  const tag = release?.tag_name;
+  if (release?.draft || typeof tag !== "string" ||
+      release.html_url !== releaseRoot + "tag/" + tag) return null;
+  const match = /^(android|desktop)-v(\d+\.\d+\.\d+(?:-(?:alpha|beta|rc)\.\d+)?)$/.exec(tag);
+  if (!match) return null;
+  const [, platform, version] = match;
+  const file = (suffix) => assetURL(release, "Ginkgo-" + version + suffix);
+  const common = { platform, version, url: release.html_url };
+  const sums = assetURL(release, "checksums.txt");
+  if (platform === "android") {
+    const apk = file("-android-arm64.apk");
+    const checksum = file("-android-arm64.apk.sha256") || sums;
+    return apk && checksum ? { ...common, apk, checksum } : null;
   }
-}
-function releaseAsset(release, suffix, exact = false) {
-  return (Array.isArray(release.assets) ? release.assets : []).find(
-    (item) =>
-      item &&
-      typeof item.name === "string" &&
-      (exact ? item.name === suffix : item.name.endsWith(suffix)) &&
-      item.size > 0 &&
-      trustedReleaseURL(item.browser_download_url, "download/"),
-  );
-}
-function androidChecksum(release) {
-  const apk = releaseAsset(release, "-android-arm64.apk");
-  if (!apk) return undefined;
-  return (
-    releaseAsset(release, "checksums.txt", true) ||
-    releaseAsset(release, apk.name + ".sha256", true)
-  );
+  const dmg = file("-macos-universal.dmg");
+  const installer = file("-windows-x64-setup.exe");
+  const zip = file("-windows-x64.zip");
+  return dmg && installer && zip && sums
+    ? { ...common, dmg, installer, zip, checksum: sums }
+    : null;
 }
 function updateLinks(selector, value) {
   document.querySelectorAll(selector).forEach((link) => {
@@ -547,106 +494,35 @@ async function updateReleaseLinks() {
     );
     if (!response.ok) return;
     const payload = await response.json();
-    const releases = (Array.isArray(payload) ? payload : [])
-      .filter(
-        (item) => item && !item.draft && typeof item.tag_name === "string",
-      )
-      .sort(
-        (a, b) =>
-          (Date.parse(b.published_at) || 0) - (Date.parse(a.published_at) || 0),
-      );
-    const mac = releases.find(
-      (item) =>
-        (/^(?:desktop|macos)-v\d/.test(item.tag_name) ||
-          /^v\d/.test(item.tag_name)) &&
-        releaseAsset(item, ".dmg") &&
-        trustedReleaseURL(item.html_url, "tag/"),
-    );
-    const android = releases.find(
-      (item) =>
-        /^android-v\d/.test(item.tag_name) &&
-        releaseAsset(item, "-android-arm64.apk") &&
-        androidChecksum(item) &&
-        trustedReleaseURL(item.html_url, "tag/android-v"),
-    );
-    const windows = releases.find(
-      (item) =>
-        /^(?:desktop|windows)-v\d/.test(item.tag_name) &&
-        (releaseAsset(item, "-windows-x64-setup.exe") ||
-          releaseAsset(item, "-windows-x64.zip")) &&
-        trustedReleaseURL(item.html_url, "tag/"),
-    );
-    if (mac) {
-      const dmg = releaseAsset(mac, ".dmg");
-      const dmgUrl = dmg.browser_download_url;
-      updateLinks("[data-download-dmg]", dmgUrl);
-      updateLinks(
-        "[data-download-dmg-proxy]",
-        "https://gh-proxy.com/" + dmgUrl,
-      );
-      updateText("[data-latest-version]", mac.tag_name);
-      updateText(
-        "[data-macos-version]",
-        mac.tag_name.replace(/^(?:desktop|macos)-v|^v/, ""),
-      );
-      if (trustedReleaseURL(mac.html_url, "tag/"))
-        updateLinks("[data-macos-release]", mac.html_url);
-      const macZip = releaseAsset(mac, "-macos-universal.zip");
-      const sums = releaseAsset(mac, "checksums.txt");
-      if (macZip) updateLinks("[data-download-zip]", macZip.browser_download_url);
-      if (sums) {
-        updateLinks("[data-checksums]", sums.browser_download_url);
-        updateLinks("[data-macos-checksums]", sums.browser_download_url);
-      }
+    if (!Array.isArray(payload)) return;
+    const releases = payload
+      .filter(Boolean)
+      .sort((a, b) => (Date.parse(b.published_at) || 0) - (Date.parse(a.published_at) || 0))
+      .map(releaseLinks);
+    const android = releases.find((item) => item?.platform === "android");
+    const desktop = releases.find((item) => item?.platform === "desktop");
+    function setDownload(key, url) {
+      updateLinks("[data-download-" + key + "]", url);
+      updateLinks("[data-download-" + key + "-proxy]", "https://gh-proxy.com/" + url);
+    }
+    function setRelease(key, release) {
+      updateText("[data-" + key + "-version]", release.version);
+      updateLinks("[data-" + key + "-release]", release.url);
+      updateLinks("[data-" + key + "-checksums]", release.checksum);
     }
     if (android) {
-      const apk = releaseAsset(
-        android,
-        "-android-arm64.apk",
-      ).browser_download_url;
-      updateLinks("[data-download-apk]", apk);
-      updateLinks("[data-download-apk-proxy]", "https://gh-proxy.com/" + apk);
-      updateText(
-        "[data-android-version]",
-        android.tag_name.slice("android-v".length),
-      );
-      const channel = android.tag_name.includes("-beta.")
-        ? "Beta"
-        : android.tag_name.includes("-alpha.")
-          ? "Alpha"
-          : "Release";
+      setRelease("android", android);
+      setDownload("apk", android.apk);
+      const channel = android.version.includes("-beta.") ? "Beta"
+        : android.version.includes("-alpha.") ? "Alpha" : "Release";
       updateText("[data-android-channel]", channel);
-      if (trustedReleaseURL(android.html_url, "tag/android-v"))
-        updateLinks("[data-android-release]", android.html_url);
-      const sums = androidChecksum(android);
-      if (sums)
-        updateLinks("[data-android-checksums]", sums.browser_download_url);
     }
-    if (windows) {
-      const installer = releaseAsset(windows, "-windows-x64-setup.exe");
-      const zip = releaseAsset(windows, "-windows-x64.zip");
-      const primary = (installer || zip).browser_download_url;
-      updateLinks("[data-download-windows]", primary);
-      updateLinks(
-        "[data-download-windows-proxy]",
-        "https://gh-proxy.com/" + primary,
-      );
-      if (zip) {
-        updateLinks("[data-download-windows-zip]", zip.browser_download_url);
-        updateLinks(
-          "[data-download-windows-zip-proxy]",
-          "https://gh-proxy.com/" + zip.browser_download_url,
-        );
-      }
-      updateText(
-        "[data-windows-version]",
-        windows.tag_name.replace(/^(?:desktop|windows)-v/, ""),
-      );
-      if (trustedReleaseURL(windows.html_url, "tag/"))
-        updateLinks("[data-windows-release]", windows.html_url);
-      const sums = releaseAsset(windows, "checksums.txt");
-      if (sums)
-        updateLinks("[data-windows-checksums]", sums.browser_download_url);
+    if (desktop) {
+      setRelease("macos", desktop);
+      setRelease("windows", desktop);
+      setDownload("dmg", desktop.dmg);
+      setDownload("windows", desktop.installer);
+      updateLinks("[data-download-windows-zip]", desktop.zip);
     }
   } catch {
     // Static, verified download URLs stay available when GitHub cannot be reached.

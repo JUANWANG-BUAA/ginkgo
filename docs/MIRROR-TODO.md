@@ -1,61 +1,21 @@
 # Rust + Flutter 镜像待办
 
-更新：2026-12-03。这里只保留未完成事项；实现范围见 [现状](MIRROR-IMPLEMENTATION.md)，模块差距见 [对照表](MIRROR-PARITY.md)。完成需有代码和相应层级的验证证据，不反复追加已完成过程；历史计划保留于 [归档](archive/mirror/README.md)。
+更新：2026-12-22。这里只保留未完成事项；实现范围见 [现状](MIRROR-IMPLEMENTATION.md)，模块差距见 [对照表](MIRROR-PARITY.md)。完成需有代码和相应层级的验证证据，不反复追加已完成过程；历史计划保留于 [归档](archive/mirror/README.md)。
 
 当前覆盖说明：用户已确认 Beta.9 登录成功，Beta.8 “仅 WebVPN + 验证码”登录阻断已关闭，证据记入 [Beta.9 发布审计](_audit/2026-11-03-beta9-publication.md)。网络与认证链按用户要求[冻结](NETWORK-FREEZE.md)，下方历史”当前登录失败”描述不再代表最新状态；其他路线、冷恢复、业务与人审仍待验收，未经明确解冻不得为这些待办改网络实现，也不得代理恢复真实账号请求。
 
 会话体验验收：经用户另行授权，再验证 WebVPN 闲置后图书馆与签到实际只读恢复、切网后冷启动及网关主动撤销。区分模块票据失效、网关失效与暂时不可达，不记录响应正文或凭据。首次在另一条路线上取得学校授权不等于复用已有会话；24 小时快照安全策略本次不延长。候选不得自行更新网络冻结基线。
 
-> **当前唯一开发目标是 Android（Flutter + Rust）。macOS / iOS 暂时冻结**，不做功能开发、不做跨端对齐、不为其排期；只在影响 Android 构建、共享 fixture 或存在安全问题时被动修。Windows 与 Android 共用同一 Flutter 工程，不做功能开发但必须保持可编译。范围决策见 [多平台路线](MULTI-PLATFORM-STRATEGY.md#当前开发范围2026-10-24-决策)。
+> Android 是功能开发目标。macOS 和 Windows 共用 Flutter 工程，旧版原生 SwiftUI 工程冻结。详见[平台范围](MULTI-PLATFORM-STRATEGY.md)。
 
 **2026-11-03 真实验收暂停：** 用户明确表示开发机反复真实登录会触发账号风控，因此下列涉及真实账号、真实学校请求或物理设备验收的项目已暂停，转为”离线通过即标记就绪候选，由用户人工选择时机进行真实验收”。此决策不影响离线代码审查、合成测试、门禁和正常入口构建。受暂停影响的具体项见下方 [[#暂停的真实验收2026-11-03-起]]。
-
-2026-11-03 用户要求全协议验证、前后端优化后发包；真实账号登录按其指令暂停。源码/合成/匿名实网/设备证据分开，不把暂停写成通过。本轮范围与记录见 [协议及候选复核](_audit/2026-11-03-protocol-and-release-review.md)，不另建 TODO 清单。
-
-2026-11-03 用户再次明确暂不排查登录，先修复其他功能；账号受管控是待确认条件。非登录生命周期问题及本地回归见 [本轮修复](_audit/2026-11-03-non-auth-lifecycle-repair.md)，不恢复真实凭据尝试，也不以本轮修复解除发布阻断。
-
-2026-11-03 用户先授权按 Beta.3 与 UBAA 做静态认证对齐，随后授权不使用真实账号的离线测试。工作树改动、测试和未确认边界见 [离线审计](_audit/2026-11-03-offline-session-parity-and-agent-review.md)；不恢复真实账号及学校请求，也不视作真实验收通过。
-
-2026-11-03 用户补充：开发机反复真实登录可能触发账号风控，先完成离线代码/协议回归，再交付本地可安装候选，由用户手动实机测试。验证器自身反例检查与 Beta.3 目标身份边界复核沿用 [网络审计](_audit/2026-11-03-network-transport-and-routing.md#验证器自身复核与候选交付边界)。本地候选交付不等于公开发布，不以离线通过填写真机验收。
-
-## 商业级体验、手势与稳定性打磨（2026-11-26）
-
-面向可发布的商业闭源软件标准与北航日常高频场景（课表、签到、作业、图书馆、校园卡），在不触碰 `docs/NETWORK-FREEZE.md` 认证/传输冻结基线的前提下，按以下四批落地并清理沿途工程债务（保持实现精简，避免过度防御与测试膨胀）：
-
-### 批次 A：离线优先启动与跨天鲜度
-- [x] **A1 非阻塞冷启动与本地只读快照**：`UpdateGate` 改为后台静默检查（仅命中 `minBuild` 时拦截）；为课表、今日课程、近期作业建立按账号隔离的本地只读持久化快照（`OfflineCacheStore`），冷启动 0ms 直进工作台渲染缓存，后台静默恢复会话，离线/断网不再被锁死在恢复页，显式退出或切账号严格清空状态。
-- [x] **A2 「今天」页跨午夜自动刷新**：App 切回前台检测到北京时间跨天时自动触发刷新，避免早八停留昨日旧快照提示。
-
-### 批次 B：Android 桌面生态与通知闭环
-- [x] **B1 Android 桌面小组件**：新增 4×2「今日课程 / 下一节教室」原生 `ScheduleWidgetProvider`（深浅色适配，随今日课表同步与登出清理）。
-- [x] **B2 长按图标快捷方式与 Deep Link 路由**：新增 `shortcuts.xml`（课表、课程签到、校园卡、图书馆）及 `MainActivity` → `NativeNavigationLinks` → `MobileWorkspaceShell` 目标页直达分发。
-- [x] **B3 通知隐私分离 + 直达路由 + 课程宽容窗**：Android 通知接入 `VISIBILITY_PRIVATE` + `setPublicVersion`（保留 `SharedPreferences` 零明文隐私契约，支持锁屏/解锁分离渲染）；点击通知携带 `ginkgo_destination` 直达对应功能页；课程提醒增加开课后 15 分钟宽容窗避免国产 ROM 省电延迟导致静默丢弃。
-- [x] **B4 课表 `.ics` 日历导出**：支持将已加载课表一键导出为标准 `.ics` 日历文件（`schedule_ics.dart`）。
-
-### 批次 C：手机端可交互 UI 与手势
-- [x] **C1 课表手势与重课叠卡**：全周网格支持左右滑切周、按日列表支持左右滑切天；重课冲突改为整列宽度 + `+N` 叠卡徽标，点击弹出可下拉关闭的冲突课程选择面板。
-- [x] **C2 统一可下拉关闭底部弹层**：封装带顶部拖拽横条与跟手下拉关闭（Swipe-to-Dismiss）的 `showGinkgoModalSheet`，替换签到二维码、选择器滚轮、研讨室日期选择等裸弹层。
-- [x] **C3 Android 预测性返回与 CGYY 滑块防误触**：`AndroidManifest.xml` 开启 `enableOnBackInvokedCallback="true"`；CGYY 拼图滑块增加左右安全边距与拖动中返回保护。
-- [x] **C4 全站列表手势与微触感**：高频搜索列表统一 `ScrollViewKeyboardDismissBehavior.onDrag` 滚动收键盘；待办行补左右侧滑完成/删除；Tab 切换、周次切换、勾选等补齐轻量 `HapticFeedback`。
-
-### 批次 D：高频减负、稳定性削峰与债务清理
-- [x] **D1 Rust FFI 锁精度优化**：`with_module_submit` 改为 `SubmitOutcome<T>` 区分锁等待超时（未发出 → `notSubmitted`）与提交在途超时（`uncertain`）；`SCHEDULE_READ_GATE` 增加 3 秒有界合流窗口，避免慢教务导致「今天」与「课表」连坐互卡 45 秒。
-- [x] **D2 高频减负**：校园卡进页自动查询并记住金额显隐偏好（离页仍清内存不落盘）；图书馆增加「常去区域」一键直达；记住上次一级 Tab 与 CGYY 表单内存草稿。
-- [x] **D3 Captive Portal 识别与更新镜像回退**：接入 Android `ConnectivityManager` 识别未认证校园 Wi-Fi 并在今日页状态条提供一键去认证引导；为 `UpdateGate`、更新查询（`updates_http.rs`）与 APK 下载器增加国内镜像自动回退（保留包名/签名/SHA-256 强校验）。
-- [x] **D4 工程债务清理与门禁验证**：清理沿途硬编码字面量与冗余样板（收紧设计 token 预算至 127/214/170/30），同步接口索引与架构快照，全量通过 `check-mirror.sh`、`check-network-freeze.py` 及正常入口 Android ARM64 Debug APK 构建。
 
 ## 学生需求调研与功能扩展（2026-12-02）
 
 基于 `BUAASubnet/UBAA` 全部 65 个 Issues、7 个 Discussions 及近期 PR 的全量学生需求调研，详细设计与边界见 [北航学生需求全量调研与功能扩展设计](STUDENT-DEMAND-AND-FEATURE-EXPANSION-DESIGN-2026-12-02.md)。全程遵守 `docs/NETWORK-FREEZE.md` 冻结基线与资金/隐私红线，不以离线实现冒充真实验收。
 
 ### 批次 E：高性价比快赢（纯本地或既有协议轻扩展，不触碰网络冻结）
-- [x] **E1 Android 桌面小组件次日切换与跨午夜滚动**：已落地 `widget_payload.dart`、`widget_sync.dart`（周课表 `syncWeek` + 今日 `syncToday`）及 `ScheduleWidgetProvider.kt` 的 `widget_payload_v2` 多日合并快照，支持当日下课自动预告明日课程、跨午夜无感滚动与登出清空；已补单元回归（实体桌面组件仍按真机验收边界复核）。
-- [x] **E2 博雅详情内嵌图片/二维码安全解析与保存**：已在 `ginkgo_domain`/`ginkgo_upstream/src/codecs/bykc.rs`/`ginkgo_flutter_bridge` 增补 `summary_images` 并同步 FRB 绑定，按白名单提取 `https://`、规范化 `/...` 与受限 `data:image/*` 并清洗 HTML；详情页已接入 `BykcDetailImagesSection` 缩略图、全屏缩放预览与经既有 MediaStore 通道保存相册，Rust/Flutter 回归通过。
-- [x] **E3 博雅本地效率套件**：已落地 `bykc_rules.dart` 与 `BykcFilterSection`（按账号持久化状态/类别/校区/含签到配置四维筛选）、基于已加载周课表与已选博雅的严格半开区间冲突标示（列表与详情页均可见），以及预告博雅一键加入开抢前 5 分钟本机待办提醒（不接选课写入）。
 - [ ] **E4 财务收入补齐部门与项目编号**：按 `API.md` §6H 核实真实字段后，在隐私白名单内增补 `department` / `project_code`，维持默认金额遮挡与离页清内存（当前缺实网字段样本，按协议门禁保持待核实，不猜测键名）。
-- [x] **E5 成绩页本地均分/GPA 试算工具**：已落地 `grade_simulator.dart` 与 `GradeSimulatorPanel`，支持手工勾选、内置/导入声明式 JSON 规则预设试算加权均分与北航 4.0 GPA、复制试算摘要与常驻免责声明（非数字成绩不伪造 0 分）。
-- [x] **E6 课表生态增强**：已扩展 `schedule_ics.dart` 支持勾选局部导出 `.ics` 与 WakeUp 5 行 JSON 兼容导出，新增 `custom_schedule.dart` 与 `schedule_export_and_custom_sheets.dart` 实现按账号原子存储的本机自建课程（与学校课表分层合并且刷新不覆盖）。
-- [x] **E7 课程出分本地差异提醒**：已落地 `grade_baseline.dart`（仅存 SHA-256 摘要，首次建基线不误报）、`GradesPage` 刷新比对与 `TodayGradeNoticeBanner` 不含分数的轻提示条，主动退出时自动清理基线与提示。
 
 ### 批次 F：中长期高频校园业务（须先按 `API.md` 取证后分包落地）
 - [ ] **F1 健康云体测成绩只读与本地分数模拟器**：先补上游脱敏取证，再以独立只读端口接入体测分项成绩（区分缺项/免测/不及格、`分'秒"` 格式）及国标本地试算器；健康数据仅内存、离页即清。
@@ -64,21 +24,15 @@
 - [ ] **F4 储备评估**：视脱敏样本与维护资源，按需评估希冀 `judge.buaa.edu.cn` 作业恢复与杭州校区（`hzsso`/`hzsm`）独立适配。
 - [ ] **F5 北航云盘（`bhpan.buaa.edu.cn`，AnyShare 7.0.6.3）真机验收与二期扩展**：2026-12-18 工作树已完成一期全栈零冻结实网接入（`codecs/bhpan.rs`、`adapters/bhpan_http.rs`、`services/bhpan_service.rs`、`api/live/bhpan.rs`、`native_bhpan.dart` 与 `fixtures/bhpan/`：隔离 Direct CAS → AnyShare OAuth2、匿名收件分享 `link_token`、分页 `sub_objects`、全盘搜索、按条目类型区分 `dir/*` 与 `file/*` 的增删改移复、个人秒传及 ≤ 100 MiB 官方 Web `POST multipart` 上传、桌面 ≤ 100 MiB / Android SAF ≤ 20 MiB 裸对象下载、云打印直印联动），保持 `docs/network-freeze.json` 零改动；仍待直连模式下的真实校园账号只读与单次写入真机验收（`writes:bhpan-confirm-submit-readback`），以及二期在用户显式授权窄范围传输层解冻（`PUT`/`DELETE` 与流式文件读写）后补齐 >100 MiB 分片上传、Android >20 MiB 与大文件流式落盘下载、我的分享修改/取消与回收站恢复/永久删除。
 
-## Beta.10 后续验收（2026-11-04）
-
-用户已明确要求现在发布；下列未完成项保留真实状态，不是本次手动发布的前置条件。真实账号和学校请求继续暂停。
+## 正式发布验收待补
 
 - [ ] **本人借阅已知问题**：用户补报 Beta.9 提示认证/权限/服务错误。2026-11-23 代码审查已定位并修复 WebVPN 下 `library_loans_http` 手写 302 重定向未解包 `d.buaa.edu.cn` `Location` 头导致首跳恒报 `ChangedResponse` 及缺少 `webvpn_login_required` 网关恢复的问题（见 [2026-11-23 修复记录](_audit/2026-11-23-session-scroll-and-health-repair.md)），合成 WebVPN 重定向回归已通过；因真实账号请求仍暂停，实网读者会话与非空借阅分页仍待本人真机验收后再勾除。历史背景见 [Beta.10 审计](_audit/2026-11-04-beta10-code-and-visual.md)。
 
-- [ ] 当前候选的物理设备性能/TalkBack、真实账号、本人写入与安全人审仍按正式验收契约补齐；本次手动发布不受这些暂停项阻断。Windows CI 已通过，网络冻结不变。
-
-## 正式发布验收待补（历史标准；本次 Beta.10 采用用户例外）
+- [ ] 在物理设备上验证性能和 TalkBack，由本人完成真实账号、写入验收及安全人审。
 
 - [ ] 完成 [后台提醒与恢复修复](_audit/2026-11-03-background-reminders-and-recovery.md) 的物理设备验收：后台调度延迟/省电、重启/升级、关闭开关/账号切换、保险库暂时错误及 UC 暂时失败恢复。用户只授权必要恢复例外；交互登录/CAS/验证码与 HTTP 继续冻结，真实账号请求继续暂停。不可把周期任务当成实时常驻保证。
 
-以下保留正式验收标准；2026-11-04 用户明确要求真实账号测试暂停期间发布 Beta.10，按[手动发布例外](_audit/2026-11-04-beta10-publication.md)执行，不再以暂停项阻断本次发布。此前用户反馈修复前 Beta 实际不可用，正式验收须达到 [强制验收契约](ANDROID-RELEASE-CONTRACT.md)，稳定性与既有功能/操作完整性优先于扩展。仅通过合成测试、编译或静态视觉不能解除阻断。机器状态见 [发布验收记录](android-release-readiness.json)，不能把本文历史已完成标记视作当前候选验收。
-
-- [ ] 完成该契约的全部当前候选验收项，P0/P1 为零；用户已确认 Beta.9 登录成功，但其他认证场景、冷恢复/全功能/签名升级及本人学校写入证据仍未闭环。记录详情沿用本文件 P0/P1/P2 和日期审计，不另建任务清单。网络冻结未经用户明确解冻不得改动；获准的协议/实现变化先同步 API/本地契约/回归再审查协议锁。发布前运行 `python3 scripts/check-contracts.py --release`，不因一次成功解除其他门禁或提高 minBuild。
+- [ ] 完成[强制验收契约](ANDROID-RELEASE-CONTRACT.md)的全部当前候选验收项，P0/P1 为零；用户已确认 Beta.9 登录成功，但其他认证场景、冷恢复/全功能/签名升级及本人学校写入证据仍未闭环。记录详情沿用本文件 P0/P1/P2 和日期审计，不另建任务清单。网络冻结未经用户明确解冻不得改动；获准的协议/实现变化先同步 API/本地契约/回归再审查协议锁。发布前运行 `python3 scripts/check-contracts.py --release`，不因一次成功解除其他门禁或提高 minBuild。
 
 ## 本轮 Goal：原会话全范围集成与交付（2026-10-26）
 
@@ -125,11 +79,6 @@
 
 当前主线为 **Android / Flutter + Rust**。以工作树为准，不将历史设计或已发布内容重复排成新开发任务。
 
-- 已发布基线：Android Beta.10（build 20）；Windows Alpha.6（build 7）。Beta.10 按用户指令手动发布，真实验收继续暂停；后台提醒/恢复修复已包含，见[发布记录](_audit/2026-11-04-beta10-publication.md)。用户此前确认 Beta.9 登录成功，不外推到其他验收。
-- Beta.3（build 13）已公开：本地完整门禁、签名 Release APK、核心真实只读与视觉闭环、公开回下载摘要通过；Android Release workflow 因仓库未配置 Android 签名 secrets 而按 fail-closed 规则停止。独立 Release 模拟器未能启动，故本版 Release 覆盖升级、待办保留、物理设备和读屏未验收；详细边界见 [Beta.3 审计](_audit/2026-10-30-android-beta3-readiness.md)。
-- Beta.2（build 12）已公开：本地完整门禁、签名 Release APK 和公开回下载摘要通过；干净 Android 37 模拟器未能启动，故该版 Release 覆盖升级、待办保留、物理设备和读屏未验收；详细边界见 [Beta.2 审计](_audit/2026-10-29-android-beta2-release.md)。
-- Beta.1（build 11）已公开：全量门禁（当次 532 项 Flutter 测试）、签名构建与产物校验通过，模拟器签名包覆盖升级（Alpha.9→Beta.1，本机待办保留）通过，公开资产回下载摘要一致。**未验收**：物理设备（TalkBack、预测返回、大字号/深浅色、帧率）、真实学校认证与写入、借阅非空分页、校车余票和非空协议样本。
-- Alpha.7 后源码：作业提交状态与截止判定分离、工作台/学分展示优化、CGYY 静态协议对齐、公开查书/馆藏与排序、应用内校车时刻表、跨断点旋转保持位置；`e149f90` 已移除作业详情“加入个人待办”，保留既有本机数据。2026-10-24 复核批次另含：CAS 表单 action 白名单、账号身份一致性校验（`account == profile.school_id`）、保险库枚举失败不再视为空、快照缓存请求代次防护、课程范围读取失败锁定编辑、显式退出标记阻止自动恢复、更新门禁时序与发布址白名单、课表已确认快照、作业详情倒计时取最新状态、APK 校验失败可重下载、`RefreshSection`/`LibraryController` 强制刷新补跑、FFI 可达 `unreachable!()` 清除、预约按钮组件与查书目页重做、导航栏强调色（`navActionTextStyle`）。2026-10-25 收口批次：全部读命令补 `bounded_read` 超时、上游读路径统一 await 后账号复检（含 bykc 飞行中切账号回归）、剩余刷新静默丢弃页面改为待刷新补跑、壳层共享状态修复跨 760dp 旋转丢导航（含旋转回归测试）、CGYY 写迁移到模块级 `CGYY_ACCESS`/`CGYY_WRITE`（对齐 checkin/library）、`android-v*` 自动构建校验 workflow、bridge 层补 `bounded_read`/CGYY 双击退避测试、`CgyyDayPage` 补 widget 测试、页面载荷解码收口到 `*_models.dart`。上述已随 Alpha.8 公开；合成与模拟器通过不等于完成真实业务验收。
 - [下一阶段方案](NEXT-STAGE-PLAN-2026-10-23.md) 与 [IA方案](NEXT-STAGE-IA-2026-10-23.md) 保留研究依据，不能将其中已落地方案重新实施，也不能将未批准的导航/写能力视为现有功能。
 - 执行顺序：**P0 可复现回归与安全边界 → P1 设备/账号验收及小步体验 → P2 扩展**。本地自动化与正常入口构建通过只能关闭相应本地事项；需要本人账号、真实写入或物理设备的条目继续保留。
 - 信息集成的具体顺序：**当前改动真机验收 → 服务目录与本地搜索 → 就业宣讲会和讲座 → 通知与办事指南 → 本人在借和网费余额 → 低频官网入口**。不以受设备或授权限制的人工验收阻塞可独立进行的协议取证与设计；已存在能力只处理具体缺口。
@@ -162,7 +111,6 @@
 
 - [ ] 对 [最近认证失败](_audit/2026-10-21-auth-redirect-incident.md) 中的 UC→HTTP SSO 跳转，区分旧版行为、Alpha.4 已发布修复与后续实网复验结果。合成修复通过不能替代用户授权下的真实复验，不推断账号被封。2026-10-29 本人账号真机复现：签到首跳 / SPOC 作业详情被弹回 CAS 即报"学校会话已失效"，而同时刻其他模块会话有效、带记住密码的重试亦不自愈，见 [live 验收](_audit/2026-10-29-live-account-acceptance.md#f1p0待修单模块认证反弹被报成全局会话失效且重试不自愈)。**2026-10-30 已完成分类与话术分离**：domain 新增 `ModuleAuthRequired`，CAS 登录页仍判全局会话失效，模块自己的拒绝（401/403、非 CAS 的 HTML、SPOC 信封 401/403）判模块级；模块级拒绝不再触发全局静默重登，Dart 文案改为"该服务要求重新验证身份，其他功能不受影响；请稍后重试"。学校跳转链本身仍需带真实凭据的协议级取证，见 [本轮记录](_audit/2026-10-30-accessibility-and-auth-scope.md#f1模块级认证反弹与全局会话失效的分离)。随后真实视觉验收中，前一会话的作业详情曾复现模块级拒绝，重新登录后同一详情及强制刷新已成功；该间歇性问题继续保留，不能据一次成功勾除。2026-10-31 另一授权账号只读复验中，真实登录表单返回成功，但 Today 首次读取即 `sessionExpired`，随后全部受保护模块同样失败；三个校区空教室为 `changedResponse`，公共通知和研讨室只读成功。2026-11-01 Beta.4 回归复盘恢复原协议的有界自动回退，并把学校直连与 WebVPN 恢复失败分别冷却；匿名公开始终直连。正常入口实测课表、作业详情、SPOC、公开书目/馆藏、通知、研讨室、就业、学术文化、校车可用；签到与受保护图书馆仍被统一认证验证码阻断，成绩/博雅有网络失败，不能勾除此项。首页滚动、后台重复强读、末项遮挡和 SPOC 错误映射已修并有回归；首页已取消隐式签到读取，只保留入口，避免打开首页即触发统一认证；详见 [回归修复记录](_audit/2026-11-01-beta4-hotfix-regression.md)。
 - [ ] 在用户逐次人工操作下验收课程签到（生成实时签到码、相册保存与状态回查，见 [本轮记录](_audit/2026-11-23-session-scroll-and-health-repair.md)）、图书馆预约 / 取消 / 暂离 / 离馆及 CGYY 预约 / 取消，记录操作前状态、结果分类、审批与取消回查；CGYY 还需覆盖重启/重登后的待核实保护和可取消时间门禁、真实非空订单。现有自动化通过不能勾除此项，代理不自动执行真实写入。
-- [x] 补充受控超时、断网与认证失败的模块回归，重点保留旧快照、恢复次数上限和写操作不重放；不为了消除失败而放宽业务断言。已补 `flutter/test/resilience_and_budget_regression_test.dart`（覆盖 `RefreshSection`、`LibraryController`、`SchedulePage`、`GradesPage` 在 `TimeoutException`、`networkUnreachable`、`sessionExpired`、`moduleAuthRequired` 下的旧快照与原 `fetchedAt` 保留、迟到结果丢弃及写操作不重放，并同步修复 `SchedulePage` 在无 `fetchedAt` 空失败包下误覆盖旧课表的问题）与 `rust/crates/ginkgo_flutter_bridge/src/api/live/runtime.rs`（`budget_interleaving_tests` 验证 `with_module_submit` 门禁/在途超时零重放与锁释放；恢复次数上限继续由既有 `ginkgo_upstream` 会话回归覆盖）。
 - [ ] 继续定位首次 iclass / 博雅 / 研究生读取的高延迟及“切页才更新”反馈。Alpha.4 已有阶段 / 耗时反馈、并发恢复、缓存锁前命中、迟到 token 失效和预约回查同步修复；尚无足够证据宣布所有等待问题已消除。
 - [ ] 根登录风控仍不可区分：网关侧被学校拒绝凭据或要求验证后已加 30 分钟锁定且不再自动重复提交密码（网络/5xx 仍只冷却 60 秒）；2026-12-03 已将登录页客户端失败退避（3 次 60 秒、4 次 120 秒、5 次起 300 秒，成功登录清零）以无凭据的计数与截止时间戳持久化到 `AppPreferences`（重启生效并对时钟回跳做 300 秒上限钳制），并将凭据拒绝与冷却文案改为明确并列“学号密码有误”与“短时间频繁尝试触发学校频率限制”（不宣称账号被封），补齐 `flutter/test/login_retry_backoff_test.dart` 回归。2026-11-01 已查明其中一类并非风控：提交成功后跟随目标服务跳转会重新进入 CAS，并在不含 `CASTGC` 的网关会话里拿到带验证码的登录页，把成功登录报成“需要验证码”（见 `docs/API.md` §0.0 第 92 条，真实账号探针修复前 `InteractionRequired`、修复后 `SignedIn`）。同日的干净 `POST /login` 在修复前后均返回 302 + `CASTGC` 且无 `config.captcha`，说明学校默认不要求验证码。真实学校风控页面形态与实网归因仍待授权后取证，在取证前不得据此断言账号被封。
 
@@ -219,7 +167,6 @@
 
 ## P2：功能与结构
 
-- [x] 在独立合成回归中复现模块读取预算交错：已在 `rust/crates/ginkgo_flutter_bridge/src/api/live/runtime.rs`（`budget_interleaving_tests`）与 `flutter/test/resilience_and_budget_regression_test.dart` 复现 Rust 两级锁等待 + 执行（40s+40s+44s=124s，上限 135s）早于 Dart 外层 120s `nativeReadBudget` 触发超时并正确清理合流槽位，同时验证 `spawn_blocking` 超时后 `SESSION_ACCESS` 立即释放且分离线程迟到结果被丢弃、`with_module_submit` 门禁/在途超时零重放。未改动任何冻结网络超时或取消逻辑；分析入口见 [工程架构](architecture/README.md)。
 
 
 
@@ -231,7 +178,6 @@
 - [ ] **继续设计 token 采纳与组件收敛**：设计 token 门禁已接入本地基线与 CI，15/16 字号档与门面已补齐并迁移对应字面量；2026-12-03 两轮累计清理 279 处硬编码视觉字面量（覆盖共享 `apple_surfaces` / `loading_widgets` / `diagnostic_hints` / `collection_toolbar`、桌面侧栏、待办、校车、图书馆、作业详情/文件、博雅、签到、空教室、今天、设置主题预览、研究生与 CGYY），预算由 `108/191/158/27` 降至 `29/97/70/9`；剩余少量文件及图标、字重、触控等维度需分批处理，当前预算以 `scripts/check-design-tokens.py` 为准，历史台账见 [整改记录](_audit/2026-10-28-review-remediation.md)。
 - [ ] **2026-10-28 三轮审查剩余收敛项**：逐条状态见 [整改台账](_audit/2026-10-28-review-remediation.md)。已完成七页状态机迁 `RefreshSection`、公开信息模板、共享状态区/页头、统一外链、Rust 统一读信封、网关按端口拆分、规则页与组件目录归属、载荷信封命令逐命令 DTO 回归（2026-10-29）；2026-12-03 已将 `LearningPorts` 委托给 `ServiceCapabilities` 并将 `TodayPage`/`SettingsPage`/`LoginPage` 的能力端口改为由 `WorkspaceContext`/`main.dart` 组合根显式注入；剩余项仅余 design token 新增维度与余量收敛。**已评估不做**：`features/library`/`features/cgyy`/`features/settings` 目录拆分与目录命名统一不以文件搬迁代替依赖解耦；`platform/` 目前只剩更新与系统设置，已无呈现与网络抓取可迁出；`MirrorService` 聚合接口只在组合根与测试替身使用，页面依赖窄网关，不需要拆分。
 - [ ] 登录验证码图片、刷新和挑战代次已接通，type 不作为白名单；仍需真实验证码及物理设备辅助功能验收。此前网关独立验证码页已被 `b8bcb5d` 删除，不能沿用旧文档宣称设置页可作答；2026-11-02 已补 domain/core/upstream 的独立网关挑战与单次作答状态机，FFI 与设置页已接通并有合成页面回归，通过后的签到/图书馆真实复验仍待完成，见 [认证修复记录](_audit/2026-11-02-backend-repair.md)。
-- [x] “登录成功但密码保存失败”提供就地提示；解释 WebVPN 网关为何可能要求记住密码，减少首次使用的困惑。`LoginPage` 已在勾选记住密码且保险库未保存时弹出就地提示（`session_widget_test.dart` 覆盖），`LoginRememberRow` 与 `LoginNetworkNote` 已明确说明校外 WebVPN 续期场景及不保存亦可登录的边界（`auth_challenge_widget_test.dart`、`login_retry_backoff_test.dart` 覆盖）。
 - [ ] 继续验收已接入的签到 / 作业本地提醒：Android 权限拒绝 / 恢复、重启、强停和厂商省电；课程/待办提醒已接 opt-in 规则/排程与设置；可选 Android 加密学习元数据快照已接线，仍需人工安全审查；其余课表/成绩等快照持久化、重启/强停/厂商后台验收未完成。Windows 仅保持编译，不新增通知排期。
 - [ ] 研究生严格执行报告学分图已接线，成绩 / 考试组合及图书馆本机趋势仍未齐；SPOC 文件能力已在工作树分层接入（[集成记录](_audit/2026-10-25-spoc-homework-integration.md)），普通构建已开放受私有待确认记录保护的个人文件入口，仍需本人逐次指定作业和最终文件的真实分片/合并/提交/回查与失败验收；小组及非文件作答、希冀来源、BYKC 选退课 / 签到尚未迁移；CGYY 订单详情与门锁码已接入 UBAA 对照的只读链路、用途内置降级和合成页面，真实预约 / 取消 / 门锁码往返仍未验收。
 - [ ] SPOC 学习只读扩展：Alpha.9 已公开 gateway/native/demo/页面与课程、根资料抽查，证据见 [接续记录](_audit/2026-10-26-spoc-learning-integration.md)；仍需授权范围内的非空公告详情/附件、资料目录/后页和非空测验字段验收，以及抽查第 2 项课程测验 `ServiceUnavailable` 的脱敏定位。Android 物理设备视觉/读屏和实际页面链未验收；无原成功时间字段，不伪造同步时间。不包含公告标读、课程访问记录或考试开始/作答/提交。
@@ -240,7 +186,7 @@
 - [ ] Android 应用内下载、断点续传、摘要 / 签名校验和系统安装确认已进入 Alpha.4；Alpha.6→7 的签名包模拟器覆盖升级已完成，仍需发布后在物理设备验证旧版发现、未知来源授权、覆盖升级和网络中断恢复。
 - [ ] Rust 排障可观测性：定义不包含账号、URL 参数、Cookie、票据或学校响应的阶段/错误白名单，经 `docs/COLLABORATION.md` 人工审查后再实施。网络已冻结，不能顺带修改 transport、认证或重试流程。
 
-## 冻结：macOS / iOS（2026-10-24 起不再排期）
+## 冻结：原生 SwiftUI macOS / iOS（2026-10-24 起不再排期）
 
 以下条目随范围收窄移出主线，**不做功能开发、不做跨端对齐**；仅在影响 Android 构建、共享 fixture 或存在安全问题时被动处理。完整问题清单见 [综合评审 §7「冻结」](_audit/2026-10-24-comprehensive-review.md)。
 

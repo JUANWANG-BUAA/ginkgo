@@ -1,7 +1,7 @@
 ---
-name: Android Beta 问题反馈
-about: 报告 Ginkgo Android 公开试用中的可复现问题
-title: "[Android Beta] "
+name: Ginkgo 试用反馈
+about: 反馈 Android、macOS 或 Windows 客户端的问题
+title: "[试用反馈] "
 labels: []
 assignees: []
 ---
@@ -10,9 +10,9 @@ assignees: []
 
 ## 版本与设备
 
-- Ginkgo 版本（设置页可见，例如 0.1.0-beta.2+12）：
-- Android 版本与设备型号：
-- 安装来源（官方 APK / 应用内更新 / 其他）：
+- Ginkgo 版本与构建号（设置页可见）：
+- 系统版本、设备型号和处理器架构：
+- 安装来源和格式（APK / DMG / EXE / ZIP / 源码构建）：
 
 ## 账号与网络
 

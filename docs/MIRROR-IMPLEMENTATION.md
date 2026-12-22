@@ -1,6 +1,10 @@
-# Rust + Flutter 镜像实施现状
+# Ginkgo · Flutter 与 Rust 实施现状
 
-2026-12-22 工作树性能与交互动效修订（未发布）
+源码范围与发行版本分别记录。安装包见[发布说明](RELEASE-NOTES.md)，真实验收见[待办](MIRROR-TODO.md)。下方历史记录中的发布状态以当日为准。
+
+## Beta.14 代码变更
+
+2026-12-22 工作树性能与交互动效修订
 
 - 共享 Flutter 界面使用 Cupertino 轻动效。卡片和按钮按下用 80 ms，松开用 270 ms 回弹。同帧快点仍有反馈，操作不等待动画。移动端标签切换用 280 ms，旧页移动四分之一屏以内，新页覆盖其上。桌面只挂载已访问页面，切换内容用 260 ms，初次打开不额外淡入。课表切周及工作台分区内容到达时短距离上移，同一分区刷新不重播。系统或应用开启减少动态效果时跳过这些过渡。
 - 启动进度线和加载银杏叶只播放一轮，等待状态和文字继续保留。底部弹层拖动只更新位移，未达关闭条件时平滑归位。保留原导航栈、无障碍焦点规则和 Android 返回行为。
@@ -11,14 +15,14 @@
 - 桌面恢复到作业等已保存的页面时按需创建「今天」。系统发出内存压力通知后，工作区释放可重新读取的会话快照，并在此前的离线读写结束后释放解码缓存。保留页面、表单草稿、待核实保护和磁盘记录。移动标签切换复用页边渐变，逐帧更新位移与透明度。已访问标签复用页面构建组件，标签构建函数或控制器替换时刷新，页面自身仍响应主题等依赖变化。
 - 桌面侧栏按行挂载可见入口和邻近一行。折叠时保留当前选中项，收起中的其他入口立即停止响应点击与焦点。
 
-2026-12-22 工作树日常体验修订（未发布）
+2026-12-22 工作树日常体验修订
 
 - 工作台在上课期间显示下一节的开始时间、地点和课程名。时间重叠时直接标出冲突。展开完整课程、课表过期或时间无法确认时，不重复展示预告。
 - 工作台、作业列表与详情在可见时按北京时间的整分钟或更早的作业截止时刻更新。切回页面或回到前台时重新核对时间。截止归类仍使用学校规则端口，页面计时不发起作业查询，工作台保留原有跨天和过期课表恢复逻辑。
 - 作业日期精确到秒时保留非零秒数，零点截止显示原时间。只有日期的条目在最后一小时显示剩余分钟。关键词在其他状态中有匹配时，可以保留关键词查看全部匹配项，仍遵循隐藏课程和助教课程开关。
 - 合成回归见 `homework_daily_test.dart`、`today_upcoming_test.dart`。不改变作业提交、签到、提醒排程或网络认证行为。
 
-2026-12-21 工作树稳定性修订（未发布）
+2026-12-21 工作树稳定性修订
 
 - 显式退出时，应用在清空工作区前取得账号，按账号清理出分摘要和未读提示。今日课程、课表、作业、成绩和四类个人查询页在收到结果时检查缓存是否已失效。清理后返回的学期列表不会再触发成绩查询。清除查询缓存同时清空 Android 课表小组件。
 - 云盘本地文件上传先确认文件数和目标目录，整批沿用该目录。云打印延迟到确认后逐个读取本地文件。两者在读取前后检查文件长度和可用的修改时间，发现变化或读取失败时不发送该文件。单文件仍通过原有字节接口提交。
@@ -26,14 +30,16 @@
 - 云盘转云打印复用内存字节，避免对同一个文件再执行一次流切片和整块复制。本地文件的单文件字节桥接仍保留。
 - 回归见 `delete_journal_test.dart`、`transfer_pressure_test.dart`、`local_snapshot_lifecycle_test.dart`、`campus_card_page_test.dart`、`grades_term_recovery_test.dart`、`bhpan_write_safety_test.dart` 与 `file_transfer_stability_test.dart`。本次不修改学校协议、认证链或桥接绑定，合成测试不代表真实业务已验收。
 
-2026-12-18 工作树（未发布，零冻结文件改动）：在不修改 `docs/network-freeze.json` 任何冻结文件的前提下，完成 **北航云盘（`bhpan.buaa.edu.cn`，AnyShare `7.0.6.3`）一期全栈实网接入、仿真后端与 Cupertino UI 闭环**。
+2026-12-18 工作树（零冻结文件改动）：在不修改 `docs/network-freeze.json` 任何冻结文件的前提下，完成 **北航云盘（`bhpan.buaa.edu.cn`，AnyShare `7.0.6.3`）一期全栈实网接入、仿真后端与 Cupertino UI 闭环**。
 - **匿名实网探测与协议定界**：实网核验 `bhpan.buaa.edu.cn` 为 AnyShare `7.0.6.3`（`20250526`）、CAS 2.0 `BHMoudle` 无双因素/验证码，确认已部署与 404 微服务边界，并从官方 Web 前端包（`main.2582f47f.chunk.js`）核实单文件 `osbeginupload(reqmethod: "POST")` + `multipart/form-data` 上传形态、`ondup=1` 冲突拒绝参数与微秒级 `client_mtime` / 8 位小写十六进制 CRC32 格式。
 - **Rust 领域 / 上游 / 核心 / FFI 桥接**：落地 `ginkgo_domain`（`features/bhpan.rs`、`ports/bhpan.rs`）、`ginkgo_core`（`application/bhpan.rs`）、`ginkgo_upstream`（`codecs/bhpan.rs`、`adapters/bhpan_http.rs` 零冻结 `GET`/`POST` 实现：隔离 Direct CAS → AnyShare OAuth2、匿名收件分享 `Set-Cookie: link_token:<id>` 提取与权限探测、分页 `sub_objects`、全盘搜索、秒传 `predupload`/`dupload`、单文件 `POST multipart` 上传与裸对象安全下载、`services/bhpan_service.rs` 与 `module_state.rs` 代次隔离 Token 清理）及 `ginkgo_flutter_bridge`（`api/live/bhpan.rs` 14 个账号绑定类型化命令、独立单飞写锁 `BHPAN_WRITE` 与 FRB 生成绑定），并补齐 `fixtures/bhpan/` 合成契约样例。
 - **Flutter 应用 / 基础设施 / UI**：落地 `application/bhpan.dart`、`infrastructure/native_bhpan.dart`（接入 `NativeMirrorService` 与 `ServiceEndpointId.bhpan` 健康追踪，通过 `studentServiceUrl('official-bhpan')` 零硬编码获取分享主机）、`infrastructure/{demo_bhpan_seed,demo_bhpan}.dart` 及 `features/bhpan/`（多库浏览、实时配额条、面包屑/筛选排序、全盘/当前目录检索、收件分享解析另存、文件增删改移复、上传进度/取消/待核实横幅与云打印直印联动），同步完成全站 UI 一致性与交互多轮闭环审计修复。当前已完成离线 Rust/Flutter 全量合成回归与门禁校验；真实校园账号读写验收仍待真机执行，>100 MiB 分片 `PUT` 与我的分享改删留作二期（需显式窄范围传输解冻），Android 正式发布 readiness 保持 `blocked`。
 
-2026-12-17 工作树（未发布，零冻结文件改动）：在不修改 `docs/network-freeze.json` 任何冻结文件的前提下，完成 **图书馆云打印（`print.lib.buaa.edu.cn`）** 全栈分层接入。
+2026-12-17 工作树（零冻结文件改动）：在不修改 `docs/network-freeze.json` 任何冻结文件的前提下，完成 **图书馆云打印（`print.lib.buaa.edu.cn`）** 全栈分层接入。
 - **Rust 领域 / 上游 / 核心 / FFI 桥接**：新增 `ginkgo_domain`（`features/cloud_print.rs`、`ports/cloud_print.rs`）、`ginkgo_upstream`（`codecs/cloud_print.rs` 含零依赖纯 Rust JPEG→单页 PDF 1.4 封装、`adapters/cloud_print_http.rs` 复用冻结 `HttpTransport` 与隔离内存打印站 Cookie 会话、`services/cloud_print_service.rs` 与 `services/module_state.rs` 隔离状态清理）、`ginkgo_core`（`application/cloud_print.rs`）及 `ginkgo_flutter_bridge`（`api/live/cloud_print.rs` 5 个账号绑定类型化命令，上传与队列读独立排他避免慢查询阻塞上传），并同步 `fixtures/cloud_print/` 合成契约样例与 FRB 绑定。
 - **Flutter 应用 / 基础设施 / UI**：新增 `application/cloud_print.dart`、`infrastructure/{native,demo}_cloud_print.dart`、`PlatformActions.cloudPrintFilesPicker`、`features/cloud_print/`（多文件选择与格式校验、打印参数配置、JPEG 转 PDF 开关、上传/删除二次确认、逐页 PNG 缩放预览、打印点分组状态与官网入口降级），并登记于 `workspace_catalog.dart`、`service_search.dart` 与 `LibraryPage` 快捷入口；严禁接入充值或资金接口，文件字节与预览图仅内存不落盘。当前仅完成匿名静态/协议核验、Rust/Flutter 离线合成回归、全量门禁与正常入口 Android ARM64 Debug APK 构建；真实校园账号读写与真机验收仍待执行，Android 正式发布 readiness 保持 `blocked`。
+
+## Beta.13 及更早记录
 
 2026-12-13 发布更新（Beta.13：`0.1.0-beta.13+23`，`android-v0.1.0-beta.13` / `desktop-v0.1.0-beta.13`）：
 

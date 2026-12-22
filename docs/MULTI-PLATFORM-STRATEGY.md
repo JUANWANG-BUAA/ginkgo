@@ -1,9 +1,19 @@
-# 多平台路线与 Rust + Flutter 镜像准备
+# Ginkgo 平台范围
 
-> 当前路线记录（2026-10-20，状态更新 2026-10-25）。Apple 产品继续使用现有 SwiftUI 应用并已冻结；Rust + Flutter 镜像项目范围冻结为 Android + Windows，Android 当前公开 Alpha.8（2026-10-25），Windows 当前公开 Alpha.6。Apple 端另有同号草稿包 `0.1.0-alpha.8`（2026-10-20），与 Android 的 Alpha.8 **不是同一产物**；公开状态与验收边界统一见 [镜像实施现状](MIRROR-IMPLEMENTATION.md) 与 [Windows 首发记录](archive/mirror/MIRROR-WINDOWS-ALPHA4.md)。
-> 本文取代旧版 Kotlin/Compose 推荐方案。历史候选方案不再作为当前实施建议；Rust/Flutter 的具体边界以 [RUST-FLUTTER-PORT.md](RUST-FLUTTER-PORT.md) 为准。实施已启动，当前进度见 [MIRROR-IMPLEMENTATION.md](MIRROR-IMPLEMENTATION.md)。
+Android 是功能开发目标。Android、macOS 和 Windows 使用同一个 [Flutter 工程](../flutter/README.md)和进程内 Rust 核心。业务入口为 `flutter/lib/main.dart`，学校访问在设备上完成。
 
----
+| 平台 | 工程与交付 | 验证边界 |
+| --- | --- | --- |
+| Android | `flutter/android/`，签名 ARM64 APK | [发布验收契约](ANDROID-RELEASE-CONTRACT.md)单列真机升级、账号和真实写入 |
+| macOS | `flutter/macos/`，Universal DMG | 检查 Runner、Rust 框架、签名、独立启动与挂载 |
+| Windows | `flutter/windows/`，x64 安装器和便携包 | 在 Windows 上检查路径、编译、集成和安装，不单独开发新功能 |
+| 原生 SwiftUI macOS / iOS | `BUAA-Assistant/` 与 `BUAA-Assistant-iOS/` 已冻结 | 仅对影响 Android 构建、共享 fixture 或安全的问题被动修复 |
+
+版本见[发布记录](RELEASE-NOTES.md)，差异见[功能对照](MIRROR-PARITY.md)，未完成项只维护在[待办](MIRROR-TODO.md)。
+
+## 迁移决策存档
+
+以下保留 2026 年 10 月的选型依据和当时的工程状态。涉及 macOS 冻结的决策只适用于旧版原生工程。
 
 ## 当前开发范围（2026-10-24 决策）
 

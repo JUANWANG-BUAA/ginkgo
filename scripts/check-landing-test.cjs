@@ -104,3 +104,26 @@ test('untrusted desktop release HTML URL is ignored for macOS and Windows', asyn
   assert.equal(state.has('[data-download-dmg]'), false);
   assert.equal(state.has('[data-download-windows]'), false);
 });
+test('a partial desktop upload cannot mix versions or replace the static links', async () => {
+  const partial = desktopRelease('0.1.0-beta.14');
+  partial.assets.pop();
+  const state = await run([partial]);
+  assert.equal(state.has('[data-download-dmg]'), false);
+  assert.equal(state.has('[data-download-windows]'), false);
+  assert.equal(state.has('[data-download-windows-zip]'), false);
+});
+test('a checksum from another tag cannot validate a new APK', async () => {
+  const latest = release('0.1.0-beta.6', 'sidecar');
+  latest.assets[1].browser_download_url = release('0.1.0-beta.4', 'sidecar').assets[1].browser_download_url;
+  const state = await run([latest]);
+  assert.equal(state.has('[data-download-apk]'), false);
+});
+test('static desktop fallback pairs all three downloads with the same release', () => {
+  const html = fs.readFileSync(path.join(root, 'docs/index.html'), 'utf8');
+  const url = key => html.match(new RegExp('data-' + key + ' href="([^"]+)"'))[1];
+  const tag = url('macos-release').split('/').pop();
+  assert.equal(url('windows-release'), base + 'tag/' + tag);
+  const desktop = desktopRelease(tag.slice('desktop-v'.length));
+  ['download-dmg', 'download-windows', 'download-windows-zip', 'macos-checksums', 'windows-checksums']
+    .forEach((key, index) => assert.equal(url(key), desktop.assets[Math.min(index, 3)].browser_download_url));
+});

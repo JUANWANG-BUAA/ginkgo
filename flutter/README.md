@@ -4,11 +4,11 @@ Android、macOS 和 Windows 共用这份 Flutter 界面与进程内 Rust 业务�
 
 当前主开发平台为 **Android**，以新功能与体验/UI 优化为主、稳定性托底。产品与验收设定见 [Android 开发设定](../docs/ANDROID-DEVELOPMENT.md)，未完成项统一见 [镜像待办](../docs/MIRROR-TODO.md)。沿用简洁信息层级，Android 系统返回、权限和无障碍行为优先，不要求逐像素复制 iOS。
 
-当前手机入口为今天 / 课表 / 作业 / 图书馆 / 更多，宽屏切换桌面侧栏；各目的地保留独立导航。认证、主要只读模块、Android Keystore、macOS 沙盒私有文件保险库、Windows Credential Manager、离线首屏缓存、离线演示和本地待办已接入；签到、图书馆及研讨室实验写路径包含确认、单次提交与回查，真实写入未验收。当前公开版本为 **Android Beta.13**（`0.1.0-beta.13+23`，单 ARM64 ABI 签名 APK）与 **Desktop Beta.13**（`desktop-v0.1.0-beta.13`，macOS Universal DMG + Windows x64 未签名安装器/需完整解压的便携 ZIP）；用户已确认 Beta.9 登录成功，其他认证场景、物理设备与真实学校写入验收仍未闭环，发布验收状态保持 blocked。范围见 [实施现状](../docs/MIRROR-IMPLEMENTATION.md)、[Android Beta.13](../docs/releases/android-beta13.md)、[Desktop Beta.13](../docs/releases/desktop-beta13.md)、[模块对照](../docs/MIRROR-PARITY.md) 和 [待办](../docs/MIRROR-TODO.md)。
+手机一级入口为今天、课表、作业、图书馆和更多。宽屏使用桌面侧栏。北航云盘个人库只支持直连，云打印支持从本机或云盘选择文件。签到入口提供签到码和只读状态回查。请分别参阅[模块对照](../docs/MIRROR-PARITY.md)与[本机存储说明](../docs/PRIVACY.md)。
 
 ## 发布线
 
-Android Beta.13（`0.1.0-beta.13+23`）与 Desktop Beta.13（`desktop-v0.1.0-beta.13`）已按维护者指令手动公开，真实账号与真实写入测试继续按人工时机推进。发布信息见 [Android Beta.13 Release](../docs/releases/android-beta13.md)、[Desktop Beta.13 Release](../docs/releases/desktop-beta13.md) 与 [Beta.13 发布审计](../docs/_audit/2026-12-13-beta13-publication.md)。网络认证继续以 Beta.9 为[冻结基线](../docs/NETWORK-FREEZE.md)（含 2026-12-11 获准加固修订）。[功能与接口协议](../docs/FEATURES-AND-PROTOCOLS.md) 为长期维护入口。测试/Debug APK 不是公开更新资产。升级前备份重要待办，不建议降级或卸载。最低门禁仍为 5。
+安装包与升级限制见[发布记录](../docs/RELEASE-NOTES.md)。正式验收仍为 blocked，真实账号与写入由本人手动验收。网络认证继续以 Beta.9 为[冻结基线](../docs/NETWORK-FREEZE.md)。[功能与接口协议](../docs/FEATURES-AND-PROTOCOLS.md)记录当前源码的读写边界。
 
 对外宣传口径（仓库描述、topics、社区发帖、社交文案）统一维护在 [宣传文案](../docs/PROMOTION.md)，按 Android 主推书写。
 
@@ -110,7 +110,6 @@ Rust Android 目标随选定设备确定；当前 ARM64 模拟器使用 `aarch64
 座位与空教室采用公共 `CollectionWindow` / `CollectionToolbar`，固定查询区、每页 50 条、直接跳页及局部状态；结果列表按需构建，同一查询刷新保持当前页。课表固定节次轴并提供周次/星期直达入口；长页滚动入口见 `long_page_scroll.dart`。后续大数据功能的接入规则及热更新限制见 [交互与更新边界](../docs/MIRROR-INTERACTION.md)。
 
 工作区导航由 `workspace_catalog.dart` 统一登记：新增功能在表里登记 id、标题、图标、分组与页面构建器，移动端标签、桌面侧栏与今日快捷入口自动派生；`main.dart` 只保留启动与登录状态机，`workspace_shell.dart` 负责两种布局。登记是编译期静态表，不支持运行时插件加载。
-
 
 ## 下一次 Android 发布前置条件
 

@@ -1,5 +1,7 @@
 # 代码签名与更新体验
 
+> 以下钥匙串授权与 Xcode 步骤适用于旧版原生 macOS 工程。现行 Flutter macOS 使用[沙盒私有文件](PRIVACY.md)保存凭据，打包见 [DMG 脚本](../scripts/build-macos-flutter-dmg.sh)。本地签名不代表 Apple 公证。
+
 > 目的：让 App 在**本地构建和发布更新**时拥有稳定的签名身份，从而让 macOS 钥匙串授权一次长期有效；
 > 并给出将来做 Developer ID 签名与公证的路径。
 >

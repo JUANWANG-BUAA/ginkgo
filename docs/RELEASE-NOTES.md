@@ -1,129 +1,35 @@
 # 发布说明
 
-## Ginkgo Android & Desktop 0.1.0-beta.13（2026-12-13，Android + macOS + Windows 三端公开试用）
+## 0.1.0-beta.14（build 24）
 
-- **图书馆扫码能力上线**：新增图书馆扫码查书与座位扫码入口，延续二次确认与只读回查保护。
-- **课表与工作台可靠性升级**：默认周与指定周共用单份离线缓存并兼容旧记录；本机自建课程按学期绑定、写入失败保留草稿、损坏文件只读保护；修复单节重叠课 `+N` 标记遮挡课名与宽/窄屏工具栏排版；离线直达非首页主标签直接展示连接状态与重连/重登入口。
-- **跨页同步与底层加固**：今天页与作业页共享作业缓存源并优化截止排序，跨午夜按模块独立刷新且不自动轮询签到；Rust 核心升级至 Edition 2024 并完成并发无感续期合流与会话栈加固；Android ARM64 安装包收窄为纯 `arm64-v8a` 单 ABI。
-- **三端同步发包与 CI/CD 提速**：提供签名 Android ARM64 APK、macOS Universal DMG、Windows x64 安装器 EXE 与便携 ZIP；详情与 SHA-256 见 [releases/android-beta13.md](releases/android-beta13.md)、[releases/desktop-beta13.md](releases/desktop-beta13.md) 与 [发布审计](_audit/2026-12-13-beta13-publication.md)。
+[Android 变更与升级提示](releases/android-beta14.md) · [macOS 和 Windows 变更与安装提示](releases/desktop-beta14.md) · [公开安装包](https://github.com/JUANWANG-BUAA/ginkgo/releases)
 
-## Ginkgo Desktop 0.1.0-beta.12（2026-12-07，macOS + Windows 公开试用）
+正式验收状态仍为 [blocked](android-release-readiness.json)。真实账号与学校写入由本人另行验收。
 
-- **桌面端 Stage 1 + Stage 2 全面重构**：启用全新银杏品牌 `.icns` / `.ico` 图标、macOS 透明标题栏与 `1280×800` 默认窗口；引入 `⌘K / Ctrl+K` 全局命令面板，重做今日 7:5 Bento 双栏、周课表右侧详情与空教室抽屉、作业/通知 Master-Detail 分栏以及学业成绩可排序多列表格。
-- **双平台统一发包**：提供 macOS Universal DMG（Apple Silicon + Intel）与 Windows x64 安装器（EXE + 便携 ZIP），完整变更与 SHA-256 见 [releases/desktop-beta12.md](releases/desktop-beta12.md)。
+## 历史版本索引
 
-## Ginkgo Android 0.1.0-beta.12（已发布）
+各版升级说明与已知限制见下表。更早的原生 Apple 版本沿用独立版本号。
 
-- **视觉重构与身份过滤**：重构今日工作台视觉层次与浅/深色主题一致性，自动过滤助教课程以防误展示作业与签到提醒，新增本科生教务、财务收入只读、网费流量、评教检查、今日课表桌面小组件与 `.ics` 日历导出，完整说明见 [releases/android-beta12.md](releases/android-beta12.md)。
-
-## Ginkgo Android 0.1.0-beta.9（2026-11-03，已发布）
-
-- **登录稳定性修复**：修复 Beta.8 中"仅 WebVPN + 验证码"的登录阻断，现已恢复正常。
-- **后台提醒与恢复**：实现 Android JobScheduler 周期任务，即使应用离开也能继续提醒；冷启动时自动恢复会话，无需手动登录。
-- **工程稳定性**：修复提醒排程重复注册、账号切换后残留响应、存储异常处理等工程债缺陷。
-- **文档与交付规范化**：整理真实验收阶段与离线验收边界，网络与认证行为冻结，确保后续改动透明度。
-
-已验收：登录成功（用户确认）、合成测试与正常入口构建通过、网络冻结基线固定。
-暂停的真实验收：物理设备、真实写入、敏感存储人工审查（详见 [MIRROR-TODO.md](MIRROR-TODO.md#暂停的真实验收2026-11-03-起)）。
-
-[发布审计与技术细节](_audit/2026-11-03-beta9-publication.md) · [GitHub Release](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.9)
-
-## Ginkgo Android 0.1.0-beta.3（2026-10-30，已发布）
-
-- 修复含字母学号使用小写输入时无法登录的问题，不同账号仍会严格隔离。
-- 恢复研讨室预约入口，保留订单核对、取消保护和结果不明时不自动重发。
-- 空教室结果展示更完整，空闲状态与分页信息更清楚。
-- 修复切换服务后旧学分地图、旧预约状态或旧作业来源误入新页面的问题。
-- 减少跨页错误提示并修复加载图标比例，学校单模块需要重新验证时不再误报为全局退出。
-
-提醒：核心真实只读页面与视觉闭环已通过，Release 覆盖升级和物理设备验收仍未完成；预约、签到、上传和提交仍须逐次确认，结果不明时先回查。
-
-[用户说明](releases/android-beta3.md) · [发布审计与限制](_audit/2026-10-30-android-beta3-readiness.md) · [GitHub Release](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.3)
-
-## Ginkgo Android 0.1.0-beta.2（2026-10-29）
-
-- 公开信息查询与账号登录态隔离，常用服务可在目录中本地搜索。
-- 新增按需校园卡余额查询，金额默认遮挡，离开页面或切换账号后清除。
-- 工作台仅在有近期考试时显示考试提醒，课程、作业和待办信息更清楚。
-- 优化窄屏与大字号排版，并区分加载、确认无数据和失败状态。
-- 刷新、退出和提醒操作更可靠，减少页面卡住与旧数据误显示。
-
-提醒：Beta 版本仍在完善。校园卡余额和校园活动的真实设备验证尚未完成；校园卡余额需登录学校系统，默认隐藏。预约、签到、上传和提交仍须逐次确认；结果不明时先回查，不会自动重发。
-
-[用户说明](releases/android-beta2.md) · [功能与接口协议](FEATURES-AND-PROTOCOLS.md) · [发布审计与限制](_audit/2026-10-29-android-beta2-release.md) · [Android Beta 脱敏反馈](https://github.com/JUANWANG-BUAA/ginkgo/issues/new?template=android-beta.md)
-
-## Ginkgo Android 0.1.0-beta.1（2026-10-27，已发布）
-
-- 手机课表更顺手：默认显示当天课程，可左右切换一周七天，宽屏仍保留整周网格。
-- 研究生教务合并成一个页面：概览、课程和学分地图在一起，不再重复入口。
-- 课程资料按需加载：公告、资料和测验各自翻页，只在你打开时读取，失败不影响其它分区。
-- 研讨室更完整：新增“我的预约”“订单详情”和“门锁密码”入口，门锁密码只在手动刷新时读取。
-- 更稳的本机待办：登录过程中保存待办不再被静默丢弃；图书馆登录态失效时自动重建并重试一次。
-
-提醒：课表、作业查询快照与个人待办按账号隔离；普通查询快照主要在进程内保留，个人待办保存在本机。个人待办完成不代表学校作业已提交。签到、预约、取消与作业提交都会先请你确认；结果不明时只会让你回查，不会自动重发。真实学校写入、物理设备与读屏验收仍在进行，请以官方页面与学校记录为准。
-
-[用户说明](releases/android-beta1.md) · [功能与接口协议](FEATURES-AND-PROTOCOLS.md) · [发布准备记录与已知限制](_audit/2026-10-27-android-beta1-preparation.md) · [Android Beta 脱敏反馈](https://github.com/JUANWANG-BUAA/ginkgo/issues/new?template=android-beta.md)
-
-## Ginkgo Android 0.1.0-alpha.9（2026-10-26，已发布）
-
-- 页面切换更连贯：点击底栏会左右翻页，也可以直接左右轻扫相邻栏目。
-- 新增 SPOC 学习中心：按课程查看公告、资料目录和测验信息，并可保存资料附件。
-- 新增研究生学分地图、本人借阅入口和课程／待办提醒，工作台能直接进入这些栏目。
-- 作业详情可查看附件与提交状态；个人文件提交需要明确确认，结果不明时先回查。
-- 课表顶部更紧凑，大字号周次不再溢出；签到题目支持验证码图片，并修复若干状态误报。
-
-提醒：待办只保存在本机，完成不代表学校提交；借阅、校车余票和学校写操作仍以官方记录为准。加密学习快照尚缺人工安全审查，公开 Release 中保持关闭。
-
-[用户说明](releases/android-alpha9.md) · [功能与接口协议](FEATURES-AND-PROTOCOLS.md) · [发布记录与已知限制](_audit/2026-10-26-android-alpha9-release.md)
-
-## Ginkgo Android 0.1.0-alpha.8（2026-10-25，已发布）
-
-- 图书馆公开查书上线：按书名/著者检索全校书目，查看馆藏与索书号，支持翻页。
-- 校车时刻表官方入口：应用内查看计划班次，可一键跳转官方页面。
-- 横竖屏旋转不再丢位置：平板跨宽度旋转后停留在当前页面，填写中的表单内容保留。
-- 下拉刷新更可靠：读取中再下拉会在完成后自动补刷；学校系统响应过慢时最多等待 45 秒并给出可重试提示。
-- 作业与页面细节修复：已提交作业不再显示截止倒计时，加载失败与空数据使用不同图标，研讨室操作不再卡住其他页面。
-
-提醒：待办只保存在本机，完成不代表学校提交；升级前备份重要待办，暂不建议降级或卸载。研讨室写入仍属实验功能，结果以学校记录为准。
-
-[用户说明](releases/android-alpha8.md) · [功能与接口协议](FEATURES-AND-PROTOCOLS.md) · [发布记录与已知限制](_audit/2026-10-25-android-alpha8-release.md)
-
-## Ginkgo Android 0.1.0-alpha.7（2026-10-23，已发布）
-
-- 工作台更清爽，下一节课、近期作业和待办更好找。
-- 作业可加入个人待办、查看来源，已完成事项按需展开。
-- 常用入口按账号定制，新增七组强调色与轻量栏目动效。
-- 研讨室支持手动验证预约、取消和订单核对，结果不明时保留防重复保护。
-- 启动轻提示新版，改善深色／大字号阅读及实心按钮对比度。
-
-提醒：待办只保存在本机，完成不等于学校提交；升级前备份重要待办，暂不建议降级或卸载。研讨室写入仍属实验功能，结果以学校记录为准。
-
-[用户说明](releases/android-alpha7.md) · [功能与接口协议](FEATURES-AND-PROTOCOLS.md) · [发布记录与已知限制](_audit/2026-10-23-android-alpha7-release.md)
-
-## Ginkgo Windows 0.1.0-alpha.4（2026-10-21，首个公开 Windows Alpha）
-
-Windows 版以 Rust + Flutter 构建，首个公开包面向 Windows 10 / 11 x64。主下载为单文件安装器，按当前用户安装并提供开始菜单与卸载入口；便携 ZIP 需完整解压，保留 exe、DLL 与 `data` 目录。
-
-### 本版范围
-
-- 宽屏使用分组侧栏，逻辑宽度低于 760px 时切换到底部导航；今天是默认入口，课表、签到、作业、预约、成绩、博雅、研究生教务与设置等已进入工作台。
-- Windows Credential Manager 完成合成凭据写入、读回与删除；离线演示、独立详情返回栈、Tab 焦点与 Enter 激活通过集成测试。
-- 与 Android Alpha.4 复用 Rust 领域 / 协议层和 Flutter 页面层，不承诺与 macOS 功能完全对齐。
-
-### 下载与验证
-
-- [Windows Alpha.4 Release](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/windows-v0.1.0-alpha.4)
-- 发布资产包含主推的 `Ginkgo-0.1.0-alpha.4-windows-x64-setup.exe`、便携 `Ginkgo-0.1.0-alpha.4-windows-x64.zip` 与 `checksums.txt`；请核对 SHA-256。
-- 安装器为 `21,661,892` 字节，SHA-256 `3249f3be0575421c30cf02622e741b9aadbcbcda21eb5618ff61e4aa8620fcd4`；已通过备用入口完整下载与 PE / 摘要复核。
-- 当前 ZIP 为 `28,180,865` 字节，SHA-256 `6938a8dfbe80c83baf8e29093f467f9d5156954e481273645ba54d1c2ab5f1e1`；已通过备用入口完整下载、摘要比对和 ZIP 完整性检查。
-- 安装器由 Inno Setup 编译，CI 会执行静默安装、安装目录完整性与静默卸载检查。ZIP 内包含 `ginkgo_mirror.exe`、Rust / Flutter DLL 与 `data` 目录，必须完整解压。
-- Parallels Windows 11 ARM64 来宾上的 x64 Debug / Release 构建、Rust 测试、Flutter 单元测试、Windows 集成测试与普通 `main.dart` Release 启动已通过。详细证据见 [Windows 首发记录](archive/mirror/MIRROR-WINDOWS-ALPHA4.md)。
-
-### 已知限制
-
-- 安装包与便携 ZIP 均未签名，SmartScreen 可能提示未知发布者；当前没有应用内更新。
-- 尚未在物理 x64 Windows 和干净系统上验证 VC++ 运行库、输入法、多屏与完整读屏。
-- 本次公开包没有完成真实学校账号登录或上游业务写入验收；签到与图书馆写操作仍须逐次人工确认。
+| 版本 | Android | 桌面端 |
+| --- | --- | --- |
+| Beta.13 | [Android](releases/android-beta13.md) | [macOS 与 Windows](releases/desktop-beta13.md) |
+| Beta.12 | [Android](releases/android-beta12.md) | [macOS 与 Windows](releases/desktop-beta12.md) |
+| Beta.11 | [Android](releases/android-beta11.md) | — |
+| Beta.10 | [Android](releases/android-beta10.md) | — |
+| Beta.9 | [Android](releases/android-beta9.md) | — |
+| Beta.8 | [Android](releases/android-beta8.md) | — |
+| Beta.7 | [Android](releases/android-beta7.md) | — |
+| Beta.6 | [Android](releases/android-beta6.md) | — |
+| Beta.5 | [Android](releases/android-beta5.md) | — |
+| Beta.4 | [Android](releases/android-beta4.md) | — |
+| Beta.3 | [Android](releases/android-beta3.md) | — |
+| Beta.2 | [Android](releases/android-beta2.md) | — |
+| Beta.1 | [Android](releases/android-beta1.md) | — |
+| Alpha.9 | [Android](releases/android-alpha9.md) | — |
+| Alpha.8 | [Android](releases/android-alpha8.md) | — |
+| Alpha.7 | [Android](releases/android-alpha7.md) | — |
+| Alpha.6 | [Android](releases/android-alpha6.md) | [Windows](releases/windows-alpha6.md) |
+| Alpha.4 | — | [Windows](releases/windows-alpha4.md) |
 
 ## Ginkgo（Apple macOS / iOS）0.1.0-alpha.8（2026-10-20，草稿包）
 

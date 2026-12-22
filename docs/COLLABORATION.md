@@ -1,6 +1,6 @@
 # BUAA Assistant - 人 + AI 合作开发指南
 
-> 本文档定义本项目开发过程中人类开发者与 AI 编码代理（如 ZCode、Claude Code、Copilot 等）的分工、流程与红线。它不是通用指南——每一条都针对本项目的具体形态：单人开发者 + AI 代理，做一个直连北航上游系统的原生 macOS 应用。
+> 外部贡献请先读[贡献指南](../CONTRIBUTING.md)。下文保留原生 macOS 时期的协作背景与人工审查规则。当前工程采用 Flutter 与 Rust，认证、保险库、TLS、日志和网络权限变更均须人工审查，并遵守[网络冻结规则](NETWORK-FREEZE.md)。
 
 ## 0. 为什么需要这份指南
 
