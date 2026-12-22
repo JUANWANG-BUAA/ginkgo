@@ -7,6 +7,11 @@ import 'package:ginkgo_mirror/application/library_loans.dart'
 import 'package:ginkgo_mirror/application/network_account.dart'
     show NetworkAccountReport;
 
+/// Only reclaim projections that can be reconstructed without losing a draft.
+abstract interface class DiscardableCacheOwner {
+  Future<void> releaseCachedData();
+}
+
 class _TimedEntry<T> {
   const _TimedEntry(this.value, this.savedAt);
   final T value;
@@ -104,12 +109,16 @@ final class SessionMemoryCache {
     _cgyyDrafts[gateway]?.remove(key);
   }
 
-  void clearAll() {
-    _generation++;
+  void releaseSnapshots() {
     _campusCard = Expando();
     _networkAccount = Expando();
     _finance = Expando();
     _libraryLoans = Expando();
+  }
+
+  void clearAll() {
+    _generation++;
+    releaseSnapshots();
     _cgyyDrafts = Expando();
   }
 

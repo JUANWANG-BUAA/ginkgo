@@ -9,6 +9,7 @@ import 'package:cross_file/cross_file.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_transfer_controller.dart';
 import 'package:ginkgo_mirror/features/cloud_print/cloud_print_controller.dart';
 import 'package:ginkgo_mirror/infrastructure/demo_cloud_print.dart';
@@ -71,6 +72,46 @@ class _Print with DemoCloudPrint {
 }
 
 void main() {
+  test('大文件独占缓冲额度，冲突时不读文件、不延后自动发送', () async {
+    final large = UploadBufferLease.tryAcquire(100 * 1024 * 1024)!;
+    addTearDown(large.release);
+    final printer = _Print();
+    final controller = CloudPrintController(printer);
+    addTearDown(controller.dispose);
+    final file = _File('report.pdf');
+    await controller.addPickedFiles([file]);
+    await controller.submitSelectedUploads();
+    expect(controller.uploadRecords.single.state, 'notSubmitted');
+    expect(controller.selectedFiles, hasLength(1));
+    expect(file.reads, 0);
+    large.release();
+    await Future<void>.delayed(Duration.zero);
+    expect(printer.sent, isEmpty);
+    await controller.submitSelectedUploads();
+    expect(printer.sent, ['report.pdf']);
+  });
+
+  test('打印接口返回前持续持有额度，失败和正常完成都能释放', () async {
+    final printer = _Print()..release = Completer<void>();
+    final controller = CloudPrintController(printer);
+    addTearDown(controller.dispose);
+    final file = _File('report.pdf');
+    await controller.addPickedFiles([file]);
+    final request = controller.submitSelectedUploads();
+    await printer.first.future;
+    expect(UploadBufferLease.tryAcquire(kCloudPrintMaxBytes), isNull);
+    final small = UploadBufferLease.tryAcquire(1024)!;
+    small.release();
+    small.release();
+    printer.release!.complete();
+    await request;
+    final broken = _File('broken.pdf')..denied = true;
+    await controller.addPickedFiles([broken]);
+    await controller.submitSelectedUploads();
+    expect(controller.uploadRecords.single.state, 'notSubmitted');
+    UploadBufferLease.tryAcquire(kCloudPrintMaxBytes)!.release();
+  });
+
   test('云打印删除超时，旧队列不能解除重开页面后的保护', () async {
     final gateway = _Print();
     final snapshot = await gateway.loadCloudPrintJobs();

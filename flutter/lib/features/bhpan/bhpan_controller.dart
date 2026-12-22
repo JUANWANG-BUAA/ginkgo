@@ -3,10 +3,12 @@ import 'dart:typed_data';
 
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/application/delete_journal.dart';
 import 'package:ginkgo_mirror/application/pending_deletes.dart';
 import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_directory_projection.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_search_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_share_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_transfer_controller.dart';
@@ -102,28 +104,12 @@ class BhpanController extends SafeChangeNotifier {
         folder.scope.isPersonalWritable;
   }
 
+  final _projection = BhpanDirectoryProjection();
   List<BhpanItem> get visibleItems =>
-      _sortAndFilter(_listing?.items ?? const []);
+      _projection.items(_listing, _sortField, _sortAscending, _localFilter);
 
-  List<BhpanItem> get visibleShareItems => sortBhpanItems(
-    shareSession.listing?.items ?? const [],
-    field: _sortField,
-    ascending: _sortAscending,
-  );
-
-  List<BhpanItem> _sortAndFilter(List<BhpanItem> raw) {
-    final needle = _localFilter.trim().toLowerCase();
-    final filtered = needle.isEmpty
-        ? raw
-        : raw
-              .where((item) => item.name.toLowerCase().contains(needle))
-              .toList(growable: false);
-    return sortBhpanItems(
-      filtered,
-      field: _sortField,
-      ascending: _sortAscending,
-    );
-  }
+  List<BhpanItem> get visibleShareItems =>
+      _projection.items(shareSession.listing, _sortField, _sortAscending);
 
   void selectTab(BhpanViewTab next) {
     if (_tab == next) return;
@@ -500,6 +486,18 @@ class BhpanController extends SafeChangeNotifier {
     required Uint8List bytes,
     String? targetFolderId,
     BhpanScope? targetScope,
+  }) => uploadPayload(
+    name: name,
+    payload: MemoryPayload(bytes),
+    targetFolderId: targetFolderId,
+    targetScope: targetScope,
+  );
+
+  Future<MutationResponse> uploadPayload({
+    required String name,
+    required UploadPayload payload,
+    String? targetFolderId,
+    BhpanScope? targetScope,
   }) async {
     final folderId = targetFolderId ?? currentFolder?.id;
     final scope = targetScope ?? currentFolder?.scope;
@@ -522,7 +520,7 @@ class BhpanController extends SafeChangeNotifier {
       folderId: folderId,
       scope: scope,
       name: name,
-      bytes: bytes,
+      payload: payload,
     );
     if (isDisposed || uploadToken != _uploadGeneration) return response;
     _mutationNotice = response;
@@ -583,12 +581,10 @@ class BhpanController extends SafeChangeNotifier {
     _quotaGeneration++;
     _dirGeneration++;
     _uploadGeneration++;
-    search.removeListener(notifyListeners);
-    search.dispose();
-    shareSession.removeListener(notifyListeners);
-    shareSession.dispose();
-    transfers.removeListener(notifyListeners);
-    transfers.dispose();
+    for (final controller in [search, shareSession, transfers]) {
+      controller.removeListener(notifyListeners);
+      controller.dispose();
+    }
     super.dispose();
   }
 }

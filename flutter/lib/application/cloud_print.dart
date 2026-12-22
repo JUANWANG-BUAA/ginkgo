@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:cross_file/cross_file.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 
 /// Maximum single-file payload allowed by library cloud print (32 MiB).
 const int kCloudPrintMaxBytes = 32 * 1024 * 1024;
@@ -398,4 +399,14 @@ abstract interface class CloudPrintGateway {
     required CloudPrintOptions options,
   });
   Future<MutationResponse> deleteCloudPrintJob(String jobId);
+}
+
+/// Optional native path for large uploads. Byte-only gateways remain supported.
+abstract interface class BufferedCloudPrintGateway
+    implements CloudPrintGateway, UploadBufferFactory {
+  Future<MutationResponse> uploadCloudPrintFilePayload({
+    required String name,
+    required UploadPayload payload,
+    required CloudPrintOptions options,
+  });
 }

@@ -4,14 +4,17 @@ import 'dart:typed_data';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/application/homework_files.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
 import 'package:ginkgo_mirror/infrastructure/daily_snapshot_read.dart';
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
+import 'package:ginkgo_mirror/infrastructure/native_upload_buffer.dart';
+import 'package:ginkgo_mirror/src/rust/api/live/upload_buffer.dart' as staging;
 import 'package:ginkgo_mirror/infrastructure/offline_cache_store.dart';
 import 'package:ginkgo_mirror/src/rust/api/live/homework.dart' as live;
 
-mixin NativeHomeworkFiles implements HomeworkFilesGateway {
+mixin NativeHomeworkFiles implements BufferedHomeworkFilesGateway {
   String? get expectedAccount;
   bool get offlineFastPath => false;
 
@@ -169,15 +172,30 @@ mixin NativeHomeworkFiles implements HomeworkFilesGateway {
     String assignmentId,
     String name,
     Uint8List bytes,
+  ) => uploadHomeworkFilePayload(assignmentId, name, MemoryPayload(bytes));
+
+  @override
+  Future<HomeworkFileReceipt> uploadHomeworkFilePayload(
+    String assignmentId,
+    String name,
+    UploadPayload payload,
   ) async {
     await _prepareHomework();
     final r = await boundedNativeWrite(
-      () => live.uploadHomeworkFile(
-        expectedAccount: _homeworkOwner,
-        assignmentId: assignmentId,
-        name: name,
-        bytes: bytes,
-      ),
+      () => switch (payload) {
+        MemoryPayload(:final bytes) => live.uploadHomeworkFile(
+          expectedAccount: _homeworkOwner,
+          assignmentId: assignmentId,
+          name: name,
+          bytes: bytes,
+        ),
+        BufferedPayload(:final sink) => staging.uploadBufferToHomework(
+          expectedAccount: _homeworkOwner,
+          assignmentId: assignmentId,
+          name: name,
+          buffer: (sink as NativeUploadSink).buffer,
+        ),
+      },
     );
     if (r.failure != null || r.data == null) {
       throw StateError('作业服务暂不可用，请刷新或前往官网');

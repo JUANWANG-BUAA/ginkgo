@@ -26,6 +26,7 @@
 
 // Section: imports
 
+use crate::api::live::upload_buffer::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
 use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
@@ -38,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1223424638;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 366835411;
 
 // Section: executor
 
@@ -46,6 +47,64 @@ flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
+fn wire__crate__api__live__upload_buffer__append_upload_chunk_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "append_upload_chunk",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_buffer = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>,
+            >>::sse_decode(&mut deserializer);
+            let api_offset = <u32>::sse_decode(&mut deserializer);
+            let api_chunk = <Vec<u8>>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_buffer_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_buffer,
+                                0,
+                                true,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_buffer_guard = Some(api_buffer.lockable_decode_sync_ref_mut()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let mut api_buffer_guard = api_buffer_guard.unwrap();
+                    let output_ok =
+                        Result::<_, ()>::Ok(crate::api::live::upload_buffer::append_upload_chunk(
+                            &mut *api_buffer_guard,
+                            api_offset,
+                            api_chunk,
+                        ))?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__live__updates__check_android_update_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -4835,6 +4894,43 @@ fn wire__crate__api__live__sign_out_impl(
         },
     )
 }
+fn wire__crate__api__live__upload_buffer__start_upload_buffer_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "start_upload_buffer",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_size = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, String>((move || {
+                    let output_ok = crate::api::live::upload_buffer::start_upload_buffer(
+                        api_expected_account,
+                        api_size,
+                    )?;
+                    Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__live__bhpan__stat_bhpan_dir_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -5092,6 +5188,151 @@ fn wire__crate__api__live__bhpan__upload_bhpan_file_impl(
         },
     )
 }
+fn wire__crate__api__live__upload_buffer__upload_buffer_to_bhpan_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "upload_buffer_to_bhpan",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_parent_id = <String>::sse_decode(&mut deserializer);
+            let api_scope = <crate::api::live::bhpan::BhpanScopeDto>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_buffer = <UploadBuffer>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::upload_buffer::upload_buffer_to_bhpan(
+                                api_expected_account,
+                                api_parent_id,
+                                api_scope,
+                                api_name,
+                                api_buffer,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__upload_buffer__upload_buffer_to_cloud_print_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "upload_buffer_to_cloud_print",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_buffer = <UploadBuffer>::sse_decode(&mut deserializer);
+            let api_options = <crate::api::live::cloud_print::CloudPrintOptionsDto>::sse_decode(
+                &mut deserializer,
+            );
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::upload_buffer::upload_buffer_to_cloud_print(
+                                api_expected_account,
+                                api_name,
+                                api_buffer,
+                                api_options,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__upload_buffer__upload_buffer_to_homework_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "upload_buffer_to_homework",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            let api_assignment_id = <String>::sse_decode(&mut deserializer);
+            let api_name = <String>::sse_decode(&mut deserializer);
+            let api_buffer = <UploadBuffer>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::upload_buffer::upload_buffer_to_homework(
+                                api_expected_account,
+                                api_assignment_id,
+                                api_name,
+                                api_buffer,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
 fn wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -5225,7 +5466,33 @@ fn wire__crate__api__live__verify_credential_storage_impl(
     )
 }
 
+// Section: related_funcs
+
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>
+);
+
 // Section: dart2rust
+
+impl SseDecode for UploadBuffer {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
 
 impl SseDecode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -10448,6 +10715,13 @@ impl SseDecode for crate::api::live::updates::UpdateSummaryDto {
     }
 }
 
+impl SseDecode for usize {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u64::<NativeEndian>().unwrap() as _
+    }
+}
+
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -10457,549 +10731,579 @@ fn pde_ffi_dispatcher_primary_impl(
 ) {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        1 => wire__crate__api__live__updates__check_android_update_impl(
+        1 => wire__crate__api__live__upload_buffer__append_upload_chunk_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        2 => wire__crate__api__live__checkin__checkin_load_progress_impl(
+        2 => wire__crate__api__live__updates__check_android_update_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        5 => wire__crate__api__live__clear_cache_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__live__homework__configure_homework_recovery_impl(
+        3 => wire__crate__api__live__checkin__checkin_load_progress_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        7 => wire__crate__api__live__bhpan__copy_bhpan_item_impl(port, ptr, rust_vec_len, data_len),
-        8 => wire__crate__api__live__learning__course_announcement_attachment_impl(
+        6 => wire__crate__api__live__clear_cache_impl(port, ptr, rust_vec_len, data_len),
+        7 => wire__crate__api__live__homework__configure_homework_recovery_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        9 => wire__crate__api__live__learning__course_announcement_attachment_in_impl(
+        8 => wire__crate__api__live__bhpan__copy_bhpan_item_impl(port, ptr, rust_vec_len, data_len),
+        9 => wire__crate__api__live__learning__course_announcement_attachment_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__live__learning__course_announcement_detail_impl(
+        10 => wire__crate__api__live__learning__course_announcement_attachment_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        11 => wire__crate__api__live__learning__course_announcement_detail_in_impl(
+        11 => wire__crate__api__live__learning__course_announcement_detail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        12 => wire__crate__api__live__learning__course_announcements_impl(
+        12 => wire__crate__api__live__learning__course_announcement_detail_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        13 => wire__crate__api__live__learning__course_announcements_in_impl(
+        13 => wire__crate__api__live__learning__course_announcements_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        14 => wire__crate__api__live__learning__course_assessments_impl(
+        14 => wire__crate__api__live__learning__course_announcements_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        15 => wire__crate__api__live__learning__course_assessments_in_impl(
+        15 => wire__crate__api__live__learning__course_assessments_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        16 => wire__crate__api__live__learning__course_learning_capabilities_impl(
+        16 => wire__crate__api__live__learning__course_assessments_in_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        17 => wire__crate__api__live__learning__course_learning_columns_impl(
+        17 => wire__crate__api__live__learning__course_learning_capabilities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        18 => wire__crate__api__live__learning__course_resource_download_impl(
+        18 => wire__crate__api__live__learning__course_learning_columns_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        19 => wire__crate__api__live__learning__course_resource_download_at_impl(
+        19 => wire__crate__api__live__learning__course_resource_download_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        20 => wire__crate__api__live__learning__course_resources_impl(
+        20 => wire__crate__api__live__learning__course_resource_download_at_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        21 => wire__crate__api__live__learning__course_resources_at_impl(
+        21 => wire__crate__api__live__learning__course_resources_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        22 => {
+        22 => wire__crate__api__live__learning__course_resources_at_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        23 => {
             wire__crate__api__live__bhpan__create_bhpan_dir_impl(port, ptr, rust_vec_len, data_len)
         }
-        23 => {
+        24 => {
             wire__crate__api__live__bhpan__delete_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        24 => wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
+        25 => wire__crate__api__live__cloud_print__delete_cloud_print_job_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        25 => wire__crate__api__live__bhpan__download_bhpan_file_impl(
+        26 => wire__crate__api__live__bhpan__download_bhpan_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        26 => wire__crate__api__live__homework__download_homework_file_impl(
+        27 => wire__crate__api__live__homework__download_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        27 => wire__crate__api__live__tasks__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
-        28 => wire__crate__api__live__cgyy__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        29 => wire__crate__api__live__snapshots__export_learning_snapshots_impl(
+        28 => wire__crate__api__live__tasks__edit_tasks_impl(port, ptr, rust_vec_len, data_len),
+        29 => wire__crate__api__live__cgyy__execute_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        30 => wire__crate__api__live__snapshots__export_learning_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        30 => wire__crate__api__live__homework__homework_capabilities_impl(
+        31 => wire__crate__api__live__homework__homework_capabilities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        31 => wire__crate__api__live__homework__homework_file_workspace_impl(
+        32 => wire__crate__api__live__homework__homework_file_workspace_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        32 => wire__crate__api__live__snapshots__import_learning_snapshots_impl(
+        33 => wire__crate__api__live__snapshots__import_learning_snapshots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        33 => wire__crate__api__mirror__init_app_impl(port, ptr, rust_vec_len, data_len),
-        34 => wire__crate__api__live__last_verified_route_impl(port, ptr, rust_vec_len, data_len),
-        35 => wire__crate__api__live__learning__learning_courses_impl(
+        34 => wire__crate__api__mirror__init_app_impl(port, ptr, rust_vec_len, data_len),
+        35 => wire__crate__api__live__last_verified_route_impl(port, ptr, rust_vec_len, data_len),
+        36 => wire__crate__api__live__learning__learning_courses_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        37 => wire__crate__api__live__bhpan__list_bhpan_dir_impl(port, ptr, rust_vec_len, data_len),
-        38 => {
+        38 => wire__crate__api__live__bhpan__list_bhpan_dir_impl(port, ptr, rust_vec_len, data_len),
+        39 => {
             wire__crate__api__live__bhpan__load_bhpan_quota_impl(port, ptr, rust_vec_len, data_len)
         }
-        39 => {
+        40 => {
             wire__crate__api__live__bhpan__load_bhpan_roots_impl(port, ptr, rust_vec_len, data_len)
         }
-        40 => wire__crate__api__live__bykc__load_bykc_impl(port, ptr, rust_vec_len, data_len),
-        41 => {
+        41 => wire__crate__api__live__bykc__load_bykc_impl(port, ptr, rust_vec_len, data_len),
+        42 => {
             wire__crate__api__live__bykc__load_bykc_chosen_impl(port, ptr, rust_vec_len, data_len)
         }
-        42 => wire__crate__api__live__bykc__load_bykc_statistics_impl(
+        43 => wire__crate__api__live__bykc__load_bykc_statistics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        43 => wire__crate__api__live__campus_info__load_campus_activities_impl(
+        44 => wire__crate__api__live__campus_info__load_campus_activities_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        44 => wire__crate__api__live__campus_info__load_campus_card_balance_impl(
+        45 => wire__crate__api__live__campus_info__load_campus_card_balance_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        45 => wire__crate__api__live__campus_info__load_career_events_impl(
+        46 => wire__crate__api__live__campus_info__load_career_events_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        46 => wire__crate__api__live__cgyy__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        47 => wire__crate__api__live__checkin__load_checkin_on_date_impl(
+        47 => wire__crate__api__live__cgyy__load_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        48 => wire__crate__api__live__checkin__load_checkin_on_date_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        48 => wire__crate__api__live__checkin__load_checkin_today_impl(
+        49 => wire__crate__api__live__checkin__load_checkin_today_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        49 => wire__crate__api__live__classroom__load_classrooms_impl(
+        50 => wire__crate__api__live__classroom__load_classrooms_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        50 => wire__crate__api__live__cloud_print__load_cloud_print_jobs_impl(
+        51 => wire__crate__api__live__cloud_print__load_cloud_print_jobs_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        51 => wire__crate__api__live__cloud_print__load_cloud_print_preview_impl(
+        52 => wire__crate__api__live__cloud_print__load_cloud_print_preview_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        52 => wire__crate__api__live__cloud_print__load_cloud_print_stations_impl(
+        53 => wire__crate__api__live__cloud_print__load_cloud_print_stations_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        53 => wire__crate__api__live__bykc__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
-        54 => wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
+        54 => wire__crate__api__live__bykc__load_demo_bykc_impl(port, ptr, rust_vec_len, data_len),
+        55 => wire__crate__api__live__bykc__load_demo_bykc_chosen_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        55 => wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
+        56 => wire__crate__api__live__bykc__load_demo_bykc_statistics_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        56 => wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
+        57 => wire__crate__api__live__campus_info__load_demo_campus_card_balance_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        57 => wire__crate__api__live__cgyy__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
-        58 => wire__crate__api__mirror__load_demo_checkin_impl(port, ptr, rust_vec_len, data_len),
-        59 => {
+        58 => wire__crate__api__live__cgyy__load_demo_cgyy_impl(port, ptr, rust_vec_len, data_len),
+        59 => wire__crate__api__mirror__load_demo_checkin_impl(port, ptr, rust_vec_len, data_len),
+        60 => {
             wire__crate__api__mirror__load_demo_checkin_qr_impl(port, ptr, rust_vec_len, data_len)
         }
-        60 => {
+        61 => {
             wire__crate__api__mirror__load_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
-        61 => wire__crate__api__mirror__load_demo_grades_impl(port, ptr, rust_vec_len, data_len),
-        62 => wire__crate__api__live__graduate__load_demo_graduate_impl(
+        62 => wire__crate__api__mirror__load_demo_grades_impl(port, ptr, rust_vec_len, data_len),
+        63 => wire__crate__api__live__graduate__load_demo_graduate_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        63 => wire__crate__api__live__graduate__load_demo_graduate_status_impl(
+        64 => wire__crate__api__live__graduate__load_demo_graduate_status_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        64 => wire__crate__api__mirror__load_demo_homework_impl(port, ptr, rust_vec_len, data_len),
-        65 => wire__crate__api__mirror__load_demo_library_impl(port, ptr, rust_vec_len, data_len),
-        66 => wire__crate__api__live__library__load_demo_library_history_impl(
+        65 => wire__crate__api__mirror__load_demo_homework_impl(port, ptr, rust_vec_len, data_len),
+        66 => wire__crate__api__mirror__load_demo_library_impl(port, ptr, rust_vec_len, data_len),
+        67 => wire__crate__api__live__library__load_demo_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        67 => wire__crate__api__live__library__load_demo_library_stats_impl(
+        68 => wire__crate__api__live__library__load_demo_library_stats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        68 => wire__crate__api__live__campus_info__load_demo_notices_impl(
+        69 => wire__crate__api__live__campus_info__load_demo_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        69 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
-        70 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
-        71 => wire__crate__api__live__finance__load_finance_incomes_impl(
+        70 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
+        71 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
+        72 => wire__crate__api__live__finance__load_finance_incomes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        72 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
+        73 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__live__academic__load_grade_terms_impl(
+        74 => wire__crate__api__live__academic__load_grade_terms_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
-        75 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
+        75 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
+        76 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        76 => wire__crate__api__live__graduate__load_graduate_part_impl(
+        77 => wire__crate__api__live__graduate__load_graduate_part_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => {
+        78 => {
             wire__crate__api__live__homework__load_homework_impl(port, ptr, rust_vec_len, data_len)
         }
-        78 => wire__crate__api__live__homework__load_homework_detail_impl(
+        79 => wire__crate__api__live__homework__load_homework_detail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        79 => wire__crate__api__live__library__load_library_areas_impl(
+        80 => wire__crate__api__live__library__load_library_areas_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        80 => wire__crate__api__live__library__load_library_bookings_impl(
+        81 => wire__crate__api__live__library__load_library_bookings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__live__public_catalog__load_library_books_impl(
+        82 => wire__crate__api__live__public_catalog__load_library_books_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => wire__crate__api__live__library__load_library_history_impl(
+        83 => wire__crate__api__live__library__load_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        83 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
+        84 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__live__library_loans__load_library_loans_impl(
+        85 => wire__crate__api__live__library_loans__load_library_loans_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__live__library__load_library_seats_impl(
+        86 => wire__crate__api__live__library__load_library_seats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => wire__crate__api__live__library__load_library_slots_impl(
+        87 => wire__crate__api__live__library__load_library_slots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        87 => wire__crate__api__live__library__load_library_stats_impl(
+        88 => wire__crate__api__live__library__load_library_stats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => wire__crate__api__live__library__load_library_venues_impl(
+        89 => wire__crate__api__live__library__load_library_venues_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        89 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
+        90 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => wire__crate__api__live__network_account__load_network_account_impl(
+        91 => wire__crate__api__live__network_account__load_network_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        91 => wire__crate__api__live__campus_info__load_notices_impl(
+        92 => wire__crate__api__live__campus_info__load_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
-        93 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
-        94 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
-        95 => {
+        93 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
+        94 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
+        95 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
+        96 => {
             wire__crate__api__live__academic__load_schedule_impl(port, ptr, rust_vec_len, data_len)
         }
-        96 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
+        97 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        97 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
+        98 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        98 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
-        99 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
-        100 => {
+        99 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
+        100 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
+        101 => {
             wire__crate__api__live__bhpan__move_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        101 => {
+        102 => {
             wire__crate__api__live__bhpan__open_bhpan_share_impl(port, ptr, rust_vec_len, data_len)
         }
-        102 => wire__crate__api__live__homework__pending_homework_submissions_impl(
+        103 => wire__crate__api__live__homework__pending_homework_submissions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        103 => wire__crate__api__live__library__perform_library_action_impl(
+        104 => wire__crate__api__live__library__perform_library_action_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        106 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
+        107 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => {
+        108 => {
             wire__crate__api__mirror__query_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
-        108 => wire__crate__api__live__read_background_reminders_impl(
+        109 => wire__crate__api__live__read_background_reminders_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        109 => wire__crate__api__live__homework__reconcile_homework_file_impl(
+        110 => wire__crate__api__live__homework__reconcile_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        110 => {
+        111 => {
             wire__crate__api__live__bhpan__rename_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        111 => wire__crate__api__live__library__reserve_library_seat_impl(
+        112 => wire__crate__api__live__library__reserve_library_seat_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        112 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
+        113 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        113 => wire__crate__api__live__library__resolve_library_qr_impl(
+        114 => wire__crate__api__live__library__resolve_library_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        114 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
-        115 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
+        115 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
+        116 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        116 => wire__crate__api__live__bhpan__search_bhpan_files_impl(
+        117 => wire__crate__api__live__bhpan__search_bhpan_files_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        117 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
-        118 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
-        119 => {
+        118 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
+        119 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
+        120 => wire__crate__api__live__upload_buffer__start_upload_buffer_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        121 => {
             wire__crate__api__live__bhpan__stat_bhpan_dir_impl(port, ptr, rust_vec_len, data_len)
         }
-        121 => wire__crate__api__live__homework__submit_homework_file_impl(
+        123 => wire__crate__api__live__homework__submit_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        122 => wire__crate__api__live__bhpan__suggest_bhpan_name_impl(
+        124 => wire__crate__api__live__bhpan__suggest_bhpan_name_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        123 => {
+        125 => {
             wire__crate__api__live__switch_verified_route_impl(port, ptr, rust_vec_len, data_len)
         }
-        124 => {
+        126 => {
             wire__crate__api__live__bhpan__upload_bhpan_file_impl(port, ptr, rust_vec_len, data_len)
         }
-        125 => wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
+        127 => wire__crate__api__live__upload_buffer__upload_buffer_to_bhpan_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        126 => wire__crate__api__live__homework__upload_homework_file_impl(
+        128 => wire__crate__api__live__upload_buffer__upload_buffer_to_cloud_print_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        127 => wire__crate__api__live__verify_credential_storage_impl(
+        129 => wire__crate__api__live__upload_buffer__upload_buffer_to_homework_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        130 => wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        131 => wire__crate__api__live__homework__upload_homework_file_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        132 => wire__crate__api__live__verify_credential_storage_impl(
             port,
             ptr,
             rust_vec_len,
@@ -11017,29 +11321,44 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        3 => wire__crate__api__rules__checkin_sign_in_window_impl(ptr, rust_vec_len, data_len),
-        4 => wire__crate__api__rules__classify_homework_deadline_impl(ptr, rust_vec_len, data_len),
-        36 => wire__crate__api__live__library_loans__library_loans_portal_url_impl(
+        4 => wire__crate__api__rules__checkin_sign_in_window_impl(ptr, rust_vec_len, data_len),
+        5 => wire__crate__api__rules__classify_homework_deadline_impl(ptr, rust_vec_len, data_len),
+        37 => wire__crate__api__live__library_loans__library_loans_portal_url_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        104 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
+        105 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        105 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
+        106 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        120 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
+        122 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
 
 // Section: rust2dart
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<UploadBuffer> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<UploadBuffer> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<UploadBuffer>> for UploadBuffer {
+    fn into_into_dart(self) -> FrbWrapper<UploadBuffer> {
+        self.into()
+    }
+}
 
 // Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::live::graduate::AcademicDataDto {
@@ -15712,6 +16031,24 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::updates::UpdateSummaryD
     }
 }
 
+impl SseEncode for UploadBuffer {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
 impl SseEncode for String {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -19491,6 +19828,16 @@ impl SseEncode for crate::api::live::updates::UpdateSummaryDto {
     }
 }
 
+impl SseEncode for usize {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer
+            .cursor
+            .write_u64::<NativeEndian>(self as _)
+            .unwrap();
+    }
+}
+
 #[cfg(not(target_family = "wasm"))]
 mod io {
     // This file is automatically generated, so please do not edit it.
@@ -19499,6 +19846,7 @@ mod io {
     // Section: imports
 
     use super::*;
+    use crate::api::live::upload_buffer::*;
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
@@ -19508,6 +19856,20 @@ mod io {
     // Section: boilerplate
 
     flutter_rust_bridge::frb_generated_boilerplate_io!();
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ginkgo_mirror_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUploadBuffer(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_ginkgo_mirror_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerUploadBuffer(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<UploadBuffer>>::decrement_strong_count(ptr as _);
+    }
 }
 #[cfg(not(target_family = "wasm"))]
 pub use io::*;

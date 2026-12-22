@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart' show TargetPlatform;
 
 import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 
 /// Official portal link key registered in `student_services.rs`.
 const String kBhpanOfficialServiceId = 'official-bhpan';
@@ -79,6 +80,14 @@ enum BhpanSortField {
 
   const BhpanSortField(this.label);
   final String label;
+}
+
+List<BhpanItem> filterBhpanItems(List<BhpanItem> items, String filter) {
+  final needle = filter.trim().toLowerCase();
+  if (needle.isEmpty) return items;
+  return items
+      .where((item) => item.name.toLowerCase().contains(needle))
+      .toList(growable: false);
 }
 
 /// Sorts BUAA Cloud Drive items with folders always preceding files.
@@ -423,8 +432,14 @@ BhpanParsedShareInput? parseBhpanShareInput(
   final start = text.indexOf('https://');
   if (start < 0) return null;
   final tail = text.substring(start);
-  final stopMatch = RegExp(r'[\s，。；！？）)\]】>"' "'" r']').firstMatch(tail);
-  final candidate = stopMatch == null ? tail : tail.substring(0, stopMatch.start);
+  final stopMatch = RegExp(
+    r'[\s，。；！？）)\]】>"'
+    "'"
+    r']',
+  ).firstMatch(tail);
+  final candidate = stopMatch == null
+      ? tail
+      : tail.substring(0, stopMatch.start);
 
   final afterScheme = candidate.substring('https://'.length);
   final slash = afterScheme.indexOf('/');
@@ -445,9 +460,8 @@ BhpanParsedShareInput? parseBhpanShareInput(
 }
 
 String? _extractSharePassword(String text) {
-  final match = RegExp(
-    r'(?:提取码|访问码|密码)[\s:：=为]*([A-Za-z0-9_-]{1,32})',
-  ).firstMatch(text);
+  final match = RegExp(r'(?:提取码|访问码|密码)[\s:：=为]*([A-Za-z0-9_-]{1,32})')
+      .firstMatch(text);
   return match?.group(1);
 }
 
@@ -488,8 +502,8 @@ String formatBhpanTimestamp(int? epochSeconds) {
 }
 
 String bhpanFailureMessage(FailureCode code) => switch (code) {
-  FailureCode.sessionExpired || FailureCode.moduleAuthRequired =>
-    '北航云盘登录已失效，请重新登录直连会话后重试。',
+  FailureCode.sessionExpired ||
+  FailureCode.moduleAuthRequired => '北航云盘登录已失效，请重新登录直连会话后重试。',
   FailureCode.accessPolicyDenied => '当前路线或权限限制访问北航云盘，请确认已使用直连模式。',
   FailureCode.changedResponse => '北航云盘返回结构发生变化，请稍后更新客户端或前往网页端核对。',
   FailureCode.businessRejected => '北航云盘拒绝了本次操作，请核对目标、权限或同名冲突。',
@@ -563,6 +577,19 @@ abstract interface class BhpanGateway {
     required BhpanScope scope,
     required String name,
     required Uint8List bytes,
+    BhpanUploadProgressCallback? onProgress,
+    bool Function()? isCancelled,
+  });
+}
+
+/// Optional native path for large uploads. Byte-only gateways remain supported.
+abstract interface class BufferedBhpanGateway
+    implements BhpanGateway, UploadBufferFactory {
+  Future<MutationResponse> uploadBhpanFilePayload({
+    required String parentId,
+    required BhpanScope scope,
+    required String name,
+    required UploadPayload payload,
     BhpanUploadProgressCallback? onProgress,
     bool Function()? isCancelled,
   });

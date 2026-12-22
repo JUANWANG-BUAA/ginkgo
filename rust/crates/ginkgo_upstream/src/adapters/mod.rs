@@ -18,6 +18,7 @@ pub mod library_http;
 #[cfg(feature = "network")]
 pub mod reqwest_transport;
 pub mod schedule_http;
+mod upload_body;
 
 pub mod graduate_http;
 

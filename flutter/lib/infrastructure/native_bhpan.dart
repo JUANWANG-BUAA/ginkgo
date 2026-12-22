@@ -2,8 +2,11 @@ import 'dart:typed_data';
 
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
+import 'package:ginkgo_mirror/infrastructure/native_upload_buffer.dart';
+import 'package:ginkgo_mirror/src/rust/api/live/upload_buffer.dart' as staging;
 import 'package:ginkgo_mirror/src/rust/api/live/bhpan.dart' as live;
 
 live.BhpanRootKindDto _encodeRootKind(BhpanRootKind kind) => switch (kind) {
@@ -145,7 +148,7 @@ BhpanDownloadRead decodeBhpanDownload(live.BhpanDownloadResponse response) =>
       failure: response.failure,
     );
 
-mixin NativeBhpan implements BhpanGateway {
+mixin NativeBhpan implements BufferedBhpanGateway {
   String? get expectedAccount;
   String? studentServiceUrl(String id);
 
@@ -503,6 +506,23 @@ mixin NativeBhpan implements BhpanGateway {
     required Uint8List bytes,
     BhpanUploadProgressCallback? onProgress,
     bool Function()? isCancelled,
+  }) => uploadBhpanFilePayload(
+    parentId: parentId,
+    scope: scope,
+    name: name,
+    payload: MemoryPayload(bytes),
+    onProgress: onProgress,
+    isCancelled: isCancelled,
+  );
+
+  @override
+  Future<MutationResponse> uploadBhpanFilePayload({
+    required String parentId,
+    required BhpanScope scope,
+    required String name,
+    required UploadPayload payload,
+    BhpanUploadProgressCallback? onProgress,
+    bool Function()? isCancelled,
   }) async {
     final owner = expectedAccount;
     if (owner == null || owner.isEmpty) {
@@ -516,30 +536,34 @@ mixin NativeBhpan implements BhpanGateway {
     }
     final channel = selectBhpanUploadChannel(
       scope: scope,
-      bytes: bytes.length,
+      bytes: payload.length,
       fastMatch: false,
     );
-    onProgress?.call(
-      BhpanTransferPhase.uploading,
-      0,
-      bytes.length,
-      channel,
-    );
+    onProgress?.call(BhpanTransferPhase.uploading, 0, payload.length, channel);
     try {
       final response = await boundedNativeWrite(
-        () => live.uploadBhpanFile(
-          expectedAccount: owner,
-          parentId: parentId,
-          scope: _encodeScope(scope),
-          name: name,
-          bytes: bytes,
-        ),
+        () => switch (payload) {
+          MemoryPayload(:final bytes) => live.uploadBhpanFile(
+            expectedAccount: owner,
+            parentId: parentId,
+            scope: _encodeScope(scope),
+            name: name,
+            bytes: bytes,
+          ),
+          BufferedPayload(:final sink) => staging.uploadBufferToBhpan(
+            expectedAccount: owner,
+            parentId: parentId,
+            scope: _encodeScope(scope),
+            name: name,
+            buffer: (sink as NativeUploadSink).buffer,
+          ),
+        },
       );
       if (response.state == 'accepted') {
         onProgress?.call(
           BhpanTransferPhase.completed,
-          bytes.length,
-          bytes.length,
+          payload.length,
+          payload.length,
           channel,
         );
       }

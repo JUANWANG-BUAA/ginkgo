@@ -483,15 +483,11 @@ pub async fn upload_file<T: HttpTransport + Sync>(
     };
 
     let boundary = format!("ginkgo-print-{:032x}", rand::random::<u128>());
-    let mut body = Vec::with_capacity(bytes.len() + 1024);
-    body.extend_from_slice(
-        format!(
+    let prefix = format!(
             "--{boundary}\r\nContent-Disposition: form-data; name=\"szPath\"; filename=\"{upload_name}\"\r\nContent-Type: {upload_mime}\r\n\r\n"
-        )
-        .as_bytes(),
-    );
-    body.append(&mut bytes);
-    body.extend_from_slice(b"\r\n");
+        );
+    let mut trailer = Vec::with_capacity(1024);
+    trailer.extend_from_slice(b"\r\n");
 
     let paper_str = paper.wire_code().to_string();
     let from_str = from.to_string();
@@ -506,15 +502,16 @@ pub async fn upload_file<T: HttpTransport + Sync>(
         ("dwCopies", copies_str.as_str()),
         ("BackURL", back_url.as_str()),
     ] {
-        body.extend_from_slice(
+        trailer.extend_from_slice(
             format!(
                 "--{boundary}\r\nContent-Disposition: form-data; name=\"{key}\"\r\n\r\n{value}\r\n"
             )
             .as_bytes(),
         );
     }
-    body.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
+    trailer.extend_from_slice(format!("--{boundary}--\r\n").as_bytes());
 
+    let body = super::upload_body::wrap(bytes, prefix.as_bytes(), &trailer);
     let origin_header = if mode == RouteMode::WebVpn {
         format!("https://{}", webvpn::GATEWAY_HOST)
     } else {

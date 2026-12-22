@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 
 /// Business-only capability, independent from school endpoints and AcademicGateway.
 abstract interface class HomeworkFilesGateway {
@@ -127,4 +128,14 @@ class HomeworkFileDownload {
   const HomeworkFileDownload(this.name, this.bytes);
   final String name;
   final Uint8List bytes;
+}
+
+/// Optional native path for large uploads. Byte-only gateways remain supported.
+abstract interface class BufferedHomeworkFilesGateway
+    implements HomeworkFilesGateway, UploadBufferFactory {
+  Future<HomeworkFileReceipt> uploadHomeworkFilePayload(
+    String assignmentId,
+    String name,
+    UploadPayload payload,
+  );
 }

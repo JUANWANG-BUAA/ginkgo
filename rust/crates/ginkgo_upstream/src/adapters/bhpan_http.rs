@@ -1220,7 +1220,7 @@ pub async fn upload_file<T: HttpTransport + Sync>(
         };
 
         let (boundary, multipart_body) =
-            build_multipart_upload(&begin_auth.form_fields, name, &bytes);
+            build_multipart_upload(&begin_auth.form_fields, name, bytes);
         let mut obj_req = HttpRequest::new(HttpMethod::Post, object_url).header(
             "Content-Type",
             &format!("multipart/form-data; boundary={boundary}"),
@@ -1277,43 +1277,58 @@ pub async fn upload_file<T: HttpTransport + Sync>(
 fn build_multipart_upload(
     form_fields: &[(String, String)],
     file_name: &str,
-    bytes: &[u8],
+    bytes: Vec<u8>,
 ) -> (String, Vec<u8>) {
     let boundary = format!(
         "----GinkgoBhpan{:016x}{:016x}",
         rand::random::<u64>(),
         rand::random::<u64>()
     );
-    let mut body = Vec::with_capacity(bytes.len() + form_fields.len() * 64 + 256);
+    let mut prefix = Vec::with_capacity(form_fields.len() * 64 + 256);
 
     for (k, v) in form_fields {
         let escaped_k = k.replace('"', "_");
-        body.extend_from_slice(b"--");
-        body.extend_from_slice(boundary.as_bytes());
-        body.extend_from_slice(b"\r\nContent-Disposition: form-data; name=\"");
-        body.extend_from_slice(escaped_k.as_bytes());
-        body.extend_from_slice(b"\"\r\n\r\n");
-        body.extend_from_slice(v.as_bytes());
-        body.extend_from_slice(b"\r\n");
+        prefix.extend_from_slice(b"--");
+        prefix.extend_from_slice(boundary.as_bytes());
+        prefix.extend_from_slice(b"\r\nContent-Disposition: form-data; name=\"");
+        prefix.extend_from_slice(escaped_k.as_bytes());
+        prefix.extend_from_slice(b"\"\r\n\r\n");
+        prefix.extend_from_slice(v.as_bytes());
+        prefix.extend_from_slice(b"\r\n");
     }
 
     let safe_name = file_name.replace(['"', '\r', '\n'], "_");
-    body.extend_from_slice(b"--");
-    body.extend_from_slice(boundary.as_bytes());
-    body.extend_from_slice(b"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"");
-    body.extend_from_slice(safe_name.as_bytes());
-    body.extend_from_slice(b"\"\r\nContent-Type: application/octet-stream\r\n\r\n");
-    body.extend_from_slice(bytes);
-    body.extend_from_slice(b"\r\n--");
-    body.extend_from_slice(boundary.as_bytes());
-    body.extend_from_slice(b"--\r\n");
-
+    prefix.extend_from_slice(b"--");
+    prefix.extend_from_slice(boundary.as_bytes());
+    prefix.extend_from_slice(b"\r\nContent-Disposition: form-data; name=\"file\"; filename=\"");
+    prefix.extend_from_slice(safe_name.as_bytes());
+    prefix.extend_from_slice(b"\"\r\nContent-Type: application/octet-stream\r\n\r\n");
+    let trailer = format!("\r\n--{boundary}--\r\n");
+    let body = super::upload_body::wrap(bytes, &prefix, trailer.as_bytes());
     (boundary, body)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn upload_envelope_preserves_binary_payload_and_reuses_spare_capacity() {
+        let mut bytes = Vec::with_capacity(65536);
+        let data = [0, 255, 13, 10, 34, 0];
+        bytes.extend_from_slice(&data);
+        let allocation = bytes.as_ptr();
+        let (boundary, body) =
+            build_multipart_upload(&[("x".into(), "value".into())], "试验.bin", bytes);
+        let mut expected = format!(
+            "--{boundary}\r\nContent-Disposition: form-data; name=\"x\"\r\n\r\nvalue\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"file\"; filename=\"试验.bin\"\r\nContent-Type: application/octet-stream\r\n\r\n"
+        ).into_bytes();
+        expected.extend_from_slice(&data);
+        expected.extend_from_slice(format!("\r\n--{boundary}--\r\n").as_bytes());
+        assert_eq!(body, expected);
+        assert_eq!(body.as_ptr(), allocation);
+    }
+
     use crate::foundation::mutex::Mutex;
     use std::collections::VecDeque;
 

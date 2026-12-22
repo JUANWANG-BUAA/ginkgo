@@ -31,6 +31,7 @@ import 'native_library_loans.dart';
 import 'native_network_account.dart';
 import 'native_reminder_planning.dart';
 import 'native_saved_credential.dart';
+import 'native_upload_buffer.dart';
 import 'offline_cache_store.dart';
 import 'widget_sync.dart';
 
@@ -39,6 +40,7 @@ import 'widget_sync.dart';
 /// in one place while delegating each school domain to its dedicated mixin.
 final class NativeMirrorService
     with
+        NativeUploadBuffers,
         NativeAcademic,
         NativeCgyyBykc,
         NativeGraduate,
@@ -69,11 +71,16 @@ final class NativeMirrorService
         HomeworkFilesGateway,
         CareerEventsGateway,
         CampusActivitiesGateway,
-        GraduateCreditMapGateway {
+        GraduateCreditMapGateway,
+        DiscardableCacheOwner {
   const NativeMirrorService({
     this.expectedAccount,
     this.offlineFastPath = false,
   });
+
+  @override
+  Future<void> releaseCachedData() =>
+      OfflineCacheStore.shared.releaseCachedData();
 
   @override
   final String? expectedAccount;

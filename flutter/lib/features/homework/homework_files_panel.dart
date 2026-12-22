@@ -1,9 +1,9 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/file_actions.dart';
 import 'package:ginkgo_mirror/application/homework_files.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
@@ -168,13 +168,15 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
     final e = epoch;
     final gateway = widget.gateway;
     final id = widget.assignmentId;
+    UploadBufferLease? lease;
+    UploadPayload? payload;
     setState(() => busy = true);
     try {
       final file = await widget.pickFile();
       if (!current(e) || file == null) return;
       final length = await file.length();
       if (!current(e)) return;
-      if (length == 0 || length > d.limitBytes) {
+      if (length <= 0 || length > d.limitBytes) {
         setState(() {
           message = '文件为空或超过客户端大小限制';
           messageIsError = true;
@@ -191,22 +193,46 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
         });
         return;
       }
-      final Uint8List bytes = await file.readAsBytes();
-      if (!current(e)) return;
-      if (bytes.length != length ||
-          bytes.isEmpty ||
-          bytes.length > d.limitBytes) {
+      lease = UploadBufferLease.tryAcquire(length);
+      if (lease == null) {
         setState(() {
-          message = '读取期间文件已变化，请重新选择文件';
+          message = UploadBufferLease.busyMessage;
           messageIsError = true;
+          messageIsNeutral = false;
         });
         return;
       }
+      try {
+        payload = await prepareUpload(
+          file,
+          factory: gateway is BufferedHomeworkFilesGateway ? gateway : null,
+          size: length,
+          limit: d.limitBytes,
+          modified: await uploadModificationTime(file),
+          isCurrent: () => current(e),
+        );
+      } catch (_) {
+        if (current(e)) {
+          setState(() {
+            message = '无法读取文件或文件已变化，请重新选择文件';
+            messageIsError = true;
+            messageIsNeutral = false;
+          });
+        }
+        return;
+      }
+      if (!current(e)) return;
       setState(() => receipt = null);
-      final result = await gateway.uploadHomeworkFile(id, file.name, bytes);
+      final result = gateway is BufferedHomeworkFilesGateway
+          ? await gateway.uploadHomeworkFilePayload(id, file.name, payload)
+          : await gateway.uploadHomeworkFile(
+              id,
+              file.name,
+              (payload as MemoryPayload).bytes,
+            );
       if (result.handle.isEmpty ||
           result.name.isEmpty ||
-          result.size != bytes.length) {
+          result.size != length) {
         throw StateError('上传回执无效');
       }
       if (current(e)) {
@@ -226,6 +252,8 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
         });
       }
     } finally {
+      payload?.dispose();
+      lease?.release();
       if (current(e)) setState(() => busy = false);
     }
   }
@@ -297,7 +325,8 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       message = known
           ? result.message
           : '${result.message}\n提交结果仍未知，只能回查，勿重复提交。';
-      messageIsError = result.state == 'rejected' || result.state == 'notSubmitted';
+      messageIsError =
+          result.state == 'rejected' || result.state == 'notSubmitted';
       messageIsNeutral = false;
       if (known) {
         pending = pending.where((p) => p.handle != handle).toList();
@@ -431,10 +460,7 @@ class _HomeworkFilesPanelState extends State<HomeworkFilesPanel> {
       ),
       children: [
         if (busy && !confirming)
-          const GinkgoLoadingView(
-            label: '正在读取附件与提交记录…',
-            compact: true,
-          ),
+          const GinkgoLoadingView(label: '正在读取附件与提交记录…', compact: true),
         if (showMissingDataBanner)
           InlineStatusBanner(
             message: message ?? '附件及提交信息加载失败，请重试或前往官网',

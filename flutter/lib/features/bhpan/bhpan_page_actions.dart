@@ -11,7 +11,7 @@ import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_sheets.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_transfer_controller.dart'
-    show BhpanUploadMetadata, inspectBhpanUpload, readBhpanLocalUpload;
+    show BhpanUploadMetadata, inspectBhpanUpload, prepareBhpanLocalUpload;
 import 'package:ginkgo_mirror/widgets/mutation_dialog.dart';
 
 /// Orchestrates modal dialogs and local file I/O actions for [BhpanPage].
@@ -169,38 +169,60 @@ class BhpanPageActions {
     var lastFailedInUpload = false;
     for (final (file, metadata) in selection) {
       if (!valid()) return;
-      final prepared = await readBhpanLocalUpload(
-        file,
-        selection: metadata,
-        isCurrent: valid,
-      );
-      if (!valid()) return;
-      if (prepared.error != null || prepared.bytes == null) {
-        lastFailedInUpload = false;
+      final readable =
+          metadata.size > 0 && metadata.size <= kBhpanSingleUploadMaxBytes;
+      final lease = readable
+          ? UploadBufferLease.tryAcquire(metadata.size)
+          : null;
+      if (readable && lease == null) {
         failures.add((
           state: 'notSubmitted',
-          message: prepared.error ?? '无法读取“${file.name}”',
+          message: '${file.name}：${UploadBufferLease.busyMessage}',
         ));
+        lastFailedInUpload = false;
         continue;
       }
-      final resp = await current.uploadFile(
-        name: prepared.name,
-        bytes: prepared.bytes!,
-        targetFolderId: targetFolderId,
-        targetScope: targetScope,
-      );
-      if (current.activeTransfer?.phase == BhpanTransferPhase.cancelled) {
-        lastFailedInUpload = false;
-        break;
-      }
-      if (resp.state != 'accepted') {
-        lastFailedInUpload = true;
-        failures.add((
-          state: resp.state,
-          message: '${prepared.name}：${resp.message}',
-        ));
-      } else {
-        lastFailedInUpload = false;
+      UploadPayload? payload;
+      try {
+        final gateway = current.gateway;
+        final prepared = await prepareBhpanLocalUpload(
+          file,
+          factory: gateway is BufferedBhpanGateway ? gateway : null,
+          selection: metadata,
+          isCurrent: valid,
+        );
+        payload = prepared.payload;
+        if (!valid()) return;
+        if (prepared.error != null || payload == null) {
+          lastFailedInUpload = false;
+          failures.add((
+            state: 'notSubmitted',
+            message: prepared.error ?? '无法读取“${file.name}”',
+          ));
+          continue;
+        }
+        final resp = await current.uploadPayload(
+          name: prepared.name,
+          payload: payload,
+          targetFolderId: targetFolderId,
+          targetScope: targetScope,
+        );
+        if (current.activeTransfer?.phase == BhpanTransferPhase.cancelled) {
+          lastFailedInUpload = false;
+          break;
+        }
+        if (resp.state != 'accepted') {
+          lastFailedInUpload = true;
+          failures.add((
+            state: resp.state,
+            message: '${prepared.name}：${resp.message}',
+          ));
+        } else {
+          lastFailedInUpload = false;
+        }
+      } finally {
+        payload?.dispose();
+        lease?.release();
       }
     }
     // Single failure already surfaced by the active upload transfer banner

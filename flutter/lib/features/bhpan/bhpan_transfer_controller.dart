@@ -28,6 +28,25 @@ Future<({String name, Uint8List? bytes, String? error})> readBhpanLocalUpload(
   BhpanUploadMetadata? selection,
   bool Function()? isCurrent,
 }) async {
+  final r = await prepareBhpanLocalUpload(
+    file,
+    selection: selection,
+    isCurrent: isCurrent,
+  );
+  return (
+    name: r.name,
+    bytes: (r.payload as MemoryPayload?)?.bytes,
+    error: r.error,
+  );
+}
+
+Future<({String name, UploadPayload? payload, String? error})>
+prepareBhpanLocalUpload(
+  XFile file, {
+  UploadBufferFactory? factory,
+  BhpanUploadMetadata? selection,
+  bool Function()? isCurrent,
+}) async {
   final fileName = file.name.trim();
   try {
     final metadata = selection ?? await inspectBhpanUpload(file);
@@ -35,22 +54,23 @@ Future<({String name, Uint8List? bytes, String? error})> readBhpanLocalUpload(
     if (size > kBhpanSingleUploadMaxBytes) {
       return (
         name: fileName,
-        bytes: null,
+        payload: null,
         error: '“$fileName”超过单次上传上限（100 MiB）',
       );
     }
-    final bytes = await readConfirmedUpload(
+    final payload = await prepareUpload(
       file,
+      factory: factory,
       size: size,
       limit: kBhpanSingleUploadMaxBytes,
       modified: metadata.modified,
       isCurrent: isCurrent ?? () => true,
     );
-    return (name: fileName, bytes: bytes, error: null);
+    return (name: fileName, payload: payload, error: null);
   } catch (_) {
     return (
       name: fileName,
-      bytes: null,
+      payload: null,
       error: '无法读取本地文件“$fileName”，文件可能已变化，请检查权限或重新选择',
     );
   }
@@ -107,7 +127,7 @@ class BhpanTransferController extends SafeChangeNotifier {
     required String folderId,
     required BhpanScope scope,
     required String name,
-    required Uint8List bytes,
+    required UploadPayload payload,
   }) async {
     final currentGateway = gateway;
     if (currentGateway == null || hasRunningTransfer) {
@@ -131,36 +151,53 @@ class BhpanTransferController extends SafeChangeNotifier {
       isUpload: true,
       phase: BhpanTransferPhase.queued,
       transferredBytes: 0,
-      totalBytes: bytes.length,
+      totalBytes: payload.length,
       canCancel: canCancel,
     );
     notifyListeners();
 
     MutationResponse response;
     try {
-      response = await currentGateway.uploadBhpanFile(
-        parentId: folderId,
-        scope: scope,
-        name: name,
-        bytes: bytes,
-        isCancelled: canCancel
-            ? () => cancelToken.cancelled || isDisposed
-            : null,
-        onProgress: (phase, transferred, total, channel) {
-          if (isDisposed ||
-              (canCancel && cancelToken.cancelled) ||
-              _activeTransfer?.id != taskId) {
-            return;
-          }
-          _activeTransfer = _activeTransfer!.copyWith(
-            phase: phase,
-            transferredBytes: transferred,
-            totalBytes: total,
-            channel: channel,
-          );
-          notifyListeners();
-        },
-      );
+      void progress(
+        BhpanTransferPhase phase,
+        int transferred,
+        int total,
+        BhpanUploadChannel channel,
+      ) {
+        if (isDisposed ||
+            (canCancel && cancelToken.cancelled) ||
+            _activeTransfer?.id != taskId) {
+          return;
+        }
+        _activeTransfer = _activeTransfer!.copyWith(
+          phase: phase,
+          transferredBytes: transferred,
+          totalBytes: total,
+          channel: channel,
+        );
+        notifyListeners();
+      }
+
+      final cancelled = canCancel
+          ? () => cancelToken.cancelled || isDisposed
+          : null;
+      response = currentGateway is BufferedBhpanGateway
+          ? await currentGateway.uploadBhpanFilePayload(
+              parentId: folderId,
+              scope: scope,
+              name: name,
+              payload: payload,
+              onProgress: progress,
+              isCancelled: cancelled,
+            )
+          : await currentGateway.uploadBhpanFile(
+              parentId: folderId,
+              scope: scope,
+              name: name,
+              bytes: (payload as MemoryPayload).bytes,
+              onProgress: progress,
+              isCancelled: cancelled,
+            );
     } catch (_) {
       response = const MutationResponse(
         state: 'uncertain',
@@ -194,7 +231,7 @@ class BhpanTransferController extends SafeChangeNotifier {
     _activeTransfer = _activeTransfer?.copyWith(
       phase: finalPhase,
       transferredBytes: finalPhase == BhpanTransferPhase.completed
-          ? bytes.length
+          ? payload.length
           : _activeTransfer!.transferredBytes,
       message: honorCancel ? '已取消上传' : response.message,
     );

@@ -2,8 +2,11 @@ import 'dart:typed_data';
 
 import 'package:ginkgo_mirror/application/cloud_print.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
+import 'package:ginkgo_mirror/application/upload_file.dart';
 import 'package:ginkgo_mirror/application/service_health.dart';
 import 'package:ginkgo_mirror/infrastructure/native_command.dart';
+import 'package:ginkgo_mirror/infrastructure/native_upload_buffer.dart';
+import 'package:ginkgo_mirror/src/rust/api/live/upload_buffer.dart' as staging;
 import 'package:ginkgo_mirror/src/rust/api/live/cloud_print.dart' as live;
 
 live.CloudPrintOptionsDto _encodeOptions(CloudPrintOptions options) =>
@@ -83,7 +86,7 @@ CloudPrintStationsRead decodeCloudPrintStations(
   failureDetail: response.failureDetail,
 );
 
-mixin NativeCloudPrint implements CloudPrintGateway {
+mixin NativeCloudPrint implements BufferedCloudPrintGateway {
   String? get expectedAccount;
 
   @override
@@ -151,6 +154,17 @@ mixin NativeCloudPrint implements CloudPrintGateway {
     required String name,
     required Uint8List bytes,
     required CloudPrintOptions options,
+  }) => uploadCloudPrintFilePayload(
+    name: name,
+    payload: MemoryPayload(bytes),
+    options: options,
+  );
+
+  @override
+  Future<MutationResponse> uploadCloudPrintFilePayload({
+    required String name,
+    required UploadPayload payload,
+    required CloudPrintOptions options,
   }) async {
     final owner = expectedAccount;
     if (owner == null || owner.isEmpty) {
@@ -161,12 +175,20 @@ mixin NativeCloudPrint implements CloudPrintGateway {
     }
     try {
       return await boundedNativeWrite(
-        () => live.uploadCloudPrintFile(
-          expectedAccount: owner,
-          name: name,
-          bytes: bytes,
-          options: _encodeOptions(options),
-        ),
+        () => switch (payload) {
+          MemoryPayload(:final bytes) => live.uploadCloudPrintFile(
+            expectedAccount: owner,
+            name: name,
+            bytes: bytes,
+            options: _encodeOptions(options),
+          ),
+          BufferedPayload(:final sink) => staging.uploadBufferToCloudPrint(
+            expectedAccount: owner,
+            name: name,
+            buffer: (sink as NativeUploadSink).buffer,
+            options: _encodeOptions(options),
+          ),
+        },
       );
     } catch (_) {
       return const MutationResponse(

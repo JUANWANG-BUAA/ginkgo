@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 
 import 'package:cross_file/cross_file.dart';
 
@@ -380,7 +379,18 @@ class CloudPrintController extends SafeChangeNotifier {
       final fileOptions = file.validation.isImage
           ? snapshotOptions.copyWith(clearPageRange: true)
           : snapshotOptions;
-      final response = await _uploadOne(currentGateway, file, fileOptions);
+      final lease = UploadBufferLease.tryAcquire(file.size);
+      final MutationResponse response;
+      try {
+        response = lease == null
+            ? const MutationResponse(
+                state: 'notSubmitted',
+                message: UploadBufferLease.busyMessage,
+              )
+            : await _uploadOne(currentGateway, file, fileOptions);
+      } finally {
+        lease?.release();
+      }
       if (isDisposed) return;
 
       final record = CloudPrintUploadRecord(
@@ -418,10 +428,11 @@ class CloudPrintController extends SafeChangeNotifier {
     CloudPrintSelectedFile file,
     CloudPrintOptions options,
   ) async {
-    final Uint8List bytes;
+    final UploadPayload payload;
     try {
-      bytes = await readConfirmedUpload(
+      payload = await prepareUpload(
         file.source,
+        factory: target is BufferedCloudPrintGateway ? target : null,
         size: file.size,
         limit: kCloudPrintMaxBytes,
         modified: file.modified,
@@ -433,13 +444,20 @@ class CloudPrintController extends SafeChangeNotifier {
         message: '本地文件已变化或无法读取，请重新选择',
       );
     }
-    if (isDisposed) {
-      return const MutationResponse(state: 'notSubmitted', message: '页面已关闭');
-    }
     try {
+      if (isDisposed) {
+        return const MutationResponse(state: 'notSubmitted', message: '页面已关闭');
+      }
+      if (target is BufferedCloudPrintGateway) {
+        return await target.uploadCloudPrintFilePayload(
+          name: file.name,
+          payload: payload,
+          options: options,
+        );
+      }
       return await target.uploadCloudPrintFile(
         name: file.name,
-        bytes: bytes,
+        bytes: (payload as MemoryPayload).bytes,
         options: options,
       );
     } catch (_) {
@@ -447,6 +465,8 @@ class CloudPrintController extends SafeChangeNotifier {
         state: 'uncertain',
         message: '上传结果待核实，请刷新待打印列表确认后再决定是否重传',
       );
+    } finally {
+      payload.dispose();
     }
   }
 
