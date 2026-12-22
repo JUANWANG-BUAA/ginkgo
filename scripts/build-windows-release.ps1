@@ -29,7 +29,9 @@ try {
 $ErrorActionPreference = 'Stop'
 
 $bundle = (Resolve-Path (Join-Path $root 'flutter\build\windows\x64\runner\Release')).Path
-foreach ($relative in @('ginkgo_mirror.exe', 'ginkgo_flutter_bridge.dll', 'flutter_windows.dll', 'data\icudtl.dat', 'data\flutter_assets\AssetManifest.bin', 'data\app.so')) {
+Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $bundle -Force
+$requiredFiles = @('LICENSE', 'ginkgo_mirror.exe', 'ginkgo_flutter_bridge.dll', 'flutter_windows.dll', 'data\icudtl.dat', 'data\flutter_assets\AssetManifest.bin', 'data\app.so')
+foreach ($relative in $requiredFiles) {
   if (-not (Test-Path -LiteralPath (Join-Path $bundle $relative) -PathType Leaf)) {
     throw "Missing Windows release asset: $relative"
   }
@@ -66,13 +68,14 @@ if ($VerifyInstaller) {
   $installArgs = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="{0}"' -f $installDir))
   $proc = Start-Process -FilePath $destInstaller -ArgumentList $installArgs -Wait -PassThru
   if ($proc.ExitCode -ne 0) { throw "Installer verification failed ($($proc.ExitCode))" }
-  if (-not (Test-Path -LiteralPath (Join-Path $installDir 'ginkgo_mirror.exe') -PathType Leaf)) {
-    throw 'Installer verification did not place ginkgo_mirror.exe'
-  }
+  $missing = @($requiredFiles | Where-Object {
+    -not (Test-Path -LiteralPath (Join-Path $installDir $_) -PathType Leaf)
+  })
   $uninstaller = Join-Path $installDir 'unins000.exe'
   $uproc = Start-Process -FilePath $uninstaller -ArgumentList @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') -Wait -PassThru
   if ($uproc.ExitCode -ne 0) { throw "Uninstaller verification failed ($($uproc.ExitCode))" }
   Remove-Item -LiteralPath $installDir -Recurse -Force -ErrorAction SilentlyContinue
+  if ($missing.Count) { throw "Missing installed files: $missing" }
   Write-Host 'Verified installer silent install & uninstall round-trip.'
 }
 
@@ -84,6 +87,10 @@ Compress-Archive -Path (Join-Path $bundle '*') -DestinationPath $destZip -Compre
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::OpenRead($destZip)
 try {
+  $paths = @($archive.Entries | ForEach-Object { $_.FullName.Replace('/', '\') })
+  foreach ($relative in $requiredFiles) {
+    if ($paths -notcontains $relative) { throw "Missing portable ZIP file: $relative" }
+  }
   if ($archive.Entries.Count -lt 10) {
     throw "Windows release ZIP has too few entries: $($archive.Entries.Count)"
   }
