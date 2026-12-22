@@ -60,7 +60,7 @@ class _Printer with DemoCloudPrint {
 }
 
 Future<XFile> _file(Directory directory, String name, int size) async {
-  final path = '${directory.path}/$name';
+  final path = '${directory.path}${Platform.pathSeparator}$name';
   final fp = await File(path).open(mode: FileMode.write);
   try {
     await fp.writeByte(37);

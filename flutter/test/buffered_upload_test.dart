@@ -22,7 +22,7 @@ import 'package:ginkgo_mirror/src/rust/frb_generated.dart';
 const _size = 1024 * 1024 + 37;
 
 class _Provider extends XFile {
-  _Provider() : super('/synthetic/a.pdf');
+  _Provider() : super('synthetic${Platform.pathSeparator}a.pdf');
   DateTime modified = DateTime.utc(2026);
   int delta = 0;
   bool change = false;

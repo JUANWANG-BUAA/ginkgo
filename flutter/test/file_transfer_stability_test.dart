@@ -136,7 +136,7 @@ void main() {
   test('本地多块文件的字节顺序完整，确认后删除文件则停止读取', () async {
     final temp = await Directory.systemTemp.createTemp('ginkgo-upload-');
     addTearDown(() async => temp.delete(recursive: true));
-    final file = File('${temp.path}/synthetic.pdf');
+    final file = File('${temp.path}${Platform.pathSeparator}synthetic.pdf');
     final data = Uint8List.fromList(
       List.generate(256 * 1024 + 3, (i) => i % 251),
     );
@@ -198,7 +198,7 @@ void main() {
     final gateway = _Print();
     final c = CloudPrintController(gateway);
     addTearDown(c.dispose);
-    final file = _File('folder/one.pdf');
+    final file = _File('folder${Platform.pathSeparator}one.pdf');
     await c.addPickedFiles([file]);
     file.modified = DateTime.utc(2026, 12);
     await c.submitSelectedUploads();
@@ -207,7 +207,7 @@ void main() {
     expect(c.uploadRecords.single.state, 'notSubmitted');
   });
   test('云盘文件排队期间变化，不再沿用批次确认', () async {
-    final file = _File('folder/second.pdf');
+    final file = _File('folder${Platform.pathSeparator}second.pdf');
     final selection = await inspectBhpanUpload(file);
     file.declared = file.actual = 6;
     final result = await readBhpanLocalUpload(file, selection: selection);
