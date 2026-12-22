@@ -35,6 +35,7 @@ List<Widget> buildHomeworkListSlivers({
   required BuildContext context,
   required HomeworkResponse data,
   required List<HomeworkItem> visible,
+  required int matchingCount,
   required int unknown,
   required int filter,
   required bool includeTeaching,
@@ -54,6 +55,8 @@ List<Widget> buildHomeworkListSlivers({
   ValueChanged<HomeworkItem>? onSelectItem,
 }) {
   final hasSearch = search.trim().isNotEmpty;
+  final otherMatches = hasSearch && visible.isEmpty && matchingCount > 0;
+  final showAll = filter == 0 && !hasSearch && data.items.isNotEmpty;
   final dividerColor = GinkgoSurfaceTokens.dividerColor(context);
   final borderColor = GinkgoSurfaceTokens.borderColor(context);
   final bw = GinkgoSurfaceTokens.borderWidth;
@@ -71,6 +74,25 @@ List<Widget> buildHomeworkListSlivers({
   );
 
   return [
+    if (otherMatches)
+      SliverToBoxAdapter(
+        child: AppleSection(
+          compactHeader: true,
+          children: [
+            AppleListTile(
+              title: Text(
+                '查看全部 $matchingCount 项匹配作业',
+                style: TextStyle(
+                  color: CupertinoTheme.of(context).primaryColor,
+                ),
+              ),
+              subtitle: Text('「${homeworkFilterLabel(filter)}」中没有匹配项'),
+              trailing: const CupertinoListTileChevron(),
+              onTap: onShowAll,
+            ),
+          ],
+        ),
+      ),
     if (unknown > 0 || hasSearch || filter == 4)
       SliverToBoxAdapter(
         child: Padding(
@@ -101,32 +123,35 @@ List<Widget> buildHomeworkListSlivers({
           ),
         ),
       ),
-    SliverToBoxAdapter(
-      child: Padding(
-        padding: _countHeaderPadding,
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            Text(
-              '${visible.length} 项作业',
-              style: GinkgoTypography.footnote.copyWith(
-                fontWeight: FontWeight.w600,
-                fontFeatures: GinkgoTypography.tabularDigits,
-                color: CupertinoColors.secondaryLabel.resolveFrom(context),
-              ),
-            ),
-            if (filter == 2 && visible.isNotEmpty)
+    if (!otherMatches)
+      SliverToBoxAdapter(
+        child: Padding(
+          padding: _countHeaderPadding,
+          child: Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            spacing: GinkgoSpacing.sm,
+            runSpacing: GinkgoSpacing.xs,
+            children: [
               Text(
-                '仅显示尚未提交记录',
-                style: GinkgoTypography.caption.copyWith(
-                  color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                '${visible.length} 项作业',
+                style: GinkgoTypography.footnote.copyWith(
+                  fontWeight: FontWeight.w600,
+                  fontFeatures: GinkgoTypography.tabularDigits,
+                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
                 ),
               ),
-          ],
+              if (filter == 2 && visible.isNotEmpty)
+                Text(
+                  '仅显示尚未提交记录',
+                  style: GinkgoTypography.caption.copyWith(
+                    color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
-    ),
-    if (visible.isEmpty)
+    if (visible.isEmpty && !otherMatches)
       SliverToBoxAdapter(
         child: AppleEmptyState(
           icon: !includeTeaching && filter == 0 && !hasSearch
@@ -152,15 +177,11 @@ List<Widget> buildHomeworkListSlivers({
               : filter == 0 && data.items.isNotEmpty
               ? '当前没有待提交项，可切换到已提交或全部查看历史记录。'
               : '当前课程范围内没有对应作业。',
-          action: filter == 0 && !hasSearch && data.items.isNotEmpty
-              ? '查看全部作业'
-              : null,
-          onAction: filter == 0 && !hasSearch && data.items.isNotEmpty
-              ? onShowAll
-              : null,
+          action: showAll ? '查看全部作业' : null,
+          onAction: showAll ? onShowAll : null,
         ),
-      )
-    else
+      ),
+    if (visible.isNotEmpty)
       SliverList.builder(
         itemCount: entries.length,
         addAutomaticKeepAlives: false,
@@ -245,9 +266,8 @@ List<Widget> buildHomeworkListSlivers({
               child: DecoratedBox(
                 decoration: BoxDecoration(
                   color: selected
-                      ? CupertinoTheme.of(
-                          context,
-                        ).primaryColor.withValues(alpha: 0.10)
+                      ? CupertinoTheme.of(context).primaryColor
+                            .withValues(alpha: 0.10)
                       : GinkgoColors.secondaryGroupedBackground.resolveFrom(
                           context,
                         ),

@@ -225,26 +225,33 @@ token 层与视觉常量。
 
 - `abstract final class GinkgoMotion` — Motion tokens respecting system accessibility reduce-motion settings.
   <sub>class · design/tokens/motion.dart:4</sub>
-    - `static const Duration micro = Duration(milliseconds: 120);`  <sub>:6</sub>
-    - `static const Duration standard = Duration(milliseconds: 220);`  <sub>:7</sub>
-    - `static const Duration emphasize = Duration(milliseconds: 320);`  <sub>:8</sub>
-    - `static const Duration snappy = micro;`  <sub>:11</sub>
-    - `static const Duration quick = Duration(milliseconds: 150);`  <sub>:12</sub>
-    - `static const Duration normal = Duration(milliseconds: 180);`  <sub>:13</sub>
-    - `static const Duration smooth = Duration(milliseconds: 240);`  <sub>:14</sub>
-    - `static const Duration slow = Duration(milliseconds: 300);`  <sub>:15</sub>
-    - `static const Curve decelerate = Curves.easeOutCubic;`  <sub>:18</sub>
-    - `static const Curve standardCurve = Cubic(0.25, 0.1, 0.25, 1.0);`  <sub>:19</sub>
-    - `static const Curve spring = Cubic(0.22, 1.0, 0.36, 1.0);` — Crisp Apple ease-out spring curve with zero overshoot on layout/size.  <sub>:22</sub>
-    - `static const Curve easeOut = Curves.easeOut;`  <sub>:24</sub>
-    - `static const Curve easeInOut = Curves.easeInOut;`  <sub>:25</sub>
-    - `static const Curve easeIn = Curves.easeIn;`  <sub>:26</sub>
-    - `static const Curve swiftSpring = Cubic(0.2, 0.9, 0.3, 1.08);` — Soft tactile scale rebound with a small overshoot (scale-only, never size).  <sub>:29</sub>
-    - `static const Curve pressReturn = swiftSpring;`  <sub>:30</sub>
-    - `static const Curve gentleSpring = Curves.decelerate;` — Monotonic easing for content resizing.  <sub>:33</sub>
-    - `static Duration resolve(BuildContext context, Duration base) => …`  <sub>:35</sub>
-    - `static Duration duration(BuildContext context, int milliseconds) => …`  <sub>:38</sub>
-    - `static bool isReducedMotion(BuildContext context) => …`  <sub>:43</sub>
+    - `static const Duration pressIn = Duration(milliseconds: 80);`  <sub>:6</sub>
+    - `static const Duration release = Duration(milliseconds: 270);`  <sub>:7</sub>
+    - `static const Duration tab = Duration(milliseconds: 280);`  <sub>:8</sub>
+    - `static const Duration pane = Duration(milliseconds: 260);`  <sub>:9</sub>
+    - `static const Curve disclosure = Cubic(0.32, 0.02, 0.18, 1);`  <sub>:10</sub>
+    - `static const Curve glide = Cubic(0.22, 0.72, 0.24, 1);`  <sub>:11</sub>
+    - `static const Curve rebound = Cubic(0.22, 1.38, 0.36, 1);`  <sub>:12</sub>
+    - `static const Duration micro = Duration(milliseconds: 120);`  <sub>:15</sub>
+    - `static const Duration standard = Duration(milliseconds: 220);`  <sub>:16</sub>
+    - `static const Duration emphasize = Duration(milliseconds: 320);`  <sub>:17</sub>
+    - `static const Duration snappy = micro;`  <sub>:20</sub>
+    - `static const Duration quick = Duration(milliseconds: 150);`  <sub>:21</sub>
+    - `static const Duration normal = Duration(milliseconds: 180);`  <sub>:22</sub>
+    - `static const Duration smooth = Duration(milliseconds: 240);`  <sub>:23</sub>
+    - `static const Duration slow = Duration(milliseconds: 300);`  <sub>:24</sub>
+    - `static const Curve decelerate = Curves.easeOutCubic;`  <sub>:27</sub>
+    - `static const Curve standardCurve = Cubic(0.25, 0.1, 0.25, 1.0);`  <sub>:28</sub>
+    - `static const Curve spring = Cubic(0.22, 1.0, 0.36, 1.0);` — Crisp Apple ease-out spring curve with zero overshoot on layout/size.  <sub>:31</sub>
+    - `static const Curve easeOut = Curves.easeOut;`  <sub>:33</sub>
+    - `static const Curve easeInOut = Curves.easeInOut;`  <sub>:34</sub>
+    - `static const Curve easeIn = Curves.easeIn;`  <sub>:35</sub>
+    - `static const Curve swiftSpring = Cubic(0.2, 0.9, 0.3, 1.08);` — Soft tactile scale rebound with a small overshoot (scale-only, never size).  <sub>:38</sub>
+    - `static const Curve pressReturn = rebound;`  <sub>:39</sub>
+    - `static const Curve gentleSpring = Curves.decelerate;` — Monotonic easing for content resizing.  <sub>:42</sub>
+    - `static Duration resolve(BuildContext context, Duration base) => …`  <sub>:44</sub>
+    - `static Duration duration(BuildContext context, int milliseconds) => …`  <sub>:47</sub>
+    - `static bool isReducedMotion(BuildContext context) => …`  <sub>:52</sub>
 
 ## design/tokens/opacity.dart
 

@@ -2,6 +2,15 @@ import 'package:flutter/cupertino.dart';
 
 /// Motion tokens respecting system accessibility reduce-motion settings.
 abstract final class GinkgoMotion {
+  // Touch feedback finishes the short downstroke even on a same-frame tap.
+  static const Duration pressIn = Duration(milliseconds: 80);
+  static const Duration release = Duration(milliseconds: 270);
+  static const Duration tab = Duration(milliseconds: 280);
+  static const Duration pane = Duration(milliseconds: 260);
+  static const Curve disclosure = Cubic(0.32, 0.02, 0.18, 1);
+  static const Curve glide = Cubic(0.22, 0.72, 0.24, 1);
+  static const Curve rebound = Cubic(0.22, 1.38, 0.36, 1);
+
   // Semantic duration tiers
   static const Duration micro = Duration(milliseconds: 120);
   static const Duration standard = Duration(milliseconds: 220);
@@ -27,7 +36,7 @@ abstract final class GinkgoMotion {
 
   /// Soft tactile scale rebound with a small overshoot (scale-only, never size).
   static const Curve swiftSpring = Cubic(0.2, 0.9, 0.3, 1.08);
-  static const Curve pressReturn = swiftSpring;
+  static const Curve pressReturn = rebound;
 
   /// Monotonic easing for content resizing.
   static const Curve gentleSpring = Curves.decelerate;

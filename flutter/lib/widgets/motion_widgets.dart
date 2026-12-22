@@ -21,8 +21,6 @@ class GinkgoStateSwitcher extends StatelessWidget {
   final GinkgoSwitchStyle style;
   final AlignmentGeometry alignment;
 
-  static const Offset _liftBegin = Offset(0, 0.018);
-
   @override
   Widget build(BuildContext context) {
     final resolved = GinkgoMotion.resolve(context, duration);
@@ -30,13 +28,15 @@ class GinkgoStateSwitcher extends StatelessWidget {
     return AnimatedSwitcher(
       duration: resolved,
       reverseDuration: GinkgoMotion.micro,
-      switchInCurve: GinkgoMotion.spring,
+      switchInCurve: GinkgoMotion.glide,
       switchOutCurve: Curves.easeInCubic,
       layoutBuilder: (currentChild, previousChildren) => Stack(
         alignment: alignment,
         children: [
           for (final prev in previousChildren)
-            IgnorePointer(child: ExcludeSemantics(child: prev)),
+            ExcludeFocus(
+              child: IgnorePointer(child: ExcludeSemantics(child: prev)),
+            ),
           ?currentChild,
         ],
       ),
@@ -45,15 +45,16 @@ class GinkgoStateSwitcher extends StatelessWidget {
         return switch (style) {
           GinkgoSwitchStyle.fade => fade,
           GinkgoSwitchStyle.scaleFade => ScaleTransition(
-            scale: Tween<double>(begin: 0.88, end: 1.0).animate(animation),
+            scale: Tween<double>(begin: 0.94, end: 1.0).animate(animation),
             child: fade,
           ),
-          GinkgoSwitchStyle.fadeLift => SlideTransition(
-            position: Tween<Offset>(
-              begin: _liftBegin,
-              end: Offset.zero,
-            ).animate(animation),
+          GinkgoSwitchStyle.fadeLift => AnimatedBuilder(
+            animation: animation,
             child: fade,
+            builder: (_, child) => Transform.translate(
+              offset: Offset(0, (1 - animation.value) * 8),
+              child: child,
+            ),
           ),
         };
       },
@@ -88,13 +89,15 @@ class GinkgoDirectionalSlide extends StatelessWidget {
         child: AnimatedSwitcher(
           duration: resolved,
           reverseDuration: GinkgoMotion.micro,
-          switchInCurve: GinkgoMotion.spring,
+          switchInCurve: GinkgoMotion.glide,
           switchOutCurve: Curves.easeInCubic,
           layoutBuilder: (currentChild, previousChildren) => Stack(
             alignment: Alignment.topCenter,
             children: [
               for (final prev in previousChildren)
-                IgnorePointer(child: ExcludeSemantics(child: prev)),
+                ExcludeFocus(
+                  child: IgnorePointer(child: ExcludeSemantics(child: prev)),
+                ),
               ?currentChild,
             ],
           ),
@@ -157,6 +160,56 @@ class GinkgoReveal extends StatelessWidget {
   }
 }
 
+/// Keep the current rows painted until the disclosure has folded shut.
+/// Build from the latest data throughout, without retaining a stale subtree.
+class GinkgoDisclosure extends StatelessWidget {
+  const GinkgoDisclosure({
+    super.key,
+    required this.expanded,
+    required this.builder,
+  });
+
+  final bool expanded;
+  final WidgetBuilder builder;
+
+  @override
+  Widget build(BuildContext context) {
+    final target = expanded ? 1.0 : 0.0;
+    if (GinkgoMotion.isReducedMotion(context) ||
+        !TickerMode.valuesOf(context).enabled) {
+      return expanded ? Builder(builder: builder) : const SizedBox.shrink();
+    }
+    return TweenAnimationBuilder<double>(
+      tween: Tween(end: target),
+      duration: expanded ? GinkgoMotion.tab : GinkgoMotion.smooth,
+      curve: GinkgoMotion.disclosure,
+      child: Builder(builder: builder),
+      builder: (context, t, child) {
+        if (t == 0 && !expanded) return const SizedBox.shrink();
+        return ExcludeFocus(
+          excluding: !expanded,
+          child: ExcludeSemantics(
+            excluding: !expanded,
+            child: IgnorePointer(
+              ignoring: !expanded,
+              child: ClipRect(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  heightFactor: t,
+                  child: Opacity(
+                    opacity: Curves.easeOut.transform(t),
+                    child: child,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Animated chevron / directional icon rotation for expandable sections and
 /// sort indicators.
 class GinkgoRotateChevron extends StatelessWidget {
@@ -183,8 +236,8 @@ class GinkgoRotateChevron extends StatelessWidget {
         color ?? CupertinoColors.tertiaryLabel.resolveFrom(context);
     return AnimatedRotation(
       turns: rotated ? rotatedTurns : restTurns,
-      duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
-      curve: GinkgoMotion.decelerate,
+      duration: GinkgoMotion.resolve(context, GinkgoMotion.standard),
+      curve: GinkgoMotion.glide,
       child: Icon(icon, size: size, color: resolvedColor),
     );
   }
@@ -199,7 +252,7 @@ Future<T?> showGinkgoDesktopDialog<T>({
   String? barrierLabel,
 }) {
   final reduced = GinkgoMotion.isReducedMotion(context);
-  final duration = reduced ? Duration.zero : GinkgoMotion.normal;
+  final duration = reduced ? Duration.zero : GinkgoMotion.smooth;
   return Navigator.of(context, rootNavigator: true).push<T>(
     PageRouteBuilder<T>(
       opaque: false,
@@ -214,11 +267,7 @@ Future<T?> showGinkgoDesktopDialog<T>({
       pageBuilder: (dialogContext, _, _) => builder(dialogContext),
       transitionsBuilder: (dialogContext, animation, _, child) {
         if (GinkgoMotion.isReducedMotion(dialogContext)) return child;
-        final curved = CurvedAnimation(
-          parent: animation,
-          curve: GinkgoMotion.spring,
-          reverseCurve: Curves.easeInCubic,
-        );
+        final curved = animation.drive(CurveTween(curve: GinkgoMotion.glide));
         return FadeTransition(
           opacity: curved,
           child: ScaleTransition(

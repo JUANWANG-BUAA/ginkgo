@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart' show Tooltip;
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
 export 'package:ginkgo_mirror/design/tokens/buttons.dart'
     show GinkgoIconButtonVariant;
@@ -34,43 +35,34 @@ class GinkgoIconButton extends StatefulWidget {
   State<GinkgoIconButton> createState() => _GinkgoIconButtonState();
 }
 
-class _GinkgoIconButtonState extends State<GinkgoIconButton> {
+class _GinkgoIconButtonState extends State<GinkgoIconButton>
+    with PressMotion<GinkgoIconButton> {
   bool _hovered = false;
-  bool _pressed = false;
   bool _focused = false;
-  int? _pointer;
-  Offset? _origin;
 
   bool get _enabled => widget.onPressed != null;
 
-  void _release() {
-    _pointer = null;
-    _origin = null;
-    if (_pressed) setState(() => _pressed = false);
-  }
+  @override
+  bool get pressEnabled => _enabled;
 
   @override
   void didUpdateWidget(GinkgoIconButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_enabled) {
-      _pressed = false;
       _hovered = false;
       _focused = false;
-      _pointer = null;
-      _origin = null;
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final reduced = GinkgoMotion.isReducedMotion(context);
     final spec = GinkgoButtonRecipes.resolveIconButton(
       context,
       variant: widget.variant,
       circular: widget.circular,
       enabled: _enabled,
       hovered: _hovered && _enabled,
-      pressed: _pressed && _enabled,
+      pressed: isPressed && _enabled,
       focused: _focused && _enabled,
       tint: widget.tint,
     );
@@ -85,57 +77,26 @@ class _GinkgoIconButtonState extends State<GinkgoIconButton> {
       child: Icon(widget.icon, size: widget.iconSize, color: spec.foreground),
     );
 
-    final control = Listener(
-      onPointerDown: (event) {
-        if (!_enabled || reduced || _pointer != null) return;
-        _pointer = event.pointer;
-        _origin = event.position;
-        setState(() => _pressed = true);
-      },
-      onPointerMove: (event) {
-        if (event.pointer == _pointer &&
-            _origin != null &&
-            (event.position - _origin!).distance > GinkgoSpacing.sm) {
-          _release();
-        }
-      },
-      onPointerUp: (event) {
-        if (event.pointer == _pointer) _release();
-      },
-      onPointerCancel: (event) {
-        if (event.pointer == _pointer) _release();
-      },
-      child: AnimatedScale(
-        scale: _pressed && !reduced && _enabled
-            ? GinkgoButtonRecipes.pressedScaleIcon
-            : 1.0,
-        duration: reduced
-            ? Duration.zero
-            : _pressed
-            ? GinkgoMotion.micro
-            : GinkgoMotion.smooth,
-        curve: _pressed ? GinkgoMotion.decelerate : GinkgoMotion.pressReturn,
-        child: MouseRegion(
-          cursor: _enabled
-              ? SystemMouseCursors.click
-              : SystemMouseCursors.basic,
-          onEnter: (_) {
-            if (_enabled && !_hovered) setState(() => _hovered = true);
+    final control = pressSurface(
+      scale: GinkgoButtonRecipes.pressedScaleIcon,
+      child: MouseRegion(
+        cursor: _enabled ? SystemMouseCursors.click : SystemMouseCursors.basic,
+        onEnter: (_) {
+          if (_enabled && !_hovered) setState(() => _hovered = true);
+        },
+        onExit: (_) {
+          if (_hovered) setState(() => _hovered = false);
+        },
+        child: CupertinoButton(
+          key: widget.buttonKey,
+          padding: EdgeInsets.zero,
+          pressedOpacity: 1.0,
+          minimumSize: GinkgoButtonTokens.minTarget,
+          onFocusChange: (focused) {
+            if (_focused != focused) setState(() => _focused = focused);
           },
-          onExit: (_) {
-            if (_hovered) setState(() => _hovered = false);
-          },
-          child: CupertinoButton(
-            key: widget.buttonKey,
-            padding: EdgeInsets.zero,
-            pressedOpacity: 1.0,
-            minimumSize: GinkgoButtonTokens.minTarget,
-            onFocusChange: (focused) {
-              if (_focused != focused) setState(() => _focused = focused);
-            },
-            onPressed: widget.onPressed,
-            child: plate,
-          ),
+          onPressed: widget.onPressed,
+          child: plate,
         ),
       ),
     );

@@ -20,9 +20,10 @@
 ## features/homework/homework_detail_page.dart
 
 - `class HomeworkDetailPage extends StatefulWidget`
-  <sub>class · features/homework/homework_detail_page.dart:18</sub>
-    - `const HomeworkDetailPage({ super.key, required this.item, required this.fileActions, required this.service, this.taskService, this.storageRoot, this.openTaskOnLinked = true, this.embedded = false, this.onClose, });`  <sub>:19</sub>
-    - `State<HomeworkDetailPage> createState() => …`  <sub>:43</sub>
+  <sub>class · features/homework/homework_detail_page.dart:20</sub>
+    - `const HomeworkDetailPage({ super.key, required this.item, required this.fileActions, required this.service, this.taskService, this.storageRoot, this.openTaskOnLinked = true, this.embedded = false, this.onClose, this.now, });`  <sub>:21</sub>
+    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:46</sub>
+    - `State<HomeworkDetailPage> createState() => …`  <sub>:49</sub>
 
 ## features/homework/homework_detail_sections.dart
 
@@ -31,17 +32,17 @@
     - `const HomeworkDetailHeroCard({ super.key, required this.item, required this.effectiveStatus, required this.effectiveDueAt, required this.clock, });`  <sub>:16</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:30</sub>
 - `class HomeworkDeadlineCard extends StatelessWidget` — State-aware deadline / receipt summary card (`Key('homework-deadline-summary')`).
-  <sub>class · features/homework/homework_detail_sections.dart:113</sub>
-    - `const HomeworkDeadlineCard({ super.key, required this.submitted, required this.statusLabel, required this.dueAt, required this.submittedAt, required this.clock, });`  <sub>:114</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:130</sub>
+  <sub>class · features/homework/homework_detail_sections.dart:110</sub>
+    - `const HomeworkDeadlineCard({ super.key, required this.submitted, required this.statusLabel, required this.dueAt, required this.submittedAt, required this.clock, });`  <sub>:111</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:127</sub>
 - `class HomeworkDescriptionSection extends StatelessWidget` — Assignment description card with cleaned plain-text paragraphs or a calm
-  <sub>class · features/homework/homework_detail_sections.dart:317</sub>
-    - `const HomeworkDescriptionSection({ super.key, required this.content, this.accentColor = GinkgoColors.accent, });`  <sub>:318</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:328</sub>
+  <sub>class · features/homework/homework_detail_sections.dart:315</sub>
+    - `const HomeworkDescriptionSection({ super.key, required this.content, this.accentColor = GinkgoColors.accent, });`  <sub>:316</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:326</sub>
 - `class HomeworkMetadataSection extends StatelessWidget` — Grouped iOS LabeledContent card replacing stacked `_field` boxes.
-  <sub>class · features/homework/homework_detail_sections.dart:365</sub>
-    - `const HomeworkMetadataSection({ super.key, required this.item, required this.detail, this.submitted = false, });`  <sub>:366</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:378</sub>
+  <sub>class · features/homework/homework_detail_sections.dart:363</sub>
+    - `const HomeworkMetadataSection({ super.key, required this.item, required this.detail, this.submitted = false, });`  <sub>:364</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:376</sub>
 
 ## features/homework/homework_files_panel.dart
 
@@ -108,15 +109,15 @@
 
 ## features/homework/homework_list_slivers.dart
 
-- `List<Widget> buildHomeworkListSlivers({ required BuildContext context, required HomeworkResponse data, required List<HomeworkItem> visible, required int unknown, required int filter, required bool includeTeaching, required bool allPersonalSubmitted, required String search, required DateTime clock, required AcademicGateway service, required PlatformActions fileActions, required ValueChanged<int> onToggleFilter, required VoidCallback onShowAll, required VoidCallback onClearFilters, bool olderOverdueExpanded = false, VoidCallback? onToggleOlderOverdue, bool allSubmittedExpanded = false, VoidCallback? onToggleAllSubmitted, String? selectedId, ValueChanged<HomeworkItem>? onSelectItem, }) {…}` — Builds the optional unknown-status filter, count header, grouped lazy
+- `List<Widget> buildHomeworkListSlivers({ required BuildContext context, required HomeworkResponse data, required List<HomeworkItem> visible, required int matchingCount, required int unknown, required int filter, required bool includeTeaching, required bool allPersonalSubmitted, required String search, required DateTime clock, required AcademicGateway service, required PlatformActions fileActions, required ValueChanged<int> onToggleFilter, required VoidCallback onShowAll, required VoidCallback onClearFilters, bool olderOverdueExpanded = false, VoidCallback? onToggleOlderOverdue, bool allSubmittedExpanded = false, VoidCallback? onToggleAllSubmitted, String? selectedId, ValueChanged<HomeworkItem>? onSelectItem, }) {…}` — Builds the optional unknown-status filter, count header, grouped lazy
   <sub>function · features/homework/homework_list_slivers.dart:34</sub>
 
 ## features/homework/homework_page.dart
 
 - `class HomeworkPage extends StatefulWidget`
-  <sub>class · features/homework/homework_page.dart:23</sub>
-    - `const HomeworkPage({ super.key, required this.service, required this.fileActions, this.initialFilter = 0, this.now, });`  <sub>:24</sub>
-    - `State<HomeworkPage> createState() => …`  <sub>:40</sub>
+  <sub>class · features/homework/homework_page.dart:24</sub>
+    - `const HomeworkPage({ super.key, required this.service, required this.fileActions, this.initialFilter = 0, this.now, });`  <sub>:25</sub>
+    - `State<HomeworkPage> createState() => …`  <sub>:41</sub>
 
 ## features/homework/homework_visuals.dart
 

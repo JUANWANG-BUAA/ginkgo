@@ -109,6 +109,7 @@ class GinkgoProgressiveRow extends StatelessWidget {
     );
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
+    final largeText = MediaQuery.textScalerOf(context).scale(17) > 24;
     final hasHeaderRow =
         badgeLabel != null || meta != null || extraBadges.isNotEmpty;
 
@@ -155,10 +156,10 @@ class GinkgoProgressiveRow extends StatelessWidget {
                   ],
                   Text(
                     title,
-                    maxLines: MediaQuery.textScalerOf(context).scale(17) > 24
-                        ? null
-                        : 2,
-                    overflow: TextOverflow.ellipsis,
+                    maxLines: largeText ? null : 2,
+                    overflow: largeText
+                        ? TextOverflow.clip
+                        : TextOverflow.ellipsis,
                     style:
                         (emphasized
                                 ? GinkgoTypography.headline

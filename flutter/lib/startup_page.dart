@@ -38,11 +38,6 @@ class _StartupPageState extends State<StartupPage>
   );
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // 减少动态效果时直接呈现最终状态，不播放展开动画。
@@ -181,19 +176,14 @@ class _StartupProgressState extends State<_StartupProgress>
   );
 
   @override
-  void initState() {
-    super.initState();
-  }
-
-  @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     // TickerMode 与“减少动态效果”都在依赖变化时读取，不在 initState 里取。
     final active = widget.enabled && TickerMode.valuesOf(context).enabled;
-    if (active && !_controller.isAnimating) {
-      _controller.repeat();
-    } else if (!active && _controller.isAnimating) {
-      _controller.stop();
+    if (!active || MediaQuery.disableAnimationsOf(context)) {
+      _controller.value = 1;
+    } else if (!_controller.isAnimating && !_controller.isCompleted) {
+      _controller.forward();
     }
   }
 
@@ -211,7 +201,7 @@ class _StartupProgressState extends State<_StartupProgress>
       animation: _controller,
       builder: (context, child) => CustomPaint(
         painter: _SweepPainter(
-          progress: _controller.value,
+          progress: Curves.easeInOut.transform(_controller.value),
           color: widget.color.withValues(alpha: .38),
           highlight: widget.color.withValues(alpha: .78),
         ),
@@ -261,5 +251,7 @@ class _SweepPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _SweepPainter oldDelegate) =>
-      oldDelegate.progress != progress;
+      oldDelegate.progress != progress ||
+      oldDelegate.color != color ||
+      oldDelegate.highlight != highlight;
 }

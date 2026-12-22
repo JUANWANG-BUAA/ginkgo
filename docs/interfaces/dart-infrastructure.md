@@ -61,8 +61,10 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/native_reminder_platform.dart](#infrastructurenativereminderplatformdart) (1)
 - [infrastructure/native_saved_credential.dart](#infrastructurenativesavedcredentialdart) (1)
 - [infrastructure/native_school_rules.dart](#infrastructurenativeschoolrulesdart) (1)
+- [infrastructure/native_upload_buffer.dart](#infrastructurenativeuploadbufferdart) (2)
 - [infrastructure/notices_decode.dart](#infrastructurenoticesdecodedart) (1)
 - [infrastructure/offline_cache_store.dart](#infrastructureofflinecachestoredart) (2)
+- [infrastructure/offline_snapshot_batch.dart](#infrastructureofflinesnapshotbatchdart) (1)
 - [infrastructure/reminder_store.dart](#infrastructurereminderstoredart) (1)
 - [infrastructure/serial_reminder_platform.dart](#infrastructureserialreminderplatformdart) (1)
 - [infrastructure/shuttle_decode.dart](#infrastructureshuttledecodedart) (1)
@@ -405,41 +407,42 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_bhpan.dart
 
 - `BhpanQuotaRead decodeBhpanQuota(live.BhpanQuotaResponse response) => …`
-  <sub>function · infrastructure/native_bhpan.dart:53</sub>
+  <sub>function · infrastructure/native_bhpan.dart:56</sub>
 - `BhpanRootsRead decodeBhpanRoots(live.BhpanRootsResponse response) => …`
-  <sub>function · infrastructure/native_bhpan.dart:64</sub>
+  <sub>function · infrastructure/native_bhpan.dart:67</sub>
 - `BhpanDirRead decodeBhpanDir(live.BhpanDirResponse response) => …`
-  <sub>function · infrastructure/native_bhpan.dart:70</sub>
+  <sub>function · infrastructure/native_bhpan.dart:73</sub>
 - `BhpanDirSizeRead decodeBhpanDirSize(live.BhpanDirSizeResponse response) => …`
-  <sub>function · infrastructure/native_bhpan.dart:81</sub>
+  <sub>function · infrastructure/native_bhpan.dart:84</sub>
 - `BhpanSearchRead decodeBhpanSearch(live.BhpanSearchResponse response) => …`
-  <sub>function · infrastructure/native_bhpan.dart:93</sub>
+  <sub>function · infrastructure/native_bhpan.dart:96</sub>
 - `BhpanSuggestNameRead decodeBhpanSuggestName( live.BhpanSuggestNameResponse response, ) => …`
-  <sub>function · infrastructure/native_bhpan.dart:113</sub>
+  <sub>function · infrastructure/native_bhpan.dart:116</sub>
 - `BhpanShareOpenRead decodeBhpanShareOpen(live.BhpanShareOpenResponse response) => …`
-  <sub>function · infrastructure/native_bhpan.dart:120</sub>
+  <sub>function · infrastructure/native_bhpan.dart:123</sub>
 - `BhpanDownloadRead decodeBhpanDownload(live.BhpanDownloadResponse response) => …`
-  <sub>function · infrastructure/native_bhpan.dart:139</sub>
-- `mixin NativeBhpan implements BhpanGateway`
-  <sub>mixin · infrastructure/native_bhpan.dart:148</sub>
-    - `String? studentServiceUrl(String id);`  <sub>:150</sub>
-    - `bool get isSyntheticDemo => …`  <sub>:153</sub>
-    - `bool get supportsUploadCancellation => …`  <sub>:156</sub>
-    - `String get shareHost {…}`  <sub>:159</sub>
-    - `Future<BhpanQuotaRead> loadBhpanQuota() async {…}`  <sub>:169</sub>
-    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind) async {…}`  <sub>:186</sub>
-    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, }) async {…}`  <sub>:206</sub>
-    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, }) async {…}`  <sub>:230</sub>
-    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, }) async {…}`  <sub>:254</sub>
-    - `Future<BhpanSuggestNameRead> suggestBhpanName( String parentId, String name, ) async {…}`  <sub>:278</sub>
-    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, }) async {…}`  <sub>:302</sub>
-    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, }) async {…}`  <sub>:327</sub>
-    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, }) async {…}`  <sub>:351</sub>
-    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required BhpanItemKind kind, required String newName, }) async {…}`  <sub>:379</sub>
-    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, }) async {…}`  <sub>:409</sub>
-    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, bool fromShare = false, }) async {…}`  <sub>:439</sub>
-    - `Future<MutationResponse> deleteBhpanItem( String itemId, { required BhpanItemKind kind, }) async {…}`  <sub>:471</sub>
-    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) async {…}`  <sub>:499</sub>
+  <sub>function · infrastructure/native_bhpan.dart:142</sub>
+- `mixin NativeBhpan implements BufferedBhpanGateway`
+  <sub>mixin · infrastructure/native_bhpan.dart:151</sub>
+    - `String? studentServiceUrl(String id);`  <sub>:153</sub>
+    - `bool get isSyntheticDemo => …`  <sub>:156</sub>
+    - `bool get supportsUploadCancellation => …`  <sub>:159</sub>
+    - `String get shareHost {…}`  <sub>:162</sub>
+    - `Future<BhpanQuotaRead> loadBhpanQuota() async {…}`  <sub>:172</sub>
+    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind) async {…}`  <sub>:189</sub>
+    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, }) async {…}`  <sub>:209</sub>
+    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, }) async {…}`  <sub>:233</sub>
+    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, }) async {…}`  <sub>:257</sub>
+    - `Future<BhpanSuggestNameRead> suggestBhpanName( String parentId, String name, ) async {…}`  <sub>:281</sub>
+    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, }) async {…}`  <sub>:305</sub>
+    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, }) async {…}`  <sub>:330</sub>
+    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, }) async {…}`  <sub>:354</sub>
+    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required BhpanItemKind kind, required String newName, }) async {…}`  <sub>:382</sub>
+    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, }) async {…}`  <sub>:412</sub>
+    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, bool fromShare = false, }) async {…}`  <sub>:442</sub>
+    - `Future<MutationResponse> deleteBhpanItem( String itemId, { required BhpanItemKind kind, }) async {…}`  <sub>:474</sub>
+    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) => …`  <sub>:502</sub>
+    - `Future<MutationResponse> uploadBhpanFilePayload({ required String parentId, required BhpanScope scope, required String name, required UploadPayload payload, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, }) async {…}`  <sub>:519</sub>
 
 ## infrastructure/native_campus_activities.dart
 
@@ -479,18 +482,19 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_cloud_print.dart
 
 - `CloudPrintJobsRead decodeCloudPrintJobs(live.CloudPrintJobsResponse response) => …`
-  <sub>function · infrastructure/native_cloud_print.dart:41</sub>
+  <sub>function · infrastructure/native_cloud_print.dart:44</sub>
 - `CloudPrintPreviewRead decodeCloudPrintPreview( live.CloudPrintPreviewResponse response, ) => …`
-  <sub>function · infrastructure/native_cloud_print.dart:60</sub>
+  <sub>function · infrastructure/native_cloud_print.dart:63</sub>
 - `CloudPrintStationsRead decodeCloudPrintStations( live.CloudPrintStationsResponse response, ) => …`
-  <sub>function · infrastructure/native_cloud_print.dart:68</sub>
-- `mixin NativeCloudPrint implements CloudPrintGateway`
-  <sub>mixin · infrastructure/native_cloud_print.dart:86</sub>
-    - `Future<CloudPrintJobsRead> loadCloudPrintJobs() async {…}`  <sub>:90</sub>
-    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, }) async {…}`  <sub>:107</sub>
-    - `Future<CloudPrintStationsRead> loadCloudPrintStations() async {…}`  <sub>:133</sub>
-    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, }) async {…}`  <sub>:150</sub>
-    - `Future<MutationResponse> deleteCloudPrintJob(String jobId) async {…}`  <sub>:180</sub>
+  <sub>function · infrastructure/native_cloud_print.dart:71</sub>
+- `mixin NativeCloudPrint implements BufferedCloudPrintGateway`
+  <sub>mixin · infrastructure/native_cloud_print.dart:89</sub>
+    - `Future<CloudPrintJobsRead> loadCloudPrintJobs() async {…}`  <sub>:93</sub>
+    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, }) async {…}`  <sub>:110</sub>
+    - `Future<CloudPrintStationsRead> loadCloudPrintStations() async {…}`  <sub>:136</sub>
+    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, }) => …`  <sub>:153</sub>
+    - `Future<MutationResponse> uploadCloudPrintFilePayload({ required String name, required UploadPayload payload, required CloudPrintOptions options, }) async {…}`  <sub>:164</sub>
+    - `Future<MutationResponse> deleteCloudPrintJob(String jobId) async {…}`  <sub>:202</sub>
 
 ## infrastructure/native_command.dart
 
@@ -522,18 +526,19 @@ native/demo 适配器、运行时与持久化实现。
 
 ## infrastructure/native_homework_files.dart
 
-- `mixin NativeHomeworkFiles implements HomeworkFilesGateway`
-  <sub>mixin · infrastructure/native_homework_files.dart:14</sub>
-    - `bool get offlineFastPath => …`  <sub>:16</sub>
-    - `Future<HomeworkResponse> homework({bool forceRefresh = false}) => …`  <sub>:18</sub>
-    - `Future<live.HomeworkDetailResponse> homeworkDetail( String assignmentId, { bool forceRefresh = false, }) => …`  <sub>:44</sub>
-    - `Future<List<HomeworkPendingSubmission>> pendingHomeworkSubmissions({ String? assignmentId, }) async {…}`  <sub>:77</sub>
-    - `Future<List<HomeworkCapabilityEvidence>> homeworkCapabilities( String assignmentId, ) async {…}`  <sub>:103</sub>
-    - `Future<HomeworkFileWorkspace> homeworkFiles(String assignmentId) async {…}`  <sub>:138</sub>
-    - `Future<HomeworkFileReceipt> uploadHomeworkFile( String assignmentId, String name, Uint8List bytes, ) async {…}`  <sub>:168</sub>
-    - `Future<MutationResponse> submitHomeworkFile(String handle) async {…}`  <sub>:193</sub>
-    - `Future<MutationResponse> reconcileHomeworkFile(String handle) => …`  <sub>:205</sub>
-    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, ) async {…}`  <sub>:214</sub>
+- `mixin NativeHomeworkFiles implements BufferedHomeworkFilesGateway`
+  <sub>mixin · infrastructure/native_homework_files.dart:17</sub>
+    - `bool get offlineFastPath => …`  <sub>:19</sub>
+    - `Future<HomeworkResponse> homework({bool forceRefresh = false}) => …`  <sub>:21</sub>
+    - `Future<live.HomeworkDetailResponse> homeworkDetail( String assignmentId, { bool forceRefresh = false, }) => …`  <sub>:47</sub>
+    - `Future<List<HomeworkPendingSubmission>> pendingHomeworkSubmissions({ String? assignmentId, }) async {…}`  <sub>:80</sub>
+    - `Future<List<HomeworkCapabilityEvidence>> homeworkCapabilities( String assignmentId, ) async {…}`  <sub>:106</sub>
+    - `Future<HomeworkFileWorkspace> homeworkFiles(String assignmentId) async {…}`  <sub>:141</sub>
+    - `Future<HomeworkFileReceipt> uploadHomeworkFile( String assignmentId, String name, Uint8List bytes, ) => …`  <sub>:171</sub>
+    - `Future<HomeworkFileReceipt> uploadHomeworkFilePayload( String assignmentId, String name, UploadPayload payload, ) async {…}`  <sub>:178</sub>
+    - `Future<MutationResponse> submitHomeworkFile(String handle) async {…}`  <sub>:211</sub>
+    - `Future<MutationResponse> reconcileHomeworkFile(String handle) => …`  <sub>:223</sub>
+    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, ) async {…}`  <sub>:232</sub>
 
 ## infrastructure/native_learning.dart
 
@@ -573,7 +578,7 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/native_mirror_service.dart
 
 - `final class NativeMirrorService` — Live FRB adapter assembled from focused per-domain native mixins.
-  <sub>class · infrastructure/native_mirror_service.dart:40</sub>
+  <sub>class · infrastructure/native_mirror_service.dart:41</sub>
 
 ## infrastructure/native_navigation_links.dart
 
@@ -622,6 +627,16 @@ native/demo 适配器、运行时与持久化实现。
     - `HomeworkDeadlineStatus homeworkDeadline(String? dueAt, DateTime now) => …`  <sub>:14</sub>
     - `bool checkinWindowOpen( String date, String beginsAt, String endsAt, DateTime now, ) => …`  <sub>:21</sub>
 
+## infrastructure/native_upload_buffer.dart
+
+- `mixin NativeUploadBuffers implements UploadBufferFactory`
+  <sub>mixin · infrastructure/native_upload_buffer.dart:6</sub>
+    - `Future<UploadSink> startUpload(int size) async {…}`  <sub>:10</sub>
+- `final class NativeUploadSink implements UploadSink`
+  <sub>class · infrastructure/native_upload_buffer.dart:19</sub>
+    - `Future<void> append(int offset, Uint8List chunk) async {…}`  <sub>:24</sub>
+    - `void dispose() => …`  <sub>:35</sub>
+
 ## infrastructure/notices_decode.dart
 
 - `NoticesRead decodeNotices(live.NoticesResponse response) {…}` — Native and demo both cross the bridge as the same typed DTO, so they share
@@ -630,23 +645,31 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/offline_cache_store.dart
 
 - `class OfflineSessionHint` — Lightweight pointer to the last signed-in account for 0ms offline-first
-  <sub>class · infrastructure/offline_cache_store.dart:14</sub>
-    - `const OfflineSessionHint({required this.account, this.name, this.route});`  <sub>:15</sub>
-    - `SessionResponse toPlaceholderSession() => …`  <sub>:21</sub>
+  <sub>class · infrastructure/offline_cache_store.dart:15</sub>
+    - `const OfflineSessionHint({required this.account, this.name, this.route});`  <sub>:16</sub>
+    - `SessionResponse toPlaceholderSession() => …`  <sub>:22</sub>
 - `class OfflineCacheStore` — Account-isolated read-only disk cache for core daily snapshots (schedule,
-  <sub>class · infrastructure/offline_cache_store.dart:33</sub>
-    - `static final shared = OfflineCacheStore();`  <sub>:37</sub>
-    - `final Future<Directory> Function() _supportDirectory;`  <sub>:41</sub>
-    - `Future<OfflineSessionHint?> readSessionHint() => …`  <sub>:111</sub>
-    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:135</sub>
-    - `Future<void> clearSessionHint() => …`  <sub>:147</sub>
-    - `Future<void> clearAccount(String? account) => …`  <sub>:154</sub>
-    - `Future<void> saveToday(String account, TodayResponse value) => …`  <sub>:168</sub>
-    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) => …`  <sub>:186</sub>
-    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) => …`  <sub>:201</sub>
-    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) => …`  <sub>:265</sub>
-    - `Future<void> saveHomework(String account, HomeworkResponse value) => …`  <sub>:300</sub>
-    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) => …`  <sub>:318</sub>
+  <sub>class · infrastructure/offline_cache_store.dart:34</sub>
+    - `static final shared = OfflineCacheStore();`  <sub>:38</sub>
+    - `final Future<Directory> Function() _supportDirectory;`  <sub>:42</sub>
+    - `Future<OfflineSessionHint?> readSessionHint() => …`  <sub>:147</sub>
+    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:171</sub>
+    - `Future<void> clearSessionHint() => …`  <sub>:183</sub>
+    - `Future<void> releaseCachedData() => …` — Clear only decoded data, in commit order. A write already in progress  <sub>:192</sub>
+    - `Future<void> clearAccount(String? account) => …`  <sub>:197</sub>
+    - `Future<void> saveToday(String account, TodayResponse value) {…}`  <sub>:213</sub>
+    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) => …`  <sub>:220</sub>
+    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) {…}`  <sub>:235</sub>
+    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) => …`  <sub>:293</sub>
+    - `Future<void> saveHomework(String account, HomeworkResponse value) {…}`  <sub>:328</sub>
+    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) {…}`  <sub>:337</sub>
+
+## infrastructure/offline_snapshot_batch.dart
+
+- `class OfflineSnapshotBatch` — Adjacent edits on one account, committed as a single atomic snapshot.
+  <sub>class · infrastructure/offline_snapshot_batch.dart:2</sub>
+    - `final List<void Function(Map<String, Object?>)> updates;`  <sub>:6</sub>
+    - `Map<String, Object?>? merge(Map<String, Object?>? previous) {…}`  <sub>:9</sub>
 
 ## infrastructure/reminder_store.dart
 

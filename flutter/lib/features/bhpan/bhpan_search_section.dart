@@ -3,7 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_controller.dart';
-import 'package:ginkgo_mirror/features/bhpan/bhpan_widgets.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_result_rows.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -12,13 +12,11 @@ class BhpanSearchSection extends StatefulWidget {
   const BhpanSearchSection({
     super.key,
     required this.controller,
-    required this.onItemMore,
-    this.onOpenFolder,
+    required this.rows,
   });
 
   final BhpanController controller;
-  final ValueChanged<BhpanItem> onItemMore;
-  final ValueChanged<BhpanItem>? onOpenFolder;
+  final BhpanResultRows rows;
 
   @override
   State<BhpanSearchSection> createState() => _BhpanSearchSectionState();
@@ -167,9 +165,7 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
           ],
         ),
         AppleSection(
-          header: Text(
-            result == null ? '检索结果' : '检索结果（命中 ${result.total} 项）',
-          ),
+          header: Text(result == null ? '检索结果' : '检索结果（命中 ${result.total} 项）'),
           children: [
             if (controller.searching)
               const SectionFeedback(
@@ -202,18 +198,7 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
                 description: '可尝试更短的关键词，或关闭“仅在当前目录搜索”。',
               )
             else
-              for (final hit in result.hits)
-                BhpanItemTile(
-                  item: hit.item,
-                  subtitleOverride:
-                      '${hit.parentPath} · '
-                      '${hit.item.isFolder ? '文件夹' : (hit.item.sizeBytes != null ? formatBhpanBytes(hit.item.sizeBytes!) : '大小未知')}'
-                      '${hit.item.canSendToCloudPrint ? ' · 可直印' : ''}',
-                  onTap: hit.item.isFolder && widget.onOpenFolder != null
-                      ? () => widget.onOpenFolder!(hit.item)
-                      : () => widget.onItemMore(hit.item),
-                  onMore: () => widget.onItemMore(hit.item),
-                ),
+              ...widget.rows.inline,
           ],
         ),
       ],

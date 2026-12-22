@@ -32,9 +32,9 @@
 - [widgets/metric_kit/compact_distribution_bar.dart](#widgetsmetrickitcompactdistributionbardart) (2)
 - [widgets/metric_kit/metric_hero_card.dart](#widgetsmetrickitmetricherocarddart) (4)
 - [widgets/metric_kit/metric_primitives.dart](#widgetsmetrickitmetricprimitivesdart) (4)
-- [widgets/motion_widgets.dart](#widgetsmotionwidgetsdart) (5)
+- [widgets/motion_widgets.dart](#widgetsmotionwidgetsdart) (6)
 - [widgets/mutation_dialog.dart](#widgetsmutationdialogdart) (1)
-- [widgets/press_feedback.dart](#widgetspressfeedbackdart) (1)
+- [widgets/press_feedback.dart](#widgetspressfeedbackdart) (2)
 - [widgets/public_information_page.dart](#widgetspublicinformationpagedart) (1)
 - [widgets/release_notes_view.dart](#widgetsreleasenotesviewdart) (11)
 - [widgets/reminder_badge.dart](#widgetsreminderbadgedart) (1)
@@ -91,14 +91,14 @@
 
 ## widgets/apple_navigation.dart
 
-- `class AppleContentTransition extends StatelessWidget` — macOS reference uses 180–200ms easeInOut for content/state changes.
+- `class AppleContentTransition extends StatelessWidget` — Animate only a changed query, keeping hit targets and list position stable.
   <sub>class · widgets/apple_navigation.dart:9</sub>
     - `const AppleContentTransition({ super.key, required this.identity, required this.child, });`  <sub>:10</sub>
     - `Widget build(BuildContext context) => …`  <sub>:18</sub>
 - `class AppleNavigationItem extends StatefulWidget` — A persistent desktop destination with pointer, focus and selection feedback.
-  <sub>class · widgets/apple_navigation.dart:29</sub>
-    - `const AppleNavigationItem({ super.key, required this.title, required this.icon, required this.selected, required this.onPressed, this.unreadCount = 0, });`  <sub>:30</sub>
-    - `State<AppleNavigationItem> createState() => …`  <sub>:44</sub>
+  <sub>class · widgets/apple_navigation.dart:23</sub>
+    - `const AppleNavigationItem({ super.key, required this.title, required this.icon, required this.selected, required this.onPressed, this.unreadCount = 0, });`  <sub>:24</sub>
+    - `State<AppleNavigationItem> createState() => …`  <sub>:38</sub>
 
 ## widgets/apple_page_chrome.dart
 
@@ -219,16 +219,16 @@
 ## widgets/ginkgo_button.dart
 
 - `class GinkgoActionButton extends StatefulWidget` — High-craft token-driven action button and selectable filter chip.
-  <sub>class · widgets/ginkgo_button.dart:15</sub>
-    - `const GinkgoActionButton({ super.key, this.buttonKey, this.busyKey, this.busyLabel, required this.label, required this.onPressed, this.icon, this.variant = GinkgoButtonVariant.tinted, this.tint, this.selected = false, this.compact = true, this.pill = false, this.expanded = false, this.busy = false, this.busySize = GinkgoButtonRecipes.spinnerSize, this.iconAfterLabel = false, this.pressedScale = GinkgoButtonRecipes.pressedScaleDefault, });`  <sub>:16</sub>
-    - `State<GinkgoActionButton> createState() => …`  <sub>:55</sub>
+  <sub>class · widgets/ginkgo_button.dart:16</sub>
+    - `const GinkgoActionButton({ super.key, this.buttonKey, this.busyKey, this.busyLabel, required this.label, required this.onPressed, this.icon, this.variant = GinkgoButtonVariant.tinted, this.tint, this.selected = false, this.compact = true, this.pill = false, this.expanded = false, this.busy = false, this.busySize = GinkgoButtonRecipes.spinnerSize, this.iconAfterLabel = false, this.pressedScale = GinkgoButtonRecipes.pressedScaleDefault, });`  <sub>:17</sub>
+    - `State<GinkgoActionButton> createState() => …`  <sub>:56</sub>
 
 ## widgets/ginkgo_icon_button.dart
 
 - `class GinkgoIconButton extends StatefulWidget` — Compact 36dp visual icon button inside a guaranteed 48dp hit target,
-  <sub>class · widgets/ginkgo_icon_button.dart:11</sub>
-    - `const GinkgoIconButton({ super.key, this.buttonKey, required this.icon, required this.label, required this.onPressed, this.variant = GinkgoIconButtonVariant.ghost, this.circular = false, this.tint, this.iconSize = GinkgoButtonRecipes.iconGlyphSize, });`  <sub>:12</sub>
-    - `State<GinkgoIconButton> createState() => …`  <sub>:34</sub>
+  <sub>class · widgets/ginkgo_icon_button.dart:12</sub>
+    - `const GinkgoIconButton({ super.key, this.buttonKey, required this.icon, required this.label, required this.onPressed, this.variant = GinkgoIconButtonVariant.ghost, this.circular = false, this.tint, this.iconSize = GinkgoButtonRecipes.iconGlyphSize, });`  <sub>:13</sub>
+    - `State<GinkgoIconButton> createState() => …`  <sub>:35</sub>
 
 ## widgets/ginkgo_mark.dart
 
@@ -270,17 +270,17 @@
     - `const GinkgoLoadingView({ super.key, required this.label, this.detail, this.compact = false, });`  <sub>:13</sub>
     - `Widget build(BuildContext context) => …`  <sub>:25</sub>
 - `class SectionFeedback extends StatelessWidget` — Stable, inline status: stale content stays in place during refresh/failure.
-  <sub>class · widgets/loading_widgets.dart:67</sub>
-    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:68</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:86</sub>
-- `class SectionReveal extends StatelessWidget` — Fade only on first insertion; later refreshes keep layout and content steady.
-  <sub>class · widgets/loading_widgets.dart:162</sub>
-    - `const SectionReveal({super.key, required this.child});`  <sub>:163</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:167</sub>
+  <sub>class · widgets/loading_widgets.dart:70</sub>
+    - `const SectionFeedback({ super.key, required this.loading, required this.label, required this.hasData, this.error, this.onRetry, this.retryKey, this.quietWhenRefreshing = false, });`  <sub>:71</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:89</sub>
+- `class SectionReveal extends StatelessWidget` — A new snapshot settles into place once. Rebuilding the same section
+  <sub>class · widgets/loading_widgets.dart:166</sub>
+    - `const SectionReveal({super.key, required this.child});`  <sub>:167</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:171</sub>
 - `class PageRefreshShortcut extends StatelessWidget` — Desktop refresh lives in the focused page, including its search fields.
-  <sub>class · widgets/loading_widgets.dart:176</sub>
-    - `const PageRefreshShortcut({super.key, required this.child, this.onRefresh});`  <sub>:177</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:182</sub>
+  <sub>class · widgets/loading_widgets.dart:192</sub>
+    - `const PageRefreshShortcut({super.key, required this.child, this.onRefresh});`  <sub>:193</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:198</sub>
 
 ## widgets/long_page_scroll.dart
 
@@ -350,19 +350,23 @@
 - `class GinkgoStateSwitcher extends StatelessWidget` — Smooth state/tab content switcher with Apple-grade decelerate curves,
   <sub>class · widgets/motion_widgets.dart:10</sub>
     - `const GinkgoStateSwitcher({ super.key, required this.child, this.duration = GinkgoMotion.standard, this.style = GinkgoSwitchStyle.fadeLift, this.alignment = Alignment.topCenter, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:27</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:25</sub>
 - `class GinkgoDirectionalSlide extends StatelessWidget` — Directional horizontal slide + fade transition for directory drill-in/back
-  <sub>class · widgets/motion_widgets.dart:67</sub>
-    - `const GinkgoDirectionalSlide({ super.key, required this.child, this.direction = 1, this.duration = GinkgoMotion.standard, });`  <sub>:68</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:82</sub>
+  <sub>class · widgets/motion_widgets.dart:68</sub>
+    - `const GinkgoDirectionalSlide({ super.key, required this.child, this.direction = 1, this.duration = GinkgoMotion.standard, });`  <sub>:69</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:83</sub>
 - `class GinkgoReveal extends StatelessWidget` — Smooth expand/collapse + fade container for banners, disclosures, toasts,
-  <sub>class · widgets/motion_widgets.dart:124</sub>
-    - `const GinkgoReveal({ super.key, required this.visible, required this.child, this.duration = GinkgoMotion.standard, this.alignment = Alignment.topCenter, });`  <sub>:125</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:139</sub>
+  <sub>class · widgets/motion_widgets.dart:127</sub>
+    - `const GinkgoReveal({ super.key, required this.visible, required this.child, this.duration = GinkgoMotion.standard, this.alignment = Alignment.topCenter, });`  <sub>:128</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:142</sub>
+- `class GinkgoDisclosure extends StatelessWidget` — Keep the current rows painted until the disclosure has folded shut.
+  <sub>class · widgets/motion_widgets.dart:165</sub>
+    - `const GinkgoDisclosure({ super.key, required this.expanded, required this.builder, });`  <sub>:166</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:176</sub>
 - `class GinkgoRotateChevron extends StatelessWidget` — Animated chevron / directional icon rotation for expandable sections and
-  <sub>class · widgets/motion_widgets.dart:162</sub>
-    - `const GinkgoRotateChevron({ super.key, required this.rotated, this.icon = CupertinoIcons.chevron_right, this.rotatedTurns = 0.25, this.restTurns = 0.0, this.size = GinkgoIconTokens.glyphXs, this.color, });`  <sub>:163</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:181</sub>
+  <sub>class · widgets/motion_widgets.dart:215</sub>
+    - `const GinkgoRotateChevron({ super.key, required this.rotated, this.icon = CupertinoIcons.chevron_right, this.rotatedTurns = 0.25, this.restTurns = 0.0, this.size = GinkgoIconTokens.glyphXs, this.color, });`  <sub>:216</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:234</sub>
 
 ## widgets/mutation_dialog.dart
 
@@ -373,8 +377,14 @@
 
 - `class PressFeedback extends StatefulWidget` — Adds a small touch compression without replacing a control's gestures,
   <sub>class · widgets/press_feedback.dart:7</sub>
-    - `const PressFeedback({ super.key, required this.child, this.enabled = true, this.pressedScale = 0.985, });`  <sub>:8</sub>
+    - `const PressFeedback({ super.key, required this.child, this.enabled = true, this.pressedScale = 0.978, });`  <sub>:8</sub>
     - `State<PressFeedback> createState() => …`  <sub>:19</sub>
+- `mixin PressMotion<T extends StatefulWidget> on State<T>` — Visual feedback only. The underlying Cupertino control owns activation.
+  <sub>mixin · widgets/press_feedback.dart:35</sub>
+    - `bool get isPressed => …`  <sub>:37</sub>
+    - `void didChangeDependencies() {…}`  <sub>:52</sub>
+    - `void didUpdateWidget(T oldWidget) {…}`  <sub>:61</sub>
+    - `Widget pressSurface({required double scale, required Widget child}) => …`  <sub>:66</sub>
 
 ## widgets/public_information_page.dart
 

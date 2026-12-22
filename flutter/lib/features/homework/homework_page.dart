@@ -12,6 +12,7 @@ import 'package:ginkgo_mirror/shared/course_visibility.dart';
 import 'package:ginkgo_mirror/shared/homework_feed.dart';
 import 'package:ginkgo_mirror/shared/homework_projection.dart';
 import 'package:ginkgo_mirror/shared/query_cache_scope.dart';
+import 'package:ginkgo_mirror/shared/school_clock_state.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/course_range_page.dart';
@@ -40,7 +41,7 @@ class HomeworkPage extends StatefulWidget {
   State<HomeworkPage> createState() => _HomeworkPageState();
 }
 
-class _HomeworkPageState extends State<HomeworkPage> {
+class _HomeworkPageState extends SchoolClockState<HomeworkPage> {
   late HomeworkFeed section;
   HomeworkResponse? get data => section.value;
   String? get error => data == null ? section.error : null;
@@ -52,6 +53,11 @@ class _HomeworkPageState extends State<HomeworkPage> {
   int activePending = 0, submitted = 0, overduePending = 0, unknown = 0;
   int overdue = 0;
   String search = '';
+  int matchingCount = 0;
+  List<HomeworkItem> _scoped = const [];
+  final _expired = <String?, bool>{};
+  DateTime? _nextDeadline;
+  late DateTime _projectedAt;
   final searchController = TextEditingController();
   List<HomeworkItem> visible = [];
   bool includeTeaching = false;
@@ -64,11 +70,8 @@ class _HomeworkPageState extends State<HomeworkPage> {
 
   DateTime get _clock => widget.now ?? todaySchoolNow(DateTime.now());
 
-  bool get _allPersonalSubmitted {
-    final items = personalHomeworkItems(data?.items ?? [], range);
-    return items.isNotEmpty &&
-        items.every((item) => item.status == HomeworkStatus.submitted);
-  }
+  bool get _allPersonalSubmitted =>
+      submitted > 0 && activePending + overduePending + unknown == 0;
 
   String _filterLabel(int value) => switch (value) {
     0 => data == null ? '待提交' : '待提交 $activePending',
@@ -85,19 +88,39 @@ class _HomeworkPageState extends State<HomeworkPage> {
     prepare();
   }
 
-  void prepare() {
+  void prepare([DateTime? time]) {
     final all = data?.items ?? <HomeworkItem>[];
     final personal = personalHomeworkItems(all, range);
-    final clock = _clock;
+    final clock = _projectedAt = time ?? _clock;
+    _nextDeadline = null;
     activePending = submitted = overduePending = unknown = overdue = 0;
-    // Classify each deadline once per projection, including shared deadlines.
-    final deadlines = <String?, bool>{};
-    bool expired(HomeworkItem item) => deadlines.putIfAbsent(
-      item.dueAt,
-      () => isHomeworkOverdue(item.dueAt, clock),
-    );
+    _scoped = includeTeaching
+        ? all
+              .where(
+                (item) =>
+                    !(range?.hidden('spoc', item.courseId ?? item.id) ?? false),
+              )
+              .toList(growable: false)
+        : personal;
+
+    // Classify each distinct deadline once, not on every search keystroke.
+    _expired.clear();
+    for (final item in _scoped) {
+      final due = item.dueAt;
+      final isLate = _expired.putIfAbsent(
+        due,
+        () => isHomeworkOverdue(due, clock),
+      );
+      if (isLate || item.status != HomeworkStatus.pending) continue;
+      final cutoff = homeworkCutoff(due);
+      if (cutoff != null &&
+          cutoff.isAfter(clock) &&
+          (_nextDeadline == null || cutoff.isBefore(_nextDeadline!))) {
+        _nextDeadline = cutoff;
+      }
+    }
     for (final item in personal) {
-      final isLate = expired(item);
+      final isLate = _expired[item.dueAt]!;
       if (isLate) overdue++;
       switch (item.status) {
         case HomeworkStatus.pending:
@@ -112,34 +135,32 @@ class _HomeworkPageState extends State<HomeworkPage> {
           unknown++;
       }
     }
+    _applyFilters();
+  }
+
+  void _applyFilters() {
     final query = search.trim().toLowerCase();
-    final scoped = includeTeaching
-        ? all.where(
-            (item) =>
-                !(range?.hidden('spoc', item.courseId ?? item.id) ?? false),
-          )
-        : personal;
-    visible = scoped
-        .where((item) {
-          final isOverdue = expired(item);
-          return switch (filter) {
-            0 => item.status == HomeworkStatus.pending && !isOverdue,
-            1 => item.status == HomeworkStatus.submitted,
-            2 => item.status == HomeworkStatus.pending && isOverdue,
-            4 => item.status == HomeworkStatus.unknown,
-            _ => true,
-          };
-        })
-        .where(
-          (item) =>
-              query.isEmpty ||
-              [
-                item.title,
-                item.courseName,
-                item.teacherName ?? '',
-              ].any((s) => s.toLowerCase().contains(query)),
-        )
-        .toList();
+    matchingCount = 0;
+    visible = [];
+    for (final item in _scoped) {
+      if (query.isNotEmpty &&
+          !item.title.toLowerCase().contains(query) &&
+          !item.courseName.toLowerCase().contains(query) &&
+          !(item.teacherName?.toLowerCase().contains(query) ?? false)) {
+        continue;
+      }
+      matchingCount++;
+      final matchesFilter = switch (filter) {
+        0 =>
+          item.status == HomeworkStatus.pending &&
+              _expired[item.dueAt] == false,
+        1 => item.status == HomeworkStatus.submitted,
+        2 => item.status == HomeworkStatus.pending && _expired[item.dueAt]!,
+        4 => item.status == HomeworkStatus.unknown,
+        _ => true,
+      };
+      if (matchesFilter) visible.add(item);
+    }
     if (filter == 0) sortHomeworkByDue(visible);
   }
 
@@ -174,8 +195,9 @@ class _HomeworkPageState extends State<HomeworkPage> {
       _allSubmittedExpanded = false;
       search = '';
       searchController.clear();
-      visible = [];
-      activePending = submitted = overduePending = unknown = overdue = 0;
+      filter = widget.initialFilter;
+      includeTeaching = false;
+      prepare();
       load();
     } else if (oldWidget.now != widget.now) {
       prepare();
@@ -217,6 +239,18 @@ class _HomeworkPageState extends State<HomeworkPage> {
 
   @override
   Widget build(BuildContext context) {
+    final clock = _clock;
+    // Reclassify only on a crossed cutoff or a clock correction. A minute
+    // tick otherwise leaves the cached status filters unchanged.
+    if (clock.isBefore(_projectedAt) ||
+        (_nextDeadline != null && !clock.isBefore(_nextDeadline!))) {
+      prepare(clock);
+    }
+    watchSchoolClock(
+      clock,
+      deadline: _nextDeadline,
+      enabled: _nextDeadline != null,
+    );
     final splitDesktop = DesktopContentScope.canSplit(context);
     final items = data?.items;
     final activeSelected = _selectedItem != null && items != null
@@ -266,6 +300,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
         else
           ..._content(
             data!,
+            clock: clock,
             selectedId: splitDesktop ? activeSelected?.id : null,
             onSelectItem: splitDesktop
                 ? (item) => setState(() => _selectedItem = item)
@@ -308,6 +343,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
 
   List<Widget> _content(
     HomeworkResponse data, {
+    required DateTime clock,
     String? selectedId,
     ValueChanged<HomeworkItem>? onSelectItem,
   }) => [
@@ -324,7 +360,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
           selectedFilter: filter,
           onSelectFilter: (value) => setState(() {
             filter = value;
-            prepare();
+            _applyFilters();
           }),
           onManageRange: range != null ? () => _openCourseRange(data) : null,
         ),
@@ -356,14 +392,14 @@ class _HomeworkPageState extends State<HomeworkPage> {
                 label: _filterLabel,
                 onSelected: (value) => setState(() {
                   filter = value;
-                  prepare();
+                  _applyFilters();
                 }),
               )
             : CupertinoSlidingSegmentedControl<int>(
                 groupValue: filter <= 3 ? filter : null,
                 onValueChanged: (value) => setState(() {
                   filter = value ?? 0;
-                  prepare();
+                  _applyFilters();
                 }),
                 children: {
                   for (final (index, id, text) in [
@@ -410,7 +446,7 @@ class _HomeworkPageState extends State<HomeworkPage> {
             placeholder: '搜索作业、课程或教师',
             onChanged: (value) => setState(() {
               search = value;
-              prepare();
+              _applyFilters();
             }),
           ),
         ),
@@ -470,12 +506,13 @@ class _HomeworkPageState extends State<HomeworkPage> {
       context: context,
       data: data,
       visible: visible,
+      matchingCount: matchingCount,
       unknown: unknown,
       filter: filter,
       includeTeaching: includeTeaching,
       allPersonalSubmitted: _allPersonalSubmitted,
       search: search,
-      clock: _clock,
+      clock: clock,
       service: widget.service,
       fileActions: widget.fileActions,
       onToggleFilter: _toggleFilter,
@@ -487,17 +524,18 @@ class _HomeworkPageState extends State<HomeworkPage> {
           setState(() => _allSubmittedExpanded = !_allSubmittedExpanded),
       selectedId: selectedId,
       onSelectItem: onSelectItem,
-      onShowAll: () => setState(() {
-        filter = 3;
-        search = '';
-        searchController.clear();
-        prepare();
-      }),
+      onShowAll: () {
+        FocusScope.of(context).unfocus();
+        setState(() {
+          filter = 3;
+          _applyFilters();
+        });
+      },
       onClearFilters: () => setState(() {
         filter = 0;
         search = '';
         searchController.clear();
-        prepare();
+        _applyFilters();
       }),
     ),
   ];
@@ -505,6 +543,6 @@ class _HomeworkPageState extends State<HomeworkPage> {
   /// 快捷筛选再次点击同一项即回到默认「待提交」。
   void _toggleFilter(int value) => setState(() {
     filter = filter == value ? 0 : value;
-    prepare();
+    _applyFilters();
   });
 }

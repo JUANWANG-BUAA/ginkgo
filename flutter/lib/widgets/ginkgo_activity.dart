@@ -16,28 +16,39 @@ class GinkgoActivity extends StatefulWidget {
 
 class _GinkgoActivityState extends State<GinkgoActivity>
     with SingleTickerProviderStateMixin {
+  // A single breath ends at full opacity. Long waits retain the indicator
+  // and its accompanying label without continuously scheduling frames.
   late final _pulse = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 1400),
+    duration: const Duration(milliseconds: 1600),
   );
-  late final Animation<double> _opacity = Tween<double>(
-    begin: 0.55,
-    end: 1.0,
-  ).animate(_pulse);
-  late final Animation<double> _scale = Tween<double>(
-    begin: 0.92,
-    end: 1.0,
-  ).animate(_pulse);
+  late final _breath = TweenSequence<double>([
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 1.0,
+        end: 0.0,
+      ).chain(CurveTween(curve: Curves.easeInOut)),
+      weight: 45,
+    ),
+    TweenSequenceItem(
+      tween: Tween(
+        begin: 0.0,
+        end: 1.0,
+      ).chain(CurveTween(curve: Curves.easeInOut)),
+      weight: 55,
+    ),
+  ]).animate(_pulse);
+  late final _opacity = Tween(begin: 0.58, end: 1.0).animate(_breath);
+  late final _scale = Tween(begin: 0.90, end: 1.0).animate(_breath);
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (MediaQuery.disableAnimationsOf(context) ||
         !TickerMode.valuesOf(context).enabled) {
-      _pulse.stop();
-      _pulse.value = 0.5;
-    } else if (!_pulse.isAnimating) {
-      _pulse.repeat(reverse: true);
+      _pulse.value = 1;
+    } else if (!_pulse.isAnimating && !_pulse.isCompleted) {
+      _pulse.forward();
     }
   }
 
@@ -61,7 +72,9 @@ class _GinkgoActivityState extends State<GinkgoActivity>
                 size: Size.square(widget.size),
                 // The ginkgo leaf is brand identity, not a theme accent: a blue or
                 // coral leaf reads as a generic leaf. Page accents stay in controls.
-                painter: _GinkgoPainter(AppleDesign.accent.resolveFrom(context)),
+                painter: _GinkgoPainter(
+                  AppleDesign.accent.resolveFrom(context),
+                ),
               ),
             ),
           ),

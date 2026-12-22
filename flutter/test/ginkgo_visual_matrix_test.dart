@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ginkgo_mirror/design/tokens/motion.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
@@ -166,7 +167,7 @@ void main() {
   });
 
   testWidgets(
-    'rapid reverse switching settles in 230ms and never copies the page navigator',
+    'rapid reverse switching settles within one tab transition and never copies the page navigator',
     (tester) async {
       phone(tester);
       final tabs = CupertinoTabController();
@@ -226,7 +227,7 @@ void main() {
         same(original),
       );
 
-      await tester.pump(const Duration(milliseconds: 230));
+      await tester.pump(GinkgoMotion.tab);
       expect(displacement(tester, 0), 0);
       // The fake clock can stop on the frame just before the ticker's
       // completion tick; one microsecond lets that tick run.

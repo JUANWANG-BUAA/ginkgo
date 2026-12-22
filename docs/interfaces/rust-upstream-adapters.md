@@ -42,6 +42,7 @@
 - [spoc_auth](#spocauth) (9)
 - [student_services](#studentservices) (1)
 - [updates_http](#updateshttp) (2)
+- [upload_body](#uploadbody) (1)
 
 ## bhpan_http
 
@@ -208,9 +209,9 @@
 - `pub async fn upload_file<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, cookies: &SessionCookies, name: &str, mut bytes: Vec<u8>, options: CloudPrintOptions, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> MutationOutcome {…}` — Single non-idempotent upload to `POST /api/client/CloudPrint/Upload`.
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:441</sub>
 - `pub fn classify_upload_response(response: &HttpResponse) -> MutationOutcome {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:564</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:561</sub>
 - `pub async fn delete_job<T: HttpTransport + Sync>( main: &Session<T>, mode: RouteMode, cookies: &SessionCookies, job_id: &str, check_owner: &(impl Fn() -> Result<(), AppError> + Sync), ) -> MutationOutcome {…}` — Single non-idempotent delete of a queued print job (`POST /api/client/PrintJob/Del`).
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:620</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/cloud_print_http.rs:617</sub>
 
 ## evaluation_http
 
@@ -588,3 +589,8 @@
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/updates_http.rs:7</sub>
 - `pub async fn load<T: HttpTransport + Sync>(session: &Session<T>) -> Result<String, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/updates_http.rs:36</sub>
+
+## upload_body
+
+- `pub(super) fn wrap(mut payload: Vec<u8>, prefix: &[u8], trailer: &[u8]) -> Vec<u8> {…}` — Assemble the unchanged multipart wire bytes in the owned payload allocation.
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/upload_body.rs:4</sub>

@@ -5,6 +5,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/contracts.dart' show RouteChoice;
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
+import 'package:ginkgo_mirror/application/session_memory_cache.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
@@ -38,14 +39,31 @@ class WorkspaceShell extends StatefulWidget {
   State<WorkspaceShell> createState() => WorkspaceShellState();
 }
 
-class WorkspaceShellState extends State<WorkspaceShell> {
+class WorkspaceShellState extends State<WorkspaceShell>
+    with WidgetsBindingObserver {
   String selectedId = mobileDestinations.first.id;
   final navigators = <String, GlobalKey<NavigatorState>>{};
   final Set<String> visited = {};
   bool _restoredTab = false;
 
-  WorkspaceShellState() {
-    visited.add(selectedId);
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    SessionMemoryCache.shared.releaseSnapshots();
+    if (widget.service case final DiscardableCacheOwner owner) {
+      unawaited(owner.releaseCachedData());
+    }
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   @override
@@ -58,8 +76,10 @@ class WorkspaceShellState extends State<WorkspaceShell> {
     if (saved != null &&
         mobileDestinations.any((destination) => destination.id == saved)) {
       selectedId = saved;
-      visited.add(saved);
     }
+    // Restore exactly one destination. Adding Today before preferences are
+    // resolved would eagerly start its queries behind the restored page.
+    visited.add(selectedId);
   }
 
   int get mobileIndex {

@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_controller.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_result_rows.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
@@ -16,7 +17,7 @@ class BhpanShareSection extends StatefulWidget {
     required this.controller,
     this.canSaveToPersonal = true,
     this.canUpload = true,
-    required this.onItemMore,
+    required this.rows,
     required this.onSaveShareRoot,
     required this.onUploadToShare,
   });
@@ -24,7 +25,7 @@ class BhpanShareSection extends StatefulWidget {
   final BhpanController controller;
   final bool canSaveToPersonal;
   final bool canUpload;
-  final ValueChanged<BhpanItem> onItemMore;
+  final BhpanResultRows rows;
   final ValueChanged<BhpanItem> onSaveShareRoot;
   final VoidCallback onUploadToShare;
 
@@ -262,11 +263,7 @@ class _BhpanShareSectionState extends State<BhpanShareSection> {
         if (controller.loadingShare && share == null)
           const AppleSection(
             children: [
-              SectionFeedback(
-                loading: true,
-                label: '正在解析分享链接',
-                hasData: false,
-              ),
+              SectionFeedback(loading: true, label: '正在解析分享链接', hasData: false),
             ],
           )
         else if (share != null) ...[
@@ -385,21 +382,14 @@ class _BhpanShareSectionState extends State<BhpanShareSection> {
                       ? null
                       : controller.refreshActiveShareFolder,
                 )
-              else if (controller.visibleShareItems.isEmpty)
+              else if (widget.rows.length == 0)
                 const AppleEmptyState(
                   icon: CupertinoIcons.folder,
                   title: '分享目录为空',
                   description: '当前文件夹中暂无可浏览的内容。',
                 )
               else
-                for (final item in controller.visibleShareItems)
-                  BhpanItemTile(
-                    item: item,
-                    onTap: item.isFolder
-                        ? () => controller.enterShareFolder(item)
-                        : () => widget.onItemMore(item),
-                    onMore: () => widget.onItemMore(item),
-                  ),
+                ...widget.rows.inline,
             ],
           ),
         ],

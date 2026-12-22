@@ -49,6 +49,7 @@ class TodayCourseFocus extends StatelessWidget {
     required this.now,
     this.onOpen,
     this.stale = false,
+    this.showUpcoming = true,
     this.checkinCourses = const [],
     this.onOpenCheckIn,
   });
@@ -56,6 +57,7 @@ class TodayCourseFocus extends StatelessWidget {
   final DateTime now;
   final VoidCallback? onOpen;
   final bool stale;
+  final bool showUpcoming;
   final List<CheckInCourse> checkinCourses;
   final VoidCallback? onOpenCheckIn;
 
@@ -79,15 +81,10 @@ class TodayCourseFocus extends StatelessWidget {
       if (window != null) known.add((course, window));
     }
     known.sort((a, b) => a.$2.starts.compareTo(b.$2.starts));
-    final ongoing = known.where(
-      (e) => !now.isBefore(e.$2.starts) && now.isBefore(e.$2.ends),
-    );
-    final future = known.where((e) => now.isBefore(e.$2.starts));
-    final focus = ongoing.isNotEmpty
-        ? ongoing.first
-        : future.isNotEmpty
-        ? future.first
-        : null;
+    // After sorting, the first unfinished course is either in progress or
+    // next. The second lets students see a room change before class ends.
+    final remainingCourses = known.where((e) => now.isBefore(e.$2.ends));
+    final focus = remainingCourses.firstOrNull;
     if (focus == null) {
       final unknown = known.length != data.courses.length;
       return TodayActionRow(
@@ -99,6 +96,9 @@ class TodayCourseFocus extends StatelessWidget {
     }
     final (course, window) = focus;
     final running = !now.isBefore(window.starts);
+    final following = running && showUpcoming && !stale
+        ? remainingCourses.skip(1).firstOrNull
+        : null;
     final until = (running ? window.ends : window.starts).difference(now);
     // The chosen event is strictly in the future, even in its last microsecond.
     final minutes =
@@ -140,6 +140,7 @@ class TodayCourseFocus extends StatelessWidget {
       ],
     );
 
+    final largeText = MediaQuery.textScalerOf(context).scale(17) > 24;
     final detailsBlock = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -162,8 +163,8 @@ class TodayCourseFocus extends StatelessWidget {
         const SizedBox(height: GinkgoSpacing.sm),
         Text(
           course.name,
-          maxLines: MediaQuery.textScalerOf(context).scale(17) > 24 ? null : 2,
-          overflow: TextOverflow.ellipsis,
+          maxLines: largeText ? null : 2,
+          overflow: largeText ? TextOverflow.clip : TextOverflow.ellipsis,
           style: GinkgoTypography.headline.copyWith(
             fontSize: GinkgoTypography.focusTitleSize,
             fontWeight: FontWeight.w600,
@@ -183,8 +184,8 @@ class TodayCourseFocus extends StatelessWidget {
             Expanded(
               child: Text(
                 todayCoursePlaceLabel(course.place),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                maxLines: largeText ? null : 2,
+                overflow: largeText ? TextOverflow.clip : TextOverflow.ellipsis,
                 style: GinkgoTypography.footnote.copyWith(color: secondary),
               ),
             ),
@@ -192,6 +193,14 @@ class TodayCourseFocus extends StatelessWidget {
         ),
       ],
     );
+
+    final upcoming = following == null
+        ? null
+        : _UpcomingCourse(
+            course: following.$1,
+            start: _clock(following.$2.starts),
+            overlaps: following.$2.starts.isBefore(window.ends),
+          );
 
     final cardBody = LayoutBuilder(
       builder: (context, constraints) {
@@ -253,22 +262,65 @@ class TodayCourseFocus extends StatelessWidget {
       },
     );
 
+    final content = upcoming == null
+        ? cardBody
+        : Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [cardBody, upcoming],
+          );
     return MergeSemantics(
       key: const Key('today-course-focus'),
       child: Semantics(
         button: onOpen != null,
         enabled: onOpen == null ? null : true,
-        hint: onOpen == null ? null : '打开详情',
+        hint: onOpen == null ? null : '打开完整课表',
         child: onOpen == null
-            ? cardBody
+            ? content
             : PressFeedback(
                 child: CupertinoButton(
                   padding: EdgeInsets.zero,
                   minimumSize: GinkgoButtonTokens.minTarget,
                   onPressed: onOpen,
-                  child: cardBody,
+                  child: content,
                 ),
               ),
+      ),
+    );
+  }
+}
+
+class _UpcomingCourse extends StatelessWidget {
+  const _UpcomingCourse({
+    required this.course,
+    required this.start,
+    required this.overlaps,
+  });
+  final TodayCourse course;
+  final String start;
+  final bool overlaps;
+
+  @override
+  Widget build(BuildContext context) {
+    final largeText = MediaQuery.textScalerOf(context).scale(17) > 24;
+    final label = overlaps ? '时间重叠' : '下节';
+    final place = todayCoursePlaceLabel(course.place);
+    return Padding(
+      padding: const EdgeInsets.only(
+        left: GinkgoSpacing.pageInset,
+        right: GinkgoSpacing.pageInset,
+        bottom: GinkgoSpacing.sm,
+      ),
+      child: Text(
+        '$label $start · $place · ${course.name}',
+        maxLines: largeText ? null : 2,
+        overflow: largeText ? TextOverflow.clip : TextOverflow.ellipsis,
+        textAlign: TextAlign.start,
+        style: GinkgoTypography.footnote.copyWith(
+          color: overlaps
+              ? AppleDesign.statusPending.resolveFrom(context)
+              : CupertinoColors.secondaryLabel.resolveFrom(context),
+          fontFeatures: GinkgoTypography.tabularDigits,
+        ),
       ),
     );
   }

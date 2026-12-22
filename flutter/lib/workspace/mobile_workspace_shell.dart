@@ -179,31 +179,34 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
                 items: [
                   for (final destination in destinations)
                     BottomNavigationBarItem(
-                      icon: ReminderBadge(
-                        count:
-                            ReminderScope.of(context)?.unread(destination.id) ??
-                            0,
-                        child: Icon(destination.icon),
+                      icon: _tabIcon(
+                        context,
+                        destination.id,
+                        destination.icon,
+                        false,
+                      ),
+                      activeIcon: _tabIcon(
+                        context,
+                        destination.id,
+                        destination.icon,
+                        true,
                       ),
                       label: destination.mobileLabel ?? destination.title,
                     ),
                 ],
               ),
-              tabBuilder: (tabContext, index) => WorkspaceTabTransition(
-                index: index,
-                child: CupertinoTabView(
-                  navigatorKey: widget.shell.navigatorFor(
-                    destinations[index].id,
+              tabBuilder: (tabContext, index) => CupertinoTabView(
+                navigatorKey: widget.shell.navigatorFor(destinations[index].id),
+                navigatorObservers: [_DisarmExitOnNavigation(back)],
+                builder: (navigatorContext) => guardWorkspaceBack(
+                  onBack: () => back.back(
+                    atWorkspace: tabs.index == 0,
+                    goToWorkspace: () => tabs.index = 0,
                   ),
-                  navigatorObservers: [_DisarmExitOnNavigation(back)],
-                  builder: (navigatorContext) => guardWorkspaceBack(
-                    onBack: () => back.back(
-                      atWorkspace: tabs.index == 0,
-                      goToWorkspace: () => tabs.index = 0,
-                    ),
-                    child: WorkspaceConnectionFrame(
-                      destination: destinations[index].id,
-                      child: destinations[index].build(_contextFor(navigatorContext)),
+                  child: WorkspaceConnectionFrame(
+                    destination: destinations[index].id,
+                    child: destinations[index].build(
+                      _contextFor(navigatorContext),
                     ),
                   ),
                 ),
@@ -235,3 +238,17 @@ class _DisarmExitOnNavigation extends NavigatorObserver {
     back.disarm();
   }
 }
+
+Widget _tabIcon(BuildContext context, String id, IconData icon, bool active) =>
+    AnimatedScale(
+      scale: active ? 1.04 : 0.95,
+      duration: GinkgoMotion.resolve(
+        context,
+        active ? GinkgoMotion.release : GinkgoMotion.normal,
+      ),
+      curve: active ? GinkgoMotion.rebound : GinkgoMotion.decelerate,
+      child: ReminderBadge(
+        count: ReminderScope.of(context)?.unread(id) ?? 0,
+        child: Icon(icon),
+      ),
+    );

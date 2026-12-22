@@ -158,6 +158,10 @@ void main() {
           data: CheckinProgressTelemetry(phase: 'courses', elapsedSeconds: 4),
         ),
       );
+      // The loading animation has settled. Flush the telemetry completion
+      // and verify it schedules its own frame before rendering the result.
+      await tester.idle();
+      expect(tester.binding.hasScheduledFrame, isTrue);
       await tester.pump();
       expect(find.text('正在读取当天课程…'), findsOneWidget);
       expect(find.text('已等待 4 秒'), findsOneWidget);

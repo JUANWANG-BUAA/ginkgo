@@ -28,10 +28,7 @@ class HomeworkDetailHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final courseVisual = spocCourseVisual(
-      item.courseId ?? '',
-      item.courseName,
-    );
+    final courseVisual = spocCourseVisual(item.courseId ?? '', item.courseName);
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
     final roleLabel = isNonStudentCourseRole(item.courseRole)
@@ -185,7 +182,7 @@ class HomeworkDeadlineCard extends StatelessWidget {
             if (dueAt?.trim().isNotEmpty == true) ...[
               const SizedBox(height: GinkgoSpacing.xs),
               Text(
-                '原截止时间 · 北京时间 ${schoolTimestampLabel(dueAt)}',
+                '原截止时间 · 北京时间 ${homeworkTimestampLabel(dueAt)}',
                 style: GinkgoTypography.footnote.copyWith(
                   color: secondary,
                   fontFeatures: GinkgoTypography.tabularDigits,
@@ -200,19 +197,18 @@ class HomeworkDeadlineCard extends StatelessWidget {
     final isOverdue = isHomeworkOverdue(dueAt, clock);
     final relative = homeworkRelativeDeadline(dueAt, clock);
     final instant = parseSchoolTimestamp(dueAt);
-    final isMidnight =
-        instant != null && instant.hour == 0 && instant.minute == 0;
     final tintColor = homeworkDeadlineTint(dueAt, clock).resolveFrom(context);
     final amberText = AppleDesign.statusPending.resolveFrom(context);
     final calloutBg = (dark ? const Color(0xFFF59E0B) : const Color(0xFFD97706))
         .withValues(alpha: dark ? 0.18 : 0.09);
 
     String? midnightHint;
-    if (isMidnight) {
+    if (instant != null &&
+        isHomeworkMidnight(instant) &&
+        instant.difference(clock) > const Duration(minutes: 1)) {
       final prev = instant.subtract(const Duration(days: 1));
       final prevWeekday = schoolWeekdays[prev.weekday - 1];
-      midnightHint =
-          '实际须在 ${prev.month}月${prev.day}日（$prevWeekday）23:59 前完成提交';
+      midnightHint = '建议在 ${prev.month}月${prev.day}日（$prevWeekday）23:59 前完成提交';
     }
 
     return GinkgoCard(
@@ -224,7 +220,9 @@ class HomeworkDeadlineCard extends StatelessWidget {
         GinkgoSpacing.sm,
       ),
       padding: GinkgoSpacing.edgeInsetsCard,
-      accent: isOverdue ? AppleDesign.statusDanger : homeworkDeadlineTint(dueAt, clock),
+      accent: isOverdue
+          ? AppleDesign.statusDanger
+          : homeworkDeadlineTint(dueAt, clock),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -240,7 +238,7 @@ class HomeworkDeadlineCard extends StatelessWidget {
                 ),
               ),
               Text(
-                statusLabel,
+                isOverdue && statusLabel == '待提交' ? '已截止 · 未提交' : statusLabel,
                 style: GinkgoTypography.caption.copyWith(
                   color: tintColor,
                   fontWeight: FontWeight.w600,
@@ -250,7 +248,7 @@ class HomeworkDeadlineCard extends StatelessWidget {
           ),
           const SizedBox(height: GinkgoSpacing.xs),
           Text(
-            schoolTimestampLabel(dueAt),
+            homeworkTimestampLabel(dueAt),
             style: GinkgoTypography.title2.copyWith(
               color: labelColor,
               fontWeight: FontWeight.w700,

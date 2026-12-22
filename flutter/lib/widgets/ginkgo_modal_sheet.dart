@@ -74,10 +74,7 @@ class _GinkgoDesktopModalDialog extends StatelessWidget {
                   context,
                   radius: panelRadius,
                 ),
-                child: ClipRRect(
-                  borderRadius: radius,
-                  child: child,
-                ),
+                child: ClipRRect(borderRadius: radius, child: child),
               ),
             ),
           ),
@@ -105,32 +102,33 @@ class _GinkgoSwipeDismissSheet extends StatefulWidget {
 
 class _GinkgoSwipeDismissSheetState extends State<_GinkgoSwipeDismissSheet>
     with SingleTickerProviderStateMixin {
-  double _dragOffset = 0;
+  final _dragOffset = ValueNotifier<double>(0);
   late final AnimationController _snapController =
-      AnimationController(vsync: this, duration: GinkgoMotion.snappy)
+      AnimationController(vsync: this, duration: GinkgoMotion.release)
         ..addListener(() {
-          final progress = Curves.easeOutCubic.transform(_snapController.value);
-          setState(() => _dragOffset = _snapStart * (1 - progress));
+          final progress = GinkgoMotion.glide.transform(_snapController.value);
+          _dragOffset.value = _snapStart * (1 - progress);
         });
   double _snapStart = 0;
 
   @override
   void dispose() {
     _snapController.dispose();
+    _dragOffset.dispose();
     super.dispose();
   }
 
   void _onDragUpdate(DragUpdateDetails details) {
     final delta = details.primaryDelta ?? 0;
-    final next = (_dragOffset + delta).clamp(0.0, 420.0);
-    if (next != _dragOffset) {
+    final next = (_dragOffset.value + delta).clamp(0.0, 420.0);
+    if (next != _dragOffset.value) {
       _snapController.stop();
-      setState(() => _dragOffset = next);
+      _dragOffset.value = next;
     }
   }
 
   Future<void> _onDragEnd(DragEndDetails details) async {
-    if (_dragOffset > 96 || (details.primaryVelocity ?? 0) > 480) {
+    if (_dragOffset.value > 96 || (details.primaryVelocity ?? 0) > 480) {
       final route = ModalRoute.of(context);
       if (route?.isCurrent != true) return;
       await Navigator.of(context).maybePop();
@@ -144,8 +142,12 @@ class _GinkgoSwipeDismissSheetState extends State<_GinkgoSwipeDismissSheet>
   }
 
   void _snapBack() {
-    if (_dragOffset == 0) return;
-    _snapStart = _dragOffset;
+    if (_dragOffset.value == 0) return;
+    if (GinkgoMotion.isReducedMotion(context)) {
+      _dragOffset.value = 0;
+      return;
+    }
+    _snapStart = _dragOffset.value;
     _snapController.forward(from: 0);
   }
 
@@ -199,8 +201,10 @@ class _GinkgoSwipeDismissSheetState extends State<_GinkgoSwipeDismissSheet>
         ),
       ),
     );
-    return Transform.translate(
-      offset: Offset(0, _dragOffset),
+    return ValueListenableBuilder<double>(
+      valueListenable: _dragOffset,
+      builder: (_, offset, child) =>
+          Transform.translate(offset: Offset(0, offset), child: child),
       child: widget.enableBodySwipeDismiss
           ? GestureDetector(
               behavior: HitTestBehavior.translucent,

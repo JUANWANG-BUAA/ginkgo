@@ -13,13 +13,14 @@
 - [shared/course_visibility.dart](#sharedcoursevisibilitydart) (2)
 - [shared/currency_format.dart](#sharedcurrencyformatdart) (2)
 - [shared/homework_feed.dart](#sharedhomeworkfeeddart) (1)
-- [shared/homework_projection.dart](#sharedhomeworkprojectiondart) (8)
+- [shared/homework_projection.dart](#sharedhomeworkprojectiondart) (11)
 - [shared/homework_visibility.dart](#sharedhomeworkvisibilitydart) (3)
 - [shared/isbn.dart](#sharedisbndart) (1)
 - [shared/query_cache_scope.dart](#sharedquerycachescopedart) (1)
 - [shared/reminder_controller.dart](#sharedremindercontrollerdart) (1)
 - [shared/reminder_rules.dart](#sharedreminderrulesdart) (2)
 - [shared/reminder_scope.dart](#sharedreminderscopedart) (1)
+- [shared/school_clock_state.dart](#sharedschoolclockstatedart) (1)
 - [shared/school_links.dart](#sharedschoollinksdart) (1)
 - [shared/school_timestamp.dart](#sharedschooltimestampdart) (6)
 - [shared/today_time.dart](#sharedtodaytimedart) (6)
@@ -129,18 +130,24 @@
   <sub>function · shared/homework_projection.dart:18</sub>
 - `bool isHomeworkOverdue(String? dueAt, [DateTime? beijingNow]) => …` — Helper to test if a deadline is strictly classified as overdue.
   <sub>function · shared/homework_projection.dart:27</sub>
-- `String? homeworkRelativeDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Returns an intuitive relative deadline countdown with 00:00 midnight warning.
-  <sub>function · shared/homework_projection.dart:38</sub>
-- `String homeworkCompactDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Produces a strict single-line, unambiguous deadline string (under 22 chars).
-  <sub>function · shared/homework_projection.dart:104</sub>
+- `DateTime? homeworkCutoff(String? dueAt) {…}` — Exclusive boundary for presentation updates only. The domain classifies
+  <sub>function · shared/homework_projection.dart:33</sub>
+- `bool isHomeworkMidnight(DateTime instant) => …`
+  <sub>function · shared/homework_projection.dart:39</sub>
+- `String homeworkTimestampLabel(String? dueAt) {…}` — Preserve the actual cutoff, including nonzero seconds, on all homework
+  <sub>function · shared/homework_projection.dart:50</sub>
+- `String? homeworkRelativeDeadline(String? dueAt, [DateTime? beijingNow]) {…}`
+  <sub>function · shared/homework_projection.dart:61</sub>
+- `String homeworkCompactDeadline(String? dueAt, [DateTime? beijingNow]) {…}` — Compact date and countdown for local tasks on the Today page.
+  <sub>function · shared/homework_projection.dart:124</sub>
 - `String homeworkCountdownBadge(String? dueAt, [DateTime? beijingNow]) {…}` — Crisp short countdown label for a status pill (e.g. "剩 35 天", "仅剩 6 小时",
-  <sub>function · shared/homework_projection.dart:176</sub>
+  <sub>function · shared/homework_projection.dart:188</sub>
 - `String? homeworkDueSummary(String? dueAt, [DateTime? beijingNow]) {…}` — Concise clock/date deadline string paired next to [homeworkCountdownBadge].
-  <sub>function · shared/homework_projection.dart:213</sub>
+  <sub>function · shared/homework_projection.dart:225</sub>
 - `CupertinoDynamicColor homeworkDeadlineTint( String? dueAt, [ DateTime? beijingNow, ]) {…}` — Color for the deadline status:
-  <sub>function · shared/homework_projection.dart:245</sub>
+  <sub>function · shared/homework_projection.dart:250</sub>
 - `void sortHomeworkByDue(List<HomeworkItem> items) {…}` — Stable ordering, with invalid or absent deadlines last. Parse each date only
-  <sub>function · shared/homework_projection.dart:275</sub>
+  <sub>function · shared/homework_projection.dart:280</sub>
 
 ## shared/homework_visibility.dart
 
@@ -211,6 +218,18 @@
     - `static ReminderController? of(BuildContext context) => …`  <sub>:34</sub>
     - `static ReminderController? read(BuildContext context) => …`  <sub>:36</sub>
     - `State<ReminderScope> createState() => …`  <sub>:39</sub>
+
+## shared/school_clock_state.dart
+
+- `abstract class SchoolClockState<T extends StatefulWidget> extends State<T>` — Local presentation clock for retained pages. Hidden tabs, covered routes
+  <sub>class · shared/school_clock_state.dart:7</sub>
+    - `bool get clockActive => …`  <sub>:13</sub>
+    - `void initState() {…}`  <sub>:16</sub>
+    - `void didChangeDependencies() {…}`  <sub>:26</sub>
+    - `void didChangeAppLifecycleState(AppLifecycleState state) {…}`  <sub>:33</sub>
+    - `void onClockChanged({bool resumed = false}) => …`  <sub>:39</sub>
+    - `void watchSchoolClock( DateTime now, { DateTime? deadline, bool enabled = true, }) {…}` — Use the same wall time as the rendered frame. Schedule only one wake-up  <sub>:43</sub>
+    - `void dispose() {…}`  <sub>:71</sub>
 
 ## shared/school_links.dart
 

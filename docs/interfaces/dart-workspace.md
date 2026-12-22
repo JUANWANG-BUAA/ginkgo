@@ -33,10 +33,10 @@
 ## workspace/desktop_workspace_shell.dart
 
 - `class DesktopWorkspaceShell extends StatefulWidget` — 桌面侧栏壳：侧栏 + IndexedStack 惰性挂载各目的地。选中状态、已访问
-  <sub>class · workspace/desktop_workspace_shell.dart:22</sub>
-    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:23</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:40</sub>
-    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:43</sub>
+  <sub>class · workspace/desktop_workspace_shell.dart:23</sub>
+    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:24</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:41</sub>
+    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:44</sub>
 
 ## workspace/desktop_workspace_sidebar.dart
 
@@ -149,23 +149,26 @@
 ## workspace/workspace_shell_controller.dart
 
 - `class WorkspaceShell extends StatefulWidget` — Shared navigation state above the mobile/desktop breakpoint. The concrete
-  <sub>class · workspace/workspace_shell_controller.dart:15</sub>
-    - `const WorkspaceShell({ super.key, required this.service, required this.platformActions, required this.mobileBuilder, required this.desktopBuilder, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:16</sub>
-    - `final Widget Function(WorkspaceShellState shell) mobileBuilder;`  <sub>:30</sub>
-    - `final Widget Function(WorkspaceShellState shell) desktopBuilder;`  <sub>:31</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:35</sub>
-    - `State<WorkspaceShell> createState() => …`  <sub>:38</sub>
+  <sub>class · workspace/workspace_shell_controller.dart:16</sub>
+    - `const WorkspaceShell({ super.key, required this.service, required this.platformActions, required this.mobileBuilder, required this.desktopBuilder, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:17</sub>
+    - `final Widget Function(WorkspaceShellState shell) mobileBuilder;`  <sub>:31</sub>
+    - `final Widget Function(WorkspaceShellState shell) desktopBuilder;`  <sub>:32</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:36</sub>
+    - `State<WorkspaceShell> createState() => …`  <sub>:39</sub>
 - `class WorkspaceShellState extends State<WorkspaceShell>`
-  <sub>class · workspace/workspace_shell_controller.dart:41</sub>
-    - `String selectedId = mobileDestinations.first.id;`  <sub>:42</sub>
-    - `final navigators = <String, GlobalKey<NavigatorState>> {…}`  <sub>:43</sub>
-    - `final Set<String> visited = {…}`  <sub>:44</sub>
-    - `void didChangeDependencies() {…}`  <sub>:52</sub>
-    - `int get mobileIndex {…}`  <sub>:65</sub>
-    - `GlobalKey<NavigatorState> navigatorFor(String id) => …`  <sub>:72</sub>
-    - `void onMobileTab(int index, {bool persist = false}) {…}`  <sub>:75</sub>
-    - `void select(String id) {…}`  <sub>:84</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:97</sub>
+  <sub>class · workspace/workspace_shell_controller.dart:42</sub>
+    - `String selectedId = mobileDestinations.first.id;`  <sub>:44</sub>
+    - `final navigators = <String, GlobalKey<NavigatorState>> {…}`  <sub>:45</sub>
+    - `final Set<String> visited = {…}`  <sub>:46</sub>
+    - `void initState() {…}`  <sub>:50</sub>
+    - `void didHaveMemoryPressure() {…}`  <sub>:56</sub>
+    - `void dispose() {…}`  <sub>:64</sub>
+    - `void didChangeDependencies() {…}`  <sub>:70</sub>
+    - `int get mobileIndex {…}`  <sub>:85</sub>
+    - `GlobalKey<NavigatorState> navigatorFor(String id) => …`  <sub>:92</sub>
+    - `void onMobileTab(int index, {bool persist = false}) {…}`  <sub>:95</sub>
+    - `void select(String id) {…}`  <sub>:104</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:117</sub>
 
 ## workspace/workspace_shortcut_preferences.dart
 
@@ -198,17 +201,17 @@
 ## workspace/workspace_tab_transition.dart
 
 - `class WorkspaceTabMotion extends StatefulWidget` — One clock above the tabs' inactive TickerModes. Only the original incoming
-  <sub>class · workspace/workspace_tab_transition.dart:6</sub>
-    - `const WorkspaceTabMotion({ super.key, required this.controller, required this.child, });`  <sub>:7</sub>
-    - `State<WorkspaceTabMotion> createState() => …`  <sub>:17</sub>
+  <sub>class · workspace/workspace_tab_transition.dart:7</sub>
+    - `const WorkspaceTabMotion({ super.key, required this.controller, required this.child, });`  <sub>:8</sub>
+    - `State<WorkspaceTabMotion> createState() => …`  <sub>:18</sub>
 - `class WorkspaceTabScaffold extends StatefulWidget` — Cupertino tab layout with a continuous page turn. Visited tabs retain their
-  <sub>class · workspace/workspace_tab_transition.dart:114</sub>
-    - `const WorkspaceTabScaffold({ super.key, required this.controller, required this.tabBar, required this.tabBuilder, });`  <sub>:115</sub>
-    - `State<WorkspaceTabScaffold> createState() => …`  <sub>:127</sub>
-- `class WorkspaceTabTransition extends StatelessWidget` — Paint-only page-turn motion. The incoming sheet slides in one full page
-  <sub>class · workspace/workspace_tab_transition.dart:304</sub>
-    - `const WorkspaceTabTransition({ super.key, required this.index, required this.child, });`  <sub>:305</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:315</sub>
+  <sub>class · workspace/workspace_tab_transition.dart:121</sub>
+    - `const WorkspaceTabScaffold({ super.key, required this.controller, required this.tabBar, required this.tabBuilder, });`  <sub>:122</sub>
+    - `State<WorkspaceTabScaffold> createState() => …`  <sub>:134</sub>
+- `class WorkspaceTabTransition extends StatelessWidget` — The departing page recedes by a quarter-width beneath the incoming layer.
+  <sub>class · workspace/workspace_tab_transition.dart:323</sub>
+    - `const WorkspaceTabTransition({ super.key, required this.index, required this.child, });`  <sub>:324</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:334</sub>
 
 ## workspace/workspace_types.dart
 

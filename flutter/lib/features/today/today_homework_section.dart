@@ -21,10 +21,14 @@ class TodayHomeworkSummary {
     CourseVisibility? visibility,
     DateTime now,
   ) {
+    final expired = <String?, bool>{};
     for (final item in personalHomeworkItems(data?.items ?? [], visibility)) {
       if (item.status == HomeworkStatus.unknown) unknownCount++;
       if (item.status == HomeworkStatus.pending &&
-          !isHomeworkOverdue(item.dueAt, now)) {
+          !expired.putIfAbsent(
+            item.dueAt,
+            () => isHomeworkOverdue(item.dueAt, now),
+          )) {
         pending.add(item);
       }
     }

@@ -15,7 +15,9 @@ import 'package:ginkgo_mirror/shared/course_visibility.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/shared/homework_feed.dart';
+import 'package:ginkgo_mirror/shared/homework_projection.dart';
 import 'package:ginkgo_mirror/shared/query_cache_scope.dart';
+import 'package:ginkgo_mirror/shared/school_clock_state.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
@@ -63,14 +65,11 @@ class TodayPage extends StatefulWidget {
   State<TodayPage> createState() => _TodayPageState();
 }
 
-class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
-  Timer? _clock;
-
+class _TodayPageState extends SchoolClockState<TodayPage> {
   /// Opens the pages the dashboard links to; only one route at a time.
   final navigator = TodayNavigator();
 
   bool? _active;
-  bool _foreground = true;
   bool _internalRouteInactive = false;
   bool _coursesExpanded = false;
   bool _captivePortal = false;
@@ -78,10 +77,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   int? _weekNumber;
   String? _lastActiveDate;
 
-  String get _headerDateLabel {
-    final base = schoolDateWeekdayLabel(_now);
-    final shortDate = base.startsWith('${_now.year}年')
-        ? base.substring('${_now.year}年'.length)
+  String _headerDateLabel(DateTime now) {
+    final base = schoolDateWeekdayLabel(now);
+    final shortDate = base.startsWith('${now.year}年')
+        ? base.substring('${now.year}年'.length)
         : base;
     return _weekNumber == null ? shortDate : '$shortDate · 第 $_weekNumber 周';
   }
@@ -96,14 +95,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     super.didChangeDependencies();
     final active = TickerMode.valuesOf(context).enabled;
     final returning = _active == false && active;
-    if (_active != active) {
-      _active = active;
-      if (active && _foreground) {
-        _startClock();
-      } else {
-        _clock?.cancel();
-      }
-    }
+    _active = active;
     if (!active && navigator.opening) _internalRouteInactive = true;
     final internalReturn = returning && _internalRouteInactive;
     if (returning) _internalRouteInactive = false;
@@ -112,13 +104,10 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             _lastActiveDate != _dateKey(_now))) {
       final generation = _generation;
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted &&
-            generation == _generation &&
-            _active == true &&
-            _foreground) {
+        if (mounted && generation == _generation && clockActive) {
           setState(() => _gradeNoticeToken++);
           if (_lastActiveDate != _dateKey(_now)) {
-            _checkDate();
+            onClockChanged();
           } else {
             unawaited(_loadTasks());
           }
@@ -145,30 +134,11 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     _lastActiveDate = _dateKey(_now);
-    WidgetsBinding.instance.addObserver(this);
     _createSection();
   }
 
-  void _startClock() {
-    _clock?.cancel();
-    // Only a date transition can trigger a read. Other ticks update labels.
-    _clock = Timer.periodic(const Duration(minutes: 1), (_) {
-      if (mounted && TickerMode.valuesOf(context).enabled) _checkDate();
-    });
-  }
-
   @override
-  void didChangeAppLifecycleState(AppLifecycleState state) {
-    _foreground = state == AppLifecycleState.resumed;
-    if (_foreground && _active == true) {
-      _startClock();
-      _checkDate(resumed: true);
-    } else {
-      _clock?.cancel();
-    }
-  }
-
-  void _checkDate({bool resumed = false}) {
+  void onClockChanged({bool resumed = false}) {
     final day = _dateKey(_now);
     final changed = _lastActiveDate != day;
     final stale = data?.date.isNotEmpty == true && data!.date != day;
@@ -222,8 +192,6 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     _generation++;
-    _clock?.cancel();
-    WidgetsBinding.instance.removeObserver(this);
     tasks.dispose();
     courses.dispose();
     homework.detach(_changed);
@@ -386,12 +354,17 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     );
   }
 
-  bool _isAllQuietToday(CourseVisibility? visibility) => isAllQuietToday(
-    now: _now,
+  bool _isAllQuietToday(
+    CourseVisibility? visibility,
+    DateTime now,
+    TodayHomeworkSummary summary,
+  ) => isAllQuietToday(
+    now: now,
     errorSections: _errorSections,
     examsVisible: _examsVisible,
     courseData: data,
     homeworkData: homework.value,
+    hasOpenHomework: summary.pending.isNotEmpty || summary.unknownCount > 0,
     tasksData: tasks.value,
     checkinData: checkin.value,
     visibility: visibility,
@@ -399,6 +372,8 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
+    final now = _now;
+    final dateLabel = _headerDateLabel(now);
     final horizontalInset = DesktopContentScope.desktopInsetFor(
       context,
       maxWidth: 820.0,
@@ -428,7 +403,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
         : const <String>{};
 
     final splitDesktop = DesktopContentScope.canSplit(context);
-    final dateContext = TodayDateContext(label: _headerDateLabel);
+    final dateContext = TodayDateContext(label: dateLabel);
     final statusStrip = TodayStatusStrip(
       demo: widget.service.isDemo,
       accountId: widget.accountId,
@@ -453,7 +428,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
             key: const Key('today-course-content'),
             child: TodayCourseSection(
               data: data!,
-              now: _now,
+              now: now,
               loading: courses.loading,
               error: error,
               expanded: _coursesExpanded,
@@ -482,7 +457,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     );
     final checkInSection = TodayCheckInSection(
       section: checkin,
-      now: _now,
+      now: now,
       hasCoursesToday: hasCoursesToday,
       todaySchedule: data,
       homework: homework.value,
@@ -494,7 +469,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final examSection = TodayExamSection(
       key: ValueKey((widget.accountId, widget.accountName, widget.storageRoot)),
       service: widget.service,
-      now: _now,
+      now: now,
       refreshToken: examRefreshToken,
       onOpen: widget.onOpenFeature,
       onVisibilityChanged: (visible) {
@@ -511,12 +486,16 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     final homeworkSummary = TodayHomeworkSummary(
       homework.value,
       visibility,
-      _now,
+      now,
+    );
+    watchSchoolClock(
+      now,
+      deadline: homeworkCutoff(homeworkSummary.pending.firstOrNull?.dueAt),
     );
     final homeworkSection = TodayHomeworkSection(
       summary: homeworkSummary,
       section: homework,
-      now: _now,
+      now: now,
       onOpenItem: _openHomework,
       onRetry: () => _loadHomework(force: true),
       onOpen: widget.onOpenFeature == null
@@ -525,15 +504,15 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
     );
     final tasksSection = TodayTasksSection(
       section: tasks,
-      now: _now,
+      now: now,
       visibleHomeworkIds: homeworkSummary.visible
           .map((item) => item.id)
           .toSet(),
       onRetry: _loadTasks,
       onOpen: _openTasks,
     );
-    final allQuiet = _isAllQuietToday(visibility);
-    final allQuietView = TodayAllQuietView(now: _now);
+    final allQuiet = _isAllQuietToday(visibility, now, homeworkSummary);
+    final allQuietView = TodayAllQuietView(now: now);
 
     return PageRefreshShortcut(
       onRefresh: busy ? null : () => load(force: true),
@@ -547,7 +526,7 @@ class _TodayPageState extends State<TodayPage> with WidgetsBindingObserver {
           slivers: [
             TodayPageHeader(
               title: '今天',
-              dateLabel: _headerDateLabel,
+              dateLabel: dateLabel,
               busy: busy,
               onRefresh: () => load(force: true),
             ),

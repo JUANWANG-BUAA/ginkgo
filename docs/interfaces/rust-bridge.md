@@ -33,6 +33,7 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 - [snapshots](#snapshots) (4)
 - [tasks](#tasks) (3)
 - [updates](#updates) (4)
+- [upload_buffer](#uploadbuffer) (6)
 - [live](#live) (18)
 - [academic](#academic) (7)
 - [classroom](#classroom) (3)
@@ -1318,6 +1319,21 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
     - `failure: Option<FailureCode>`  <sub>:27</sub>
 - `pub async fn check_android_update(current: String) -> UpdateResponse {…}` — Deliberately independent from login, school routes and account caches.
   <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:31</sub>
+
+## upload_buffer
+
+- `pub struct UploadBuffer`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/upload_buffer.rs:17</sub>
+- `pub fn start_upload_buffer(expected_account: String, size: u32) -> Result<UploadBuffer, String> {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/upload_buffer.rs:23</sub>
+- `pub fn append_upload_chunk(buffer: &mut UploadBuffer, offset: u32, chunk: Vec<u8>) -> bool {…}` — Invalid or repeated chunks invalidate the whole buffer. No replays.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/upload_buffer.rs:43</sub>
+- `pub async fn upload_buffer_to_bhpan( expected_account: String, parent_id: String, scope: BhpanScopeDto, name: String, buffer: UploadBuffer, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/upload_buffer.rs:72</sub>
+- `pub async fn upload_buffer_to_cloud_print( expected_account: String, name: String, buffer: UploadBuffer, options: CloudPrintOptionsDto, ) -> MutationResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/upload_buffer.rs:85</sub>
+- `pub async fn upload_buffer_to_homework( expected_account: String, assignment_id: String, name: String, buffer: UploadBuffer, ) -> HomeworkUploadResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/upload_buffer.rs:97</sub>
 
 ## live
 

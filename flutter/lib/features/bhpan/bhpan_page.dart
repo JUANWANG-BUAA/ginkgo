@@ -12,6 +12,7 @@ import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_files_section.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_page_actions.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_result_rows.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_search_section.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_share_section.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_widgets.dart';
@@ -228,6 +229,10 @@ class _BhpanPageState extends State<BhpanPage> {
     final canPickLocal =
         widget.platformActions.multiFilesPicker != null ||
         widget.platformActions.cloudPrintFilesPicker != null;
+    final blocked = _isBlockedByWebVpn && _controller.tab != BhpanViewTab.share;
+    final rows = widget.gateway == null || blocked
+        ? BhpanResultRows.empty
+        : BhpanResultRows.from(_controller, _actions.openItemActions);
     final busy = switch (_controller.tab) {
       BhpanViewTab.files => _controller.loadingDir || _controller.loadingQuota,
       BhpanViewTab.search => _controller.searching,
@@ -331,71 +336,72 @@ class _BhpanPageState extends State<BhpanPage> {
                               ? _openOfficialPortal
                               : null,
                         )
-                      else if (_isBlockedByWebVpn &&
-                          _controller.tab != BhpanViewTab.share)
+                      else if (blocked)
                         AppleStatusSection(
                           key: const Key('bhpan-webvpn-blocked'),
                           title: '北航云盘暂仅支持直连模式',
-                          description:
-                              '当前处于 WebVPN 会话，不自动重提密码或隐式切路线；请切回直连模式后浏览个人云盘，或切换到「打开分享」查看公开链接。',
+                          description: '当前处于 WebVPN 会话，不自动重提密码或隐式切路线；请切回直连模式后浏览个人云盘，或切换到「打开分享」查看公开链接。',
                           action: '切换到「打开分享」',
                           onAction: () =>
                               _controller.selectTab(BhpanViewTab.share),
-                        )
-                      else
-                        GinkgoStateSwitcher(
-                          child: KeyedSubtree(
-                            key: ValueKey('bhpan-tab-${_controller.tab.name}'),
-                            child: switch (_controller.tab) {
-                              BhpanViewTab.files => BhpanFilesSection(
-                                controller: _controller,
-                                canUpload: canPickLocal || isDemo,
-                                onCreateFolder: _actions.createFolder,
-                                onUploadFile: _actions.uploadToFolder,
-                                onItemMore: _actions.openItemActions,
-                              ),
-                              BhpanViewTab.search => BhpanSearchSection(
-                                controller: _controller,
-                                onOpenFolder: _controller.openFolderFromSearch,
-                                onItemMore: _actions.openItemActions,
-                              ),
-                              BhpanViewTab.share => BhpanShareSection(
-                                controller: _controller,
-                                canSaveToPersonal: !_isBlockedByWebVpn,
-                                canUpload: canPickLocal || isDemo,
-                                onItemMore: _actions.openItemActions,
-                                onSaveShareRoot: (root) =>
-                                    _actions.pickFolderAndCopy(
-                                      root,
-                                      fromShare: true,
-                                    ),
-                                onUploadToShare: () {
-                                  final target =
-                                      _controller.currentShareFolder ??
-                                      (_controller.activeShare == null
-                                          ? null
-                                          : BhpanBreadcrumb(
-                                              id: _controller
-                                                  .activeShare!
-                                                  .root
-                                                  .id,
-                                              name:
-                                                  _controller
-                                                      .activeShare!
-                                                      .title,
-                                              scope: BhpanScope.receivedShare,
-                                            ));
-                                  if (target != null) {
-                                    _actions.uploadToFolder(
-                                      targetFolderId: target.id,
-                                      targetScope: BhpanScope.receivedShare,
-                                    );
-                                  }
-                                },
-                              ),
-                            },
-                          ),
                         ),
+                    ],
+                  ),
+                  // Keep input controllers mounted when the rows scroll away.
+                  if (widget.gateway != null && !blocked)
+                    SliverToBoxAdapter(
+                      key: ObjectKey(_controller),
+                      child: GinkgoStateSwitcher(
+                        child: KeyedSubtree(
+                          key: ValueKey('bhpan-tab-${_controller.tab.name}'),
+                          child: switch (_controller.tab) {
+                            BhpanViewTab.files => BhpanFilesSection(
+                              controller: _controller,
+                              canUpload: canPickLocal || isDemo,
+                              onCreateFolder: _actions.createFolder,
+                              onUploadFile: _actions.uploadToFolder,
+                              rows: rows,
+                            ),
+                            BhpanViewTab.search => BhpanSearchSection(
+                              controller: _controller,
+                              rows: rows,
+                            ),
+                            BhpanViewTab.share => BhpanShareSection(
+                              controller: _controller,
+                              canSaveToPersonal: !_isBlockedByWebVpn,
+                              canUpload: canPickLocal || isDemo,
+                              rows: rows,
+                              onSaveShareRoot: (root) => _actions
+                                  .pickFolderAndCopy(root, fromShare: true),
+                              onUploadToShare: () {
+                                final target =
+                                    _controller.currentShareFolder ??
+                                    (_controller.activeShare == null
+                                        ? null
+                                        : BhpanBreadcrumb(
+                                            id: _controller
+                                                .activeShare!
+                                                .root
+                                                .id,
+                                            name:
+                                                _controller.activeShare!.title,
+                                            scope: BhpanScope.receivedShare,
+                                          ));
+                                if (target != null) {
+                                  _actions.uploadToFolder(
+                                    targetFolderId: target.id,
+                                    targetScope: BhpanScope.receivedShare,
+                                  );
+                                }
+                              },
+                            ),
+                          },
+                        ),
+                      ),
+                    ),
+                  if (rows.useSliver) rows.sliver(context),
+                  SliverList.list(
+                    children: [
                       if (officialUrl.isNotEmpty)
                         AppleSection(
                           header: const Text('官方入口'),
@@ -420,7 +426,9 @@ class _BhpanPageState extends State<BhpanPage> {
                             ),
                           ],
                         ),
-                      const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
+                      const SizedBox(
+                        height: GinkgoSpacing.bottomScrollClearance,
+                      ),
                     ],
                   ),
                 ],

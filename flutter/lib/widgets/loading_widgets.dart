@@ -39,13 +39,16 @@ class GinkgoLoadingView extends StatelessWidget {
           Text(
             label,
             textAlign: TextAlign.center,
-            style: (compact
-                    ? GinkgoTypography.subheadline
-                    : GinkgoTypography.callout)
-                .copyWith(
-                  fontWeight: FontWeight.w500,
-                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                ),
+            style:
+                (compact
+                        ? GinkgoTypography.subheadline
+                        : GinkgoTypography.callout)
+                    .copyWith(
+                      fontWeight: FontWeight.w500,
+                      color: CupertinoColors.secondaryLabel.resolveFrom(
+                        context,
+                      ),
+                    ),
           ),
           if (detail != null) ...[
             const SizedBox(height: GinkgoSpacing.xs),
@@ -158,18 +161,31 @@ class SectionFeedback extends StatelessWidget {
   }
 }
 
-/// Fade only on first insertion; later refreshes keep layout and content steady.
+/// A new snapshot settles into place once. Rebuilding the same section
+/// (for a minute tick, refresh or selection) never restarts the animation.
 class SectionReveal extends StatelessWidget {
   const SectionReveal({super.key, required this.child});
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    tween: Tween(begin: 0, end: 1),
-    duration: AppleDesign.duration(context, 180),
-    builder: (context, value, child) => Opacity(opacity: value, child: child),
-    child: child,
-  );
+  Widget build(BuildContext context) {
+    final enabled =
+        !GinkgoMotion.isReducedMotion(context) &&
+        TickerMode.valuesOf(context).enabled;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: enabled ? 0 : 1, end: 1),
+      duration: enabled ? GinkgoMotion.pane : Duration.zero,
+      curve: GinkgoMotion.glide,
+      builder: (context, value, child) {
+        final t = enabled ? value : 1.0;
+        return Transform.translate(
+          offset: Offset(0, (1 - t) * 10),
+          child: Opacity(opacity: 0.42 + 0.58 * t, child: child),
+        );
+      },
+      child: child,
+    );
+  }
 }
 
 /// Desktop refresh lives in the focused page, including its search fields.

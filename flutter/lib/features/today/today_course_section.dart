@@ -96,8 +96,7 @@ class TodayCourseSection extends StatelessWidget {
         ? null
         : switch (checkin.failure) {
             FailureCode.moduleAuthRequired => '签到服务认证未完成',
-            _ when checkinData == null && checkin.error != null =>
-              '签到状态暂时无法读取',
+            _ when checkinData == null && checkin.error != null => '签到状态暂时无法读取',
             _ => checkin.error,
           };
     final showInlineCheckInStrip =
@@ -154,6 +153,7 @@ class TodayCourseSection extends StatelessWidget {
             data: data,
             now: now,
             stale: error != null,
+            showUpcoming: !expanded,
             onOpen: onOpenSchedule,
             checkinCourses: checkinCourses,
             onOpenCheckIn: onOpenCheckIn,
@@ -186,40 +186,36 @@ class TodayCourseSection extends StatelessWidget {
               ),
             ),
           ),
-          GinkgoReveal(
-            visible: expanded,
-            child: expanded
-                ? Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final (index, course) in courses.indexed) ...[
-                        const TodayVisualDivider(),
-                        TodayCourseRow(
-                          key: Key('today-course-$index-${course.name}'),
-                          course: course,
-                          status:
-                              TodayCourseWindow.parse(
-                                data.date,
-                                course.time,
-                              )?.status(now) ??
-                              '时间待确认',
-                          checkin: matchCheckInForTodayCourse(
-                            course,
-                            checkinCourses,
-                          ),
-                          onOpenCheckIn: onOpenCheckIn,
-                        ),
-                      ],
-                    ],
-                  )
-                : const SizedBox.shrink(),
+          GinkgoDisclosure(
+            expanded: expanded,
+            builder: (context) => Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                for (final (index, course) in courses.indexed) ...[
+                  const TodayVisualDivider(),
+                  TodayCourseRow(
+                    key: Key('today-course-$index-${course.name}'),
+                    course: course,
+                    status:
+                        TodayCourseWindow.parse(
+                          data.date,
+                          course.time,
+                        )?.status(now) ??
+                        '时间待确认',
+                    checkin: matchCheckInForTodayCourse(course, checkinCourses),
+                    onOpenCheckIn: onOpenCheckIn,
+                  ),
+                ],
+              ],
+            ),
           ),
           if (showInlineCheckInStrip) ...[
             const TodayVisualDivider(),
             KeyedSubtree(
               key: const Key('today-checkin'),
-              child: checkinData == null &&
+              child:
+                  checkinData == null &&
                       !checkin.loading &&
                       checkinError == null
                   ? TodayActionRow(
@@ -229,9 +225,7 @@ class TodayCourseSection extends StatelessWidget {
                     )
                   : SectionFeedback(
                       loading: checkin.loading,
-                      label: checkinData == null
-                          ? '正在读取签到状态…'
-                          : '正在更新签到状态…',
+                      label: checkinData == null ? '正在读取签到状态…' : '正在更新签到状态…',
                       hasData: checkinData != null,
                       quietWhenRefreshing: true,
                       error: checkinError,

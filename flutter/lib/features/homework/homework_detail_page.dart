@@ -8,6 +8,8 @@ import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/homework/homework_detail_sections.dart';
 import 'package:ginkgo_mirror/features/homework/homework_files_panel.dart';
+import 'package:ginkgo_mirror/shared/homework_projection.dart';
+import 'package:ginkgo_mirror/shared/school_clock_state.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
@@ -26,6 +28,7 @@ class HomeworkDetailPage extends StatefulWidget {
     this.openTaskOnLinked = true,
     this.embedded = false,
     this.onClose,
+    this.now,
   });
 
   final HomeworkItem item;
@@ -39,11 +42,14 @@ class HomeworkDetailPage extends StatefulWidget {
   final bool embedded;
   final VoidCallback? onClose;
 
+  /// An instant, converted to Beijing wall time for presentation.
+  final DateTime Function()? now;
+
   @override
   State<HomeworkDetailPage> createState() => _HomeworkDetailPageState();
 }
 
-class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
+class _HomeworkDetailPageState extends SchoolClockState<HomeworkDetailPage> {
   late final RefreshSection<HomeworkDetailResponse> section;
   HomeworkDetailResponse? get data => section.value;
   String? get error => section.error;
@@ -124,12 +130,14 @@ class _HomeworkDetailPageState extends State<HomeworkDetailPage> {
 
   @override
   Widget build(BuildContext context) {
-    final clock = todaySchoolNow(DateTime.now());
+    final clock = todaySchoolNow((widget.now ?? DateTime.now)());
     final courseVisual = spocCourseVisual(
       widget.item.courseId ?? '',
       widget.item.courseName,
     );
     final effectiveDueAt = data?.dueAt ?? widget.item.dueAt;
+    final deadline = _latestSubmitted ? null : homeworkCutoff(effectiveDueAt);
+    watchSchoolClock(clock, deadline: deadline, enabled: deadline != null);
     final rawStatus = data?.status.trim();
     final statusLabel = switch (rawStatus) {
       null || '' => switch (widget.item.status) {

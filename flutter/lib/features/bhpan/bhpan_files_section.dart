@@ -3,6 +3,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_controller.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_result_rows.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
@@ -18,14 +19,14 @@ class BhpanFilesSection extends StatefulWidget {
     this.canUpload = true,
     required this.onCreateFolder,
     required this.onUploadFile,
-    required this.onItemMore,
+    required this.rows,
   });
 
   final BhpanController controller;
   final bool canUpload;
   final VoidCallback onCreateFolder;
   final VoidCallback onUploadFile;
-  final ValueChanged<BhpanItem> onItemMore;
+  final BhpanResultRows rows;
 
   @override
   State<BhpanFilesSection> createState() => _BhpanFilesSectionState();
@@ -91,10 +92,8 @@ class _BhpanFilesSectionState extends State<BhpanFilesSection> {
     final controller = widget.controller;
     final onCreateFolder = widget.onCreateFolder;
     final onUploadFile = widget.onUploadFile;
-    final onItemMore = widget.onItemMore;
     final secondaryColor = CupertinoColors.secondaryLabel.resolveFrom(context);
     final listing = controller.listing;
-    final visible = controller.visibleItems;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -230,8 +229,7 @@ class _BhpanFilesSectionState extends State<BhpanFilesSection> {
         if (controller.dirFailure != null && listing != null)
           InlineStatusBanner(
             key: const Key('bhpan-dir-stale'),
-            message:
-                '${bhpanFailureMessage(controller.dirFailure!)}，正在展示上次目录。',
+            message: '${bhpanFailureMessage(controller.dirFailure!)}，正在展示上次目录。',
             onRetry: controller.loadingDir
                 ? null
                 : controller.refreshCurrentDirectory,
@@ -246,7 +244,7 @@ class _BhpanFilesSectionState extends State<BhpanFilesSection> {
               children: [
                 Expanded(
                   child: Text(
-                    listing == null ? '目录内容' : '目录内容（${visible.length} 项）',
+                    listing == null ? '目录内容' : '目录内容（${widget.rows.length} 项）',
                   ),
                 ),
                 if (listing != null && !listing.complete)
@@ -274,7 +272,7 @@ class _BhpanFilesSectionState extends State<BhpanFilesSection> {
                   error: bhpanFailureMessage(controller.dirFailure!),
                   onRetry: controller.refreshCurrentDirectory,
                 )
-              else if (visible.isEmpty)
+              else if (widget.rows.length == 0)
                 AppleEmptyState(
                   key: const Key('bhpan-dir-empty'),
                   icon: CupertinoIcons.folder,
@@ -288,14 +286,7 @@ class _BhpanFilesSectionState extends State<BhpanFilesSection> {
                       : '当前只读目录暂无文件。',
                 )
               else
-                for (final item in visible)
-                  BhpanItemTile(
-                    item: item,
-                    onTap: item.isFolder
-                        ? () => controller.enterFolder(item)
-                        : () => onItemMore(item),
-                    onMore: () => onItemMore(item),
-                  ),
+                ...widget.rows.inline,
             ],
           ),
         ),

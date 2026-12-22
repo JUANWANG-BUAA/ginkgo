@@ -1,8 +1,14 @@
 # Ginkgo 接口索引
 
-更新：2026-12-21。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-22。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
+
+工作台与作业页共用 `SchoolClockState`，只为前台可见页面安排本地计时。`homeworkCutoff` 给出页面下一次更新的时间，作业状态由 `SchoolRules.homeworkDeadline` 统一判断。作业搜索在当前可见课程范围内复用截止分类，切换筛选不会加载新数据。
+
+共享交互由 `GinkgoMotion`、`PressMotion`、`SectionReveal` 和工作区切换组件控制，服从系统及本机减少动态效果设置。`UploadBufferLease` 在本地读取前预留文件正文额度，上传接口返回或中止时释放，不改变学校提交契约。`OfflineSnapshotBatch` 仅合并同账号连续保存，读取与清理维持队列顺序，失败不发布新快照。并发作业缓存读取按账号和失败标记共享只读条目。
+
+内存压力通知由工作区交给 `SessionMemoryCache.releaseSnapshots` 和可选的 `DiscardableCacheOwner.releaseCachedData`。原生服务按读写队列顺序释放离线缓存中的解码结果，保留会话代次与磁盘文件。云盘的 `BhpanDirectoryProjection` 复用当前目录排序及最近一次筛选结果，`BhpanResultRows` 按当前标签构建列表行。
 
 本机数据生命周期由 `SessionMemoryCache.generation` 标识。`readDailySnapshot` 在发布课表、今日课程和作业快照前校验代次与查询顺序。显式退出将清空工作区前的账号交给 `onClearSessionHint`，由 `LocalFeatureFileStore.clearGradeIndicators` 清理该账号的成绩提示。
 
@@ -304,7 +310,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ## 6. FFI 命令层
 
-`ginkgo_flutter_bridge` 导出 **118 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 20 个公开业务子模块（`academic`、`bhpan`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`cloud_print`、`evaluation`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
+`ginkgo_flutter_bridge` 导出 **123 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 21 个公开业务子模块（`academic`、`bhpan`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`cloud_print`、`evaluation`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`、`upload_buffer`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
 
 命令计数口径：`flutter/lib/src/rust/api/**` 生成的 Dart 命令函数；以生成门禁统计为准。改命令后同步本行与 [§6.10](#610-返回形态与载荷契约)。
 
@@ -363,13 +369,23 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 所有只读命令都返回类型化 DTO；失败通过 DTO 上的 `failure` 字段表达，不再使用 JSON 载荷字符串。不能只看 JSON 里的 `state` 判定错误。
 
+#### 大文件传递
+
+| 桥接命令 | 输入与输出 | 约束 |
+| --- | --- | --- |
+| `start_upload_buffer` | 账号、长度 → `UploadBuffer` | 进程内一次性缓冲，上限 100 MiB。保留各功能原有大小限制 |
+| `append_upload_chunk` | 句柄、偏移、字节 → 布尔值 | 顺序追加，单次上限 512 KiB。拒绝空块、重复、跳块或越界后使缓冲失效 |
+| `upload_buffer_to_bhpan`、`upload_buffer_to_cloud_print`、`upload_buffer_to_homework` | 句柄及原命令的非字节参数 → 原返回类型 | 消费完整、账号匹配的缓冲，委派原上传命令。作业上传仍与最终提交分开 |
+
+Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB 顺序送入 Rust。读取中止或校验失败后释放缓冲。其余文件和演示服务仍可调用字节接口。缓冲不含认证材料，不写磁盘，也不能跨进程恢复。
+
 ### 6.10 返回形态与载荷契约
 
-118 个命令按返回形态分为两类：
+123 个命令按返回形态分为两类：
 
 | 形态 | 数量 | 含义 | 解码位置 |
 | --- | --- | --- | --- |
-| 类型化 DTO | 118 | 命令直接返回结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`BhpanQuotaResponse`、`BhpanDirResponse`、`BhpanSearchResponse`、`BhpanShareOpenResponse`、`BhpanDownloadResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
+| 类型化 DTO | 123 | 命令直接返回类型化结果（含布尔值与不透明缓冲句柄）或结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`BhpanQuotaResponse`、`BhpanDirResponse`、`BhpanSearchResponse`、`BhpanShareOpenResponse`、`BhpanDownloadResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
 | `ReadOnlyResponse` 载荷 | 0 | —— | —— |
 
 使用载荷信封的 0 个命令：

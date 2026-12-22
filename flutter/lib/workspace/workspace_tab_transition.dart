@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
+import 'package:ginkgo_mirror/design/tokens/motion.dart';
 
 /// One clock above the tabs' inactive TickerModes. Only the original incoming
 /// and outgoing pages paint during a turn; their Navigators are never copied.
@@ -21,11 +22,12 @@ class _WorkspaceTabMotionState extends State<WorkspaceTabMotion>
     with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final AnimationController _animation = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 230),
+    duration: GinkgoMotion.tab,
     value: 1,
   );
   late int _index;
-  int? _previousIndex;
+  final _outgoing = ValueNotifier<int?>(null);
+  int? get _previousIndex => _outgoing.value;
   double _direction = 1;
   bool _enabled = false;
   bool _resumed = true;
@@ -34,6 +36,9 @@ class _WorkspaceTabMotionState extends State<WorkspaceTabMotion>
   void initState() {
     super.initState();
     _index = widget.controller.index;
+    _animation.addStatusListener((status) {
+      if (status == AnimationStatus.completed) _outgoing.value = null;
+    });
     _resumed =
         WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
@@ -65,7 +70,7 @@ class _WorkspaceTabMotionState extends State<WorkspaceTabMotion>
     final next = widget.controller.index;
     if (next == _index) return;
     _direction = next > _index ? 1 : -1;
-    _previousIndex = _index;
+    _outgoing.value = _index;
     _index = next;
     if (_enabled && _resumed) {
       // A rapid selection replaces the previous motion, never queues it.
@@ -76,6 +81,7 @@ class _WorkspaceTabMotionState extends State<WorkspaceTabMotion>
   }
 
   void _finish() {
+    _outgoing.value = null;
     _animation.stop();
     _animation.value = 1;
   }
@@ -91,6 +97,7 @@ class _WorkspaceTabMotionState extends State<WorkspaceTabMotion>
     widget.controller.removeListener(_select);
     WidgetsBinding.instance.removeObserver(this);
     _animation.dispose();
+    _outgoing.dispose();
     super.dispose();
   }
 
@@ -129,6 +136,7 @@ class WorkspaceTabScaffold extends StatefulWidget {
 
 class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
   final _visited = <int>{};
+  final _bodies = <int, Widget>{};
   final _focus = <int, FocusScopeNode>{};
   double _drag = 0;
 
@@ -143,6 +151,10 @@ class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
   @override
   void didUpdateWidget(WorkspaceTabScaffold oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (oldWidget.tabBuilder != widget.tabBuilder ||
+        oldWidget.controller != widget.controller) {
+      _bodies.clear();
+    }
     if (oldWidget.controller != widget.controller) {
       oldWidget.controller.removeListener(_select);
       widget.controller.addListener(_select);
@@ -167,13 +179,19 @@ class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
     _visited.add(selected);
     final node = _focus.putIfAbsent(selected, () => FocusScopeNode());
     FocusScope.of(context).setFirstFocus(node);
-    // Build the page subtrees only on selection/layout changes, never per frame.
-    // Isolate each tab in a RepaintBoundary so tab slides & scrolling reuse layers.
+    // Reconfigure the motion layer on selection, but retain each visited
+    // Builder. Its own inherited dependencies still rebuild it normally.
     final pages = <int, Widget>{
       for (final index in _visited)
         index: RepaintBoundary(
-          child: Builder(
-            builder: (context) => widget.tabBuilder(context, index),
+          child: WorkspaceTabTransition(
+            index: index,
+            child: _bodies.putIfAbsent(
+              index,
+              () => Builder(
+                builder: (context) => widget.tabBuilder(context, index),
+              ),
+            ),
           ),
         ),
     };
@@ -202,9 +220,11 @@ class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
               child: Padding(
                 padding: EdgeInsets.only(bottom: bottom),
                 child: ClipRect(
-                  child: AnimatedBuilder(
-                    animation: motion._animation,
-                    builder: (context, _) => Stack(
+                  // Only rebuild focus, semantics and offstage wrappers at the
+                  // two ends of a turn. The two visible layers drive the motion.
+                  child: ValueListenableBuilder<int?>(
+                    valueListenable: motion._outgoing,
+                    builder: (context, outgoing, _) => Stack(
                       fit: StackFit.expand,
                       children: [
                         // Paint the incoming page last so its edge is above the
@@ -213,7 +233,12 @@ class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
                           ..._visited.where((index) => index != selected),
                           selected,
                         ])
-                          _page(index, selected, motion, pages[index]!),
+                          _page(
+                            index,
+                            selected,
+                            index == outgoing,
+                            pages[index]!,
+                          ),
                       ],
                     ),
                   ),
@@ -256,15 +281,8 @@ class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
     );
   }
 
-  Widget _page(
-    int index,
-    int selected,
-    _WorkspaceTabMotionState motion,
-    Widget page,
-  ) {
+  Widget _page(int index, int selected, bool outgoing, Widget page) {
     final active = index == selected;
-    final outgoing =
-        motion._animation.value < 1 && index == motion._previousIndex;
     return KeyedSubtree(
       key: ValueKey(index),
       child: HeroMode(
@@ -291,6 +309,7 @@ class _WorkspaceTabScaffoldState extends State<WorkspaceTabScaffold> {
   }
 }
 
+/// The departing page recedes by a quarter-width beneath the incoming layer.
 /// Paint-only page-turn motion. The incoming sheet slides in one full page
 /// width from the side it was selected from, so it reads as a page laid over
 /// the workspace instead of a small nudge. A soft shadow on its free edge and
@@ -318,37 +337,41 @@ class WorkspaceTabTransition extends StatelessWidget {
         .motion;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final width = MediaQuery.sizeOf(context).width;
+    final active = index == motion._index;
+    final outgoing = index == motion._previousIndex;
+    final direction = motion._direction * (rtl ? -1 : 1);
+    // The gradients and page subtree are immutable during a turn. Animate
+    // only the two narrow strips' opacity, never a full-screen opacity layer.
     return AnimatedBuilder(
-      animation: motion._animation,
-      child: RepaintBoundary(child: child),
+      animation: active || outgoing
+          ? motion._animation
+          : kAlwaysCompleteAnimation,
+      child: Stack(
+        fit: StackFit.expand,
+        clipBehavior: Clip.none,
+        children: [
+          RepaintBoundary(child: child),
+          if (active)
+            Positioned.fill(
+              child: IgnorePointer(
+                child: _PageEdge(
+                  direction: direction,
+                  shade: ReverseAnimation(motion._animation),
+                ),
+              ),
+            ),
+        ],
+      ),
       builder: (context, child) {
-        final active = index == motion._index;
-        final outgoing = index == motion._previousIndex;
-        final linear = active || outgoing ? motion._animation.value : 1.0;
-        final progress = Curves.easeOutCubic.transform(linear);
-        final direction = motion._direction * (rtl ? -1 : 1);
+        final progress = GinkgoMotion.glide.transform(motion._animation.value);
         final offset = active
             ? 1 - progress
             : outgoing
-            ? -progress
+            ? -progress * 0.24
             : 0.0;
         return Transform.translate(
           offset: Offset(direction * width * offset, 0),
-          child: Stack(
-            fit: StackFit.expand,
-            clipBehavior: Clip.none,
-            children: [
-              ?child,
-              Positioned.fill(
-                child: IgnorePointer(
-                  child: _PageEdge(
-                    direction: direction,
-                    shade: active ? 1 - linear : 0,
-                  ),
-                ),
-              ),
-            ],
-          ),
+          child: child,
         );
       },
     );
@@ -368,7 +391,7 @@ class _PageEdge extends StatelessWidget {
   final double direction;
 
   /// 0 at rest, 1 at the first frame of the motion.
-  final double shade;
+  final Animation<double> shade;
 
   @override
   Widget build(BuildContext context) {
@@ -379,13 +402,13 @@ class _PageEdge extends StatelessWidget {
           shadowKey,
           width: 34,
           fromLeft: leadingOnLeft,
-          alphas: const [0.26, 0.10, 0.0],
+          alphas: const [0.12, 0.04, 0.0],
         ),
         _layer(
           spineKey,
           width: 14,
           fromLeft: !leadingOnLeft,
-          alphas: const [0.15, 0.05, 0.0],
+          alphas: const [0.06, 0.02, 0.0],
         ),
       ],
     );
@@ -402,17 +425,19 @@ class _PageEdge extends StatelessWidget {
       child: SizedBox(
         width: width,
         height: double.infinity,
-        child: DecoratedBox(
-          key: key,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: fromLeft ? Alignment.centerLeft : Alignment.centerRight,
-              end: fromLeft ? Alignment.centerRight : Alignment.centerLeft,
-              colors: [
-                for (final alpha in alphas)
-                  Color.fromRGBO(0, 0, 0, alpha * shade),
-              ],
-              stops: const [0, 0.4, 1],
+        child: FadeTransition(
+          opacity: shade,
+          child: DecoratedBox(
+            key: key,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: fromLeft ? Alignment.centerLeft : Alignment.centerRight,
+                end: fromLeft ? Alignment.centerRight : Alignment.centerLeft,
+                colors: [
+                  for (final alpha in alphas) Color.fromRGBO(0, 0, 0, alpha),
+                ],
+                stops: const [0, 0.4, 1],
+              ),
             ),
           ),
         ),

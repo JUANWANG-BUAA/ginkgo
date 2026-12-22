@@ -96,15 +96,12 @@ class HomeworkItemTile extends StatelessWidget {
         ? AppleDesign.statusUncertain
         : homeworkDeadlineTint(item.dueAt, clock);
 
-    final courseVisual = spocCourseVisual(
-      item.courseId ?? '',
-      item.courseName,
-    );
+    final courseVisual = spocCourseVisual(item.courseId ?? '', item.courseName);
 
     final String? metaLabel;
     if (isSubmitted) {
       if (item.dueAt?.trim().isNotEmpty == true) {
-        metaLabel = '原截止 ${schoolTimestampLabel(item.dueAt)}';
+        metaLabel = '原截止 ${homeworkTimestampLabel(item.dueAt)}';
       } else if (item.publishedAt?.trim().isNotEmpty == true) {
         metaLabel = '发布于 ${schoolTimestampLabel(item.publishedAt)}';
       } else {
@@ -113,18 +110,7 @@ class HomeworkItemTile extends StatelessWidget {
     } else if (item.dueAt == null || item.dueAt!.trim().isEmpty) {
       metaLabel = '截止时间未确认';
     } else {
-      final parsed = parseSchoolTimestamp(item.dueAt);
-      if (!isOverdue &&
-          parsed != null &&
-          parsed.hour == 0 &&
-          parsed.minute == 0) {
-        final summary = homeworkDueSummary(item.dueAt, clock);
-        metaLabel = summary != null
-            ? '$summary 前'
-            : '截止 ${schoolTimestampLabel(item.dueAt)}';
-      } else {
-        metaLabel = '截止 ${schoolTimestampLabel(item.dueAt)}';
-      }
+      metaLabel = '截止 ${homeworkTimestampLabel(item.dueAt)}';
     }
 
     final badgeLabel = switch (item.status) {

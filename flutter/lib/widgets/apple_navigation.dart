@@ -2,10 +2,10 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/press_feedback.dart';
+import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/reminder_badge.dart';
 
-/// macOS reference uses 180–200ms easeInOut for content/state changes.
-/// Fade only the incoming snapshot, keeping hit targets and list position stable.
+/// Animate only a changed query, keeping hit targets and list position stable.
 class AppleContentTransition extends StatelessWidget {
   const AppleContentTransition({
     super.key,
@@ -15,14 +15,8 @@ class AppleContentTransition extends StatelessWidget {
   final Object identity;
   final Widget child;
   @override
-  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-    key: ValueKey(identity),
-    tween: Tween(begin: 0, end: 1),
-    duration: AppleDesign.duration(context, 180),
-    curve: Curves.easeInOut,
-    builder: (context, value, child) => Opacity(opacity: value, child: child),
-    child: child,
-  );
+  Widget build(BuildContext context) =>
+      SectionReveal(key: ValueKey(identity), child: child);
 }
 
 /// A persistent desktop destination with pointer, focus and selection feedback.
@@ -82,10 +76,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                   left: GinkgoSpacing.xs,
                   child: AnimatedOpacity(
                     opacity: widget.selected ? 1.0 : 0.0,
-                    duration: GinkgoMotion.resolve(
-                      context,
-                      GinkgoMotion.micro,
-                    ),
+                    duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
                     curve: GinkgoMotion.decelerate,
                     child: AnimatedScale(
                       scale: widget.selected ? 1.0 : 0.4,

@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/material.dart' show SelectionArea;
 import 'package:flutter/services.dart';
 
@@ -108,6 +109,11 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
   Widget build(BuildContext context) {
     final rawSelected = widget.shell.selectedId;
     final selected = rawSelected == 'more' ? 'today' : rawSelected;
+    // Insertion order keeps the existing navigation stacks in their slots.
+    final open = [
+      for (final id in {...widget.shell.visited, selected})
+        if (id != 'more') ?destinationById(id),
+    ];
     if (rawSelected == 'more') {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && widget.shell.selectedId == 'more') {
@@ -157,8 +163,8 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                                 children: [
                                   if (isMac)
                                     const SizedBox(
-                                      height:
-                                          GinkgoSpacing.desktopTrafficLightInset,
+                                      height: GinkgoSpacing
+                                          .desktopTrafficLightInset,
                                     ),
                                   workspaceBrandIdentity(
                                     context,
@@ -178,6 +184,12 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                                           .desktopScrollbarThickness,
                                       child: ListView(
                                         controller: _sidebarScrollController,
+                                        // Mount visible destinations and one row ahead,
+                                        // even when a section contains many services.
+                                        scrollCacheExtent:
+                                            const ScrollCacheExtent.pixels(
+                                              GinkgoLayout.desktopRowHeight,
+                                            ),
                                         padding: const EdgeInsets.symmetric(
                                           horizontal: GinkgoSpacing.sm,
                                           vertical: GinkgoSpacing.xs,
@@ -193,17 +205,16 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                                               onToggle: () =>
                                                   _toggleSection(section),
                                             ),
-                                            GinkgoReveal(
-                                              visible: !_collapsedSections
-                                                  .contains(section),
-                                              duration: GinkgoMotion.standard,
-                                              child: Column(
-                                                mainAxisSize: MainAxisSize.min,
-                                                children: [
-                                                  for (final destination
-                                                      in sidebarDestinations(
-                                                        section,
-                                                      ))
+                                            for (final destination
+                                                in sidebarDestinations(section))
+                                              GinkgoDisclosure(
+                                                key: ValueKey(destination.id),
+                                                expanded:
+                                                    selected ==
+                                                        destination.id ||
+                                                    !_collapsedSections
+                                                        .contains(section),
+                                                builder: (context) =>
                                                     workspaceSidebarItem(
                                                       context,
                                                       destination: destination,
@@ -215,26 +226,7 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                                                             destination.id,
                                                           ),
                                                     ),
-                                                ],
                                               ),
-                                            ),
-                                            if (_collapsedSections.contains(
-                                              section,
-                                            ))
-                                              for (final destination
-                                                  in sidebarDestinations(
-                                                    section,
-                                                  ))
-                                                if (selected == destination.id)
-                                                  workspaceSidebarItem(
-                                                    context,
-                                                    destination: destination,
-                                                    selected: true,
-                                                    onPressed: () =>
-                                                        widget.shell.select(
-                                                          destination.id,
-                                                        ),
-                                                  ),
                                           ],
                                         ],
                                       ),
@@ -269,65 +261,46 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                     paneWidth: constraints.maxWidth,
                     sidebarCollapsed: _sidebarCollapsed,
                     onExpandSidebar: _sidebarCollapsed ? _toggleSidebar : null,
-                    child: TweenAnimationBuilder<double>(
-                      key: ValueKey('desktop-pane-fade-$selected'),
-                      tween: Tween<double>(begin: 0.0, end: 1.0),
-                      duration: GinkgoMotion.resolve(
-                        context,
-                        GinkgoMotion.quick,
-                      ),
-                      curve: GinkgoMotion.decelerate,
-                      builder: (context, t, child) => Opacity(
-                        opacity: 0.35 + (0.65 * t),
-                        child: Transform.translate(
-                          offset: Offset(0, (1 - t) * 4),
-                          child: child,
-                        ),
-                      ),
+                    child: _PaneTransition(
+                      selected: selected,
                       child: IndexedStack(
-                        index: () {
-                          final idx = workspaceDestinations.indexWhere(
-                            (destination) => destination.id == selected,
-                          );
-                          return idx < 0 ? 0 : idx;
-                        }(),
+                        index: open
+                            .indexWhere((item) => item.id == selected)
+                            .clamp(0, open.length - 1),
                         children: [
-                          for (final destination in workspaceDestinations)
-                            if (widget.shell.visited.contains(destination.id))
-                              ExcludeFocus(
-                                excluding: selected != destination.id,
-                                child: TickerMode(
-                                  enabled: selected == destination.id,
-                                  child: Center(
-                                    child: ConstrainedBox(
-                                      constraints: BoxConstraints(
-                                        maxWidth: _maxWidthForRoute(
-                                          context,
-                                          destination.id,
-                                        ),
+                          for (final destination in open)
+                            ExcludeFocus(
+                              excluding: selected != destination.id,
+                              child: TickerMode(
+                                enabled: selected == destination.id,
+                                child: Center(
+                                  child: ConstrainedBox(
+                                    constraints: BoxConstraints(
+                                      maxWidth: _maxWidthForRoute(
+                                        context,
+                                        destination.id,
                                       ),
-                                      child: CupertinoTabView(
-                                        key: ValueKey(
-                                          'desktop-destination-${destination.id}',
-                                        ),
-                                        navigatorKey: widget.shell.navigatorFor(
-                                          destination.id,
-                                        ),
-                                        builder: (_) => SelectionArea(
-                                          child: WorkspaceConnectionFrame(
-                                            destination: destination.id,
-                                            child: destination.build(
-                                              _contextFor(),
-                                            ),
+                                    ),
+                                    child: CupertinoTabView(
+                                      key: ValueKey(
+                                        'desktop-destination-${destination.id}',
+                                      ),
+                                      navigatorKey: widget.shell.navigatorFor(
+                                        destination.id,
+                                      ),
+                                      builder: (_) => SelectionArea(
+                                        child: WorkspaceConnectionFrame(
+                                          destination: destination.id,
+                                          child: destination.build(
+                                            _contextFor(),
                                           ),
                                         ),
                                       ),
                                     ),
                                   ),
                                 ),
-                              )
-                            else
-                              const SizedBox.shrink(),
+                              ),
+                            ),
                         ],
                       ),
                     ),
@@ -340,4 +313,60 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
       ),
     );
   }
+}
+
+/// Preserve the IndexedStack (including its navigators) across selections.
+/// The first destination is already in place when the window opens.
+class _PaneTransition extends StatefulWidget {
+  const _PaneTransition({required this.selected, required this.child});
+  final String selected;
+  final Widget child;
+  @override
+  State<_PaneTransition> createState() => _PaneTransitionState();
+}
+
+class _PaneTransitionState extends State<_PaneTransition>
+    with SingleTickerProviderStateMixin {
+  late final _motion = AnimationController(
+    vsync: this,
+    duration: GinkgoMotion.pane,
+    value: 1,
+  );
+  bool _enabled = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _enabled =
+        !GinkgoMotion.isReducedMotion(context) &&
+        TickerMode.valuesOf(context).enabled;
+    if (!_enabled) _motion.value = 1;
+  }
+
+  @override
+  void didUpdateWidget(_PaneTransition oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (_enabled && widget.selected != oldWidget.selected) {
+      _motion.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _motion.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AnimatedBuilder(
+    animation: _motion,
+    child: RepaintBoundary(child: widget.child),
+    builder: (context, child) {
+      final remaining = 1 - GinkgoMotion.glide.transform(_motion.value);
+      return Transform.translate(
+        offset: Offset(0, 10 * remaining),
+        child: Opacity(opacity: 1 - 0.32 * remaining, child: child),
+      );
+    },
+  );
 }

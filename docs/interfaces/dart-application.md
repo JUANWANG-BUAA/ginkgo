@@ -9,7 +9,7 @@
 
 - [application/auth_challenge.dart](#applicationauthchallengedart) (3)
 - [application/background_reminders.dart](#applicationbackgroundremindersdart) (2)
-- [application/bhpan.dart](#applicationbhpandart) (34)
+- [application/bhpan.dart](#applicationbhpandart) (36)
 - [application/busy_gate.dart](#applicationbusygatedart) (1)
 - [application/bykc.dart](#applicationbykcdart) (12)
 - [application/bykc_rules.dart](#applicationbykcrulesdart) (14)
@@ -20,7 +20,7 @@
 - [application/cgyy_models.dart](#applicationcgyymodelsdart) (14)
 - [application/checkin_progress.dart](#applicationcheckinprogressdart) (2)
 - [application/checkin_qr.dart](#applicationcheckinqrdart) (6)
-- [application/cloud_print.dart](#applicationcloudprintdart) (16)
+- [application/cloud_print.dart](#applicationcloudprintdart) (17)
 - [application/collection_window.dart](#applicationcollectionwindowdart) (1)
 - [application/custom_schedule.dart](#applicationcustomscheduledart) (3)
 - [application/delete_journal.dart](#applicationdeletejournaldart) (3)
@@ -36,7 +36,7 @@
 - [application/grade_simulator.dart](#applicationgradesimulatordart) (6)
 - [application/graduate.dart](#applicationgraduatedart) (8)
 - [application/graduate_credit_map.dart](#applicationgraduatecreditmapdart) (9)
-- [application/homework_files.dart](#applicationhomeworkfilesdart) (7)
+- [application/homework_files.dart](#applicationhomeworkfilesdart) (8)
 - [application/learning.dart](#applicationlearningdart) (5)
 - [application/learning_context.dart](#applicationlearningcontextdart) (3)
 - [application/learning_file_actions.dart](#applicationlearningfileactionsdart) (2)
@@ -70,13 +70,13 @@
 - [application/serial_queue.dart](#applicationserialqueuedart) (2)
 - [application/service_capabilities.dart](#applicationservicecapabilitiesdart) (1)
 - [application/service_health.dart](#applicationservicehealthdart) (4)
-- [application/session_memory_cache.dart](#applicationsessionmemorycachedart) (2)
+- [application/session_memory_cache.dart](#applicationsessionmemorycachedart) (3)
 - [application/session_reauth.dart](#applicationsessionreauthdart) (3)
 - [application/shuttle.dart](#applicationshuttledart) (7)
 - [application/startup_update_controller.dart](#applicationstartupupdatecontrollerdart) (1)
 - [application/student_service_links.dart](#applicationstudentservicelinksdart) (1)
 - [application/task_storage_scope.dart](#applicationtaskstoragescopedart) (2)
-- [application/upload_file.dart](#applicationuploadfiledart) (3)
+- [application/upload_file.dart](#applicationuploadfiledart) (10)
 - [application/widget_payload.dart](#applicationwidgetpayloaddart) (3)
 
 ## application/auth_challenge.dart
@@ -102,122 +102,127 @@
 ## application/bhpan.dart
 
 - `int bhpanMaxDownloadBytesForPlatform(TargetPlatform platform) => …` — Returns the Phase 1 maximum local download/save size for [platform].
-  <sub>function · application/bhpan.dart:19</sub>
+  <sub>function · application/bhpan.dart:20</sub>
 - `enum BhpanRootKind`
-  <sub>enum · application/bhpan.dart:33</sub>
-    - `const BhpanRootKind(this.label);`  <sub>:39</sub>
-    - `BhpanScope get scope => …`  <sub>:42</sub>
+  <sub>enum · application/bhpan.dart:34</sub>
+    - `const BhpanRootKind(this.label);`  <sub>:40</sub>
+    - `BhpanScope get scope => …`  <sub>:43</sub>
 - `enum BhpanItemKind { folder, file }`
-  <sub>enum · application/bhpan.dart:50</sub>
+  <sub>enum · application/bhpan.dart:51</sub>
 - `enum BhpanScope`
-  <sub>enum · application/bhpan.dart:52</sub>
-    - `const BhpanScope(this.label);`  <sub>:60</sub>
-    - `bool get isPersonalWritable => …`  <sub>:63</sub>
-    - `bool get isReadOnlyRecycle => …`  <sub>:64</sub>
-    - `BhpanRootKind? get rootKind => …`  <sub>:66</sub>
+  <sub>enum · application/bhpan.dart:53</sub>
+    - `const BhpanScope(this.label);`  <sub>:61</sub>
+    - `bool get isPersonalWritable => …`  <sub>:64</sub>
+    - `bool get isReadOnlyRecycle => …`  <sub>:65</sub>
+    - `BhpanRootKind? get rootKind => …`  <sub>:67</sub>
 - `enum BhpanSortField`
-  <sub>enum · application/bhpan.dart:75</sub>
-    - `const BhpanSortField(this.label);`  <sub>:80</sub>
-- `List<BhpanItem> sortBhpanItems( List<BhpanItem> raw, { required BhpanSortField field, required bool ascending, }) {…}` — Sorts BUAA Cloud Drive items with folders always preceding files.
+  <sub>enum · application/bhpan.dart:76</sub>
+    - `const BhpanSortField(this.label);`  <sub>:81</sub>
+- `List<BhpanItem> filterBhpanItems(List<BhpanItem> items, String filter) {…}`
   <sub>function · application/bhpan.dart:85</sub>
+- `List<BhpanItem> sortBhpanItems( List<BhpanItem> raw, { required BhpanSortField field, required bool ascending, }) {…}` — Sorts BUAA Cloud Drive items with folders always preceding files.
+  <sub>function · application/bhpan.dart:94</sub>
 - `enum BhpanUploadChannel`
-  <sub>enum · application/bhpan.dart:107</sub>
-    - `const BhpanUploadChannel(this.label);`  <sub>:112</sub>
-- `enum BhpanTransferPhase`
   <sub>enum · application/bhpan.dart:116</sub>
-    - `const BhpanTransferPhase(this.label);`  <sub>:126</sub>
-    - `bool get isTerminal => …`  <sub>:129</sub>
+    - `const BhpanUploadChannel(this.label);`  <sub>:121</sub>
+- `enum BhpanTransferPhase`
+  <sub>enum · application/bhpan.dart:125</sub>
+    - `const BhpanTransferPhase(this.label);`  <sub>:135</sub>
+    - `bool get isTerminal => …`  <sub>:138</sub>
 - `class BhpanQuota`
-  <sub>class · application/bhpan.dart:138</sub>
-    - `const BhpanQuota({required this.allocatedBytes, required this.usedBytes});`  <sub>:139</sub>
-    - `int get remainingBytes => …`  <sub>:144</sub>
-    - `double get usageRatio {…}`  <sub>:147</sub>
+  <sub>class · application/bhpan.dart:147</sub>
+    - `const BhpanQuota({required this.allocatedBytes, required this.usedBytes});`  <sub>:148</sub>
+    - `int get remainingBytes => …`  <sub>:153</sub>
+    - `double get usageRatio {…}`  <sub>:156</sub>
 - `class BhpanItem`
-  <sub>class · application/bhpan.dart:153</sub>
-    - `const BhpanItem({ required this.id, required this.name, required this.kind, this.sizeBytes, this.modifiedAt, required this.scope, this.parentPath, this.rev, });`  <sub>:154</sub>
-    - `bool get isFolder => …`  <sub>:174</sub>
-    - `bool get canSendToCloudPrint {…}` — Whether this file satisfies library cloud print extension and 32 MiB limits.  <sub>:177</sub>
-    - `String get extensionLower {…}`  <sub>:184</sub>
+  <sub>class · application/bhpan.dart:162</sub>
+    - `const BhpanItem({ required this.id, required this.name, required this.kind, this.sizeBytes, this.modifiedAt, required this.scope, this.parentPath, this.rev, });`  <sub>:163</sub>
+    - `bool get isFolder => …`  <sub>:183</sub>
+    - `bool get canSendToCloudPrint {…}` — Whether this file satisfies library cloud print extension and 32 MiB limits.  <sub>:186</sub>
+    - `String get extensionLower {…}`  <sub>:193</sub>
 - `class BhpanDirListing`
-  <sub>class · application/bhpan.dart:192</sub>
-    - `const BhpanDirListing({ this.items = const [], this.complete = true, this.totalHint, });`  <sub>:193</sub>
+  <sub>class · application/bhpan.dart:201</sub>
+    - `const BhpanDirListing({ this.items = const [], this.complete = true, this.totalHint, });`  <sub>:202</sub>
 - `class BhpanDirSize`
-  <sub>class · application/bhpan.dart:204</sub>
-    - `const BhpanDirSize({ required this.folders, required this.files, required this.totalBytes, });`  <sub>:205</sub>
+  <sub>class · application/bhpan.dart:213</sub>
+    - `const BhpanDirSize({ required this.folders, required this.files, required this.totalBytes, });`  <sub>:214</sub>
 - `class BhpanSearchHit`
-  <sub>class · application/bhpan.dart:216</sub>
-    - `const BhpanSearchHit({ required this.item, required this.parentPath, this.highlightName, });`  <sub>:217</sub>
+  <sub>class · application/bhpan.dart:225</sub>
+    - `const BhpanSearchHit({ required this.item, required this.parentPath, this.highlightName, });`  <sub>:226</sub>
 - `class BhpanSearchResult`
-  <sub>class · application/bhpan.dart:228</sub>
-    - `const BhpanSearchResult({ this.hits = const [], this.total = 0, this.hasMore = false, });`  <sub>:229</sub>
+  <sub>class · application/bhpan.dart:237</sub>
+    - `const BhpanSearchResult({ this.hits = const [], this.total = 0, this.hasMore = false, });`  <sub>:238</sub>
 - `class BhpanReceivedShare`
-  <sub>class · application/bhpan.dart:240</sub>
-    - `const BhpanReceivedShare({ required this.shareId, required this.title, required this.root, required this.passwordRequired, required this.canDownload, required this.canSave, required this.canUpload, this.expiresAt, });`  <sub>:241</sub>
+  <sub>class · application/bhpan.dart:249</sub>
+    - `const BhpanReceivedShare({ required this.shareId, required this.title, required this.root, required this.passwordRequired, required this.canDownload, required this.canSave, required this.canUpload, this.expiresAt, });`  <sub>:250</sub>
 - `class BhpanParsedShareInput`
-  <sub>class · application/bhpan.dart:262</sub>
-    - `const BhpanParsedShareInput({required this.shareId, this.extractedPassword});`  <sub>:263</sub>
+  <sub>class · application/bhpan.dart:271</sub>
+    - `const BhpanParsedShareInput({required this.shareId, this.extractedPassword});`  <sub>:272</sub>
 - `class BhpanBreadcrumb`
-  <sub>class · application/bhpan.dart:269</sub>
-    - `const BhpanBreadcrumb({ required this.id, required this.name, required this.scope, });`  <sub>:270</sub>
+  <sub>class · application/bhpan.dart:278</sub>
+    - `const BhpanBreadcrumb({ required this.id, required this.name, required this.scope, });`  <sub>:279</sub>
 - `class BhpanTransferTask`
-  <sub>class · application/bhpan.dart:281</sub>
-    - `const BhpanTransferTask({ required this.id, required this.name, required this.isUpload, required this.phase, required this.transferredBytes, required this.totalBytes, this.canCancel = true, this.channel, this.message, });`  <sub>:282</sub>
-    - `double get progress {…}`  <sub>:304</sub>
-    - `BhpanTransferTask copyWith({ BhpanTransferPhase? phase, int? transferredBytes, int? totalBytes, bool? canCancel, BhpanUploadChannel? channel, String? message, }) => …`  <sub>:309</sub>
+  <sub>class · application/bhpan.dart:290</sub>
+    - `const BhpanTransferTask({ required this.id, required this.name, required this.isUpload, required this.phase, required this.transferredBytes, required this.totalBytes, this.canCancel = true, this.channel, this.message, });`  <sub>:291</sub>
+    - `double get progress {…}`  <sub>:313</sub>
+    - `BhpanTransferTask copyWith({ BhpanTransferPhase? phase, int? transferredBytes, int? totalBytes, bool? canCancel, BhpanUploadChannel? channel, String? message, }) => …`  <sub>:318</sub>
 - `class BhpanQuotaRead`
-  <sub>class · application/bhpan.dart:329</sub>
-    - `const BhpanQuotaRead({this.quota, this.failure});`  <sub>:330</sub>
+  <sub>class · application/bhpan.dart:338</sub>
+    - `const BhpanQuotaRead({this.quota, this.failure});`  <sub>:339</sub>
 - `class BhpanRootsRead`
-  <sub>class · application/bhpan.dart:335</sub>
-    - `const BhpanRootsRead({this.roots = const [], this.failure});`  <sub>:336</sub>
+  <sub>class · application/bhpan.dart:344</sub>
+    - `const BhpanRootsRead({this.roots = const [], this.failure});`  <sub>:345</sub>
 - `class BhpanDirRead`
-  <sub>class · application/bhpan.dart:341</sub>
-    - `const BhpanDirRead({this.listing, this.failure});`  <sub>:342</sub>
+  <sub>class · application/bhpan.dart:350</sub>
+    - `const BhpanDirRead({this.listing, this.failure});`  <sub>:351</sub>
 - `class BhpanDirSizeRead`
-  <sub>class · application/bhpan.dart:347</sub>
-    - `const BhpanDirSizeRead({this.size, this.failure});`  <sub>:348</sub>
+  <sub>class · application/bhpan.dart:356</sub>
+    - `const BhpanDirSizeRead({this.size, this.failure});`  <sub>:357</sub>
 - `class BhpanSearchRead`
-  <sub>class · application/bhpan.dart:353</sub>
-    - `const BhpanSearchRead({this.result, this.failure});`  <sub>:354</sub>
+  <sub>class · application/bhpan.dart:362</sub>
+    - `const BhpanSearchRead({this.result, this.failure});`  <sub>:363</sub>
 - `class BhpanSuggestNameRead`
-  <sub>class · application/bhpan.dart:359</sub>
-    - `const BhpanSuggestNameRead({this.suggestedName, this.failure});`  <sub>:360</sub>
+  <sub>class · application/bhpan.dart:368</sub>
+    - `const BhpanSuggestNameRead({this.suggestedName, this.failure});`  <sub>:369</sub>
 - `class BhpanShareOpenRead`
-  <sub>class · application/bhpan.dart:365</sub>
-    - `const BhpanShareOpenRead({ this.share, this.passwordRequired = false, this.failure, this.message, });`  <sub>:366</sub>
+  <sub>class · application/bhpan.dart:374</sub>
+    - `const BhpanShareOpenRead({ this.share, this.passwordRequired = false, this.failure, this.message, });`  <sub>:375</sub>
 - `class BhpanDownloadRead`
-  <sub>class · application/bhpan.dart:378</sub>
-    - `const BhpanDownloadRead({this.name, this.bytes, this.failure});`  <sub>:379</sub>
+  <sub>class · application/bhpan.dart:387</sub>
+    - `const BhpanDownloadRead({this.name, this.bytes, this.failure});`  <sub>:388</sub>
 - `String? validateBhpanName(String raw) {…}` — Validates a cloud drive file or folder name; returns `null` when valid.
-  <sub>function · application/bhpan.dart:386</sub>
+  <sub>function · application/bhpan.dart:395</sub>
 - `BhpanParsedShareInput? parseBhpanShareInput( String raw, { required String allowedHost, }) {…}` — Parses a bare share ID, an HTTPS link on [allowedHost], or a full pasted
-  <sub>function · application/bhpan.dart:405</sub>
+  <sub>function · application/bhpan.dart:414</sub>
 - `BhpanUploadChannel selectBhpanUploadChannel({ required BhpanScope scope, required int bytes, required bool fastMatch, }) {…}` — Chooses the AnyShare upload channel for [scope] and file size in [bytes].
-  <sub>function · application/bhpan.dart:455</sub>
-- `String formatBhpanBytes(int bytes) {…}`
   <sub>function · application/bhpan.dart:469</sub>
+- `String formatBhpanBytes(int bytes) {…}`
+  <sub>function · application/bhpan.dart:483</sub>
 - `String formatBhpanTimestamp(int? epochSeconds) {…}`
-  <sub>function · application/bhpan.dart:479</sub>
+  <sub>function · application/bhpan.dart:493</sub>
 - `String bhpanFailureMessage(FailureCode code) => …`
-  <sub>function · application/bhpan.dart:490</sub>
+  <sub>function · application/bhpan.dart:504</sub>
 - `typedef BhpanUploadProgressCallback = void Function(`
-  <sub>typedef · application/bhpan.dart:500</sub>
+  <sub>typedef · application/bhpan.dart:514</sub>
 - `abstract interface class BhpanGateway` — Application port for BUAA Cloud Drive (Phase 1 core workbench + search +
-  <sub>class · application/bhpan.dart:509</sub>
-    - `Future<BhpanQuotaRead> loadBhpanQuota();`  <sub>:514</sub>
-    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind);`  <sub>:515</sub>
-    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:516</sub>
-    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:520</sub>
-    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, });`  <sub>:524</sub>
-    - `Future<BhpanSuggestNameRead> suggestBhpanName(String parentId, String name);`  <sub>:528</sub>
-    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, });`  <sub>:529</sub>
-    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, });`  <sub>:533</sub>
-    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, });`  <sub>:537</sub>
-    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required BhpanItemKind kind, required String newName, });`  <sub>:541</sub>
-    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, });`  <sub>:546</sub>
-    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, bool fromShare = false, });`  <sub>:551</sub>
-    - `Future<MutationResponse> deleteBhpanItem( String itemId, { required BhpanItemKind kind, });`  <sub>:557</sub>
-    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, });`  <sub>:561</sub>
+  <sub>class · application/bhpan.dart:523</sub>
+    - `Future<BhpanQuotaRead> loadBhpanQuota();`  <sub>:528</sub>
+    - `Future<BhpanRootsRead> loadBhpanRoots(BhpanRootKind kind);`  <sub>:529</sub>
+    - `Future<BhpanDirRead> listBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:530</sub>
+    - `Future<BhpanDirSizeRead> statBhpanDir( String folderId, { required BhpanScope scope, });`  <sub>:534</sub>
+    - `Future<BhpanSearchRead> searchBhpanFiles( String query, { String? scopeFolderId, });`  <sub>:538</sub>
+    - `Future<BhpanSuggestNameRead> suggestBhpanName(String parentId, String name);`  <sub>:542</sub>
+    - `Future<BhpanShareOpenRead> openBhpanShare({ required String shareId, String? password, });`  <sub>:543</sub>
+    - `Future<BhpanDownloadRead> downloadBhpanFile( String itemId, { required BhpanScope scope, });`  <sub>:547</sub>
+    - `Future<MutationResponse> createBhpanDir({ required String parentId, required String name, });`  <sub>:551</sub>
+    - `Future<MutationResponse> renameBhpanItem({ required String itemId, required BhpanItemKind kind, required String newName, });`  <sub>:555</sub>
+    - `Future<MutationResponse> moveBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, });`  <sub>:560</sub>
+    - `Future<MutationResponse> copyBhpanItem({ required String itemId, required BhpanItemKind kind, required String destParentId, bool fromShare = false, });`  <sub>:565</sub>
+    - `Future<MutationResponse> deleteBhpanItem( String itemId, { required BhpanItemKind kind, });`  <sub>:571</sub>
+    - `Future<MutationResponse> uploadBhpanFile({ required String parentId, required BhpanScope scope, required String name, required Uint8List bytes, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, });`  <sub>:575</sub>
+- `abstract interface class BufferedBhpanGateway` — Optional native path for large uploads. Byte-only gateways remain supported.
+  <sub>class · application/bhpan.dart:586</sub>
+    - `Future<MutationResponse> uploadBhpanFilePayload({ required String parentId, required BhpanScope scope, required String name, required UploadPayload payload, BhpanUploadProgressCallback? onProgress, bool Function()? isCancelled, });`  <sub>:588</sub>
 
 ## application/busy_gate.dart
 
@@ -474,64 +479,67 @@
 ## application/cloud_print.dart
 
 - `enum CloudPrintColor`
-  <sub>enum · application/cloud_print.dart:65</sub>
-    - `const CloudPrintColor(this.label);`  <sub>:69</sub>
+  <sub>enum · application/cloud_print.dart:66</sub>
+    - `const CloudPrintColor(this.label);`  <sub>:70</sub>
 - `enum CloudPrintPaper`
-  <sub>enum · application/cloud_print.dart:73</sub>
-    - `const CloudPrintPaper(this.label);`  <sub>:78</sub>
+  <sub>enum · application/cloud_print.dart:74</sub>
+    - `const CloudPrintPaper(this.label);`  <sub>:79</sub>
 - `enum CloudPrintDuplex`
-  <sub>enum · application/cloud_print.dart:82</sub>
-    - `const CloudPrintDuplex(this.label);`  <sub>:87</sub>
+  <sub>enum · application/cloud_print.dart:83</sub>
+    - `const CloudPrintDuplex(this.label);`  <sub>:88</sub>
 - `enum CloudPrintStationState`
-  <sub>enum · application/cloud_print.dart:91</sub>
-    - `const CloudPrintStationState(this.label);`  <sub>:97</sub>
+  <sub>enum · application/cloud_print.dart:92</sub>
+    - `const CloudPrintStationState(this.label);`  <sub>:98</sub>
 - `class CloudPrintOptions`
-  <sub>class · application/cloud_print.dart:101</sub>
-    - `const CloudPrintOptions({ this.color = CloudPrintColor.blackWhite, this.paper = CloudPrintPaper.auto, this.duplex = CloudPrintDuplex.simplex, this.copies = 1, this.pageFrom, this.pageTo, this.convertJpegToPdf = true, });`  <sub>:102</sub>
-    - `CloudPrintPaper effectivePaper({required bool disablesAutoPaper}) {…}`  <sub>:120</sub>
-    - `String? validationError({bool ignorePageRange = false}) {…}` — Returns `null` when valid, otherwise a user-facing validation hint.  <sub>:128</sub>
-    - `String summaryLine({ required bool allDisablesAutoPaper, bool anyDisablesAutoPaper = false, required bool isImage, }) {…}`  <sub>:143</sub>
-    - `CloudPrintOptions copyWith({ CloudPrintColor? color, CloudPrintPaper? paper, CloudPrintDuplex? duplex, int? copies, int? pageFrom, int? pageTo, bool clearPageRange = false, bool? convertJpegToPdf, }) => …`  <sub>:160</sub>
+  <sub>class · application/cloud_print.dart:102</sub>
+    - `const CloudPrintOptions({ this.color = CloudPrintColor.blackWhite, this.paper = CloudPrintPaper.auto, this.duplex = CloudPrintDuplex.simplex, this.copies = 1, this.pageFrom, this.pageTo, this.convertJpegToPdf = true, });`  <sub>:103</sub>
+    - `CloudPrintPaper effectivePaper({required bool disablesAutoPaper}) {…}`  <sub>:121</sub>
+    - `String? validationError({bool ignorePageRange = false}) {…}` — Returns `null` when valid, otherwise a user-facing validation hint.  <sub>:129</sub>
+    - `String summaryLine({ required bool allDisablesAutoPaper, bool anyDisablesAutoPaper = false, required bool isImage, }) {…}`  <sub>:144</sub>
+    - `CloudPrintOptions copyWith({ CloudPrintColor? color, CloudPrintPaper? paper, CloudPrintDuplex? duplex, int? copies, int? pageFrom, int? pageTo, bool clearPageRange = false, bool? convertJpegToPdf, }) => …`  <sub>:161</sub>
 - `class CloudPrintFileValidation`
-  <sub>class · application/cloud_print.dart:180</sub>
-    - `const CloudPrintFileValidation({ required this.supported, required this.isImage, required this.isJpeg, required this.isTxt, required this.disablesAutoPaper, this.error, });`  <sub>:181</sub>
+  <sub>class · application/cloud_print.dart:181</sub>
+    - `const CloudPrintFileValidation({ required this.supported, required this.isImage, required this.isJpeg, required this.isTxt, required this.disablesAutoPaper, this.error, });`  <sub>:182</sub>
 - `CloudPrintFileValidation validateCloudPrintCandidate(String name, int size) {…}`
-  <sub>function · application/cloud_print.dart:198</sub>
+  <sub>function · application/cloud_print.dart:199</sub>
 - `String formatCloudPrintBytes(int bytes) {…}`
-  <sub>function · application/cloud_print.dart:259</sub>
+  <sub>function · application/cloud_print.dart:260</sub>
 - `class CloudPrintSelectedFile` — Picker reference and selection metadata, scoped to the open page.
-  <sub>class · application/cloud_print.dart:268</sub>
-    - `const CloudPrintSelectedFile({ required this.id, required this.name, required this.source, required this.size, required this.validation, this.modified, });`  <sub>:269</sub>
+  <sub>class · application/cloud_print.dart:269</sub>
+    - `const CloudPrintSelectedFile({ required this.id, required this.name, required this.source, required this.size, required this.validation, this.modified, });`  <sub>:270</sub>
 - `class CloudPrintUploadRecord`
-  <sub>class · application/cloud_print.dart:286</sub>
-    - `const CloudPrintUploadRecord({ required this.fileName, required this.state, required this.message, });`  <sub>:287</sub>
-    - `bool get isAccepted => …`  <sub>:297</sub>
-    - `bool get isRejected => …`  <sub>:298</sub>
-    - `bool get isUncertain => …`  <sub>:299</sub>
+  <sub>class · application/cloud_print.dart:287</sub>
+    - `const CloudPrintUploadRecord({ required this.fileName, required this.state, required this.message, });`  <sub>:288</sub>
+    - `bool get isAccepted => …`  <sub>:298</sub>
+    - `bool get isRejected => …`  <sub>:299</sub>
+    - `bool get isUncertain => …`  <sub>:300</sub>
 - `class CloudPrintJob`
-  <sub>class · application/cloud_print.dart:302</sub>
-    - `const CloudPrintJob({ required this.id, required this.name, required this.date, required this.time, required this.rawCreateTime, this.pages, required this.copies, });`  <sub>:303</sub>
-    - `bool get isRawImage {…}`  <sub>:321</sub>
+  <sub>class · application/cloud_print.dart:303</sub>
+    - `const CloudPrintJob({ required this.id, required this.name, required this.date, required this.time, required this.rawCreateTime, this.pages, required this.copies, });`  <sub>:304</sub>
+    - `bool get isRawImage {…}`  <sub>:322</sub>
 - `class CloudPrintJobsRead`
-  <sub>class · application/cloud_print.dart:329</sub>
-    - `const CloudPrintJobsRead({ this.jobs = const [], this.failure, this.failureDetail, });`  <sub>:330</sub>
+  <sub>class · application/cloud_print.dart:330</sub>
+    - `const CloudPrintJobsRead({ this.jobs = const [], this.failure, this.failureDetail, });`  <sub>:331</sub>
 - `class CloudPrintPreviewRead`
-  <sub>class · application/cloud_print.dart:341</sub>
-    - `const CloudPrintPreviewRead({ this.pngBytes, this.failure, this.failureDetail, });`  <sub>:342</sub>
-    - `bool get isImagePreviewUnsupported => …`  <sub>:352</sub>
+  <sub>class · application/cloud_print.dart:342</sub>
+    - `const CloudPrintPreviewRead({ this.pngBytes, this.failure, this.failureDetail, });`  <sub>:343</sub>
+    - `bool get isImagePreviewUnsupported => …`  <sub>:353</sub>
 - `class CloudPrintStation`
-  <sub>class · application/cloud_print.dart:357</sub>
-    - `const CloudPrintStation({ required this.name, this.group, required this.state, required this.papers, required this.capabilities, });`  <sub>:358</sub>
+  <sub>class · application/cloud_print.dart:358</sub>
+    - `const CloudPrintStation({ required this.name, this.group, required this.state, required this.papers, required this.capabilities, });`  <sub>:359</sub>
 - `class CloudPrintStationsRead`
-  <sub>class · application/cloud_print.dart:373</sub>
-    - `const CloudPrintStationsRead({ this.stations = const [], this.failure, this.failureDetail, });`  <sub>:374</sub>
+  <sub>class · application/cloud_print.dart:374</sub>
+    - `const CloudPrintStationsRead({ this.stations = const [], this.failure, this.failureDetail, });`  <sub>:375</sub>
 - `abstract interface class CloudPrintGateway` — Application port for library cloud print (upload queue, page preview,
-  <sub>class · application/cloud_print.dart:387</sub>
-    - `Future<CloudPrintJobsRead> loadCloudPrintJobs();`  <sub>:388</sub>
-    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, });`  <sub>:389</sub>
-    - `Future<CloudPrintStationsRead> loadCloudPrintStations();`  <sub>:394</sub>
-    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, });`  <sub>:395</sub>
-    - `Future<MutationResponse> deleteCloudPrintJob(String jobId);`  <sub>:400</sub>
+  <sub>class · application/cloud_print.dart:388</sub>
+    - `Future<CloudPrintJobsRead> loadCloudPrintJobs();`  <sub>:389</sub>
+    - `Future<CloudPrintPreviewRead> loadCloudPrintPreview({ required String jobId, required String rawCreateTime, required int page, });`  <sub>:390</sub>
+    - `Future<CloudPrintStationsRead> loadCloudPrintStations();`  <sub>:395</sub>
+    - `Future<MutationResponse> uploadCloudPrintFile({ required String name, required Uint8List bytes, required CloudPrintOptions options, });`  <sub>:396</sub>
+    - `Future<MutationResponse> deleteCloudPrintJob(String jobId);`  <sub>:401</sub>
+- `abstract interface class BufferedCloudPrintGateway` — Optional native path for large uploads. Byte-only gateways remain supported.
+  <sub>class · application/cloud_print.dart:405</sub>
+    - `Future<MutationResponse> uploadCloudPrintFilePayload({ required String name, required UploadPayload payload, required CloudPrintOptions options, });`  <sub>:407</sub>
 
 ## application/collection_window.dart
 
@@ -778,32 +786,35 @@
 ## application/homework_files.dart
 
 - `abstract interface class HomeworkFilesGateway` — Business-only capability, independent from school endpoints and AcademicGateway.
-  <sub>class · application/homework_files.dart:6</sub>
-    - `Future<HomeworkFileWorkspace> homeworkFiles(String assignmentId);`  <sub>:7</sub>
-    - `Future<List<HomeworkPendingSubmission>> pendingHomeworkSubmissions({ String? assignmentId, });`  <sub>:8</sub>
-    - `Future<List<HomeworkCapabilityEvidence>> homeworkCapabilities( String assignmentId, );`  <sub>:11</sub>
-    - `Future<HomeworkFileReceipt> uploadHomeworkFile( String assignmentId, String name, Uint8List bytes, );`  <sub>:14</sub>
-    - `Future<MutationResponse> submitHomeworkFile(String handle);`  <sub>:19</sub>
-    - `Future<MutationResponse> reconcileHomeworkFile(String handle);`  <sub>:20</sub>
-    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, );`  <sub>:21</sub>
+  <sub>class · application/homework_files.dart:7</sub>
+    - `Future<HomeworkFileWorkspace> homeworkFiles(String assignmentId);`  <sub>:8</sub>
+    - `Future<List<HomeworkPendingSubmission>> pendingHomeworkSubmissions({ String? assignmentId, });`  <sub>:9</sub>
+    - `Future<List<HomeworkCapabilityEvidence>> homeworkCapabilities( String assignmentId, );`  <sub>:12</sub>
+    - `Future<HomeworkFileReceipt> uploadHomeworkFile( String assignmentId, String name, Uint8List bytes, );`  <sub>:15</sub>
+    - `Future<MutationResponse> submitHomeworkFile(String handle);`  <sub>:20</sub>
+    - `Future<MutationResponse> reconcileHomeworkFile(String handle);`  <sub>:21</sub>
+    - `Future<HomeworkFileDownload> downloadHomeworkFile( String assignmentId, String attachmentId, );`  <sub>:22</sub>
 - `class HomeworkPendingSubmission` — Only opaque ownership-bound recovery metadata, never file bytes or names.
-  <sub>class · application/homework_files.dart:28</sub>
-    - `const HomeworkPendingSubmission( this.handle, this.assignmentId, { this.fileName, this.size, });`  <sub>:29</sub>
+  <sub>class · application/homework_files.dart:29</sub>
+    - `const HomeworkPendingSubmission( this.handle, this.assignmentId, { this.fileName, this.size, });`  <sub>:30</sub>
 - `class HomeworkCapabilityEvidence`
-  <sub>class · application/homework_files.dart:47</sub>
-    - `const HomeworkCapabilityEvidence({ required this.capability, required this.state, required this.reason, required this.evidence, });`  <sub>:48</sub>
+  <sub>class · application/homework_files.dart:48</sub>
+    - `const HomeworkCapabilityEvidence({ required this.capability, required this.state, required this.reason, required this.evidence, });`  <sub>:49</sub>
 - `class HomeworkFileAttachment`
-  <sub>class · application/homework_files.dart:64</sub>
-    - `const HomeworkFileAttachment(this.id, this.name, this.kind);`  <sub>:65</sub>
+  <sub>class · application/homework_files.dart:65</sub>
+    - `const HomeworkFileAttachment(this.id, this.name, this.kind);`  <sub>:66</sub>
 - `class HomeworkFileWorkspace`
-  <sub>class · application/homework_files.dart:69</sub>
-    - `const HomeworkFileWorkspace({ required this.assignmentId, required this.methods, required this.extensions, required this.attachments, required this.canSubmit, required this.limitBytes, this.limit, this.count, this.blockedReason, this.returned = false, this.text, this.feedback, });`  <sub>:70</sub>
+  <sub>class · application/homework_files.dart:70</sub>
+    - `const HomeworkFileWorkspace({ required this.assignmentId, required this.methods, required this.extensions, required this.attachments, required this.canSubmit, required this.limitBytes, this.limit, this.count, this.blockedReason, this.returned = false, this.text, this.feedback, });`  <sub>:71</sub>
 - `class HomeworkFileReceipt`
-  <sub>class · application/homework_files.dart:120</sub>
-    - `const HomeworkFileReceipt(this.handle, this.name, this.size);`  <sub>:121</sub>
+  <sub>class · application/homework_files.dart:121</sub>
+    - `const HomeworkFileReceipt(this.handle, this.name, this.size);`  <sub>:122</sub>
 - `class HomeworkFileDownload`
-  <sub>class · application/homework_files.dart:126</sub>
-    - `const HomeworkFileDownload(this.name, this.bytes);`  <sub>:127</sub>
+  <sub>class · application/homework_files.dart:127</sub>
+    - `const HomeworkFileDownload(this.name, this.bytes);`  <sub>:128</sub>
+- `abstract interface class BufferedHomeworkFilesGateway` — Optional native path for large uploads. Byte-only gateways remain supported.
+  <sub>class · application/homework_files.dart:134</sub>
+    - `Future<HomeworkFileReceipt> uploadHomeworkFilePayload( String assignmentId, String name, UploadPayload payload, );`  <sub>:136</sub>
 
 ## application/learning.dart
 
@@ -1312,27 +1323,31 @@
 
 ## application/session_memory_cache.dart
 
+- `abstract interface class DiscardableCacheOwner` — Only reclaim projections that can be reconstructed without losing a draft.
+  <sub>class · application/session_memory_cache.dart:11</sub>
+    - `Future<void> releaseCachedData();`  <sub>:12</sub>
 - `final class CgyyDraftSnapshot` — Memory-only CGYY booking form draft bound to one gateway session.
-  <sub>class · application/session_memory_cache.dart:21</sub>
-    - `const CgyyDraftSnapshot({ required this.phone, required this.theme, required this.count, required this.content, required this.joiners, });`  <sub>:22</sub>
+  <sub>class · application/session_memory_cache.dart:26</sub>
+    - `const CgyyDraftSnapshot({ required this.phone, required this.theme, required this.count, required this.content, required this.joiners, });`  <sub>:27</sub>
 - `final class SessionMemoryCache` — Process-local, memory-only session cache for secondary account views
-  <sub>class · application/session_memory_cache.dart:43</sub>
-    - `static final shared = SessionMemoryCache._();`  <sub>:46</sub>
-    - `int get generation => …`  <sub>:50</sub>
-    - `static const Duration ttl = Duration(minutes: 5);`  <sub>:52</sub>
-    - `CampusCardBalanceResponse? readCampusCard(Object gateway) => …`  <sub>:60</sub>
-    - `void writeCampusCard(Object gateway, CampusCardBalanceResponse value) {…}`  <sub>:63</sub>
-    - `NetworkAccountReport? readNetworkAccount(Object gateway) => …`  <sub>:67</sub>
-    - `void writeNetworkAccount(Object gateway, NetworkAccountReport value) {…}`  <sub>:70</sub>
-    - `FinanceIncomeReport? readFinance(Object gateway) => …`  <sub>:74</sub>
-    - `void writeFinance(Object gateway, FinanceIncomeReport value) {…}`  <sub>:76</sub>
-    - `LibraryLoanPage? readLibraryLoans(Object gateway, int page) {…}`  <sub>:80</sub>
-    - `void writeLibraryLoans(Object gateway, int page, LibraryLoanPage value) {…}`  <sub>:86</sub>
-    - `void clearLibraryLoans(Object gateway) {…}`  <sub>:91</sub>
-    - `CgyyDraftSnapshot? readCgyyDraft(Object gateway, String key) => …`  <sub>:95</sub>
-    - `void writeCgyyDraft(Object gateway, String key, CgyyDraftSnapshot draft) {…}`  <sub>:98</sub>
-    - `void clearCgyyDraft(Object gateway, String key) {…}`  <sub>:103</sub>
-    - `void clearAll() {…}`  <sub>:107</sub>
+  <sub>class · application/session_memory_cache.dart:48</sub>
+    - `static final shared = SessionMemoryCache._();`  <sub>:51</sub>
+    - `int get generation => …`  <sub>:55</sub>
+    - `static const Duration ttl = Duration(minutes: 5);`  <sub>:57</sub>
+    - `CampusCardBalanceResponse? readCampusCard(Object gateway) => …`  <sub>:65</sub>
+    - `void writeCampusCard(Object gateway, CampusCardBalanceResponse value) {…}`  <sub>:68</sub>
+    - `NetworkAccountReport? readNetworkAccount(Object gateway) => …`  <sub>:72</sub>
+    - `void writeNetworkAccount(Object gateway, NetworkAccountReport value) {…}`  <sub>:75</sub>
+    - `FinanceIncomeReport? readFinance(Object gateway) => …`  <sub>:79</sub>
+    - `void writeFinance(Object gateway, FinanceIncomeReport value) {…}`  <sub>:81</sub>
+    - `LibraryLoanPage? readLibraryLoans(Object gateway, int page) {…}`  <sub>:85</sub>
+    - `void writeLibraryLoans(Object gateway, int page, LibraryLoanPage value) {…}`  <sub>:91</sub>
+    - `void clearLibraryLoans(Object gateway) {…}`  <sub>:96</sub>
+    - `CgyyDraftSnapshot? readCgyyDraft(Object gateway, String key) => …`  <sub>:100</sub>
+    - `void writeCgyyDraft(Object gateway, String key, CgyyDraftSnapshot draft) {…}`  <sub>:103</sub>
+    - `void clearCgyyDraft(Object gateway, String key) {…}`  <sub>:108</sub>
+    - `void releaseSnapshots() {…}`  <sub>:112</sub>
+    - `void clearAll() {…}`  <sub>:119</sub>
 
 ## application/session_reauth.dart
 
@@ -1407,8 +1422,33 @@
   <sub>class · application/upload_file.dart:7</sub>
 - `Future<DateTime?> uploadModificationTime(XFile file) async {…}` — Snapshot only the local metadata needed to check a later user confirmation.
   <sub>function · application/upload_file.dart:14</sub>
-- `Future<Uint8List> readConfirmedUpload( XFile file, { required int size, required int limit, DateTime? modified, required bool Function() isCurrent, }) async {…}` — Keeps a single, fixed-size output buffer for the existing byte-based FFI.
-  <sub>function · application/upload_file.dart:26</sub>
+- `abstract interface class UploadSink` — A single-use buffer. Its storage remains on the native side of the bridge.
+  <sub>class · application/upload_file.dart:25</sub>
+    - `Future<void> append(int offset, Uint8List chunk);`  <sub>:26</sub>
+    - `void dispose();`  <sub>:27</sub>
+- `abstract interface class UploadBufferFactory`
+  <sub>class · application/upload_file.dart:30</sub>
+    - `Future<UploadSink> startUpload(int size);`  <sub>:31</sub>
+- `sealed class UploadPayload`
+  <sub>class · application/upload_file.dart:34</sub>
+    - `const UploadPayload(this.length);`  <sub>:35</sub>
+    - `void dispose();`  <sub>:37</sub>
+- `final class MemoryPayload extends UploadPayload`
+  <sub>class · application/upload_file.dart:40</sub>
+    - `void dispose() {…}`  <sub>:44</sub>
+- `final class BufferedPayload extends UploadPayload`
+  <sub>class · application/upload_file.dart:47</sub>
+    - `const BufferedPayload(super.length, this.sink);`  <sub>:48</sub>
+    - `void dispose() => …`  <sub>:51</sub>
+- `Future<Uint8List> readConfirmedUpload( XFile file, { required int size, required int limit, DateTime? modified, required bool Function() isCurrent, }) async {…}` — Keep byte-only callers (including synthetic gateways) on the bounded reader.
+  <sub>function · application/upload_file.dart:55</sub>
+- `Future<UploadPayload> prepareUpload( XFile file, { required int size, required int limit, DateTime? modified, required bool Function() isCurrent, UploadBufferFactory? factory, }) async {…}` — Read one provider stream in order. Await each bridge transfer before reusing
+  <sub>function · application/upload_file.dart:74</sub>
+- `final class UploadBufferLease` — Shares a local payload budget across the foreground upload flows. Small
+  <sub>class · application/upload_file.dart:157</sub>
+    - `static const busyMessage = '其他文件正在上传，请等待完成后再试';`  <sub>:160</sub>
+    - `static UploadBufferLease? tryAcquire(int size) {…}`  <sub>:164</sub>
+    - `void release() {…}` — Release only when the gateway has finished using the buffer.  <sub>:172</sub>
 
 ## application/widget_payload.dart
 

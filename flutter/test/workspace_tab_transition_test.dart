@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ginkgo_mirror/design/tokens/motion.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/features/grades/grades_page.dart';
 import 'package:ginkgo_mirror/features/library/library_page.dart';
@@ -45,9 +46,17 @@ Finder pageSpine(int index) => find.descendant(
   matching: find.byKey(const ValueKey('workspace-tab-page-spine')),
 );
 
-LinearGradient gradientOf(WidgetTester tester, Finder finder) =>
-    (tester.widget<DecoratedBox>(finder).decoration as BoxDecoration).gradient!
-        as LinearGradient;
+/// Effective gradient after the narrow strip's composited fade.
+LinearGradient gradientOf(WidgetTester tester, Finder finder) {
+  final gradient =
+      (tester.widget<DecoratedBox>(finder).decoration as BoxDecoration)
+              .gradient!
+          as LinearGradient;
+  final fade = tester.widget<FadeTransition>(
+    find.ancestor(of: finder, matching: find.byType(FadeTransition)).first,
+  );
+  return gradient.scale(fade.opacity.value);
+}
 
 Widget motionHarness(
   CupertinoTabController tabs, {
@@ -71,11 +80,8 @@ Widget motionHarness(
               ),
           ],
         ),
-        tabBuilder: (_, index) => WorkspaceTabTransition(
-          index: index,
-          child: CupertinoTabView(
-            builder: (_) => page?.call(index) ?? Text('page$index'),
-          ),
+        tabBuilder: (_, index) => CupertinoTabView(
+          builder: (_) => page?.call(index) ?? Text('page$index'),
         ),
       ),
     ),
@@ -97,29 +103,31 @@ Future<void> tapTab(WidgetTester tester, String label) => tester.tap(
 void main() {
   setUp(mockLocalTaskSupportDirectory);
 
-  testWidgets('two original pages meet without a blank gap during a turn', (
-    tester,
-  ) async {
-    phone(tester);
-    final tabs = CupertinoTabController();
-    addTearDown(tabs.dispose);
-    await tester.pumpWidget(motionHarness(tabs));
-    tabs.index = 1;
-    await tester.pump();
-    expect(find.byType(CupertinoTabView), findsNWidgets(2));
-    for (var frame = 0; frame < 5; frame++) {
-      await tester.pump(const Duration(milliseconds: 40));
-      final outgoing = displacement(tester, 0);
-      final incoming = displacement(tester, 1);
-      expect(outgoing, lessThan(0));
-      expect(incoming, greaterThan(0));
-      expect(incoming - outgoing, closeTo(pageWidth, 0.001));
-    }
-    await tester.pumpAndSettle();
-    expect(find.byType(CupertinoTabView), findsOneWidget);
-    expect(find.text('page0'), findsNothing);
-    expect(find.text('page1'), findsOneWidget);
-  });
+  testWidgets(
+    'the outgoing layer recedes under the incoming page without gaps',
+    (tester) async {
+      phone(tester);
+      final tabs = CupertinoTabController();
+      addTearDown(tabs.dispose);
+      await tester.pumpWidget(motionHarness(tabs));
+      tabs.index = 1;
+      await tester.pump();
+      expect(find.byType(CupertinoTabView), findsNWidgets(2));
+      for (var frame = 0; frame < 5; frame++) {
+        await tester.pump(const Duration(milliseconds: 40));
+        final outgoing = displacement(tester, 0);
+        final incoming = displacement(tester, 1);
+        expect(outgoing, lessThan(0));
+        expect(incoming, greaterThan(0));
+        expect(incoming - outgoing, lessThan(pageWidth));
+        expect(outgoing, closeTo(-0.24 * (pageWidth - incoming), 0.001));
+      }
+      await tester.pumpAndSettle();
+      expect(find.byType(CupertinoTabView), findsOneWidget);
+      expect(find.text('page0'), findsNothing);
+      expect(find.text('page1'), findsOneWidget);
+    },
+  );
 
   testWidgets(
     'outgoing page is painted but excluded from touch and semantics',
@@ -174,7 +182,7 @@ void main() {
   });
 
   testWidgets(
-    'first page is still; index direction, full-width slide and 230ms completion',
+    'first page is still; index direction, full-width slide and 280ms completion',
     (tester) async {
       phone(tester);
       final tabs = CupertinoTabController();
@@ -201,7 +209,7 @@ void main() {
           displacement(tester, index).abs(),
           inExclusiveRange(0, pageWidth),
         );
-        await tester.pump(const Duration(milliseconds: 130));
+        await tester.pump(const Duration(milliseconds: 180));
         expect(displacement(tester, index), 0);
         expect(gradientOf(tester, pageEdge(index)).colors.first.a, 0);
       }
@@ -216,6 +224,39 @@ void main() {
       expect(tester.binding.transientCallbackCount, 0);
     },
   );
+
+  for (final hz in [60, 90, 120]) {
+    testWidgets('page edges stay mounted at $hz Hz with a time-based glide', (
+      tester,
+    ) async {
+      phone(tester);
+      final tabs = CupertinoTabController();
+      addTearDown(tabs.dispose);
+      await tester.pumpWidget(motionHarness(tabs));
+      tabs.index = 1;
+      await tester.pump();
+      final edge = tester.widget<DecoratedBox>(pageEdge(1));
+      final spine = tester.widget<DecoratedBox>(pageSpine(1));
+      final tick = Duration(microseconds: (1000000 / hz).round());
+      var elapsed = Duration.zero;
+      var previous = displacement(tester, 1);
+      while (elapsed + tick < GinkgoMotion.tab) {
+        elapsed += tick;
+        await tester.pump(tick);
+        final x = displacement(tester, 1);
+        expect(x, lessThanOrEqualTo(previous));
+        expect(x, greaterThanOrEqualTo(0));
+        expect(tester.widget<DecoratedBox>(pageEdge(1)), same(edge));
+        expect(tester.widget<DecoratedBox>(pageSpine(1)), same(spine));
+        previous = x;
+      }
+      await tester.pump(tick);
+      expect(displacement(tester, 1), 0);
+      expect(gradientOf(tester, pageEdge(1)).colors.first.a, 0);
+      await tester.pumpAndSettle();
+      expect(tester.binding.transientCallbackCount, 0);
+    });
+  }
 
   testWidgets('page edge shadow and spine follow direction and clear at rest', (
     tester,
@@ -258,7 +299,7 @@ void main() {
       inExclusiveRange(0, startAlpha),
     );
 
-    await tester.pump(const Duration(milliseconds: 130));
+    await tester.pump(const Duration(milliseconds: 180));
     expect(gradientOf(tester, pageEdge(1)).colors.first.a, 0);
 
     tabs.index = 0;
@@ -454,41 +495,40 @@ void main() {
     variant: TargetPlatformVariant.only(TargetPlatform.android),
   );
 
-  testWidgets(
-    'schedule vertical scroll position survives tab switching',
-    (tester) async {
-      phone(tester);
-      await tester.pumpWidget(GinkgoApp(service: ControlledService()));
-      await tester.pumpAndSettle();
-      await tapTab(tester, '课表');
-      await tester.pumpAndSettle();
-      final verticalState = tester.state<ScrollableState>(
-        find
-            .descendant(
-              of: find.byKey(const Key('schedule-scroll')),
-              matching: find.byType(Scrollable),
-            )
-            .first,
-      );
-      verticalState.position.jumpTo(80);
-      await tester.pump();
-      expect(verticalState.position.pixels, 80);
-      expect(
-        tester
-            .widget<WorkspaceTabScaffold>(find.byType(WorkspaceTabScaffold))
-            .controller
-            .index,
-        1,
-      );
-      await tapTab(tester, '更多');
-      await tester.pump();
-      await tapTab(tester, '课表');
-      await tester.pumpAndSettle();
-      expect(verticalState.mounted, isTrue);
-      expect(verticalState.position.pixels, 80);
-      expect(tester.takeException(), isNull);
-    },
-  );
+  testWidgets('schedule vertical scroll position survives tab switching', (
+    tester,
+  ) async {
+    phone(tester);
+    await tester.pumpWidget(GinkgoApp(service: ControlledService()));
+    await tester.pumpAndSettle();
+    await tapTab(tester, '课表');
+    await tester.pumpAndSettle();
+    final verticalState = tester.state<ScrollableState>(
+      find
+          .descendant(
+            of: find.byKey(const Key('schedule-scroll')),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    verticalState.position.jumpTo(80);
+    await tester.pump();
+    expect(verticalState.position.pixels, 80);
+    expect(
+      tester
+          .widget<WorkspaceTabScaffold>(find.byType(WorkspaceTabScaffold))
+          .controller
+          .index,
+      1,
+    );
+    await tapTab(tester, '更多');
+    await tester.pump();
+    await tapTab(tester, '课表');
+    await tester.pumpAndSettle();
+    expect(verticalState.mounted, isTrue);
+    expect(verticalState.position.pixels, 80);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'secondary shortcut routes push current stack and disarm root exit',

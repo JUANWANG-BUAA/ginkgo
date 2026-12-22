@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_activity.dart';
 import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 
@@ -55,28 +56,20 @@ class GinkgoActionButton extends StatefulWidget {
   State<GinkgoActionButton> createState() => _GinkgoActionButtonState();
 }
 
-class _GinkgoActionButtonState extends State<GinkgoActionButton> {
+class _GinkgoActionButtonState extends State<GinkgoActionButton>
+    with PressMotion<GinkgoActionButton> {
   bool _hovered = false;
-  bool _pressed = false;
   bool _focused = false;
-  int? _pointer;
-  Offset? _origin;
 
   bool get _interactive => widget.onPressed != null && !widget.busy;
 
-  void _releasePointer() {
-    _pointer = null;
-    _origin = null;
-    if (_pressed) setState(() => _pressed = false);
-  }
+  @override
+  bool get pressEnabled => _interactive;
 
   @override
   void didUpdateWidget(GinkgoActionButton oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!_interactive) {
-      _pressed = false;
-      _pointer = null;
-      _origin = null;
       if (widget.onPressed == null) {
         _hovered = false;
         _focused = false;
@@ -86,7 +79,6 @@ class _GinkgoActionButtonState extends State<GinkgoActionButton> {
 
   @override
   Widget build(BuildContext context) {
-    final reduced = GinkgoMotion.isReducedMotion(context);
     final radius = widget.pill
         ? GinkgoButtonTokens.chipRadius
         : GinkgoButtonTokens.actionRadius;
@@ -96,7 +88,7 @@ class _GinkgoActionButtonState extends State<GinkgoActionButton> {
       radius: radius,
       enabled: _interactive,
       hovered: _hovered && _interactive,
-      pressed: _pressed && _interactive,
+      pressed: isPressed && _interactive,
       focused: _focused && _interactive,
       selected: widget.selected,
       tint: widget.tint,
@@ -131,8 +123,7 @@ class _GinkgoActionButtonState extends State<GinkgoActionButton> {
             child: leaf,
           )
         : leaf;
-    final busyIndicator =
-        widget.busyKey != null || widget.busyLabel != null
+    final busyIndicator = widget.busyKey != null || widget.busyLabel != null
         ? Semantics(
             key: widget.busyKey,
             liveRegion: widget.busyLabel != null,
@@ -215,66 +206,37 @@ class _GinkgoActionButtonState extends State<GinkgoActionButton> {
       child: visualPlate,
     );
 
-    final scaleDuration = reduced
-        ? Duration.zero
-        : _pressed
-        ? GinkgoMotion.micro
-        : GinkgoMotion.smooth;
-
     final button = Semantics(
       selected: widget.pill || widget.selected ? widget.selected : null,
-      child: Listener(
-        onPointerDown: (event) {
-          if (!_interactive || reduced || _pointer != null) return;
-          _pointer = event.pointer;
-          _origin = event.position;
-          setState(() => _pressed = true);
-        },
-        onPointerMove: (event) {
-          if (event.pointer == _pointer &&
-              _origin != null &&
-              (event.position - _origin!).distance > GinkgoSpacing.sm) {
-            _releasePointer();
-          }
-        },
-        onPointerUp: (event) {
-          if (event.pointer == _pointer) _releasePointer();
-        },
-        onPointerCancel: (event) {
-          if (event.pointer == _pointer) _releasePointer();
-        },
-        child: AnimatedScale(
-          scale: _pressed && !reduced && _interactive
-              ? widget.pressedScale
-              : 1.0,
-          duration: scaleDuration,
-          curve: _pressed ? GinkgoMotion.decelerate : GinkgoMotion.pressReturn,
-          child: MouseRegion(
-            cursor: _interactive
-                ? SystemMouseCursors.click
-                : SystemMouseCursors.basic,
-            onEnter: (_) {
-              if (_interactive && !_hovered) setState(() => _hovered = true);
+      child: pressSurface(
+        scale: widget.pressedScale,
+        child: MouseRegion(
+          cursor: _interactive
+              ? SystemMouseCursors.click
+              : SystemMouseCursors.basic,
+          onEnter: (_) {
+            if (_interactive && !_hovered) setState(() => _hovered = true);
+          },
+          onExit: (_) {
+            if (_hovered) setState(() => _hovered = false);
+          },
+          child: CupertinoButton(
+            key: widget.buttonKey,
+            padding: EdgeInsets.zero,
+            pressedOpacity: 1.0,
+            minimumSize: GinkgoButtonTokens.minTarget,
+            onFocusChange: (focused) {
+              if (_focused != focused) setState(() => _focused = focused);
             },
-            onExit: (_) {
-              if (_hovered) setState(() => _hovered = false);
-            },
-            child: CupertinoButton(
-              key: widget.buttonKey,
-              padding: EdgeInsets.zero,
-              pressedOpacity: 1.0,
-              minimumSize: GinkgoButtonTokens.minTarget,
-              onFocusChange: (focused) {
-                if (_focused != focused) setState(() => _focused = focused);
-              },
-              onPressed: _interactive ? widget.onPressed : null,
-              child: withFocusRing,
-            ),
+            onPressed: _interactive ? widget.onPressed : null,
+            child: withFocusRing,
           ),
         ),
       ),
     );
 
-    return widget.expanded ? SizedBox(width: double.infinity, child: button) : button;
+    return widget.expanded
+        ? SizedBox(width: double.infinity, child: button)
+        : button;
   }
 }
