@@ -1,8 +1,8 @@
 # 发布说明
 
-## 0.1.0-beta.14（build 24）
+## 0.1.0-beta.14（2026-12-22，build 24）
 
-[Android 变更与升级提示](releases/android-beta14.md) · [macOS 和 Windows 变更与安装提示](releases/desktop-beta14.md) · [公开安装包](https://github.com/JUANWANG-BUAA/ginkgo/releases)
+[Android 变更与升级提示](releases/android-beta14.md) · [macOS 和 Windows 变更与安装提示](releases/desktop-beta14.md) · [下载](../README.md#下载与安装) · [验证与 SHA-256](_audit/2026-12-22-beta14-publication.md)
 
 正式验收状态仍为 [blocked](android-release-readiness.json)。真实账号与学校写入由本人另行验收。
 
