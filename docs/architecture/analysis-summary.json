@@ -1,6 +1,6 @@
 {
-  "revision": "18b8fa4fe4c12a57c5c8b086cf3b288ae8b68460",
-  "sourceFingerprint": "e6880445d9b892a04df539980a7f8165eebb218bfd1c0c3612dba8590ee9e418",
+  "revision": "a4206146baa3620cf9aa498dc72247c067626150",
+  "sourceFingerprint": "4cc5f6d0d2eed0ff4b70da0a298fa73d48a9e3fbc3009e12eb8629b728253d54",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.100.1 (20ddd0171 2026-11-25)",
@@ -249,7 +249,7 @@
     "syntax-call": 1023,
     "contains": 3718,
     "reference": 29700,
-    "call": 27750,
+    "call": 27736,
     "construct": 9831,
     "invoke": 396,
     "await": 796,
