@@ -1,10 +1,12 @@
 # 发布说明
 
-## 0.1.0-beta.14（2026-12-22，build 24）
+## 0.1.0-beta.15（2026-12-23，build 25）
 
-[Android 变更与升级提示](releases/android-beta14.md) · [macOS 和 Windows 变更与安装提示](releases/desktop-beta14.md) · [下载](../README.md#下载与安装) · [验证与 SHA-256](_audit/2026-12-22-beta14-publication.md)
+新增阳光打卡与 TD 次数查询，校园通知汇集五个官方来源。手机端可以按分类查找服务，今天到期的待办优先显示。打卡仍需使用官方平台，重点通知没有后台推送。
 
-正式验收状态仍为 [blocked](android-release-readiness.json)。真实账号与学校写入由本人另行验收。
+[Android 变更与升级提示](releases/android-beta15.md) · [macOS 和 Windows 变更与安装提示](releases/desktop-beta15.md) · [下载](../README.md#下载与安装) · [验证与 SHA-256](_audit/2026-12-23-beta15-publication.md)
+
+正式验收状态仍为 [blocked](android-release-readiness.json)。本次为预发布，Android 真机覆盖升级和完整账号读写仍待验收。
 
 ## 历史版本索引
 
@@ -12,6 +14,7 @@
 
 | 版本 | Android | 桌面端 |
 | --- | --- | --- |
+| [Beta.14](_audit/2026-12-22-beta14-publication.md) | [Android](releases/android-beta14.md) | [macOS 与 Windows](releases/desktop-beta14.md) |
 | Beta.13 | [Android](releases/android-beta13.md) | [macOS 与 Windows](releases/desktop-beta13.md) |
 | Beta.12 | [Android](releases/android-beta12.md) | [macOS 与 Windows](releases/desktop-beta12.md) |
 | Beta.11 | [Android](releases/android-beta11.md) | — |
