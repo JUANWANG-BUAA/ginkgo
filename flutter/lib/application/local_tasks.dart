@@ -48,14 +48,22 @@ String localTaskDueFromHomework(String? value) {
   return '$withSeconds+08:00';
 }
 
-String localTaskDueLabel(String due) {
-  if (due.isEmpty) return '无截止时间';
-  if (due.length == 10) return '$due（仅日期）';
+/// Editable Beijing wall time. The editor keeps the original string when
+/// the displayed value is unchanged, including its offset and fractional part.
+String localTaskDueInput(String due) {
   final wall = parseSchoolTimestamp(due);
   if (wall == null) return due;
   String two(int n) => n.toString().padLeft(2, '0');
-  return '${wall.year}-${two(wall.month)}-${two(wall.day)} '
-      '${two(wall.hour)}:${two(wall.minute)}（北京时间）';
+  final seconds = wall.second == 0 ? '' : ':${two(wall.second)}';
+  return '${wall.year.toString().padLeft(4, '0')}-${two(wall.month)}-${two(wall.day)} '
+      '${two(wall.hour)}:${two(wall.minute)}$seconds';
+}
+
+String localTaskDueLabel(String due) {
+  if (due.isEmpty) return '无截止时间';
+  if (!isLocalTaskDue(due)) return '截止时间待确认';
+  if (due.length == 10) return '$due（仅日期）';
+  return '${localTaskDueInput(due)}（北京时间）';
 }
 
 class LocalTasksRead {

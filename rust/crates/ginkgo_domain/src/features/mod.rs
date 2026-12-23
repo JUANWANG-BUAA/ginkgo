@@ -10,6 +10,7 @@ pub mod checkin_qr;
 pub mod classroom;
 pub mod cloud_print;
 pub mod evaluation;
+pub mod exercise;
 pub mod finance;
 pub mod grades;
 pub mod graduate;

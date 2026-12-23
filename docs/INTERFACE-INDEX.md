@@ -1,10 +1,12 @@
 # Ginkgo 接口索引
 
-更新：2026-12-22。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-23。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
 
-工作台与作业页共用 `SchoolClockState`，只为前台可见页面安排本地计时。`homeworkCutoff` 给出页面下一次更新的时间，作业状态由 `SchoolRules.homeworkDeadline` 统一判断。作业搜索在当前可见课程范围内复用截止分类，切换筛选不会加载新数据。
+工作台、个人待办和作业页共用 `SchoolClockState`，只为前台可见页面安排本地计时。`homeworkCutoff` 给出页面下一次更新的时间，作业状态由 `SchoolRules.homeworkDeadline` 统一判断。作业搜索在当前可见课程范围内复用截止分类，切换筛选不会加载新数据。
+
+工作台和待办页按每次成功读取的结果建立 `TaskAgenda`，用 `SchoolRules.homeworkDeadline` 定位逾期边界。工作台按作业与待办中较早的截止时刻更新。编辑器通过 `localTaskDueInput` 展示北京时间，未修改的截止值原样回传。Rust 在存储锁内完成本机变更，释放锁后用 `tasks::sort_for_display` 排序返回值。
 
 共享交互由 `GinkgoMotion`、`PressMotion`、`SectionReveal` 和工作区切换组件控制，服从系统及本机减少动态效果设置。`UploadBufferLease` 在本地读取前预留文件正文额度，上传接口返回或中止时释放，不改变学校提交契约。`OfflineSnapshotBatch` 仅合并同账号连续保存，读取与清理维持队列顺序，失败不发布新快照。并发作业缓存读取按账号和失败标记共享只读条目。
 
@@ -138,7 +140,8 @@ Flutter 页面
 | 研讨室 CGYY | `cgyy` | 读 + **写** | CGYY | `CgyyGateway.cgyy`、`CgyyBookingGateway` | `load_cgyy`、`execute_cgyy` | `CgyySource`、`CgyyMutationSource` | [§6B](API.md#6b-教学楼研讨室cgyy前端ubaa-协议移植真实写操作未验收) |
 | 博雅 | `bykc` | 读 | BYKC | `BykcGateway.bykcPart` | `load_bykc`、`load_bykc_chosen`、`load_bykc_statistics` | `BykcSource` | [§7.3](API.md#73-2026-10-18-教育系统只读数据盘点) |
 | 研究生教务 | `graduate` | 读 | GSMIS | `GraduateGateway.graduatePart`、[`GraduateCreditMapGateway`](#710-graduatecreditmapgateway) | `load_graduate_part`、`load_graduate_credit_map` | `GraduateSource` | [§7.4](API.md#74-培养方案执行报告结构化类别课组) |
-| 校园通知 | `notices` | 读 | 新闻网 | `NoticeGateway.notices` | `load_notices` | `NoticeSource` | [§7.3](API.md#73-2026-10-18-教育系统只读数据盘点) |
+| 阳光打卡与 TD | `exercise` | 读 | 阳光打卡 | `ExerciseGateway.exerciseCounts` | `load_exercise_counts` | `ExerciseSource` | API §6D |
+| 校园通知 | `notices` | 读 | 新闻网与四部门 | `NoticeGateway.notices`、`DepartmentNoticesGateway.departmentNotices` | `load_notices`、`load_department_notices` | `NoticeSource`、`DepartmentNoticeSource` | [§7.3](API.md#73-2026-10-18-教育系统只读数据盘点) |
 | 校园卡余额 | `campus-card` | 读 | 航财通 | [`CampusCardGateway`](#714-campuscardgateway) | `load_campus_card_balance` | `CampusCardBalanceSource` | [§6E](API.md#6e-校园卡余额官方前端与脱敏结构真实-app-验收中) |
 | 财务收入 | `finance-incomes` | 读 | 财务查询系统 | [`FinanceIncomeGateway`](#715-窄接口只读扩展) | `load_finance_incomes` | `FinanceIncomeSource` | [§6H](API.md#6h-财务收入查询网上财务综合信息系统工作树只读待真机验收) |
 | 网费与流量 | `network-account` | 读 | 统一门户 / 网络自助 | [`NetworkAccountGateway`](#715-窄接口只读扩展) | `load_network_account` | `NetworkAccountSource` | [§6I](API.md#6i-门户个人指标与网费流量统一门户与网络自助工作树只读待真机验收) |
@@ -178,6 +181,7 @@ Flutter 页面
 | [§7.1 作业](API.md#71-bbaa-原版作业实现对照2026-10-15) | `adapters/homework_http.rs`、`homework_files_http.rs` | `SPOC_BASE`、`/jxkj/*`、`/kczy/*` | `homework_service`、`homework_submission_service` |
 | [§7.1.4 学习](API.md#714-spoc-课程学习只读扩展2026-10-26静态证据与实测分开) | `adapters/learning/` | SPOC 栏目/公告/资料/测验 | `learning_service` |
 | [§7.2 签到](API.md#72-iclass-签到状态与手动提交写协议尚待真实验收) | `adapters/checkin_http.rs` | `ENTRY_URL`、`APP_LOGIN_URL`、`COURSE_SCHEDULE_URL`、`TIMESTAMP_URL`、`CLASSROOM_QR_BASE_URL` | `checkin_service` |
+| API §6D 锻炼统计 | `adapters/exercise_http.rs` | 会话内查询体育分类及认定、TD、奖励 | `exercise_service` |
 | [§7.3 博雅与通知](API.md#73-2026-10-18-教育系统只读数据盘点) | `adapters/bykc_http.rs`、`notices_http.rs` | BYKC 查询、新闻列表 | `bykc_service`、`notices_service` |
 | [§7.4 研究生教务](API.md#74-培养方案执行报告结构化类别课组) | `adapters/graduate_http.rs` | GSMIS 学籍/执行报告 | `graduate_service` |
 | [更新源](API.md#android-镜像更新源2026-10-20) | `adapters/updates_http.rs` | GitHub Releases | `updates_service` |
@@ -270,6 +274,8 @@ pub struct DataOutcome<T> {
 | `CgyyMutationSource` | `execute_cgyy` | `ports/cgyy.rs` |
 | `BykcSource` | `load_bykc`、`load_bykc_chosen`、`load_bykc_statistics` | `ports/bykc.rs` |
 | `GraduateSource` | `load_graduate`、`load_graduate_execution`、`load_graduate_part` | `ports/graduate.rs` |
+| `ExerciseSource` | `exercise_counts` | `ports/exercise.rs` |
+| `DepartmentNoticeSource` | `department_notices` | `ports/notices.rs` |
 | `NoticeSource` | `load_notices` | `ports/notices.rs` |
 | `CareerEventsSource` | `load_career_events` | `ports/career.rs` |
 | `CampusActivitiesSource` | `load_campus_activities` | `ports/campus_activities.rs` |
@@ -310,7 +316,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ## 6. FFI 命令层
 
-`ginkgo_flutter_bridge` 导出 **123 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 21 个公开业务子模块（`academic`、`bhpan`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`cloud_print`、`evaluation`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`、`upload_buffer`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
+`ginkgo_flutter_bridge` 导出 **125 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 22 个公开业务子模块（`academic`、`bhpan`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`cloud_print`、`evaluation`、`exercise`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`、`upload_buffer`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
 
 命令计数口径：`flutter/lib/src/rust/api/**` 生成的 Dart 命令函数；以生成门禁统计为准。改命令后同步本行与 [§6.10](#610-返回形态与载荷契约)。
 
@@ -354,7 +360,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ### 6.7 校园
 
-`load_cgyy`（`kind` 为 `venues` / `day` / `orders` / `order` / `lockCode`；`order` 时 `site_id` 传订单 ID）、`execute_cgyy`（写）、`load_bykc`、`load_bykc_chosen`、`load_bykc_statistics`、`load_graduate_part`、`load_graduate_credit_map`、`load_notices`、`load_campus_card_balance`（校园卡只读）、`edit_tasks`（本机写）、`plan_course_task_reminders`（纯规则）。
+`load_cgyy`（`kind` 为 `venues` / `day` / `orders` / `order` / `lockCode`；`order` 时 `site_id` 传订单 ID）、`execute_cgyy`（写）、`load_bykc`、`load_bykc_chosen`、`load_bykc_statistics`、`load_graduate_part`、`load_graduate_credit_map`、`load_notices`、`load_department_notices`、`load_exercise_counts`、`load_campus_card_balance`（校园卡只读）、`edit_tasks`（本机写）、`plan_course_task_reminders`（纯规则）。
 
 ### 6.8 演示数据
 
@@ -381,11 +387,11 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 
 ### 6.10 返回形态与载荷契约
 
-123 个命令按返回形态分为两类：
+125 个命令按返回形态分为两类：
 
 | 形态 | 数量 | 含义 | 解码位置 |
 | --- | --- | --- | --- |
-| 类型化 DTO | 123 | 命令直接返回类型化结果（含布尔值与不透明缓冲句柄）或结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`BhpanQuotaResponse`、`BhpanDirResponse`、`BhpanSearchResponse`、`BhpanShareOpenResponse`、`BhpanDownloadResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
+| 类型化 DTO | 125 | 命令直接返回类型化结果（含布尔值与不透明缓冲句柄）或结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`BhpanQuotaResponse`、`BhpanDirResponse`、`BhpanSearchResponse`、`BhpanShareOpenResponse`、`BhpanDownloadResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
 | `ReadOnlyResponse` 载荷 | 0 | —— | —— |
 
 使用载荷信封的 0 个命令：
@@ -545,7 +551,7 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 
 `workspace/workspace_catalog.dart` 的 `WorkspaceDestination` 是**壳层与功能页之间唯一的登记点**：移动标签、桌面侧栏、今日快捷入口与返回逻辑都由 `workspaceDestinations` 派生。新增页面必须在这里登记，否则不可达；这是编译期静态表，不是运行时插件系统。
 
-移动端固定五个主标签；`MorePage` 内提供本地服务搜索和账号/设置入口。服务搜索消费现有 `WorkspaceDestination`，不另建搜索路由、不复制目录数据，也不检索个人记录。
+移动端固定五个主标签。`MorePage` 的服务目录和本地搜索通过 `serviceArea` 对同一组 `WorkspaceDestination` 分类。全部视图提供账号、设置和常用服务，单个分类包含该类的所有入口。搜索覆盖全部服务，不检索个人记录。切换分类或搜索时保留常用服务编辑状态。目录和校园通知共用 `FilterChoices` 自适应筛选控件。
 
 ### 7A.5 命令与能力的命名约定
 
@@ -594,6 +600,8 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 | `cgyy`（写） | `action` + 参数（见 [FEATURES-AND-PROTOCOLS §4](FEATURES-AND-PROTOCOLS.md#4-cgyy-本地-json-契约)） | `CgyyActionResult{state, message, options?, challenge?, review?}` | `uncertain` → 只回查 | pending marker（版本+布尔值，无过期） |
 | `bykc` | `part`（catalog/chosen/statistics） | `BykcCatalogResponse` / `BykcChosenResponse` / `BykcStatisticsResponse` | 三部分独立失败 | 进程快照 |
 | `graduate` | `part`、`forceRefresh` | `GraduateResponse` / `GraduateCreditMapResponse` | 读失败保留旧值 | 进程快照 |
+| `exerciseCounts` | 当前账号 | `ExerciseResponse` | 仅显示本人统计 | 页面内存 |
+| `departmentNotices` | 部门、强制刷新 | `NoticesResponse` | 按来源保留旧值 | 分来源进程快照 |
 | `notices` | `forceRefresh` | `NoticesResponse{data[], failure}` | 读失败保留旧值 | 进程快照 |
 | `shuttle` | — | `ShuttleTimetableResponse{source, tables[]}` | 读失败保留旧值 | 进程快照 |
 | `campus-card` | 用户主动查询 | `CampusCardBalanceResponse{balanceMinor, fetchedAt, failure}` | 失败仅保留本页旧值并标注可能过期 | **不持久化**；离页/后台/换账号清除，默认遮挡，无轮询或资金写操作 |

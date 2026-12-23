@@ -14,7 +14,7 @@
 - [workspace/more_hub_cards.dart](#workspacemorehubcardsdart) (1)
 - [workspace/more_page.dart](#workspacemorepagedart) (1)
 - [workspace/service_directory.dart](#workspaceservicedirectorydart) (2)
-- [workspace/service_search.dart](#workspaceservicesearchdart) (5)
+- [workspace/service_search.dart](#workspaceservicesearchdart) (6)
 - [workspace/workspace_back_guard.dart](#workspaceworkspacebackguarddart) (3)
 - [workspace/workspace_catalog.dart](#workspaceworkspacecatalogdart) (2)
 - [workspace/workspace_connection_frame.dart](#workspaceworkspaceconnectionframedart) (1)
@@ -70,42 +70,44 @@
 ## workspace/more_page.dart
 
 - `class MorePage extends StatefulWidget` — The "更多" surface: the five primary destinations live in the tab bar,
-  <sub>class · workspace/more_page.dart:20</sub>
-    - `const MorePage({ super.key, required this.service, required this.platformActions, required this.destinations, required this.onSignOut, required this.openFeature, this.accountName, this.accountId, this.route, });`  <sub>:21</sub>
-    - `final Future<void> Function() onSignOut;`  <sub>:36</sub>
-    - `static const tabIds = {…}` — Destinations that already own a tab do not repeat in the list.  <sub>:43</sub>
-    - `State<MorePage> createState() => …`  <sub>:46</sub>
+  <sub>class · workspace/more_page.dart:21</sub>
+    - `const MorePage({ super.key, required this.service, required this.platformActions, required this.destinations, required this.onSignOut, required this.openFeature, this.accountName, this.accountId, this.route, });`  <sub>:22</sub>
+    - `final Future<void> Function() onSignOut;`  <sub>:37</sub>
+    - `State<MorePage> createState() => …`  <sub>:44</sub>
 
 ## workspace/service_directory.dart
 
 - `WorkspaceContext buildDirectoryContext({ required MirrorService service, required PlatformActions platformActions, required List<WorkspaceDestination> destinations, required Future<void> Function() onSignOut, String? accountName, String? accountId, RouteChoice? route, required void Function(String id) openDestination, }) => …` — Builds the context every feature row is opened with. The rows never
-  <sub>function · workspace/service_directory.dart:15</sub>
+  <sub>function · workspace/service_directory.dart:16</sub>
 - `class ServiceDirectory extends StatelessWidget` — The grouped feature list of the "更多" surface.
   <sub>class · workspace/service_directory.dart:42</sub>
-    - `const ServiceDirectory({ super.key, required this.service, required this.platformActions, required this.destinations, required this.onSignOut, this.openFeature, this.excludedDestinationIds = const {}, this.accountName, this.accountId, this.route, });`  <sub>:43</sub>
-    - `final Future<void> Function() onSignOut;`  <sub>:59</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:71</sub>
+    - `const ServiceDirectory({ super.key, required this.service, required this.platformActions, required this.destinations, required this.onSignOut, this.openFeature, this.excludedDestinationIds = const {}, this.area, this.accountName, this.accountId, this.route, });`  <sub>:43</sub>
+    - `final Future<void> Function() onSignOut;`  <sub>:60</sub>
+    - `static bool includes(WorkspaceDestination destination) => …`  <sub>:68</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:78</sub>
 
 ## workspace/service_search.dart
 
 - `enum ServiceArea`
   <sub>enum · workspace/service_search.dart:7</sub>
-    - `const ServiceArea(this.label);`  <sub>:15</sub>
+    - `const ServiceArea(this.label, this.shortLabel);`  <sub>:15</sub>
 - `class ServiceDescriptor` — Metadata refers to the existing navigation destination, not a second page factory.
-  <sub>class · workspace/service_search.dart:20</sub>
-    - `const ServiceDescriptor({ this.destination, this.officialId, this.officialTitle, required this.area, required this.aliases, required this.description, required this.sensitivity, required this.cachePolicy, });`  <sub>:21</sub>
-    - `String get id => …`  <sub>:33</sub>
-    - `String get title => …`  <sub>:34</sub>
-    - `IconData get icon => …`  <sub>:35</sub>
-    - `bool matches(String query) {…}`  <sub>:39</sub>
+  <sub>class · workspace/service_search.dart:21</sub>
+    - `const ServiceDescriptor({ this.destination, this.officialId, this.officialTitle, required this.area, required this.aliases, required this.description, required this.sensitivity, required this.cachePolicy, });`  <sub>:22</sub>
+    - `String get id => …`  <sub>:34</sub>
+    - `String get title => …`  <sub>:35</sub>
+    - `IconData get icon => …`  <sub>:36</sub>
+    - `bool matches(String query) {…}`  <sub>:40</sub>
 - `List<ServiceDescriptor> searchableServices( List<WorkspaceDestination> destinations, ) => …` — Searches compile-time metadata; it does not request school or personal data.
-  <sub>function · workspace/service_search.dart:52</sub>
+  <sub>function · workspace/service_search.dart:53</sub>
+- `ServiceArea serviceArea(WorkspaceDestination destination) {…}` — Browsing and local search must classify the same destination identically.
+  <sub>function · workspace/service_search.dart:102</sub>
 - `Future<void> openServiceDescriptor( BuildContext context, WorkspaceContext workspace, ServiceDescriptor entry, ) async {…}`
-  <sub>function · workspace/service_search.dart:205</sub>
+  <sub>function · workspace/service_search.dart:221</sub>
 - `class ServiceSearchContent extends StatelessWidget` — Shared service search field and grouped local results on the More page.
-  <sub>class · workspace/service_search.dart:229</sub>
-    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:230</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:246</sub>
+  <sub>class · workspace/service_search.dart:245</sub>
+    - `const ServiceSearchContent({ super.key, required this.workspace, required this.destinations, required this.controller, required this.query, required this.onChanged, });`  <sub>:246</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:262</sub>
 
 ## workspace/workspace_back_guard.dart
 
@@ -126,9 +128,9 @@
 ## workspace/workspace_catalog.dart
 
 - `WorkspaceDestination? destinationById(String id) {…}` — 按 id 查找；壳层与今日快捷入口只使用字符串标识。
-  <sub>function · workspace/workspace_catalog.dart:398</sub>
+  <sub>function · workspace/workspace_catalog.dart:413</sub>
 - `List<WorkspaceDestination> sidebarDestinations(WorkspaceSection section) => …` — 某个侧栏分组内的条目，顺序即登记顺序。
-  <sub>function · workspace/workspace_catalog.dart:416</sub>
+  <sub>function · workspace/workspace_catalog.dart:431</sub>
 
 ## workspace/workspace_connection_frame.dart
 
@@ -195,8 +197,8 @@
     - `const WorkspaceShortcut({ required this.id, required this.title, required this.icon, });`  <sub>:10</sub>
 - `class WorkspaceShortcuts extends StatefulWidget` — Local-only pinned entry points. The caller owns navigation and supplies
   <sub>class · workspace/workspace_shortcuts.dart:23</sub>
-    - `const WorkspaceShortcuts({ super.key, required this.accountId, required this.demo, required this.choices, required this.onOpen, this.onSelectedIdsChanged, this.storageRoot, });`  <sub>:24</sub>
-    - `State<WorkspaceShortcuts> createState() => …`  <sub>:42</sub>
+    - `const WorkspaceShortcuts({ super.key, required this.accountId, required this.demo, required this.choices, required this.onOpen, this.onSelectedIdsChanged, this.onEditingChanged, this.storageRoot, });`  <sub>:24</sub>
+    - `State<WorkspaceShortcuts> createState() => …`  <sub>:44</sub>
 
 ## workspace/workspace_tab_transition.dart
 

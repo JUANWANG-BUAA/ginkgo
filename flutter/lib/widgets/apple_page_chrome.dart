@@ -17,6 +17,7 @@ class AppleRefreshPageHeader extends StatelessWidget {
     this.busy = false,
     this.onRefresh,
     this.refreshKey,
+    this.fitTitle = false,
   });
 
   final String title;
@@ -32,9 +33,18 @@ class AppleRefreshPageHeader extends StatelessWidget {
   /// that address the action directly.
   final Key? refreshKey;
 
+  /// Keep a distinguishing suffix visible in the fixed-height phone header.
+  final bool fitTitle;
+
   @override
   Widget build(BuildContext context) => ApplePageHeader(
-    largeTitle: Text(title),
+    largeTitle: fitTitle && !AppleDesign.desktop(context)
+        ? FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(title),
+          )
+        : Text(title),
     leading: leading,
     section: section,
     subtitle: subtitle,

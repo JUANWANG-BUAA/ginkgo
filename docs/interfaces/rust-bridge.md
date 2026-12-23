@@ -13,12 +13,13 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 - [background_reminders](#backgroundreminders) (1)
 - [bhpan](#bhpan) (32)
 - [bykc](#bykc) (17)
-- [campus_info](#campusinfo) (15)
+- [campus_info](#campusinfo) (16)
 - [cgyy](#cgyy) (17)
 - [checkin](#checkin) (6)
 - [classroom](#classroom) (1)
 - [cloud_print](#cloudprint) (15)
 - [evaluation](#evaluation) (5)
+- [exercise](#exercise) (3)
 - [finance](#finance) (4)
 - [graduate](#graduate) (15)
 - [homework](#homework) (24)
@@ -403,16 +404,18 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
     - `failure: Option<FailureCode>`  <sub>:67</sub>
 - `pub async fn load_notices(force_refresh: bool) -> NoticesResponse {…}`
   <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:70</sub>
+- `pub async fn load_department_notices(department: String, force_refresh: bool) -> NoticesResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:75</sub>
 - `pub fn load_demo_notices() -> NoticesResponse {…}` — The demo campus data is the same typed value the native adapter produces,
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:101</sub>
-- `pub async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {…}` — Public career-calendar events for a school month (YYYY-MM). Read-only.
   <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:115</sub>
+- `pub async fn load_career_events(month: String, force_refresh: bool) -> CareerEventsResponse {…}` — Public career-calendar events for a school month (YYYY-MM). Read-only.
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:129</sub>
 - `pub async fn load_campus_activities(page: i32, force_refresh: bool) -> CampusActivitiesResponse {…}` — Public campus cultural activities (page 1-based). Read-only.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:165</sub>
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:179</sub>
 - `pub async fn load_campus_card_balance() -> CampusCardBalanceResponse {…}` — Explicit, user-triggered campus-card balance read. No disk cache or bank data.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:212</sub>
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:226</sub>
 - `pub fn load_demo_campus_card_balance() -> CampusCardBalanceResponse {…}` — Synthetic balance for the isolated demo workspace.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:234</sub>
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/campus_info.rs:248</sub>
 
 ## cgyy
 
@@ -624,6 +627,25 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
     - `failure: Option<FailureCode>`  <sub>:31</sub>
 - `pub async fn load_teaching_evaluation( expected_account: String, force_refresh: bool, ) -> TeachingEvaluationResponse {…}` — Read-only teaching evaluation status check. Never submits evaluations.
   <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/evaluation.rs:35</sub>
+
+## exercise
+
+- `pub struct ExerciseCountsDto`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/exercise.rs:3</sub>
+    - `credited: Option<u32>`  <sub>:4</sub>
+    - `submitted: Option<u32>`  <sub>:5</sub>
+    - `td: Option<u32>`  <sub>:6</sub>
+    - `rewards: Option<u32>`  <sub>:7</sub>
+    - `week: Option<u32>`  <sub>:8</sub>
+    - `week_limit: Option<u32>`  <sub>:9</sub>
+    - `target: Option<u32>`  <sub>:10</sub>
+    - `total: Option<u32>`  <sub>:11</sub>
+- `pub struct ExerciseResponse`
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/exercise.rs:13</sub>
+    - `data: Option<ExerciseCountsDto>`  <sub>:14</sub>
+    - `failure: Option<FailureCode>`  <sub>:15</sub>
+- `pub async fn load_exercise_counts(expected_account: String) -> ExerciseResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/exercise.rs:18</sub>
 
 ## finance
 

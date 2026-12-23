@@ -1,9 +1,13 @@
+import 'dart:async';
+
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/application/local_tasks.dart';
+import 'package:ginkgo_mirror/application/collection_window.dart';
+import 'package:ginkgo_mirror/widgets/collection_toolbar.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
 import 'package:ginkgo_mirror/application/task_storage_scope.dart';
 import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
@@ -12,6 +16,9 @@ import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/features/tasks/task_editor.dart';
 import 'package:ginkgo_mirror/features/tasks/tasks_widgets.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
+import 'package:ginkgo_mirror/shared/task_agenda.dart';
+import 'package:ginkgo_mirror/shared/school_clock_state.dart';
+import 'package:ginkgo_mirror/shared/today_time.dart';
 
 enum _TaskAction { edit, delete }
 
@@ -35,13 +42,17 @@ class TasksPage extends StatefulWidget {
   State<TasksPage> createState() => _TasksPageState();
 }
 
-class _TasksPageState extends State<TasksPage> {
+class _TasksPageState extends SchoolClockState<TasksPage> {
+  TaskAgenda agenda = TaskAgenda(const []);
   List<LocalTaskRecord> tasks = [];
   String? error;
   bool busy = false, readable = false, locating = false;
   String busyLabel = '正在读取待办…';
   int generation = 0, sourceGeneration = 0;
   final targetKey = GlobalKey();
+  final windows = <String, CollectionWindow>{};
+  String? reminderWarning;
+  int reminderRevision = 0;
   bool located = false;
   bool completedExpanded = false;
   LocalTaskGateway get service => widget.service;
@@ -63,7 +74,11 @@ class _TasksPageState extends State<TasksPage> {
         oldWidget.storageRoot != widget.storageRoot) {
       generation++;
       sourceGeneration++;
+      locating = false;
+      windows.clear();
+      reminderWarning = null;
       tasks = [];
+      agenda = TaskAgenda(tasks);
       busy = false;
       readable = false;
       located = false;
@@ -128,12 +143,19 @@ class _TasksPageState extends State<TasksPage> {
       if (!mounted || epoch != generation) return false;
       setState(() {
         tasks = updated;
+        agenda = TaskAgenda(updated);
+        reminderWarning = null;
         busy = false;
         readable = true;
       });
       locate();
-      await reminders?.updateTasks(updated);
-      await reminders?.reconcile();
+      // Storage has already committed. A reminder problem must not turn a
+      // successful add into an ambiguous save or allow a duplicate retry.
+      if (reminders != null) {
+        unawaited(
+          _syncReminders(reminders, updated, epoch, ++reminderRevision),
+        );
+      }
       return true;
     } catch (_) {
       if (mounted && epoch == generation) {
@@ -144,6 +166,23 @@ class _TasksPageState extends State<TasksPage> {
         });
       }
       return false;
+    }
+  }
+
+  Future<void> _syncReminders(
+    ReminderController reminders,
+    List<LocalTaskRecord> updated,
+    int epoch,
+    int revision,
+  ) async {
+    bool current() => epoch == generation && revision == reminderRevision;
+    try {
+      await reminders.updateTasks(updated);
+      if (current() && !reminders.isDisposed) await reminders.reconcile();
+    } catch (_) {
+      if (mounted && current()) {
+        setState(() => reminderWarning = '待办已保留，提醒未能更新。请在设置中核对提醒。');
+      }
     }
   }
 
@@ -328,6 +367,32 @@ class _TasksPageState extends State<TasksPage> {
     onDelete: () => remove(task),
   );
 
+  List<Widget> rows(String group, Iterable<LocalTaskRecord> items) {
+    final window = windows.putIfAbsent(group, CollectionWindow.new);
+    window.reconcile(items.map((task) => task.id));
+    final target = widget.initialTaskId;
+    if (!located && target != null) {
+      final index = items.toList().indexWhere((task) => task.id == target);
+      if (index >= 0) window.select(index ~/ window.pageSize);
+    }
+    final epoch = generation;
+    return [
+      if (window.pageCount > 1)
+        CollectionToolbar(
+          window: window,
+          unit: '项',
+          busy: busy,
+          onPageChanged: (page) {
+            if (mounted && epoch == generation) {
+              setState(() => window.select(page));
+            }
+          },
+        ),
+      for (final task in items.skip(window.start).take(window.pageSize))
+        row(task),
+    ];
+  }
+
   Widget headerActions() => TasksHeaderActions(
     busy: busy,
     readable: readable,
@@ -342,133 +407,148 @@ class _TasksPageState extends State<TasksPage> {
   );
 
   @override
-  Widget build(BuildContext context) => CupertinoPageScaffold(
-    backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-      context,
-    ),
-    child: SafeArea(
-      child: CustomScrollView(
-        key: const Key('tasks-scroll'),
-        slivers: [
-          pageHeader(),
-          SliverToBoxAdapter(
-            child: Column(
-              children: [
-                if (busy && tasks.isEmpty) GinkgoLoadingView(label: busyLabel),
-                if (busy && tasks.isNotEmpty)
-                  Padding(
-                    key: const Key('tasks-refreshing'),
-                    padding: const EdgeInsets.symmetric(vertical: GinkgoSpacing.md),
-                    child: Center(
-                      child: Semantics(
-                        label: busyLabel,
-                        child: const GinkgoActivity(size: 17),
+  Widget build(BuildContext context) {
+    final now = todaySchoolNow(DateTime.now());
+    final groups = agenda.at(now);
+    watchSchoolClock(
+      now,
+      deadline: groups.nextDeadline,
+      enabled: groups.nextDeadline != null,
+    );
+    return CupertinoPageScaffold(
+      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+        context,
+      ),
+      child: SafeArea(
+        child: CustomScrollView(
+          key: const Key('tasks-scroll'),
+          slivers: [
+            pageHeader(),
+            SliverToBoxAdapter(
+              child: Column(
+                children: [
+                  if (busy && tasks.isEmpty)
+                    GinkgoLoadingView(label: busyLabel),
+                  if (busy && tasks.isNotEmpty)
+                    Padding(
+                      key: const Key('tasks-refreshing'),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: GinkgoSpacing.md,
                       ),
-                    ),
-                  ),
-                if (error != null)
-                  AppleSection(
-                    children: [
-                      AppleEmptyState(
-                        title: error!,
-                        description: '保留上次可读结果，不自动重试写入。',
-                        error: true,
-                        action: '重试',
-                        onAction: load,
-                      ),
-                    ],
-                  ),
-                if (readable)
-                  SummaryStrip(
-                    items: [
-                      SummaryItem(
-                        '未完成',
-                        '${tasks.where((task) => !task.completed).length} 项',
-                        icon: CupertinoIcons.list_bullet,
-                      ),
-                      SummaryItem(
-                        '已完成',
-                        '${tasks.where((task) => task.completed).length} 项',
-                        icon: CupertinoIcons.checkmark_circle,
-                      ),
-                    ],
-                  ),
-                if (!busy && readable && tasks.isEmpty)
-                  AppleSection(
-                    children: [
-                      AppleEmptyState(
-                        title: '暂无待办',
-                        description: '点击下方按钮添加新待办。',
-                        action: '添加待办',
-                        onAction: () => editor(),
-                      ),
-                    ],
-                  ),
-                if (readable &&
-                    widget.initialTaskId != null &&
-                    !tasks.any((t) => t.id == widget.initialTaskId))
-                  const Padding(
-                    padding: EdgeInsets.all(GinkgoSpacing.xl),
-                    child: Text('该待办已不在当前账号的本机列表中。'),
-                  ),
-                for (final noDue in [false, true])
-                  if (tasks.any((t) => !t.completed && t.due.isEmpty == noDue))
-                    AppleSection(
-                      header: Text(noDue ? '无截止时间' : '待完成 · 有截止'),
-                      children: [
-                        for (final task in tasks.where(
-                          (t) => !t.completed && t.due.isEmpty == noDue,
-                        ))
-                          row(task),
-                      ],
-                    ),
-                if (tasks.any((t) => t.completed))
-                  AppleSection(
-                    key: const Key('tasks-completed-section'),
-                    // Keep target geometry stable when opening a located task.
-                    animateSize: false,
-                    children: [
-                      Semantics(
-                        expanded: completedExpanded,
-                        child: CupertinoButton(
-                          key: const Key('tasks-completed-toggle'),
-                          minimumSize: const Size(48, 48),
-                          padding: GinkgoSpacing.edgeInsetsCard,
-                          onPressed: () => setState(
-                            () => completedExpanded = !completedExpanded,
-                          ),
-                          child: Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '已完成（${tasks.where((t) => t.completed).length}）',
-                                  style: GinkgoTypography.headline.copyWith(
-                                    color: CupertinoColors.secondaryLabel
-                                        .resolveFrom(context),
-                                  ),
-                                ),
-                              ),
-                              Icon(
-                                completedExpanded
-                                    ? CupertinoIcons.chevron_up
-                                    : CupertinoIcons.chevron_down,
-                                size: 18,
-                              ),
-                            ],
-                          ),
+                      child: Center(
+                        child: Semantics(
+                          label: busyLabel,
+                          child: const GinkgoActivity(size: 17),
                         ),
                       ),
-                      if (completedExpanded)
-                        for (final task in tasks.where((t) => t.completed))
-                          row(task),
-                    ],
-                  ),
-                const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
-              ],
+                    ),
+                  if (error != null)
+                    AppleSection(
+                      children: [
+                        AppleEmptyState(
+                          title: error!,
+                          description: '保留上次可读结果，不自动重试写入。',
+                          error: true,
+                          action: '重试',
+                          onAction: load,
+                        ),
+                      ],
+                    ),
+                  if (reminderWarning != null)
+                    Padding(
+                      padding: GinkgoSpacing.edgeInsetsCard,
+                      child: Text(
+                        reminderWarning!,
+                        style: GinkgoTypography.footnote,
+                      ),
+                    ),
+                  if (readable)
+                    SummaryStrip(
+                      items: [
+                        SummaryItem(
+                          '未完成',
+                          '${agenda.pendingCount} 项',
+                          icon: CupertinoIcons.list_bullet,
+                        ),
+                        SummaryItem(
+                          '已完成',
+                          '${agenda.completed.length} 项',
+                          icon: CupertinoIcons.checkmark_circle,
+                        ),
+                      ],
+                    ),
+                  if (!busy && readable && tasks.isEmpty)
+                    AppleSection(
+                      children: [
+                        AppleEmptyState(
+                          title: '暂无待办',
+                          description: '点击下方按钮添加新待办。',
+                          action: '添加待办',
+                          onAction: () => editor(),
+                        ),
+                      ],
+                    ),
+                  if (readable &&
+                      widget.initialTaskId != null &&
+                      !tasks.any((t) => t.id == widget.initialTaskId))
+                    const Padding(
+                      padding: EdgeInsets.all(GinkgoSpacing.xl),
+                      child: Text('该待办已不在当前账号的本机列表中。'),
+                    ),
+                  for (final group in groups.sections.entries)
+                    if (group.value.isNotEmpty)
+                      AppleSection(
+                        key: ValueKey(group.key),
+                        animateSize: false,
+                        header: Text('${group.key}（${group.value.length}）'),
+                        children: rows(group.key, group.value),
+                      ),
+                  if (agenda.completed.isNotEmpty)
+                    AppleSection(
+                      key: const Key('tasks-completed-section'),
+                      // Keep target geometry stable when opening a located task.
+                      animateSize: false,
+                      children: [
+                        Semantics(
+                          expanded: completedExpanded,
+                          child: CupertinoButton(
+                            key: const Key('tasks-completed-toggle'),
+                            minimumSize: const Size(48, 48),
+                            padding: GinkgoSpacing.edgeInsetsCard,
+                            onPressed: () => setState(
+                              () => completedExpanded = !completedExpanded,
+                            ),
+                            child: Row(
+                              children: [
+                                Expanded(
+                                  child: Text(
+                                    '已完成（${agenda.completed.length}）',
+                                    style: GinkgoTypography.headline.copyWith(
+                                      color: CupertinoColors.secondaryLabel
+                                          .resolveFrom(context),
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  completedExpanded
+                                      ? CupertinoIcons.chevron_up
+                                      : CupertinoIcons.chevron_down,
+                                  size: 18,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                        if (completedExpanded) ...rows('已完成', agenda.completed),
+                      ],
+                    ),
+                  const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

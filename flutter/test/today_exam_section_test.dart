@@ -124,4 +124,73 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('近期考试'), findsNothing);
   });
+
+  testWidgets(
+    'a failed exam snapshot cannot replace the last success with zero',
+    (tester) async {
+      size(tester);
+      final service = ExamFake();
+      Widget view(int refresh) => host(
+        TodayExamSection(
+          service: service,
+          now: DateTime.utc(2026, 10, 22, 9),
+          refreshToken: refresh,
+        ),
+      );
+      await tester.pumpWidget(view(0));
+      service.requests.single.complete(exams);
+      await tester.pumpAndSettle();
+      await tester.pumpWidget(view(1));
+      service.requests.last.complete(
+        const ScheduleResponse(
+          terms: [],
+          weeks: [],
+          termId: 's',
+          weekNumber: 1,
+          courses: [],
+          exams: [],
+          fetchedAt: '2026-10-21T01:00:00Z',
+          failure: FailureCode.networkUnreachable,
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('考试A'), findsOneWidget);
+      expect(find.text('0 场'), findsNothing);
+      expect(find.textContaining('10月22日 09:00'), findsOneWidget);
+      await tester.pumpWidget(view(2));
+      await tester.pump();
+      expect(find.textContaining('旧数据'), findsWidgets);
+      service.requests.last.complete(noExams);
+      await tester.pumpAndSettle();
+      expect(find.text('近期考试'), findsNothing);
+    },
+  );
+
+  testWidgets('an empty fallback does not confirm a zero exam count', (
+    tester,
+  ) async {
+    size(tester);
+    final service = ExamFake();
+    await tester.pumpWidget(
+      host(
+        TodayExamSection(service: service, now: DateTime.utc(2026, 10, 22, 9)),
+      ),
+    );
+    service.requests.single.complete(
+      const ScheduleResponse(
+        terms: [],
+        weeks: [],
+        termId: 's',
+        weekNumber: 1,
+        courses: [],
+        exams: [],
+        fetchedAt: '2026-10-21T01:00:00Z',
+        failure: FailureCode.networkUnreachable,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('近期考试'), findsOneWidget);
+    expect(find.text('0 场'), findsNothing);
+    expect(find.textContaining('10月21日 09:00'), findsOneWidget);
+  });
 }

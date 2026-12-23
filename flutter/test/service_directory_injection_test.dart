@@ -57,6 +57,164 @@ void main() {
     expect(service.reads, 1);
     expect(find.text('来自注入服务的通知'), findsOneWidget);
   });
+  testWidgets(
+    'More retains shortcut edits and pins across search and filtering',
+    (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final opened = <String>[];
+      await tester.pumpWidget(
+        ginkgoApp(
+          home: MorePage(
+            service: const DemoMirrorService(),
+            platformActions: platformActions,
+            destinations: workspaceDestinations,
+            onSignOut: () async {},
+            openFeature: opened.add,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(String key) async {
+        final target = find.byKey(ValueKey(key));
+        await tester.ensureVisible(target);
+        await tester.pumpAndSettle();
+        await tester.tap(target);
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> search(String query) async {
+        await tester.drag(
+          find.byKey(const Key('more-scroll')),
+          const Offset(0, 1600),
+        );
+        await tester.pumpAndSettle();
+        final field = find.byKey(const Key('service-search'));
+        await tester.ensureVisible(field);
+        await tester.enterText(field, query);
+        await tester.pumpAndSettle();
+      }
+
+      await tap('shortcuts-edit');
+      expect(find.byType(ServiceDirectory), findsNothing);
+      await tap('shortcut-choice-exercise');
+      await search('TD');
+      expect(find.byKey(const Key('service-result-exercise')), findsOneWidget);
+      await search('');
+      expect(find.byKey(const Key('shortcuts-save')), findsOneWidget);
+      await tap('shortcuts-done');
+      expect(find.byType(ServiceDirectory), findsOneWidget);
+      await search('教务部');
+      await search('');
+      expect(find.byKey(const Key('shortcut-open-exercise')), findsOneWidget);
+      expect(find.byKey(const Key('directory-exercise')), findsNothing);
+      await tap('service-area-campus');
+      expect(find.byKey(const Key('directory-exercise')), findsOneWidget);
+      expect(find.byKey(const Key('directory-grades')), findsNothing);
+      expect(find.text('阳光打卡与 TD'), findsOneWidget);
+      await tap('directory-exercise');
+      await tap('service-area-information');
+      await tap('directory-notices');
+      expect(opened, ['exercise', 'notices']);
+      await tap('service-area-all');
+      expect(find.byKey(const Key('shortcut-open-exercise')), findsOneWidget);
+      expect(find.byKey(const Key('directory-grades')), findsOneWidget);
+    },
+  );
+  testWidgets('Android back retains the More category and notice source', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const GinkgoApp(service: DemoMirrorService()));
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.descendant(
+        of: find.byType(CupertinoTabBar),
+        matching: find.text('更多'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(String key) async {
+      final target = find.byKey(ValueKey(key));
+      await tester.ensureVisible(target);
+      await tester.pumpAndSettle();
+      await tester.tap(target);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> back() async {
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+    }
+
+    await tap('service-area-campus');
+    await tap('directory-exercise');
+    expect(find.text('31 次'), findsOneWidget);
+    await back();
+    expect(find.byKey(const Key('directory-exercise')), findsOneWidget);
+    expect(find.byKey(const Key('directory-notices')), findsNothing);
+    await tap('service-area-information');
+    await tap('directory-notices');
+    await tap('notice-filter-academic');
+    await tap('notice-item-0');
+    expect(find.text('通知详情'), findsOneWidget);
+    await back();
+    expect(find.textContaining('教务部 · '), findsOneWidget);
+    expect(find.byKey(const Key('notice-item-1')), findsNothing);
+    await back();
+    expect(find.byKey(const Key('directory-notices')), findsOneWidget);
+    expect(find.byKey(const Key('directory-exercise')), findsNothing);
+  });
+
+  testWidgets('Every More category stays usable with very large text', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 760);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final opened = <String>[];
+    await tester.pumpWidget(
+      ginkgoApp(
+        home: MediaQuery(
+          data: const MediaQueryData(
+            size: Size(320, 760),
+            textScaler: TextScaler.linear(3.2),
+          ),
+          child: MorePage(
+            service: const DemoMirrorService(),
+            platformActions: platformActions,
+            destinations: workspaceDestinations,
+            onSignOut: () async {},
+            openFeature: opened.add,
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    for (final (group, entry) in [
+      ('daily', 'directory-checkin'),
+      ('academic', 'directory-grades'),
+      ('spaces', 'directory-library-loans'),
+      ('campus', 'directory-exercise'),
+      ('information', 'directory-notices'),
+      ('all', 'workspace-shortcuts'),
+    ]) {
+      final tab = find.byKey(ValueKey('service-area-$group'));
+      await tester.ensureVisible(tab);
+      await tester.pumpAndSettle();
+      expect(tester.getSize(tab).height, greaterThanOrEqualTo(48));
+      await tester.tap(tab);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
+      expect(find.byKey(ValueKey(entry)), findsOneWidget);
+    }
+    expect(opened, isEmpty);
+  });
   testWidgets('More shows each pinned service as one navigable row', (
     tester,
   ) async {

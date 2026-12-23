@@ -273,6 +273,23 @@ fn v1_tasks_load_and_survive_writes_without_fabricating_source_or_deadline() {
     let loaded = edit(&store.0, "synthetic-a", "load", None, None, None, None).unwrap();
     let legacy = loaded[0].clone();
     let original = std::fs::read(store.file("synthetic-a")).unwrap();
+    for (action, id) in [
+        ("update", "legacy"),
+        ("toggle", "legacy"),
+        ("delete", "missing"),
+    ] {
+        edit(
+            &store.0,
+            "synthetic-a",
+            action,
+            Some(id),
+            Some(&legacy.title),
+            Some(&legacy.due),
+            Some(legacy.completed),
+        )
+        .unwrap();
+        assert_eq!(std::fs::read(store.file("synthetic-a")).unwrap(), original);
+    }
     assert_eq!(legacy.due, "2026-10-21");
     assert!(value(&legacy).get("source").is_none_or(Value::is_null));
     assert!(edit(

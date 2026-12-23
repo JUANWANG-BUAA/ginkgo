@@ -4,7 +4,7 @@
 > 修改接口后运行 `python3 scripts/generate-interface-index.py` 重新生成；
 > 手工总览与分层说明见 [INTERFACE-INDEX.md](../INTERFACE-INDEX.md)。
 
-按目录分组统计：36 个分组节点（其中 34 个有出向依赖）、169 条跨组依赖。箭头方向为「依赖方 → 被依赖方」。
+按目录分组统计：37 个分组节点（其中 35 个有出向依赖）、173 条跨组依赖。箭头方向为「依赖方 → 被依赖方」。
 
 ## 依赖图
 
@@ -25,6 +25,7 @@ flowchart LR
   n_features_classroom["features/classroom"]
   n_features_cloud_print["features/cloud_print"]
   n_features_evaluation["features/evaluation"]
+  n_features_exercise["features/exercise"]
   n_features_finance["features/finance"]
   n_features_grades["features/grades"]
   n_features_graduate["features/graduate"]
@@ -102,6 +103,9 @@ flowchart LR
   n_features_evaluation --> n_design
   n_features_evaluation --> n_shared
   n_features_evaluation --> n_widgets
+  n_features_exercise --> n_application
+  n_features_exercise --> n_design
+  n_features_exercise --> n_widgets
   n_features_finance --> n_application
   n_features_finance --> n_design
   n_features_finance --> n_shared
@@ -197,6 +201,7 @@ flowchart LR
   n_workspace --> n_features_classroom
   n_workspace --> n_features_cloud_print
   n_workspace --> n_features_evaluation
+  n_workspace --> n_features_exercise
   n_workspace --> n_features_finance
   n_workspace --> n_features_grades
   n_workspace --> n_features_graduate
@@ -627,6 +632,15 @@ flowchart LR
 | `flutter/lib/features/evaluation/evaluation_page.dart:11` | `flutter/lib/widgets/metric_kit/metric_kit.dart` |
 | `flutter/lib/features/evaluation/evaluation_page.dart:12` | `flutter/lib/widgets/school_links.dart` |
 | `flutter/lib/features/evaluation/evaluation_page.dart:13` | `flutter/lib/widgets/sensitive_balance_chrome.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:2` | `flutter/lib/application/exercise.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:3` | `flutter/lib/application/failure_code.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:4` | `flutter/lib/application/refresh_section.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:5` | `flutter/lib/application/student_service_links.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:6` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:8` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:9` | `flutter/lib/widgets/metric_kit/metric_kit.dart` |
+| `flutter/lib/features/exercise/exercise_page.dart:10` | `flutter/lib/widgets/school_links.dart` |
 | `flutter/lib/features/finance/finance_page.dart:6` | `flutter/lib/application/failure_code.dart` |
 | `flutter/lib/features/finance/finance_page.dart:7` | `flutter/lib/application/finance.dart` |
 | `flutter/lib/features/finance/finance_page.dart:8` | `flutter/lib/application/session_memory_cache.dart` |
@@ -995,17 +1009,18 @@ flowchart LR
 | `flutter/lib/features/network_account/network_account_visuals.dart:5` | `flutter/lib/widgets/apple_widgets.dart` |
 | `flutter/lib/features/network_account/network_account_visuals.dart:6` | `flutter/lib/widgets/loading_widgets.dart` |
 | `flutter/lib/features/network_account/network_account_visuals.dart:7` | `flutter/lib/widgets/metric_kit/metric_kit.dart` |
-| `flutter/lib/features/notices/notices_page.dart:10` | `flutter/lib/application/mirror_service.dart` |
-| `flutter/lib/features/notices/notices_page.dart:12` | `flutter/lib/application/notices.dart` |
-| `flutter/lib/features/notices/notices_page.dart:11` | `flutter/lib/application/refresh_section.dart` |
-| `flutter/lib/features/notices/notices_page.dart:13` | `flutter/lib/design/apple_design.dart` |
-| `flutter/lib/features/notices/notices_page.dart:6` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/notices/notices_page.dart:11` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/features/notices/notices_page.dart:12` | `flutter/lib/application/notice_feed.dart` |
+| `flutter/lib/features/notices/notices_page.dart:13` | `flutter/lib/application/notices.dart` |
+| `flutter/lib/features/notices/notices_page.dart:14` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/notices/notices_page.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
 | `flutter/lib/features/notices/notices_page.dart:2` | `flutter/lib/widgets/date_tile.dart` |
-| `flutter/lib/features/notices/notices_page.dart:7` | `flutter/lib/widgets/desktop_content_frame.dart` |
-| `flutter/lib/features/notices/notices_page.dart:8` | `flutter/lib/widgets/desktop_split_pane.dart` |
-| `flutter/lib/features/notices/notices_page.dart:3` | `flutter/lib/widgets/feature_intro.dart` |
-| `flutter/lib/features/notices/notices_page.dart:9` | `flutter/lib/widgets/loading_widgets.dart` |
-| `flutter/lib/features/notices/notices_page.dart:4` | `flutter/lib/widgets/school_links.dart` |
+| `flutter/lib/features/notices/notices_page.dart:8` | `flutter/lib/widgets/desktop_content_frame.dart` |
+| `flutter/lib/features/notices/notices_page.dart:9` | `flutter/lib/widgets/desktop_split_pane.dart` |
+| `flutter/lib/features/notices/notices_page.dart:4` | `flutter/lib/widgets/feature_intro.dart` |
+| `flutter/lib/features/notices/notices_page.dart:3` | `flutter/lib/widgets/filter_choices.dart` |
+| `flutter/lib/features/notices/notices_page.dart:10` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/notices/notices_page.dart:5` | `flutter/lib/widgets/school_links.dart` |
 | `flutter/lib/features/schedule/schedule_controls.dart:4` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/features/schedule/schedule_controls.dart:5` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/features/schedule/schedule_controls.dart:6` | `flutter/lib/widgets/apple_widgets.dart` |
@@ -1131,22 +1146,26 @@ flowchart LR
 | `flutter/lib/features/shuttle/shuttle_widgets.dart:3` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/features/shuttle/shuttle_widgets.dart:5` | `flutter/lib/widgets/apple_widgets.dart` |
 | `flutter/lib/features/shuttle/shuttle_widgets.dart:4` | `flutter/lib/widgets/visual_section.dart` |
-| `flutter/lib/features/tasks/task_editor.dart:7` | `flutter/lib/application/local_tasks.dart` |
-| `flutter/lib/features/tasks/task_editor.dart:4` | `flutter/lib/design/apple_design.dart` |
-| `flutter/lib/features/tasks/task_editor.dart:9` | `flutter/lib/shared/school_timestamp.dart` |
-| `flutter/lib/features/tasks/task_editor.dart:10` | `flutter/lib/shared/today_time.dart` |
-| `flutter/lib/features/tasks/task_editor.dart:8` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/tasks/task_editor.dart:1` | `flutter/lib/widgets/feature_intro.dart` |
-| `flutter/lib/features/tasks/task_editor.dart:5` | `flutter/lib/widgets/loading_widgets.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:6` | `flutter/lib/application/local_tasks.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:11` | `flutter/lib/application/mirror_service.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:7` | `flutter/lib/application/platform_actions.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:8` | `flutter/lib/application/task_storage_scope.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:3` | `flutter/lib/design/apple_design.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:9` | `flutter/lib/features/homework/homework_detail_page.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:14` | `flutter/lib/shared/reminders.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:5` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/tasks/tasks_page.dart:10` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/tasks/task_editor.dart:6` | `flutter/lib/application/local_tasks.dart` |
+| `flutter/lib/features/tasks/task_editor.dart:3` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/tasks/task_editor.dart:8` | `flutter/lib/shared/school_timestamp.dart` |
+| `flutter/lib/features/tasks/task_editor.dart:9` | `flutter/lib/shared/today_time.dart` |
+| `flutter/lib/features/tasks/task_editor.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/tasks/task_editor.dart:4` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:9` | `flutter/lib/application/collection_window.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:8` | `flutter/lib/application/local_tasks.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:15` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:11` | `flutter/lib/application/platform_actions.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:12` | `flutter/lib/application/task_storage_scope.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:5` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:13` | `flutter/lib/features/homework/homework_detail_page.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:18` | `flutter/lib/shared/reminders.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:20` | `flutter/lib/shared/school_clock_state.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:19` | `flutter/lib/shared/task_agenda.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:21` | `flutter/lib/shared/today_time.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:10` | `flutter/lib/widgets/collection_toolbar.dart` |
+| `flutter/lib/features/tasks/tasks_page.dart:14` | `flutter/lib/widgets/loading_widgets.dart` |
 | `flutter/lib/features/tasks/tasks_widgets.dart:6` | `flutter/lib/application/local_tasks.dart` |
 | `flutter/lib/features/tasks/tasks_widgets.dart:7` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/features/tasks/tasks_widgets.dart:8` | `flutter/lib/widgets/apple_widgets.dart` |
@@ -1184,9 +1203,10 @@ flowchart LR
 | `flutter/lib/features/today/today_exam_section.dart:4` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/features/today/today_exam_section.dart:3` | `flutter/lib/application/refresh_section.dart` |
 | `flutter/lib/features/today/today_exam_section.dart:5` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/features/today/today_exam_section.dart:7` | `flutter/lib/shared/school_timestamp.dart` |
 | `flutter/lib/features/today/today_exam_section.dart:6` | `flutter/lib/shared/today_time.dart` |
-| `flutter/lib/features/today/today_exam_section.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/today/today_exam_section.dart:8` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/today/today_exam_section.dart:8` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/today/today_exam_section.dart:9` | `flutter/lib/widgets/loading_widgets.dart` |
 | `flutter/lib/features/today/today_grade_notice_banner.dart:5` | `flutter/lib/application/grade_baseline.dart` |
 | `flutter/lib/features/today/today_grade_notice_banner.dart:6` | `flutter/lib/application/local_feature_store.dart` |
 | `flutter/lib/features/today/today_grade_notice_banner.dart:7` | `flutter/lib/design/apple_design.dart` |
@@ -1200,6 +1220,11 @@ flowchart LR
 | `flutter/lib/features/today/today_homework_section.dart:9` | `flutter/lib/shared/today_time.dart` |
 | `flutter/lib/features/today/today_homework_section.dart:10` | `flutter/lib/widgets/apple_widgets.dart` |
 | `flutter/lib/features/today/today_homework_section.dart:11` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/today/today_notices_section.dart:2` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/features/today/today_notices_section.dart:3` | `flutter/lib/application/notice_feed.dart` |
+| `flutter/lib/features/today/today_notices_section.dart:4` | `flutter/lib/application/notices.dart` |
+| `flutter/lib/features/today/today_notices_section.dart:5` | `flutter/lib/shared/today_time.dart` |
+| `flutter/lib/features/today/today_notices_section.dart:6` | `flutter/lib/widgets/school_links.dart` |
 | `flutter/lib/features/today/today_page.dart:5` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/features/today/today_page.dart:6` | `flutter/lib/application/local_tasks.dart` |
 | `flutter/lib/features/today/today_page.dart:15` | `flutter/lib/application/mirror_service.dart` |
@@ -1245,9 +1270,9 @@ flowchart LR
 | `flutter/lib/features/today/today_tasks_section.dart:4` | `flutter/lib/application/refresh_section.dart` |
 | `flutter/lib/features/today/today_tasks_section.dart:5` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/features/today/today_tasks_section.dart:6` | `flutter/lib/shared/homework_projection.dart` |
-| `flutter/lib/features/today/today_tasks_section.dart:12` | `flutter/lib/shared/today_time.dart` |
-| `flutter/lib/features/today/today_tasks_section.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
-| `flutter/lib/features/today/today_tasks_section.dart:8` | `flutter/lib/widgets/loading_widgets.dart` |
+| `flutter/lib/features/today/today_tasks_section.dart:7` | `flutter/lib/shared/task_agenda.dart` |
+| `flutter/lib/features/today/today_tasks_section.dart:8` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/features/today/today_tasks_section.dart:9` | `flutter/lib/widgets/loading_widgets.dart` |
 | `flutter/lib/features/undergraduate/undergraduate_page.dart:3` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/features/undergraduate/undergraduate_page.dart:4` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/features/undergraduate/undergraduate_page.dart:5` | `flutter/lib/design/apple_design.dart` |
@@ -1291,30 +1316,31 @@ flowchart LR
 | `flutter/lib/infrastructure/demo_learning.dart:5` | `flutter/lib/application/learning.dart` |
 | `flutter/lib/infrastructure/demo_learning.dart:6` | `flutter/lib/application/learning_context.dart` |
 | `flutter/lib/infrastructure/demo_library_loans.dart:1` | `flutter/lib/application/library_loans.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:29` | `flutter/lib/application/bykc.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:30` | `flutter/lib/application/bykc.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:6` | `flutter/lib/application/campus_activities.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:2` | `flutter/lib/application/career.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:28` | `flutter/lib/application/cgyy_models.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:29` | `flutter/lib/application/cgyy_models.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:3` | `flutter/lib/application/checkin_progress.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:1` | `flutter/lib/application/contracts.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:30` | `flutter/lib/application/graduate.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:9` | `flutter/lib/application/homework_files.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:31` | `flutter/lib/application/library_books.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:8` | `flutter/lib/application/exercise.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:31` | `flutter/lib/application/graduate.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:10` | `flutter/lib/application/homework_files.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:32` | `flutter/lib/application/library_books.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:4` | `flutter/lib/application/library_holdings.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:32` | `flutter/lib/application/library_stats.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:33` | `flutter/lib/application/library_stats.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:5` | `flutter/lib/application/local_tasks_read.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:36` | `flutter/lib/application/mirror_service.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:37` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/infrastructure/demo_mirror_service.dart:7` | `flutter/lib/application/notices.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:8` | `flutter/lib/application/shuttle.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:37` | `flutter/lib/src/rust/api/live.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:38` | `flutter/lib/src/rust/api/live/bykc.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:39` | `flutter/lib/src/rust/api/live/campus_info.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:40` | `flutter/lib/src/rust/api/live/cgyy.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:41` | `flutter/lib/src/rust/api/live/graduate.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:42` | `flutter/lib/src/rust/api/live/homework.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:43` | `flutter/lib/src/rust/api/live/library.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:44` | `flutter/lib/src/rust/api/live/tasks.dart` |
-| `flutter/lib/infrastructure/demo_mirror_service.dart:45` | `flutter/lib/src/rust/api/mirror.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:9` | `flutter/lib/application/shuttle.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:38` | `flutter/lib/src/rust/api/live.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:39` | `flutter/lib/src/rust/api/live/bykc.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:40` | `flutter/lib/src/rust/api/live/campus_info.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:41` | `flutter/lib/src/rust/api/live/cgyy.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:42` | `flutter/lib/src/rust/api/live/graduate.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:43` | `flutter/lib/src/rust/api/live/homework.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:44` | `flutter/lib/src/rust/api/live/library.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:45` | `flutter/lib/src/rust/api/live/tasks.dart` |
+| `flutter/lib/infrastructure/demo_mirror_service.dart:46` | `flutter/lib/src/rust/api/mirror.dart` |
 | `flutter/lib/infrastructure/demo_network_account.dart:1` | `flutter/lib/application/network_account.dart` |
 | `flutter/lib/infrastructure/file_delete_journal.dart:5` | `flutter/lib/application/delete_journal.dart` |
 | `flutter/lib/infrastructure/graduate_credit_map_payload.dart:1` | `flutter/lib/application/contracts.dart` |
@@ -1406,6 +1432,9 @@ flowchart LR
 | `flutter/lib/infrastructure/native_evaluation.dart:2` | `flutter/lib/application/evaluation.dart` |
 | `flutter/lib/infrastructure/native_evaluation.dart:3` | `flutter/lib/application/service_health.dart` |
 | `flutter/lib/infrastructure/native_evaluation.dart:5` | `flutter/lib/src/rust/api/live/evaluation.dart` |
+| `flutter/lib/infrastructure/native_exercise.dart:1` | `flutter/lib/application/exercise.dart` |
+| `flutter/lib/infrastructure/native_exercise.dart:2` | `flutter/lib/application/failure_code.dart` |
+| `flutter/lib/infrastructure/native_exercise.dart:4` | `flutter/lib/src/rust/api/live/exercise.dart` |
 | `flutter/lib/infrastructure/native_finance.dart:1` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/infrastructure/native_finance.dart:2` | `flutter/lib/application/finance.dart` |
 | `flutter/lib/infrastructure/native_finance.dart:3` | `flutter/lib/application/service_health.dart` |
@@ -1543,6 +1572,7 @@ flowchart LR
 | `flutter/lib/shared/school_links.dart:1` | `flutter/lib/application/external_links.dart` |
 | `flutter/lib/shared/school_timestamp.dart:1` | `flutter/lib/application/school_timestamp.dart` |
 | `flutter/lib/shared/school_timestamp.dart:3` | `flutter/lib/application/school_timestamp.dart` |
+| `flutter/lib/shared/task_agenda.dart:1` | `flutter/lib/application/local_tasks.dart` |
 | `flutter/lib/startup_page.dart:4` | `flutter/lib/design/tokens/spacing.dart` |
 | `flutter/lib/startup_page.dart:5` | `flutter/lib/design/tokens/typography.dart` |
 | `flutter/lib/startup_page.dart:3` | `flutter/lib/widgets/ginkgo_mark.dart` |
@@ -1564,6 +1594,7 @@ flowchart LR
 | `flutter/lib/widgets/diagnostic_hints.dart:4` | `flutter/lib/application/diagnostic_log.dart` |
 | `flutter/lib/widgets/diagnostic_hints.dart:5` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/widgets/feature_intro.dart:2` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/widgets/filter_choices.dart:4` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/widgets/ginkgo_activity.dart:5` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/widgets/ginkgo_button.dart:3` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/widgets/ginkgo_button.dart:8` | `flutter/lib/design/tokens/buttons.dart` |
@@ -1622,6 +1653,7 @@ flowchart LR
 | `flutter/lib/workspace/more_page.dart:5` | `flutter/lib/application/platform_actions.dart` |
 | `flutter/lib/workspace/more_page.dart:6` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/workspace/more_page.dart:7` | `flutter/lib/widgets/apple_widgets.dart` |
+| `flutter/lib/workspace/more_page.dart:8` | `flutter/lib/widgets/filter_choices.dart` |
 | `flutter/lib/workspace/service_directory.dart:3` | `flutter/lib/application/contracts.dart` |
 | `flutter/lib/workspace/service_directory.dart:5` | `flutter/lib/application/mirror_service.dart` |
 | `flutter/lib/workspace/service_directory.dart:4` | `flutter/lib/application/platform_actions.dart` |
@@ -1635,35 +1667,36 @@ flowchart LR
 | `flutter/lib/workspace/workspace_back_guard.dart:6` | `flutter/lib/application/safe_change_notifier.dart` |
 | `flutter/lib/workspace/workspace_back_guard.dart:7` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/workspace/workspace_back_guard.dart:8` | `flutter/lib/widgets/motion_widgets.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:16` | `flutter/lib/application/graduate.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:3` | `flutter/lib/features/academic/academic_hub_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:4` | `flutter/lib/features/bhpan/bhpan_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:5` | `flutter/lib/features/bykc/bykc_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:7` | `flutter/lib/features/campus/campus_activities_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:6` | `flutter/lib/features/campus_card/campus_card_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:11` | `flutter/lib/features/career/career_events_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:12` | `flutter/lib/features/cgyy/cgyy_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:8` | `flutter/lib/features/checkin/checkin_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:9` | `flutter/lib/features/classroom/classroom_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:10` | `flutter/lib/features/cloud_print/cloud_print_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:13` | `flutter/lib/features/evaluation/evaluation_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:14` | `flutter/lib/features/finance/finance_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:18` | `flutter/lib/features/grades/grades_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:15` | `flutter/lib/features/graduate/graduate_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:19` | `flutter/lib/features/homework/homework_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:21` | `flutter/lib/features/learning/learning_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:17` | `flutter/lib/features/library/library_loans_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:20` | `flutter/lib/features/library/library_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:22` | `flutter/lib/features/network_account/network_account_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:23` | `flutter/lib/features/notices/notices_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:24` | `flutter/lib/features/schedule/schedule_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:25` | `flutter/lib/features/schedule/schedule_widgets.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:29` | `flutter/lib/features/settings/network_diagnostics_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:30` | `flutter/lib/features/settings/settings_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:27` | `flutter/lib/features/shuttle/shuttle_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:31` | `flutter/lib/features/tasks/tasks_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:32` | `flutter/lib/features/today/today_page.dart` |
-| `flutter/lib/workspace/workspace_catalog.dart:33` | `flutter/lib/features/undergraduate/undergraduate_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:17` | `flutter/lib/application/graduate.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:4` | `flutter/lib/features/academic/academic_hub_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:5` | `flutter/lib/features/bhpan/bhpan_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:6` | `flutter/lib/features/bykc/bykc_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:8` | `flutter/lib/features/campus/campus_activities_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:7` | `flutter/lib/features/campus_card/campus_card_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:12` | `flutter/lib/features/career/career_events_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:13` | `flutter/lib/features/cgyy/cgyy_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:9` | `flutter/lib/features/checkin/checkin_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:10` | `flutter/lib/features/classroom/classroom_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:11` | `flutter/lib/features/cloud_print/cloud_print_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:14` | `flutter/lib/features/evaluation/evaluation_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:1` | `flutter/lib/features/exercise/exercise_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:15` | `flutter/lib/features/finance/finance_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:19` | `flutter/lib/features/grades/grades_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:16` | `flutter/lib/features/graduate/graduate_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:20` | `flutter/lib/features/homework/homework_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:22` | `flutter/lib/features/learning/learning_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:18` | `flutter/lib/features/library/library_loans_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:21` | `flutter/lib/features/library/library_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:23` | `flutter/lib/features/network_account/network_account_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:24` | `flutter/lib/features/notices/notices_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:25` | `flutter/lib/features/schedule/schedule_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:26` | `flutter/lib/features/schedule/schedule_widgets.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:30` | `flutter/lib/features/settings/network_diagnostics_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:31` | `flutter/lib/features/settings/settings_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:28` | `flutter/lib/features/shuttle/shuttle_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:32` | `flutter/lib/features/tasks/tasks_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:33` | `flutter/lib/features/today/today_page.dart` |
+| `flutter/lib/workspace/workspace_catalog.dart:34` | `flutter/lib/features/undergraduate/undergraduate_page.dart` |
 | `flutter/lib/workspace/workspace_connection_frame.dart:5` | `flutter/lib/application/session_reauth.dart` |
 | `flutter/lib/workspace/workspace_connection_frame.dart:6` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/workspace/workspace_connection_frame.dart:3` | `flutter/lib/widgets/desktop_content_frame.dart` |

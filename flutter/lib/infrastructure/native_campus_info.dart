@@ -14,7 +14,25 @@ import 'notices_decode.dart';
 import 'shuttle_decode.dart';
 
 /// Campus card, public notices, shuttle timetable, empty classrooms, and local tasks.
-mixin NativeCampusInfo {
+mixin NativeCampusInfo implements DepartmentNoticesGateway {
+  @override
+  Future<NoticesRead> departmentNotices(
+    NoticeBoard board, {
+    bool forceRefresh = false,
+  }) => coalescedNativeRead(
+    account: null,
+    key: 'notice-board-${board.name}',
+    forceRefresh: forceRefresh,
+    command: () async => decodeNotices(
+      await boundedNativeRead(
+        () => live.loadDepartmentNotices(
+          department: board.name,
+          forceRefresh: forceRefresh,
+        ),
+      ),
+    ),
+  );
+
   String? studentServiceUrl(String id) => live.studentServiceUrl(id: id);
 
   Future<live.CampusCardBalanceResponse> campusCardBalance() =>
@@ -27,9 +45,14 @@ mixin NativeCampusInfo {
   Future<NoticesRead> notices({bool forceRefresh = false}) =>
       ServiceHealthTracker.shared.observe(
         ServiceEndpointId.notices,
-        () async => decodeNotices(
-          await boundedNativeRead(
-            () => live.loadNotices(forceRefresh: forceRefresh),
+        () => coalescedNativeRead(
+          account: null,
+          key: 'notice-news',
+          forceRefresh: forceRefresh,
+          command: () async => decodeNotices(
+            await boundedNativeRead(
+              () => live.loadNotices(forceRefresh: forceRefresh),
+            ),
           ),
         ),
         failureOf: (r) => r.failure,

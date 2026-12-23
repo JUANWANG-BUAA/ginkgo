@@ -81,6 +81,22 @@ fn main() {
         .expect("probe runtime");
     let result = runtime.block_on(async {
         tokio::time::timeout(std::time::Duration::from_secs(120), async {
+            if std::env::args().any(|arg| arg == "--notices-only") {
+                use ginkgo_domain::ports::Department::*;
+                report(
+                    "news",
+                    notices_http::load(&session).await.map(|items| items.len()),
+                );
+                for board in [Academic, Graduate, Students, Sports] {
+                    report(
+                        &format!("{board:?}"),
+                        notices_http::department(&session, board)
+                            .await
+                            .map(|items| items.len()),
+                    );
+                }
+                return;
+            }
             if std::env::args().any(|arg| arg == "--catalog-only") {
                 catalog(&session).await;
                 return;

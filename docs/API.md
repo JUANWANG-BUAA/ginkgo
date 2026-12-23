@@ -29,6 +29,8 @@
 
 | # | 条目 | 旧版内容 | 本版内容 | 证据 |
 |---|------|----------|----------|------|
+| 125 | §6D 阳光统计首次查询 | 恢复 UC 账号后直接访问 OAuth，实测返回模块需授权 | 查询前复用 §6A 已有校园应用激活 GET，不查空教室，不重发密码，不额外重试。共享网络和认证逻辑未改 | [2026-12-23 macOS 本人只读与回归](_audit/2026-12-23-exercise-and-notices.md) |
+| 124 | §6D 阳光打卡与 TD、校园通知 | 阳光打卡仅有静态研究，校园通知只取新闻网 | 按官网统计字段接入只读查询，个人数据未验。新增教务部、研究生院、学生中心及体育部公开列表，逐来源缓存与重试 | [2026-12-23 公开页面、脚本与 Android 验证](_audit/2026-12-23-exercise-and-notices.md) |
 | 123 | §6L 北航云盘实网一期零冻结接入与 `ondup=1` 契约修正（工作树） | 仅停留在领域规则与 Flutter `DemoBhpan` 仿真阶段，误将冲突拒绝写作 `ondup=2`，并假设所有单文件上传均需解冻 `PUT` | 依据 `bhpan.buaa.edu.cn` 官方 Web 前端包（`main.2582f47f.chunk.js`）与 `BUAASubnet/UBAA` 交叉实证，在零改动 `docs/network-freeze.json` 下完成北航云盘一期全栈实网接入（`codecs/bhpan.rs`、`adapters/bhpan_http.rs`、`services/bhpan_service.rs`、`api/live/bhpan.rs`、`native_bhpan.dart`）：隔离 Direct CAS → AnyShare OAuth2、匿名收件分享 `Set-Cookie: link_token:<id>` 提取、分页 `sub_objects`、全盘搜索、秒传 `predupload`/`dupload`、官方 Web 单文件 `osbeginupload(reqmethod:"POST")` + 裸 `multipart/form-data` + `osendupload` 及裸对象 `osdownload`（≤ 100 MiB）；同步修正同名冲突拒绝参数为 `ondup=1`（`ondup=2` 为自动改名）；>100 MiB 分片 `PUT`、流式盘读写与我的分享改删留作二期（需显式窄范围传输解冻） | 2026-12-18 `bhpan.buaa.edu.cn` 公开前端脚本取证与匿名 OAuth2/分享探测、`BUAASubnet/UBAA` 与 `fontlos/buaa-api` 对照、`fixtures/bhpan/` 契约样例、`bhpan_http`/`bhpan_service`/`native_bhpan` 全栈离线回归；真实校园账号读写待真机验收 |
 | 122 | §6K 图书馆云打印与 §6L 北航云盘（工作树） | 仅保留历史官网链接候选，未记录云打印与云盘实网探测证据 | 新增 §6K 图书馆云打印（`print.lib.buaa.edu.cn` 隔离 Cookie 读写，零冻结文件改动）与 §6L 北航云盘（`bhpan.buaa.edu.cn` AnyShare `7.0.6.3` 2026-12-18 匿名探测实况、已部署/404 微服务清单与第一阶段合成领域/UI 契约；实网传输层 `PUT`/`DELETE`/流式扩展待显式解冻授权） | 2026-12-17/18 匿名实网探测、`BUAASubnet/UBAA` 对照、`cloud_print` 全栈合成回归与 `bhpan` 领域/核心/仿真 UI 回归；真实账号读写均待真机验收 |
 | 121 | §5.2 / §5.6 图书馆桌贴二维码短链与 `index/subscribe` 座位 ID 字段（工作树） | 未记录桌贴二维码短链及 `index/subscribe` 的 `space`/`area_id` 字段 | 记录公开桌贴短链 `GET /reserve/s/<code>` 返回 `302 Location: /h5/#/booking?area_id=...&seat_id=...&t=...&m=...`，并从 `AppointmentItem` 静态取证 `index/subscribe` 携带 `space`（座位 ID）与 `area_id`；Ginkgo 仅白名单只读解析短链后复用 `Space/map`（含 `data.area.name`）/`Space/seat`/`index/subscribe` 核对并二次确认预约或状态操作，不自动调用 `/v4/space/qr_scan` | 2026-12-11 匿名 302 取证、`booking.*.js` / `AppointmentItem.*.js` 静态检查与 `library_qr.rs`、`library_http.rs`、`library_service.rs` 合成回归；实机扫码与真实写入仍待验收 |
@@ -961,9 +963,17 @@ Android 客户端失败策略（2026-11-03）：空教室的 CAS 激活及业务
 
 非摆渡余票先 open_seat_num-student_num-teacher_num，再按type/is_parttime/currentTime/ticket_all_minute/seat_retain_num分支扣保留，负数夹0；摆渡显示“摆渡车”，不显示计算值0。此为当前身份展示算法，匿名可见性、资格、票价、时间单位／时区、所有放票分支未验。时刻表通知发布日和适用日分开，不用计划人数代余票。POST退款、购票、订单、团体票等未调用。详见[审计 §6](_audit/2026-10-23-ibuaa-protocol-research.md)。
 
-## 6D. 阳光打卡（官方静态；下一阶段手动提交需求，真实写未验收）⚠️
+## 6D. 阳光打卡与 TD（统计只读）
 
-用户明确要求手动提交功能；本轮仅研究，不实现／不上传／不提交。完整原站hash与UTF-16偏移见[审计 §8](_audit/2026-10-23-ibuaa-protocol-research.md)；设计见[方案 §12.7](NEXT-STAGE-PLAN-2026-10-23.md)。不把阳光活动打卡与iClass课程签到混同。
+**2026-12-23 只读接入**。见[官网静态证据、匿名验证与 macOS 本人只读记录](_audit/2026-12-23-exercise-and-notices.md)。macOS 真实账号在校园应用激活后可读取统计。未核对官网逐项显示，未验 Android 真实账号。
+
+- 在本人身份已确认后，先用当前会话执行 §6A 第一步的校园应用激活 GET。复用原请求、跳转和响应检查，跳过第二步教室数据查询。遇登录页按模块需授权停止，激活完成再检查账号代次。
+
+- 使用现有会话访问官网 OAuth 入口 `https://app.buaa.edu.cn/uc/api/oauth/index`。仅接受阳光站首页回调的单个 code，遇登录页停止。在 `https://ygdk.buaa.edu.cn/api/Front/Clockin/` 下 GET `User/campusAppLogin`，uid、token 仅在 Rust 本次查询内使用。
+- POST 表单 `Classify/getList` 取唯一体育分类。用 `classify_id` 和同一身份字段 POST `Clockin/getCount`，两项均只读。`code=1` 解包 result 或 result.data，-98 表示模块需登录。账号代次变化丢弃结果。无密码重发、无照片上传、无自动提交。
+- 官网以 `term_good_count_show` 展示学期认定，`term_count` 仅为提交次数。认定加上 `td_count` 和 `match_count` 才能给出合计。周展示取 `week_count` 和 `week_num` 的较小值，学期目标仅取返回的 `term_num`。缺失显示未确认，不以扣减前的 `term_good_count` 或提交数替代认定次数。
+
+**手动提交的历史研究**。应用仅提供官方入口，由本人在外部平台办理。完整原站hash与UTF-16偏移见[审计 §8](_audit/2026-10-23-ibuaa-protocol-research.md)；设计见[方案 §12.7](NEXT-STAGE-PLAN-2026-10-23.md)。不把阳光活动打卡与iClass课程签到混同。
 
 - YM/1172：逻辑路径 `getList/getCount/get/clockin` 在 `/Front/Clockin/Clockin/` 下；上传 `/Front/Upload/File/post`。base由部署origin/path再拼api，**最终URL未实网确认**。get包装除登录外转POST并合并身份字段，code==1解包；不是HTTP POST即写。UTP重复合并的线缆编码仍待验证。
 - 体育／艺术表单K共同字段 `start_time,end_time,place_type,place,isopen,form_time_fmt,images,classify_id,item_id,item_name`，艺术另 `thought,issync`。分类／子项目动态加载；moment X生成Unix秒字符串，时区、跨天、合法时长和补录政策仍未确认。
@@ -1166,6 +1176,20 @@ Judge 作业详情页同时包含开始/截止时间、满分、题目表格、�
 
 > 镜像实现（2026-11-24 更新）：Rust/Flutter 已接入入口 SSO、app login、当天/历史课程查询与 `get_timestamp.action` 实时签到码矩阵生成，字段与状态语义按本节；`STATUS=2` 只对当天课程查询解释为空，其他非成功 `STATUS` 返回业务拒绝；重复记录按 `id` 或课程时间合并，状态冲突显示待确认；同场次不同 ID 仅在存在未签到目标时保留独立入口，已签到等无需操作的记录折叠为一行。前端通过 `prepare_checkin_qr(course_id, revalidate_course, offset_ms)` 获取由 `ginkgo_domain` 编码的布尔矩阵（学校原始 URL 不跨 FFI），支持前台 4 秒定时刷新（`offset_ms=0`）、退后台暂停、单张覆写保存至系统相册（默认 `+2000ms` 前向缓冲，上限 `MAX_QR_TIMESTAMP_OFFSET_MS = 15_000`，超出直接返回参数错误）、Android 端一键拉起智慧北航（`cn.edu.buaa.wxwork` / 备选 `com.tencent.wework`）与静默通知栏动作「刷新码到相册」以及状态只读回查。**防误改保护（2026-11-23 真机扫码确认）**：二维码基准地址 `http://iclass.buaa.edu.cn:8081/app/course/stu_scan_sign.action`（不含 `/eschool` 前缀）已经维护者本人真机扫码验证可用，**禁止**凭外部参考库追加 `/eschool` 前缀；同时上游应用内直接提交已迁往 `8181/app/course/stu_auto_sign.action`，旧 `stu_scan_sign.action` 直接 POST 写操作已停用（仅保留供扫码端识别），不得将未接线的旧写常量重新启用为直接提交入口。
 
+### 校园通知公开列表（2026-12-23）
+
+见[匿名实测记录](_audit/2026-12-23-exercise-and-notices.md)。按来源独立走 send_anonymous 直连 HTTPS GET。只解析首个列表页，详情交用户在浏览器打开。新闻网保留原有最多 5 条。无可识别记录视作结构变化。失败保留该来源旧快照及原成功时间。
+
+| 主机 | 路径 | 标题与发布日期 |
+| --- | --- | --- |
+| news.buaa.edu.cn | /tzgg.htm | h3、pub_date |
+| jiaowu.buaa.edu.cn | /tzgg/xszq.htm | h5、i |
+| graduate.buaa.edu.cn | /syxw/tzgg.htm | font、i |
+| xszx.buaa.edu.cn | /xwgg/tzgg.htm | a、span |
+| tyb.buaa.edu.cn | /xwdt/gggs/tzgg.htm | h3、span |
+
+新增来源仅接受同源 `/info/数字/数字.htm`。研究生院另接受同源 `/content.jsp` 和经核对的 urltype、wbtreeid、wbnewsid 参数。发布日期不当作截止时间。
+
 ### 7.3 2026-10-18 教育系统只读数据盘点
 
 在用户明确授权的测试账号上，先完成 WebVPN CAS 登录，再逐项发起幂等 GET/查询请求；没有执行预约、取消、签到、评教或其他写入。结果如下：
@@ -1246,12 +1270,12 @@ enum APIError: Error {
 | 教学楼研讨室（CGYY） | `https://cgyy.buaa.edu.cn/venue-zhjs-server/`（`sso/manageLogin`、`/api/*`） | CAS Cookie → `sso_buaa_zhjs_token` → access_token + MD5 签名 | JSON |
 | 图书馆座位 | `https://booking.lib.buaa.edu.cn/v4/...`（`login/cas`、`login/user`、`space/*`、`index/subscribe`、`member/seat`、`seminar/*`） | CAS→token | JSON |
 | 图书馆公开人数 | `https://lib.buaa.edu.cn/engine2/buaa/...` | 公开页面 | HTML/嵌入数据 |
-| 校园通知 | `https://news.buaa.edu.cn/tzgg.htm` | 公开页面 | HTML |
+| 校园通知 | 新闻网、教务部、研究生院、学生中心、体育部，见「校园通知公开列表」 | 匿名读取首页列表 | HTML |
 | iclass | `https://iclass.buaa.edu.cn:8346/`、`:8347/app/*` | CAS→loginName→sessionId | JSON |
 | UC userinfo | `https://uc.buaa.edu.cn/api/uc/userinfo` | SSO Cookie | JSON |
 | 图书目录／本人借阅（部分验证） | `https://space.lib.buaa.edu.cn/meta-local/opac/*`（§6） | 公开目录匿名成功；本人loans登录页成功空，认证完整链待验 | JSON；holdings内嵌JSON字符串 |
 | 智慧校车（脚本＋页面） | `https://zhihuixiaoche.buaa.edu.cn/wechat/indexPage`（§6C） | 本人已登录页面观察，资格／匿名待验 | 查询事务形状待补 |
-| 阳光打卡（静态） | `https://ygdk.buaa.edu.cn`（§6D）；完整api拼接待验 | 静态身份合并，真实写未验 | 静态JSON／multipart |
+| 阳光打卡（统计只读） | `https://ygdk.buaa.edu.cn`（§6D） | 账号会话与校园应用激活，macOS 本人只读已测 | GET、表单 POST 与 JSON |
 | 财务收入查询（工作树只读） | `https://icw.buaa.edu.cn/jump.aspx?sysid=wscx`、`https://chaxun.icw.buaa.edu.cn/api-zhcx/*`（§6H） | SSO Cookie → Cypt 票据 → Bearer JWT | JSON（双分页兼容） |
 | 门户指标与网费流量（工作树只读） | `https://it.buaa.edu.cn/personal/frontend/data/*`、`https://zfw.buaa.edu.cn/home`（§6I） | SSO Cookie → 门户 / 网费会话 | JSON / HTML 表格 |
 | 课程评教状态（工作树只读） | `https://spoc.buaa.edu.cn/pjxt/*`（§6J） | SSO Cookie → pjxt CAS | JSON |
@@ -1278,7 +1302,7 @@ enum APIError: Error {
 | 图书馆座位（booking.lib，§5） | `code ∈ {0, 1}` | Int；不得套用于OPAC |
 | 图书OPAC（space.lib，§6） | `code === 0` | 数值；部分读取已实测 |
 | 智慧校车（§6C） | `success`＋list按业务判断 | 静态消费；本轮列表UI非完整事务样本 |
-| 阳光打卡（§6D） | `code == 1`解包，提交后record_id／周期／计数各分支 | 官方静态；真实响应类型／写成功待验，不等于有效考勤 |
+| 阳光打卡（§6D） | `code == 1`解包，提交后record_id／周期／计数各分支 | 统计读取已测，手动提交仍仅有静态证据，未验证写入或考勤有效性 |
 | SPOC | `code == 200`，`content` 非空 | Int |
 | 财务查询 `chaxun.icw`（§6H） | `code == 200`，`data` 对象 | Int |
 | 统一门户 `it.buaa`（§6I） | `e == 0`（`10013` 为未登录） | Int |

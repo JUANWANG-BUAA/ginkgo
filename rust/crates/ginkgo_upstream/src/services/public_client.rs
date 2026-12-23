@@ -224,6 +224,22 @@ impl<T: HttpTransport + Send + Sync> NoticeSource for PublicClient<T> {
     }
 }
 
+impl<T: HttpTransport + Send + Sync> DepartmentNoticeSource for PublicClient<T> {
+    async fn department_notices(
+        &self,
+        board: Department,
+        force: bool,
+    ) -> Result<NoticesOutcome, AppError> {
+        read_with_snapshot(
+            &self.inner.snapshots.notices,
+            crate::endpoints::notice_board(board).to_owned(),
+            force,
+            notices_http::department(&self.inner.session, board),
+        )
+        .await
+    }
+}
+
 impl<T: HttpTransport + Send + Sync> CareerEventsSource for PublicClient<T> {
     async fn load_career_events(
         &self,
@@ -357,5 +373,59 @@ mod tests {
             !after_clear.from_cache,
             "clear_caches must invalidate public snapshots"
         );
+    }
+}
+
+#[cfg(test)]
+mod board_tests {
+    use super::*;
+    use crate::{
+        foundation::http::{HttpMethod, HttpResponse},
+        test_support::MockTransport,
+    };
+    #[tokio::test]
+    async fn department_notices_have_isolated_anonymous_snapshots() {
+        use Department::*;
+        let academic = crate::endpoints::notice_board(Academic);
+        let sports = crate::endpoints::notice_board(Sports);
+        let transport = MockTransport::with_responses(vec![
+            HttpResponse::new(
+                200,
+                academic,
+                r#"<li><a href="../info/1016/1.htm"><h5>选课</h5><i>2026.11.11</i></a></li>"#,
+            )
+            .with_set_cookie("test=synthetic; Domain=buaa.edu.cn; Path=/; Secure"),
+            HttpResponse::new(
+                200,
+                sports,
+                r#"<li><a href="../../info/1116/1.htm"><span>2026.11.12</span><h3>体育课</h3></a></li>"#,
+            ),
+            HttpResponse::new(200, sports, "<html>login</html>"),
+        ]);
+        let client = PublicClient::new(transport.clone());
+        client.set_route(RoutePreference::WebVpn);
+        let first = client.department_notices(Academic, false).await.unwrap();
+        assert_eq!(first.data[0].title, "选课");
+        let second = client.department_notices(Sports, false).await.unwrap();
+        assert_eq!(second.data[0].title, "体育课");
+        assert!(
+            client
+                .department_notices(Academic, false)
+                .await
+                .unwrap()
+                .from_cache
+        );
+        let stale = client.department_notices(Sports, true).await.unwrap();
+        assert!(stale.stale && stale.failure.is_some());
+        assert_eq!(stale.fetched_at, second.fetched_at);
+        assert_eq!(stale.data[0].title, "体育课");
+        let requests = transport.requests();
+        assert_eq!(
+            requests.iter().map(|r| r.url.as_str()).collect::<Vec<_>>(),
+            [academic, sports, sports]
+        );
+        assert!(requests.iter().all(|r| r.method == HttpMethod::Get
+            && r.header_value("cookie").is_none()
+            && r.header_value("authorization").is_none()));
     }
 }

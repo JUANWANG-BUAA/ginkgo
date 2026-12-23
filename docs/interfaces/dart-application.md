@@ -27,6 +27,7 @@
 - [application/diagnostic_log.dart](#applicationdiagnosticlogdart) (2)
 - [application/environment.dart](#applicationenvironmentdart) (1)
 - [application/evaluation.dart](#applicationevaluationdart) (5)
+- [application/exercise.dart](#applicationexercisedart) (3)
 - [application/external_links.dart](#applicationexternallinksdart) (1)
 - [application/failure_message.dart](#applicationfailuremessagedart) (2)
 - [application/file_actions.dart](#applicationfileactionsdart) (8)
@@ -47,11 +48,12 @@
 - [application/library_loans.dart](#applicationlibraryloansdart) (5)
 - [application/library_stats.dart](#applicationlibrarystatsdart) (6)
 - [application/local_feature_store.dart](#applicationlocalfeaturestoredart) (2)
-- [application/local_tasks.dart](#applicationlocaltasksdart) (7)
+- [application/local_tasks.dart](#applicationlocaltasksdart) (8)
 - [application/maintenance.dart](#applicationmaintenancedart) (4)
 - [application/mirror_service.dart](#applicationmirrorservicedart) (17)
 - [application/network_account.dart](#applicationnetworkaccountdart) (5)
-- [application/notices.dart](#applicationnoticesdart) (2)
+- [application/notice_feed.dart](#applicationnoticefeeddart) (2)
+- [application/notices.dart](#applicationnoticesdart) (4)
 - [application/pending_deletes.dart](#applicationpendingdeletesdart) (1)
 - [application/platform_actions.dart](#applicationplatformactionsdart) (1)
 - [application/qr_scanner.dart](#applicationqrscannerdart) (2)
@@ -624,6 +626,18 @@
   <sub>class · application/evaluation.dart:60</sub>
     - `Future<TeachingEvaluationRead> loadTeachingEvaluation({ bool forceRefresh = false, });`  <sub>:61</sub>
 
+## application/exercise.dart
+
+- `class ExerciseCounts` — Only school-provided counts and domain projections, scoped to this page.
+  <sub>class · application/exercise.dart:4</sub>
+    - `const ExerciseCounts({ this.credited, this.submitted, this.td, this.rewards, this.total, this.week, this.weekLimit, this.target, });`  <sub>:5</sub>
+- `class ExerciseRead`
+  <sub>class · application/exercise.dart:18</sub>
+    - `const ExerciseRead({this.data, this.failure});`  <sub>:19</sub>
+- `abstract interface class ExerciseGateway`
+  <sub>class · application/exercise.dart:24</sub>
+    - `Future<ExerciseRead> exerciseCounts();`  <sub>:25</sub>
+
 ## application/external_links.dart
 
 - `typedef ExternalLinkLauncher = Future<bool> Function(Uri url);` — Opens a validated URL using the host platform.
@@ -980,16 +994,18 @@
   <sub>function · application/local_tasks.dart:24</sub>
 - `String localTaskDueFromHomework(String? value) {…}` — School wall-clock timestamps have no offset; explicitly use Beijing time.
   <sub>function · application/local_tasks.dart:39</sub>
+- `String localTaskDueInput(String due) {…}` — Editable Beijing wall time. The editor keeps the original string when
+  <sub>function · application/local_tasks.dart:53</sub>
 - `String localTaskDueLabel(String due) {…}`
-  <sub>function · application/local_tasks.dart:51</sub>
+  <sub>function · application/local_tasks.dart:62</sub>
 - `class LocalTasksRead`
-  <sub>class · application/local_tasks.dart:61</sub>
-    - `const LocalTasksRead({this.data, this.failure});`  <sub>:62</sub>
+  <sub>class · application/local_tasks.dart:69</sub>
+    - `const LocalTasksRead({this.data, this.failure});`  <sub>:70</sub>
 - `abstract interface class LocalTaskGateway implements MirrorEnvironment`
-  <sub>class · application/local_tasks.dart:67</sub>
-    - `Future<LocalTasksRead> editTasks({ required String root, required String action, String? id, String? title, String? due, bool? completed, });`  <sub>:68</sub>
+  <sub>class · application/local_tasks.dart:75</sub>
+    - `Future<LocalTasksRead> editTasks({ required String root, required String action, String? id, String? title, String? due, bool? completed, });`  <sub>:76</sub>
 - `Future<List<LocalTaskRecord>> editLocalTasks( LocalTaskGateway service, { required String root, required String action, String? id, String? title, String? due, bool? completed, }) async {…}` — The only JSON decoding path shared by Today, Tasks and homework linking.
-  <sub>function · application/local_tasks.dart:79</sub>
+  <sub>function · application/local_tasks.dart:87</sub>
 
 ## application/maintenance.dart
 
@@ -1109,14 +1125,35 @@
   <sub>class · application/network_account.dart:60</sub>
     - `Future<NetworkAccountRead> loadNetworkAccount();`  <sub>:61</sub>
 
+## application/notice_feed.dart
+
+- `extension NoticeHighlight on Notice`
+  <sub>extension · application/notice_feed.dart:13</sub>
+    - `bool get highlighted => …`  <sub>:14</sub>
+- `class NoticeFeed extends SafeChangeNotifier` — One independently retryable snapshot per source. A slow board never
+  <sub>class · application/notice_feed.dart:19</sub>
+    - `final sections = <NoticeBoard, RefreshSection<List<Notice>>> {…}`  <sub>:29</sub>
+    - `bool get busy => …`  <sub>:30</sub>
+    - `bool get hasSnapshot => …`  <sub>:31</sub>
+    - `List<NoticeBoard> get failed => …`  <sub>:32</sub>
+    - `List<Notice> get items {…}`  <sub>:34</sub>
+    - `Future<void> load({bool force = false, Iterable<NoticeBoard>? only}) async {…}`  <sub>:45</sub>
+    - `void dispose() {…}`  <sub>:82</sub>
+
 ## application/notices.dart
 
-- `class Notice` — One public notice from the school news site. The publish date is never a
+- `class Notice` — One public notice from a school bulletin board. The publish date is never a
   <sub>class · application/notices.dart:5</sub>
-    - `const Notice({ required this.title, required this.summary, required this.publishedAt, required this.url, });`  <sub>:6</sub>
+    - `const Notice({ this.board = NoticeBoard.news, required this.title, required this.summary, required this.publishedAt, required this.url, });`  <sub>:6</sub>
 - `class NoticesRead`
-  <sub>class · application/notices.dart:16</sub>
-    - `const NoticesRead({this.data, this.failure});`  <sub>:17</sub>
+  <sub>class · application/notices.dart:18</sub>
+    - `const NoticesRead({this.data, this.failure});`  <sub>:19</sub>
+- `enum NoticeBoard`
+  <sub>enum · application/notices.dart:24</sub>
+    - `const NoticeBoard(this.label);`  <sub>:31</sub>
+- `abstract interface class DepartmentNoticesGateway`
+  <sub>class · application/notices.dart:35</sub>
+    - `Future<NoticesRead> departmentNotices( NoticeBoard board, { bool forceRefresh = false, });`  <sub>:36</sub>
 
 ## application/pending_deletes.dart
 
@@ -1288,11 +1325,11 @@
 ## application/service_capabilities.dart
 
 - `class ServiceCapabilities` — Optional capabilities of the injected service, resolved once.
-  <sub>class · application/service_capabilities.dart:22</sub>
-    - `const ServiceCapabilities({ this.academic, this.gatewayVerification, this.verifiedRoute, this.savedCredential, this.careerEvents, this.campusActivities, this.courseAnnouncement, this.courseAssessment, this.courseLearningContext, this.courseResource, this.cgyyBooking, this.graduateCreditMap, this.learningCourse, this.learningSnapshots, this.libraryLoans, this.libraryLoansOfficial, this.cloudPrint, this.bhpan, this.campusCard, this.financeIncome, this.networkAccount, this.teachingEvaluation, this.reminderPlanning, this.studentServiceLinks, });`  <sub>:23</sub>
-    - `static ServiceCapabilities resolve(Object service) => …` — The composition root resolves every optional capability once per service  <sub>:85</sub>
-    - `bool operator ==(Object other) => …`  <sub>:114</sub>
-    - `int get hashCode => …`  <sub>:143</sub>
+  <sub>class · application/service_capabilities.dart:24</sub>
+    - `const ServiceCapabilities({ this.academic, this.gatewayVerification, this.verifiedRoute, this.savedCredential, this.careerEvents, this.campusActivities, this.courseAnnouncement, this.courseAssessment, this.courseLearningContext, this.courseResource, this.cgyyBooking, this.graduateCreditMap, this.learningCourse, this.learningSnapshots, this.libraryLoans, this.libraryLoansOfficial, this.cloudPrint, this.bhpan, this.campusCard, this.exercise, this.departmentNotices, this.financeIncome, this.networkAccount, this.teachingEvaluation, this.reminderPlanning, this.studentServiceLinks, });`  <sub>:25</sub>
+    - `static ServiceCapabilities resolve(Object service) => …` — The composition root resolves every optional capability once per service  <sub>:91</sub>
+    - `bool operator ==(Object other) => …`  <sub>:122</sub>
+    - `int get hashCode => …`  <sub>:153</sub>
 
 ## application/service_health.dart
 

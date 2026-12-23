@@ -82,7 +82,7 @@ pub fn execute(
     }
     tasks_store::transact(root, account, |tasks| {
         match command {
-            TaskCommand::Load => {}
+            TaskCommand::Load => return Ok(false),
             TaskCommand::Add { title, due } => {
                 let title = title.trim();
                 tasks::validate(title, due)?;
@@ -105,7 +105,7 @@ pub fn execute(
                 // Check under the same storage lock as load/save. Repeated adds
                 // must not refresh user edits or reset local completion.
                 if tasks.iter().any(|task| task.source == source) {
-                    return Ok(());
+                    return Ok(false);
                 }
                 tasks.push(Task {
                     id: format!("{:032x}", rand::random::<u128>()),
@@ -122,21 +122,29 @@ pub fn execute(
                     .iter_mut()
                     .find(|t| t.id == id)
                     .ok_or_else(AppError::invalid)?;
+                if task.title == title && task.due == due {
+                    return Ok(false);
+                }
                 task.title = title.into();
                 task.due = due.into();
             }
             TaskCommand::Toggle { id, completed } => {
-                tasks
+                let task = tasks
                     .iter_mut()
                     .find(|t| t.id == id)
-                    .ok_or_else(AppError::invalid)?
-                    .completed = completed;
+                    .ok_or_else(AppError::invalid)?;
+                if task.completed == completed {
+                    return Ok(false);
+                }
+                task.completed = completed;
             }
             TaskCommand::Delete { id } => {
+                let before = tasks.len();
                 tasks.retain(|t| t.id != id);
+                return Ok(tasks.len() != before);
             }
         }
-        Ok(())
+        Ok(true)
     })
 }
 
@@ -149,6 +157,18 @@ impl<U: super::SessionSource> super::Workspace<U> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn loading_an_unused_account_does_not_create_storage() {
+        let root = std::env::temp_dir().join(format!("ginkgo-read-{:x}", rand::random::<u64>()));
+        let rows = execute(&root, "synthetic", TaskCommand::Load).unwrap();
+        let created = root.exists();
+        if created {
+            std::fs::remove_dir(&root).unwrap();
+        }
+        assert!(rows.is_empty());
+        assert!(!created);
+    }
 
     #[test]
     fn tasks_persist_crud_isolate_accounts_and_protect_corruption() {

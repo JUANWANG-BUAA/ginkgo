@@ -12,6 +12,8 @@ import 'package:ginkgo_mirror/infrastructure/learning_file_actions.dart';
 import 'package:ginkgo_mirror/infrastructure/maintenance_service.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/mirror_service.dart';
+import 'package:ginkgo_mirror/features/exercise/exercise_page.dart';
+import 'package:ginkgo_mirror/features/notices/notices_page.dart';
 import 'package:ginkgo_mirror/features/learning/learning_page.dart';
 import 'package:ginkgo_mirror/features/graduate/graduate_credit_map_page.dart';
 import 'package:ginkgo_mirror/features/homework/homework_files_panel.dart';
@@ -247,6 +249,17 @@ void main() {
         }
         continue;
       }
+      await show(const ExercisePage(gateway: demo, demo: true), dark);
+      await capture('exercise-$mode');
+      final explanation = find.byKey(const Key('exercise-explanation'));
+      await tester.ensureVisible(explanation);
+      await settle(tester);
+      await tester.tap(explanation);
+      await capture('exercise-explanation-$mode');
+      await show(const NoticesPage(service: demo, departments: demo), dark);
+      await capture('notices-$mode');
+      await tester.tap(find.byKey(const Key('notice-filter-academic')));
+      await capture('notices-academic-$mode');
       await show(LearningPage(service: demo, fileActions: actions), dark);
       await capture('learning-$mode');
       await tester.tap(
@@ -280,13 +293,11 @@ void main() {
       );
       await capture('homework-files-$mode');
       await show(LibraryLoansPage(gateway: demo), dark);
-      await tester.tap(find.byKey(const Key('library-loans-first-read')));
-      await settle(tester);
+      // These pages load the synthetic account when first displayed.
+      expect(find.byKey(const Key('library-loans-read')), findsOneWidget);
       await capture('loans-$mode');
       await show(FinancePage(gateway: demo), dark);
-      await capture('finance-unqueried-$mode');
-      await tester.tap(find.text('读取收入记录'));
-      await settle(tester);
+      expect(find.byKey(const Key('finance-toggle')), findsOneWidget);
       await capture('finance-masked-$mode');
       await tester.tap(find.byKey(const Key('finance-toggle')));
       await settle(tester);
@@ -295,9 +306,7 @@ void main() {
         NetworkAccountPage(gateway: demo, officialLinks: demo),
         dark,
       );
-      await capture('network-unqueried-$mode');
-      await tester.tap(find.text('读取账户与流量'));
-      await settle(tester);
+      expect(find.byKey(const Key('network-account-toggle')), findsOneWidget);
       await capture('network-account-$mode');
       await show(EvaluationPage(gateway: demo, officialLinks: demo), dark);
       await capture('evaluation-$mode');
@@ -391,6 +400,17 @@ void main() {
       );
       await settle(tester, frames: 40);
       await capture('shell-more-$mode');
+      await tester.tap(find.byKey(const Key('service-area-campus')));
+      await capture('shell-more-filtered-$mode');
+      await tester.tap(find.byKey(const Key('service-area-all')));
+      await settle(tester);
+      final edit = find.byKey(const Key('shortcuts-edit'));
+      await tester.ensureVisible(edit);
+      await settle(tester);
+      await tester.tap(edit);
+      await capture('shell-more-editor-$mode');
+      await tester.tap(find.byKey(const Key('shortcuts-done')));
+      await settle(tester);
       await tester.ensureVisible(
         find.byKey(const ValueKey('directory-finance-incomes')),
       );

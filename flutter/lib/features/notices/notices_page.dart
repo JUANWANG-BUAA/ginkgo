@@ -1,5 +1,6 @@
 import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/widgets/date_tile.dart';
+import 'package:ginkgo_mirror/widgets/filter_choices.dart';
 import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:ginkgo_mirror/widgets/school_links.dart';
 
@@ -8,69 +9,141 @@ import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/desktop_split_pane.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
-import 'package:ginkgo_mirror/application/refresh_section.dart';
+import 'package:ginkgo_mirror/application/notice_feed.dart';
 import 'package:ginkgo_mirror/application/notices.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 
 class NoticesPage extends StatefulWidget {
-  const NoticesPage({super.key, required this.service});
+  const NoticesPage({super.key, required this.service, this.departments});
+  final DepartmentNoticesGateway? departments;
   final NoticeGateway service;
   @override
   State<NoticesPage> createState() => _NoticesPageState();
 }
 
 class _NoticesPageState extends State<NoticesPage> {
-  late final RefreshSection<List<Notice>> section;
+  late NoticeFeed feed;
   Notice? _selectedNotice;
-  List<Notice>? get notices => section.value;
-  String? get error => section.error;
-  bool get busy => section.loading;
+  NoticeBoard? _board;
+  bool _focus = false;
+  final _search = TextEditingController();
+  Future<void> _refresh() {
+    final selected = _board;
+    return feed.load(force: true, only: selected == null ? null : [selected]);
+  }
+
+  void _clearFilters() {
+    FocusScope.of(context).unfocus();
+    _search.clear();
+    setState(() {
+      _board = null;
+      _focus = false;
+      _selectedNotice = null;
+    });
+  }
 
   @override
   void initState() {
     super.initState();
-    section = RefreshSection<List<Notice>>()
-      ..addListener(() {
-        if (mounted) setState(() {});
-      });
-    load();
+    _start();
+  }
+
+  void _start() {
+    feed = NoticeFeed(widget.service, widget.departments)
+      ..addListener(_changed);
+    feed.load();
+  }
+
+  void _changed() {
+    if (mounted) setState(() {});
   }
 
   @override
   void didUpdateWidget(NoticesPage oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.service != widget.service) {
-      section
-        ..invalidate()
-        ..value = null
-        ..error = null
-        ..failure = null
-        ..loading = false;
-      load();
+    if (widget.service != oldWidget.service ||
+        widget.departments != oldWidget.departments) {
+      feed.dispose();
+      _selectedNotice = null;
+      _board = null;
+      _focus = false;
+      _search.clear();
+      _start();
     }
   }
 
   @override
   void dispose() {
-    section.dispose();
+    _search.dispose();
+    feed.dispose();
     super.dispose();
   }
 
-  Future<void> load({bool force = false}) {
-    final service = widget.service;
-    return section.refresh(
-      () async {
-        final result = await service.notices(forceRefresh: force);
-        return SectionResult(
-          value: result.data,
-          error: result.failure == null ? null : failureMessage(result.failure),
-          failure: result.failure,
-        );
-      },
-      fallbackError: failureMessage(null),
-      force: force,
-    );
-  }
+  Widget _filters() => Padding(
+    padding: GinkgoSpacing.edgeInsetsPage,
+    child: Column(
+      children: [
+        ConstrainedBox(
+          constraints: const BoxConstraints(
+            minHeight: GinkgoSpacing.touchTarget,
+          ),
+          child: CupertinoSearchTextField(
+            controller: _search,
+            placeholder: '搜索标题或摘要',
+            onChanged: (_) => setState(() {}),
+          ),
+        ),
+        const SizedBox(height: GinkgoSpacing.xs),
+        FilterChoices<NoticeBoard?>(
+          values: [null, ...feed.sections.keys],
+          selected: _board,
+          label: (board) => board?.label ?? '全部',
+          itemKey: (board) => ValueKey('notice-filter-${board?.name ?? "all"}'),
+          onChanged: (board) {
+            FocusScope.of(context).unfocus();
+            setState(() {
+              _board = board;
+              _selectedNotice = null;
+            });
+          },
+        ),
+        MergeSemantics(
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _focus = !_focus),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text('只看重点通知'),
+                        Text(
+                          '按标题关键词筛选',
+                          style: GinkgoTypography.footnote.copyWith(
+                            color: CupertinoColors.secondaryLabel.resolveFrom(
+                              context,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  CupertinoSwitch(
+                    key: const Key('notice-focus'),
+                    value: _focus,
+                    onChanged: (value) => setState(() => _focus = value),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   bool _sameNotice(Notice a, Notice b) =>
       a.url == b.url && a.title == b.title && a.publishedAt == b.publishedAt;
@@ -78,97 +151,133 @@ class _NoticesPageState extends State<NoticesPage> {
   @override
   Widget build(BuildContext context) {
     final splitDesktop = DesktopContentScope.canSplit(context);
-    final items = notices;
-    final activeNotice =
-        splitDesktop && _selectedNotice != null && items != null
+    final query = _search.text.trim().toLowerCase();
+    final selected = feed.sections[_board];
+    final busy = selected?.loading ?? feed.busy;
+    final failed = feed.failed
+        .where((board) => _board == null || board == _board)
+        .toList();
+    final hasSnapshot = selected == null
+        ? feed.hasSnapshot
+        : selected.value != null;
+    final items = feed.items
+        .where(
+          (item) =>
+              (_board == null || item.board == _board) &&
+              (!_focus || item.highlighted) &&
+              (query.isEmpty ||
+                  item.title.toLowerCase().contains(query) ||
+                  item.summary.toLowerCase().contains(query)),
+        )
+        .toList();
+    final multi = widget.departments != null;
+    final firstFailure = failed.isEmpty ? null : feed.sections[failed.first];
+    final filtered = query.isNotEmpty || _board != null || _focus;
+    final activeNotice = splitDesktop && _selectedNotice != null
         ? items.where((item) => _sameNotice(item, _selectedNotice!)).firstOrNull
         : null;
     final master = CustomScrollView(
       key: const Key('notices-scroll'),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       slivers: [
-        ApplePageHeader(
-          largeTitle: const Text('校园通知'),
+        AppleRefreshPageHeader(
+          title: '校园通知',
           section: '校园',
-          subtitle: '查看通知与校内资讯',
+          subtitle: multi ? '按发布日期排列 · 重点由标题关键词筛选' : '查看通知与校内资讯',
           icon: CupertinoIcons.news_solid,
-          border: null,
-          trailing: AppleToolbarButton(
-            label: '刷新校园通知',
-            busy: busy,
-            onPressed: busy ? null : () => load(force: true),
-            child: busy
-                ? const GinkgoActivity(size: 17)
-                : const Icon(CupertinoIcons.refresh),
-          ),
+          refreshLabel: '刷新校园通知',
+          busy: busy,
+          onRefresh: _refresh,
         ),
-        CupertinoSliverRefreshControl(onRefresh: () => load(force: true)),
+        CupertinoSliverRefreshControl(onRefresh: _refresh),
         SliverList.list(
           children: [
-            if (error != null)
+            if (multi) _filters(),
+            if (firstFailure != null)
               AppleStatusSection(
-                title: error!,
-                description: failureAdvice(
-                  hasStaleValue: notices != null,
-                  failure: section.failure,
-                ),
-                onAction: () => load(force: true),
+                title: multi
+                    ? '${failed.map((b) => b.label).join("、")}未能更新'
+                    : firstFailure.error!,
+                description: multi
+                    ? (failed.any((b) => feed.sections[b]!.value != null)
+                          ? '正在显示上次结果。'
+                          : hasSnapshot
+                          ? '其余来源可独立查看。'
+                          : '请检查网络后重试。')
+                    : failureAdvice(
+                        hasStaleValue: feed.hasSnapshot,
+                        failure: firstFailure.failure,
+                      ),
+                onAction: () => feed.load(force: true, only: failed),
                 error: true,
               ),
-            if (notices == null && busy)
-              const AppleSection(
-                children: [GinkgoLoadingView(label: '正在读取校园通知…')],
+            if (busy && items.isEmpty)
+              AppleSection(
+                children: [
+                  GinkgoLoadingView(label: '正在读取${_board?.label ?? "校园"}通知…'),
+                ],
               ),
-            if (notices != null && notices!.isEmpty && !busy)
-              const AppleStatusSection(
-                title: '暂无校园通知',
-                description: '学校通知列表当前为空；可下拉刷新或稍后再看。',
+            if (hasSnapshot && items.isEmpty && !busy && failed.isEmpty)
+              AppleStatusSection(
+                title: query.isNotEmpty || _focus
+                    ? '没有符合条件的通知'
+                    : '暂无${_board?.label ?? "校园"}通知',
+                description: filtered ? '可清除筛选，查看全部来源。' : '可下拉刷新或稍后再看。',
+                action: filtered ? '清除筛选' : null,
+                onAction: filtered ? _clearFilters : null,
               ),
-            if (notices != null && notices!.isNotEmpty)
+            if (items.isNotEmpty)
               SummaryStrip(
                 items: [
                   SummaryItem(
-                    '本页通知',
-                    '${notices!.length} 条',
+                    busy
+                        ? '正在更新'
+                        : filtered
+                        ? '筛选结果'
+                        : '最新通知',
+                    '${items.length} 条',
                     icon: CupertinoIcons.news_solid,
                   ),
                 ],
               ),
-            if (notices != null && notices!.isNotEmpty)
+            if (items.isNotEmpty)
               AppleSection(
-                header: const FeatureSectionTitle(
-                  '通知列表',
-                  icon: CupertinoIcons.news,
-                ),
+                compactHeader: true,
+                animateSize: false,
                 children: [
-                  for (var i = 0; i < notices!.length; i++)
+                  for (var i = 0; i < items.length; i++)
                     ColoredBox(
                       color:
                           activeNotice != null &&
-                              _sameNotice(notices![i], activeNotice)
-                          ? CupertinoTheme.of(
-                              context,
-                            ).primaryColor.withValues(alpha: 0.10)
+                              _sameNotice(items[i], activeNotice)
+                          ? CupertinoTheme.of(context).primaryColor
+                                .withValues(alpha: 0.10)
                           : CupertinoColors.systemBackground
                                 .resolveFrom(context)
                                 .withValues(alpha: 0),
                       child: AppleListTile(
                         key: ValueKey('notice-item-$i'),
-                        leading: DateTile(notices![i].publishedAt),
+                        leading: DateTile(items[i].publishedAt),
                         leadingSize: 48,
-                        title: Text(notices![i].title),
-                        subtitle: Text(notices![i].publishedAt),
+                        title: Text(items[i].title),
+                        subtitle: Text(
+                          [
+                            items[i].board.label,
+                            items[i].publishedAt,
+                            if (items[i].highlighted) '重点',
+                            if (failed.contains(items[i].board)) '旧数据',
+                          ].join(' · '),
+                        ),
                         trailing: const Icon(
                           CupertinoIcons.chevron_right,
                           size: 16,
                         ),
                         onTap: splitDesktop
-                            ? () => setState(
-                                () => _selectedNotice = notices![i],
-                              )
+                            ? () => setState(() => _selectedNotice = items[i])
                             : () => Navigator.of(context).push(
                                 CupertinoPageRoute<void>(
                                   builder: (_) =>
-                                      _NoticeDetail(notice: notices![i]),
+                                      _NoticeDetail(notice: items[i]),
                                 ),
                               ),
                       ),
@@ -188,9 +297,7 @@ class _NoticesPageState extends State<NoticesPage> {
             master: master,
             detail: activeNotice != null
                 ? _NoticeDetailBody(
-                    key: ValueKey(
-                      '${activeNotice.url}|${activeNotice.title}',
-                    ),
+                    key: ValueKey('${activeNotice.url}|${activeNotice.title}'),
                     notice: activeNotice,
                     embedded: true,
                     onClose: () => setState(() => _selectedNotice = null),
@@ -257,7 +364,8 @@ class _NoticeDetailBodyState extends State<_NoticeDetailBody> {
         FeatureIntro(
           icon: CupertinoIcons.news_solid,
           title: widget.notice.title,
-          description: widget.notice.publishedAt,
+          description:
+              '${widget.notice.board.label} · ${widget.notice.publishedAt}',
           color: CupertinoColors.systemBlue,
           prominent: true,
         ),
@@ -268,14 +376,15 @@ class _NoticeDetailBodyState extends State<_NoticeDetailBody> {
               : widget.notice.summary,
         ),
         const SizedBox(height: GinkgoSpacing.xl),
-        GinkgoActionButton(
-          label: '在浏览器查看原文',
-          icon: CupertinoIcons.arrow_up_right_square,
-          variant: GinkgoButtonVariant.primary,
-          compact: false,
-          expanded: true,
-          onPressed: open,
-        ),
+        if (widget.notice.url.isNotEmpty)
+          GinkgoActionButton(
+            label: '在浏览器查看原文',
+            icon: CupertinoIcons.arrow_up_right_square,
+            variant: GinkgoButtonVariant.primary,
+            compact: false,
+            expanded: true,
+            onPressed: open,
+          ),
         if (error != null)
           Padding(
             padding: const EdgeInsets.only(top: GinkgoSpacing.base),

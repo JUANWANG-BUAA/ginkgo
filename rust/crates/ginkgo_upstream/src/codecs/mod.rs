@@ -28,6 +28,7 @@ pub mod updates;
 pub mod library_mutation;
 
 pub mod evaluation;
+pub mod exercise;
 pub mod finance;
 pub mod learning;
 pub mod network_account;

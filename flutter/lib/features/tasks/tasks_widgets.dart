@@ -103,6 +103,7 @@ class TaskRowCard extends StatelessWidget {
                 ),
               ),
             ),
+          const SizedBox(height: GinkgoSpacing.sm),
           Wrap(
             spacing: GinkgoSpacing.sm,
             runSpacing: GinkgoSpacing.xs,
@@ -178,9 +179,9 @@ class TaskRowCard extends StatelessWidget {
         return false;
       },
       background: ColoredBox(
-        color: AppleDesign.statusSuccess.resolveFrom(context).withValues(
-          alpha: 0.18,
-        ),
+        color: AppleDesign.statusSuccess
+            .resolveFrom(context)
+            .withValues(alpha: 0.18),
         child: Align(
           alignment: Alignment.centerLeft,
           child: Padding(
@@ -195,9 +196,9 @@ class TaskRowCard extends StatelessWidget {
         ),
       ),
       secondaryBackground: ColoredBox(
-        color: AppleDesign.statusDanger.resolveFrom(context).withValues(
-          alpha: 0.18,
-        ),
+        color: AppleDesign.statusDanger
+            .resolveFrom(context)
+            .withValues(alpha: 0.18),
         child: Align(
           alignment: Alignment.centerRight,
           child: Padding(
@@ -293,11 +294,15 @@ class TasksPageHeader extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.base, vertical: GinkgoSpacing.xs),
+            padding: const EdgeInsets.symmetric(
+              horizontal: GinkgoSpacing.base,
+              vertical: GinkgoSpacing.xs,
+            ),
             child: Row(
               children: [
                 if (canPop)
-                  SizedBox(height: GinkgoSpacing.touchTarget,
+                  SizedBox(
+                    height: GinkgoSpacing.touchTarget,
                     child: CupertinoNavigationBarBackButton(
                       key: const Key('tasks-back'),
                       previousPageTitle: '',

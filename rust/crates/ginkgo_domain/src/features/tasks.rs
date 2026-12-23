@@ -131,18 +131,20 @@ fn deadline(due: &str) -> Result<Option<DateTime<Utc>>, AppError> {
         .map_err(|_| AppError::invalid())
 }
 
+fn due_key(due: &str) -> (bool, Option<DateTime<Utc>>) {
+    let instant = deadline(due).ok().flatten();
+    (instant.is_none(), instant)
+}
+
 /// Compare validated deadlines chronologically, with missing deadlines last.
 /// This does not change a date-only task's all-day meaning.
 pub fn compare_due(left: &str, right: &str) -> Ordering {
-    match (
-        deadline(left).ok().flatten(),
-        deadline(right).ok().flatten(),
-    ) {
-        (Some(left), Some(right)) => left.cmp(&right),
-        (Some(_), None) => Ordering::Less,
-        (None, Some(_)) => Ordering::Greater,
-        (None, None) => Ordering::Equal,
-    }
+    due_key(left).cmp(&due_key(right))
+}
+
+/// Only sort the returned snapshot. Parse each sort key at most once.
+pub fn sort_for_display(tasks: &mut [Task]) {
+    tasks.sort_by_cached_key(|task| (task.completed, due_key(&task.due), task.id.clone()));
 }
 
 pub fn parse(value: serde_json::Value) -> Result<Vec<Task>, AppError> {
@@ -244,6 +246,30 @@ mod tests {
         );
         assert_eq!(compare_due("2026-10-22", ""), Ordering::Less);
         assert_eq!(compare_due("", ""), Ordering::Equal);
+    }
+
+    #[test]
+    fn snapshot_orders_by_completion_instant_and_id() {
+        let mut rows = [
+            ("done", "2026-10-01", true),
+            ("undated", "", false),
+            ("z", "2026-10-22T12:00:00+08:00", false),
+            ("midnight", "2026-10-22T16:00:00Z", false),
+            ("day", "2026-10-22", false),
+            ("a", "2026-10-22T04:00:00Z", false),
+        ]
+        .map(|(id, due, completed)| Task {
+            id: id.into(),
+            title: id.into(),
+            due: due.into(),
+            completed,
+            source: None,
+        });
+        sort_for_display(&mut rows);
+        assert_eq!(
+            rows.map(|task| task.id),
+            ["a", "z", "day", "midnight", "undated", "done"]
+        );
     }
 
     #[test]

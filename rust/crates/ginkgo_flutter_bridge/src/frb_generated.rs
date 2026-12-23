@@ -39,7 +39,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.12.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 366835411;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 2132939092;
 
 // Section: executor
 
@@ -2916,6 +2916,88 @@ fn wire__crate__api__mirror__load_demo_today_impl(
                     let output_ok = Result::<_, ()>::Ok(crate::api::mirror::load_demo_today())?;
                     Ok(output_ok)
                 })())
+            }
+        },
+    )
+}
+fn wire__crate__api__live__campus_info__load_department_notices_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_department_notices",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_department = <String>::sse_decode(&mut deserializer);
+            let api_force_refresh = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::campus_info::load_department_notices(
+                                api_department,
+                                api_force_refresh,
+                            )
+                            .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
+            }
+        },
+    )
+}
+fn wire__crate__api__live__exercise__load_exercise_counts_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_async::<flutter_rust_bridge::for_generated::SseCodec, _, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "load_exercise_counts",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_expected_account = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| async move {
+                transform_result_sse::<_, ()>(
+                    (move || async move {
+                        let output_ok = Result::<_, ()>::Ok(
+                            crate::api::live::exercise::load_exercise_counts(api_expected_account)
+                                .await,
+                        )?;
+                        Ok(output_ok)
+                    })()
+                    .await,
+                )
             }
         },
     )
@@ -7105,6 +7187,43 @@ impl SseDecode for crate::api::live::evaluation::EvaluationCourseStatusDto {
     }
 }
 
+impl SseDecode for crate::api::live::exercise::ExerciseCountsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_credited = <Option<u32>>::sse_decode(deserializer);
+        let mut var_submitted = <Option<u32>>::sse_decode(deserializer);
+        let mut var_td = <Option<u32>>::sse_decode(deserializer);
+        let mut var_rewards = <Option<u32>>::sse_decode(deserializer);
+        let mut var_week = <Option<u32>>::sse_decode(deserializer);
+        let mut var_weekLimit = <Option<u32>>::sse_decode(deserializer);
+        let mut var_target = <Option<u32>>::sse_decode(deserializer);
+        let mut var_total = <Option<u32>>::sse_decode(deserializer);
+        return crate::api::live::exercise::ExerciseCountsDto {
+            credited: var_credited,
+            submitted: var_submitted,
+            td: var_td,
+            rewards: var_rewards,
+            week: var_week,
+            week_limit: var_weekLimit,
+            target: var_target,
+            total: var_total,
+        };
+    }
+}
+
+impl SseDecode for crate::api::live::exercise::ExerciseResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_data =
+            <Option<crate::api::live::exercise::ExerciseCountsDto>>::sse_decode(deserializer);
+        let mut var_failure = <Option<crate::api::mirror::FailureCode>>::sse_decode(deserializer);
+        return crate::api::live::exercise::ExerciseResponse {
+            data: var_data,
+            failure: var_failure,
+        };
+    }
+}
+
 impl SseDecode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -9728,6 +9847,19 @@ impl SseDecode for Option<crate::api::live::learning::CourseResourcePageDto> {
     }
 }
 
+impl SseDecode for Option<crate::api::live::exercise::ExerciseCountsDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::live::exercise::ExerciseCountsDto>::sse_decode(
+                deserializer,
+            ));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<f64> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11033,277 +11165,289 @@ fn pde_ffi_dispatcher_primary_impl(
         ),
         70 => wire__crate__api__mirror__load_demo_schedule_impl(port, ptr, rust_vec_len, data_len),
         71 => wire__crate__api__mirror__load_demo_today_impl(port, ptr, rust_vec_len, data_len),
-        72 => wire__crate__api__live__finance__load_finance_incomes_impl(
+        72 => wire__crate__api__live__campus_info__load_department_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        73 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
+        73 => wire__crate__api__live__exercise__load_exercise_counts_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        74 => wire__crate__api__live__academic__load_grade_terms_impl(
+        74 => wire__crate__api__live__finance__load_finance_incomes_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        75 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
-        76 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
+        75 => wire__crate__api__live__auth_challenge__load_gateway_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        77 => wire__crate__api__live__graduate__load_graduate_part_impl(
+        76 => wire__crate__api__live__academic__load_grade_terms_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        78 => {
+        77 => wire__crate__api__live__academic__load_grades_impl(port, ptr, rust_vec_len, data_len),
+        78 => wire__crate__api__live__graduate__load_graduate_credit_map_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        79 => wire__crate__api__live__graduate__load_graduate_part_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        80 => {
             wire__crate__api__live__homework__load_homework_impl(port, ptr, rust_vec_len, data_len)
         }
-        79 => wire__crate__api__live__homework__load_homework_detail_impl(
+        81 => wire__crate__api__live__homework__load_homework_detail_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        80 => wire__crate__api__live__library__load_library_areas_impl(
+        82 => wire__crate__api__live__library__load_library_areas_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        81 => wire__crate__api__live__library__load_library_bookings_impl(
+        83 => wire__crate__api__live__library__load_library_bookings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        82 => wire__crate__api__live__public_catalog__load_library_books_impl(
+        84 => wire__crate__api__live__public_catalog__load_library_books_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        83 => wire__crate__api__live__library__load_library_history_impl(
+        85 => wire__crate__api__live__library__load_library_history_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        84 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
+        86 => wire__crate__api__live__public_catalog__load_library_holdings_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        85 => wire__crate__api__live__library_loans__load_library_loans_impl(
+        87 => wire__crate__api__live__library_loans__load_library_loans_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        86 => wire__crate__api__live__library__load_library_seats_impl(
+        88 => wire__crate__api__live__library__load_library_seats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        87 => wire__crate__api__live__library__load_library_slots_impl(
+        89 => wire__crate__api__live__library__load_library_slots_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        88 => wire__crate__api__live__library__load_library_stats_impl(
+        90 => wire__crate__api__live__library__load_library_stats_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        89 => wire__crate__api__live__library__load_library_venues_impl(
+        91 => wire__crate__api__live__library__load_library_venues_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        90 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
+        92 => wire__crate__api__live__auth_challenge__load_login_challenge_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        91 => wire__crate__api__live__network_account__load_network_account_impl(
+        93 => wire__crate__api__live__network_account__load_network_account_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        92 => wire__crate__api__live__campus_info__load_notices_impl(
+        94 => wire__crate__api__live__campus_info__load_notices_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        93 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
-        94 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
-        95 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
-        96 => {
+        95 => wire__crate__api__mirror__load_query_dates_impl(port, ptr, rust_vec_len, data_len),
+        96 => wire__crate__api__mirror__load_rule_examples_impl(port, ptr, rust_vec_len, data_len),
+        97 => wire__crate__api__live__load_saved_credential_impl(port, ptr, rust_vec_len, data_len),
+        98 => {
             wire__crate__api__live__academic__load_schedule_impl(port, ptr, rust_vec_len, data_len)
         }
-        97 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
+        99 => wire__crate__api__live__public_catalog__load_shuttle_timetable_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        98 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
+        100 => wire__crate__api__live__evaluation__load_teaching_evaluation_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        99 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
-        100 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
-        101 => {
+        101 => wire__crate__api__live__academic__load_today_impl(port, ptr, rust_vec_len, data_len),
+        102 => wire__crate__api__live__login_impl(port, ptr, rust_vec_len, data_len),
+        103 => {
             wire__crate__api__live__bhpan__move_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        102 => {
+        104 => {
             wire__crate__api__live__bhpan__open_bhpan_share_impl(port, ptr, rust_vec_len, data_len)
         }
-        103 => wire__crate__api__live__homework__pending_homework_submissions_impl(
+        105 => wire__crate__api__live__homework__pending_homework_submissions_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        104 => wire__crate__api__live__library__perform_library_action_impl(
+        106 => wire__crate__api__live__library__perform_library_action_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        107 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
+        109 => wire__crate__api__live__checkin__prepare_checkin_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        108 => {
+        110 => {
             wire__crate__api__mirror__query_demo_classrooms_impl(port, ptr, rust_vec_len, data_len)
         }
-        109 => wire__crate__api__live__read_background_reminders_impl(
+        111 => wire__crate__api__live__read_background_reminders_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        110 => wire__crate__api__live__homework__reconcile_homework_file_impl(
+        112 => wire__crate__api__live__homework__reconcile_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        111 => {
+        113 => {
             wire__crate__api__live__bhpan__rename_bhpan_item_impl(port, ptr, rust_vec_len, data_len)
         }
-        112 => wire__crate__api__live__library__reserve_library_seat_impl(
+        114 => wire__crate__api__live__library__reserve_library_seat_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        113 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
+        115 => wire__crate__api__live__library__resolve_demo_library_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        114 => wire__crate__api__live__library__resolve_library_qr_impl(
+        116 => wire__crate__api__live__library__resolve_library_qr_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        115 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
-        116 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
+        117 => wire__crate__api__live__restore_session_impl(port, ptr, rust_vec_len, data_len),
+        118 => wire__crate__api__live__auth_challenge__resume_gateway_login_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        117 => wire__crate__api__live__bhpan__search_bhpan_files_impl(
+        119 => wire__crate__api__live__bhpan__search_bhpan_files_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        118 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
-        119 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
-        120 => wire__crate__api__live__upload_buffer__start_upload_buffer_impl(
+        120 => wire__crate__api__live__set_route_impl(port, ptr, rust_vec_len, data_len),
+        121 => wire__crate__api__live__sign_out_impl(port, ptr, rust_vec_len, data_len),
+        122 => wire__crate__api__live__upload_buffer__start_upload_buffer_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        121 => {
+        123 => {
             wire__crate__api__live__bhpan__stat_bhpan_dir_impl(port, ptr, rust_vec_len, data_len)
         }
-        123 => wire__crate__api__live__homework__submit_homework_file_impl(
+        125 => wire__crate__api__live__homework__submit_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        124 => wire__crate__api__live__bhpan__suggest_bhpan_name_impl(
+        126 => wire__crate__api__live__bhpan__suggest_bhpan_name_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        125 => {
+        127 => {
             wire__crate__api__live__switch_verified_route_impl(port, ptr, rust_vec_len, data_len)
         }
-        126 => {
+        128 => {
             wire__crate__api__live__bhpan__upload_bhpan_file_impl(port, ptr, rust_vec_len, data_len)
         }
-        127 => wire__crate__api__live__upload_buffer__upload_buffer_to_bhpan_impl(
+        129 => wire__crate__api__live__upload_buffer__upload_buffer_to_bhpan_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        128 => wire__crate__api__live__upload_buffer__upload_buffer_to_cloud_print_impl(
+        130 => wire__crate__api__live__upload_buffer__upload_buffer_to_cloud_print_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        129 => wire__crate__api__live__upload_buffer__upload_buffer_to_homework_impl(
+        131 => wire__crate__api__live__upload_buffer__upload_buffer_to_homework_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        130 => wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
+        132 => wire__crate__api__live__cloud_print__upload_cloud_print_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        131 => wire__crate__api__live__homework__upload_homework_file_impl(
+        133 => wire__crate__api__live__homework__upload_homework_file_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        132 => wire__crate__api__live__verify_credential_storage_impl(
+        134 => wire__crate__api__live__verify_credential_storage_impl(
             port,
             ptr,
             rust_vec_len,
@@ -11328,17 +11472,17 @@ fn pde_ffi_dispatcher_sync_impl(
             rust_vec_len,
             data_len,
         ),
-        105 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
+        107 => wire__crate__api__reminder_planning__plan_checkin_homework_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        106 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
+        108 => wire__crate__api__reminder_planning__plan_course_task_reminders_impl(
             ptr,
             rust_vec_len,
             data_len,
         ),
-        122 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
+        124 => wire__crate__api__live__student_service_url_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -13543,6 +13687,54 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::live::evaluation::EvaluationC
     for crate::api::live::evaluation::EvaluationCourseStatusDto
 {
     fn into_into_dart(self) -> crate::api::live::evaluation::EvaluationCourseStatusDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::exercise::ExerciseCountsDto {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.credited.into_into_dart().into_dart(),
+            self.submitted.into_into_dart().into_dart(),
+            self.td.into_into_dart().into_dart(),
+            self.rewards.into_into_dart().into_dart(),
+            self.week.into_into_dart().into_dart(),
+            self.week_limit.into_into_dart().into_dart(),
+            self.target.into_into_dart().into_dart(),
+            self.total.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::exercise::ExerciseCountsDto
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::exercise::ExerciseCountsDto>
+    for crate::api::live::exercise::ExerciseCountsDto
+{
+    fn into_into_dart(self) -> crate::api::live::exercise::ExerciseCountsDto {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::live::exercise::ExerciseResponse {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.data.into_into_dart().into_dart(),
+            self.failure.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::live::exercise::ExerciseResponse
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::live::exercise::ExerciseResponse>
+    for crate::api::live::exercise::ExerciseResponse
+{
+    fn into_into_dart(self) -> crate::api::live::exercise::ExerciseResponse {
         self
     }
 }
@@ -17154,6 +17346,28 @@ impl SseEncode for crate::api::live::evaluation::EvaluationCourseStatusDto {
     }
 }
 
+impl SseEncode for crate::api::live::exercise::ExerciseCountsDto {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<u32>>::sse_encode(self.credited, serializer);
+        <Option<u32>>::sse_encode(self.submitted, serializer);
+        <Option<u32>>::sse_encode(self.td, serializer);
+        <Option<u32>>::sse_encode(self.rewards, serializer);
+        <Option<u32>>::sse_encode(self.week, serializer);
+        <Option<u32>>::sse_encode(self.week_limit, serializer);
+        <Option<u32>>::sse_encode(self.target, serializer);
+        <Option<u32>>::sse_encode(self.total, serializer);
+    }
+}
+
+impl SseEncode for crate::api::live::exercise::ExerciseResponse {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <Option<crate::api::live::exercise::ExerciseCountsDto>>::sse_encode(self.data, serializer);
+        <Option<crate::api::mirror::FailureCode>>::sse_encode(self.failure, serializer);
+    }
+}
+
 impl SseEncode for f64 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -19090,6 +19304,16 @@ impl SseEncode for Option<crate::api::live::learning::CourseResourcePageDto> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::live::learning::CourseResourcePageDto>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::live::exercise::ExerciseCountsDto> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::live::exercise::ExerciseCountsDto>::sse_encode(value, serializer);
         }
     }
 }

@@ -18,6 +18,7 @@
 - [classroom](#classroom) (3)
 - [cloud_print](#cloudprint) (2)
 - [evaluation](#evaluation) (2)
+- [exercise](#exercise) (1)
 - [finance](#finance) (1)
 - [graduate](#graduate) (3)
 - [homework](#homework) (3)
@@ -28,7 +29,7 @@
 - [library_loans](#libraryloans) (1)
 - [library_stats](#librarystats) (2)
 - [network_account](#networkaccount) (1)
-- [notices](#notices) (2)
+- [notices](#notices) (4)
 - [outcome](#outcome) (2)
 - [query_snapshots](#querysnapshots) (1)
 - [session](#session) (6)
@@ -212,6 +213,12 @@
   <sub>trait · rust/crates/ginkgo_domain/src/ports/evaluation.rs:5</sub>
     - `fn load_teaching_evaluation( &self, force_refresh: bool, ) -> Future<Result<TeachingEvaluationOutcome, AppError>>;`  <sub>:6</sub>
 
+## exercise
+
+- `pub trait ExerciseSource: Send + Sync`
+  <sub>trait · rust/crates/ginkgo_domain/src/ports/exercise.rs:2</sub>
+    - `fn exercise_counts( &self, ) -> Future<Result<ExerciseCounts, AppError>>;`  <sub>:3</sub>
+
 ## finance
 
 - `pub trait FinanceIncomeSource: Send + Sync`
@@ -350,6 +357,11 @@
     - `fn load_notices( &self, force: bool, ) -> Future<Result<NoticesOutcome, AppError>>;`  <sub>:5</sub>
 - `pub type NoticesOutcome = ReadSnapshot<Vec<crate::features::notices::Notice>>;`
   <sub>type · rust/crates/ginkgo_domain/src/ports/notices.rs:11</sub>
+- `pub enum Department`
+  <sub>enum · rust/crates/ginkgo_domain/src/ports/notices.rs:14</sub>
+- `pub trait DepartmentNoticeSource: Send + Sync`
+  <sub>trait · rust/crates/ginkgo_domain/src/ports/notices.rs:21</sub>
+    - `fn department_notices( &self, department: Department, force: bool, ) -> Future<Result<NoticesOutcome, AppError>>;`  <sub>:22</sub>
 
 ## outcome
 

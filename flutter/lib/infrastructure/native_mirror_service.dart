@@ -23,6 +23,7 @@ import 'native_cloud_print.dart';
 import 'native_command.dart';
 import 'native_evaluation.dart';
 import 'native_finance.dart';
+import 'native_exercise.dart';
 import 'native_graduate.dart';
 import 'native_homework_files.dart';
 import 'native_learning.dart';
@@ -56,6 +57,7 @@ final class NativeMirrorService
         NativeCloudPrint,
         NativeBhpan,
         NativeFinance,
+        NativeExercise,
         NativeNetworkAccount,
         NativeEvaluation,
         NativeLearningSnapshots,

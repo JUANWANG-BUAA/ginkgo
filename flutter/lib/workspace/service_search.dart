@@ -5,15 +5,16 @@ import 'package:ginkgo_mirror/workspace/workspace_types.dart';
 import 'package:ginkgo_mirror/widgets/school_links.dart';
 
 enum ServiceArea {
-  academic('学业'),
-  books('图书与借阅'),
-  spaces('空间资源'),
-  campus('校园生活'),
-  information('资讯与就业'),
-  support('健康／网络／办事');
+  daily('日常事务', '日常'),
+  academic('学业', '学业'),
+  spaces('空间与借阅', '空间'),
+  campus('校园生活', '校园'),
+  information('资讯与就业', '资讯'),
+  support('健康／网络／办事', '支持');
 
-  const ServiceArea(this.label);
+  const ServiceArea(this.label, this.shortLabel);
   final String label;
+  final String shortLabel;
 }
 
 /// Metadata refers to the existing navigation destination, not a second page factory.
@@ -97,27 +98,29 @@ List<ServiceDescriptor> searchableServices(
   ),
 ];
 
+/// Browsing and local search must classify the same destination identically.
+ServiceArea serviceArea(WorkspaceDestination destination) {
+  if (const {
+    'notices',
+    'career-events',
+    'campus-activities',
+  }.contains(destination.id)) {
+    return ServiceArea.information;
+  }
+  return switch (destination.section) {
+    WorkspaceSection.workbench => ServiceArea.daily,
+    WorkspaceSection.academics => ServiceArea.academic,
+    WorkspaceSection.spaces => ServiceArea.spaces,
+    WorkspaceSection.campus => ServiceArea.campus,
+    null => ServiceArea.support,
+  };
+}
+
 ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
   final id = destination.id;
   return ServiceDescriptor(
     destination: destination,
-    area: id == 'settings' || id == 'network-diagnostics'
-        ? ServiceArea.support
-        : switch (id) {
-            'library-loans' => ServiceArea.books,
-            'library' || 'cloud-print' || 'cgyy' || 'classroom' =>
-              ServiceArea.spaces,
-            'campus-card' ||
-            'bhpan' ||
-            'finance-incomes' ||
-            'shuttle' ||
-            'tasks' => ServiceArea.campus,
-            'network-account' => ServiceArea.support,
-            'notices' ||
-            'career-events' ||
-            'campus-activities' => ServiceArea.information,
-            _ => ServiceArea.academic,
-          },
+    area: serviceArea(destination),
     aliases: id == 'settings'
         ? const ['账号与设置', '账户', '偏好', '外观', '隐私']
         : switch (id) {
@@ -141,7 +144,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'homework' => const ['作业', '截止'],
             'teaching-evaluation' => const ['评教', '学评教', '问卷'],
             'library' => const ['查书', '书目', '馆藏', '座位', '选座'],
-            'library-loans' => const ['借书', '借阅', '还书'],
+            'library-loans' => const ['图书与借阅', '借书', '借阅', '还书'],
             'cloud-print' => const ['云打印', '打印', '自助打印', '文印', '图书馆打印', '上传打印'],
             'shuttle' => const ['校车', '班车', '摆渡车'],
             'classroom' => const ['空教室', '自习'],
@@ -150,7 +153,16 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'network-account' => const ['网费', '流量', '校园网', '网络账户'],
             'bhpan' => const ['北航云盘', '云盘', '网盘', 'bhpan', '文件', '分享链接', '秒传'],
             'finance-incomes' => const ['财务', '助研', '津贴', '助学金', '劳务费'],
-            'notices' => const ['通知', '公告'],
+            'exercise' => const ['阳光', 'TD', '体锻', '体育', '打卡', '课外锻炼'],
+            'notices' => const [
+              '通知',
+              '公告',
+              '教务部',
+              '学生中心',
+              '体育部',
+              '研究生院',
+              '新闻网',
+            ],
             'career-events' => const ['就业', '宣讲', '双选会', '招聘'],
             'campus-activities' => const ['讲座', '学术', '演出', '学术文化'],
             'checkin' => const ['签到', '打卡'],
@@ -169,6 +181,8 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
             'campus-card' => '查看校园卡余额',
             'network-account' => '查看网费余额与校园网流量',
             'bhpan' => '浏览个人与共享文档库、全盘搜索、上传下载、打开分享与直印',
+            'exercise' => '查看阳光认定、TD 线与赛事奖励次数',
+            'notices' => '汇总教务、研究生、学生服务、体育和学校公告',
             'finance-incomes' => '查看助研津贴、助学金与劳务费记录',
             'teaching-evaluation' => '查看本学期课程评教进度',
             'academic' => '按身份自动进入本科或研究生教务中心',
@@ -178,6 +192,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
           },
     sensitivity: switch (id) {
       'campus-card' ||
+      'exercise' ||
       'finance-incomes' ||
       'network-account' ||
       'library-loans' ||
@@ -192,6 +207,7 @@ ServiceDescriptor _destinationDescriptor(WorkspaceDestination destination) {
     cachePolicy: id == 'settings'
         ? '本机数据'
         : id == 'campus-card' ||
+              id == 'exercise' ||
               id == 'finance-incomes' ||
               id == 'network-account' ||
               id == 'library-loans' ||
@@ -245,19 +261,31 @@ class ServiceSearchContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showResults = query.trim().isNotEmpty;
-    final matches = searchableServices(destinations)
-        .where((entry) => entry.matches(query))
-        .toList();
+    final matches = !showResults
+        ? const <ServiceDescriptor>[]
+        : searchableServices(destinations)
+              .where((entry) => entry.matches(query))
+              .toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: GinkgoSpacing.edgeInsetsCard,
-          child: CupertinoSearchTextField(
-            key: const Key('service-search'),
-            controller: controller,
-            placeholder: '搜索服务名称或别名',
-            onChanged: onChanged,
+          padding: const EdgeInsets.fromLTRB(
+            GinkgoSpacing.pageInset,
+            GinkgoSpacing.md,
+            GinkgoSpacing.pageInset,
+            GinkgoSpacing.xs,
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              minHeight: GinkgoSpacing.touchTarget,
+            ),
+            child: CupertinoSearchTextField(
+              key: const Key('service-search'),
+              controller: controller,
+              placeholder: '搜索服务，如 TD、选课、校车',
+              onChanged: onChanged,
+            ),
           ),
         ),
         if (showResults && matches.isEmpty)

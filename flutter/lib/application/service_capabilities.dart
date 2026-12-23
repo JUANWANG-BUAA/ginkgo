@@ -1,3 +1,5 @@
+import 'package:ginkgo_mirror/application/notices.dart';
+import 'package:ginkgo_mirror/application/exercise.dart';
 import 'package:ginkgo_mirror/application/auth_challenge.dart';
 import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/application/campus_activities.dart';
@@ -40,6 +42,8 @@ class ServiceCapabilities {
     this.cloudPrint,
     this.bhpan,
     this.campusCard,
+    this.exercise,
+    this.departmentNotices,
     this.financeIncome,
     this.networkAccount,
     this.teachingEvaluation,
@@ -71,6 +75,8 @@ class ServiceCapabilities {
     cloudPrint: service is CloudPrintGateway ? service : null,
     bhpan: service is BhpanGateway ? service : null,
     campusCard: service is CampusCardGateway ? service : null,
+    exercise: service is ExerciseGateway ? service : null,
+    departmentNotices: service is DepartmentNoticesGateway ? service : null,
     financeIncome: service is FinanceIncomeGateway ? service : null,
     networkAccount: service is NetworkAccountGateway ? service : null,
     teachingEvaluation: service is TeachingEvaluationGateway ? service : null,
@@ -102,6 +108,8 @@ class ServiceCapabilities {
   final CloudPrintGateway? cloudPrint;
   final BhpanGateway? bhpan;
   final CampusCardGateway? campusCard;
+  final ExerciseGateway? exercise;
+  final DepartmentNoticesGateway? departmentNotices;
   final FinanceIncomeGateway? financeIncome;
   final NetworkAccountGateway? networkAccount;
   final TeachingEvaluationGateway? teachingEvaluation;
@@ -133,6 +141,8 @@ class ServiceCapabilities {
           cloudPrint == other.cloudPrint &&
           bhpan == other.bhpan &&
           campusCard == other.campusCard &&
+          exercise == other.exercise &&
+          departmentNotices == other.departmentNotices &&
           financeIncome == other.financeIncome &&
           networkAccount == other.networkAccount &&
           teachingEvaluation == other.teachingEvaluation &&
@@ -160,6 +170,8 @@ class ServiceCapabilities {
     cloudPrint,
     bhpan,
     campusCard,
+    exercise,
+    departmentNotices,
     financeIncome,
     networkAccount,
     teachingEvaluation,

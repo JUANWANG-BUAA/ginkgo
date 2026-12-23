@@ -16,6 +16,7 @@
 - [features/today/today_exam_section.dart](#featurestodaytodayexamsectiondart) (1)
 - [features/today/today_grade_notice_banner.dart](#featurestodaytodaygradenoticebannerdart) (1)
 - [features/today/today_homework_section.dart](#featurestodaytodayhomeworksectiondart) (2)
+- [features/today/today_notices_section.dart](#featurestodaytodaynoticessectiondart) (1)
 - [features/today/today_page.dart](#featurestodaytodaypagedart) (1)
 - [features/today/today_page_actions.dart](#featurestodaytodaypageactionsdart) (2)
 - [features/today/today_page_header.dart](#featurestodaytodaypageheaderdart) (3)
@@ -88,9 +89,9 @@
 ## features/today/today_exam_section.dart
 
 - `class TodayExamSection extends StatefulWidget`
-  <sub>class · features/today/today_exam_section.dart:13</sub>
-    - `const TodayExamSection({ super.key, required this.service, required this.now, this.refreshToken = 0, this.onOpen, this.onVisibilityChanged, this.onWeekNumberChanged, });`  <sub>:14</sub>
-    - `State<TodayExamSection> createState() => …`  <sub>:32</sub>
+  <sub>class · features/today/today_exam_section.dart:14</sub>
+    - `const TodayExamSection({ super.key, required this.service, required this.now, this.refreshToken = 0, this.onOpen, this.onVisibilityChanged, this.onWeekNumberChanged, });`  <sub>:15</sub>
+    - `State<TodayExamSection> createState() => …`  <sub>:33</sub>
 
 ## features/today/today_grade_notice_banner.dart
 
@@ -111,13 +112,20 @@
     - `const TodayHomeworkSection({ super.key, required this.section, this.summary, required this.onRetry, this.onOpen, this.onOpenItem, this.now, });`  <sub>:48</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:67</sub>
 
+## features/today/today_notices_section.dart
+
+- `class TodayNoticesSection extends StatefulWidget` — Public notices never block the dashboard or schedule personal alerts.
+  <sub>class · features/today/today_notices_section.dart:12</sub>
+    - `const TodayNoticesSection({ super.key, required this.news, required this.departments, required this.now, required this.refreshToken, required this.open, });`  <sub>:13</sub>
+    - `State<TodayNoticesSection> createState() => …`  <sub>:27</sub>
+
 ## features/today/today_page.dart
 
 - `class TodayPage extends StatefulWidget`
-  <sub>class · features/today/today_page.dart:38</sub>
-    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:39</sub>
-    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:63</sub>
-    - `State<TodayPage> createState() => …`  <sub>:65</sub>
+  <sub>class · features/today/today_page.dart:39</sub>
+    - `const TodayPage({ super.key, required this.service, required this.fileActions, this.verifiedRoute, this.accountName, this.accountId, this.storageRoot, this.now, this.onOpenFeature, });`  <sub>:40</sub>
+    - `final DateTime Function()? now;` — An instant, converted to Beijing wall time for presentation.  <sub>:64</sub>
+    - `State<TodayPage> createState() => …`  <sub>:66</sub>
 
 ## features/today/today_page_actions.dart
 
@@ -160,9 +168,8 @@
 ## features/today/today_tasks_section.dart
 
 - `class TodayTasksSnapshot`
-  <sub>class · features/today/today_tasks_section.dart:16</sub>
-    - `const TodayTasksSnapshot(this.items, this.loadedAt);`  <sub>:17</sub>
+  <sub>class · features/today/today_tasks_section.dart:15</sub>
 - `class TodayTasksSection extends StatelessWidget`
   <sub>class · features/today/today_tasks_section.dart:22</sub>
-    - `const TodayTasksSection({ super.key, required this.section, required this.now, required this.onRetry, required this.onOpen, this.visibleHomeworkIds = const {}, });`  <sub>:23</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:38</sub>
+    - `const TodayTasksSection({ super.key, required this.section, required this.now, required this.onRetry, required this.onOpen, this.visibleHomeworkIds = const {}, this.groups, });`  <sub>:23</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:40</sub>

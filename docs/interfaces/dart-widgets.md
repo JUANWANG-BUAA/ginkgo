@@ -20,6 +20,7 @@
 - [widgets/desktop_split_pane.dart](#widgetsdesktopsplitpanedart) (2)
 - [widgets/diagnostic_hints.dart](#widgetsdiagnostichintsdart) (1)
 - [widgets/feature_intro.dart](#widgetsfeatureintrodart) (2)
+- [widgets/filter_choices.dart](#widgetsfilterchoicesdart) (1)
 - [widgets/ginkgo_activity.dart](#widgetsginkgoactivitydart) (1)
 - [widgets/ginkgo_button.dart](#widgetsginkgobuttondart) (1)
 - [widgets/ginkgo_icon_button.dart](#widgetsginkgoiconbuttondart) (1)
@@ -104,13 +105,13 @@
 
 - `class AppleRefreshPageHeader extends StatelessWidget`
   <sub>class · widgets/apple_page_chrome.dart:8</sub>
-    - `const AppleRefreshPageHeader({ super.key, required this.title, required this.subtitle, required this.icon, this.leading, this.section = '空间资源', this.refreshLabel, this.busy = false, this.onRefresh, this.refreshKey, });`  <sub>:9</sub>
-    - `final Future<void> Function()? onRefresh;`  <sub>:29</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:36</sub>
+    - `const AppleRefreshPageHeader({ super.key, required this.title, required this.subtitle, required this.icon, this.leading, this.section = '空间资源', this.refreshLabel, this.busy = false, this.onRefresh, this.refreshKey, this.fitTitle = false, });`  <sub>:9</sub>
+    - `final Future<void> Function()? onRefresh;`  <sub>:30</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:40</sub>
 - `class AppleStatusSection extends StatelessWidget`
-  <sub>class · widgets/apple_page_chrome.dart:67</sub>
-    - `const AppleStatusSection({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.animateSize = true, });`  <sub>:68</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:86</sub>
+  <sub>class · widgets/apple_page_chrome.dart:77</sub>
+    - `const AppleStatusSection({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.animateSize = true, });`  <sub>:78</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:96</sub>
 
 ## widgets/apple_surfaces.dart
 
@@ -208,6 +209,15 @@
   <sub>class · widgets/feature_intro.dart:56</sub>
     - `const FeatureSectionTitle( this.title, { super.key, required this.icon, this.color, });`  <sub>:57</sub>
     - `Widget build(BuildContext context) => …`  <sub>:67</sub>
+
+## widgets/filter_choices.dart
+
+- `class FilterChoices<T> extends StatelessWidget` — A compact single choice for short Chinese labels. Keep all sources visible,
+  <sub>class · widgets/filter_choices.dart:8</sub>
+    - `const FilterChoices({ super.key, required this.values, required this.selected, required this.label, required this.itemKey, required this.onChanged, });`  <sub>:9</sub>
+    - `final String Function(T) label;`  <sub>:20</sub>
+    - `final Key Function(T) itemKey;`  <sub>:21</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:25</sub>
 
 ## widgets/ginkgo_activity.dart
 

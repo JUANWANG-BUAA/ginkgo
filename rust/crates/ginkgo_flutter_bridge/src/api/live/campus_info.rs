@@ -72,6 +72,20 @@ pub async fn load_notices(force_refresh: bool) -> NoticesResponse {
     notices_response(result)
 }
 
+pub async fn load_department_notices(department: String, force_refresh: bool) -> NoticesResponse {
+    use ginkgo_core::application::Department;
+    let board = match department.as_str() {
+        "academic" => Department::Academic,
+        "graduate" => Department::Graduate,
+        "students" => Department::Students,
+        "sports" => Department::Sports,
+        _ => return notices_response(Err(AppError::invalid())),
+    };
+    notices_response(
+        with_public_read(|public| public.department_notices(board, force_refresh)).await,
+    )
+}
+
 fn notices_response(
     result: Result<ginkgo_core::application::NoticesOutcome, AppError>,
 ) -> NoticesResponse {

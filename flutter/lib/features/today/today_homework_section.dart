@@ -80,6 +80,7 @@ class TodayHomeworkSection extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final visible = view.visible;
+    final needsReview = data?.rolesComplete != true || unknown > 0;
     return TodayVisualSection(
       key: const Key('today-homework'),
       header: TodaySectionHeader(
@@ -130,23 +131,23 @@ class TodayHomeworkSection extends StatelessWidget {
                         : '打开作业查看完整结果',
                     onTap: onOpen,
                   ),
-                if (pending.isNotEmpty &&
-                    (data.rolesComplete == false || unknown > 0))
+                if (pending.isNotEmpty && needsReview)
                   TodayActionRow(
                     summary: true,
-                    title: data.rolesComplete == false ? '作业结果不完整' : '作业状态尚未确认',
+                    title: data.rolesComplete == false
+                        ? '作业结果不完整'
+                        : unknown > 0
+                        ? '作业状态尚未确认'
+                        : '作业范围待确认',
                     subtitle: [
                       if (unknown > 0) '$unknown 项状态待确认',
-                      if (data.rolesComplete == false) '课程身份范围未全部核对',
+                      if (data.rolesComplete != true) '课程身份范围未全部核对',
                       '进入作业复核',
                     ].join(' · '),
                     onTap: onOpen,
                   ),
                 for (var i = 0; i < visible.length; i++) ...[
-                  if (i > 0 ||
-                      (pending.isNotEmpty &&
-                          (data.rolesComplete == false || unknown > 0)))
-                    const TodayVisualDivider(),
+                  if (i > 0 || needsReview) const TodayVisualDivider(),
                   GinkgoProgressiveRow(
                     key: Key('today-homework-item-${visible[i].id}'),
                     emphasized: i == 0,

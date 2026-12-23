@@ -9,6 +9,7 @@ pub fn official_url(id: &str) -> Option<String> {
         "official-network-guide" => "https://nic.buaa.edu.cn/fwzn.htm",
         "official-evaluation" => "https://spoc.buaa.edu.cn/pjxt/",
         "official-cloud-print" => "https://print.lib.buaa.edu.cn/client/new/cprintPc/cprint.html",
+        "official-exercise" => "https://ygdk.buaa.edu.cn/",
         "official-bhpan" => "https://bhpan.buaa.edu.cn/anyshare/zh-cn/portal",
         _ => return None,
     };
@@ -29,6 +30,7 @@ mod tests {
             "official-network-guide",
             "official-evaluation",
             "official-cloud-print",
+            "official-exercise",
             "official-bhpan",
         ] {
             let url = official_url(id).expect("known destination");

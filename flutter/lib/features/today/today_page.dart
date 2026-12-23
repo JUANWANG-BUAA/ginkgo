@@ -34,6 +34,7 @@ import 'today_page_header.dart';
 import 'today_status_strip.dart';
 import 'today_tasks_section.dart';
 import 'today_exam_section.dart';
+import 'today_notices_section.dart';
 
 class TodayPage extends StatefulWidget {
   const TodayPage({
@@ -109,7 +110,7 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
           if (_lastActiveDate != _dateKey(_now)) {
             onClockChanged();
           } else {
-            unawaited(_loadTasks());
+            unawaited(_loadTasks(afterEdit: true));
           }
         }
       });
@@ -284,13 +285,17 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
   Future<String> _tasksRoot() async =>
       widget.storageRoot ?? await TaskStorageScope.read(context)();
 
-  Future<void> _loadTasks() {
+  Future<void> _loadTasks({bool afterEdit = false}) {
     final service = widget.service;
-    return tasks.refresh(() async {
-      final root = await _tasksRoot();
-      final items = await editLocalTasks(service, root: root, action: 'load');
-      return SectionResult(value: TodayTasksSnapshot(items, _now));
-    }, fallbackError: '无法读取个人待办，请重试。');
+    return tasks.refresh(
+      () async {
+        final root = await _tasksRoot();
+        final items = await editLocalTasks(service, root: root, action: 'load');
+        return SectionResult(value: TodayTasksSnapshot(items, _now));
+      },
+      fallbackError: '无法读取个人待办，请重试。',
+      force: afterEdit,
+    );
   }
 
   Future<void> _openTasks(String? id) {
@@ -302,7 +307,7 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
       storageRoot: widget.storageRoot,
       taskId: id,
       isCurrent: () => mounted && generation == _generation,
-      reload: _loadTasks,
+      reload: () => _loadTasks(afterEdit: true),
       onFailure: (message) {
         tasks.error = message;
         _changed();
@@ -319,7 +324,7 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
       storageRoot: widget.storageRoot,
       item: item,
       isCurrent: () => mounted && generation == _generation,
-      reload: _loadTasks,
+      reload: () => _loadTasks(afterEdit: true),
       onFailure: (message) {
         tasks.error = message;
         _changed();
@@ -488,9 +493,18 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
       visibility,
       now,
     );
+    final taskGroups = tasks.value?.agenda.at(now);
+    final taskDeadline = taskGroups?.nextDeadline;
+    final homeworkDeadline = homeworkCutoff(
+      homeworkSummary.pending.firstOrNull?.dueAt,
+    );
     watchSchoolClock(
       now,
-      deadline: homeworkCutoff(homeworkSummary.pending.firstOrNull?.dueAt),
+      deadline:
+          homeworkDeadline == null ||
+              (taskDeadline != null && taskDeadline.isBefore(homeworkDeadline))
+          ? taskDeadline
+          : homeworkDeadline,
     );
     final homeworkSection = TodayHomeworkSection(
       summary: homeworkSummary,
@@ -504,6 +518,7 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
     );
     final tasksSection = TodayTasksSection(
       section: tasks,
+      groups: taskGroups,
       now: now,
       visibleHomeworkIds: homeworkSummary.visible
           .map((item) => item.id)
@@ -560,6 +575,17 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
                     tasksSection,
                     if (allQuiet) allQuietView,
                   ],
+                  if (!splitDesktop && widget.onOpenFeature != null)
+                    if (ServiceCapabilities.resolve(widget.service)
+                            .departmentNotices
+                        case final boards?)
+                      TodayNoticesSection(
+                        news: widget.service,
+                        departments: boards,
+                        now: now,
+                        refreshToken: examRefreshToken,
+                        open: () => widget.onOpenFeature!('notices'),
+                      ),
                   SizedBox(height: bottomClearance),
                 ],
               ),

@@ -19,6 +19,7 @@
 - [classroom](#classroom) (11)
 - [cloud_print](#cloudprint) (19)
 - [evaluation](#evaluation) (3)
+- [exercise](#exercise) (3)
 - [finance](#finance) (2)
 - [grades](#grades) (4)
 - [graduate](#graduate) (4)
@@ -34,7 +35,7 @@
 - [reminders](#reminders) (8)
 - [schedule](#schedule) (9)
 - [shuttle](#shuttle) (4)
-- [tasks](#tasks) (8)
+- [tasks](#tasks) (9)
 - [today](#today) (1)
 - [updates](#updates) (2)
 
@@ -525,6 +526,22 @@
     - `term: Option<String>`  <sub>:22</sub>
     - `courses: Vec<EvaluationCourseItem>`  <sub>:23</sub>
 
+## exercise
+
+- `pub struct ExerciseCounts` — Counts from the selected sports category only. Missing is never zero.
+  <sub>struct · rust/crates/ginkgo_domain/src/features/exercise.rs:3</sub>
+    - `credited: Option<u32>`  <sub>:4</sub>
+    - `submitted: Option<u32>`  <sub>:5</sub>
+    - `td: Option<u32>`  <sub>:6</sub>
+    - `rewards: Option<u32>`  <sub>:7</sub>
+    - `week: Option<u32>`  <sub>:8</sub>
+    - `week_limit: Option<u32>`  <sub>:9</sub>
+    - `term_target: Option<u32>`  <sub>:10</sub>
+- `pub fn total(&self) -> Option<u32> {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/exercise.rs:13</sub>
+- `pub fn capped_week(&self) -> Option<u32> {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/exercise.rs:18</sub>
+
 ## finance
 
 - `pub struct FinanceIncomeEntry`
@@ -602,90 +619,90 @@
 - `pub fn parse_school_deadline(text: &str) -> Option<DateTime<chrono_tz::Tz>> {…}` — Parse a school deadline string into Asia/Shanghai wall instant.
   <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:25</sub>
 - `pub fn classify_deadline( due_at: Option<&str>, beijing_now: DateTime<chrono_tz::Tz>, ) -> HomeworkDeadlineStatus {…}` — Classify a homework deadline against Beijing wall clock time.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:70</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:73</sub>
 - `pub fn is_homework_overdue(due_at: Option<&str>, beijing_now: DateTime<chrono_tz::Tz>) -> bool {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:118</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:121</sub>
 - `pub struct HomeworkItem`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:124</sub>
-    - `course_role: Option<String>`  <sub>:126</sub>
-    - `id: String`  <sub>:127</sub>
-    - `course_id: Option<String>`  <sub>:128</sub>
-    - `course_name: String`  <sub>:129</sub>
-    - `teacher_name: Option<String>`  <sub>:131</sub>
-    - `title: String`  <sub>:132</sub>
-    - `published_at: Option<String>`  <sub>:133</sub>
-    - `due_at: Option<String>`  <sub>:134</sub>
-    - `status: HomeworkStatus`  <sub>:135</sub>
-    - `status_detail: Option<String>`  <sub>:136</sub>
-    - `score: Option<String>`  <sub>:137</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:127</sub>
+    - `course_role: Option<String>`  <sub>:129</sub>
+    - `id: String`  <sub>:130</sub>
+    - `course_id: Option<String>`  <sub>:131</sub>
+    - `course_name: String`  <sub>:132</sub>
+    - `teacher_name: Option<String>`  <sub>:134</sub>
+    - `title: String`  <sub>:135</sub>
+    - `published_at: Option<String>`  <sub>:136</sub>
+    - `due_at: Option<String>`  <sub>:137</sub>
+    - `status: HomeworkStatus`  <sub>:138</sub>
+    - `status_detail: Option<String>`  <sub>:139</sub>
+    - `score: Option<String>`  <sub>:140</sub>
 - `pub struct HomeworkPage`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:142</sub>
-    - `page_num: i32`  <sub>:143</sub>
-    - `pages: Option<i32>`  <sub>:144</sub>
-    - `has_next: Option<bool>`  <sub>:145</sub>
-    - `items: Vec<HomeworkItem>`  <sub>:146</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:145</sub>
+    - `page_num: i32`  <sub>:146</sub>
+    - `pages: Option<i32>`  <sub>:147</sub>
+    - `has_next: Option<bool>`  <sub>:148</sub>
+    - `items: Vec<HomeworkItem>`  <sub>:149</sub>
 - `pub struct HomeworkData`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:150</sub>
-    - `term_code: String`  <sub>:151</sub>
-    - `term_name: String`  <sub>:152</sub>
-    - `items: Vec<HomeworkItem>`  <sub>:153</sub>
-    - `roles_complete: bool`  <sub>:154</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:153</sub>
+    - `term_code: String`  <sub>:154</sub>
+    - `term_name: String`  <sub>:155</sub>
+    - `items: Vec<HomeworkItem>`  <sub>:156</sub>
+    - `roles_complete: bool`  <sub>:157</sub>
 - `pub struct HomeworkDetail`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:159</sub>
-    - `source_url: Option<String>` — Validated browser destination supplied by the provider, independent of the UI.  <sub>:162</sub>
-    - `content: Option<String>`  <sub>:163</sub>
-    - `published_at: Option<String>`  <sub>:164</sub>
-    - `due_at: Option<String>`  <sub>:165</sub>
-    - `score: Option<String>`  <sub>:166</sub>
-    - `status: HomeworkStatus`  <sub>:167</sub>
-    - `status_detail: Option<String>`  <sub>:168</sub>
-    - `submitted_at: Option<String>`  <sub>:169</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:162</sub>
+    - `source_url: Option<String>` — Validated browser destination supplied by the provider, independent of the UI.  <sub>:165</sub>
+    - `content: Option<String>`  <sub>:166</sub>
+    - `published_at: Option<String>`  <sub>:167</sub>
+    - `due_at: Option<String>`  <sub>:168</sub>
+    - `score: Option<String>`  <sub>:169</sub>
+    - `status: HomeworkStatus`  <sub>:170</sub>
+    - `status_detail: Option<String>`  <sub>:171</sub>
+    - `submitted_at: Option<String>`  <sub>:172</sub>
 - `pub const HOMEWORK_FILE_LIMIT: usize = 20 * 1024 * 1024;`
-  <sub>const · rust/crates/ginkgo_domain/src/features/homework.rs:172</sub>
+  <sub>const · rust/crates/ginkgo_domain/src/features/homework.rs:175</sub>
 - `pub struct HomeworkAttachment`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:176</sub>
-    - `id: String`  <sub>:177</sub>
-    - `name: String`  <sub>:178</sub>
-    - `kind: String`  <sub>:179</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:179</sub>
+    - `id: String`  <sub>:180</sub>
+    - `name: String`  <sub>:181</sub>
+    - `kind: String`  <sub>:182</sub>
 - `pub struct HomeworkWorkspace`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:184</sub>
-    - `assignment_id: String`  <sub>:185</sub>
-    - `allowed_methods: Vec<String>`  <sub>:186</sub>
-    - `allowed_extensions: Vec<String>`  <sub>:187</sub>
-    - `submission_limit: Option<u32>`  <sub>:188</sub>
-    - `submitted_count: Option<u32>`  <sub>:189</sub>
-    - `returned: bool`  <sub>:190</sub>
-    - `submitted_text: Option<String>`  <sub>:191</sub>
-    - `feedback: Option<String>`  <sub>:192</sub>
-    - `attachments: Vec<HomeworkAttachment>`  <sub>:193</sub>
-    - `can_submit_file: bool`  <sub>:194</sub>
-    - `blocked_reason: Option<String>`  <sub>:195</sub>
-    - `file_limit_bytes: u64`  <sub>:196</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:187</sub>
+    - `assignment_id: String`  <sub>:188</sub>
+    - `allowed_methods: Vec<String>`  <sub>:189</sub>
+    - `allowed_extensions: Vec<String>`  <sub>:190</sub>
+    - `submission_limit: Option<u32>`  <sub>:191</sub>
+    - `submitted_count: Option<u32>`  <sub>:192</sub>
+    - `returned: bool`  <sub>:193</sub>
+    - `submitted_text: Option<String>`  <sub>:194</sub>
+    - `feedback: Option<String>`  <sub>:195</sub>
+    - `attachments: Vec<HomeworkAttachment>`  <sub>:196</sub>
+    - `can_submit_file: bool`  <sub>:197</sub>
+    - `blocked_reason: Option<String>`  <sub>:198</sub>
+    - `file_limit_bytes: u64`  <sub>:199</sub>
 - `pub struct HomeworkUploadReceipt`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:201</sub>
-    - `handle: String`  <sub>:202</sub>
-    - `file_name: String`  <sub>:203</sub>
-    - `size: u64`  <sub>:204</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:204</sub>
+    - `handle: String`  <sub>:205</sub>
+    - `file_name: String`  <sub>:206</sub>
+    - `size: u64`  <sub>:207</sub>
 - `pub struct HomeworkDownload`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:207</sub>
-    - `name: String`  <sub>:208</sub>
-    - `bytes: Vec<u8>`  <sub>:209</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:210</sub>
+    - `name: String`  <sub>:211</sub>
+    - `bytes: Vec<u8>`  <sub>:212</sub>
 - `pub fn validate_homework_file(name: &str, size: usize) -> Result<(), AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:212</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/homework.rs:215</sub>
 - `pub enum HomeworkCapabilityState` — Evidence about one homework capability, not a claim of a real submitted write.
-  <sub>enum · rust/crates/ginkgo_domain/src/features/homework.rs:229</sub>
+  <sub>enum · rust/crates/ginkgo_domain/src/features/homework.rs:232</sub>
 - `pub struct HomeworkCapabilityEvidence`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:240</sub>
-    - `capability: String`  <sub>:241</sub>
-    - `state: HomeworkCapabilityState`  <sub>:242</sub>
-    - `reason: String`  <sub>:243</sub>
-    - `evidence: String`  <sub>:244</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:243</sub>
+    - `capability: String`  <sub>:244</sub>
+    - `state: HomeworkCapabilityState`  <sub>:245</sub>
+    - `reason: String`  <sub>:246</sub>
+    - `evidence: String`  <sub>:247</sub>
 - `pub struct HomeworkPendingSubmission`
-  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:249</sub>
-    - `handle: String`  <sub>:250</sub>
-    - `assignment_id: String`  <sub>:251</sub>
-    - `file_name: String`  <sub>:252</sub>
-    - `size: u64`  <sub>:253</sub>
+  <sub>struct · rust/crates/ginkgo_domain/src/features/homework.rs:252</sub>
+    - `handle: String`  <sub>:253</sub>
+    - `assignment_id: String`  <sub>:254</sub>
+    - `file_name: String`  <sub>:255</sub>
+    - `size: u64`  <sub>:256</sub>
 
 ## learning
 
@@ -1101,11 +1118,13 @@
 - `pub fn validate(title: &str, due: &str) -> Result<(), AppError> {…}`
   <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:53</sub>
 - `pub fn compare_due(left: &str, right: &str) -> Ordering {…}` — Compare validated deadlines chronologically, with missing deadlines last.
-  <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:136</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:141</sub>
+- `pub fn sort_for_display(tasks: &mut [Task]) {…}` — Only sort the returned snapshot. Parse each sort key at most once.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:146</sub>
 - `pub fn parse(value: serde_json::Value) -> Result<Vec<Task>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:148</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:150</sub>
 - `pub fn parse_bytes(bytes: &[u8]) -> Result<Vec<Task>, AppError> {…}` — Decode persisted bytes directly so duplicate object fields are rejected,
-  <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:155</sub>
+  <sub>fn · rust/crates/ginkgo_domain/src/features/tasks.rs:157</sub>
 
 ## today
 

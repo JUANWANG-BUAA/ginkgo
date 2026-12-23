@@ -15,6 +15,14 @@ Future<NoticesResponse> loadNotices({required bool forceRefresh}) => RustLib
     .api
     .crateApiLiveCampusInfoLoadNotices(forceRefresh: forceRefresh);
 
+Future<NoticesResponse> loadDepartmentNotices({
+  required String department,
+  required bool forceRefresh,
+}) => RustLib.instance.api.crateApiLiveCampusInfoLoadDepartmentNotices(
+  department: department,
+  forceRefresh: forceRefresh,
+);
+
 /// The demo campus data is the same typed value the native adapter produces,
 /// so the demo never has to encode JSON for the reader to decode it again.
 Future<NoticesResponse> loadDemoNotices() =>

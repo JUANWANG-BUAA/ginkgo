@@ -1,3 +1,4 @@
+import 'package:ginkgo_mirror/features/exercise/exercise_page.dart';
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/features/academic/academic_hub_page.dart';
@@ -322,11 +323,25 @@ final List<WorkspaceDestination> workspaceDestinations = List.unmodifiable([
         FinancePage(gateway: context.capabilities.financeIncome),
   ),
   WorkspaceDestination(
+    id: 'exercise',
+    title: '阳光打卡与 TD',
+    icon: CupertinoIcons.sun_max_fill,
+    section: WorkspaceSection.campus,
+    build: (context) => ExercisePage(
+      gateway: context.capabilities.exercise,
+      officialLinks: context.capabilities.studentServiceLinks,
+      demo: context.service.isDemo,
+    ),
+  ),
+  WorkspaceDestination(
     id: 'notices',
     title: '校园通知',
     icon: CupertinoIcons.news_solid,
     section: WorkspaceSection.campus,
-    build: (context) => NoticesPage(service: context.service),
+    build: (context) => NoticesPage(
+      service: context.service,
+      departments: context.capabilities.departmentNotices,
+    ),
   ),
   WorkspaceDestination(
     id: 'career-events',

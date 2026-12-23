@@ -14,6 +14,7 @@ import 'api/live/checkin.dart';
 import 'api/live/classroom.dart';
 import 'api/live/cloud_print.dart';
 import 'api/live/evaluation.dart';
+import 'api/live/exercise.dart';
 import 'api/live/finance.dart';
 import 'api/live/graduate.dart';
 import 'api/live/homework.dart';
@@ -263,6 +264,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DemoScope dco_decode_box_autoadd_demo_scope(dynamic raw);
+
+  @protected
+  ExerciseCountsDto dco_decode_box_autoadd_exercise_counts_dto(dynamic raw);
 
   @protected
   double dco_decode_box_autoadd_f_64(dynamic raw);
@@ -580,6 +584,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   EvaluationCourseStatusDto dco_decode_evaluation_course_status_dto(
     dynamic raw,
   );
+
+  @protected
+  ExerciseCountsDto dco_decode_exercise_counts_dto(dynamic raw);
+
+  @protected
+  ExerciseResponse dco_decode_exercise_response(dynamic raw);
 
   @protected
   double dco_decode_f_64(dynamic raw);
@@ -1186,6 +1196,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExerciseCountsDto? dco_decode_opt_box_autoadd_exercise_counts_dto(
+    dynamic raw,
+  );
+
+  @protected
   double? dco_decode_opt_box_autoadd_f_64(dynamic raw);
 
   @protected
@@ -1711,6 +1726,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DemoScope sse_decode_box_autoadd_demo_scope(SseDeserializer deserializer);
 
   @protected
+  ExerciseCountsDto sse_decode_box_autoadd_exercise_counts_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double sse_decode_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
@@ -2108,6 +2128,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   EvaluationCourseStatusDto sse_decode_evaluation_course_status_dto(
     SseDeserializer deserializer,
   );
+
+  @protected
+  ExerciseCountsDto sse_decode_exercise_counts_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  ExerciseResponse sse_decode_exercise_response(SseDeserializer deserializer);
 
   @protected
   double sse_decode_f_64(SseDeserializer deserializer);
@@ -2914,6 +2942,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  ExerciseCountsDto? sse_decode_opt_box_autoadd_exercise_counts_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   double? sse_decode_opt_box_autoadd_f_64(SseDeserializer deserializer);
 
   @protected
@@ -3560,6 +3593,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_box_autoadd_exercise_counts_dto(
+    ExerciseCountsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_box_autoadd_f_64(double self, SseSerializer serializer);
 
   @protected
@@ -4072,6 +4111,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_evaluation_course_status_dto(
     EvaluationCourseStatusDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_exercise_counts_dto(
+    ExerciseCountsDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_exercise_response(
+    ExerciseResponse self,
     SseSerializer serializer,
   );
 
@@ -5071,6 +5122,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_course_resource_page_dto(
     CourseResourcePageDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_exercise_counts_dto(
+    ExerciseCountsDto? self,
     SseSerializer serializer,
   );
 

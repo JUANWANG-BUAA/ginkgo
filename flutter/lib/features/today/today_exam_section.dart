@@ -4,6 +4,7 @@ import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
+import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -70,7 +71,7 @@ class _TodayExamSectionState extends State<TodayExamSection> {
   bool _isVisible() {
     final data = exams.value;
     if (data == null) return exams.loading || exams.error != null;
-    if (exams.error != null) return true;
+    if (exams.error != null || data.failure != null) return true;
     final today = DateTime.utc(
       widget.now.year,
       widget.now.month,
@@ -116,7 +117,9 @@ class _TodayExamSectionState extends State<TodayExamSection> {
       () async {
         final result = await widget.service.schedule(forceRefresh: force);
         return SectionResult(
-          value: result.failure == null || result.fetchedAt != null
+          value:
+              result.failure == null ||
+                  (exams.value == null && result.fetchedAt != null)
               ? result
               : null,
           error: result.failure == null ? null : failureMessage(result.failure),
@@ -180,7 +183,8 @@ class _TodayExamSectionState extends State<TodayExamSection> {
           );
           return timeOrder != 0 ? timeOrder : left.id.compareTo(right.id);
         });
-    if (upcoming.isEmpty && exams.error == null) {
+    final stale = exams.error != null || exams.loading;
+    if (upcoming.isEmpty && exams.error == null && data.failure == null) {
       return const SizedBox.shrink();
     }
     return TodayVisualSection(
@@ -188,21 +192,31 @@ class _TodayExamSectionState extends State<TodayExamSection> {
       header: TodaySectionHeader(
         title: '近期考试',
         icon: CupertinoIcons.calendar,
-        badge: '${upcoming.length} 场',
+        badge: stale ? null : '${upcoming.length} 场',
         actionLabel: '课表',
         onAction: widget.onOpen == null
             ? null
             : () => widget.onOpen!('schedule'),
       ),
+      footer: stale
+          ? Text('上次同步 · ${schoolTimestampLabel(data.fetchedAt)}')
+          : null,
       children: [
+        if (stale)
+          SectionFeedback(
+            loading: exams.loading,
+            label: '正在更新考试安排…',
+            hasData: upcoming.isNotEmpty,
+            error: exams.error,
+            onRetry: () => _load(force: true),
+          ),
         for (final (index, exam) in upcoming.take(3).indexed) ...[
           if (index > 0) const TodayVisualDivider(),
           GinkgoProgressiveRow(
             key: Key('today-exam-${exam.id}'),
             emphasized: index == 0,
             title: exam.courseName,
-            subtitle:
-                '${exams.error == null ? '' : '旧数据 · '}${exam.examPlace ?? '地点待确认'}',
+            subtitle: '${stale ? '旧数据 · ' : ''}${exam.examPlace ?? '地点待确认'}',
             badgeLabel: _examCountdownLabel(exam.examDate, today),
             badgeIcon: CupertinoIcons.calendar,
             meta: '${exam.examDate ?? '日期待确认'} ${exam.startTime ?? '时间待确认'}',
@@ -222,15 +236,6 @@ class _TodayExamSectionState extends State<TodayExamSection> {
                 : () => widget.onOpen!('schedule'),
           ),
         ],
-        if (exams.error != null)
-          SectionFeedback(
-            loading: exams.loading,
-            label: '正在更新考试安排…',
-            hasData: true,
-            quietWhenRefreshing: true,
-            error: exams.error,
-            onRetry: () => _load(force: true),
-          ),
       ],
     );
   }

@@ -44,7 +44,7 @@
         "AUTH-06"
       ],
       "source_sha256": "ac8b340338e7d39917266c2c382377abc669b7f7c0dfe9eb061a9ac3eee0d9d4",
-      "document_sha256": "c46d8e67b9c4599cac1bd9dd4dfebfa62f84dbcc63f445d72063a82ca98d4ecb"
+      "document_sha256": "057b34d25beac54d7ed72c9c3ad8fe7121f4ee86a09589c569816ed86d9ac8b1"
     },
     {
       "id": "school-protocols",
@@ -74,15 +74,19 @@
         "rust/crates/ginkgo_upstream/tests/data/ubaa-business-wire.json",
         "rust/crates/ginkgo_upstream/tests/transport_loopback.rs",
         "rust/crates/ginkgo_upstream/tests/data/http-loopback-cases.json",
-        "rust/crates/ginkgo_upstream/tests/data/ubaa-transport-wire.json"
+        "rust/crates/ginkgo_upstream/tests/data/ubaa-transport-wire.json",
+        "rust/crates/ginkgo_upstream/src/adapters/exercise_http.rs",
+        "rust/crates/ginkgo_upstream/src/codecs/exercise.rs",
+        "rust/crates/ginkgo_upstream/src/codecs/notices.rs",
+        "rust/crates/ginkgo_upstream/src/services/public_client.rs"
       ],
       "invariants": [
         "DATA-01",
         "WRITE-01",
         "WRITE-02"
       ],
-      "source_sha256": "94533959c4800f90c0f0e84c5a433da95bbea756acb748e51b2ae71fadf6ffe4",
-      "document_sha256": "e8f4a9442b261f714ec40e43a231e3f4c9b34a6996c6a859df1564b34c21b2b6"
+      "source_sha256": "0e1cb641113db16957bebe4ea84f50c242c951a17c2860ee13e503f557d40b11",
+      "document_sha256": "ea353257dd49c52d955f51c6c80fee8ffcb2e585703f0ec27644c2ee5798b323"
     },
     {
       "id": "client-contracts",
@@ -130,7 +134,12 @@
         "flutter/test/grades_term_recovery_test.dart",
         "flutter/test/login_placeholder_contrast_test.dart",
         "flutter/test/non_auth_lifecycle_regression_test.dart",
-        "flutter/test/session_health_and_scroll_regression_test.dart"
+        "flutter/test/session_health_and_scroll_regression_test.dart",
+        "flutter/test/task_daily_test.dart",
+        "flutter/test/today_exam_section_test.dart",
+        "rust/crates/ginkgo_core/tests/tasks_homework.rs",
+        "flutter/test/campus_updates_test.dart",
+        "flutter/integration_test/campus_updates_test.dart"
       ],
       "invariants": [
         "FFI-01",
@@ -139,8 +148,8 @@
         "PREF-01",
         "READ-01"
       ],
-      "source_sha256": "08095a683a796255fef801d174d7519d7d3d66609f01043ea36078b3a55754c3",
-      "document_sha256": "efd6f66447fdd19d57ca83f1388e5ebf78271f707c3215fe42d1e0b114f9537a"
+      "source_sha256": "fc3d2626ecdd654e6d0bcad8f2a68505611d909ab3d8372d45b00207fe08d5ed",
+      "document_sha256": "b5269b3050273686d9d1ce9c9f766257bdaabc062b1ed9d92b12d1422c20ba49"
     }
   ]
 }

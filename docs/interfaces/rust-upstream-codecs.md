@@ -15,6 +15,7 @@
 - [classroom](#classroom) (1)
 - [cloud_print](#cloudprint) (6)
 - [evaluation](#evaluation) (5)
+- [exercise](#exercise) (4)
 - [finance](#finance) (4)
 - [grades](#grades) (1)
 - [graduate](#graduate) (3)
@@ -34,7 +35,7 @@
 - [portal](#portal) (10)
 - [quantity](#quantity) (3)
 - [traffic](#traffic) (1)
-- [notices](#notices) (1)
+- [notices](#notices) (2)
 - [graduate](#graduate) (4)
 - [schedule](#schedule) (4)
 - [shuttle](#shuttle) (2)
@@ -198,6 +199,17 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/evaluation.rs:89</sub>
 - `pub fn parse_required_reviews( value: &Value, questionnaire_id: &str, questionnaire_name: Option<&str>, ) -> Result<Vec<EvaluationCourseItem>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/evaluation.rs:113</sub>
+
+## exercise
+
+- `pub(crate) fn result(body: &str) -> Result<Value, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/exercise.rs:6</sub>
+- `pub(crate) fn identity(value: &Value) -> Result<(u32, String), AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/exercise.rs:38</sub>
+- `pub(crate) fn sports_id(value: &Value) -> Result<u32, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/exercise.rs:59</sub>
+- `pub(crate) fn counts(value: &Value) -> Result<ExerciseCounts, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/exercise.rs:74</sub>
 
 ## finance
 
@@ -430,6 +442,8 @@
 
 - `pub fn parse(html: &str) -> Result<Vec<Notice>, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/codecs/notices.rs:31</sub>
+- `pub fn parse_department( board: ginkgo_domain::ports::Department, html: &str, ) -> Result<Vec<Notice>, AppError> {…}` — The student centre pins older items first. Read the full first page,
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/notices.rs:85</sub>
 
 ## graduate
 

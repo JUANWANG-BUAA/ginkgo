@@ -10,7 +10,7 @@
 - [academic](#academic) (15)
 - [bhpan](#bhpan) (14)
 - [bykc_projection](#bykcprojection) (2)
-- [campus](#campus) (7)
+- [campus](#campus) (9)
 - [cgyy](#cgyy) (4)
 - [cloud_print](#cloudprint) (5)
 - [graduate_credit_map](#graduatecreditmap) (7)
@@ -112,6 +112,10 @@
   <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:49</sub>
 - `pub async fn load_network_account(&self) -> Result<NetworkAccountReport, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:55</sub>
+- `pub async fn department_notices( &self, department: Department, force: bool, ) -> Result<NoticesOutcome, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:61</sub>
+- `pub async fn exercise_counts( &self, ) -> Result<ginkgo_domain::features::exercise::ExerciseCounts, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/application/campus.rs:71</sub>
 
 ## cgyy
 
@@ -303,7 +307,7 @@
 - `pub fn execute( root: &Path, account: &str, command: TaskCommand<'_>, ) -> Result<Vec<Task>, AppError> {…}` — Account is derived by the bridge from the authenticated Rust session.
   <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:75</sub>
 - `pub fn edit_tasks(&self, root: &Path, command: TaskCommand<'_>) -> Result<Vec<Task>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:144</sub>
+  <sub>fn · rust/crates/ginkgo_core/src/application/tasks_service.rs:152</sub>
 
 ## cgyy_pending_store
 
@@ -331,5 +335,5 @@
 
 - `pub(crate) const MAX_TASKS_FILE_BYTES: u64 = 2 * 1024 * 1024;` — Upper bound on a single account's local task document (2 MiB).
   <sub>const · rust/crates/ginkgo_core/src/tasks_store.rs:14</sub>
-- `pub fn transact( root: &Path, account: &str, change: impl FnOnce(&mut Vec<Task>) -> Result<(), AppError>, ) -> Result<Vec<Task>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_core/src/tasks_store.rs:22</sub>
+- `pub fn transact( root: &Path, account: &str, change: impl FnOnce(&mut Vec<Task>) -> Result<bool, AppError>, ) -> Result<Vec<Task>, AppError> {…}` — The command reports whether it changed the document. Loads and no-ops
+  <sub>fn · rust/crates/ginkgo_core/src/tasks_store.rs:24</sub>

@@ -5,6 +5,7 @@ import '../application/library_holdings.dart';
 import '../application/local_tasks_read.dart';
 import '../application/campus_activities.dart';
 import '../application/notices.dart';
+import '../application/exercise.dart';
 import '../application/shuttle.dart';
 import '../application/homework_files.dart';
 
@@ -58,6 +59,8 @@ final class DemoMirrorService
     implements
         MirrorService,
         CampusCardGateway,
+        ExerciseGateway,
+        DepartmentNoticesGateway,
         HomeworkFilesGateway,
         StudentServiceLinksGateway,
         CareerEventsGateway,
@@ -66,6 +69,45 @@ final class DemoMirrorService
   static final _files = Expando<DemoHomeworkFiles>();
   DemoHomeworkFiles get _homeworkFiles => _files[this] ??= DemoHomeworkFiles();
   const DemoMirrorService();
+  @override
+  Future<ExerciseRead> exerciseCounts() async => const ExerciseRead(
+    data: ExerciseCounts(
+      credited: 10,
+      submitted: 12,
+      td: 18,
+      rewards: 3,
+      total: 31,
+      week: 2,
+      weekLimit: 4,
+      target: 16,
+    ),
+  );
+  @override
+  Future<NoticesRead> departmentNotices(
+    NoticeBoard board, {
+    bool forceRefresh = false,
+  }) async {
+    final title = switch (board) {
+      NoticeBoard.academic => '合成通知 · 秋季学期补退选安排',
+      NoticeBoard.graduate => '合成通知 · 研究生英语免修申请',
+      NoticeBoard.students => '合成通知 · 奖学金申报',
+      NoticeBoard.sports => '合成通知 · 课外锻炼安排',
+      NoticeBoard.news => null,
+    };
+    if (title == null) return notices(forceRefresh: forceRefresh);
+    return NoticesRead(
+      data: [
+        Notice(
+          title: title,
+          summary: '演示数据，不对应实际学校通知。',
+          publishedAt: '2026-10-19',
+          url: '',
+          board: board,
+        ),
+      ],
+    );
+  }
+
   @override
   String? studentServiceUrl(String id) => live.studentServiceUrl(id: id);
   @override

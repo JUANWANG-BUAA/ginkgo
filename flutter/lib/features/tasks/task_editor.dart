@@ -1,4 +1,3 @@
-import 'package:ginkgo_mirror/widgets/feature_intro.dart';
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
@@ -34,7 +33,53 @@ class TaskEditor extends StatefulWidget {
 
 class _TaskEditorState extends State<TaskEditor> {
   late final title = TextEditingController(text: widget.title);
-  late final due = TextEditingController(text: widget.due);
+  late final initialDue = localTaskDueInput(widget.due);
+  late final due = TextEditingController(text: initialDue);
+
+  String? get deadline {
+    final raw = due.text.trim();
+    if (raw == initialDue && isLocalTaskDue(widget.due)) return widget.due;
+    if (isLocalTaskDue(raw)) return raw;
+    final zoned = localTaskDueFromHomework(raw);
+    return zoned.isNotEmpty && isLocalTaskDue(zoned) ? zoned : null;
+  }
+
+  String deadlineHint(String? value) {
+    if (value == null) return '日期或时间无效。请重新选择，或输入 2026-12-24 18:30。';
+    if (value.isEmpty) return '可只选日期，也可以指定时刻。';
+    final date = todayDate(value);
+    final day = date ?? parseSchoolTimestamp(value)!;
+    final now = todaySchoolNow(DateTime.now());
+    final distance = DateTime.utc(
+      day.year,
+      day.month,
+      day.day,
+    ).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+    final when = switch (distance) {
+      0 => '今天',
+      1 => '明天',
+      -1 => '昨天',
+      _ => '${day.month}月${day.day}日',
+    };
+    final time = date == null
+        ? localTaskDueInput(value).split(' ').last
+        : '当天结束前';
+    return '$when · ${schoolWeekdays[day.weekday - 1]} · $time';
+  }
+
+  bool get titleTooLong => title.text.trim().runes.length > 500;
+  bool get canSave =>
+      !saving &&
+      error == null &&
+      title.text.trim().isNotEmpty &&
+      !titleTooLong &&
+      deadline != null;
+
+  void setDue(String text) {
+    FocusScope.of(context).unfocus();
+    setState(() => due.text = text);
+  }
+
   bool saving = false;
   String? error;
   @override
@@ -46,7 +91,7 @@ class _TaskEditorState extends State<TaskEditor> {
 
   /// Unsaved edits must be confirmed before the draft is thrown away; an
   /// untouched editor closes without a dialog.
-  bool get _dirty => title.text != widget.title || due.text != widget.due;
+  bool get _dirty => title.text != widget.title || due.text != initialDue;
 
   Future<void> _confirmDiscard() async {
     final leave = await showCupertinoDialog<bool>(
@@ -73,17 +118,18 @@ class _TaskEditorState extends State<TaskEditor> {
   Future<void> pickDeadline({required bool includeTime}) async {
     if (saving) return;
     FocusScope.of(context).unfocus();
-    final raw = due.text.trim();
-    final parsed = parseSchoolTimestamp(raw) ?? DateTime.tryParse(raw);
+    final raw = deadline ?? '';
+    final parsed = parseSchoolTimestamp(raw) ?? todayDate(raw);
     final now = todaySchoolNow(DateTime.now());
     final seed = parsed ?? now;
+    final dateOnly = raw.length == 10;
     // Picker DateTime is a wall-clock carrier, never device timezone conversion.
     var selected = DateTime(
       seed.year,
       seed.month,
       seed.day,
-      seed.hour,
-      seed.minute,
+      dateOnly ? now.hour : seed.hour,
+      dateOnly ? now.minute : seed.minute,
     );
     final result = await showCupertinoModalPopup<DateTime>(
       context: context,
@@ -115,7 +161,8 @@ class _TaskEditorState extends State<TaskEditor> {
                   ),
                 ],
               ),
-              SizedBox(height: GinkgoSpacing.wheelPickerHeight,
+              SizedBox(
+                height: GinkgoSpacing.wheelPickerHeight,
                 child: CupertinoDatePicker(
                   key: const Key('task-deadline-picker'),
                   mode: includeTime
@@ -133,29 +180,22 @@ class _TaskEditorState extends State<TaskEditor> {
     );
     if (!mounted || result == null) return;
     String two(int n) => n.toString().padLeft(2, '0');
-    final day =
-        '${result.year.toString().padLeft(4, '0')}-${two(result.month)}-${two(result.day)}';
-    setState(() {
-      due.text = includeTime
-          ? '${day}T${two(result.hour)}:${two(result.minute)}:00+08:00'
-          : day;
-      error = null;
-    });
+    final day = schoolDateString(result);
+    setDue(
+      includeTime ? '$day ${two(result.hour)}:${two(result.minute)}' : day,
+    );
   }
 
   Future<void> save() async {
-    if (saving || title.text.trim().isEmpty) return;
-    final deadline = due.text.trim();
-    if (!isLocalTaskDue(deadline)) {
-      setState(() => error = '请输入有效日期或带时区的精确时间，也可以清空截止时间。');
-      return;
-    }
+    if (!canSave) return;
+    final value = deadline!;
+    FocusScope.of(context).unfocus();
     setState(() {
       saving = true;
       error = null;
     });
     try {
-      final ok = await widget.onSave(TaskDraft(title.text.trim(), deadline));
+      final ok = await widget.onSave(TaskDraft(title.text.trim(), value));
       if (!mounted) return;
       if (ok) {
         Navigator.of(context).pop(true);
@@ -173,237 +213,226 @@ class _TaskEditorState extends State<TaskEditor> {
   }
 
   @override
-  Widget build(BuildContext context) => PopScope(
-    canPop: !saving && !_dirty,
-    onPopInvokedWithResult: (didPop, _) {
-      if (didPop || saving) return;
-      _confirmDiscard();
-    },
-    child: CupertinoPageScaffold(
-      backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
-        context,
-      ),
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(widget.isNew ? '新增待办' : '编辑待办'),
-        leading: saving ? const SizedBox.shrink() : null,
-      ),
-      child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: GinkgoSpacing.xxl),
-          children: [
-            const FeatureIntro(
-              icon: CupertinoIcons.checkmark_circle,
-              title: '安排一件小事',
-              description: '记录要做的事，按需设置截止时间',
-              color: CupertinoColors.systemOrange,
-            ),
-            AppleSection(
-              children: [
-                Padding(
-                  padding: GinkgoSpacing.edgeInsetsCard,
+  Widget build(BuildContext context) {
+    final note = GinkgoTypography.footnote.copyWith(
+      color: AppleDesign.statusInactive.resolveFrom(context),
+      height: 1.4,
+    );
+    final warning = note.copyWith(
+      color: AppleDesign.statusDanger.resolveFrom(context),
+    );
+    return PopScope(
+      canPop: !saving && !_dirty,
+      onPopInvokedWithResult: (didPop, _) {
+        if (didPop || saving) return;
+        _confirmDiscard();
+      },
+      child: CupertinoPageScaffold(
+        backgroundColor: CupertinoColors.systemGroupedBackground.resolveFrom(
+          context,
+        ),
+        navigationBar: CupertinoNavigationBar(
+          middle: Text(widget.isNew ? '新增待办' : '编辑待办'),
+          leading: saving ? const SizedBox.shrink() : null,
+        ),
+        child: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        '待办内容',
-                        style: GinkgoTypography.headline.copyWith(
-                          color: CupertinoColors.label.resolveFrom(context),
-                        ),
-                      ),
-                      const SizedBox(height: GinkgoSpacing.sm),
-                      CupertinoTextField(
-                        key: const Key('task-title'),
-                        controller: title,
-                        padding: const EdgeInsets.all(GinkgoSpacing.md),
-                        style: GinkgoTypography.body.copyWith(
-                          color: CupertinoColors.label.resolveFrom(context),
-                        ),
-                        placeholder: '待办内容',
-                        maxLength: 500,
-                        minLines: 2,
-                        maxLines: 5,
-                        enabled: !saving,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: GinkgoSpacing.xl),
-                      Text(
-                        '截止时间（可不设置）',
-                        style: GinkgoTypography.headline.copyWith(
-                          color: CupertinoColors.label.resolveFrom(context),
-                        ),
-                      ),
-                      const SizedBox(height: GinkgoSpacing.sm),
-                      Text(
-                        localTaskDueLabel(due.text.trim()),
-                        style: GinkgoTypography.footnote.copyWith(
-                          color: AppleDesign.statusInactive.resolveFrom(
-                            context,
-                          ),
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: GinkgoSpacing.md),
-                      Wrap(
-                        spacing: GinkgoSpacing.sm,
-                        runSpacing: GinkgoSpacing.sm,
-                        children: [
-                          CupertinoButton(
-                            key: const Key('task-pick-date'),
-                            color: CupertinoColors.tertiarySystemFill
-                                .resolveFrom(context),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: GinkgoSpacing.md,
-                              vertical: GinkgoSpacing.sm,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              GinkgoRadii.panel,
-                            ),
-                            minimumSize: const Size(48, 48),
-                            onPressed: saving
-                                ? null
-                                : () => pickDeadline(includeTime: false),
-                            child: Text(
-                              '选择日期',
-                              style: TextStyle(
-                                fontSize: AppleDesign.calloutSize,
-                                color: CupertinoColors.label.resolveFrom(
-                                  context,
+                      _fields(note, warning),
+                      if (widget.sourceAssignmentId != null)
+                        AppleSection(
+                          children: [
+                            Padding(
+                              padding: GinkgoSpacing.edgeInsetsCard,
+                              child: Text(
+                                '来自学校作业。修改本机待办会保留原关联。',
+                                style: GinkgoTypography.footnote.copyWith(
+                                  color: AppleDesign.statusInactive.resolveFrom(
+                                    context,
+                                  ),
+                                  height: 1.4,
                                 ),
                               ),
                             ),
-                          ),
-                          CupertinoButton(
-                            key: const Key('task-pick-time'),
-                            color: CupertinoColors.tertiarySystemFill
-                                .resolveFrom(context),
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: GinkgoSpacing.md,
-                              vertical: GinkgoSpacing.sm,
-                            ),
-                            borderRadius: BorderRadius.circular(
-                              GinkgoRadii.panel,
-                            ),
-                            minimumSize: const Size(48, 48),
-                            onPressed: saving
-                                ? null
-                                : () => pickDeadline(includeTime: true),
-                            child: Text(
-                              '选择精确时间',
-                              style: TextStyle(
-                                fontSize: AppleDesign.calloutSize,
-                                color: CupertinoColors.label.resolveFrom(
-                                  context,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: GinkgoSpacing.sm),
-                      CupertinoTextField(
-                        key: const Key('task-due'),
-                        controller: due,
-                        padding: const EdgeInsets.all(GinkgoSpacing.md),
-                        style: GinkgoTypography.subheadline.copyWith(
-                          color: CupertinoColors.label.resolveFrom(context),
-                          height: 1.4,
+                          ],
                         ),
-                        placeholder: '无截止时间',
-                        enabled: !saving,
-                        maxLines: 2,
-                        onChanged: (_) => setState(() {}),
-                      ),
-                      const SizedBox(height: GinkgoSpacing.sm),
-                      Text(
-                        '日期：2026-10-22；精确时间：2026-10-22T18:30:00+08:00（北京时间）。清空即不设截止。',
-                        style: GinkgoTypography.footnote.copyWith(
-                          color: AppleDesign.statusInactive.resolveFrom(
-                            context,
-                          ),
-                          height: 1.4,
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          GinkgoSpacing.xxl,
+                          GinkgoSpacing.base,
+                          GinkgoSpacing.xxl,
+                          GinkgoSpacing.xl,
                         ),
-                      ),
-                      CupertinoButton(
-                        key: const Key('task-clear-due'),
-                        minimumSize: const Size(48, 48),
-                        onPressed: saving
-                            ? null
-                            : () => setState(() => due.clear()),
-                        alignment: Alignment.centerLeft,
-                        padding: EdgeInsets.zero,
                         child: Text(
-                          '不设截止时间',
-                          style: TextStyle(
-                            fontSize: AppleDesign.calloutSize,
-                            color:
-                                (saving
-                                        ? CupertinoColors.secondaryLabel
-                                        : AppleDesign.statusInactive)
-                                    .resolveFrom(context),
+                          '这是本机个人待办，标记完成不代表已向学校提交作业。',
+                          style: GinkgoTypography.footnote.copyWith(
+                            color: AppleDesign.statusInactive.resolveFrom(
+                              context,
+                            ),
+                            height: 1.4,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-            if (widget.sourceAssignmentId != null)
-              AppleSection(
-                children: [
-                  Padding(
-                    padding: GinkgoSpacing.edgeInsetsCard,
-                    child: Text(
-                      '来源：学校作业 · ${widget.sourceAssignmentId}\n编辑标题和截止时间不会解除来源关联。',
-                      style: GinkgoTypography.footnote.copyWith(
-                        color: AppleDesign.statusInactive.resolveFrom(context),
-                        height: 1.4,
-                      ),
-                    ),
-                  ),
-                ],
               ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(GinkgoSpacing.xxl, GinkgoSpacing.base, GinkgoSpacing.xxl, GinkgoSpacing.xl),
-              child: Text(
-                '这是本机个人待办，标记完成不代表已向学校提交作业。',
-                style: GinkgoTypography.footnote.copyWith(
-                  color: AppleDesign.statusInactive.resolveFrom(context),
-                  height: 1.4,
-                ),
-              ),
-            ),
-            if (error != null)
               Padding(
-                padding: const EdgeInsets.all(GinkgoSpacing.xl),
-                child: Text(
-                  error!,
-                  style: TextStyle(
-                    color: AppleDesign.statusDanger.resolveFrom(context),
-                  ),
-                ),
-              ),
-            Padding(
-              padding: GinkgoSpacing.edgeInsetsPage,
-              child: CupertinoButton(
-                key: const Key('task-save'),
-                color: CupertinoTheme.of(context).primaryColor
-                    .withValues(alpha: 0.12),
-                minimumSize: const Size(48, 48),
-                onPressed: saving || title.text.trim().isEmpty ? null : save,
-                child: saving
-                    ? const GinkgoActivity(size: 17)
-                    : Text(
-                        widget.isNew ? '确认添加' : '保存',
-                        style: GinkgoTypography.headline.copyWith(
-                          color: CupertinoColors.label.resolveFrom(context),
+                padding: GinkgoSpacing.edgeInsetsListTile,
+                child: error != null
+                    ? Semantics(
+                        liveRegion: true,
+                        child: Text(error!, style: warning),
+                      )
+                    : CupertinoButton.filled(
+                        key: const Key('task-save'),
+                        minimumSize: const Size(48, 48),
+                        padding: const EdgeInsets.symmetric(
+                          vertical: GinkgoSpacing.sm,
                         ),
+                        onPressed: canSave ? save : null,
+                        child: saving
+                            ? const GinkgoActivity(size: 17)
+                            : Text(
+                                widget.isNew ? '确认添加' : '保存',
+                                style: GinkgoTypography.headline.copyWith(
+                                  color: canSave
+                                      ? CupertinoTheme.of(context)
+                                            .primaryContrastingColor
+                                      : CupertinoColors.secondaryLabel
+                                            .resolveFrom(context),
+                                ),
+                              ),
                       ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
+    );
+  }
+
+  Widget _fields(TextStyle note, TextStyle warning) {
+    final value = deadline;
+    final valid = value != null;
+    return AppleSection(
+      children: [
+        Padding(
+          padding: GinkgoSpacing.edgeInsetsCard,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                '待办内容',
+                style: GinkgoTypography.headline.copyWith(
+                  color: CupertinoColors.label.resolveFrom(context),
+                ),
+              ),
+              const SizedBox(height: GinkgoSpacing.sm),
+              CupertinoTextField(
+                key: const Key('task-title'),
+                controller: title,
+                padding: const EdgeInsets.all(GinkgoSpacing.md),
+                style: GinkgoTypography.body.copyWith(
+                  color: CupertinoColors.label.resolveFrom(context),
+                ),
+                placeholder: '要做什么？',
+                maxLength: 500,
+                minLines: 2,
+                maxLines: 5,
+                enabled: !saving,
+                onChanged: (_) => setState(() {}),
+              ),
+              if (titleTooLong) Text('内容不能超过 500 个字符。', style: warning),
+              const SizedBox(height: GinkgoSpacing.xl),
+              Text(
+                '截止时间（北京时间）',
+                style: GinkgoTypography.headline.copyWith(
+                  color: CupertinoColors.label.resolveFrom(context),
+                ),
+              ),
+              const SizedBox(height: GinkgoSpacing.sm),
+              CupertinoTextField(
+                key: const Key('task-due'),
+                controller: due,
+                padding: const EdgeInsets.all(GinkgoSpacing.md),
+                placeholder: '可选，留空不设截止时间',
+                enabled: !saving,
+                autocorrect: false,
+                minLines: 1,
+                maxLines: 2,
+                onChanged: (_) => setState(() {}),
+              ),
+              const SizedBox(height: GinkgoSpacing.sm),
+              Semantics(
+                liveRegion: !valid,
+                child: Text(deadlineHint(value), style: valid ? note : warning),
+              ),
+              const SizedBox(height: GinkgoSpacing.md),
+              _deadlineChoices(),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _deadlineChoices() => Wrap(
+    spacing: GinkgoSpacing.sm,
+    runSpacing: GinkgoSpacing.sm,
+    children: [
+      for (final days in [0, 1])
+        _choice(
+          days == 0 ? 'task-today' : 'task-tomorrow',
+          days == 0 ? '今天内' : '明天内',
+          () => setDue(
+            schoolDateString(
+              todaySchoolNow(DateTime.now()).add(Duration(days: days)),
+            ),
+          ),
+        ),
+      _choice('task-pick-date', '选日期', () => pickDeadline(includeTime: false)),
+      _choice(
+        'task-pick-time',
+        '选日期和时间',
+        () => pickDeadline(includeTime: true),
+      ),
+      CupertinoButton(
+        key: const Key('task-clear-due'),
+        minimumSize: const Size(48, 48),
+        padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.sm),
+        onPressed: saving || due.text.isEmpty ? null : () => setDue(''),
+        child: const Text(
+          '清除截止时间',
+          style: TextStyle(fontSize: AppleDesign.calloutSize),
+        ),
+      ),
+    ],
   );
+
+  Widget _choice(String key, String label, VoidCallback onPressed) =>
+      CupertinoButton(
+        key: Key(key),
+        color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
+        padding: const EdgeInsets.symmetric(
+          horizontal: GinkgoSpacing.md,
+          vertical: GinkgoSpacing.sm,
+        ),
+        borderRadius: BorderRadius.circular(GinkgoRadii.panel),
+        minimumSize: const Size(48, 48),
+        onPressed: saving ? null : onPressed,
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: AppleDesign.calloutSize,
+            color: CupertinoColors.label.resolveFrom(context),
+          ),
+        ),
+      );
 }

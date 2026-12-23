@@ -203,6 +203,7 @@ pub mod checkin;
 pub mod classroom;
 pub mod cloud_print;
 pub mod evaluation;
+pub mod exercise;
 pub mod finance;
 pub mod graduate;
 pub mod homework;

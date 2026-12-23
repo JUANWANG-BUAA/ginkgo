@@ -28,6 +28,7 @@ class WorkspaceShortcuts extends StatefulWidget {
     required this.choices,
     required this.onOpen,
     this.onSelectedIdsChanged,
+    this.onEditingChanged,
     this.storageRoot,
   });
 
@@ -36,6 +37,7 @@ class WorkspaceShortcuts extends StatefulWidget {
   final List<WorkspaceShortcut> choices;
   final ValueChanged<String> onOpen;
   final ValueChanged<Set<String>>? onSelectedIdsChanged;
+  final ValueChanged<bool>? onEditingChanged;
   final String? storageRoot;
 
   @override
@@ -71,8 +73,12 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
     _preferences.dispose();
   }
 
-  Set<String> get _visibleSelectedIds =>
-      (_preferences.ids ?? _defaults).where(_choices.containsKey).toSet();
+  Set<String> get _visibleSelectedIds {
+    final choices = _choices;
+    return (_preferences.ids ?? WorkspaceShortcutPreferences.defaultIds)
+        .where(choices.containsKey)
+        .toSet();
+  }
 
   void _changed() {
     if (!mounted) return;
@@ -113,6 +119,11 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
       .where(_choices.containsKey)
       .toList();
 
+  void _setDraft(List<String>? draft) {
+    setState(() => _draft = draft);
+    widget.onEditingChanged?.call(draft != null);
+  }
+
   Future<void> _save() async {
     final owner = _preferences;
     final draft = _draft;
@@ -121,7 +132,7 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
     // An earlier account's I/O may complete after a switch or unmount.
     if (!mounted || !identical(owner, _preferences)) return;
     if (saved) {
-      setState(() => _draft = null);
+      _setDraft(null);
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) {
           Scrollable.ensureVisible(
@@ -137,7 +148,10 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
       CupertinoButton(
         key: ValueKey(key),
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.base, vertical: GinkgoSpacing.md),
+        padding: const EdgeInsets.symmetric(
+          horizontal: GinkgoSpacing.base,
+          vertical: GinkgoSpacing.md,
+        ),
         onPressed: action,
         child: Text(label),
       );
@@ -157,7 +171,10 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
           selected == null ? 'shortcut-open-$id' : 'shortcut-choice-$id',
         ),
         minimumSize: const Size(48, 48),
-        padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.inset, vertical: GinkgoSpacing.medium),
+        padding: const EdgeInsets.symmetric(
+          horizontal: GinkgoSpacing.inset,
+          vertical: GinkgoSpacing.medium,
+        ),
         onPressed: action,
         child: Row(
           children: [
@@ -215,14 +232,20 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
     return TodayVisualSection(
       key: const Key('workspace-shortcuts'),
       header: TodaySectionHeader(
-        actionKey: const ValueKey('shortcuts-edit'),
+        actionKey: ValueKey(
+          draft == null ? 'shortcuts-edit' : 'shortcuts-done',
+        ),
         icon: CupertinoIcons.square_grid_2x2_fill,
         title: '常用服务',
-        badge: draft != null ? '编辑中' : null,
-        actionLabel: draft == null ? '编辑' : null,
-        onAction: editable
-            ? () => setState(() => _draft = List.of(selected))
+        badge: draft != null
+            ? '${draft.length}/${WorkspaceShortcutPreferences.maxItems}'
             : null,
+        actionLabel: draft == null ? '编辑' : '完成',
+        onAction: !editable
+            ? null
+            : draft == null
+            ? () => _setDraft(List.of(selected))
+            : _save,
       ),
       children: [
         if (_preferences.loading) _message('正在读取常用服务偏好…'),
@@ -260,7 +283,11 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
           if (selected.any((id) => !choices.containsKey(id)))
             _message('部分已选服务暂不可用，原偏好已保留。'),
         ] else ...[
-          _message('已选 ${draft.length}/4 项 · 最多选择 4 项，也可全部取消。'),
+          _message(
+            draft.length >= WorkspaceShortcutPreferences.maxItems
+                ? '已选满，取消一项后可更换。'
+                : '按选择顺序显示，最多选 4 项。',
+          ),
           LayoutBuilder(
             builder: (context, constraints) {
               final allIds = {...choices.keys, ...draft}.toList();
@@ -283,7 +310,9 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
                         selected: draft.contains(id),
                         action:
                             !editable ||
-                                (!draft.contains(id) && draft.length >= 4)
+                                (!draft.contains(id) &&
+                                    draft.length >=
+                                        WorkspaceShortcutPreferences.maxItems)
                             ? null
                             : () => setState(() {
                                 if (draft.contains(id)) {
@@ -303,7 +332,7 @@ class _WorkspaceShortcutsState extends State<WorkspaceShortcuts>
               _button(
                 '取消',
                 'shortcuts-cancel',
-                editable ? () => setState(() => _draft = null) : null,
+                editable ? () => _setDraft(null) : null,
               ),
               _button(
                 '恢复默认',

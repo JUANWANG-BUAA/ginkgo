@@ -56,3 +56,21 @@ impl<U: NetworkAccountSource> Workspace<U> {
         self.upstream.network_account().await
     }
 }
+
+impl<U: DepartmentNoticeSource> Workspace<U> {
+    pub async fn department_notices(
+        &self,
+        department: Department,
+        force: bool,
+    ) -> Result<NoticesOutcome, AppError> {
+        self.upstream.department_notices(department, force).await
+    }
+}
+
+impl<U: ExerciseSource> Workspace<U> {
+    pub async fn exercise_counts(
+        &self,
+    ) -> Result<ginkgo_domain::features::exercise::ExerciseCounts, AppError> {
+        self.upstream.exercise_counts().await
+    }
+}

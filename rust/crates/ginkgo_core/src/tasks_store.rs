@@ -19,16 +19,17 @@ fn path(root: &Path, account: &str) -> PathBuf {
     root.join(format!("tasks-{:x}.json", Sha1::digest(account.as_bytes())))
 }
 
+/// The command reports whether it changed the document. Loads and no-ops
+/// must not create storage, migrate legacy files, or copy the whole task list.
 pub fn transact(
     root: &Path,
     account: &str,
-    change: impl FnOnce(&mut Vec<Task>) -> Result<(), AppError>,
+    change: impl FnOnce(&mut Vec<Task>) -> Result<bool, AppError>,
 ) -> Result<Vec<Task>, AppError> {
     if !root.is_absolute() || account.trim().is_empty() {
         return Err(AppError::invalid());
     }
-    let _lock = STORAGE.lock().map_err(|_| AppError::unavailable())?;
-    std::fs::create_dir_all(root).map_err(|_| AppError::unavailable())?;
+    let lock = STORAGE.lock().map_err(|_| AppError::unavailable())?;
     let file = path(root, account);
     let mut tasks = match std::fs::symlink_metadata(&file) {
         Err(e) if e.kind() == std::io::ErrorKind::NotFound => Vec::new(),
@@ -50,18 +51,14 @@ pub fn transact(
             tasks::parse_bytes(&bytes)?
         }
     };
-    let previous = tasks.clone();
-    change(&mut tasks)?;
-    if tasks != previous {
-        let bytes = serde_json::to_vec(&Document {
-            // Valid v1 documents migrate only after a successful local change.
-            version: 2,
-            tasks: tasks.clone(),
-        })
-        .map_err(|_| AppError::changed())?;
+    if change(&mut tasks)? {
+        let document = Document { version: 2, tasks };
+        let bytes = serde_json::to_vec(&document).map_err(|_| AppError::changed())?;
+        tasks = document.tasks;
         if (bytes.len() as u64) > MAX_TASKS_FILE_BYTES {
             return Err(AppError::invalid());
         }
+        std::fs::create_dir_all(root).map_err(|_| AppError::unavailable())?;
         let temporary = file.with_extension("tmp");
         match std::fs::symlink_metadata(&temporary) {
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
@@ -92,12 +89,8 @@ pub fn transact(
         drop(output);
         std::fs::rename(&temporary, &file).map_err(|_| AppError::unavailable())?;
     }
-    tasks.sort_by(|a, b| {
-        a.completed
-            .cmp(&b.completed)
-            .then_with(|| tasks::compare_due(&a.due, &b.due))
-            .then(a.id.cmp(&b.id))
-    });
+    drop(lock);
+    tasks::sort_for_display(&mut tasks);
     Ok(tasks)
 }
 
@@ -124,16 +117,19 @@ mod tests {
     fn rejects_relative_root_and_blank_account() {
         let dir = TempDir::new();
         assert_eq!(
-            transact(Path::new("relative/tasks"), "synthetic-a", |_| Ok(())),
+            transact(Path::new("relative/tasks"), "synthetic-a", |_| Ok(false)),
             Err(AppError::invalid())
         );
         assert_eq!(
-            transact(Path::new(""), "synthetic-a", |_| Ok(())),
+            transact(Path::new(""), "synthetic-a", |_| Ok(false)),
             Err(AppError::invalid())
         );
-        assert_eq!(transact(&dir.0, "", |_| Ok(())), Err(AppError::invalid()));
         assert_eq!(
-            transact(&dir.0, "   \t\n ", |_| Ok(())),
+            transact(&dir.0, "", |_| Ok(false)),
+            Err(AppError::invalid())
+        );
+        assert_eq!(
+            transact(&dir.0, "   \t\n ", |_| Ok(false)),
             Err(AppError::invalid())
         );
     }
@@ -153,7 +149,7 @@ mod tests {
                     completed: false,
                     source: None,
                 });
-                Ok(())
+                Ok(true)
             }),
             Err(AppError::changed())
         );
@@ -174,7 +170,7 @@ mod tests {
         let file = path(&dir.0, "synthetic-a");
         std::os::unix::fs::symlink(&target, &file).expect("symlink task file");
         assert_eq!(
-            transact(&dir.0, "synthetic-a", |_| Ok(())),
+            transact(&dir.0, "synthetic-a", |_| Ok(false)),
             Err(AppError::unavailable())
         );
         assert_eq!(std::fs::read(&target).expect("target untouched"), original);
@@ -191,7 +187,7 @@ mod tests {
                     completed: false,
                     source: None,
                 });
-                Ok(())
+                Ok(true)
             }),
             Err(AppError::unavailable())
         );

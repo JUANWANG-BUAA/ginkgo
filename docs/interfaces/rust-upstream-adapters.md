@@ -14,9 +14,10 @@
 - [career_http](#careerhttp) (2)
 - [cgyy_http](#cgyyhttp) (8)
 - [checkin_http](#checkinhttp) (14)
-- [classroom_http](#classroomhttp) (3)
+- [classroom_http](#classroomhttp) (4)
 - [cloud_print_http](#cloudprinthttp) (11)
 - [evaluation_http](#evaluationhttp) (8)
+- [exercise_http](#exercisehttp) (2)
 - [finance_http](#financehttp) (7)
 - [gateway](#gateway) (7)
 - [grades_http](#gradeshttp) (2)
@@ -34,7 +35,7 @@
 - [library_loans_http](#libraryloanshttp) (3)
 - [library_stats_http](#librarystatshttp) (3)
 - [network_account_http](#networkaccounthttp) (13)
-- [notices_http](#noticeshttp) (1)
+- [notices_http](#noticeshttp) (2)
 - [redirect_chain](#redirectchain) (4)
 - [reqwest_transport](#reqwesttransport) (2)
 - [schedule_http](#schedulehttp) (15)
@@ -183,10 +184,12 @@
 
 - `pub const ACTIVATION_URL: &str = "https://sso.buaa.edu.cn/login?service=https%3A%2F%2Fapp.buaa.edu.cn%2Fa_buaa%2Fapi%2Fcas%2Findex%3Fredirect%3Dhttps%253A%252F%252Fapp.buaa.edu.cn%252Fsite%252FclassRoomQuery%252Findex%26from%3Dwap%26login_from%3D&noAutoRedirect=1";`
   <sub>const · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:14</sub>
+- `pub(super) async fn activate_campus_app<T: HttpTransport>( session: &Session<T>, ) -> Result<(), AppError> {…}` — Establish the campus app session without requesting any room data (API §6A).
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:20</sub>
 - `pub async fn query_classrooms<T: HttpTransport>( session: &Session<T>, campus: i32, date: &str, ) -> Result<BTreeMap<String, Vec<Room>>, AppError> {…}` — Run the two documented classroom requests with the caller-owned session.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:21</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:35</sub>
 - `pub async fn query_classrooms_with_recovery<T: HttpTransport, C: CredentialSource + 'static>( session: &Session<T>, store: std::sync::Arc<C>, account: &str, campus: i32, date: &str, ) -> Result<BTreeMap<String, Vec<Room>>, AppError> {…}` — Retry a classroom read exactly once after a confirmed expired session.
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:59</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/classroom_http.rs:66</sub>
 
 ## cloud_print_http
 
@@ -231,6 +234,13 @@
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:70</sub>
 - `pub(crate) async fn load<T: HttpTransport>( session: &Session<T>, account: &str, check_owner: impl Fn() -> Result<(), AppError>, ) -> Result<TeachingEvaluationReport, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_upstream/src/adapters/evaluation_http.rs:171</sub>
+
+## exercise_http
+
+- `pub(crate) const OAUTH: &str = concat!( "https://app.buaa.edu.cn/uc/api/oauth/index?", "redirect=https%3A%2F%2Fygdk.buaa.edu.cn%2F%23%2Fhome", "&appid=200230221144501510&state=STATE&qrcode=1", );`
+  <sub>const · rust/crates/ginkgo_upstream/src/adapters/exercise_http.rs:15</sub>
+- `pub(crate) async fn load<T: HttpTransport>( session: &Session<T>, check: impl Fn() -> Result<(), AppError>, ) -> Result<ExerciseCounts, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/exercise_http.rs:79</sub>
 
 ## finance_http
 
@@ -495,7 +505,9 @@
 ## notices_http
 
 - `pub async fn load<T: HttpTransport + Sync>(session: &Session<T>) -> Result<Vec<Notice>, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/notices_http.rs:7</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/notices_http.rs:22</sub>
+- `pub async fn department<T: HttpTransport + Sync>( session: &Session<T>, board: Department, ) -> Result<Vec<Notice>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/adapters/notices_http.rs:26</sub>
 
 ## redirect_chain
 

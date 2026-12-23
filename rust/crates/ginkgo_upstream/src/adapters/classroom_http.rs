@@ -16,6 +16,20 @@ const CLASSROOM_BASE: &str = "https://app.buaa.edu.cn/buaafreeclass/wap/default/
 const CLASSROOM_REFERER: &str = "https://app.buaa.edu.cn/site/classRoomQuery/index";
 const USER_AGENT: &str = "Mozilla/5.0 (Linux; Android 16; 24031PN0DC Build/BP2A.250605.031.A3; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/138.0.7204.180 Mobile Safari/537.36 XWEB/1380275 MMWEBSDK/20230806 MMWEBID/4102 wxworklocal/3.2.200 wwlocal/3.2.200 wxwork/4.0.0 appname/wxworklocal-customized wxworklocal-device-code/195ef5586d7d3c2808fcbea32d77c0d4 MicroMessenger/7.0.1 appScheme/wxworklocalcustomized Language/zh_CN ColorScheme/Light WXWorklocalClientType/Android Brand/xiaomi";
 
+/// Establish the campus app session without requesting any room data (API §6A).
+pub(super) async fn activate_campus_app<T: HttpTransport>(
+    session: &Session<T>,
+) -> Result<(), AppError> {
+    let activation = session
+        .send_following_redirects(
+            HttpRequest::get(ACTIVATION_URL)
+                .header("User-Agent", USER_AGENT)
+                .header("Accept", "application/json"),
+        )
+        .await?;
+    validate_read_response(&activation)
+}
+
 /// Run the two documented classroom requests with the caller-owned session.
 /// This only performs reads: SSO activation plus the classroom query.
 pub async fn query_classrooms<T: HttpTransport>(
@@ -27,14 +41,7 @@ pub async fn query_classrooms<T: HttpTransport>(
         return Err(AppError::invalid());
     }
 
-    let activation = session
-        .send_following_redirects(
-            HttpRequest::get(ACTIVATION_URL)
-                .header("User-Agent", USER_AGENT)
-                .header("Accept", "application/json"),
-        )
-        .await?;
-    validate_read_response(&activation)?;
+    activate_campus_app(session).await?;
 
     let request = HttpRequest::get(format!(
         "{CLASSROOM_BASE}?xqid={campus}&floorid=&date={date}"

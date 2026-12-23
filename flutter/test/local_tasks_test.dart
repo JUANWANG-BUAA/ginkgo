@@ -2,6 +2,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/local_tasks.dart';
 
 void main() {
+  test('local deadlines preserve nonzero seconds across Beijing midnight', () {
+    expect(
+      localTaskDueLabel('2026-12-23T16:00:45Z'),
+      '2026-12-24 00:00:45（北京时间）',
+    );
+  });
+
   test('deadline validates real calendar and RFC3339 offsets', () {
     for (final value in [
       '',

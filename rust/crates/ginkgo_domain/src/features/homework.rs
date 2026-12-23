@@ -31,7 +31,10 @@ pub fn parse_school_deadline(text: &str) -> Option<DateTime<chrono_tz::Tz>> {
     // Try RFC3339 first if there is a timezone indicator
     if (trimmed.ends_with('Z')
         || trimmed.contains('+')
-        || (trimmed.len() > 19 && trimmed[19..].contains('-')))
+        || trimmed
+            .as_bytes()
+            .get(19..)
+            .is_some_and(|tail| tail.contains(&b'-')))
         && let Ok(parsed) = DateTime::parse_from_rfc3339(trimmed)
     {
         return Some(parsed.with_timezone(&chrono_tz::Asia::Shanghai));
@@ -360,6 +363,10 @@ mod tests {
     #[test]
     fn test_invalid_dates_rejected_and_never_treated_as_overdue() {
         let now = beijing(2026, 10, 23, 12, 0, 0);
+        assert_eq!(
+            classify_deadline(Some("2026-10-23 18:00 （待定）"), now),
+            HomeworkDeadlineStatus::Invalid
+        );
         // Impossible calendar dates
         assert_eq!(
             classify_deadline(Some("2026-02-30"), now),

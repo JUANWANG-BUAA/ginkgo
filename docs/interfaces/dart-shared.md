@@ -23,6 +23,7 @@
 - [shared/school_clock_state.dart](#sharedschoolclockstatedart) (1)
 - [shared/school_links.dart](#sharedschoollinksdart) (1)
 - [shared/school_timestamp.dart](#sharedschooltimestampdart) (6)
+- [shared/task_agenda.dart](#sharedtaskagendadart) (2)
 - [shared/today_time.dart](#sharedtodaytimedart) (6)
 
 ## shared/app_preferences.dart
@@ -250,6 +251,20 @@
   <sub>function · shared/school_timestamp.dart:40</sub>
 - `String formatSchoolTerm(String? value) {…}` — Formats compact BUAA term codes (e.g. `2026-20271` / `2026-2027-1`) into
   <sub>function · shared/school_timestamp.dart:55</sub>
+
+## shared/task_agenda.dart
+
+- `class TaskAgenda` — One index per local snapshot. The original records keep their exact offsets
+  <sub>class · shared/task_agenda.dart:7</sub>
+    - `final completed = <LocalTaskRecord>[];`  <sub>:30</sub>
+    - `final undated = <LocalTaskRecord>[];`  <sub>:31</sub>
+    - `final uncertain = <LocalTaskRecord>[];`  <sub>:32</sub>
+    - `int get pendingCount => …`  <sub>:33</sub>
+    - `TaskGroups at(DateTime now) {…}` — Ask the domain for the overdue boundary without one FFI call per row  <sub>:37</sub>
+- `class TaskGroups`
+  <sub>class · shared/task_agenda.dart:67</sub>
+    - `const TaskGroups(this.sections, this.nextDeadline);`  <sub>:68</sub>
+    - `Iterable<LocalTaskRecord> get pending => …`  <sub>:71</sub>
 
 ## shared/today_time.dart
 
