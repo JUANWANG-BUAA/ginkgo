@@ -1701,11 +1701,11 @@ flowchart LR
 | `flutter/lib/workspace/workspace_catalog.dart:32` | `flutter/lib/features/tasks/tasks_page.dart` |
 | `flutter/lib/workspace/workspace_catalog.dart:33` | `flutter/lib/features/today/today_page.dart` |
 | `flutter/lib/workspace/workspace_catalog.dart:34` | `flutter/lib/features/undergraduate/undergraduate_page.dart` |
-| `flutter/lib/workspace/workspace_connection_frame.dart:5` | `flutter/lib/application/session_reauth.dart` |
-| `flutter/lib/workspace/workspace_connection_frame.dart:6` | `flutter/lib/design/apple_design.dart` |
+| `flutter/lib/workspace/workspace_connection_frame.dart:8` | `flutter/lib/application/session_reauth.dart` |
+| `flutter/lib/workspace/workspace_connection_frame.dart:9` | `flutter/lib/design/apple_design.dart` |
 | `flutter/lib/workspace/workspace_connection_frame.dart:3` | `flutter/lib/widgets/desktop_content_frame.dart` |
-| `flutter/lib/workspace/workspace_connection_frame.dart:7` | `flutter/lib/widgets/ginkgo_button.dart` |
-| `flutter/lib/workspace/workspace_connection_frame.dart:8` | `flutter/lib/widgets/motion_widgets.dart` |
+| `flutter/lib/workspace/workspace_connection_frame.dart:10` | `flutter/lib/widgets/ginkgo_button.dart` |
+| `flutter/lib/workspace/workspace_connection_frame.dart:11` | `flutter/lib/widgets/motion_widgets.dart` |
 | `flutter/lib/workspace/workspace_shell.dart:10` | `flutter/lib/app/ginkgo_app.dart` |
 | `flutter/lib/workspace/workspace_shell.dart:28` | `flutter/lib/app/ginkgo_app.dart` |
 | `flutter/lib/workspace/workspace_shell.dart:3` | `flutter/lib/application/contracts.dart` |

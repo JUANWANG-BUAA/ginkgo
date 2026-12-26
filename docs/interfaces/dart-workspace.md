@@ -18,7 +18,7 @@
 - [workspace/service_search.dart](#workspaceservicesearchdart) (6)
 - [workspace/workspace_back_guard.dart](#workspaceworkspacebackguarddart) (3)
 - [workspace/workspace_catalog.dart](#workspaceworkspacecatalogdart) (2)
-- [workspace/workspace_connection_frame.dart](#workspaceworkspaceconnectionframedart) (1)
+- [workspace/workspace_connection_frame.dart](#workspaceworkspaceconnectionframedart) (2)
 - [workspace/workspace_shell.dart](#workspaceworkspaceshelldart) (1)
 - [workspace/workspace_shell_controller.dart](#workspaceworkspaceshellcontrollerdart) (2)
 - [workspace/workspace_shortcut_preferences.dart](#workspaceworkspaceshortcutpreferencesdart) (1)
@@ -143,9 +143,15 @@
 ## workspace/workspace_connection_frame.dart
 
 - `class WorkspaceConnectionFrame extends StatelessWidget` — Restored tabs can be the first screen a user sees. Keep the navigation
-  <sub>class · workspace/workspace_connection_frame.dart:12</sub>
-    - `const WorkspaceConnectionFrame({ super.key, required this.destination, required this.child, });`  <sub>:13</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:23</sub>
+  <sub>class · workspace/workspace_connection_frame.dart:15</sub>
+    - `const WorkspaceConnectionFrame({ super.key, required this.destination, required this.child, });`  <sub>:16</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:26</sub>
+- `class WorkspacePageScope extends InheritedWidget` — A tab's initial route builder lives as long as its keyed Navigator. The
+  <sub>class · workspace/workspace_connection_frame.dart:111</sub>
+    - `const WorkspacePageScope({ super.key, required this.configuration, required this.buildRoot, required super.child, });`  <sub>:112</sub>
+    - `final Widget Function(BuildContext, WorkspaceDestination) buildRoot;`  <sub>:120</sub>
+    - `static WidgetBuilder builderFor(WorkspaceDestination destination) => …`  <sub>:122</sub>
+    - `bool updateShouldNotify(WorkspacePageScope oldWidget) => …`  <sub>:128</sub>
 
 ## workspace/workspace_shell.dart
 

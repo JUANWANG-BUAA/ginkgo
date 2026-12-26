@@ -12,7 +12,7 @@
 
 共享交互由 `GinkgoMotion`、`PressMotion`、`SectionReveal` 和工作区切换组件控制，服从系统及本机减少动态效果设置。`UploadBufferLease` 在本地读取前预留文件正文额度，上传接口返回或中止时释放，不改变学校提交契约。`OfflineSnapshotBatch` 仅合并同账号连续保存，读取与清理维持队列顺序，失败不发布新快照。`OfflineCacheStore` 按账号、数据类型、失败标记及课表学期与周次合并重叠读取，返回只读列表。保存、清理或释放内存后不复用此前的在途读取。只保留一个账号的已解码文件。文件读取失败或无法解析时，局部更新不会替换原文件。
 
-桌面 `DesktopSidebarPanel` 维护滚动位置和分组展开状态，选中项由 `WorkspaceShellState` 决定。`DesktopWorkspaceShell` 只为访问过的页面建立导航容器，页面根订阅当前服务、账号、平台操作及回调。共享页头 `ApplePageHeader` 在 macOS 收起侧栏时横向避让窗口控件。`TodayDesktopShortcuts` 根据可用宽度和字号放置入口，不新增查询。
+桌面 `DesktopSidebarPanel` 维护滚动位置和分组展开状态，选中项由 `WorkspaceShellState` 决定。`DesktopWorkspaceShell` 只为访问过的页面建立导航容器，页面根通过两种布局共用的 `WorkspacePageScope` 获取当前服务、账号、平台操作及导航回调。跨宽度断点时复用导航栈，初始路由不捕获旧布局的状态。共享页头 `ApplePageHeader` 在 macOS 收起侧栏时横向避让窗口控件。`TodayDesktopShortcuts` 根据可用宽度和字号放置入口，不新增查询。
 
 内存压力通知由工作区交给 `SessionMemoryCache.releaseSnapshots` 和可选的 `DiscardableCacheOwner.releaseCachedData`。原生服务按读写队列顺序释放离线缓存中的解码结果，保留会话代次与磁盘文件。云盘的 `BhpanDirectoryProjection` 复用当前目录排序及最近一次筛选结果，`BhpanResultRows` 按当前标签构建列表行。
 

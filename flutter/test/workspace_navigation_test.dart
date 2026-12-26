@@ -299,6 +299,16 @@ void main() {
     await tester.tap(find.byKey(const Key('desktop-sidebar-homework')));
     await tester.pumpAndSettle();
     expect(find.text('作业详情'), findsOneWidget);
+    // The same navigator, including a detail route, moves between both shells.
+    for (final width in [600.0, 1280.0]) {
+      tester.view.physicalSize = Size(width, 900);
+      await tester.pumpAndSettle();
+      expect(find.text('作业详情'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+    await tester.tap(find.byKey(const Key('desktop-sidebar-homework')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('homework-spoc:b')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -653,7 +653,7 @@
 | `workspace/service_search.dart` | ServiceArea → dart-workspace.md<br>ServiceDescriptor → dart-workspace.md<br>searchableServices → dart-workspace.md<br>serviceArea → dart-workspace.md<br>openServiceDescriptor → dart-workspace.md<br>ServiceSearchContent → dart-workspace.md |
 | `workspace/workspace_back_guard.dart` | WorkspaceBackController → dart-workspace.md<br>WorkspaceBackHint → dart-workspace.md<br>guardWorkspaceBack → dart-workspace.md |
 | `workspace/workspace_catalog.dart` | destinationById → dart-workspace.md<br>sidebarDestinations → dart-workspace.md |
-| `workspace/workspace_connection_frame.dart` | WorkspaceConnectionFrame → dart-workspace.md |
+| `workspace/workspace_connection_frame.dart` | WorkspaceConnectionFrame → dart-workspace.md<br>WorkspacePageScope → dart-workspace.md |
 | `workspace/workspace_shell.dart` | GinkgoApp → dart-workspace.md |
 | `workspace/workspace_shell_controller.dart` | WorkspaceShell → dart-workspace.md<br>WorkspaceShellState → dart-workspace.md |
 | `workspace/workspace_shortcut_preferences.dart` | WorkspaceShortcutPreferences → dart-workspace.md |

@@ -26,7 +26,7 @@
 | [共享呈现组件（flutter/lib/widgets）](dart-widgets.md) | `dart-widgets.md` | 107 |
 | [设计系统（flutter/lib/design）](dart-design.md) | `dart-design.md` | 18 |
 | [应用外壳组件（flutter/lib/app）](dart-app.md) | `dart-app.md` | 10 |
-| [工作区壳层（flutter/lib/workspace）](dart-workspace.md) | `dart-workspace.md` | 37 |
+| [工作区壳层（flutter/lib/workspace）](dart-workspace.md) | `dart-workspace.md` | 38 |
 | [Flutter 功能域：academic](dart-feature-academic.md) | `dart-feature-academic.md` | 4 |
 | [Flutter 功能域：auth](dart-feature-auth.md) | `dart-feature-auth.md` | 13 |
 | [Flutter 功能域：bhpan](dart-feature-bhpan.md) | `dart-feature-bhpan.md` | 26 |

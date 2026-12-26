@@ -59,16 +59,27 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
         () => CupertinoTabView(
           key: ValueKey('desktop-destination-${destination.id}'),
           navigatorKey: widget.shell.navigatorFor(destination.id),
-          builder: (context) {
-            final bindings = context
-                .dependOnInheritedWidgetOfExactType<_DesktopBindings>()!;
-            return SelectionArea(
-              child: WorkspaceConnectionFrame(
-                destination: destination.id,
-                child: destination.build(bindings.workspace),
-              ),
-            );
-          },
+          builder: WorkspacePageScope.builderFor(destination),
+        ),
+      );
+
+  Widget _buildRoot(BuildContext context, WorkspaceDestination destination) =>
+      SelectionArea(
+        child: WorkspaceConnectionFrame(
+          destination: destination.id,
+          child: destination.build(
+            WorkspaceContext(
+              service: widget.service,
+              platformActions: widget.platformActions,
+              mobile: false,
+              accountName: widget.accountName,
+              accountId: widget.accountId,
+              route: widget.route,
+              onSignOut: widget.onSignOut,
+              openFeature: widget.shell.select,
+              openSettings: () => widget.shell.select('settings'),
+            ),
+          ),
         ),
       );
 
@@ -176,8 +187,9 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
                 color: CupertinoColors.systemGroupedBackground.resolveFrom(
                   context,
                 ),
-                child: _DesktopBindings(
-                  owner: widget,
+                child: WorkspacePageScope(
+                  configuration: widget.shell.widget,
+                  buildRoot: _buildRoot,
                   child: LayoutBuilder(
                     builder: (context, constraints) => DesktopContentScope(
                       paneWidth: constraints.maxWidth,
@@ -195,37 +207,6 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
         ),
       ),
     );
-  }
-}
-
-// CupertinoTabView retains the first route builder. Subscribe inside that
-// builder so even an offstage root receives current service and account data.
-class _DesktopBindings extends InheritedWidget {
-  const _DesktopBindings({required this.owner, required super.child});
-  final DesktopWorkspaceShell owner;
-
-  WorkspaceContext get workspace => WorkspaceContext(
-    service: owner.service,
-    platformActions: owner.platformActions,
-    mobile: false,
-    accountName: owner.accountName,
-    accountId: owner.accountId,
-    route: owner.route,
-    onSignOut: owner.onSignOut,
-    openFeature: owner.shell.select,
-    openSettings: () => owner.shell.select('settings'),
-  );
-
-  @override
-  bool updateShouldNotify(_DesktopBindings oldWidget) {
-    final old = oldWidget.owner;
-    return old.shell != owner.shell ||
-        !identical(old.service, owner.service) ||
-        !identical(old.platformActions, owner.platformActions) ||
-        old.accountName != owner.accountName ||
-        old.accountId != owner.accountId ||
-        old.route != owner.route ||
-        old.onSignOut != owner.onSignOut;
   }
 }
 

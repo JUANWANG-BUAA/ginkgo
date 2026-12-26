@@ -1,6 +1,9 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
+import 'package:ginkgo_mirror/workspace/workspace_types.dart';
+import 'package:ginkgo_mirror/workspace/workspace_shell_controller.dart'
+    show WorkspaceShell;
 
 import 'package:ginkgo_mirror/application/session_reauth.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
@@ -99,4 +102,30 @@ class WorkspaceConnectionFrame extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A tab's initial route builder lives as long as its keyed Navigator. The
+/// navigator can move between desktop and mobile, so the builder must not
+/// capture either shell's State. Resolve actions from the currently mounted
+/// shell, including after a second resize with a detail route still open.
+class WorkspacePageScope extends InheritedWidget {
+  const WorkspacePageScope({
+    super.key,
+    required this.configuration,
+    required this.buildRoot,
+    required super.child,
+  });
+
+  final WorkspaceShell configuration;
+  final Widget Function(BuildContext, WorkspaceDestination) buildRoot;
+
+  static WidgetBuilder builderFor(WorkspaceDestination destination) =>
+      (context) => context
+          .dependOnInheritedWidgetOfExactType<WorkspacePageScope>()!
+          .buildRoot(context, destination);
+
+  @override
+  bool updateShouldNotify(WorkspacePageScope oldWidget) =>
+      buildRoot != oldWidget.buildRoot ||
+      configuration != oldWidget.configuration;
 }

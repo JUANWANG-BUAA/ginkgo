@@ -158,6 +158,18 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
         },
       );
 
+  Widget _buildRoot(BuildContext context, WorkspaceDestination destination) =>
+      guardWorkspaceBack(
+        onBack: () => back.back(
+          atWorkspace: tabs.index == 0,
+          goToWorkspace: () => tabs.index = 0,
+        ),
+        child: WorkspaceConnectionFrame(
+          destination: destination.id,
+          child: destination.build(_contextFor(context)),
+        ),
+      );
+
   @override
   Widget build(BuildContext context) {
     final destinations = mobileDestinations;
@@ -198,18 +210,7 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
               tabBuilder: (tabContext, index) => CupertinoTabView(
                 navigatorKey: widget.shell.navigatorFor(destinations[index].id),
                 navigatorObservers: [_DisarmExitOnNavigation(back)],
-                builder: (navigatorContext) => guardWorkspaceBack(
-                  onBack: () => back.back(
-                    atWorkspace: tabs.index == 0,
-                    goToWorkspace: () => tabs.index = 0,
-                  ),
-                  child: WorkspaceConnectionFrame(
-                    destination: destinations[index].id,
-                    child: destinations[index].build(
-                      _contextFor(navigatorContext),
-                    ),
-                  ),
-                ),
+                builder: WorkspacePageScope.builderFor(destinations[index]),
               ),
             ),
           ),
@@ -217,14 +218,19 @@ class _MobileWorkspaceShellState extends State<MobileWorkspaceShell> {
         ],
       ),
     );
-    if (!needsMacTrafficLightInset) return body;
+    final scoped = WorkspacePageScope(
+      configuration: widget.shell.widget,
+      buildRoot: _buildRoot,
+      child: body,
+    );
+    if (!needsMacTrafficLightInset) return scoped;
     return MediaQuery(
       data: media.copyWith(
         padding: media.padding.copyWith(
           top: GinkgoSpacing.desktopTrafficLightInset,
         ),
       ),
-      child: body,
+      child: scoped,
     );
   }
 }
