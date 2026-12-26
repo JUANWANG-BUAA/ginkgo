@@ -1,12 +1,12 @@
 # 发布说明
 
-## 0.1.0-beta.15（2026-12-23，build 25）
+## 0.1.0-beta.17（2026-12-26，build 27）
 
-新增阳光打卡与 TD 次数查询，校园通知汇集五个官方来源。手机端可以按分类查找服务，今天到期的待办优先显示。打卡仍需使用官方平台，重点通知没有后台推送。
+修复了在作业详情页缩窄窗口、再放宽时可能出现的界面异常。建议 Android Beta.16 用户升级。桌面工作台把常用入口移到宽窗口顶部，侧栏能记住滚动位置，快速跳转支持连续键盘选择。离线课表、今日课程和作业减少重复读取，读盘失败时保留原缓存。
 
-[Android 变更与升级提示](releases/android-beta15.md) · [macOS 和 Windows 变更与安装提示](releases/desktop-beta15.md) · [下载](../README.md#下载与安装) · [验证与 SHA-256](_audit/2026-12-23-beta15-publication.md)
+[Android 变更与升级提示](releases/android-beta17.md) · [macOS 和 Windows 变更与安装提示](releases/desktop-beta17.md) · [下载](../README.md#下载与安装) · [验证与 SHA-256](_audit/2026-12-26-beta17-publication.md)
 
-正式验收状态仍为 [blocked](android-release-readiness.json)。本次为预发布，Android 真机覆盖升级和完整账号读写仍待验收。
+本次为预发布，正式验收状态仍为 [blocked](android-release-readiness.json)。Android 真机覆盖升级和完整账号读写尚未验收。
 
 ## 历史版本索引
 
@@ -14,6 +14,8 @@
 
 | 版本 | Android | 桌面端 |
 | --- | --- | --- |
+| Beta.16 | [Android](releases/android-beta16.md) · [附件](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.16) | 跨布局回归未通过，未发布 |
+| [Beta.15](_audit/2026-12-23-beta15-publication.md) | [Android](releases/android-beta15.md) | [macOS 与 Windows](releases/desktop-beta15.md) |
 | [Beta.14](_audit/2026-12-22-beta14-publication.md) | [Android](releases/android-beta14.md) | [macOS 与 Windows](releases/desktop-beta14.md) |
 | Beta.13 | [Android](releases/android-beta13.md) | [macOS 与 Windows](releases/desktop-beta13.md) |
 | Beta.12 | [Android](releases/android-beta12.md) | [macOS 与 Windows](releases/desktop-beta12.md) |

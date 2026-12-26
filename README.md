@@ -8,9 +8,9 @@
 
 | 平台 | 预发布包 | 安装前请注意 |
 | --- | --- | --- |
-| Android ARM64 | [签名 APK 与校验文件](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.15) | 覆盖升级前备份重要待办。卸载会清除本机数据。 |
-| macOS · Apple Silicon / Intel | [通用 DMG](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.15) | 将 Ginkgo 拖入“应用程序”。当前版本未经 Apple 公证。 |
-| Windows x64 | [安装器或便携 ZIP](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.15) | 安装器未签名。使用便携版时请完整解压，再运行 `ginkgo_mirror.exe`。 |
+| Android ARM64 | [签名 APK 与校验文件](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/android-v0.1.0-beta.17) | 覆盖升级前备份重要待办。卸载会清除本机数据。 |
+| macOS · Apple Silicon / Intel | [通用 DMG](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.17) | 将 Ginkgo 拖入“应用程序”。当前版本未经 Apple 公证。 |
+| Windows x64 | [安装器或便携 ZIP](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.17) | 安装器未签名。使用便携版时请完整解压，再运行 `ginkgo_mirror.exe`。 |
 
 请将安装文件的 SHA-256 与对应 Release 中的 `.sha256` 或 `checksums.txt` 对照。校验不符时请勿安装。首次打开可选择**离线演示**，无需学号或密码。
 
