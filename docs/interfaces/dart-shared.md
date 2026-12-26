@@ -80,15 +80,15 @@
 ## shared/checkin_visibility.dart
 
 - `String checkinCourseKey(CheckInCourse course) => …` — Canonical per-course visibility key for iClass check-in entries.
-  <sub>function · shared/checkin_visibility.dart:7</sub>
+  <sub>function · shared/checkin_visibility.dart:8</sub>
 - `String normalizeCheckinCourseName(String raw) => …` — Conservative course-name normalization for cross-system matching
-  <sub>function · shared/checkin_visibility.dart:15</sub>
+  <sub>function · shared/checkin_visibility.dart:16</sub>
 - `Set<String> nonStudentCourseNamesFromHomework(HomeworkResponse? homework) {…}` — Normalized names of courses confirmed as non-student (assistant/teacher) in
-  <sub>function · shared/checkin_visibility.dart:25</sub>
+  <sub>function · shared/checkin_visibility.dart:26</sub>
 - `List<CheckInCourse> personalCheckInCourses( Iterable<CheckInCourse> courses, { CourseVisibility? visibility, HomeworkResponse? homework, TodayResponse? todaySchedule, String? checkinDate, }) {…}` — Filter iClass check-in courses down to the student's own courses:
-  <sub>function · shared/checkin_visibility.dart:57</sub>
-- `CheckInCourse? matchCheckInForTodayCourse( TodayCourse course, Iterable<CheckInCourse> checkins, ) {…}` — Find the iClass check-in record corresponding to a student timetable course
-  <sub>function · shared/checkin_visibility.dart:110</sub>
+  <sub>function · shared/checkin_visibility.dart:58</sub>
+- `Map<TodayCourse, CheckInCourse> matchTodayCheckIns({ required DateTime day, required Iterable<(TodayCourse, DateTime)> courses, required Iterable<CheckInCourse> checkins, }) {…}` — Filtering personal courses allows partial titles, but an inline status
+  <sub>function · shared/checkin_visibility.dart:113</sub>
 
 ## shared/course_visibility.dart
 

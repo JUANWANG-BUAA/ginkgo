@@ -120,17 +120,17 @@
     - `const ApplePageHeader({ super.key, required this.largeTitle, this.trailing, this.leading, this.previousPageTitle, this.border, this.section, this.subtitle, this.icon, });`  <sub>:15</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:39</sub>
 - `class AppleEmptyState extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:209</sub>
-    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:210</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:225</sub>
+  <sub>class · widgets/apple_surfaces.dart:230</sub>
+    - `const AppleEmptyState({ super.key, required this.title, required this.description, this.action, this.onAction, this.error = false, this.icon, });`  <sub>:231</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:246</sub>
 - `class AppleSection extends StatelessWidget` — Modern inset groups use a continuous corner, a quiet content surface and
-  <sub>class · widgets/apple_surfaces.dart:276</sub>
-    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, this.compactHeader = false, });`  <sub>:277</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:290</sub>
+  <sub>class · widgets/apple_surfaces.dart:297</sub>
+    - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, this.compactHeader = false, });`  <sub>:298</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:311</sub>
 - `class AppleListTile extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:381</sub>
-    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:382</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:399</sub>
+  <sub>class · widgets/apple_surfaces.dart:402</sub>
+    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:403</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:420</sub>
 
 ## widgets/collection_toolbar.dart
 
@@ -323,17 +323,17 @@
     - `const MetricHeroCard({ super.key, required this.eyebrow, this.trailing, this.headerExtension, required this.primaryValue, this.primaryUnit, this.primaryColor, this.subtitle, this.visual, this.visualLeadingCaption, this.visualTrailingCaption, this.breakdown = const [], this.footer, this.sectionFooter, this.semanticLabel, this.compactPrimary = false, });`  <sub>:12</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:48</sub>
 - `class InlineStatusBanner extends StatelessWidget` — Non-blocking inline warning/error banner that preserves stale data below.
-  <sub>class · widgets/metric_kit/metric_hero_card.dart:200</sub>
-    - `const InlineStatusBanner({ super.key, required this.message, this.onRetry, this.retryKey, this.isError = true, });`  <sub>:201</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:226</sub>
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:188</sub>
+    - `const InlineStatusBanner({ super.key, required this.message, this.onRetry, this.retryKey, this.isError = true, });`  <sub>:189</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:214</sub>
 - `class DataFreshnessHeader extends StatelessWidget` — Unified above-the-fold freshness caption aligned right under the navbar.
-  <sub>class · widgets/metric_kit/metric_hero_card.dart:281</sub>
-    - `const DataFreshnessHeader({ super.key, required this.text, this.isStale = false, });`  <sub>:282</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:292</sub>
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:269</sub>
+    - `const DataFreshnessHeader({ super.key, required this.text, this.isStale = false, });`  <sub>:270</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:280</sub>
 - `class DataFreshnessFooter extends StatelessWidget` — Consistent freshness caption footer aligned with inset grouped cards.
-  <sub>class · widgets/metric_kit/metric_hero_card.dart:310</sub>
-    - `const DataFreshnessFooter({super.key, required this.text});`  <sub>:311</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:322</sub>
+  <sub>class · widgets/metric_kit/metric_hero_card.dart:298</sub>
+    - `const DataFreshnessFooter({super.key, required this.text});`  <sub>:299</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:310</sub>
 
 ## widgets/metric_kit/metric_primitives.dart
 
@@ -478,13 +478,13 @@
 - `class SensitiveBalanceToolbar extends StatelessWidget` — Shared desktop/mobile trailing toolbar for read-only secondary pages:
   <sub>class · widgets/sensitive_balance_chrome.dart:13</sub>
     - `const SensitiveBalanceToolbar({ super.key, required this.desktop, required this.busy, required this.refreshKey, required this.refreshLabel, required this.onRefresh, this.showToggle = false, this.revealed = true, this.toggleKey, this.hideLabel = '隐藏金额', this.showLabel = '显示金额', this.onToggleVisibility, });`  <sub>:14</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:80</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:83</sub>
 - `class AdaptiveGroupedPageScaffold extends StatelessWidget` — Adaptive grouped Cupertino scaffold shared by secondary account/metric pages:
-  <sub>class · widgets/sensitive_balance_chrome.dart:123</sub>
-    - `const AdaptiveGroupedPageScaffold({ super.key, required this.title, required this.section, required this.subtitle, required this.icon, required this.children, this.trailingBuilder, this.pinnedHeader, this.onRefresh, this.scrollKey, });`  <sub>:124</sub>
-    - `final Widget? Function(bool desktop)? trailingBuilder;`  <sub>:142</sub>
-    - `final Future<void> Function()? onRefresh;`  <sub>:144</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:148</sub>
+  <sub>class · widgets/sensitive_balance_chrome.dart:125</sub>
+    - `const AdaptiveGroupedPageScaffold({ super.key, required this.title, required this.section, required this.subtitle, required this.icon, required this.children, this.trailingBuilder, this.pinnedHeader, this.onRefresh, this.scrollKey, });`  <sub>:126</sub>
+    - `final Widget? Function(bool desktop)? trailingBuilder;`  <sub>:144</sub>
+    - `final Future<void> Function()? onRefresh;`  <sub>:146</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:150</sub>
 
 ## widgets/spoc_visuals.dart
 

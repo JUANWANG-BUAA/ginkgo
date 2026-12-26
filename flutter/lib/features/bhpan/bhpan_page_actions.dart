@@ -254,6 +254,7 @@ class BhpanPageActions {
     final isShare = item.scope == BhpanScope.receivedShare;
     final isDemo = current.gateway?.isSyntheticDemo ?? false;
     final canDownload =
+        !current.hasRunningTransfer &&
         (!isShare || (current.activeShare?.canDownload ?? false)) &&
         (!item.isFolder || isDemo);
     _busyDialog = true;
@@ -321,9 +322,15 @@ class BhpanPageActions {
       );
       return;
     }
-    final download = await current.downloadItem(item);
+    final download = await current.transfers.downloadItem(
+      item,
+      holdForSave: true,
+    );
     if (!isCurrent(current) || !context.mounted) return;
     if (download.failure != null || download.bytes == null) return;
+    final taskId = current.activeTransfer?.id;
+    bool stillSaving() =>
+        isCurrent(current) && current.activeTransfer?.id == taskId;
     final fileName = download.name ?? item.name;
     if (download.bytes!.length > maxSaveBytes) {
       final limitMiB = maxSaveBytes ~/ (1024 * 1024);
@@ -336,19 +343,25 @@ class BhpanPageActions {
     try {
       final saved = await saver(
         HomeworkFileDownload(fileName, download.bytes!),
-        isCurrent: () => isCurrent(current),
+        isCurrent: stillSaving,
         openAfterSave: false,
       );
-      if (!isCurrent(current)) return;
+      if (!stillSaving()) return;
       switch (saved.status) {
         case FileSaveStatus.saved:
           current.updateTransferOutcome(
             phase: BhpanTransferPhase.completed,
             message: '已保存“$fileName”',
           );
-          if (saved.canOpen) {
-            final opened = await saved.open();
-            if (isCurrent(current) && opened != FileOpenStatus.opened) {
+          if (saved.canOpen && stillSaving()) {
+            // Opening a viewer is optional and may outlive this transfer.
+            FileOpenStatus opened;
+            try {
+              opened = await saved.open();
+            } catch (_) {
+              opened = FileOpenStatus.unavailable;
+            }
+            if (stillSaving() && opened != FileOpenStatus.opened) {
               current.updateTransferOutcome(
                 phase: BhpanTransferPhase.completed,
                 message: '已保存“$fileName”，请在文件管理器中打开',
@@ -367,14 +380,14 @@ class BhpanPageActions {
           );
       }
     } on ArgumentError {
-      if (!isCurrent(current)) return;
+      if (!stillSaving()) return;
       final limitMiB = maxSaveBytes ~/ (1024 * 1024);
       current.updateTransferOutcome(
         phase: BhpanTransferPhase.failed,
         message: '“$fileName”超过当前平台单次保存上限（$limitMiB MiB），请在北航云盘网页端下载',
       );
     } catch (_) {
-      if (!isCurrent(current)) return;
+      if (!stillSaving()) return;
       current.updateTransferOutcome(
         phase: BhpanTransferPhase.failed,
         message: '保存“$fileName”失败，请检查文件大小限制或存储权限',

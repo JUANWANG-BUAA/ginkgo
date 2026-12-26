@@ -2,7 +2,6 @@ import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
-import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 
 import 'today_presentation.dart';
 
@@ -75,10 +74,8 @@ class TodayCourseRow extends StatelessWidget {
                 fontWeight: isRunning ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
-            if (checkin != null) _CourseRowCheckInChip(
-              course: checkin!,
-              onTap: onOpenCheckIn,
-            ),
+            if (checkin != null)
+              TodayCheckInBadge(course: checkin!, onTap: onOpenCheckIn),
           ],
         ),
         const SizedBox(height: GinkgoSpacing.xs),
@@ -141,46 +138,6 @@ class TodayCourseRow extends StatelessWidget {
           );
         },
       ),
-    );
-  }
-}
-
-class _CourseRowCheckInChip extends StatelessWidget {
-  const _CourseRowCheckInChip({required this.course, this.onTap});
-
-  final CheckInCourse course;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (label, icon, color) = switch (course.status) {
-      CheckInStatus.signed => (
-        '已签到',
-        CupertinoIcons.checkmark_circle_fill,
-        AppleDesign.statusSuccess.resolveFrom(context),
-      ),
-      CheckInStatus.notSigned => (
-        '未签到',
-        CupertinoIcons.qrcode,
-        AppleDesign.statusPending.resolveFrom(context),
-      ),
-      CheckInStatus.unknown => (
-        '待确认',
-        CupertinoIcons.question_circle_fill,
-        AppleDesign.statusUncertain.resolveFrom(context),
-      ),
-    };
-    final badge = GinkgoBadge(
-      label: label,
-      icon: icon,
-      color: color,
-      compact: true,
-    );
-    if (onTap == null || course.status == CheckInStatus.signed) return badge;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: badge,
     );
   }
 }

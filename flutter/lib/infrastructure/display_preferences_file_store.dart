@@ -1,16 +1,15 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:path_provider/path_provider.dart';
-
 import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
+import 'package:ginkgo_mirror/infrastructure/support_directory.dart';
 
 /// Persists the app-wide display and session-flow preferences.
 ///
 /// The file format is versioned and contains no credentials or school data.
 class DisplayPreferencesFileStore {
   DisplayPreferencesFileStore({Future<Directory> Function()? supportDirectory})
-    : _supportDirectory = supportDirectory ?? getApplicationSupportDirectory;
+    : _supportDirectory = supportDirectory ?? resolveSupportDirectory;
 
   final Future<Directory> Function() _supportDirectory;
 

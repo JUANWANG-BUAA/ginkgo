@@ -77,6 +77,7 @@ class _CloudPrintPreviewSheetState extends State<_CloudPrintPreviewSheet> {
       _pageDirection = nextDirection;
       _page = page;
       _loading = true;
+      _pngBytes = null;
       _failure = null;
       _imagePreviewUnsupported = false;
     });
@@ -336,13 +337,48 @@ class _CloudPrintPreviewSheetState extends State<_CloudPrintPreviewSheet> {
       child: Center(
         child: Padding(
           padding: GinkgoSpacing.edgeInsetsCard,
-          child: Image.memory(
-            bytes,
-            fit: BoxFit.contain,
-            semanticLabel: '${widget.job.name} 第 $_page 页预览',
+          child: _PreviewImage(
+            bytes: bytes,
+            label: '${widget.job.name} 第 $_page 页预览',
           ),
         ),
       ),
     );
   }
+}
+
+/// The switcher keeps the outgoing page alive until its exit animation ends.
+/// Release that page's decoded pixels only once its Image has unmounted.
+class _PreviewImage extends StatefulWidget {
+  _PreviewImage({required Uint8List bytes, required this.label})
+    : image = MemoryImage(bytes),
+      super(key: ObjectKey(bytes));
+
+  final MemoryImage image;
+  final String label;
+
+  @override
+  State<_PreviewImage> createState() => _PreviewImageState();
+}
+
+class _PreviewImageState extends State<_PreviewImage> {
+  @override
+  void dispose() {
+    final cache = PaintingBinding.instance.imageCache;
+    final status = cache.statusForKey(widget.image);
+    // A new page or another widget may be displaying the same bytes.
+    // Pending decodes have a cache listener of their own. Removing it keeps
+    // them from repopulating the cache without detaching live consumers.
+    if (!status.live || status.pending) {
+      cache.evict(widget.image, includeLive: false);
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Image(
+    image: widget.image,
+    fit: BoxFit.contain,
+    semanticLabel: widget.label,
+  );
 }

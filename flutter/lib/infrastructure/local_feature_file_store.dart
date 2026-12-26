@@ -4,12 +4,12 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
-import 'package:path_provider/path_provider.dart';
 
 import 'package:ginkgo_mirror/application/grade_baseline.dart';
 import 'package:ginkgo_mirror/application/local_feature_store.dart';
 import 'package:ginkgo_mirror/application/serial_queue.dart';
 import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
+import 'package:ginkgo_mirror/infrastructure/support_directory.dart';
 
 /// File-backed [LocalFeatureStore] using atomic temp-file replacement and
 /// serialized per-key queues under `<applicationSupport>/ginkgo_local/`.
@@ -20,15 +20,21 @@ class LocalFeatureFileStore implements LocalFeatureStore {
 
   final String? storageRoot;
   static final _queues = KeyedSerialTaskQueue();
+  static final _reads = <String, Future<String?>>{};
+  static final _unsafeNamespace = RegExp(r'[^a-zA-Z0-9_-]');
 
   @visibleForTesting
   static int get activeQueueCount => _queues.activeKeyCount;
 
-  Future<T> _serialize<T>(String queueKey, Future<T> Function() action) =>
-      _queues.run(queueKey, action);
+  Future<void> _mutate(String key, Future<void> Function() action) {
+    // Break the read group when the mutation is enqueued, even if it has to
+    // wait behind earlier work. Keep the original per-file commit order.
+    _reads.remove(key);
+    return _queues.run(key, action);
+  }
 
   String _safeNamespace(String namespace) {
-    final cleaned = namespace.replaceAll(RegExp(r'[^a-zA-Z0-9_-]'), '_');
+    final cleaned = namespace.replaceAll(_unsafeNamespace, '_');
     if (cleaned.isEmpty) {
       throw ArgumentError.value(namespace, 'namespace', 'invalid namespace');
     }
@@ -38,35 +44,44 @@ class LocalFeatureFileStore implements LocalFeatureStore {
   Future<File> _resolveFile(String account, String namespace) async {
     final root = storageRoot != null
         ? Directory(storageRoot!)
-        : await getApplicationSupportDirectory();
+        : await resolveSupportDirectory();
     final dir = Directory('${root.path}${Platform.pathSeparator}ginkgo_local');
-    if (!await dir.exists()) {
-      await dir.create(recursive: true);
-    }
+    // Only the atomic writer needs to create the parent directory.
     final digest = sha1.convert(utf8.encode(account)).toString();
     final name = '${_safeNamespace(namespace)}-$digest.json';
     return File('${dir.path}${Platform.pathSeparator}$name');
   }
 
+  // Distinct roots and accounts must stay distinct even if a path contains
+  // the old "::" delimiter. The namespace follows the on-disk normalization.
   String _queueKey(String account, String namespace) =>
-      '${storageRoot ?? "<support>"}::${_safeNamespace(namespace)}::$account';
+      jsonEncode([storageRoot, _safeNamespace(namespace), account]);
 
   @override
   Future<String?> read(String account, String namespace) {
     if (account.trim().isEmpty) return Future<String?>.value(null);
-    return _serialize(_queueKey(account, namespace), () async {
-      final file = await _resolveFile(account, namespace);
-      if (!await file.exists()) return null;
-      final stat = await file.stat();
-      if (stat.type != FileSystemEntityType.file) return null;
-      return file.readAsString();
-    });
+    final key = _queueKey(account, namespace);
+    final pending = _reads[key];
+    if (pending != null) return pending;
+    late final Future<String?> result;
+    result = _queues
+        .run<String?>(key, () async {
+          final file = await _resolveFile(account, namespace);
+          final stat = await file.stat();
+          if (stat.type != FileSystemEntityType.file) return null;
+          return file.readAsString();
+        })
+        .whenComplete(() {
+          // A later read may already be waiting behind a write or deletion.
+          if (identical(_reads[key], result)) _reads.remove(key);
+        });
+    return _reads[key] = result;
   }
 
   @override
   Future<void> write(String account, String namespace, String content) {
     if (account.trim().isEmpty) return Future<void>.value();
-    return _serialize(_queueKey(account, namespace), () async {
+    return _mutate(_queueKey(account, namespace), () async {
       final file = await _resolveFile(account, namespace);
       await writeFileAtomically(file, content);
     });
@@ -83,7 +98,7 @@ class LocalFeatureFileStore implements LocalFeatureStore {
   @override
   Future<void> delete(String account, String namespace) {
     if (account.trim().isEmpty) return Future<void>.value();
-    return _serialize(_queueKey(account, namespace), () async {
+    return _mutate(_queueKey(account, namespace), () async {
       final file = await _resolveFile(account, namespace);
       if (await file.exists()) {
         await file.delete();

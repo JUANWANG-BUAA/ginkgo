@@ -44,6 +44,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
   @override
   Widget build(BuildContext context) {
     final accent = CupertinoTheme.of(context).primaryColor;
+    final tint = CupertinoColors.tertiarySystemFill.resolveFrom(context);
     return Semantics(
       selected: widget.selected,
       child: PressFeedback(
@@ -57,14 +58,10 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(GinkgoRadii.compact),
               color: widget.selected
-                  ? accent.withValues(alpha: 0.11)
+                  ? accent.withValues(alpha: hovered ? 0.17 : 0.12)
                   : hovered || focused
-                  ? CupertinoColors.tertiarySystemFill
-                        .resolveFrom(context)
-                        .withValues(alpha: 0.45)
-                  : CupertinoColors.tertiarySystemFill
-                        .resolveFrom(context)
-                        .withValues(alpha: 0),
+                  ? tint
+                  : tint.withValues(alpha: 0),
               border: Border.all(
                 color: focused ? accent : accent.withValues(alpha: 0),
               ),
@@ -100,25 +97,30 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                 ),
                 CupertinoButton(
                   padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
-                  minimumSize: const Size(
-                    GinkgoLayout.desktopToolbarButtonWidth,
-                    GinkgoLayout.desktopToolbarButtonHeight,
-                  ),
+                  minimumSize: const Size.square(GinkgoSpacing.touchTarget),
                   onPressed: widget.onPressed,
                   onFocusChange: (value) => setState(() => focused = value),
                   child: Row(
                     children: [
                       const SizedBox(width: GinkgoSpacing.xs),
-                      ReminderBadge(
-                        count: widget.unreadCount,
-                        child: Icon(
-                          widget.icon,
-                          size: GinkgoIconTokens.glyphMd,
-                          color: widget.selected
-                              ? accent
-                              : CupertinoColors.secondaryLabel.resolveFrom(
-                                  context,
-                                ),
+                      AnimatedScale(
+                        duration: GinkgoMotion.resolve(
+                          context,
+                          GinkgoMotion.standard,
+                        ),
+                        curve: GinkgoMotion.spring,
+                        scale: widget.selected ? 1.08 : 1,
+                        child: ReminderBadge(
+                          count: widget.unreadCount,
+                          child: Icon(
+                            widget.icon,
+                            size: GinkgoIconTokens.glyphMd,
+                            color: widget.selected
+                                ? accent
+                                : CupertinoColors.secondaryLabel.resolveFrom(
+                                    context,
+                                  ),
+                          ),
                         ),
                       ),
                       const SizedBox(width: GinkgoSpacing.medium),
@@ -132,7 +134,7 @@ class _AppleNavigationItemState extends State<AppleNavigationItem> {
                           style: TextStyle(
                             fontFamily: GinkgoTypography.font,
                             fontFamilyFallback: GinkgoTypography.fallback,
-                            fontSize: GinkgoTypography.footnote.fontSize,
+                            fontSize: GinkgoTypography.subheadline.fontSize,
                             fontWeight: widget.selected
                                 ? FontWeight.w600
                                 : FontWeight.w400,

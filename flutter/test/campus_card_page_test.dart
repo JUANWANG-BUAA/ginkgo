@@ -34,6 +34,56 @@ CampusCardBalanceResponse success({int minor = 12345}) =>
 void main() {
   setUp(SessionMemoryCache.shared.clearAll);
 
+  testWidgets('the eye button supports a screen reader tap on mobile', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final prefs = AppPreferences();
+    addTearDown(prefs.dispose);
+    final gateway = _FakeGateway();
+    await tester.pumpWidget(
+      ginkgoApp(
+        preferences: prefs,
+        home: CampusCardPage(gateway: gateway),
+      ),
+    );
+    gateway.responses.single.complete(success());
+    await tester.pumpAndSettle();
+    tester.semantics.tap(find.semantics.byLabel('隐藏校园卡余额'));
+    await tester.pumpAndSettle();
+    expect(prefs.revealSensitiveAmounts, isFalse);
+    expect(find.text('¥123.45'), findsNothing);
+    tester.semantics.tap(find.semantics.byLabel('显示校园卡余额'));
+    await tester.pumpAndSettle();
+    expect(find.text('¥123.45'), findsOneWidget);
+    semantics.dispose();
+  });
+
+  testWidgets('a retained card page follows changes made in another tab', (
+    tester,
+  ) async {
+    final prefs = AppPreferences();
+    addTearDown(prefs.dispose);
+    final gateway = _FakeGateway();
+    await tester.pumpWidget(
+      ginkgoApp(
+        preferences: prefs,
+        home: CampusCardPage(gateway: gateway),
+      ),
+    );
+    gateway.responses.single.complete(success());
+    await tester.pumpAndSettle();
+    await prefs.setRevealSensitiveAmounts(false);
+    await tester.pumpAndSettle();
+    expect(find.text('¥123.45'), findsNothing);
+    expect(find.text('¥••••'), findsOneWidget);
+    expect(gateway.calls, 1);
+  });
+
   testWidgets('清理后仍在途的余额不能回填页面或会话缓存', (tester) async {
     final gateway = _FakeGateway();
     await tester.pumpWidget(ginkgoApp(home: CampusCardPage(gateway: gateway)));

@@ -12,15 +12,13 @@ import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/notices.dart';
 import 'package:ginkgo_mirror/features/notices/notices_page.dart';
 import 'package:ginkgo_mirror/main.dart';
+import 'package:ginkgo_mirror/widgets/date_tile.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 
 import 'test_harness.dart';
 
 class _FakeNoticeGateway extends Fake implements NoticeGateway {
-  _FakeNoticeGateway({
-    this.nextRead,
-    this.pending,
-  });
+  _FakeNoticeGateway({this.nextRead, this.pending});
 
   @override
   bool get isDemo => false;
@@ -44,6 +42,20 @@ class _FakeNoticeGateway extends Fake implements NoticeGateway {
   }
 }
 
+class _Departments implements DepartmentNoticesGateway {
+  final results = <NoticeBoard, NoticesRead>{};
+  final calls = <NoticeBoard>[];
+
+  @override
+  Future<NoticesRead> departmentNotices(
+    NoticeBoard board, {
+    bool forceRefresh = false,
+  }) async {
+    calls.add(board);
+    return results[board] ?? const NoticesRead(data: []);
+  }
+}
+
 const _sampleNotices = [
   Notice(
     title: '合成通知：关于秋季学期选课退补选安排',
@@ -60,6 +72,137 @@ const _sampleNotices = [
 ];
 
 void main() {
+  testWidgets('builds long notice lists on demand and searches all rows', (
+    tester,
+  ) async {
+    final rows = List.generate(
+      100,
+      (i) => Notice(
+        title: '合成通知第${i + 1}条',
+        summary: '内容${i + 1}',
+        publishedAt: '2026-12-20',
+        url: '',
+      ),
+    );
+    final gateway = _FakeNoticeGateway(
+      nextRead: (_) => NoticesRead(data: rows),
+    );
+    final departments = _Departments();
+    await pumpGinkgoPage(
+      tester,
+      home: NoticesPage(service: gateway, departments: departments),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('100 条'), findsOneWidget);
+    expect(find.byKey(const Key('notice-item-0')), findsOneWidget);
+    expect(find.byKey(const Key('notice-item-99')), findsNothing);
+    expect(find.byType(DateTile).evaluate().length, lessThan(25));
+    await tester.enterText(find.byType(CupertinoSearchTextField), '内容100');
+    await tester.pumpAndSettle();
+    expect(find.text('1 条'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('notice-item-0')));
+    await tester.pumpAndSettle();
+    expect(find.text('内容100'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    expect(find.text('合成通知第100条'), findsOneWidget);
+    await tester.enterText(find.byType(CupertinoSearchTextField), '');
+    await tester.pumpAndSettle();
+    final last = find.byKey(const Key('notice-item-99'));
+    await tester.scrollUntilVisible(
+      last,
+      450,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    expect(last.hitTestable(), findsOneWidget);
+    expect(find.byKey(const Key('notice-item-0')), findsNothing);
+    expect(gateway.calls, 1);
+    expect(departments.calls, hasLength(4));
+  });
+
+  testWidgets('incomplete search can clear filters without retrying sources', (
+    tester,
+  ) async {
+    final gateway = _FakeNoticeGateway(
+      nextRead: (_) => const NoticesRead(data: _sampleNotices),
+    );
+    final departments = _Departments();
+    departments.results[NoticeBoard.sports] = const NoticesRead(
+      failure: FailureCode.serviceUnavailable,
+    );
+    await pumpGinkgoPage(
+      tester,
+      home: NoticesPage(service: gateway, departments: departments),
+    );
+    await tester.pumpAndSettle();
+    departments.calls.clear();
+    tester.view.viewInsets = const FakeViewPadding(bottom: 300);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.enterText(find.byType(CupertinoSearchTextField), '校运动会');
+    await tester.pumpAndSettle();
+    expect(find.text('体育部未能更新'), findsOneWidget);
+    expect(find.text('已读取的通知中没有匹配项'), findsOneWidget);
+    expect(find.text('没有符合条件的通知'), findsNothing);
+    expect(find.text('清除筛选').hitTestable(), findsOneWidget);
+    await tester.tap(find.text('清除筛选'));
+    tester.view.resetViewInsets();
+    await tester.pumpAndSettle();
+    expect(find.text(_sampleNotices.first.title), findsOneWidget);
+    expect(find.text('最新通知'), findsNothing);
+    expect(departments.calls, isEmpty);
+    departments.results.clear();
+    await tester.tap(find.text('重试'));
+    await tester.pumpAndSettle();
+    expect(departments.calls, [NoticeBoard.sports]);
+    expect(gateway.calls, 1);
+    expect(find.text('最新通知'), findsOneWidget);
+  });
+
+  testWidgets('cross-posted notices keep the selected source in split view', (
+    tester,
+  ) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.macOS;
+    try {
+      final source = _sampleNotices.first;
+      final gateway = _FakeNoticeGateway(
+        nextRead: (_) => NoticesRead(data: [source]),
+      );
+      final departments = _Departments();
+      departments.results[NoticeBoard.academic] = NoticesRead(
+        data: [
+          Notice(
+            title: source.title,
+            url: source.url,
+            publishedAt: source.publishedAt,
+            summary: '教务部转发摘要',
+          ),
+        ],
+      );
+      await pumpGinkgoPage(
+        tester,
+        viewport: GinkgoTestViewports.desktop,
+        home: DesktopContentScope(
+          paneWidth: 1080,
+          sidebarCollapsed: false,
+          child: NoticesPage(service: gateway, departments: departments),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('notice-item-1')));
+      await tester.pumpAndSettle();
+      expect(find.text('教务部转发摘要'), findsOneWidget);
+      expect(find.text(source.summary), findsNothing);
+      departments.results.clear();
+      await tester.tap(find.bySemanticsLabel('刷新校园通知'));
+      await tester.pumpAndSettle();
+      expect(find.text('选择一条校园通知'), findsOneWidget);
+      expect(find.text(source.summary), findsNothing);
+    } finally {
+      debugDefaultTargetPlatformOverride = null;
+    }
+  });
+
   testWidgets('renders loading, notice list, summary count, and detail route', (
     tester,
   ) async {
@@ -152,6 +295,9 @@ void main() {
     expect(find.textContaining('暂时不可用'), findsOneWidget);
     expect(find.text('正在显示上次结果。'), findsOneWidget);
     expect(find.text('合成通知：关于秋季学期选课退补选安排'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('notice-item-0')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('旧数据'), findsOneWidget);
   });
 
   testWidgets('gateway replacement discards late response from prior gateway', (

@@ -4,6 +4,85 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
 
 void main() {
+  test(
+    'synchronous listeners join a read before the loader is called',
+    () async {
+      final section = RefreshSection<int>();
+      addTearDown(section.dispose);
+      var calls = 0;
+      var joined = false;
+      late Future<void> second;
+      Future<SectionResult<int>> read() async => SectionResult(value: ++calls);
+      section.addListener(() {
+        if (section.loading && !joined) {
+          joined = true;
+          second = section.refresh(read, fallbackError: '读取失败');
+        }
+      });
+      final first = section.refresh(read, fallbackError: '读取失败');
+      await Future.wait([first, second]);
+      expect(calls, 1);
+      expect(second, same(first));
+      expect(section.value, 1);
+    },
+  );
+
+  test('a listener replacing the provider keeps the new deadline', () async {
+    final section = RefreshSection<int>();
+    addTearDown(section.dispose);
+    var replaced = false;
+    var obsoleteReads = 0;
+    final next = Completer<SectionResult<int>>();
+    late Future<void> current;
+    section.addListener(() {
+      if (replaced) return;
+      replaced = true;
+      section.invalidate();
+      current = section.refresh(() => next.future, fallbackError: '读取失败');
+    });
+    final old = section.refresh(() async {
+      obsoleteReads++;
+      return const SectionResult(value: 1);
+    }, fallbackError: '旧请求');
+    next.complete(const SectionResult(value: 2));
+    await Future.wait([old, current]);
+    expect(section.value, 2);
+    expect(section.error, isNull);
+    expect(obsoleteReads, 0);
+  });
+
+  test(
+    'completion observers cannot displace a queued manual refresh',
+    () async {
+      final section = RefreshSection<int>();
+      addTearDown(section.dispose);
+      final pending = Completer<SectionResult<int>>();
+      final first = section.refresh(
+        () => pending.future,
+        fallbackError: '读取失败',
+      );
+      var extraReads = 0;
+      late Future<void> joined;
+      final observer = first.then((_) {
+        joined = section.refresh(() async {
+          extraReads++;
+          return const SectionResult(value: 3);
+        }, fallbackError: '多余请求');
+      });
+      final forced = section.refresh(
+        () async => const SectionResult(value: 2),
+        fallbackError: '手动刷新',
+        force: true,
+      );
+      pending.complete(const SectionResult(value: 1));
+      await observer;
+      await Future.wait([forced, joined]);
+      expect(extraReads, 0);
+      expect(joined, same(forced));
+      expect(section.value, 2);
+    },
+  );
+
   testWidgets(
     'deadline completes caller and releases an explicitly queued refresh',
     (tester) async {

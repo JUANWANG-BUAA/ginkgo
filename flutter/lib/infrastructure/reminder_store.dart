@@ -6,7 +6,7 @@ import 'package:crypto/crypto.dart';
 import 'package:ginkgo_mirror/application/reminder_store.dart';
 import 'package:ginkgo_mirror/application/serial_queue.dart';
 import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
-import 'package:path_provider/path_provider.dart';
+import 'package:ginkgo_mirror/infrastructure/support_directory.dart';
 
 /// Stores the existing account-digest-named reminder document atomically.
 class FileReminderStore implements ReminderStore {
@@ -14,7 +14,7 @@ class FileReminderStore implements ReminderStore {
     : accountDigest = sha256
           .convert(utf8.encode('$account:account'))
           .toString(),
-      _directory = directory ?? getApplicationSupportDirectory;
+      _directory = directory ?? resolveSupportDirectory;
 
   final String accountDigest;
   final Future<Directory> Function() _directory;

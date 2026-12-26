@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:ginkgo_mirror/application/session_reauth.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/reminders.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
@@ -14,86 +15,72 @@ Widget workspaceBrandIdentity(
   required bool isDemo,
   VoidCallback? onCollapseSidebar,
 }) {
-  final accountText = accountName ?? (isDemo ? '离线演示' : '校园工作台');
-  return Container(
-    padding: GinkgoSpacing.edgeInsetsDesktopBrand,
-    decoration: BoxDecoration(
-      border: Border(
-        bottom: BorderSide(
-          color: CupertinoColors.separator
-              .resolveFrom(context)
-              .withValues(alpha: 0.16),
-          width: GinkgoSpacing.hairline,
-        ),
-      ),
+  final account = accountName?.trim();
+  final state = SessionReauthScope.scopeOf(context)?.offlineState;
+  final status = isDemo
+      ? '离线演示'
+      : switch (state) {
+          WorkspaceOfflineState.syncing => '正在同步',
+          WorkspaceOfflineState.offline => '离线缓存',
+          _ => null,
+        };
+  final subtitle = [
+    ?status,
+    if (account != null && account.isNotEmpty) account,
+  ].join(' · ');
+  final large = MediaQuery.textScalerOf(context).scale(1) > 1.4;
+  final accountLabel = Text(
+    subtitle.isEmpty ? '校园工作台' : subtitle,
+    maxLines: 1,
+    overflow: TextOverflow.ellipsis,
+    style: GinkgoTypography.caption.copyWith(
+      color: CupertinoColors.secondaryLabel.resolveFrom(context),
     ),
-    child: Row(
+  );
+  return Padding(
+    padding: GinkgoSpacing.edgeInsetsDesktopBrand,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const GinkgoBrandBadge(size: GinkgoLayout.desktopBrandBadgeSize),
-        const SizedBox(width: GinkgoSpacing.medium),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Ginkgo',
-                style: TextStyle(
-                  fontSize: AppleDesign.calloutSize,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
-                ),
-              ),
-              const SizedBox(height: GinkgoSpacing.opticalIconInset),
-              Row(
+        Row(
+          children: [
+            const GinkgoBrandBadge(size: GinkgoLayout.desktopBrandBadgeSize),
+            const SizedBox(width: GinkgoSpacing.medium),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Flexible(
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
                     child: Text(
-                      accountText,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: GinkgoTypography.caption2.copyWith(
-                        color: CupertinoColors.secondaryLabel.resolveFrom(
-                          context,
-                        ),
+                      'Ginkgo',
+                      style: GinkgoTypography.body.copyWith(
+                        color: CupertinoColors.label.resolveFrom(context),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  const SizedBox(width: GinkgoSpacing.compact),
-                  Container(
-                    width: GinkgoSpacing.compact,
-                    height: GinkgoSpacing.compact,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: isDemo
-                          ? GinkgoColors.connectionOffline
-                          : GinkgoColors.connectionOnline,
-                    ),
-                  ),
-                  const SizedBox(width: GinkgoSpacing.xs),
-                  Text(
-                    isDemo ? '演示' : '已连接',
-                    style: GinkgoTypography.caption2.copyWith(
-                      color: CupertinoColors.secondaryLabel.resolveFrom(
-                        context,
-                      ),
-                    ),
-                  ),
+                  if (!large) ...[
+                    const SizedBox(height: GinkgoSpacing.opticalIconInset),
+                    accountLabel,
+                  ],
                 ],
               ),
-            ],
-          ),
+            ),
+            if (onCollapseSidebar != null)
+              GinkgoIconButton(
+                buttonKey: const Key('desktop-sidebar-collapse'),
+                icon: CupertinoIcons.sidebar_left,
+                label: defaultTargetPlatform == TargetPlatform.macOS
+                    ? '收起侧栏 (⌘\\)'
+                    : '收起侧栏 (Ctrl+\\)',
+                variant: GinkgoIconButtonVariant.ghost,
+                onPressed: onCollapseSidebar,
+              ),
+          ],
         ),
-        if (onCollapseSidebar != null)
-          GinkgoIconButton(
-            buttonKey: const Key('desktop-sidebar-collapse'),
-            icon: CupertinoIcons.sidebar_left,
-            label: defaultTargetPlatform == TargetPlatform.macOS
-                ? '收起侧栏 (⌘\\)'
-                : '收起侧栏 (Ctrl+\\)',
-            variant: GinkgoIconButtonVariant.ghost,
-            onPressed: onCollapseSidebar,
-          ),
+        if (large) accountLabel,
       ],
     ),
   );
@@ -114,13 +101,17 @@ class _SidebarSearchTrigger extends StatefulWidget {
 
 class _SidebarSearchTriggerState extends State<_SidebarSearchTrigger> {
   bool _hovered = false;
+  bool _focused = false;
 
   @override
   Widget build(BuildContext context) {
     final shortcut = defaultTargetPlatform == TargetPlatform.macOS
         ? '⌘K'
         : 'Ctrl+K';
-    final fill = CupertinoColors.tertiarySystemFill.resolveFrom(context);
+    final accent = CupertinoTheme.of(context).primaryColor;
+    final surface = GinkgoColors.secondaryGroupedBackground.resolveFrom(
+      context,
+    );
     return Padding(
       padding: GinkgoSpacing.edgeInsetsDesktopSidebarSearch,
       child: MouseRegion(
@@ -130,55 +121,78 @@ class _SidebarSearchTriggerState extends State<_SidebarSearchTrigger> {
         child: CupertinoButton(
           key: const Key('desktop-sidebar-command-trigger'),
           padding: EdgeInsets.zero,
-          pressedOpacity: 1.0,
+          onFocusChange: (value) => setState(() => _focused = value),
+          minimumSize: const Size.square(GinkgoSpacing.touchTarget),
           onPressed: widget.onPressed,
           child: AnimatedContainer(
             duration: GinkgoMotion.resolve(context, GinkgoMotion.micro),
             curve: GinkgoMotion.decelerate,
             decoration: BoxDecoration(
               color: _hovered
-                  ? Color.alphaBlend(
-                      fill.withValues(alpha: 0.45),
-                      GinkgoColors.secondaryGroupedBackground.resolveFrom(
-                        context,
-                      ),
-                    )
-                  : fill,
+                  ? Color.alphaBlend(accent.withValues(alpha: 0.05), surface)
+                  : surface,
               borderRadius: BorderRadius.circular(GinkgoRadii.button),
               border: Border.all(
-                color: GinkgoSurfaceTokens.borderColor(
-                  context,
-                  emphasized: _hovered,
-                ),
+                color: _focused
+                    ? accent
+                    : GinkgoSurfaceTokens.borderColor(
+                        context,
+                        emphasized: _hovered,
+                      ),
                 width: GinkgoSpacing.hairline,
               ),
             ),
             child: Padding(
-              padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
+              padding: const EdgeInsets.symmetric(
+                horizontal: GinkgoSpacing.medium,
+                vertical: GinkgoSpacing.sm,
+              ),
               child: Row(
                 children: [
                   Icon(
                     CupertinoIcons.search,
-                    size: GinkgoIconTokens.glyphSm,
+                    size: GinkgoIconTokens.glyphMd,
                     color: CupertinoColors.secondaryLabel.resolveFrom(context),
                   ),
                   const SizedBox(width: GinkgoSpacing.sm),
                   Expanded(
                     child: Text(
                       '快速跳转…',
-                      style: GinkgoTypography.caption.copyWith(
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GinkgoTypography.footnote.copyWith(
                         color: CupertinoColors.secondaryLabel.resolveFrom(
                           context,
                         ),
                       ),
                     ),
                   ),
-                  Text(
-                    shortcut,
-                    style: GinkgoTypography.caption2.copyWith(
-                      color: CupertinoColors.tertiaryLabel.resolveFrom(context),
+                  if (MediaQuery.textScalerOf(context)
+                          .scale(GinkgoTypography.caption.fontSize!) <=
+                      GinkgoSpacing.base)
+                    DecoratedBox(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(GinkgoSpacing.xs),
+                        color: CupertinoColors.tertiarySystemFill.resolveFrom(
+                          context,
+                        ),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: GinkgoSpacing.compact,
+                          vertical: GinkgoSpacing.opticalIconInset,
+                        ),
+                        child: Text(
+                          shortcut,
+                          style: GinkgoTypography.caption2.copyWith(
+                            fontWeight: FontWeight.w500,
+                            color: CupertinoColors.secondaryLabel.resolveFrom(
+                              context,
+                            ),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -194,35 +208,36 @@ Widget workspaceSidebarSectionHeader(
   required WorkspaceSection section,
   required bool collapsed,
   required VoidCallback onToggle,
-}) => MouseRegion(
-  cursor: SystemMouseCursors.click,
-  child: CupertinoButton(
-    key: ValueKey('desktop-sidebar-section-${section.name}'),
-    padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
-    minimumSize: const Size(
-      GinkgoLayout.desktopToolbarButtonWidth,
-      GinkgoLayout.desktopToolbarButtonHeight,
-    ),
-    onPressed: onToggle,
-    child: Row(
-      children: [
-        Expanded(
-          child: Text(
-            section.title,
-            style: TextStyle(
-              fontSize: GinkgoTypography.caption2.fontSize,
-              fontWeight: FontWeight.w600,
-              letterSpacing: 0.6,
-              color: CupertinoColors.secondaryLabel.resolveFrom(context),
+}) => Semantics(
+  expanded: !collapsed,
+  header: true,
+  child: MouseRegion(
+    cursor: SystemMouseCursors.click,
+    child: CupertinoButton(
+      key: ValueKey('desktop-sidebar-section-${section.name}'),
+      padding: GinkgoSpacing.edgeInsetsDesktopSidebarItem,
+      minimumSize: const Size.square(GinkgoSpacing.touchTarget),
+      onPressed: onToggle,
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(
+              section.title,
+              style: TextStyle(
+                fontSize: GinkgoTypography.caption.fontSize,
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.6,
+                color: CupertinoColors.secondaryLabel.resolveFrom(context),
+              ),
             ),
           ),
-        ),
-        GinkgoRotateChevron(
-          rotated: !collapsed,
-          icon: CupertinoIcons.chevron_right,
-          size: GinkgoIconTokens.glyphXs,
-        ),
-      ],
+          GinkgoRotateChevron(
+            rotated: !collapsed,
+            icon: CupertinoIcons.chevron_right,
+            size: GinkgoIconTokens.glyphXs,
+          ),
+        ],
+      ),
     ),
   ),
 );
@@ -233,10 +248,7 @@ Widget workspaceSidebarItem(
   required bool selected,
   required VoidCallback onPressed,
 }) => Padding(
-  padding: const EdgeInsets.symmetric(
-    horizontal: GinkgoSpacing.xs,
-    vertical: GinkgoSpacing.opticalIconInset,
-  ),
+  padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.xs),
   child: AppleNavigationItem(
     key: ValueKey('desktop-sidebar-${destination.id}'),
     title: destination.title,

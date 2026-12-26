@@ -8,8 +8,7 @@ import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 
 /// Strips stray leading/trailing `*` markers from upstream finance project titles.
 String cleanFinanceTitle(String? raw) {
-  final cleaned =
-      raw?.trim().replaceAll(RegExp(r'^\*+|\*+$'), '').trim() ?? '';
+  final cleaned = raw?.trim().replaceAll(RegExp(r'^\*+|\*+$'), '').trim() ?? '';
   return cleaned.isEmpty ? '发放记录' : cleaned;
 }
 
@@ -34,9 +33,11 @@ String formatFinanceMonthHeading(String key) {
   return month > 0 ? '$year年$month月' : key;
 }
 
+final _recordedDate = RegExp(r'^\d{4}-\d{2}-\d{2}');
+
 String _sortKey(FinanceIncomeEntry entry) {
   final raw = entry.recordedDate?.trim() ?? '';
-  if (RegExp(r'^\d{4}-\d{2}-\d{2}').hasMatch(raw)) {
+  if (_recordedDate.hasMatch(raw)) {
     return raw.substring(0, 10);
   }
   if (entry.year != null && entry.month != null) {
@@ -50,13 +51,42 @@ String _sortKey(FinanceIncomeEntry entry) {
 List<FinanceIncomeEntry> sortFinanceEntriesDesc(
   List<FinanceIncomeEntry> entries,
 ) {
-  final copy = List<FinanceIncomeEntry>.of(entries);
-  copy.sort((a, b) {
-    final cmp = _sortKey(b).compareTo(_sortKey(a));
+  final keyed = [for (final entry in entries) (_sortKey(entry), entry)];
+  keyed.sort((a, b) {
+    final cmp = b.$1.compareTo(a.$1);
     if (cmp != 0) return cmp;
-    return b.id.compareTo(a.id);
+    return b.$2.id.compareTo(a.$2.id);
   });
-  return copy;
+  return [for (final row in keyed) row.$2];
+}
+
+/// Each amount has independent coverage. Never infer tax from a difference,
+/// or treat a missing payment as a zero or a gross payment.
+int? _completeSum(
+  List<FinanceIncomeEntry> entries,
+  int? Function(FinanceIncomeEntry) amount,
+) {
+  var sum = 0;
+  for (final entry in entries) {
+    final value = amount(entry);
+    if (value == null) return null;
+    sum += value;
+  }
+  return sum;
+}
+
+/// Computed once per successful report. Filters only change the detail rows.
+class FinanceSummary {
+  FinanceSummary(List<FinanceIncomeEntry> entries)
+    : groups = groupFinanceByMonth(sortFinanceEntriesDesc(entries)),
+      count = entries.length,
+      gross = _completeSum(entries, (e) => e.grossMinor),
+      tax = _completeSum(entries, (e) => e.taxMinor),
+      net = _completeSum(entries, (e) => e.netMinor);
+
+  final List<FinanceMonthGroup> groups;
+  final int count;
+  final int? gross, tax, net;
 }
 
 /// One monthly group of strictly-sorted finance entries.
@@ -71,7 +101,7 @@ class FinanceMonthGroup {
   final String key;
   final String heading;
   final List<FinanceIncomeEntry> entries;
-  final int totalNet;
+  final int? totalNet;
 }
 
 /// Groups already-sorted entries by month descending.
@@ -87,10 +117,7 @@ List<FinanceMonthGroup> groupFinanceByMonth(List<FinanceIncomeEntry> sorted) {
         key: k,
         heading: formatFinanceMonthHeading(k),
         entries: List<FinanceIncomeEntry>.unmodifiable(grouped[k]!),
-        totalNet: grouped[k]!.fold<int>(
-          0,
-          (sum, e) => sum + (e.netMinor ?? e.grossMinor ?? 0),
-        ),
+        totalNet: _completeSum(grouped[k]!, (e) => e.netMinor),
       ),
   ];
 }
@@ -121,44 +148,42 @@ String financePeriodLabel(List<FinanceMonthGroup> groups) {
 class FinanceSummaryHeroCard extends StatelessWidget {
   const FinanceSummaryHeroCard({
     super.key,
-    required this.entries,
-    required this.groups,
+    required this.summary,
     required this.showAmounts,
   });
 
-  final List<FinanceIncomeEntry> entries;
-  final List<FinanceMonthGroup> groups;
+  final FinanceSummary summary;
   final bool showAmounts;
 
   @override
   Widget build(BuildContext context) {
     final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
-    var totalGross = 0;
-    var totalTax = 0;
-    var totalNet = 0;
-    for (final e in entries) {
-      final net = e.netMinor ?? e.grossMinor ?? 0;
-      final gross = e.grossMinor ?? net;
-      final tax = e.taxMinor ?? (gross > net ? gross - net : 0);
-      totalGross += gross;
-      totalTax += tax;
-      totalNet += net;
-    }
-
-    final denom = totalGross > 0 ? totalGross : (totalNet > 0 ? totalNet : 1);
-    final netRatio = (totalNet / denom).clamp(0.0, 1.0);
-    final taxRatio = (totalTax / denom).clamp(0.0, 1.0);
+    final totalGross = summary.gross;
+    final totalTax = summary.tax;
+    final totalNet = summary.net;
+    final showComposition =
+        showAmounts &&
+        totalGross != null &&
+        totalGross > 0 &&
+        totalTax != null &&
+        totalTax > 0 &&
+        totalNet != null &&
+        totalNet >= 0 &&
+        totalGross == totalNet + totalTax;
+    final netRatio = showComposition ? totalNet / totalGross : 0.0;
+    final taxRatio = showComposition ? totalTax / totalGross : 0.0;
     final netPct = (netRatio * 100).round();
-    final taxPct = totalGross == totalNet + totalTax
-        ? (100 - netPct).clamp(0, 100)
-        : (taxRatio * 100).round();
-    final taxPctText = totalTax > 0 && taxPct == 0 ? '<1%' : '$taxPct%';
-    final period = financePeriodLabel(groups);
-    final showComposition = showAmounts && totalTax > 0;
+    final taxPct = 100 - netPct;
+    final taxPctText = taxPct == 0 ? '<1%' : '$taxPct%';
+    final period = financePeriodLabel(summary.groups);
 
     return MetricHeroCard(
       eyebrow: '累计实发 · $period',
-      primaryValue: formatCnyCompact(totalNet, visible: showAmounts),
+      primaryValue: formatCnyCompact(
+        totalNet,
+        visible: showAmounts,
+        empty: '实发待确认',
+      ),
       visual: showComposition
           ? SemanticProgressBar(
               ratio: netRatio,
@@ -177,13 +202,17 @@ class FinanceSummaryHeroCard extends StatelessWidget {
       breakdown: [
         MetricBreakdownItem(
           label: '应发总额',
-          value: formatCnyCompact(totalGross, visible: showAmounts),
+          value: formatCnyCompact(
+            totalGross,
+            visible: showAmounts,
+            empty: '待确认',
+          ),
         ),
         MetricBreakdownItem(
           label: '代扣税额',
-          value: formatCnyCompact(totalTax, visible: showAmounts),
+          value: formatCnyCompact(totalTax, visible: showAmounts, empty: '待确认'),
         ),
-        MetricBreakdownItem(label: '发放笔数', value: '${entries.length} 笔'),
+        MetricBreakdownItem(label: '发放笔数', value: '${summary.count} 笔'),
       ],
     );
   }
@@ -231,15 +260,15 @@ class FinanceMonthlyDistributionCard extends StatelessWidget {
     final scopeText = hasMore && !expanded
         ? '近 ${visible.length} / 共 ${groups.length} 个月'
         : '共 ${groups.length} 个月';
-    final titleText = showAmounts
-        ? '月度发放（$scopeText）'
-        : '月度入账笔数（$scopeText）';
+    // Missing or negative amounts cannot be compared as non-negative bars.
+    final byAmount =
+        showAmounts && groups.every((group) => (group.totalNet ?? -1) >= 0);
+    final titleText = byAmount ? '月度发放（$scopeText）' : '月度入账笔数（$scopeText）';
     final accent = GinkgoColors.accent.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final tertiary = CupertinoColors.tertiaryLabel.resolveFrom(context);
     final trailingTexts = [
       for (final g in visible)
-        showAmounts ? formatCnyCompact(g.totalNet) : '${g.entries.length} 笔',
+        byAmount ? formatCnyCompact(g.totalNet) : '${g.entries.length} 笔',
     ];
     final fixedLabelWidth = measureDistributionColumnWidth(
       context,
@@ -254,31 +283,27 @@ class FinanceMonthlyDistributionCard extends StatelessWidget {
       extraWidth: _trailingReserveExtra,
     );
 
-    final maxVal = showAmounts
-        ? visible.fold<int>(1, (p, g) => g.totalNet > p ? g.totalNet : p)
+    final maxVal = byAmount
+        ? visible.fold<int>(1, (p, g) => g.totalNet! > p ? g.totalNet! : p)
         : visible.fold<int>(
             1,
             (p, g) => g.entries.length > p ? g.entries.length : p,
           );
 
     return AppleSection(
-      header: Row(
+      header: Wrap(
+        spacing: GinkgoSpacing.sm,
+        runSpacing: GinkgoSpacing.xs,
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          Expanded(
-            child: Wrap(
-              spacing: GinkgoSpacing.sm,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                Text(titleText),
-                if (!showAmounts)
-                  const SoftStatusTag(
-                    label: '按笔数',
-                    icon: CupertinoIcons.number,
-                    tone: StatusTone.neutral,
-                  ),
-              ],
+          Text(titleText),
+          if (!byAmount)
+            const SoftStatusTag(
+              label: '按笔数',
+              icon: CupertinoIcons.number,
+              tone: StatusTone.neutral,
             ),
-          ),
           Text(
             selectedMonth == null ? '点击月份筛选' : '已选 $selectedMonth',
             style: GinkgoTypography.caption.copyWith(
@@ -293,8 +318,8 @@ class FinanceMonthlyDistributionCard extends StatelessWidget {
         Padding(
           padding: _captionPadding,
           child: Text(
-            showAmounts ? '柱长按所列月份峰值比例对比' : '柱长按所列月份入账笔数对比',
-            style: GinkgoTypography.caption.copyWith(color: tertiary),
+            byAmount ? '柱长按所列月份峰值比例对比' : '柱长按所列月份入账笔数对比',
+            style: GinkgoTypography.caption.copyWith(color: secondary),
           ),
         ),
         for (var i = 0; i < visible.length; i++)
@@ -303,8 +328,8 @@ class FinanceMonthlyDistributionCard extends StatelessWidget {
             label: visible[i].key,
             fixedLabelWidth: fixedLabelWidth,
             fixedTrailingWidth: fixedTrailingWidth,
-            fraction: showAmounts
-                ? (visible[i].totalNet / maxVal).clamp(0.0, 1.0)
+            fraction: byAmount
+                ? (visible[i].totalNet! / maxVal).clamp(0.0, 1.0)
                 : (visible[i].entries.length / maxVal).clamp(0.0, 1.0),
             trailing: trailingTexts[i],
             trailingAccessory: SizedBox(
@@ -315,7 +340,7 @@ class FinanceMonthlyDistributionCard extends StatelessWidget {
                       ? CupertinoIcons.checkmark_circle_fill
                       : CupertinoIcons.chevron_right,
                   size: _accessoryIconSize,
-                  color: selectedMonth == visible[i].key ? accent : tertiary,
+                  color: selectedMonth == visible[i].key ? accent : secondary,
                 ),
               ),
             ),

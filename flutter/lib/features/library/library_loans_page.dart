@@ -88,12 +88,13 @@ class _LibraryLoansPageState extends State<LibraryLoansPage> {
           result.failure ??
           (result.data == null ? FailureCode.changedResponse : null);
       if (code == null) {
-        _data = result.data;
-        SessionMemoryCache.shared.writeLibraryLoans(
-          gateway,
-          result.data!.page,
-          result.data!,
-        );
+        final loaded = result.data!;
+        _data = loaded;
+        // Only page one is reused on re-entry. Other pages stay in _data
+        // while visible and are fetched on demand, as before.
+        if (loaded.page == 1) {
+          SessionMemoryCache.shared.writeLibraryLoans(gateway, 1, loaded);
+        }
       } else {
         _failure = (page: page, code: code);
         if (code == FailureCode.sessionExpired ||

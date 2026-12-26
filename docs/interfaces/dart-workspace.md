@@ -8,6 +8,7 @@
 ## 目录
 
 - [workspace/desktop_command_palette.dart](#workspacedesktopcommandpalettedart) (1)
+- [workspace/desktop_sidebar_panel.dart](#workspacedesktopsidebarpaneldart) (1)
 - [workspace/desktop_workspace_shell.dart](#workspacedesktopworkspaceshelldart) (1)
 - [workspace/desktop_workspace_sidebar.dart](#workspacedesktopworkspacesidebardart) (5)
 - [workspace/mobile_workspace_shell.dart](#workspacemobileworkspaceshelldart) (1)
@@ -28,28 +29,35 @@
 ## workspace/desktop_command_palette.dart
 
 - `Future<void> showDesktopCommandPalette( BuildContext context, { required ValueChanged<String> onSelect, }) => …` — Opens a desktop command palette (`⌘K` / `Ctrl+K`) to jump directly to any
-  <sub>function · workspace/desktop_command_palette.dart:12</sub>
+  <sub>function · workspace/desktop_command_palette.dart:14</sub>
+
+## workspace/desktop_sidebar_panel.dart
+
+- `class DesktopSidebarPanel extends StatefulWidget` — Keeps section and scroll state independent of the destination navigators.
+  <sub>class · workspace/desktop_sidebar_panel.dart:12</sub>
+    - `const DesktopSidebarPanel({ super.key, required this.selected, required this.accountName, required this.isDemo, required this.collapsed, required this.onSelect, required this.onCollapse, required this.onSearch, });`  <sub>:13</sub>
+    - `State<DesktopSidebarPanel> createState() => …`  <sub>:33</sub>
 
 ## workspace/desktop_workspace_shell.dart
 
 - `class DesktopWorkspaceShell extends StatefulWidget` — 桌面侧栏壳：侧栏 + IndexedStack 惰性挂载各目的地。选中状态、已访问
-  <sub>class · workspace/desktop_workspace_shell.dart:23</sub>
-    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:24</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:41</sub>
-    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:44</sub>
+  <sub>class · workspace/desktop_workspace_shell.dart:20</sub>
+    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:21</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:38</sub>
+    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:41</sub>
 
 ## workspace/desktop_workspace_sidebar.dart
 
 - `Widget workspaceBrandIdentity( BuildContext context, { required String? accountName, required bool isDemo, VoidCallback? onCollapseSidebar, }) {…}` — 品牌区与侧栏条目：桌面壳的静态与轻交互部分，不持有导航状态。
-  <sub>function · workspace/desktop_workspace_sidebar.dart:11</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:12</sub>
 - `Widget workspaceSidebarSearchTrigger( BuildContext context, { required VoidCallback onPressed, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:102</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:89</sub>
 - `Widget workspaceSidebarSectionHeader( BuildContext context, { required WorkspaceSection section, required bool collapsed, required VoidCallback onToggle, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:192</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:206</sub>
 - `Widget workspaceSidebarItem( BuildContext context, { required WorkspaceDestination destination, required bool selected, required VoidCallback onPressed, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:230</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:245</sub>
 - `Widget workspaceSidebarFooter( BuildContext context, { required bool Function(String id) isSelected, required void Function(String id) onSelect, }) => …`
-  <sub>function · workspace/desktop_workspace_sidebar.dart:250</sub>
+  <sub>function · workspace/desktop_workspace_sidebar.dart:262</sub>
 
 ## workspace/mobile_workspace_shell.dart
 

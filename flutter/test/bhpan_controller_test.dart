@@ -745,7 +745,7 @@ void main() {
         // Now resolve stale tx-1; its own cancel token must still be true and
         // it must not overwrite tx-2's active transfer or mutation notice.
         gate1.complete();
-        await tx1;
+        expect((await tx1).state, 'uncertain');
         expect(tx1SawCancel, isTrue);
         expect(controller.activeTransfer?.name, 'second.pdf');
         expect(controller.activeTransfer?.phase, BhpanTransferPhase.completed);

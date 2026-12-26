@@ -246,6 +246,8 @@ void main() {
       expect(find.byKey(const Key('today-open-diagnostics')), findsNothing);
       expect(find.text('今天没有课程'), findsNothing);
       expect(find.byKey(const Key('today-all-clear')), findsOneWidget);
+      expect(find.text('今天暂无安排'), findsNothing);
+      expect(find.text('正在更新今天的安排…'), findsOneWidget);
       service.courseRequests.single.complete(emptyCourses);
       service.homeworkRequests.single.complete(service.assignments);
       await tester.pumpAndSettle();

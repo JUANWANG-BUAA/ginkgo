@@ -27,6 +27,7 @@ class TodayCheckInSection extends StatelessWidget {
     required this.onOpen,
     this.hasCoursesToday = true,
     this.todaySchedule,
+    this.personal,
     this.homework,
     this.handledByCourses = false,
     this.fusedCourseIds = const {},
@@ -38,6 +39,7 @@ class TodayCheckInSection extends StatelessWidget {
   final VoidCallback onOpen;
   final bool hasCoursesToday;
   final TodayResponse? todaySchedule;
+  final List<CheckInCourse>? personal;
   final HomeworkResponse? homework;
   final bool handledByCourses;
   final Set<String> fusedCourseIds;
@@ -47,13 +49,16 @@ class TodayCheckInSection extends StatelessWidget {
     CourseVisibility? visibility,
     HomeworkResponse? homework,
     TodayResponse? todaySchedule,
-  }) => personalCheckInCourses(
-    data?.courses ?? const <CheckInCourse>[],
-    visibility: visibility,
-    homework: homework,
-    todaySchedule: todaySchedule,
-    checkinDate: data?.date,
-  );
+  }) {
+    if (data == null || data.courses.isEmpty) return const [];
+    return personalCheckInCourses(
+      data.courses,
+      visibility: visibility,
+      homework: homework,
+      todaySchedule: todaySchedule,
+      checkinDate: data.date,
+    );
+  }
 
   static List<CheckInCourse> pendingCourses(
     CheckInResponse? data, {
@@ -86,18 +91,19 @@ class TodayCheckInSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final data = section.value;
-    final visibility = CourseVisibilityScope.of(context);
     final error = switch (section.failure) {
       FailureCode.moduleAuthRequired => '签到服务认证未完成',
       _ when data == null && section.error != null => '签到状态暂时无法读取',
       _ => section.error,
     };
-    final visibleCourses = personalCourses(
-      data,
-      visibility: visibility,
-      homework: homework,
-      todaySchedule: todaySchedule,
-    );
+    final visibleCourses =
+        personal ??
+        personalCourses(
+          data,
+          visibility: CourseVisibilityScope.of(context),
+          homework: homework,
+          todaySchedule: todaySchedule,
+        );
     final unfusedPending = visibleCourses
         .where(
           (course) =>
@@ -139,7 +145,7 @@ class TodayCheckInSection extends StatelessWidget {
     final date = todayDate(data.date);
     final today = DateTime.utc(now.year, now.month, now.day);
     final needsRefresh = data.stale || date == null || date != today;
-    if (courses.isEmpty && (handledByCourses ? !needsRefresh : (error == null && !needsRefresh))) {
+    if (courses.isEmpty && error == null && !needsRefresh && !section.loading) {
       return const SizedBox.shrink();
     }
     return TodayVisualSection(
@@ -158,7 +164,7 @@ class TodayCheckInSection extends StatelessWidget {
                 '当前数据日期：${data.date.isEmpty ? '未提供' : data.date}，请刷新后确认今天的签到。',
             onTap: section.loading || error != null ? null : onRetry,
           ),
-        if ((section.loading || error != null) && !handledByCourses)
+        if (section.loading || error != null)
           SectionFeedback(
             loading: section.loading,
             label: '正在更新签到状态…',
@@ -188,6 +194,8 @@ class TodayCheckInSection extends StatelessWidget {
               ].whereType<String>().join(' · '),
               badgeLabel: course.status == CheckInStatus.unknown
                   ? '待确认'
+                  : needsRefresh || error != null || section.loading
+                  ? '上次未签到'
                   : '未签到',
               badgeIcon: course.status == CheckInStatus.unknown
                   ? CupertinoIcons.question_circle_fill

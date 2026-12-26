@@ -95,13 +95,18 @@ void main() {
       buildNumber: '5',
       buildSignature: '',
     );
+    var checks = 0;
     await tester.pumpWidget(
       GinkgoRoot(
         liveService: _FakeService(),
-        loadUpdateGate: () async => const UpdateGate(minBuild: 6),
+        loadUpdateGate: () async => UpdateGate(minBuild: ++checks == 1 ? 6 : 5),
       ),
     );
     await _pumpUntil(tester, find.text('需要更新'));
     expect(find.text('当前版本 0.1.0-alpha.4 (5)'), findsOneWidget);
+    await tester.tap(find.text('重新检查'));
+    await tester.pumpAndSettle();
+    expect(checks, 2);
+    expect(find.text('需要更新'), findsNothing);
   });
 }

@@ -5,7 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/features/today/today_exam_section.dart';
 
-import 'today_v2_widget_test.dart' show TodayFake, host, size;
+import 'today_v2_widget_test.dart' show TodayFake, host, page, size;
 
 class ExamFake extends TodayFake {
   final requests = <Completer<ScheduleResponse>>[];
@@ -51,6 +51,26 @@ const noExams = ScheduleResponse(
 );
 
 void main() {
+  testWidgets('replacing the service cannot show all-clear alongside an exam', (
+    tester,
+  ) async {
+    size(tester);
+    for (var i = 0; i < 2; i++) {
+      final service = ExamFake()
+        ..assignments = const HomeworkResponse(
+          termName: '合成学期',
+          termCode: 'synthetic',
+          items: [],
+          rolesComplete: true,
+        );
+      await tester.pumpWidget(host(page(service)));
+      service.requests.single.complete(exams);
+      await tester.pumpAndSettle();
+      expect(find.text('考试A'), findsOneWidget);
+      expect(find.byKey(const Key('today-all-clear')), findsNothing);
+    }
+  });
+
   testWidgets('exam card appears only when there is an upcoming exam', (
     tester,
   ) async {

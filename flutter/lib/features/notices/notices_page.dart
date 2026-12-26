@@ -23,6 +23,8 @@ class NoticesPage extends StatefulWidget {
 
 class _NoticesPageState extends State<NoticesPage> {
   late NoticeFeed feed;
+  // Reuse the merged publication order across local searches and selections.
+  List<Notice>? _ordered;
   Notice? _selectedNotice;
   NoticeBoard? _board;
   bool _focus = false;
@@ -49,13 +51,14 @@ class _NoticesPageState extends State<NoticesPage> {
   }
 
   void _start() {
+    _ordered = null;
     feed = NoticeFeed(widget.service, widget.departments)
       ..addListener(_changed);
     feed.load();
   }
 
   void _changed() {
-    if (mounted) setState(() {});
+    if (mounted) setState(() => _ordered = null);
   }
 
   @override
@@ -112,7 +115,9 @@ class _NoticesPageState extends State<NoticesPage> {
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _focus = !_focus),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 48),
+              constraints: const BoxConstraints(
+                minHeight: GinkgoSpacing.touchTarget,
+              ),
               child: Row(
                 children: [
                   Expanded(
@@ -145,8 +150,142 @@ class _NoticesPageState extends State<NoticesPage> {
     ),
   );
 
-  bool _sameNotice(Notice a, Notice b) =>
-      a.url == b.url && a.title == b.title && a.publishedAt == b.publishedAt;
+  // A repost may share the same date, URL and title but a different summary.
+  Key _noticeKey(Notice item) =>
+      ValueKey((item.board, item.url, item.publishedAt, item.title));
+
+  Widget _rows({
+    required List<Notice> items,
+    required List<NoticeBoard> failed,
+    required Notice? active,
+    required bool splitDesktop,
+  }) {
+    final radius = Radius.circular(GinkgoSurfaceTokens.cardRadius(context));
+    final top = GinkgoLayout.isDesktopPlatform(context)
+        ? GinkgoSpacing.edgeInsetsDesktopSectionStart.top
+        : GinkgoSpacing.sm;
+    return SliverPadding(
+      padding: GinkgoSpacing.edgeInsetsPage.copyWith(top: top),
+      sliver: DecoratedSliver(
+        decoration: GinkgoSurfaceTokens.cardDecoration(
+          context,
+          elevated: !AppleDesign.desktop(context),
+        ),
+        sliver: SliverList.separated(
+          itemCount: items.length,
+          addAutomaticKeepAlives: false,
+          separatorBuilder: (context, _) => Padding(
+            padding: GinkgoSpacing.edgeInsetsPage,
+            child: Container(
+              height: GinkgoSpacing.hairline,
+              color: GinkgoSurfaceTokens.dividerColor(context),
+            ),
+          ),
+          itemBuilder: (context, index) {
+            final item = items[index];
+            final stale = failed.contains(item.board);
+            final tile = AppleListTile(
+              key: ValueKey('notice-item-$index'),
+              leading: DateTile(item.publishedAt),
+              leadingSize: GinkgoSpacing.touchTarget,
+              title: Text(item.title),
+              subtitle: Text(
+                [
+                  item.board.label,
+                  item.publishedAt,
+                  if (item.highlighted) '重点',
+                  if (stale) '旧数据',
+                ].join(' · '),
+              ),
+              trailing: const Icon(
+                CupertinoIcons.chevron_right,
+                size: GinkgoIconTokens.chevron,
+              ),
+              onTap: splitDesktop
+                  ? () => setState(() => _selectedNotice = item)
+                  : () => Navigator.of(context).push(
+                      CupertinoPageRoute<void>(
+                        builder: (_) =>
+                            _NoticeDetail(notice: item, stale: stale),
+                      ),
+                    ),
+            );
+            return ClipRSuperellipse(
+              key: _noticeKey(item),
+              borderRadius: BorderRadius.vertical(
+                top: index == 0 ? radius : Radius.zero,
+                bottom: index == items.length - 1 ? radius : Radius.zero,
+              ),
+              child: identical(active, item)
+                  ? ColoredBox(
+                      color: CupertinoTheme.of(context).primaryColor
+                          .withValues(alpha: 0.10),
+                      child: tile,
+                    )
+                  : tile,
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _readFailure(
+    List<NoticeBoard> failed, {
+    required bool hasSnapshot,
+    required bool showingStale,
+    required bool offerReset,
+  }) {
+    final first = feed.sections[failed.first]!;
+    final multi = widget.departments != null;
+    final title = multi
+        ? '${failed.map((board) => board.label).join("、")}未能更新'
+        : first.error!;
+    void retry() => feed.load(force: true, only: failed);
+    final advice = failureAdvice(
+      hasStaleValue: showingStale,
+      failure: first.failure,
+    );
+    if (!multi || (!hasSnapshot && !offerReset)) {
+      return AppleStatusSection(
+        title: title,
+        description: advice,
+        onAction: retry,
+        error: true,
+      );
+    }
+
+    // Keep both actions within reach when the keyboard narrows the viewport.
+    return AppleSection(
+      compactHeader: true,
+      children: [
+        SectionFeedback(
+          loading: false,
+          label: '正在更新',
+          error: title,
+          hasData: showingStale,
+          onRetry: retry,
+        ),
+        if (offerReset)
+          Padding(
+            padding: GinkgoSpacing.edgeInsetsFocusRow,
+            child: Wrap(
+              spacing: GinkgoSpacing.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  hasSnapshot ? '已读取的通知中没有匹配项' : advice,
+                  style: GinkgoTypography.footnote.copyWith(
+                    color: CupertinoColors.secondaryLabel.resolveFrom(context),
+                  ),
+                ),
+                GinkgoActionButton(label: '清除筛选', onPressed: _clearFilters),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -160,22 +299,27 @@ class _NoticesPageState extends State<NoticesPage> {
     final hasSnapshot = selected == null
         ? feed.hasSnapshot
         : selected.value != null;
-    final items = feed.items
-        .where(
-          (item) =>
-              (_board == null || item.board == _board) &&
-              (!_focus || item.highlighted) &&
-              (query.isEmpty ||
-                  item.title.toLowerCase().contains(query) ||
-                  item.summary.toLowerCase().contains(query)),
-        )
-        .toList();
     final multi = widget.departments != null;
-    final firstFailure = failed.isEmpty ? null : feed.sections[failed.first];
     final filtered = query.isNotEmpty || _board != null || _focus;
-    final activeNotice = splitDesktop && _selectedNotice != null
-        ? items.where((item) => _sameNotice(item, _selectedNotice!)).firstOrNull
+    final ordered = _ordered ??= feed.items;
+    final items = filtered
+        ? ordered
+              .where(
+                (item) =>
+                    (_board == null || item.board == _board) &&
+                    (!_focus || item.highlighted) &&
+                    (query.isEmpty ||
+                        item.title.toLowerCase().contains(query) ||
+                        item.summary.toLowerCase().contains(query)),
+              )
+              .toList()
+        : ordered;
+    final activeKey = splitDesktop && _selectedNotice != null
+        ? _noticeKey(_selectedNotice!)
         : null;
+    final activeNotice = activeKey == null
+        ? null
+        : items.where((item) => _noticeKey(item) == activeKey).firstOrNull;
     final master = CustomScrollView(
       key: const Key('notices-scroll'),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
@@ -193,23 +337,12 @@ class _NoticesPageState extends State<NoticesPage> {
         SliverList.list(
           children: [
             if (multi) _filters(),
-            if (firstFailure != null)
-              AppleStatusSection(
-                title: multi
-                    ? '${failed.map((b) => b.label).join("、")}未能更新'
-                    : firstFailure.error!,
-                description: multi
-                    ? (failed.any((b) => feed.sections[b]!.value != null)
-                          ? '正在显示上次结果。'
-                          : hasSnapshot
-                          ? '其余来源可独立查看。'
-                          : '请检查网络后重试。')
-                    : failureAdvice(
-                        hasStaleValue: feed.hasSnapshot,
-                        failure: firstFailure.failure,
-                      ),
-                onAction: () => feed.load(force: true, only: failed),
-                error: true,
+            if (failed.isNotEmpty)
+              _readFailure(
+                failed,
+                hasSnapshot: hasSnapshot,
+                showingStale: items.any((item) => failed.contains(item.board)),
+                offerReset: filtered && !busy && items.isEmpty,
               ),
             if (busy && items.isEmpty)
               AppleSection(
@@ -232,6 +365,8 @@ class _NoticesPageState extends State<NoticesPage> {
                   SummaryItem(
                     busy
                         ? '正在更新'
+                        : failed.isNotEmpty
+                        ? '可查看的通知'
                         : filtered
                         ? '筛选结果'
                         : '最新通知',
@@ -240,52 +375,17 @@ class _NoticesPageState extends State<NoticesPage> {
                   ),
                 ],
               ),
-            if (items.isNotEmpty)
-              AppleSection(
-                compactHeader: true,
-                animateSize: false,
-                children: [
-                  for (var i = 0; i < items.length; i++)
-                    ColoredBox(
-                      color:
-                          activeNotice != null &&
-                              _sameNotice(items[i], activeNotice)
-                          ? CupertinoTheme.of(context).primaryColor
-                                .withValues(alpha: 0.10)
-                          : CupertinoColors.systemBackground
-                                .resolveFrom(context)
-                                .withValues(alpha: 0),
-                      child: AppleListTile(
-                        key: ValueKey('notice-item-$i'),
-                        leading: DateTile(items[i].publishedAt),
-                        leadingSize: 48,
-                        title: Text(items[i].title),
-                        subtitle: Text(
-                          [
-                            items[i].board.label,
-                            items[i].publishedAt,
-                            if (items[i].highlighted) '重点',
-                            if (failed.contains(items[i].board)) '旧数据',
-                          ].join(' · '),
-                        ),
-                        trailing: const Icon(
-                          CupertinoIcons.chevron_right,
-                          size: 16,
-                        ),
-                        onTap: splitDesktop
-                            ? () => setState(() => _selectedNotice = items[i])
-                            : () => Navigator.of(context).push(
-                                CupertinoPageRoute<void>(
-                                  builder: (_) =>
-                                      _NoticeDetail(notice: items[i]),
-                                ),
-                              ),
-                      ),
-                    ),
-                ],
-              ),
-            const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
           ],
+        ),
+        if (items.isNotEmpty)
+          _rows(
+            items: items,
+            failed: failed,
+            active: activeNotice,
+            splitDesktop: splitDesktop,
+          ),
+        const SliverToBoxAdapter(
+          child: SizedBox(height: GinkgoSpacing.bottomScrollClearance),
         ),
       ],
     );
@@ -297,8 +397,9 @@ class _NoticesPageState extends State<NoticesPage> {
             master: master,
             detail: activeNotice != null
                 ? _NoticeDetailBody(
-                    key: ValueKey('${activeNotice.url}|${activeNotice.title}'),
+                    key: activeKey,
                     notice: activeNotice,
+                    stale: failed.contains(activeNotice.board),
                     embedded: true,
                     onClose: () => setState(() => _selectedNotice = null),
                   )
@@ -319,8 +420,9 @@ class _NoticesPageState extends State<NoticesPage> {
 }
 
 class _NoticeDetail extends StatelessWidget {
-  const _NoticeDetail({required this.notice});
+  const _NoticeDetail({required this.notice, required this.stale});
   final Notice notice;
+  final bool stale;
 
   @override
   Widget build(BuildContext context) => CupertinoPageScaffold(
@@ -328,7 +430,9 @@ class _NoticeDetail extends StatelessWidget {
       middle: Text('通知详情'),
       previousPageTitle: '校园通知',
     ),
-    child: SafeArea(child: _NoticeDetailBody(notice: notice)),
+    child: SafeArea(
+      child: _NoticeDetailBody(notice: notice, stale: stale),
+    ),
   );
 }
 
@@ -336,11 +440,13 @@ class _NoticeDetailBody extends StatefulWidget {
   const _NoticeDetailBody({
     super.key,
     required this.notice,
+    required this.stale,
     this.embedded = false,
     this.onClose,
   });
 
   final Notice notice;
+  final bool stale;
   final bool embedded;
   final VoidCallback? onClose;
 
@@ -364,8 +470,11 @@ class _NoticeDetailBodyState extends State<_NoticeDetailBody> {
         FeatureIntro(
           icon: CupertinoIcons.news_solid,
           title: widget.notice.title,
-          description:
-              '${widget.notice.board.label} · ${widget.notice.publishedAt}',
+          description: [
+            widget.notice.board.label,
+            widget.notice.publishedAt,
+            if (widget.stale) '旧数据',
+          ].join(' · '),
           color: CupertinoColors.systemBlue,
           prominent: true,
         ),

@@ -10,7 +10,6 @@ import 'package:ginkgo_mirror/application/service_capabilities.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/top_bounce_scroll_physics.dart';
 import 'package:ginkgo_mirror/features/settings/network_diagnostics_page.dart';
-import 'package:ginkgo_mirror/shared/checkin_visibility.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
 import 'package:ginkgo_mirror/application/platform_actions.dart';
@@ -25,6 +24,7 @@ import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
 import 'today_checkin_section.dart';
+import 'today_course_focus.dart';
 import 'today_course_section.dart';
 import 'today_desktop_board.dart';
 import 'today_grade_notice_banner.dart';
@@ -78,19 +78,6 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
   int? _weekNumber;
   String? _lastActiveDate;
 
-  String _headerDateLabel(DateTime now) {
-    final base = schoolDateWeekdayLabel(now);
-    final shortDate = base.startsWith('${now.year}年')
-        ? base.substring('${now.year}年'.length)
-        : base;
-    return _weekNumber == null ? shortDate : '$shortDate · 第 $_weekNumber 周';
-  }
-
-  String _dateKey(DateTime wall) =>
-      '${wall.year.toString().padLeft(4, '0')}-'
-      '${wall.month.toString().padLeft(2, '0')}-'
-      '${wall.day.toString().padLeft(2, '0')}';
-
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -102,12 +89,12 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
     if (returning) _internalRouteInactive = false;
     if (returning &&
         ((!internalReturn && !navigator.opening) ||
-            _lastActiveDate != _dateKey(_now))) {
+            _lastActiveDate != schoolDateString(_now))) {
       final generation = _generation;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && generation == _generation && clockActive) {
           setState(() => _gradeNoticeToken++);
-          if (_lastActiveDate != _dateKey(_now)) {
+          if (_lastActiveDate != schoolDateString(_now)) {
             onClockChanged();
           } else {
             unawaited(_loadTasks(afterEdit: true));
@@ -134,13 +121,13 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
   @override
   void initState() {
     super.initState();
-    _lastActiveDate = _dateKey(_now);
+    _lastActiveDate = schoolDateString(_now);
     _createSection();
   }
 
   @override
   void onClockChanged({bool resumed = false}) {
-    final day = _dateKey(_now);
+    final day = schoolDateString(_now);
     final changed = _lastActiveDate != day;
     final stale = data?.date.isNotEmpty == true && data!.date != day;
     _lastActiveDate = day;
@@ -204,11 +191,11 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
     final day = _lastActiveDate;
     final generation = _generation;
     examRefreshToken++;
-    final today = DateTime.utc(_now.year, _now.month, _now.day);
+    final today = schoolDateString(_now);
     final confirmedNoClassesToday =
         data != null &&
         courses.error == null &&
-        todayDate(data!.date) == today &&
+        data!.date == today &&
         data!.courses.isEmpty;
     final eagerCheckIn =
         force &&
@@ -255,10 +242,12 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
   Future<void> _loadCourses({bool force = false}) => courses.refresh(
     () async {
       final result = await widget.service.today(forceRefresh: force);
+      final replacesYesterday =
+          data?.date != _lastActiveDate && result.date == _lastActiveDate;
+      final useFallback =
+          result.fetchedAt != null && (data == null || replacesYesterday);
       return SectionResult(
-        value: result.failure == null || result.fetchedAt != null
-            ? result
-            : null,
+        value: result.failure == null || useFallback ? result : null,
         error: result.failure == null ? null : failureMessage(result.failure),
       );
     },
@@ -270,7 +259,9 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
     () async {
       final result = await widget.service.checkin(forceRefresh: force);
       return SectionResult(
-        value: result.failure == null || result.stale ? result : null,
+        value: result.failure == null || (checkin.value == null && result.stale)
+            ? result
+            : null,
         error: result.failure == null ? null : failureMessage(result.failure),
         failure: result.failure,
       );
@@ -378,7 +369,7 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
   @override
   Widget build(BuildContext context) {
     final now = _now;
-    final dateLabel = _headerDateLabel(now);
+    final dateLabel = todayHeaderDateLabel(now, _weekNumber);
     final horizontalInset = DesktopContentScope.desktopInsetFor(
       context,
       maxWidth: 820.0,
@@ -392,23 +383,32 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
 
     final visibility = CourseVisibilityScope.of(context);
     final hasCoursesToday = data != null && data!.courses.isNotEmpty;
+    // A retained timetable is useful for display, not for excluding new sessions.
+    final confirmedSchedule = !courses.loading && error == null;
     final personalCheckIns = TodayCheckInSection.personalCourses(
       checkin.value,
       visibility: visibility,
       homework: homework.value,
-      todaySchedule: data,
+      todaySchedule: confirmedSchedule ? data : null,
     );
-    final fusedCheckInIds = hasCoursesToday
-        ? {
-            for (final course in data!.courses)
-              if (matchCheckInForTodayCourse(course, personalCheckIns)
-                  case final matched?)
-                matched.id,
-          }
-        : const <String>{};
+    final canMatch =
+        confirmedSchedule &&
+        !checkin.loading &&
+        checkin.error == null &&
+        checkin.value?.date == data?.date &&
+        checkin.value?.stale == false;
+    final preview = hasCoursesToday
+        ? TodayCoursePreview(
+            data!,
+            now,
+            expanded: _coursesExpanded,
+            checkins: canMatch ? personalCheckIns : const [],
+          )
+        : null;
 
     final splitDesktop = DesktopContentScope.canSplit(context);
-    final dateContext = TodayDateContext(label: dateLabel);
+    final open = widget.onOpenFeature;
+    final shortcuts = TodayDesktopShortcuts.forPage(context, open);
     final statusStrip = TodayStatusStrip(
       demo: widget.service.isDemo,
       accountId: widget.accountId,
@@ -440,12 +440,10 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
               onToggleExpanded: () =>
                   setState(() => _coursesExpanded = !_coursesExpanded),
               onRetry: () => _loadCourses(force: true),
-              onOpenSchedule: widget.onOpenFeature == null
-                  ? null
-                  : () => widget.onOpenFeature!('schedule'),
+              onOpenSchedule: open == null ? null : () => open('schedule'),
               demo: widget.service.isDemo,
               checkinSection: checkin,
-              checkinCourses: personalCheckIns,
+              preview: preview,
               onCheckInRetry: () => _loadCheckIn(force: true),
               onOpenCheckIn: () => widget.onOpenFeature?.call('checkin'),
             ),
@@ -464,15 +462,14 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
       section: checkin,
       now: now,
       hasCoursesToday: hasCoursesToday,
-      todaySchedule: data,
-      homework: homework.value,
+      personal: personalCheckIns,
       handledByCourses: hasCoursesToday,
-      fusedCourseIds: fusedCheckInIds,
+      fusedCourseIds: preview?.fusedIds ?? const {},
       onRetry: () => _loadCheckIn(force: true),
       onOpen: () => widget.onOpenFeature?.call('checkin'),
     );
     final examSection = TodayExamSection(
-      key: ValueKey((widget.accountId, widget.accountName, widget.storageRoot)),
+      key: ValueKey(_generation),
       service: widget.service,
       now: now,
       refreshToken: examRefreshToken,
@@ -527,7 +524,7 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
       onOpen: _openTasks,
     );
     final allQuiet = _isAllQuietToday(visibility, now, homeworkSummary);
-    final allQuietView = TodayAllQuietView(now: now);
+    final allQuietView = TodayAllQuietView(now: now, refreshing: busy);
 
     return PageRefreshShortcut(
       onRefresh: busy ? null : () => load(force: true),
@@ -542,17 +539,19 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
             TodayPageHeader(
               title: '今天',
               dateLabel: dateLabel,
+              shortcuts: shortcuts.header,
               busy: busy,
               onRefresh: () => load(force: true),
             ),
             CupertinoSliverRefreshControl(onRefresh: () => load(force: true)),
+            if (shortcuts.body != null)
+              SliverToBoxAdapter(child: shortcuts.body),
             SliverPadding(
               padding: EdgeInsets.symmetric(horizontal: horizontalInset),
               sliver: SliverList.list(
                 children: [
                   if (splitDesktop)
                     TodayDesktopBoard(
-                      dateContext: dateContext,
                       statusStrip: statusStrip,
                       gradeNoticeBanner: gradeNoticeBanner,
                       courseSection: courseSection,
@@ -565,7 +564,7 @@ class _TodayPageState extends SchoolClockState<TodayPage> {
                       onOpenFeature: widget.onOpenFeature,
                     )
                   else ...[
-                    dateContext,
+                    TodayDateContext(label: dateLabel),
                     statusStrip,
                     courseSection,
                     gradeNoticeBanner,

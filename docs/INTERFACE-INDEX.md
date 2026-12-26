@@ -1,14 +1,18 @@
 # Ginkgo 接口索引
 
-更新：2026-12-23。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
+更新：2026-12-26。本文是 **Android（Flutter + Rust）全链路接口的单一索引**：按层次列出每个接口的标识、功能、输入、输出、副作用与源码位置，用于快速定位「某个能力从界面一路走到学校协议」的完整路径。
 
 当前变更必须同步 [协议锁](protocol-contracts.json)，发布另受 [强制验收契约](ANDROID-RELEASE-CONTRACT.md) 约束。本文只做索引与契约说明，不重复上游协议事实。URL、参数、成功码、证据等级以 [API.md](API.md) 为唯一来源；用户能做什么、读写边界与本机数据见 [FEATURES-AND-PROTOCOLS.md](FEATURES-AND-PROTOCOLS.md)；分层职责见 [MIRROR-ARCHITECTURE.md](MIRROR-ARCHITECTURE.md)。
 
 工作台、个人待办和作业页共用 `SchoolClockState`，只为前台可见页面安排本地计时。`homeworkCutoff` 给出页面下一次更新的时间，作业状态由 `SchoolRules.homeworkDeadline` 统一判断。作业搜索在当前可见课程范围内复用截止分类，切换筛选不会加载新数据。
 
+工作台用 `matchTodayCheckIns` 按学校日期、规范化全名和北京时间开课时刻匹配课次。只有实际显示、双方唯一匹配的课程才承载签到入口。校园通知列表按需构建，每条详情保留来源和该来源的刷新状态。
+
 工作台和待办页按每次成功读取的结果建立 `TaskAgenda`，用 `SchoolRules.homeworkDeadline` 定位逾期边界。工作台按作业与待办中较早的截止时刻更新。编辑器通过 `localTaskDueInput` 展示北京时间，未修改的截止值原样回传。Rust 在存储锁内完成本机变更，释放锁后用 `tasks::sort_for_display` 排序返回值。
 
-共享交互由 `GinkgoMotion`、`PressMotion`、`SectionReveal` 和工作区切换组件控制，服从系统及本机减少动态效果设置。`UploadBufferLease` 在本地读取前预留文件正文额度，上传接口返回或中止时释放，不改变学校提交契约。`OfflineSnapshotBatch` 仅合并同账号连续保存，读取与清理维持队列顺序，失败不发布新快照。并发作业缓存读取按账号和失败标记共享只读条目。
+共享交互由 `GinkgoMotion`、`PressMotion`、`SectionReveal` 和工作区切换组件控制，服从系统及本机减少动态效果设置。`UploadBufferLease` 在本地读取前预留文件正文额度，上传接口返回或中止时释放，不改变学校提交契约。`OfflineSnapshotBatch` 仅合并同账号连续保存，读取与清理维持队列顺序，失败不发布新快照。`OfflineCacheStore` 按账号、数据类型、失败标记及课表学期与周次合并重叠读取，返回只读列表。保存、清理或释放内存后不复用此前的在途读取。只保留一个账号的已解码文件。文件读取失败或无法解析时，局部更新不会替换原文件。
+
+桌面 `DesktopSidebarPanel` 维护滚动位置和分组展开状态，选中项由 `WorkspaceShellState` 决定。`DesktopWorkspaceShell` 只为访问过的页面建立导航容器，页面根订阅当前服务、账号、平台操作及回调。共享页头 `ApplePageHeader` 在 macOS 收起侧栏时横向避让窗口控件。`TodayDesktopShortcuts` 根据可用宽度和字号放置入口，不新增查询。
 
 内存压力通知由工作区交给 `SessionMemoryCache.releaseSnapshots` 和可选的 `DiscardableCacheOwner.releaseCachedData`。原生服务按读写队列顺序释放离线缓存中的解码结果，保留会话代次与磁盘文件。云盘的 `BhpanDirectoryProjection` 复用当前目录排序及最近一次筛选结果，`BhpanResultRows` 按当前标签构建列表行。
 
@@ -495,7 +499,7 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 - `NetworkAccountGateway.loadNetworkAccount()` → `NetworkAccountRead`（`application/network_account.dart`）：按需只读网费余额、门户指标与流量明细，局部故障隔离，不持久化。
 - `TeachingEvaluationGateway.loadTeachingEvaluation({forceRefresh})` → `TeachingEvaluationRead`（`application/evaluation.dart`）：纯只读评教完成状态快照，不含提交动作。
 - `CloudPrintGateway`（`application/cloud_print.dart`）：`loadCloudPrintJobs`、`loadCloudPrintPreview`、`loadCloudPrintStations`（只读）与 `uploadCloudPrintFile`、`deleteCloudPrintJob`（用户确认后单次写）；仅操作待打印队列，不接充值或资金接口，文件字节与预览图仅内存。
-- `BhpanGateway`（`application/bhpan.dart`）：北航云盘文档库浏览、配额读取、全盘搜索、收件分享解析、单次写入/上传与文件下载接口；当前由 `DemoBhpan`（`infrastructure/demo_bhpan.dart`）提供状态机仿真树供逻辑/UI/云打印直印验证，真实网络 FFI 适配待传输层显式解冻后接入。
+- `BhpanGateway`（`application/bhpan.dart`）：北航云盘文档库浏览、配额读取、全盘搜索、收件分享解析、单次写入/上传与文件下载接口；`NativeBhpan`（`infrastructure/native_bhpan.dart`）已接一期 FFI，`DemoBhpan` 提供合成目录。限定目录的搜索缺少目录标识时不发请求。系统保存完成前不释放下载任务，打开查看器的结果独立于保存结果。实网操作待真机验收。
 
 ## 7A. Flutter UI 层接口约定
 
@@ -529,7 +533,7 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 
 ### 7A.3 状态与刷新契约
 
-复杂异步页面复用三件共享设施，它们本身也是接口：
+复杂异步页面复用以下共享设施，它们本身也是接口：
 
 | 设施 | 文件 | 契约 |
 | --- | --- | --- |
@@ -537,13 +541,17 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 | `SerialTaskQueue` / `KeyedSerialTaskQueue` | `application/serial_queue.dart` | 串行化本机存储与平台排程读写，单任务错误隔离，按键队列排空自动回收 |
 | `SessionMemoryCache` | `application/session_memory_cache.dart` | 按网关实例 `Expando` 隔离的内存暂存（含 `CgyyDraftSnapshot`），随 `signOut`/`reauthenticate` 统一清空 |
 | `ServiceCapabilities` | `application/service_capabilities.dart` | 基于 `Expando` 缓存解析结果并提供值相等语义，避免无关重建触发子页重复重置 |
-| `RefreshSection<T>` | `application/refresh_section.dart` | 重叠读取合流、刷新保留旧值、失败带错误、dispose 后丢弃迟到结果 |
+| `resolveSupportDirectory()` | `infrastructure/support_directory.dart` | 启动偏好、离线提示等并发请求共用一次应用目录解析。成功或失败后释放，注入自定义根目录的调用不参与 |
+| `LocalFeatureFileStore` | `infrastructure/local_feature_file_store.dart` | 同一根目录、账号和规范化命名空间的在途读合并。写入或删除入队时分隔前后读取，空读不创建子目录 |
+| `RefreshSection<T>` | `application/refresh_section.dart` | 通知监听者之前登记进行中的读取，重入调用合流，排队的手动刷新优先接续。失败保留旧值，代次失效或释放后丢弃迟到结果 |
 | `LibraryController` | `features/library/library_controller.dart` | 分页与分区快照、账号/服务代次变化后丢弃旧状态 |
 | `CollectionWindow` | `application/collection_window.dart` | 本机分页；页码随结果变化重置，不代表上游分页 |
 | `atomic_file` | `infrastructure/atomic_file.dart` | 跨 Android/Windows 原子写文件与缺失文件判别（统一识别 POSIX `ENOENT` 与 Windows 错误码 2/3） |
 | `GinkgoSessionController` / `GinkgoSessionShell` | `app/ginkgo_session_controller.dart`、`app/ginkgo_session_shell.dart` | 从 `main.dart` 抽离的根会话状态机（启动恢复、代次守卫、账号绑定服务记忆化、退出串行化与无损重登）与壳层视图连接；`main.dart` 仅保留薄入口与基础设施装配 |
 | `LibraryScanSheetBody` 等扫码展示组件 | `features/library/library_scan_widgets.dart` | 从 `features/library/library_scan_sheet.dart` 抽离的扫码弹窗纯展示组件，与预约匹配/单次写入回查逻辑分离 |
-| `SensitiveBalanceToolbar` / `AdaptiveGroupedPageScaffold` | `widgets/sensitive_balance_chrome.dart` | 校园卡、财务收入、网费与流量共享的敏感金额遮挡工具栏与自适应分组骨架 |
+| `SensitiveBalanceToolbar` / `AdaptiveGroupedPageScaffold` | `widgets/sensitive_balance_chrome.dart` | 校园卡、财务收入、网费与流量同步响应金额显示偏好。移动端遮挡和刷新各有独立语义动作，触控区域至少 48dp |
+
+财务页每次成功读取后构建一次 `FinanceSummary`。应发、税额、实发各自仅在字段齐全时合计。月份筛选和 `CollectionWindow` 只改变可见明细，合计仍覆盖对应完整范围。
 
 就业活动使用 `CareerEventsResponse`、学术文化使用 `CampusActivitiesResponse` 类型化 DTO，不再跨 FFI 传 JSON 信封。缺少必需上游字段或类型错误归为结构变化；两者均可同时返回有效旧快照与失败码，页面切换月份或页码后不复用上一查询的可见数据。
 
@@ -593,7 +601,7 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 | `library-books` | 关键词、排序、分页、`bibId` | `BookPageResponse{page, pageSize, total, items[], hasMore}` | 读失败保留旧值 | 进程快照 |
 | `library-loans` | `page` | `LibraryLoansRead{pages, records[]}` | 读失败与确认空分别呈现 | **不持久化**；离开页面即清 |
 | `cloud-print` | 文件字节 + `CloudPrintOptions`、`jobId` + `page` | `CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`MutationResponse` | 写 `uncertain` → 只提示刷新队列核实；原图预览 `code=1` 提示转 PDF | **不持久化**；文件字节、预览 PNG 与隔离打印站 Cookie 仅驻留内存，登出/切账号清空 |
-| `bhpan`（仿真阶段） | 目录/搜索/分享标识、命名/移动/复制/删除/上传字节 | `BhpanQuotaRead`、`BhpanDirRead`、`BhpanSearchRead`、`BhpanShareOpenRead`、`BhpanDownloadRead`、`MutationResponse` | 冲突按 `rejected` 返回建议名；`uncertain` 禁止自动重试；WebVPN 阻断个人库 | **不持久化**；当前工作树仅在按服务实例隔离的内存 `DemoBhpanStore` 中仿真，不触碰真实云盘或冻结网络层 |
+| `bhpan` | 目录/搜索/分享标识、命名/移动/复制/删除/上传字节 | `BhpanQuotaRead`、`BhpanDirRead`、`BhpanSearchRead`、`BhpanShareOpenRead`、`BhpanDownloadRead`、`MutationResponse` | 冲突按 `rejected` 返回建议名；`uncertain` 禁止自动重试；WebVPN 阻断个人库 | 目录和搜索结果仅存内存。删除待核实标记按账号隔离。下载由用户选择位置保存，演示目录使用 `DemoBhpanStore` |
 | `library-stats` | `forceRefresh` | `LibraryStatsResponse{campuses[], fetchedAt}` | 读失败保留旧值 | 进程快照 |
 | `classroom` | 校区、日期、节次、楼栋、搜索 | `ClassroomResponse{rows[], buildings[]}` | 读失败保留旧值 | 进程快照；本机每页 50 条 |
 | `cgyy`（读） | `kind`（`venues`/`day`/`orders`/`order`/`lockCode`）、`siteId`、`date` | `CgyyLoadResponse{venues?\|day?\|orders?\|order?\|lockCode?, failure}` | 读失败保留旧值；门锁码失败不误报无预约 | 既有查询进程快照；订单详情和门锁码无快照 |
@@ -670,7 +678,7 @@ features/tasks/tasks_page.dart
   → core/src/tasks_store.rs                    按账号命名、v1→v2 原子升级
 ```
 
-要点：没有上游协议；清查询缓存不影响它。
+个人待办保存在本机，清理查询缓存不影响它。Rust 只允许同一文件尚未完成的读取共享字节、解析和排序，每个调用获得独立列表。写事务在持锁期间切断旧读取的合并入口，再读取、校验和原子替换文件。只读操作不升级文件格式。
 
 ## 10. 跨层不变量
 

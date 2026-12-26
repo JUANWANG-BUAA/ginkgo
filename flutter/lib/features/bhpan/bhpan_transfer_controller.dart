@@ -130,7 +130,7 @@ class BhpanTransferController extends SafeChangeNotifier {
     required UploadPayload payload,
   }) async {
     final currentGateway = gateway;
-    if (currentGateway == null || hasRunningTransfer) {
+    if (isDisposed || currentGateway == null || hasRunningTransfer) {
       return const MutationResponse(
         state: 'notSubmitted',
         message: '已有传输任务进行中或未定位目标目录',
@@ -165,7 +165,8 @@ class BhpanTransferController extends SafeChangeNotifier {
         BhpanUploadChannel channel,
       ) {
         if (isDisposed ||
-            (canCancel && cancelToken.cancelled) ||
+            phase.isTerminal ||
+            !identical(_activeCancelToken, cancelToken) ||
             _activeTransfer?.id != taskId) {
           return;
         }
@@ -208,12 +209,6 @@ class BhpanTransferController extends SafeChangeNotifier {
       _activeCancelToken = null;
     }
     if (isDisposed) return response;
-    if (_activeTransfer?.id != taskId) {
-      return (canCancel && cancelToken.cancelled)
-          ? const MutationResponse(state: 'notSubmitted', message: '已取消上传')
-          : response;
-    }
-
     // Never rewrite an already-committed or uncertain server upload into
     // `notSubmitted`: only cooperative cancellation before commit may cancel.
     final honorCancel =
@@ -221,6 +216,10 @@ class BhpanTransferController extends SafeChangeNotifier {
         cancelToken.cancelled &&
         response.state != 'accepted' &&
         response.state != 'uncertain';
+    final outcome = honorCancel
+        ? const MutationResponse(state: 'notSubmitted', message: '已取消上传')
+        : response;
+    if (_activeTransfer?.id != taskId) return outcome;
     final finalPhase = honorCancel
         ? BhpanTransferPhase.cancelled
         : switch (response.state) {
@@ -233,17 +232,18 @@ class BhpanTransferController extends SafeChangeNotifier {
       transferredBytes: finalPhase == BhpanTransferPhase.completed
           ? payload.length
           : _activeTransfer!.transferredBytes,
-      message: honorCancel ? '已取消上传' : response.message,
+      message: outcome.message,
     );
     notifyListeners();
-    return honorCancel
-        ? const MutationResponse(state: 'notSubmitted', message: '已取消上传')
-        : response;
+    return outcome;
   }
 
-  Future<BhpanDownloadRead> downloadItem(BhpanItem item) async {
+  Future<BhpanDownloadRead> downloadItem(
+    BhpanItem item, {
+    bool holdForSave = false,
+  }) async {
     final currentGateway = gateway;
-    if (currentGateway == null || hasRunningTransfer) {
+    if (isDisposed || currentGateway == null || hasRunningTransfer) {
       return const BhpanDownloadRead(failure: FailureCode.serviceUnavailable);
     }
     final taskId = 'tx-${++_seq}';
@@ -271,7 +271,9 @@ class BhpanTransferController extends SafeChangeNotifier {
     if (identical(_activeCancelToken, cancelToken)) {
       _activeCancelToken = null;
     }
-    if (isDisposed) return result;
+    if (isDisposed) {
+      return const BhpanDownloadRead(failure: FailureCode.invalidRequest);
+    }
     if (cancelToken.cancelled) {
       if (_activeTransfer?.id == taskId) {
         _activeTransfer = _activeTransfer?.copyWith(
@@ -284,11 +286,16 @@ class BhpanTransferController extends SafeChangeNotifier {
     }
     if (_activeTransfer?.id != taskId) return result;
     if (result.failure == null && result.bytes != null) {
+      // The platform saver still owns this file's bytes while the user picks
+      // a destination. Keep the single transfer slot until it returns.
       _activeTransfer = _activeTransfer?.copyWith(
-        phase: BhpanTransferPhase.completed,
+        phase: holdForSave
+            ? BhpanTransferPhase.downloading
+            : BhpanTransferPhase.completed,
+        canCancel: false,
         transferredBytes: result.bytes!.length,
         totalBytes: result.bytes!.length,
-        message: '已准备好“${result.name ?? item.name}”',
+        message: holdForSave ? '等待系统保存结果' : '已准备好“${result.name ?? item.name}”',
       );
     } else {
       _activeTransfer = _activeTransfer?.copyWith(

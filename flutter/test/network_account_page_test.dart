@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/network_account.dart';
@@ -24,6 +25,60 @@ class _FakeNetworkGateway implements NetworkAccountGateway {
 
 void main() {
   setUp(SessionMemoryCache.shared.clearAll);
+
+  testWidgets(
+    'large text preserves both traffic captions and follows the shared mask',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final gateway = _FakeNetworkGateway();
+      final prefs = AppPreferences();
+      addTearDown(prefs.dispose);
+      await tester.pumpWidget(
+        ginkgoApp(
+          preferences: prefs,
+          home: Builder(
+            builder: (context) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.6)),
+              child: NetworkAccountPage(gateway: gateway),
+            ),
+          ),
+        ),
+      );
+      gateway.responses.single.complete(
+        const NetworkAccountRead(
+          data: NetworkAccountReport(
+            netFeeMinor: 3560,
+            trafficProducts: [
+              NetworkTrafficProduct(
+                productName: '校园网示例',
+                usedText: '14.2G',
+                freeRemainingText: '25.8G',
+                paidRemainingText: '2.5G',
+                packageCount: 1,
+              ),
+            ],
+            fetchedAt: '2026-11-23T12:00:00+08:00',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      for (final label in ['免费剩余 65%', '免费总额 40 GB']) {
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text(label),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
+      }
+      await prefs.setRevealSensitiveAmounts(false);
+      await tester.pumpAndSettle();
+      expect(find.text('¥35.60'), findsNothing);
+      expect(find.text('•••• GB'), findsOneWidget);
+      expect(gateway.calls, 1);
+    },
+  );
 
   testWidgets(
     'auto-reads traffic and net fee, formats GB units cleanly, and avoids duplicating single-product details',

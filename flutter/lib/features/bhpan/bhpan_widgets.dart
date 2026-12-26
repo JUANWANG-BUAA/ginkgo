@@ -132,16 +132,18 @@ class BhpanTransferBanner extends StatelessWidget {
             ? CupertinoIcons.arrow_up_circle_fill
             : CupertinoIcons.arrow_down_circle_fill,
     };
+    final saving =
+        task.phase == BhpanTransferPhase.downloading && !task.canCancel;
     final badge = GinkgoBadge(
-      label: task.channel != null && task.isUpload
+      label: saving
+          ? '正在保存'
+          : task.channel != null && task.isUpload
           ? '${task.channel!.label}·${task.phase.label}'
           : task.phase.label,
       icon: statusIcon,
       color: statusColor,
     );
-    final showProgressBar =
-        !(task.phase == BhpanTransferPhase.downloading &&
-            task.transferredBytes == 0);
+    final showProgressBar = task.phase != BhpanTransferPhase.downloading;
 
     return Semantics(
       liveRegion: true,

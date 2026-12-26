@@ -129,30 +129,22 @@ class MetricHeroCard extends StatelessWidget {
             if (visualLeadingCaption != null ||
                 visualTrailingCaption != null) ...[
               const SizedBox(height: GinkgoSpacing.small),
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                spacing: GinkgoSpacing.sm,
+                runSpacing: GinkgoSpacing.xs,
                 children: [
-                  if (visualLeadingCaption != null)
-                    Expanded(
-                      child: Text(
-                        visualLeadingCaption!,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: GinkgoTypography.caption.copyWith(
-                          fontFeatures: GinkgoTypography.tabularDigits,
-                          color: secondary,
-                        ),
-                      ),
-                    ),
-                  if (visualTrailingCaption != null) ...[
-                    const SizedBox(width: GinkgoSpacing.sm),
+                  for (final caption in [
+                    ?visualLeadingCaption,
+                    ?visualTrailingCaption,
+                  ])
                     Text(
-                      visualTrailingCaption!,
+                      caption,
                       style: GinkgoTypography.caption.copyWith(
                         fontFeatures: GinkgoTypography.tabularDigits,
                         color: secondary,
                       ),
                     ),
-                  ],
                 ],
               ),
             ],
@@ -184,11 +176,7 @@ class MetricHeroCard extends StatelessWidget {
       footer: sectionFooter,
       children: [
         if (semanticLabel != null)
-          Semantics(
-            container: true,
-            label: semanticLabel,
-            child: content,
-          )
+          Semantics(container: true, label: semanticLabel, child: content)
         else
           content,
       ],

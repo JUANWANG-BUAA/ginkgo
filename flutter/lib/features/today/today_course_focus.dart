@@ -4,7 +4,6 @@ import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/shared/checkin_visibility.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
-import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
 import 'today_action_row.dart';
@@ -42,6 +41,60 @@ class TodayCourseWindow {
       : '已结束';
 }
 
+/// The focus row and the standalone check-in list must agree on which
+/// sessions are actually displayed, including when the course list is folded.
+class TodayCoursePreview {
+  const TodayCoursePreview._({
+    this.unknownTime = false,
+    this.focus,
+    this.following,
+    this.visibleCheckIns = const {},
+  });
+
+  factory TodayCoursePreview(
+    TodayResponse data,
+    DateTime now, {
+    bool expanded = false,
+    List<CheckInCourse> checkins = const [],
+  }) {
+    final day = todayDate(data.date);
+    if (day == null || day != DateTime.utc(now.year, now.month, now.day)) {
+      return const TodayCoursePreview._();
+    }
+    final known = <(TodayCourse, TodayCourseWindow)>[];
+    for (final course in data.courses) {
+      final window = TodayCourseWindow.parse(data.date, course.time);
+      if (window != null) known.add((course, window));
+    }
+    known.sort((a, b) => a.$2.starts.compareTo(b.$2.starts));
+    final remaining = known.where((entry) => now.isBefore(entry.$2.ends));
+    final focus = remaining.firstOrNull;
+    final matches = checkins.isEmpty
+        ? const <TodayCourse, CheckInCourse>{}
+        : matchTodayCheckIns(
+            day: day,
+            courses: known.map((entry) => (entry.$1, entry.$2.starts)),
+            checkins: checkins,
+          );
+    return TodayCoursePreview._(
+      unknownTime: known.length != data.courses.length,
+      focus: focus,
+      following: remaining.skip(1).firstOrNull,
+      visibleCheckIns: {
+        for (final entry in matches.entries)
+          if (expanded || entry.key == focus?.$1) entry.key: entry.value,
+      },
+    );
+  }
+
+  final bool unknownTime;
+  final (TodayCourse, TodayCourseWindow)? focus, following;
+  final Map<TodayCourse, CheckInCourse> visibleCheckIns;
+  Set<String> get fusedIds => {
+    for (final item in visibleCheckIns.values) item.id,
+  };
+}
+
 class TodayCourseFocus extends StatelessWidget {
   const TodayCourseFocus({
     super.key,
@@ -50,7 +103,7 @@ class TodayCourseFocus extends StatelessWidget {
     this.onOpen,
     this.stale = false,
     this.showUpcoming = true,
-    this.checkinCourses = const [],
+    this.preview,
     this.onOpenCheckIn,
   });
   final TodayResponse data;
@@ -58,7 +111,7 @@ class TodayCourseFocus extends StatelessWidget {
   final VoidCallback? onOpen;
   final bool stale;
   final bool showUpcoming;
-  final List<CheckInCourse> checkinCourses;
+  final TodayCoursePreview? preview;
   final VoidCallback? onOpenCheckIn;
 
   static String _clock(DateTime dt) =>
@@ -75,18 +128,10 @@ class TodayCourseFocus extends StatelessWidget {
         onTap: onOpen,
       );
     }
-    final known = <(TodayCourse, TodayCourseWindow)>[];
-    for (final course in data.courses) {
-      final window = TodayCourseWindow.parse(data.date, course.time);
-      if (window != null) known.add((course, window));
-    }
-    known.sort((a, b) => a.$2.starts.compareTo(b.$2.starts));
-    // After sorting, the first unfinished course is either in progress or
-    // next. The second lets students see a room change before class ends.
-    final remainingCourses = known.where((e) => now.isBefore(e.$2.ends));
-    final focus = remainingCourses.firstOrNull;
+    final view = preview ?? TodayCoursePreview(data, now);
+    final focus = view.focus;
     if (focus == null) {
-      final unknown = known.length != data.courses.length;
+      final unknown = view.unknownTime;
       return TodayActionRow(
         title: unknown ? '部分课程时间待确认' : '今天的课程已结束',
         subtitle: unknown ? '请查看下方课程或完整课表，不据此判断空闲。' : '可以安排自己的学习与休息。',
@@ -96,14 +141,12 @@ class TodayCourseFocus extends StatelessWidget {
     }
     final (course, window) = focus;
     final running = !now.isBefore(window.starts);
-    final following = running && showUpcoming && !stale
-        ? remainingCourses.skip(1).firstOrNull
-        : null;
+    final following = running && showUpcoming && !stale ? view.following : null;
     final until = (running ? window.ends : window.starts).difference(now);
     // The chosen event is strictly in the future, even in its last microsecond.
     final minutes =
         1 + (until.inMicroseconds - 1) ~/ Duration.microsecondsPerMinute;
-    final matchedCheckIn = matchCheckInForTodayCourse(course, checkinCourses);
+    final matchedCheckIn = view.visibleCheckIns[course];
     final accent = running
         ? AppleDesign.statusSuccess.resolveFrom(context)
         : CupertinoTheme.of(context).primaryColor;
@@ -157,7 +200,11 @@ class TodayCourseFocus extends StatelessWidget {
               ),
             ),
             if (matchedCheckIn != null)
-              _InlineCheckInPill(course: matchedCheckIn, onTap: onOpenCheckIn),
+              TodayCheckInBadge(
+                course: matchedCheckIn,
+                onTap: onOpenCheckIn,
+                focused: true,
+              ),
           ],
         ),
         const SizedBox(height: GinkgoSpacing.sm),
@@ -268,24 +315,28 @@ class TodayCourseFocus extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [cardBody, upcoming],
           );
-    return MergeSemantics(
+    final action = Semantics(
       key: const Key('today-course-focus'),
-      child: Semantics(
-        button: onOpen != null,
-        enabled: onOpen == null ? null : true,
-        hint: onOpen == null ? null : '打开完整课表',
-        child: onOpen == null
-            ? content
-            : PressFeedback(
-                child: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  minimumSize: GinkgoButtonTokens.minTarget,
-                  onPressed: onOpen,
-                  child: content,
-                ),
+      container: true,
+      button: onOpen != null,
+      enabled: onOpen == null ? null : true,
+      hint: onOpen == null ? null : '打开完整课表',
+      child: onOpen == null
+          ? content
+          : PressFeedback(
+              child: CupertinoButton(
+                padding: EdgeInsets.zero,
+                minimumSize: GinkgoButtonTokens.minTarget,
+                onPressed: onOpen,
+                child: content,
               ),
-      ),
+            ),
     );
+    // Keep the interactive badge independently discoverable by screen readers.
+    return matchedCheckIn != null &&
+            matchedCheckIn.status != CheckInStatus.signed
+        ? action
+        : MergeSemantics(child: action);
   }
 }
 
@@ -322,47 +373,6 @@ class _UpcomingCourse extends StatelessWidget {
           fontFeatures: GinkgoTypography.tabularDigits,
         ),
       ),
-    );
-  }
-}
-
-class _InlineCheckInPill extends StatelessWidget {
-  const _InlineCheckInPill({required this.course, this.onTap});
-
-  final CheckInCourse course;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final (label, icon, color) = switch (course.status) {
-      CheckInStatus.signed => (
-        '已签到',
-        CupertinoIcons.checkmark_circle_fill,
-        AppleDesign.statusSuccess.resolveFrom(context),
-      ),
-      CheckInStatus.notSigned => (
-        '未签到 · 去签到',
-        CupertinoIcons.qrcode,
-        AppleDesign.statusPending.resolveFrom(context),
-      ),
-      CheckInStatus.unknown => (
-        '签到待确认',
-        CupertinoIcons.question_circle_fill,
-        AppleDesign.statusUncertain.resolveFrom(context),
-      ),
-    };
-    final badge = GinkgoBadge(
-      key: Key('today-checkin-${course.id}'),
-      label: label,
-      icon: icon,
-      color: color,
-      compact: true,
-    );
-    if (onTap == null || course.status == CheckInStatus.signed) return badge;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: badge,
     );
   }
 }

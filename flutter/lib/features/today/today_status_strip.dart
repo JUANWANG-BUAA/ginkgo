@@ -9,9 +9,7 @@ import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/verified_route_label.dart';
 
-/// Compact single-line status bar at the top of TodayPage: keeps next-course
-/// and first-deadline above the fold on compact phones while surfacing active
-/// sync progress, verified route and one-tap live endpoint status.
+/// Wrap status, last verified route and actions independently when space is tight.
 class TodayStatusStrip extends StatelessWidget {
   const TodayStatusStrip({
     super.key,
@@ -45,7 +43,8 @@ class TodayStatusStrip extends StatelessWidget {
     final health = tracker ?? ServiceHealthTracker.shared;
     final reauthScope = SessionReauthScope.scopeOf(context);
     final reauth = reauthScope?.onReauthenticate;
-    final offlineState = reauthScope?.offlineState ?? WorkspaceOfflineState.online;
+    final offlineState =
+        reauthScope?.offlineState ?? WorkspaceOfflineState.online;
     final offlineMessage = reauthScope?.offlineMessage;
     final retryRestore = reauthScope?.onRetryRestore;
     return ListenableBuilder(
@@ -60,7 +59,8 @@ class TodayStatusStrip extends StatelessWidget {
             offlineState == WorkspaceOfflineState.syncing;
         final isOffline =
             !isSyncing && offlineState == WorkspaceOfflineState.offline;
-        final sessionExpired = !isSyncing && !isOffline && health.hasSessionExpired;
+        final sessionExpired =
+            !isSyncing && !isOffline && health.hasSessionExpired;
         final issues = errorSections > health.degradedCount
             ? errorSections
             : health.degradedCount;
@@ -162,16 +162,61 @@ class TodayStatusStrip extends StatelessWidget {
             : CupertinoColors.separator
                   .resolveFrom(context)
                   .withValues(alpha: dark ? 0.5 : 0.45);
+        final status = Padding(
+          padding: const EdgeInsets.symmetric(vertical: GinkgoSpacing.sm),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (isSyncing)
+                const GinkgoActivity(size: GinkgoSpacing.md)
+              else
+                Icon(icon, color: color, size: GinkgoSpacing.pageInset),
+              const SizedBox(width: GinkgoSpacing.small),
+              Flexible(
+                child: Semantics(
+                  liveRegion: true,
+                  child: DefaultTextStyle(
+                    style: GinkgoTypography.footnote.copyWith(color: secondary),
+                    child: Wrap(
+                      spacing: GinkgoSpacing.sm,
+                      runSpacing: GinkgoSpacing.xs,
+                      children: [
+                        Text(
+                          headline,
+                          style: GinkgoTypography.footnote.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: issues > 0 || sessionExpired
+                                ? color
+                                : CupertinoColors.label.resolveFrom(context),
+                          ),
+                        ),
+                        if (verifiedRoute != null)
+                          VerifiedRouteLabel(
+                            gateway: verifiedRoute!,
+                            revision: routeRevision,
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
         return Padding(
           padding: GinkgoSpacing.edgeInsetsPage,
           child: GestureDetector(
             key: const Key('today-open-diagnostics'),
             behavior: HitTestBehavior.opaque,
             onTap: primaryTap,
-            child: DecoratedBox(
+            child: Container(
+              constraints: BoxConstraints(
+                minHeight: GinkgoButtonTokens.minTarget.height,
+              ),
+              padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.md),
               decoration: BoxDecoration(
                 color: surface,
-                borderRadius: BorderRadius.circular(GinkgoRadii.pill),
+                borderRadius: BorderRadius.circular(GinkgoRadii.group),
                 border: Border.all(color: borderTint, width: 0.75),
                 boxShadow: dark
                     ? null
@@ -179,135 +224,103 @@ class TodayStatusStrip extends StatelessWidget {
                         BoxShadow(
                           color: color.withValues(alpha: 0.08),
                           blurRadius: GinkgoSpacing.sm,
-                          offset: const Offset(0, GinkgoSpacing.opticalIconInset),
+                          offset: const Offset(
+                            0,
+                            GinkgoSpacing.opticalIconInset,
+                          ),
                         ),
                       ],
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: GinkgoSpacing.md,
-                  vertical: GinkgoSpacing.sm,
-                ),
-                child: Row(
-                  children: [
-                    if (isSyncing)
-                      const GinkgoActivity(size: GinkgoSpacing.md)
-                    else
-                      Icon(icon, color: color, size: GinkgoSpacing.pageInset),
-                    const SizedBox(width: GinkgoSpacing.small),
-                    Expanded(
-                      child: Semantics(
-                        liveRegion: true,
-                        child: DefaultTextStyle(
-                          style: GinkgoTypography.footnote.copyWith(
-                            color: secondary,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          child: Row(
-                            children: [
-                              Flexible(
-                                child: Text(
-                                  headline,
-                                  style: GinkgoTypography.footnote.copyWith(
-                                    fontWeight: FontWeight.w600,
-                                    color: issues > 0 || sessionExpired
-                                        ? color
-                                        : CupertinoColors.label.resolveFrom(
-                                            context,
-                                          ),
-                                  ),
-                                ),
-                              ),
-                              if (verifiedRoute != null) ...[
-                                Text(' · ', style: TextStyle(color: secondary)),
-                                Flexible(
-                                  child: VerifiedRouteLabel(
-                                    gateway: verifiedRoute!,
-                                    revision: routeRevision,
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                        ),
+              child: Wrap(
+                spacing: GinkgoSpacing.sm,
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                runAlignment: WrapAlignment.center,
+                children: [
+                  status,
+                  if (showRouteSwitch)
+                    CupertinoButton(
+                      key: const Key('today-switch-route-action'),
+                      minimumSize: GinkgoButtonTokens.minTarget,
+                      padding: EdgeInsets.zero,
+                      onPressed: () => reauth(
+                        targetRoute: alternateRoute,
+                        accountHint: accountId,
+                        reason: '已切至$alternateTitle，已保留记住的账号密码，轻点登录即可重连。',
+                      ),
+                      child: _StatusAction(
+                        label: alternateShortLabel,
+                        color: color,
                       ),
                     ),
-                    if (showRouteSwitch) ...[
-                      const SizedBox(width: GinkgoSpacing.sm),
-                      GestureDetector(
-                        key: const Key('today-switch-route-action'),
-                        behavior: HitTestBehavior.opaque,
-                        onTap: () => reauth(
-                          targetRoute: alternateRoute,
-                          accountHint: accountId,
-                          reason:
-                              '已切至$alternateTitle，已保留记住的账号密码，轻点登录即可重连。',
-                        ),
-                        child: DecoratedBox(
-                          decoration: BoxDecoration(
-                            color: color.withValues(alpha: dark ? 0.22 : 0.12),
-                            borderRadius: BorderRadius.circular(
-                              GinkgoRadii.pill,
-                            ),
-                          ),
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: GinkgoSpacing.sm,
-                              vertical: GinkgoSpacing.xs,
-                            ),
-                            child: Text(
-                              alternateShortLabel,
-                              style: GinkgoTypography.caption.copyWith(
-                                color: color,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                    if (trailingLabel != null) ...[
-                      const SizedBox(width: GinkgoSpacing.sm),
-                      DecoratedBox(
-                        decoration: BoxDecoration(
-                          color: CupertinoTheme.of(
-                            context,
-                          ).primaryColor.withValues(alpha: dark ? 0.2 : 0.1),
-                          borderRadius: BorderRadius.circular(GinkgoRadii.pill),
-                        ),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: GinkgoSpacing.sm,
-                            vertical: GinkgoSpacing.xs,
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                trailingLabel,
-                                style: GinkgoTypography.caption.copyWith(
-                                  color: CupertinoTheme.of(context).primaryColor,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                              Icon(
-                                CupertinoIcons.chevron_forward,
-                                size: GinkgoSpacing.md,
-                                color: CupertinoTheme.of(context).primaryColor,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
+                  if (trailingLabel != null)
+                    _StatusAction(
+                      label: trailingLabel,
+                      color: CupertinoTheme.of(context).primaryColor,
+                      chevron: true,
+                    ),
+                ],
               ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _StatusAction extends StatelessWidget {
+  const _StatusAction({
+    required this.label,
+    required this.color,
+    this.chevron = false,
+  });
+
+  final String label;
+  final Color color;
+  final bool chevron;
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = CupertinoTheme.brightnessOf(context) == Brightness.dark;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: GinkgoButtonTokens.minTarget.height,
+      ),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: Container(
+          padding: const EdgeInsets.symmetric(
+            horizontal: GinkgoSpacing.sm,
+            vertical: GinkgoSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: color.withValues(alpha: dark ? 0.2 : 0.1),
+            borderRadius: BorderRadius.circular(GinkgoRadii.pill),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  label,
+                  style: GinkgoTypography.caption.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              if (chevron)
+                Icon(
+                  CupertinoIcons.chevron_forward,
+                  size: GinkgoSpacing.md,
+                  color: color,
+                ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }

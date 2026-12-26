@@ -66,9 +66,12 @@ class SensitiveBalanceToolbar extends StatelessWidget {
       onPressed: onPressed,
       child: icon,
     );
-    if (toggled == null) return btn;
     return Semantics(
+      container: true,
       label: label,
+      value: isBusy ? '正在更新' : null,
+      enabled: onPressed != null,
+      onTap: onPressed,
       hint: hint,
       toggled: toggled,
       button: true,
@@ -117,9 +120,8 @@ class SensitiveBalanceToolbar extends StatelessWidget {
 }
 
 /// Adaptive grouped Cupertino scaffold shared by secondary account/metric pages:
-/// desktop uses an inline [ApplePageHeader] sliver, while mobile uses a compact
-/// [CupertinoNavigationBar] over a safe-area [CustomScrollView] with optional
-/// pull-to-refresh.
+/// Desktop uses an inline [ApplePageHeader] sliver. On mobile keep actions
+/// outside the 44dp Cupertino navigation bar so they retain 48dp targets.
 class AdaptiveGroupedPageScaffold extends StatelessWidget {
   const AdaptiveGroupedPageScaffold({
     super.key,
@@ -152,42 +154,69 @@ class AdaptiveGroupedPageScaffold extends StatelessWidget {
     );
     final trailing = trailingBuilder?.call(desktop);
 
+    final scroll = CustomScrollView(
+      key: scrollKey,
+      slivers: [
+        if (desktop)
+          ApplePageHeader(
+            largeTitle: Text(title),
+            section: section,
+            subtitle: subtitle,
+            icon: icon,
+            trailing: trailing,
+          ),
+        if (onRefresh != null)
+          CupertinoSliverRefreshControl(onRefresh: onRefresh),
+        if (pinnedHeader != null) PinnedHeaderSliver(child: pinnedHeader!),
+        SliverList.list(children: children),
+      ],
+    );
     if (desktop) {
-      return CupertinoPageScaffold(
-        backgroundColor: background,
-        child: CustomScrollView(
-          key: scrollKey,
-          slivers: [
-            ApplePageHeader(
-              largeTitle: Text(title),
-              section: section,
-              subtitle: subtitle,
-              icon: icon,
-              trailing: trailing,
-            ),
-            if (onRefresh != null)
-              CupertinoSliverRefreshControl(onRefresh: onRefresh),
-            if (pinnedHeader != null) PinnedHeaderSliver(child: pinnedHeader!),
-            SliverList.list(children: children),
-          ],
-        ),
-      );
+      return CupertinoPageScaffold(backgroundColor: background, child: scroll);
     }
-
+    final canPop = Navigator.of(context).canPop();
     return CupertinoPageScaffold(
       backgroundColor: background,
-      navigationBar: CupertinoNavigationBar(
-        middle: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
-        trailing: trailing,
-      ),
       child: SafeArea(
-        child: CustomScrollView(
-          key: scrollKey,
-          slivers: [
-            if (onRefresh != null)
-              CupertinoSliverRefreshControl(onRefresh: onRefresh),
-            if (pinnedHeader != null) PinnedHeaderSliver(child: pinnedHeader!),
-            SliverList.list(children: children),
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsetsDirectional.only(
+                start: canPop ? GinkgoSpacing.xs : GinkgoSpacing.pageInset,
+                end: GinkgoSpacing.sm,
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(
+                  minHeight: GinkgoSpacing.touchTarget,
+                ),
+                child: Row(
+                  children: [
+                    if (canPop)
+                      SizedBox.square(
+                        dimension: GinkgoSpacing.touchTarget,
+                        child: CupertinoNavigationBarBackButton(
+                          previousPageTitle: '',
+                          onPressed: () => Navigator.of(context).maybePop(),
+                        ),
+                      ),
+                    Expanded(
+                      child: Semantics(
+                        header: true,
+                        namesRoute: true,
+                        child: Text(
+                          title,
+                          style: CupertinoTheme.of(context)
+                              .textTheme
+                              .navTitleTextStyle,
+                        ),
+                      ),
+                    ),
+                    ?trailing,
+                  ],
+                ),
+              ),
+            ),
+            Expanded(child: scroll),
           ],
         ),
       ),

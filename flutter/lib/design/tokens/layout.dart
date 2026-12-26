@@ -10,6 +10,7 @@ abstract final class GinkgoLayout {
 
   // Sidebar & Navigation Dimensions
   static const double desktopSidebarWidth = 228.0;
+  static const double desktopWindowControlsWidth = 80.0;
   static const double desktopSidebarCollapsedWidth = 0.0;
   static const double desktopBrandBadgeSize = 34.0;
   static const double desktopAboutBadgeSize = 30.0;

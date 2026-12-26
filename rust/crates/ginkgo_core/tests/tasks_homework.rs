@@ -146,6 +146,41 @@ fn concurrent_homework_add_is_atomic_per_account_and_source() {
 }
 
 #[test]
+fn concurrent_loads_see_whole_snapshots_during_atomic_updates() {
+    let store = Store::new();
+    let account = "synthetic-a";
+    let first = add(&store.0, account, "spoc:1", "之前", "2026-10-21");
+    let before = add(&store.0, account, "spoc:2", "固定", "2026-10-22");
+    let mut after = before.clone();
+    after[0].title = "之后".into();
+    after[0].due = "2026-10-23".into();
+    after.swap(0, 1);
+    let barrier = Barrier::new(5);
+    std::thread::scope(|threads| {
+        for _ in 0..4 {
+            threads.spawn(|| {
+                barrier.wait();
+                for _ in 0..8 {
+                    let snapshot = execute(&store.0, account, TaskCommand::Load).unwrap();
+                    assert!(snapshot == before || snapshot == after);
+                }
+            });
+        }
+        barrier.wait();
+        let update = TaskCommand::Update {
+            id: &first[0].id,
+            title: "之后",
+            due: "2026-10-23",
+        };
+        assert_eq!(execute(&store.0, account, update).unwrap(), after);
+    });
+    assert_eq!(
+        execute(&store.0, account, TaskCommand::Load).unwrap(),
+        after
+    );
+}
+
+#[test]
 fn invalid_homework_input_is_rejected_without_changing_saved_tasks() {
     let store = Store::new();
     add(
@@ -325,6 +360,7 @@ fn v1_tasks_load_and_survive_writes_without_fabricating_source_or_deadline() {
 fn damaged_or_unknown_documents_are_never_overwritten() {
     let store = Store::new();
     for bytes in [
+        b"".as_slice(),
         br#"broken"#.as_slice(),
         br#"{"version":1,"tasks":[],"future":true}"#,
         br#"{"version":99,"tasks":[]}"#,

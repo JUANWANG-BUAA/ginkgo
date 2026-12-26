@@ -69,6 +69,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/reminder_store.dart](#infrastructurereminderstoredart) (1)
 - [infrastructure/serial_reminder_platform.dart](#infrastructureserialreminderplatformdart) (1)
 - [infrastructure/shuttle_decode.dart](#infrastructureshuttledecodedart) (1)
+- [infrastructure/support_directory.dart](#infrastructuresupportdirectorydart) (1)
 - [infrastructure/task_storage.dart](#infrastructuretaskstoragedart) (1)
 - [infrastructure/widget_sync.dart](#infrastructurewidgetsyncdart) (3)
 
@@ -239,10 +240,10 @@ native/demo 适配器、运行时与持久化实现。
 ## infrastructure/display_preferences_file_store.dart
 
 - `class DisplayPreferencesFileStore` — Persists the app-wide display and session-flow preferences.
-  <sub>class · infrastructure/display_preferences_file_store.dart:11</sub>
-    - `final Future<Directory> Function() _supportDirectory;`  <sub>:15</sub>
-    - `Future<void> write(Map<String, Object> value) async {…}`  <sub>:24</sub>
-    - `Future<Map<String, Object?>?> read() async {…}`  <sub>:28</sub>
+  <sub>class · infrastructure/display_preferences_file_store.dart:10</sub>
+    - `final Future<Directory> Function() _supportDirectory;`  <sub>:14</sub>
+    - `Future<void> write(Map<String, Object> value) async {…}`  <sub>:23</sub>
+    - `Future<Map<String, Object?>?> read() async {…}`  <sub>:27</sub>
 
 ## infrastructure/file_delete_journal.dart
 
@@ -346,11 +347,11 @@ native/demo 适配器、运行时与持久化实现。
 - `class LocalFeatureFileStore implements LocalFeatureStore` — File-backed [LocalFeatureStore] using atomic temp-file replacement and
   <sub>class · infrastructure/local_feature_file_store.dart:16</sub>
     - `static final LocalFeatureFileStore shared = LocalFeatureFileStore();`  <sub>:19</sub>
-    - `static int get activeQueueCount => …`  <sub>:25</sub>
-    - `Future<String?> read(String account, String namespace) {…}`  <sub>:55</sub>
-    - `Future<void> write(String account, String namespace, String content) {…}`  <sub>:67</sub>
-    - `Future<void> clearGradeIndicators(String account) async {…}` — Queue both deletions independently, behind any in-progress writes.  <sub>:76</sub>
-    - `Future<void> delete(String account, String namespace) {…}`  <sub>:84</sub>
+    - `static int get activeQueueCount => …`  <sub>:27</sub>
+    - `Future<String?> read(String account, String namespace) {…}`  <sub>:61</sub>
+    - `Future<void> write(String account, String namespace, String content) {…}`  <sub>:82</sub>
+    - `Future<void> clearGradeIndicators(String account) async {…}` — Queue both deletions independently, behind any in-progress writes.  <sub>:91</sub>
+    - `Future<void> delete(String account, String namespace) {…}`  <sub>:99</sub>
 
 ## infrastructure/local_tasks_decode.dart
 
@@ -660,17 +661,17 @@ native/demo 适配器、运行时与持久化实现。
   <sub>class · infrastructure/offline_cache_store.dart:34</sub>
     - `static final shared = OfflineCacheStore();`  <sub>:38</sub>
     - `final Future<Directory> Function() _supportDirectory;`  <sub>:42</sub>
-    - `Future<OfflineSessionHint?> readSessionHint() => …`  <sub>:147</sub>
-    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:171</sub>
-    - `Future<void> clearSessionHint() => …`  <sub>:183</sub>
-    - `Future<void> releaseCachedData() => …` — Clear only decoded data, in commit order. A write already in progress  <sub>:192</sub>
-    - `Future<void> clearAccount(String? account) => …`  <sub>:197</sub>
-    - `Future<void> saveToday(String account, TodayResponse value) {…}`  <sub>:213</sub>
-    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) => …`  <sub>:220</sub>
-    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) {…}`  <sub>:235</sub>
-    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) => …`  <sub>:293</sub>
-    - `Future<void> saveHomework(String account, HomeworkResponse value) {…}`  <sub>:328</sub>
-    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) {…}`  <sub>:337</sub>
+    - `Future<OfflineSessionHint?> readSessionHint() => …`  <sub>:193</sub>
+    - `Future<void> saveSessionHint(OfflineSessionHint hint) => …`  <sub>:217</sub>
+    - `Future<void> clearSessionHint() => …`  <sub>:229</sub>
+    - `Future<void> releaseCachedData() => …` — Clear only decoded data, in commit order. A write already in progress  <sub>:238</sub>
+    - `Future<void> clearAccount(String? account) => …`  <sub>:243</sub>
+    - `Future<void> saveToday(String account, TodayResponse value) {…}`  <sub>:260</sub>
+    - `Future<TodayResponse?> readToday( String account, { FailureCode? attachFailure, }) => …`  <sub>:267</sub>
+    - `Future<void> saveSchedule( String account, ScheduleResponse value, { String? requestedTermId, int? requestedWeek, }) {…}`  <sub>:275</sub>
+    - `Future<ScheduleResponse?> readSchedule( String account, { String? termId, int? week, FailureCode? attachFailure, }) => …`  <sub>:333</sub>
+    - `Future<void> saveHomework(String account, HomeworkResponse value) {…}`  <sub>:367</sub>
+    - `Future<HomeworkResponse?> readHomework( String account, { FailureCode? attachFailure, }) => …`  <sub>:376</sub>
 
 ## infrastructure/offline_snapshot_batch.dart
 
@@ -699,6 +700,11 @@ native/demo 适配器、运行时与持久化实现。
 
 - `ShuttleTimetableRead decodeShuttleTimetable( live.ShuttleTimetableResponse response, ) {…}`
   <sub>function · infrastructure/shuttle_decode.dart:5</sub>
+
+## infrastructure/support_directory.dart
+
+- `Future<Directory> resolveSupportDirectory() => …` — The display settings and offline hint start together. Share the platform
+  <sub>function · infrastructure/support_directory.dart:10</sub>
 
 ## infrastructure/task_storage.dart
 

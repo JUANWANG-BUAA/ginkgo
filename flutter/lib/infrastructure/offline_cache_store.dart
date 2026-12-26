@@ -3,12 +3,12 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/serial_queue.dart';
 import 'package:ginkgo_mirror/infrastructure/atomic_file.dart';
 import 'package:ginkgo_mirror/infrastructure/offline_snapshot_batch.dart';
+import 'package:ginkgo_mirror/infrastructure/support_directory.dart';
 
 /// Lightweight pointer to the last signed-in account for 0ms offline-first
 /// startup. Never stores credentials, cookies, or tokens.
@@ -30,10 +30,10 @@ class OfflineSessionHint {
 
 /// Account-isolated read-only disk cache for core daily snapshots (schedule,
 /// today courses, homework). Kept intentionally compact and best-effort:
-/// corrupt or unreadable files simply fall back to empty cache.
+/// unreadable snapshots yield no data and block partial replacements.
 class OfflineCacheStore {
   OfflineCacheStore({Future<Directory> Function()? supportDirectory})
-    : _supportDirectory = supportDirectory ?? getApplicationSupportDirectory;
+    : _supportDirectory = supportDirectory ?? resolveSupportDirectory;
 
   static final shared = OfflineCacheStore();
 
@@ -42,19 +42,53 @@ class OfflineCacheStore {
   final Future<Directory> Function() _supportDirectory;
   final _queue = SerialTaskQueue();
   Future<Directory>? _cachedRootFuture;
-  final Map<String, String> _digestCache = <String, String>{};
-  final Map<String, Map<String, Object?>?> _accountCache =
-      <String, Map<String, Object?>?>{};
+  // Only the most recent account's decoded file is useful to the workspace.
+  // Other accounts keep their independent on-disk snapshots.
+  ({String account, String digest})? _lastDigest;
+  ({String digest, Map<String, Object?> root})? _resident;
 
   OfflineSnapshotBatch? _batch;
-  ({String digest, FailureCode? failure, Future<HomeworkResponse?> result})?
-  _reading;
+  final _reads =
+      <(String, Type, FailureCode?, String?, int?), Future<Object?>>{};
 
   Future<T> _enqueue<T>(Future<T> Function() work) {
-    // A read or clear is a barrier. A later save must never cross it.
     _batch = null;
-    _reading = null;
+    _reads.clear();
     return _queue.run(work);
+  }
+
+  /// Only overlapping reads share a projection. Writes and cache maintenance
+  /// break the group when enqueued, not when the prior disk operation settles.
+  Future<T?> _read<T>(
+    String account,
+    FailureCode? failure,
+    T? Function(Map<String, Object?> root) project, {
+    String? termId,
+    int? week,
+  }) {
+    if (account.trim().isEmpty) return _enqueue<T?>(() async => null);
+    final digest = _accountDigest(account);
+    if (_reads.isNotEmpty && _reads.keys.first.$1 != digest) _reads.clear();
+    final key = (digest, T, failure, termId, week);
+    final pending = _reads[key];
+    if (pending is Future<T?>) return pending;
+
+    _batch = null;
+    late final Future<T?> result;
+    result = _queue
+        .run<T?>(() async {
+          try {
+            final root = await _readAccountRoot(digest);
+            return root == null ? null : project(root);
+          } catch (_) {
+            return null;
+          }
+        })
+        .whenComplete(() {
+          if (identical(_reads[key], result)) _reads.remove(key);
+        });
+    _reads[key] = result;
+    return result;
   }
 
   Future<void> _save(
@@ -71,10 +105,10 @@ class OfflineCacheStore {
     batch.done = _enqueue(() async {
       if (identical(_batch, batch)) _batch = null;
       try {
-        final root = batch.merge(await _readAccountRoot(account));
+        final root = batch.merge(await _readAccountRoot(digest));
         if (root == null) return;
-        await _atomicWrite(await _accountFile(account), root);
-        _accountCache[digest] = root;
+        await _atomicWrite(await _accountFile(digest), root);
+        _resident = (digest: digest, root: root);
       } catch (_) {
         // Best-effort snapshots. Keep the last committed in-memory root.
       }
@@ -104,28 +138,40 @@ class OfflineCacheStore {
 
   String _accountDigest(String account) {
     final normalized = account.trim().toLowerCase();
-    return _digestCache.putIfAbsent(
-      normalized,
-      () => sha256.convert(utf8.encode(normalized)).toString().substring(0, 24),
-    );
+    final last = _lastDigest;
+    if (last != null && last.account == normalized) return last.digest;
+    final digest = sha256
+        .convert(utf8.encode(normalized))
+        .toString()
+        .substring(0, 24);
+    _lastDigest = (account: normalized, digest: digest);
+    return digest;
   }
 
   Future<File> _hintFile() async => File(
     '${(await _cacheDir()).path}${Platform.pathSeparator}session-hint-v1.json',
   );
 
-  Future<File> _accountFile(String account) async => File(
-    '${(await _cacheDir()).path}${Platform.pathSeparator}acct-${_accountDigest(account)}.json',
+  Future<File> _accountFile(String digest) async => File(
+    '${(await _cacheDir()).path}${Platform.pathSeparator}acct-$digest.json',
   );
 
-  Future<Map<String, Object?>?> _readAccountRoot(String account) async {
-    final digest = _accountDigest(account);
-    if (_accountCache.containsKey(digest)) {
-      return _accountCache[digest];
+  Future<Map<String, Object?>?> _readAccountRoot(String digest) async {
+    final cached = _resident;
+    if (cached != null && cached.digest == digest) return cached.root;
+    _resident = null;
+    final file = await _accountFile(digest);
+    // Only an absent file permits creating a new root. A transient read or
+    // decoding failure must never turn a partial save into a full overwrite.
+    try {
+      final decoded = jsonDecode(await file.readAsString());
+      if (decoded is! Map<String, Object?>) throw const FormatException();
+      _resident = (digest: digest, root: decoded);
+      return decoded;
+    } on FileSystemException catch (error) {
+      if (isFileNotFoundError(error)) return null;
+      rethrow;
     }
-    final decoded = await _readJson(await _accountFile(account));
-    _accountCache[digest] = decoded;
-    return decoded;
   }
 
   Future<void> _atomicWrite(File file, Map<String, Object?> data) =>
@@ -190,20 +236,21 @@ class OfflineCacheStore {
   /// Clear only decoded data, in commit order. A write already in progress
   /// must not repopulate the discarded cache after this barrier completes.
   Future<void> releaseCachedData() => _enqueue(() async {
-    _accountCache.clear();
-    _digestCache.clear();
+    _resident = null;
+    _lastDigest = null;
   });
 
   Future<void> clearAccount(String? account) => _enqueue(() async {
     try {
       if (account != null && account.trim().isNotEmpty) {
-        _accountCache.remove(_accountDigest(account));
-        final file = await _accountFile(account);
-        _digestCache.remove(account.trim().toLowerCase());
+        final digest = _accountDigest(account);
+        if (_resident?.digest == digest) _resident = null;
+        _lastDigest = null;
+        final file = await _accountFile(digest);
         if (await file.exists()) await file.delete();
       } else {
-        _accountCache.clear();
-        _digestCache.clear();
+        _resident = null;
+        _lastDigest = null;
         final dir = await _cacheDir();
         if (await dir.exists()) await dir.delete(recursive: true);
       }
@@ -220,16 +267,9 @@ class OfflineCacheStore {
   Future<TodayResponse?> readToday(
     String account, {
     FailureCode? attachFailure,
-  }) => _enqueue(() async {
-    if (account.trim().isEmpty) return null;
-    try {
-      final root = await _readAccountRoot(account);
-      final raw = root?['today'];
-      if (raw is! Map) return null;
-      return _decodeToday(raw, attachFailure);
-    } catch (_) {
-      return null;
-    }
+  }) => _read<TodayResponse>(account, attachFailure, (root) {
+    final raw = root['today'];
+    return raw is Map ? _decodeToday(raw, attachFailure) : null;
   });
 
   Future<void> saveSchedule(
@@ -295,11 +335,10 @@ class OfflineCacheStore {
     String? termId,
     int? week,
     FailureCode? attachFailure,
-  }) => _enqueue(() async {
-    if (account.trim().isEmpty) return null;
-    try {
-      final root = await _readAccountRoot(account);
-      if (root == null) return null;
+  }) => _read<ScheduleResponse>(
+    account,
+    attachFailure,
+    (root) {
       final weeks = _scheduleWeeks(root);
       final defaultWeek = weeks[_defaultKey(root)];
       Object? hit;
@@ -320,10 +359,10 @@ class OfflineCacheStore {
         hit = defaultWeek;
       }
       return hit is Map ? _decodeSchedule(hit, attachFailure) : null;
-    } catch (_) {
-      return null;
-    }
-  });
+    },
+    termId: termId,
+    week: week,
+  );
 
   Future<void> saveHomework(String account, HomeworkResponse value) {
     if (account.trim().isEmpty ||
@@ -337,32 +376,10 @@ class OfflineCacheStore {
   Future<HomeworkResponse?> readHomework(
     String account, {
     FailureCode? attachFailure,
-  }) {
-    if (account.trim().isEmpty) return Future.value();
-    final digest = _accountDigest(account);
-    final pending = _reading;
-    if (pending != null &&
-        pending.digest == digest &&
-        pending.failure == attachFailure) {
-      return pending.result;
-    }
-    late final Future<HomeworkResponse?> result;
-    result =
-        _enqueue<HomeworkResponse?>(() async {
-          try {
-            final root = await _readAccountRoot(account);
-            final raw = root?['homework'];
-            if (raw is! Map) return null;
-            return _decodeHomework(raw, attachFailure);
-          } catch (_) {
-            return null;
-          }
-        }).whenComplete(() {
-          if (identical(_reading?.result, result)) _reading = null;
-        });
-    _reading = (digest: digest, failure: attachFailure, result: result);
-    return result;
-  }
+  }) => _read<HomeworkResponse>(account, attachFailure, (root) {
+    final raw = root['homework'];
+    return raw is Map ? _decodeHomework(raw, attachFailure) : null;
+  });
 
   static Map<String, Object?> _encodeToday(TodayResponse v) => {
     'date': v.date,
@@ -378,16 +395,18 @@ class OfflineCacheStore {
     ],
   };
 
+  static List<Object?> _items(Object? value) =>
+      value is List ? value : const [];
+
   static TodayResponse _decodeToday(
     Map<dynamic, dynamic> raw,
     FailureCode? failure,
   ) {
-    final list = raw['courses'] is List ? raw['courses'] as List : const [];
     return TodayResponse(
       date: raw['date']?.toString() ?? '',
       fetchedAt: raw['fetchedAt'] as String?,
-      courses: [
-        for (final item in list)
+      courses: List.unmodifiable([
+        for (final item in _items(raw['courses']))
           if (item is Map)
             TodayCourse(
               name: item['name']?.toString() ?? '',
@@ -395,7 +414,7 @@ class OfflineCacheStore {
               time: item['time'] as String?,
               shortName: item['shortName'] as String?,
             ),
-      ],
+      ]),
       failure: failure,
     );
   }
@@ -455,27 +474,21 @@ class OfflineCacheStore {
     Map<dynamic, dynamic> raw,
     FailureCode? failure,
   ) {
-    final termsRaw = raw['terms'] is List ? raw['terms'] as List : const [];
-    final weeksRaw = raw['weeks'] is List ? raw['weeks'] as List : const [];
-    final coursesRaw = raw['courses'] is List
-        ? raw['courses'] as List
-        : const [];
-    final examsRaw = raw['exams'] is List ? raw['exams'] as List : const [];
     return ScheduleResponse(
       termId: raw['termId']?.toString() ?? '',
       weekNumber: (raw['weekNumber'] as num?)?.toInt() ?? 1,
       fetchedAt: raw['fetchedAt'] as String?,
-      terms: [
-        for (final t in termsRaw)
+      terms: List.unmodifiable([
+        for (final t in _items(raw['terms']))
           if (t is Map)
             ScheduleTerm(
               id: t['id']?.toString() ?? '',
               name: t['name']?.toString() ?? '',
               selected: t['selected'] == true,
             ),
-      ],
-      weeks: [
-        for (final w in weeksRaw)
+      ]),
+      weeks: List.unmodifiable([
+        for (final w in _items(raw['weeks']))
           if (w is Map)
             ScheduleWeek(
               number: (w['number'] as num?)?.toInt() ?? 1,
@@ -483,9 +496,9 @@ class OfflineCacheStore {
               endDate: w['endDate']?.toString() ?? '',
               current: w['current'] == true,
             ),
-      ],
-      courses: [
-        for (final c in coursesRaw)
+      ]),
+      courses: List.unmodifiable([
+        for (final c in _items(raw['courses']))
           if (c is Map)
             ScheduleCourse(
               id: c['id']?.toString() ?? '',
@@ -499,9 +512,9 @@ class OfflineCacheStore {
               teacher: c['teacher'] as String?,
               color: c['color'] as String?,
             ),
-      ],
-      exams: [
-        for (final e in examsRaw)
+      ]),
+      exams: List.unmodifiable([
+        for (final e in _items(raw['exams']))
           if (e is Map)
             ScheduleExam(
               id: e['id']?.toString() ?? '',
@@ -517,7 +530,7 @@ class OfflineCacheStore {
               examStatus: e['examStatus'] as String?,
               examType: e['examType'] as String?,
             ),
-      ],
+      ]),
       failure: failure,
     );
   }
@@ -549,14 +562,13 @@ class OfflineCacheStore {
     Map<dynamic, dynamic> raw,
     FailureCode? failure,
   ) {
-    final itemsRaw = raw['items'] is List ? raw['items'] as List : const [];
     return HomeworkResponse(
       termName: raw['termName']?.toString() ?? '',
       termCode: raw['termCode']?.toString() ?? '',
       fetchedAt: raw['fetchedAt'] as String?,
       rolesComplete: raw['rolesComplete'] as bool?,
       items: List.unmodifiable([
-        for (final i in itemsRaw)
+        for (final i in _items(raw['items']))
           if (i is Map)
             HomeworkItem(
               courseRole: i['courseRole'] as String?,

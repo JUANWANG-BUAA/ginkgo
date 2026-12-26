@@ -20,11 +20,7 @@ class BhpanResultRows {
     final tab = controller.tab;
     if (tab == BhpanViewTab.search) {
       final hits = controller.searchResult?.hits;
-      if (hits == null ||
-          controller.searching ||
-          controller.searchFailure != null) {
-        return empty;
-      }
+      if (hits == null) return empty;
       return BhpanResultRows._(hits.length, (index) {
         final hit = hits[index];
         final item = hit.item;

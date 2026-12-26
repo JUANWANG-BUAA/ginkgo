@@ -119,6 +119,10 @@ void main() {
     expect(find.text('第二页合成书'), findsOneWidget);
     expect(find.text('合成书名'), findsNothing);
 
+    final cache = SessionMemoryCache.shared;
+    expect(cache.readLibraryLoans(gateway, 1), same(page));
+    expect(cache.readLibraryLoans(gateway, 2), isNull);
+
     // Re-entering renders cached page 1 immediately without cold start.
     await tester.pumpWidget(const CupertinoApp(home: SizedBox()));
     await tester.pumpWidget(app(gateway));

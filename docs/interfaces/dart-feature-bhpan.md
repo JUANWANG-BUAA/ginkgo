@@ -59,21 +59,21 @@
     - `bool get mutating => …`  <sub>:96</sub>
     - `MutationResponse? get mutationNotice => …`  <sub>:97</sub>
     - `bool get canWriteCurrentFolder {…}`  <sub>:99</sub>
-    - `List<BhpanItem> get visibleItems => …`  <sub>:108</sub>
-    - `List<BhpanItem> get visibleShareItems => …`  <sub>:111</sub>
-    - `void selectTab(BhpanViewTab next) {…}`  <sub>:114</sub>
-    - `void setLocalFilter(String value) {…}`  <sub>:120</sub>
-    - `void setSort(BhpanSortField field) {…}`  <sub>:126</sub>
-    - `void setSearchInCurrentFolder(bool scoped) => …`  <sub>:136</sub>
-    - `void clearMutationNotice() {…}`  <sub>:139</sub>
-    - `void reportLocalNotice(MutationResponse response) {…}`  <sub>:145</sub>
-    - `Future<void> refreshActiveShareFolder() => …`  <sub>:150</sub>
-    - `void dismissCompletedTransfer() {…}`  <sub>:153</sub>
-    - `void cancelActiveTransfer() => …`  <sub>:160</sub>
-    - `Future<void> initialize() async {…}`  <sub>:162</sub>
-    - `Future<void> loadQuota() async {…}`  <sub>:167</sub>
-    - `Future<void> selectRootKind(BhpanRootKind kind, {bool force = false}) async {…}`  <sub>:192</sub>
-    - `Future<void> refreshCurrentDirectory() async {…}`  <sub>:238</sub>
+    - `List<BhpanItem> get visibleItems => …`  <sub>:106</sub>
+    - `List<BhpanItem> get visibleShareItems => …`  <sub>:109</sub>
+    - `void selectTab(BhpanViewTab next) {…}`  <sub>:112</sub>
+    - `void setLocalFilter(String value) {…}`  <sub>:118</sub>
+    - `void setSort(BhpanSortField field) {…}`  <sub>:124</sub>
+    - `void setSearchInCurrentFolder(bool scoped) => …`  <sub>:134</sub>
+    - `void clearMutationNotice() {…}`  <sub>:137</sub>
+    - `void reportLocalNotice(MutationResponse response) {…}`  <sub>:143</sub>
+    - `Future<void> refreshActiveShareFolder() => …`  <sub>:148</sub>
+    - `void dismissCompletedTransfer() {…}`  <sub>:151</sub>
+    - `void cancelActiveTransfer() => …`  <sub>:158</sub>
+    - `Future<void> initialize() async {…}`  <sub>:160</sub>
+    - `Future<void> loadQuota() async {…}`  <sub>:165</sub>
+    - `Future<void> selectRootKind(BhpanRootKind kind, {bool force = false}) async {…}`  <sub>:190</sub>
+    - `Future<void> refreshCurrentDirectory() async {…}`  <sub>:237</sub>
     - `Future<void> enterFolder(BhpanItem folder) async {…}`  <sub>:260</sub>
     - `Future<void> navigateToBreadcrumb(int index) async {…}`  <sub>:270</sub>
     - `Future<void> navigateUp() async {…}`  <sub>:278</sub>
@@ -88,16 +88,16 @@
     - `void closeActiveShare() => …`  <sub>:361</sub>
     - `Future<BhpanDirSizeRead> statItem(BhpanItem item) async {…}`  <sub>:363</sub>
     - `Future<List<BhpanItem>> loadPersonalFolderDestinations() async {…}`  <sub>:375</sub>
-    - `Future<MutationResponse> createFolder(String name) async {…}`  <sub>:395</sub>
-    - `Future<MutationResponse> renameItem(BhpanItem item, String newName) async {…}`  <sub>:413</sub>
-    - `Future<MutationResponse> moveItem(BhpanItem item, String destParentId) async {…}`  <sub>:431</sub>
-    - `Future<MutationResponse> copyItem( BhpanItem item, String destParentId, { bool fromShare = false, }) async {…}`  <sub>:445</sub>
-    - `bool deleteBlocked(String id) => …`  <sub>:465</sub>
-    - `Future<MutationResponse> deleteItem(BhpanItem item) async {…}`  <sub>:467</sub>
-    - `Future<MutationResponse> uploadFile({ required String name, required Uint8List bytes, String? targetFolderId, BhpanScope? targetScope, }) => …`  <sub>:484</sub>
-    - `Future<MutationResponse> uploadPayload({ required String name, required UploadPayload payload, String? targetFolderId, BhpanScope? targetScope, }) async {…}`  <sub>:496</sub>
-    - `Future<BhpanDownloadRead> downloadItem(BhpanItem item) => …`  <sub>:543</sub>
-    - `void dispose() {…}`  <sub>:580</sub>
+    - `Future<MutationResponse> createFolder(String name) async {…}`  <sub>:397</sub>
+    - `Future<MutationResponse> renameItem(BhpanItem item, String newName) async {…}`  <sub>:415</sub>
+    - `Future<MutationResponse> moveItem(BhpanItem item, String destParentId) async {…}`  <sub>:433</sub>
+    - `Future<MutationResponse> copyItem( BhpanItem item, String destParentId, { bool fromShare = false, }) async {…}`  <sub>:447</sub>
+    - `bool deleteBlocked(String id) => …`  <sub>:467</sub>
+    - `Future<MutationResponse> deleteItem(BhpanItem item) async {…}`  <sub>:469</sub>
+    - `Future<MutationResponse> uploadFile({ required String name, required Uint8List bytes, String? targetFolderId, BhpanScope? targetScope, }) => …`  <sub>:486</sub>
+    - `Future<MutationResponse> uploadPayload({ required String name, required UploadPayload payload, String? targetFolderId, BhpanScope? targetScope, }) async {…}`  <sub>:498</sub>
+    - `Future<BhpanDownloadRead> downloadItem(BhpanItem item) => …`  <sub>:546</sub>
+    - `void dispose() {…}`  <sub>:587</sub>
 
 ## features/bhpan/bhpan_detail_sheet.dart
 
@@ -135,7 +135,7 @@
     - `Future<void> createFolder() async {…}`  <sub>:39</sub>
     - `Future<void> uploadToFolder({ String? targetFolderId, BhpanScope? targetScope, }) async {…}`  <sub>:59</sub>
     - `Future<void> openItemActions(BhpanItem item) async {…}`  <sub>:250</sub>
-    - `Future<void> pickFolderAndCopy( BhpanItem item, { required bool fromShare, }) async {…}`  <sub>:451</sub>
+    - `Future<void> pickFolderAndCopy( BhpanItem item, { required bool fromShare, }) async {…}`  <sub>:464</sub>
 
 ## features/bhpan/bhpan_result_rows.dart
 
@@ -143,28 +143,30 @@
   <sub>class · features/bhpan/bhpan_result_rows.dart:10</sub>
     - `static const empty = BhpanResultRows._(0, null);`  <sub>:12</sub>
     - `final Widget Function(int index)? _row;`  <sub>:14</sub>
-    - `bool get useSliver => …`  <sub>:60</sub>
-    - `Widget sliver(BuildContext context) => …`  <sub>:70</sub>
+    - `bool get useSliver => …`  <sub>:56</sub>
+    - `Widget sliver(BuildContext context) => …`  <sub>:66</sub>
 
 ## features/bhpan/bhpan_search_controller.dart
 
-- `class BhpanSearchController extends SafeChangeNotifier` — Manages full-disk and folder-scoped search queries with generation fencing
+- `class BhpanSearchController extends SafeChangeNotifier` — Only identical queries in the same search scope may share a read or snapshot.
   <sub>class · features/bhpan/bhpan_search_controller.dart:7</sub>
-    - `String get query => …`  <sub>:19</sub>
-    - `bool get inCurrentFolder => …`  <sub>:20</sub>
-    - `BhpanSearchResult? get result => …`  <sub>:21</sub>
-    - `bool get searching => …`  <sub>:22</sub>
-    - `FailureCode? get failure => …`  <sub>:23</sub>
-    - `void setInCurrentFolder(bool scoped) {…}`  <sub>:25</sub>
-    - `Future<void> run(String rawQuery, {String? currentFolderId}) async {…}`  <sub>:31</sub>
-    - `void dispose() {…}`  <sub>:74</sub>
+    - `String get query => …`  <sub>:18</sub>
+    - `bool get inCurrentFolder => …`  <sub>:19</sub>
+    - `BhpanSearchResult? get result => …`  <sub>:20</sub>
+    - `bool get searching => …`  <sub>:21</sub>
+    - `FailureCode? get failure => …`  <sub>:22</sub>
+    - `void setInCurrentFolder(bool scoped) {…}`  <sub>:34</sub>
+    - `void invalidate() {…}`  <sub>:43</sub>
+    - `static String normalizeQuery(String raw) {…}`  <sub>:56</sub>
+    - `Future<void> run(String rawQuery, {String? currentFolderId}) {…}`  <sub>:63</sub>
+    - `void dispose() {…}`  <sub>:91</sub>
 
 ## features/bhpan/bhpan_search_section.dart
 
 - `class BhpanSearchSection extends StatefulWidget` — Full-disk & folder-scoped file search tab (`ecosearch/v1/file-search`).
-  <sub>class · features/bhpan/bhpan_search_section.dart:11</sub>
-    - `const BhpanSearchSection({ super.key, required this.controller, required this.rows, });`  <sub>:12</sub>
-    - `State<BhpanSearchSection> createState() => …`  <sub>:22</sub>
+  <sub>class · features/bhpan/bhpan_search_section.dart:12</sub>
+    - `const BhpanSearchSection({ super.key, required this.controller, required this.rows, });`  <sub>:13</sub>
+    - `State<BhpanSearchSection> createState() => …`  <sub>:23</sub>
 
 ## features/bhpan/bhpan_share_controller.dart
 
@@ -222,8 +224,8 @@
     - `void updateTransferOutcome({ required BhpanTransferPhase phase, required String message, }) {…}`  <sub>:105</sub>
     - `void cancelActive() {…}`  <sub>:114</sub>
     - `Future<MutationResponse> uploadFile({ required String folderId, required BhpanScope scope, required String name, required UploadPayload payload, }) async {…}`  <sub>:126</sub>
-    - `Future<BhpanDownloadRead> downloadItem(BhpanItem item) async {…}`  <sub>:244</sub>
-    - `void dispose() {…}`  <sub>:306</sub>
+    - `Future<BhpanDownloadRead> downloadItem( BhpanItem item, { bool holdForSave = false, }) async {…}`  <sub>:241</sub>
+    - `void dispose() {…}`  <sub>:313</sub>
 
 ## features/bhpan/bhpan_widgets.dart
 
@@ -236,14 +238,14 @@
     - `const BhpanTransferBanner({ super.key, required this.task, required this.onCancel, required this.onDismiss, });`  <sub>:101</sub>
     - `Widget build(BuildContext context) {…}`  <sub>:113</sub>
 - `class BhpanMutationBanner extends StatelessWidget` — Displays the last mutation result with clear distinction between accepted,
-  <sub>class · features/bhpan/bhpan_widgets.dart:242</sub>
-    - `const BhpanMutationBanner({ super.key, required this.response, required this.onDismiss, });`  <sub>:243</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:253</sub>
+  <sub>class · features/bhpan/bhpan_widgets.dart:244</sub>
+    - `const BhpanMutationBanner({ super.key, required this.response, required this.onDismiss, });`  <sub>:245</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:255</sub>
 - `class BhpanBreadcrumbBar extends StatefulWidget` — Auto-scrolling breadcrumb strip shared between file browser and share views.
-  <sub>class · features/bhpan/bhpan_widgets.dart:334</sub>
-    - `const BhpanBreadcrumbBar({ super.key, required this.breadcrumbs, required this.onSelect, this.onNavigateUp, this.keyPrefix = 'bhpan-crumb', this.navUpKey, });`  <sub>:335</sub>
-    - `State<BhpanBreadcrumbBar> createState() => …`  <sub>:351</sub>
+  <sub>class · features/bhpan/bhpan_widgets.dart:336</sub>
+    - `const BhpanBreadcrumbBar({ super.key, required this.breadcrumbs, required this.onSelect, this.onNavigateUp, this.keyPrefix = 'bhpan-crumb', this.navUpKey, });`  <sub>:337</sub>
+    - `State<BhpanBreadcrumbBar> createState() => …`  <sub>:353</sub>
 - `class BhpanItemTile extends StatelessWidget` — Renders one folder or file row with file-type iconography, metadata, and
-  <sub>class · features/bhpan/bhpan_widgets.dart:447</sub>
-    - `const BhpanItemTile({ super.key, required this.item, this.subtitleOverride, this.onTap, required this.onMore, });`  <sub>:448</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:495</sub>
+  <sub>class · features/bhpan/bhpan_widgets.dart:449</sub>
+    - `const BhpanItemTile({ super.key, required this.item, this.subtitleOverride, this.onTap, required this.onMore, });`  <sub>:450</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:497</sub>

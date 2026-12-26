@@ -31,8 +31,7 @@ class _CampusCardPageState extends State<CampusCardPage> {
   CampusCardBalanceResponse? _data;
   FailureCode? _failure;
   bool _busy = false;
-  bool _showBalance = true;
-  bool _prefLoaded = false;
+  late bool _showBalance;
   int _generation = 0;
 
   void _resetForGateway() {
@@ -59,10 +58,7 @@ class _CampusCardPageState extends State<CampusCardPage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_prefLoaded) {
-      _prefLoaded = true;
-      _showBalance = AppPreferencesScope.of(context).revealSensitiveAmounts;
-    }
+    _showBalance = AppPreferencesScope.of(context).revealSensitiveAmounts;
   }
 
   @override
@@ -113,9 +109,8 @@ class _CampusCardPageState extends State<CampusCardPage> {
 
   void _toggleVisibility() {
     HapticFeedback.selectionClick();
-    final next = !_showBalance;
-    setState(() => _showBalance = next);
-    unawaited(AppPreferencesScope.read(context).setRevealSensitiveAmounts(next));
+    final prefs = AppPreferencesScope.read(context);
+    unawaited(prefs.setRevealSensitiveAmounts(!prefs.revealSensitiveAmounts));
   }
 
   Widget? _buildTrailing(bool desktop) {

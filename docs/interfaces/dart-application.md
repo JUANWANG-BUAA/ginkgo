@@ -1207,8 +1207,8 @@
   <sub>class · application/refresh_section.dart:22</sub>
     - `bool loading = false;`  <sub>:38</sub>
     - `void invalidate() {…}` — Drops every in-flight read at its next await: call when the account or  <sub>:47</sub>
-    - `Future<void> refresh( Future<SectionResult<T>> Function() read, { required String fallbackError, bool force = false, }) {…}` — A plain refresh joins the in-flight read. A forced refresh is never  <sub>:55</sub>
-    - `void dispose() {…}`  <sub>:143</sub>
+    - `Future<void> refresh( Future<SectionResult<T>> Function() read, { required String fallbackError, bool force = false, }) {…}` — A plain refresh joins the in-flight read. A forced refresh is never  <sub>:57</sub>
+    - `void dispose() {…}`  <sub>:154</sub>
 
 ## application/reminder_planning.dart
 

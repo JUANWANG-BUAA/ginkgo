@@ -4,6 +4,7 @@ import 'package:ginkgo_mirror/application/bhpan.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_controller.dart';
 import 'package:ginkgo_mirror/features/bhpan/bhpan_result_rows.dart';
+import 'package:ginkgo_mirror/features/bhpan/bhpan_search_controller.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 
@@ -40,11 +41,14 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
   }
 
   void _submit(String value) {
-    final clamped = value.trim().length > kBhpanMaxSearchQueryChars
-        ? value.trim().substring(0, kBhpanMaxSearchQueryChars)
-        : value;
+    final clamped = BhpanSearchController.normalizeQuery(value);
     _queryController.text = clamped;
     widget.controller.runSearch(clamped);
+  }
+
+  void _changeScope(bool scoped) {
+    widget.controller.setSearchInCurrentFolder(scoped);
+    _submit(_queryController.text);
   }
 
   @override
@@ -52,6 +56,10 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
     final controller = widget.controller;
     final result = controller.searchResult;
     final currentFolder = controller.currentFolder;
+    final missingFolder =
+        controller.searchInCurrentFolder && currentFolder == null;
+    final failed = controller.searchFailure != null;
+    final hasFeedback = controller.searching || failed;
     final isDemo = controller.gateway?.isSyntheticDemo ?? false;
     final searchField = ConstrainedBox(
       constraints: const BoxConstraints(minHeight: GinkgoSpacing.touchTarget),
@@ -133,32 +141,23 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
                 ],
               ),
             ),
-            if (currentFolder != null)
+            if (currentFolder != null || controller.searchInCurrentFolder)
               AppleListTile(
                 title: const Text('仅在当前目录搜索'),
                 subtitle: Text(
-                  '当前目录：${currentFolder.name}',
-                  maxLines: 1,
+                  currentFolder == null
+                      ? '当前目录不可用，可关闭此选项后全盘搜索'
+                      : '当前目录：${currentFolder.name}',
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 ),
-                onTap: () {
-                  final next = !controller.searchInCurrentFolder;
-                  controller.setSearchInCurrentFolder(next);
-                  if (_queryController.text.trim().isNotEmpty) {
-                    controller.runSearch(_queryController.text);
-                  }
-                },
+                onTap: () => _changeScope(!controller.searchInCurrentFolder),
                 trailing: Semantics(
                   label: '仅在当前目录搜索',
                   child: CupertinoSwitch(
                     key: const Key('bhpan-search-scope-switch'),
                     value: controller.searchInCurrentFolder,
-                    onChanged: (value) {
-                      controller.setSearchInCurrentFolder(value);
-                      if (_queryController.text.trim().isNotEmpty) {
-                        controller.runSearch(_queryController.text);
-                      }
-                    },
+                    onChanged: _changeScope,
                   ),
                 ),
               ),
@@ -166,31 +165,39 @@ class _BhpanSearchSectionState extends State<BhpanSearchSection> {
         ),
         AppleSection(
           header: Text(result == null ? '检索结果' : '检索结果（命中 ${result.total} 项）'),
+          footer: result != null && result.hasMore
+              ? Text('当前仅显示 ${result.hits.length} 项，可缩小范围或细化关键词。')
+              : null,
           children: [
             if (controller.searching)
-              const SectionFeedback(
-                key: Key('bhpan-search-loading'),
+              SectionFeedback(
+                key: const Key('bhpan-search-loading'),
                 loading: true,
                 label: '正在检索云盘文件',
-                hasData: false,
+                hasData: result != null,
               )
-            else if (controller.searchFailure != null)
+            else if (failed)
               SectionFeedback(
                 key: const Key('bhpan-search-error'),
                 loading: false,
                 label: '全盘搜索',
-                hasData: false,
-                error: bhpanFailureMessage(controller.searchFailure!),
-                onRetry: () => controller.runSearch(_queryController.text),
-              )
-            else if (result == null)
+                hasData: result != null,
+                error: missingFolder
+                    ? '请先选择搜索目录'
+                    : bhpanFailureMessage(controller.searchFailure!),
+                onRetry: () => _submit(_queryController.text),
+              ),
+            if (!hasFeedback && result == null)
               const AppleEmptyState(
                 key: Key('bhpan-search-idle'),
                 icon: CupertinoIcons.search,
                 title: '输入关键词开始搜索',
                 description: '支持按文件名跨目录查找课件、试卷与实验报告。',
               )
-            else if (result.hits.isEmpty)
+            else if (!hasFeedback &&
+                result != null &&
+                result.hits.isEmpty &&
+                !result.hasMore)
               const AppleEmptyState(
                 key: Key('bhpan-search-empty'),
                 icon: CupertinoIcons.doc_text_search,

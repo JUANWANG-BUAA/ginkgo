@@ -3,7 +3,6 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/application/refresh_section.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
-import 'package:ginkgo_mirror/shared/checkin_visibility.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
@@ -58,7 +57,7 @@ class TodayCourseSection extends StatelessWidget {
     this.onOpenSchedule,
     this.demo = false,
     this.checkinSection,
-    this.checkinCourses = const [],
+    this.preview,
     this.onCheckInRetry,
     this.onOpenCheckIn,
   });
@@ -75,7 +74,7 @@ class TodayCourseSection extends StatelessWidget {
   final VoidCallback? onOpenSchedule;
   final bool demo;
   final RefreshSection<CheckInResponse>? checkinSection;
-  final List<CheckInCourse> checkinCourses;
+  final TodayCoursePreview? preview;
   final VoidCallback? onCheckInRetry;
   final VoidCallback? onOpenCheckIn;
 
@@ -100,9 +99,14 @@ class TodayCourseSection extends StatelessWidget {
             _ => checkin.error,
           };
     final showInlineCheckInStrip =
-        courses.isNotEmpty &&
-        checkin != null &&
-        (checkinData == null || checkinError != null);
+        courses.isNotEmpty && checkin != null && checkinData == null;
+
+    final combineActions =
+        showInlineCheckInStrip &&
+        !checkin.loading &&
+        checkinError == null &&
+        onCheckInRetry != null &&
+        GinkgoLayout.isDesktopPlatform(context);
 
     return TodayVisualSection(
       key: const Key('today-courses'),
@@ -132,7 +136,7 @@ class TodayCourseSection extends StatelessWidget {
         ],
       ),
       footer: showFooter
-          ? Text('课表同步：${_syncedAtLabel(data.fetchedAt!)}')
+          ? Text('课表同步：${schoolTimestampLabel(data.fetchedAt)}')
           : null,
       children: [
         if (loading || error != null)
@@ -155,36 +159,13 @@ class TodayCourseSection extends StatelessWidget {
             stale: error != null,
             showUpcoming: !expanded,
             onOpen: onOpenSchedule,
-            checkinCourses: checkinCourses,
+            preview: preview,
             onOpenCheckIn: onOpenCheckIn,
           ),
-          Semantics(
+          _CourseActions(
             expanded: expanded,
-            child: CupertinoButton(
-              key: const Key('today-toggle-courses'),
-              minimumSize: GinkgoButtonTokens.minTarget,
-              onPressed: onToggleExpanded,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      expanded ? '收起今日课程' : '展开今日课程',
-                      style: GinkgoTypography.subheadline.copyWith(
-                        color: CupertinoTheme.of(context).primaryColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ),
-                  GinkgoRotateChevron(
-                    rotated: expanded,
-                    icon: CupertinoIcons.chevron_down,
-                    rotatedTurns: 0.5,
-                    size: GinkgoIconTokens.glyphSm,
-                    color: CupertinoTheme.of(context).primaryColor,
-                  ),
-                ],
-              ),
-            ),
+            onToggle: onToggleExpanded,
+            onCheckIn: combineActions ? onCheckInRetry : null,
           ),
           GinkgoDisclosure(
             expanded: expanded,
@@ -203,21 +184,20 @@ class TodayCourseSection extends StatelessWidget {
                           course.time,
                         )?.status(now) ??
                         '时间待确认',
-                    checkin: matchCheckInForTodayCourse(course, checkinCourses),
+                    checkin: preview?.focus?.$1 == course
+                        ? null
+                        : preview?.visibleCheckIns[course],
                     onOpenCheckIn: onOpenCheckIn,
                   ),
                 ],
               ],
             ),
           ),
-          if (showInlineCheckInStrip) ...[
+          if (showInlineCheckInStrip && !combineActions) ...[
             const TodayVisualDivider(),
             KeyedSubtree(
               key: const Key('today-checkin'),
-              child:
-                  checkinData == null &&
-                      !checkin.loading &&
-                      checkinError == null
+              child: !checkin.loading && checkinError == null
                   ? TodayActionRow(
                       summary: true,
                       title: '查看课程签到',
@@ -225,8 +205,8 @@ class TodayCourseSection extends StatelessWidget {
                     )
                   : SectionFeedback(
                       loading: checkin.loading,
-                      label: checkinData == null ? '正在读取签到状态…' : '正在更新签到状态…',
-                      hasData: checkinData != null,
+                      label: '正在读取签到状态…',
+                      hasData: false,
                       quietWhenRefreshing: true,
                       error: checkinError,
                       onRetry: onCheckInRetry ?? () {},
@@ -239,12 +219,71 @@ class TodayCourseSection extends StatelessWidget {
   }
 }
 
-/// The moment the school snapshot was taken, shown in Beijing wall time.
-String _syncedAtLabel(String value) {
-  final date = DateTime.tryParse(value);
-  if (date == null) return value;
-  final beijing = todaySchoolNow(date);
-  final hour = beijing.hour.toString().padLeft(2, '0');
-  final minute = beijing.minute.toString().padLeft(2, '0');
-  return '${beijing.month}月${beijing.day}日 $hour:$minute';
+class _CourseActions extends StatelessWidget {
+  const _CourseActions({
+    required this.expanded,
+    required this.onToggle,
+    this.onCheckIn,
+  });
+
+  final bool expanded;
+  final VoidCallback onToggle;
+  final VoidCallback? onCheckIn;
+
+  @override
+  Widget build(BuildContext context) {
+    final combined = onCheckIn != null;
+    final toggle = Semantics(
+      expanded: expanded,
+      child: CupertinoButton(
+        key: const Key('today-toggle-courses'),
+        minimumSize: GinkgoButtonTokens.minTarget,
+        onPressed: onToggle,
+        child: Row(
+          mainAxisSize: combined ? MainAxisSize.min : MainAxisSize.max,
+          children: [
+            Flexible(
+              fit: combined ? FlexFit.loose : FlexFit.tight,
+              child: Text(
+                expanded ? '收起今日课程' : '展开今日课程',
+                style: GinkgoTypography.subheadline.copyWith(
+                  color: CupertinoTheme.of(context).primaryColor,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
+            if (combined) const SizedBox(width: GinkgoSpacing.sm),
+            GinkgoRotateChevron(
+              rotated: expanded,
+              icon: CupertinoIcons.chevron_down,
+              rotatedTurns: 0.5,
+              size: GinkgoIconTokens.glyphSm,
+              color: CupertinoTheme.of(context).primaryColor,
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!combined) return toggle;
+    return SizedBox(
+      width: double.infinity,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          toggle,
+          Padding(
+            padding: const EdgeInsets.only(right: GinkgoSpacing.small),
+            child: GinkgoActionButton(
+              buttonKey: const Key('today-checkin'),
+              label: '查看课程签到',
+              icon: CupertinoIcons.checkmark_seal,
+              variant: GinkgoButtonVariant.ghost,
+              onPressed: onCheckIn,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

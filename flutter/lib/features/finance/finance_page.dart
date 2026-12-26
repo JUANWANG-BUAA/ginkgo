@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/services.dart';
 
+import 'package:ginkgo_mirror/application/collection_window.dart';
 import 'package:ginkgo_mirror/application/failure_code.dart';
 import 'package:ginkgo_mirror/application/finance.dart';
 import 'package:ginkgo_mirror/application/session_memory_cache.dart';
@@ -11,6 +12,7 @@ import 'package:ginkgo_mirror/shared/app_preferences.dart';
 import 'package:ginkgo_mirror/shared/currency_format.dart';
 import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/collection_toolbar.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/metric_kit/metric_kit.dart';
 import 'package:ginkgo_mirror/widgets/sensitive_balance_chrome.dart';
@@ -30,22 +32,51 @@ class _FinancePageState extends State<FinancePage> {
   FinanceIncomeReport? _data;
   FailureCode? _failure;
   bool _busy = false;
-  bool _showAmounts = true;
-  bool _prefLoaded = false;
+  late bool _showAmounts;
   bool _monthsExpanded = false;
   String? _selectedMonth;
   int _generation = 0;
 
+  final _window = CollectionWindow();
+  FinanceSummary? _summary;
+
+  void _setReport(FinanceIncomeReport? report, {bool reset = false}) {
+    _data = report;
+    _summary = report == null ? null : FinanceSummary(report.entries);
+    final month = _selectedMonth;
+    final keepFilter =
+        !reset &&
+        month != null &&
+        _summary?.groups.any((group) => group.key == month) == true;
+    _selectMonth(
+      keepFilter ? month : null,
+      reset: reset || (month != null && !keepFilter),
+    );
+  }
+
+  Iterable<FinanceMonthGroup> get _groups =>
+      (_summary?.groups ?? const <FinanceMonthGroup>[]).where(
+        (group) => _selectedMonth == null || group.key == _selectedMonth,
+      );
+
+  void _selectMonth(String? month, {bool reset = true}) {
+    _selectedMonth = month;
+    _window.reconcile(
+      _groups.expand((group) => group.entries).map((entry) => entry.id),
+      reset: reset,
+    );
+  }
+
   void _resetForGateway() {
     _generation++;
     final gateway = widget.gateway;
-    _data = gateway == null
-        ? null
-        : SessionMemoryCache.shared.readFinance(gateway);
+    _setReport(
+      gateway == null ? null : SessionMemoryCache.shared.readFinance(gateway),
+      reset: true,
+    );
     _failure = null;
     _busy = false;
     _monthsExpanded = false;
-    _selectedMonth = null;
   }
 
   @override
@@ -62,10 +93,7 @@ class _FinancePageState extends State<FinancePage> {
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    if (!_prefLoaded) {
-      _prefLoaded = true;
-      _showAmounts = AppPreferencesScope.of(context).revealSensitiveAmounts;
-    }
+    _showAmounts = AppPreferencesScope.of(context).revealSensitiveAmounts;
   }
 
   @override
@@ -102,8 +130,7 @@ class _FinancePageState extends State<FinancePage> {
       if (cacheGeneration != SessionMemoryCache.shared.generation) return;
       _failure = result.failure;
       if (result.failure == null && result.data != null) {
-        _data = result.data;
-        _selectedMonth = null;
+        _setReport(result.data);
         SessionMemoryCache.shared.writeFinance(gateway, result.data!);
       } else if (result.failure == null) {
         _failure = FailureCode.changedResponse;
@@ -128,13 +155,10 @@ class _FinancePageState extends State<FinancePage> {
     if (!visible) return null;
     final hasDeduction =
         (entry.taxMinor != null && entry.taxMinor! > 0) ||
-        (entry.grossMinor != null &&
-            entry.netMinor != null &&
-            entry.grossMinor != entry.netMinor);
+        (entry.grossMinor != null && entry.grossMinor != entry.netMinor);
     if (!hasDeduction) return null;
     final parts = <String>[
-      if (entry.grossMinor != null)
-        '应发 ${formatCnyCompact(entry.grossMinor)}',
+      if (entry.grossMinor != null) '应发 ${formatCnyCompact(entry.grossMinor)}',
       if (entry.taxMinor != null) '税额 ${formatCnyCompact(entry.taxMinor)}',
       if (entry.taxRate != null && entry.taxRate!.isNotEmpty)
         '税率 ${entry.taxRate}',
@@ -144,9 +168,8 @@ class _FinancePageState extends State<FinancePage> {
 
   void _toggleVisibility() {
     HapticFeedback.selectionClick();
-    final next = !_showAmounts;
-    setState(() => _showAmounts = next);
-    unawaited(AppPreferencesScope.read(context).setRevealSensitiveAmounts(next));
+    final prefs = AppPreferencesScope.read(context);
+    unawaited(prefs.setRevealSensitiveAmounts(!prefs.revealSensitiveAmounts));
   }
 
   Widget? _buildTrailing(bool desktop) {
@@ -174,12 +197,13 @@ class _FinancePageState extends State<FinancePage> {
     final deduction = _deductionLine(entry, visible: _showAmounts);
     final metaLine = deduction == null ? dateLabel : '$dateLabel · $deduction';
     final amount = formatCnyCompact(
-      entry.netMinor ?? entry.grossMinor,
+      entry.netMinor,
+      empty: '实发待确认',
       visible: _showAmounts,
     );
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final secondary = CupertinoColors.secondaryLabel.resolveFrom(context);
-    final amountColor = _showAmounts
+    final amountColor = _showAmounts && entry.netMinor != null
         ? GinkgoColors.statusSuccess.resolveFrom(context)
         : labelColor;
 
@@ -189,20 +213,19 @@ class _FinancePageState extends State<FinancePage> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: GinkgoSpacing.md,
+            runSpacing: GinkgoSpacing.xs,
             children: [
-              Expanded(
-                child: Text(
-                  title,
-                  style: GinkgoTypography.callout.copyWith(
-                    fontWeight: FontWeight.w600,
-                    color: labelColor,
-                  ),
+              Text(
+                title,
+                style: GinkgoTypography.callout.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: labelColor,
                 ),
               ),
-              const SizedBox(width: GinkgoSpacing.md),
               Text(
                 amount,
                 style: GinkgoTypography.callout.copyWith(
@@ -301,82 +324,115 @@ class _FinancePageState extends State<FinancePage> {
       ];
     }
 
+    final retained = failure != null || _busy;
+    final clock = schoolClockLabel(data.fetchedAt);
+    final freshness = DataFreshnessHeader(
+      text: retained ? '上次读取 $clock' : '更新于 $clock',
+      isStale: retained,
+    );
     if (data.entries.isEmpty) {
       return [
-        DataFreshnessHeader(text: '更新于 ${schoolClockLabel(data.fetchedAt)}'),
+        freshness,
         if (failure != null)
           InlineStatusBanner(
             key: const Key('finance-feedback'),
-            message: '${failureMessage(failure)}，正在保留上次记录。',
+            message: failureMessage(failure),
             onRetry: _busy ? null : _read,
           ),
-        const AppleSection(
-          header: Text('收入明细'),
+        AppleSection(
+          header: const Text('收入明细'),
           children: [
-            AppleEmptyState(
-              key: Key('finance-empty-confirmed'),
-              title: '暂无财务收入记录',
-              description: '学校财务系统暂未返回发放流水。',
-              icon: CupertinoIcons.doc_text,
-            ),
+            if (retained)
+              const AppleEmptyState(
+                title: '上次查询没有记录',
+                description: '本次查询尚未确认是否有新记录。',
+                icon: CupertinoIcons.doc_text,
+              )
+            else
+              const AppleEmptyState(
+                key: Key('finance-empty-confirmed'),
+                title: '暂无财务收入记录',
+                description: '学校财务系统暂未返回发放流水。',
+                icon: CupertinoIcons.doc_text,
+              ),
           ],
         ),
         const SizedBox(height: GinkgoSpacing.xxl),
       ];
     }
 
-    final sorted = sortFinanceEntriesDesc(data.entries);
-    final groups = groupFinanceByMonth(sorted);
-    final visibleGroups = _selectedMonth == null
-        ? groups
-        : groups
-              .where((g) => g.key == _selectedMonth)
-              .toList(growable: false);
-
+    final summary = _summary!;
     return [
-      DataFreshnessHeader(text: '更新于 ${schoolClockLabel(data.fetchedAt)}'),
+      freshness,
       if (failure != null)
         InlineStatusBanner(
           key: const Key('finance-feedback'),
           message: '${failureMessage(failure)}，正在展示上次记录。',
           onRetry: _busy ? null : _read,
         ),
-      FinanceSummaryHeroCard(
-        entries: sorted,
-        groups: groups,
-        showAmounts: _showAmounts,
-      ),
+      FinanceSummaryHeroCard(summary: summary, showAmounts: _showAmounts),
       FinanceMonthlyDistributionCard(
-        groups: groups,
+        groups: summary.groups,
         showAmounts: _showAmounts,
         expanded: _monthsExpanded,
         selectedMonth: _selectedMonth,
         onToggleExpanded: () =>
             setState(() => _monthsExpanded = !_monthsExpanded),
-        onSelectMonth: (month) => setState(() => _selectedMonth = month),
+        onSelectMonth: (month) => setState(() => _selectMonth(month)),
       ),
-      for (final group in visibleGroups)
-        AppleSection(
-          header: Row(
-            children: [
-              Expanded(child: Text(group.heading)),
-              Text(
-                _showAmounts
-                    ? '${group.entries.length} 笔 · ${formatCnyCompact(group.totalNet)}'
-                    : '${group.entries.length} 笔',
-                style: GinkgoTypography.footnote.copyWith(
-                  fontFeatures: GinkgoTypography.tabularDigits,
-                  color: CupertinoColors.secondaryLabel.resolveFrom(context),
-                ),
-              ),
-            ],
-          ),
-          children: [
-            for (final entry in group.entries) _buildEntryRow(context, entry),
-          ],
+      if (_window.pageCount > 1)
+        CollectionToolbar(
+          window: _window,
+          unit: '笔',
+          busy: _busy,
+          onPageChanged: (page) {
+            if (mounted && identical(summary, _summary)) {
+              setState(() => _window.select(page));
+            }
+          },
         ),
+      ..._detailSections(context),
       const SizedBox(height: GinkgoSpacing.bottomScrollClearance),
     ];
+  }
+
+  // Slice across months. Headings and summary still describe full months,
+  // even when one month spans more than one local page.
+  Iterable<Widget> _detailSections(BuildContext context) sync* {
+    var offset = 0;
+    for (final group in _groups) {
+      if (offset >= _window.end) break;
+      final entries = group.entries;
+      final first = (_window.start - offset).clamp(0, entries.length);
+      final last = (_window.end - offset).clamp(0, entries.length);
+      offset += entries.length;
+      if (first >= last) continue;
+      final scope = first > 0 || last < entries.length ? '全月 ' : '';
+      final count = '$scope${entries.length} 笔';
+      yield AppleSection(
+        key: ValueKey(group.key),
+        header: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          spacing: GinkgoSpacing.md,
+          children: [
+            Text(group.heading),
+            Text(
+              _showAmounts
+                  ? '$count · ${formatCnyCompact(group.totalNet, empty: '实发待确认')}'
+                  : count,
+              style: GinkgoTypography.footnote.copyWith(
+                fontFeatures: GinkgoTypography.tabularDigits,
+                color: CupertinoColors.secondaryLabel.resolveFrom(context),
+              ),
+            ),
+          ],
+        ),
+        children: [
+          for (var i = first; i < last; i++)
+            _buildEntryRow(context, entries[i]),
+        ],
+      );
+    }
   }
 
   Widget? _buildPinnedFilterBar(
@@ -385,7 +441,7 @@ class _FinancePageState extends State<FinancePage> {
   ) {
     final selected = _selectedMonth;
     if (selected == null || data == null || data.entries.isEmpty) return null;
-    final groups = groupFinanceByMonth(sortFinanceEntriesDesc(data.entries));
+    final groups = _summary!.groups;
     final match = groups.where((g) => g.key == selected);
     if (match.isEmpty) return null;
     final active = match.first;
@@ -395,7 +451,7 @@ class _FinancePageState extends State<FinancePage> {
     final divider = GinkgoSurfaceTokens.dividerColor(context);
     final labelColor = CupertinoColors.label.resolveFrom(context);
     final summary = _showAmounts
-        ? '已筛选：${active.heading} · ${active.entries.length} 笔 · ${formatCnyCompact(active.totalNet)}'
+        ? '已筛选：${active.heading} · ${active.entries.length} 笔 · ${formatCnyCompact(active.totalNet, empty: '实发待确认')}'
         : '已筛选：${active.heading} · ${active.entries.length} 笔';
 
     return DecoratedBox(
@@ -407,7 +463,9 @@ class _FinancePageState extends State<FinancePage> {
         ),
       ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.pageInset),
+        padding: const EdgeInsets.symmetric(
+          horizontal: GinkgoSpacing.pageInset,
+        ),
         child: Row(
           children: [
             Icon(
@@ -432,7 +490,7 @@ class _FinancePageState extends State<FinancePage> {
               key: const Key('finance-month-reset'),
               padding: const EdgeInsets.symmetric(horizontal: GinkgoSpacing.sm),
               minimumSize: GinkgoButtonTokens.minTarget,
-              onPressed: () => setState(() => _selectedMonth = null),
+              onPressed: () => setState(() => _selectMonth(null)),
               child: Text(
                 '查看全部',
                 style: GinkgoTypography.footnote.copyWith(

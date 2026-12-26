@@ -170,7 +170,7 @@
 | `features/evaluation/evaluation_page.dart` | EvaluationPage → dart-feature-evaluation.md |
 | `features/exercise/exercise_page.dart` | ExercisePage → dart-feature-exercise.md |
 | `features/finance/finance_page.dart` | FinancePage → dart-feature-finance.md |
-| `features/finance/finance_visuals.dart` | cleanFinanceTitle → dart-feature-finance.md<br>financeMonthKeyOf → dart-feature-finance.md<br>formatFinanceMonthHeading → dart-feature-finance.md<br>sortFinanceEntriesDesc → dart-feature-finance.md<br>FinanceMonthGroup → dart-feature-finance.md<br>groupFinanceByMonth → dart-feature-finance.md<br>financePeriodLabel → dart-feature-finance.md<br>FinanceSummaryHeroCard → dart-feature-finance.md<br>FinanceMonthlyDistributionCard → dart-feature-finance.md |
+| `features/finance/finance_visuals.dart` | cleanFinanceTitle → dart-feature-finance.md<br>financeMonthKeyOf → dart-feature-finance.md<br>formatFinanceMonthHeading → dart-feature-finance.md<br>sortFinanceEntriesDesc → dart-feature-finance.md<br>FinanceSummary → dart-feature-finance.md<br>FinanceMonthGroup → dart-feature-finance.md<br>groupFinanceByMonth → dart-feature-finance.md<br>financePeriodLabel → dart-feature-finance.md<br>FinanceSummaryHeroCard → dart-feature-finance.md<br>FinanceMonthlyDistributionCard → dart-feature-finance.md |
 | `features/grades/grade_simulator_panel.dart` | GradeSimulatorPanel → dart-feature-grades.md |
 | `features/grades/grades_course_widgets.dart` | GradeCourseRow → dart-feature-grades.md |
 | `features/grades/grades_desktop_table.dart` | GradesSortMode → dart-feature-grades.md<br>GradesDesktopTable → dart-feature-grades.md |
@@ -253,18 +253,18 @@
 | `features/tasks/tasks_widgets.dart` | TaskRowCard → dart-feature-tasks.md<br>TasksHeaderActions → dart-feature-tasks.md<br>TasksPageHeader → dart-feature-tasks.md |
 | `features/today/today_action_row.dart` | TodayActionRow → dart-feature-today.md |
 | `features/today/today_checkin_section.dart` | TodayCheckInSection → dart-feature-today.md |
-| `features/today/today_course_focus.dart` | TodayCourseWindow → dart-feature-today.md<br>TodayCourseFocus → dart-feature-today.md |
+| `features/today/today_course_focus.dart` | TodayCourseWindow → dart-feature-today.md<br>TodayCoursePreview → dart-feature-today.md<br>TodayCourseFocus → dart-feature-today.md |
 | `features/today/today_course_list.dart` | TodayCourseRow → dart-feature-today.md<br>TodayCourseEmpty → dart-feature-today.md<br>TodayCourseEmptyBadge → dart-feature-today.md |
 | `features/today/today_course_section.dart` | TodayCoursePlaceholder → dart-feature-today.md<br>TodayCourseSection → dart-feature-today.md |
-| `features/today/today_desktop_board.dart` | TodayDesktopBoard → dart-feature-today.md |
+| `features/today/today_desktop_board.dart` | TodayDesktopBoard → dart-feature-today.md<br>TodayDesktopShortcuts → dart-feature-today.md |
 | `features/today/today_exam_section.dart` | TodayExamSection → dart-feature-today.md |
 | `features/today/today_grade_notice_banner.dart` | TodayGradeNoticeBanner → dart-feature-today.md |
 | `features/today/today_homework_section.dart` | TodayHomeworkSummary → dart-feature-today.md<br>TodayHomeworkSection → dart-feature-today.md |
 | `features/today/today_notices_section.dart` | TodayNoticesSection → dart-feature-today.md |
 | `features/today/today_page.dart` | TodayPage → dart-feature-today.md |
 | `features/today/today_page_actions.dart` | TodayNavigator → dart-feature-today.md<br>isAllQuietToday → dart-feature-today.md |
-| `features/today/today_page_header.dart` | TodayPageHeader → dart-feature-today.md<br>TodayDateContext → dart-feature-today.md<br>TodayAllQuietView → dart-feature-today.md |
-| `features/today/today_presentation.dart` | todayCoursePlaceLabel → dart-feature-today.md |
+| `features/today/today_page_header.dart` | todayHeaderDateLabel → dart-feature-today.md<br>TodayPageHeader → dart-feature-today.md<br>TodayDateContext → dart-feature-today.md<br>TodayAllQuietView → dart-feature-today.md |
+| `features/today/today_presentation.dart` | todayCoursePlaceLabel → dart-feature-today.md<br>TodayCheckInBadge → dart-feature-today.md |
 | `features/today/today_status_strip.dart` | TodayStatusStrip → dart-feature-today.md |
 | `features/today/today_tasks_section.dart` | TodayTasksSnapshot → dart-feature-today.md<br>TodayTasksSection → dart-feature-today.md |
 | `features/undergraduate/undergraduate_page.dart` | UndergraduatePage → dart-feature-undergraduate.md |
@@ -331,6 +331,7 @@
 | `infrastructure/reminder_store.dart` | FileReminderStore → dart-infrastructure.md |
 | `infrastructure/serial_reminder_platform.dart` | SerialReminderPlatform → dart-infrastructure.md |
 | `infrastructure/shuttle_decode.dart` | decodeShuttleTimetable → dart-infrastructure.md |
+| `infrastructure/support_directory.dart` | resolveSupportDirectory → dart-infrastructure.md |
 | `infrastructure/task_storage.dart` | localTasksStorageRoot → dart-infrastructure.md |
 | `infrastructure/widget_sync.dart` | syncTodayScheduleWidget → dart-infrastructure.md<br>syncScheduleWeekWidget → dart-infrastructure.md<br>clearScheduleWidget → dart-infrastructure.md |
 | `main.dart` | main → dart-app.md<br>GinkgoRoot → dart-app.md |
@@ -354,7 +355,7 @@
 | `rust/crates/ginkgo_core/src/application/session.rs` | login_challenge → rust-core-application.md<br>gateway_challenge → rust-core-application.md<br>resume_gateway_login → rust-core-application.md<br>status → rust-core-application.md<br>verified_route → rust-core-application.md<br>switch_verified_route → rust-core-application.md<br>set_route → rust-core-application.md<br>apply_route_change → rust-core-application.md<br>sign_in → rust-core-application.md<br>restore → rust-core-application.md<br>sign_out → rust-core-application.md<br>purge_credentials → rust-core-application.md<br>saved_credential → rust-core-application.md<br>clear_snapshots → rust-core-application.md |
 | `rust/crates/ginkgo_core/src/application/tasks_service.rs` | TaskCommand → rust-core-application.md<br>parse → rust-core-application.md<br>execute → rust-core-application.md<br>edit_tasks → rust-core-application.md |
 | `rust/crates/ginkgo_core/src/cgyy_pending_store.rs` | Pending → rust-core-application.md<br>CgyyPendingStore → rust-core-application.md<br>SyncFileCgyyPendingStore → rust-core-application.md<br>PendingStore → rust-core-application.md<br>new → rust-core-application.md<br>inspect → rust-core-application.md<br>create → rust-core-application.md<br>clear → rust-core-application.md |
-| `rust/crates/ginkgo_core/src/tasks_store.rs` | MAX_TASKS_FILE_BYTES → rust-core-application.md<br>transact → rust-core-application.md |
+| `rust/crates/ginkgo_core/src/tasks_store.rs` | MAX_TASKS_FILE_BYTES → rust-core-application.md<br>load → rust-core-application.md<br>transact → rust-core-application.md |
 | `rust/crates/ginkgo_domain/src/features/bhpan.rs` | BHPAN_SINGLE_UPLOAD_MAX_BYTES → rust-domain-features.md<br>BHPAN_MULTIPART_CHUNK_BYTES → rust-domain-features.md<br>BHPAN_FAST_SLICE_BYTES → rust-domain-features.md<br>BHPAN_MAX_NAME_CHARS → rust-domain-features.md<br>BHPAN_MAX_SEARCH_QUERY_CHARS → rust-domain-features.md<br>BhpanRootKind → rust-domain-features.md<br>BhpanItemKind → rust-domain-features.md<br>BhpanScope → rust-domain-features.md<br>BhpanQuota → rust-domain-features.md<br>remaining_bytes → rust-domain-features.md<br>usage_ratio → rust-domain-features.md<br>BhpanItem → rust-domain-features.md<br>is_cloud_print_compatible → rust-domain-features.md<br>BhpanDirListing → rust-domain-features.md<br>BhpanDirSize → rust-domain-features.md<br>BhpanSearchHit → rust-domain-features.md<br>BhpanSearchResult → rust-domain-features.md<br>BhpanReceivedShare → rust-domain-features.md<br>BhpanParsedShareInput → rust-domain-features.md<br>BhpanUploadChannel → rust-domain-features.md<br>BhpanDownloadBytes → rust-domain-features.md<br>validate_bhpan_name → rust-domain-features.md<br>validate_bhpan_doc_id → rust-domain-features.md<br>validate_bhpan_search_query → rust-domain-features.md<br>validate_bhpan_share_id → rust-domain-features.md<br>parse_bhpan_share_input → rust-domain-features.md<br>select_bhpan_upload_channel → rust-domain-features.md<br>crc32_ieee → rust-domain-features.md<br>crc32_hex → rust-domain-features.md |
 | `rust/crates/ginkgo_domain/src/features/bykc.rs` | Course → rust-domain-features.md<br>CourseDetails → rust-domain-features.md<br>Category → rust-domain-features.md<br>Filter → rust-domain-features.md<br>Request → rust-domain-features.md<br>Count → rust-domain-features.md<br>ResultSet → rust-domain-features.md<br>filter → rust-domain-features.md<br>Catalog → rust-domain-features.md<br>Semester → rust-domain-features.md<br>ChosenCourse → rust-domain-features.md<br>ChosenCourses → rust-domain-features.md<br>StatisticsEntry → rust-domain-features.md<br>LearningStatistics → rust-domain-features.md<br>current_semester → rust-domain-features.md<br>semester_range → rust-domain-features.md |
 | `rust/crates/ginkgo_domain/src/features/campus_activities.rs` | CampusActivity → rust-domain-features.md<br>CampusActivities → rust-domain-features.md |
@@ -582,7 +583,7 @@
 | `rust/crates/ginkgo_upstream/src/test_support.rs` | MockTransport → rust-upstream-foundation.md<br>with_responses → rust-upstream-foundation.md<br>with_results → rust-upstream-foundation.md<br>requests → rust-upstream-foundation.md<br>request_count → rust-upstream-foundation.md<br>TranscriptTransport → rust-upstream-foundation.md<br>new → rust-upstream-foundation.md<br>assert_finished → rust-upstream-foundation.md<br>requests → rust-upstream-foundation.md |
 | `shared/app_preferences.dart` | AppAppearance → dart-shared.md<br>AppAccent → dart-shared.md<br>PreferencesWriter → dart-shared.md<br>PreferencesReader → dart-shared.md<br>AppPreferences → dart-shared.md<br>AppPreferencesScope → dart-shared.md |
 | `shared/checkin_sessions.dart` | checkinSessionKey → dart-shared.md<br>uniqueCheckinSessions → dart-shared.md |
-| `shared/checkin_visibility.dart` | checkinCourseKey → dart-shared.md<br>normalizeCheckinCourseName → dart-shared.md<br>nonStudentCourseNamesFromHomework → dart-shared.md<br>personalCheckInCourses → dart-shared.md<br>matchCheckInForTodayCourse → dart-shared.md |
+| `shared/checkin_visibility.dart` | checkinCourseKey → dart-shared.md<br>normalizeCheckinCourseName → dart-shared.md<br>nonStudentCourseNamesFromHomework → dart-shared.md<br>personalCheckInCourses → dart-shared.md<br>matchTodayCheckIns → dart-shared.md |
 | `shared/course_visibility.dart` | CourseVisibility → dart-shared.md<br>CourseVisibilityScope → dart-shared.md |
 | `shared/currency_format.dart` | formatCnyMinor → dart-shared.md<br>formatCnyCompact → dart-shared.md |
 | `shared/homework_feed.dart` | HomeworkFeed → dart-shared.md |
@@ -642,6 +643,7 @@
 | `widgets/verified_route_label.dart` | VerifiedRouteLabel → dart-widgets.md |
 | `widgets/visual_section.dart` | TodayVisualDivider → dart-widgets.md<br>TodayVisualSection → dart-widgets.md<br>TodaySectionHeader → dart-widgets.md |
 | `workspace/desktop_command_palette.dart` | showDesktopCommandPalette → dart-workspace.md |
+| `workspace/desktop_sidebar_panel.dart` | DesktopSidebarPanel → dart-workspace.md |
 | `workspace/desktop_workspace_shell.dart` | DesktopWorkspaceShell → dart-workspace.md |
 | `workspace/desktop_workspace_sidebar.dart` | workspaceBrandIdentity → dart-workspace.md<br>workspaceSidebarSearchTrigger → dart-workspace.md<br>workspaceSidebarSectionHeader → dart-workspace.md<br>workspaceSidebarItem → dart-workspace.md<br>workspaceSidebarFooter → dart-workspace.md |
 | `workspace/mobile_workspace_shell.dart` | MobileWorkspaceShell → dart-workspace.md |

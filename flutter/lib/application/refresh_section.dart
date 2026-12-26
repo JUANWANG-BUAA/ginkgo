@@ -46,7 +46,9 @@ class RefreshSection<T> extends SafeChangeNotifier {
   /// previous context never lands. Follow with a forced refresh.
   void invalidate() {
     _generation++;
+    loading = false;
     _deadline?.discard();
+    _deadline = null;
   }
 
   /// A plain refresh joins the in-flight read. A forced refresh is never
@@ -74,13 +76,18 @@ class RefreshSection<T> extends SafeChangeNotifier {
     Future<SectionResult<T>> Function() read,
     String fallbackError,
   ) {
-    final taskGeneration = _generation;
-    _taskGeneration = taskGeneration;
-    late final Future<void> task;
-    task = _refresh(read, fallbackError).whenComplete(() {
-      if (identical(_task, task)) _task = null;
-    });
-    return _task = task;
+    _taskGeneration = _generation;
+    // Publish the slot before notifying listeners. Both a listener and the
+    // loader itself can synchronously join or replace this read.
+    final completion = Completer<void>();
+    final task = _task = completion.future;
+    completion.complete(
+      _refresh(read, fallbackError).whenComplete(() {
+        // A callback already awaiting this task may run before _chainForced.
+        if (identical(_task, task)) _task = _forcedRun;
+      }),
+    );
+    return task;
   }
 
   Future<void> _chainForced(
@@ -113,12 +120,16 @@ class RefreshSection<T> extends SafeChangeNotifier {
     error = null;
     failure = null;
     notifyListeners();
-    _deadline?.discard();
+    if (isDisposed || epoch != _generation) return;
     final deadline = ReadDeadline<SectionResult<T>>(
       Future.sync(read),
       stallDeadline,
     );
-    _deadline = deadline;
+    if (isDisposed || epoch != _generation) {
+      deadline.discard();
+    } else {
+      _deadline = deadline;
+    }
     try {
       final result = await deadline.result;
       if (isDisposed || epoch != _generation) return;

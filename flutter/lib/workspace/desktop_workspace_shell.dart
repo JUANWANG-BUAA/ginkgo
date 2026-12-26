@@ -1,14 +1,11 @@
 import 'package:flutter/cupertino.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter/rendering.dart' show ScrollCacheExtent;
 import 'package:flutter/material.dart' show SelectionArea;
 import 'package:flutter/services.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
-import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 import 'package:ginkgo_mirror/workspace/desktop_command_palette.dart';
-import 'package:ginkgo_mirror/workspace/desktop_workspace_sidebar.dart';
+import 'package:ginkgo_mirror/workspace/desktop_sidebar_panel.dart';
 import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
 import 'package:ginkgo_mirror/workspace/workspace_connection_frame.dart';
 import 'package:ginkgo_mirror/workspace/workspace_shell_controller.dart'
@@ -45,28 +42,35 @@ class DesktopWorkspaceShell extends StatefulWidget {
 }
 
 class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
-  final _sidebarScrollController = ScrollController();
-  final Set<WorkspaceSection> _collapsedSections = {};
+  // One view per visited destination. A sidebar animation only changes the
+  // width inherited by its consumers, never the navigator or its route tree.
+  final _views = <String, CupertinoTabView>{};
   bool _sidebarCollapsed = false;
 
   @override
-  void dispose() {
-    _sidebarScrollController.dispose();
-    super.dispose();
+  void didUpdateWidget(DesktopWorkspaceShell oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.shell != widget.shell) _views.clear();
   }
 
-  WorkspaceContext _contextFor() => WorkspaceContext(
-    service: widget.service,
-    platformActions: widget.platformActions,
-    mobile: false,
-    accountName: widget.accountName,
-    accountId: widget.accountId,
-    route: widget.route,
-    onSignOut: widget.onSignOut,
-    // 移动端专属的“预约”聚合页在桌面没有对应目的地，沿用旧行为落到图书馆。
-    openFeature: (id) => widget.shell.select(id),
-    openSettings: () => widget.shell.select('settings'),
-  );
+  CupertinoTabView _viewFor(WorkspaceDestination destination) =>
+      _views.putIfAbsent(
+        destination.id,
+        () => CupertinoTabView(
+          key: ValueKey('desktop-destination-${destination.id}'),
+          navigatorKey: widget.shell.navigatorFor(destination.id),
+          builder: (context) {
+            final bindings = context
+                .dependOnInheritedWidgetOfExactType<_DesktopBindings>()!;
+            return SelectionArea(
+              child: WorkspaceConnectionFrame(
+                destination: destination.id,
+                child: destination.build(bindings.workspace),
+              ),
+            );
+          },
+        ),
+      );
 
   void _openCommandPalette() {
     showDesktopCommandPalette(context, onSelect: widget.shell.select);
@@ -74,14 +78,6 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
 
   void _toggleSidebar() {
     setState(() => _sidebarCollapsed = !_sidebarCollapsed);
-  }
-
-  void _toggleSection(WorkspaceSection section) {
-    setState(() {
-      if (!_collapsedSections.add(section)) {
-        _collapsedSections.remove(section);
-      }
-    });
   }
 
   void _handleEscape() {
@@ -121,7 +117,31 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
         }
       });
     }
-    final isMac = defaultTargetPlatform == TargetPlatform.macOS;
+    final pages = _PaneTransition(
+      selected: selected,
+      child: IndexedStack(
+        index: open
+            .indexWhere((item) => item.id == selected)
+            .clamp(0, open.length - 1),
+        children: [
+          for (final destination in open)
+            ExcludeFocus(
+              excluding: selected != destination.id,
+              child: TickerMode(
+                enabled: selected == destination.id,
+                child: Center(
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxWidth: _maxWidthForRoute(context, destination.id),
+                    ),
+                    child: _viewFor(destination),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
     return CallbackShortcuts(
       bindings: {
         const SingleActivator(LogicalKeyboardKey.keyK, meta: true):
@@ -142,167 +162,30 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
         autofocus: true,
         child: Row(
           children: [
-            ClipRect(
-              child: AnimatedSize(
-                duration: GinkgoMotion.resolve(context, GinkgoMotion.standard),
-                curve: GinkgoMotion.spring,
-                alignment: Alignment.centerLeft,
-                child: _sidebarCollapsed
-                    ? const SizedBox.shrink()
-                    : Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            key: const Key('desktop-sidebar'),
-                            width: GinkgoLayout.desktopSidebarWidth,
-                            color: CupertinoColors.systemGroupedBackground
-                                .resolveFrom(context),
-                            child: SafeArea(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  if (isMac)
-                                    const SizedBox(
-                                      height: GinkgoSpacing
-                                          .desktopTrafficLightInset,
-                                    ),
-                                  workspaceBrandIdentity(
-                                    context,
-                                    accountName: widget.accountName,
-                                    isDemo: widget.service.isDemo,
-                                    onCollapseSidebar: _toggleSidebar,
-                                  ),
-                                  workspaceSidebarSearchTrigger(
-                                    context,
-                                    onPressed: _openCommandPalette,
-                                  ),
-                                  Expanded(
-                                    child: CupertinoScrollbar(
-                                      controller: _sidebarScrollController,
-                                      thumbVisibility: true,
-                                      thickness: GinkgoLayout
-                                          .desktopScrollbarThickness,
-                                      child: ListView(
-                                        controller: _sidebarScrollController,
-                                        // Mount visible destinations and one row ahead,
-                                        // even when a section contains many services.
-                                        scrollCacheExtent:
-                                            const ScrollCacheExtent.pixels(
-                                              GinkgoLayout.desktopRowHeight,
-                                            ),
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: GinkgoSpacing.sm,
-                                          vertical: GinkgoSpacing.xs,
-                                        ),
-                                        children: [
-                                          for (final section
-                                              in WorkspaceSection.values) ...[
-                                            workspaceSidebarSectionHeader(
-                                              context,
-                                              section: section,
-                                              collapsed: _collapsedSections
-                                                  .contains(section),
-                                              onToggle: () =>
-                                                  _toggleSection(section),
-                                            ),
-                                            for (final destination
-                                                in sidebarDestinations(section))
-                                              GinkgoDisclosure(
-                                                key: ValueKey(destination.id),
-                                                expanded:
-                                                    selected ==
-                                                        destination.id ||
-                                                    !_collapsedSections
-                                                        .contains(section),
-                                                builder: (context) =>
-                                                    workspaceSidebarItem(
-                                                      context,
-                                                      destination: destination,
-                                                      selected:
-                                                          selected ==
-                                                          destination.id,
-                                                      onPressed: () =>
-                                                          widget.shell.select(
-                                                            destination.id,
-                                                          ),
-                                                    ),
-                                              ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  workspaceSidebarFooter(
-                                    context,
-                                    isSelected: (id) => selected == id,
-                                    onSelect: widget.shell.select,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                          Container(
-                            width: GinkgoSpacing.hairline,
-                            color: CupertinoColors.separator.resolveFrom(
-                              context,
-                            ),
-                          ),
-                        ],
-                      ),
-              ),
+            DesktopSidebarPanel(
+              accountName: widget.accountName,
+              isDemo: widget.service.isDemo,
+              selected: selected,
+              collapsed: _sidebarCollapsed,
+              onSelect: widget.shell.select,
+              onSearch: _openCommandPalette,
+              onCollapse: _toggleSidebar,
             ),
             Expanded(
               child: ColoredBox(
                 color: CupertinoColors.systemGroupedBackground.resolveFrom(
                   context,
                 ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => DesktopContentScope(
-                    paneWidth: constraints.maxWidth,
-                    sidebarCollapsed: _sidebarCollapsed,
-                    onExpandSidebar: _sidebarCollapsed ? _toggleSidebar : null,
-                    child: _PaneTransition(
-                      selected: selected,
-                      child: IndexedStack(
-                        index: open
-                            .indexWhere((item) => item.id == selected)
-                            .clamp(0, open.length - 1),
-                        children: [
-                          for (final destination in open)
-                            ExcludeFocus(
-                              excluding: selected != destination.id,
-                              child: TickerMode(
-                                enabled: selected == destination.id,
-                                child: Center(
-                                  child: ConstrainedBox(
-                                    constraints: BoxConstraints(
-                                      maxWidth: _maxWidthForRoute(
-                                        context,
-                                        destination.id,
-                                      ),
-                                    ),
-                                    child: CupertinoTabView(
-                                      key: ValueKey(
-                                        'desktop-destination-${destination.id}',
-                                      ),
-                                      navigatorKey: widget.shell.navigatorFor(
-                                        destination.id,
-                                      ),
-                                      builder: (_) => SelectionArea(
-                                        child: WorkspaceConnectionFrame(
-                                          destination: destination.id,
-                                          child: destination.build(
-                                            _contextFor(),
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
+                child: _DesktopBindings(
+                  owner: widget,
+                  child: LayoutBuilder(
+                    builder: (context, constraints) => DesktopContentScope(
+                      paneWidth: constraints.maxWidth,
+                      sidebarCollapsed: _sidebarCollapsed,
+                      onExpandSidebar: _sidebarCollapsed
+                          ? _toggleSidebar
+                          : null,
+                      child: pages,
                     ),
                   ),
                 ),
@@ -312,6 +195,37 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
         ),
       ),
     );
+  }
+}
+
+// CupertinoTabView retains the first route builder. Subscribe inside that
+// builder so even an offstage root receives current service and account data.
+class _DesktopBindings extends InheritedWidget {
+  const _DesktopBindings({required this.owner, required super.child});
+  final DesktopWorkspaceShell owner;
+
+  WorkspaceContext get workspace => WorkspaceContext(
+    service: owner.service,
+    platformActions: owner.platformActions,
+    mobile: false,
+    accountName: owner.accountName,
+    accountId: owner.accountId,
+    route: owner.route,
+    onSignOut: owner.onSignOut,
+    openFeature: owner.shell.select,
+    openSettings: () => owner.shell.select('settings'),
+  );
+
+  @override
+  bool updateShouldNotify(_DesktopBindings oldWidget) {
+    final old = oldWidget.owner;
+    return old.shell != owner.shell ||
+        !identical(old.service, owner.service) ||
+        !identical(old.platformActions, owner.platformActions) ||
+        old.accountName != owner.accountName ||
+        old.accountId != owner.accountId ||
+        old.route != owner.route ||
+        old.onSignOut != owner.onSignOut;
   }
 }
 
@@ -333,6 +247,7 @@ class _PaneTransitionState extends State<_PaneTransition>
     value: 1,
   );
   bool _enabled = false;
+  double _travel = 0;
 
   @override
   void didChangeDependencies() {
@@ -347,6 +262,17 @@ class _PaneTransitionState extends State<_PaneTransition>
   void didUpdateWidget(_PaneTransition oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_enabled && widget.selected != oldWidget.selected) {
+      // Follow the order in the sidebar. During rapid switches use the
+      // distance already travelled to avoid repeatedly flashing a full fade.
+      int rank(String id) =>
+          workspaceDestinations.indexWhere((item) => item.id == id);
+      final direction = rank(widget.selected) < rank(oldWidget.selected)
+          ? -1
+          : 1;
+      _travel =
+          direction *
+          GinkgoSpacing.sm *
+          GinkgoMotion.glide.transform(_motion.value);
       _motion.forward(from: 0);
     }
   }
@@ -364,8 +290,11 @@ class _PaneTransitionState extends State<_PaneTransition>
     builder: (context, child) {
       final remaining = 1 - GinkgoMotion.glide.transform(_motion.value);
       return Transform.translate(
-        offset: Offset(0, 10 * remaining),
-        child: Opacity(opacity: 1 - 0.32 * remaining, child: child),
+        offset: Offset(0, _travel * remaining),
+        child: Opacity(
+          opacity: 1 - 0.18 * remaining * _travel.abs() / GinkgoSpacing.sm,
+          child: child,
+        ),
       );
     },
   );

@@ -1,6 +1,7 @@
 import 'package:ginkgo_mirror/application/contracts.dart';
 import 'package:ginkgo_mirror/shared/course_visibility.dart';
 import 'package:ginkgo_mirror/shared/homework_visibility.dart';
+import 'package:ginkgo_mirror/shared/school_timestamp.dart';
 import 'package:ginkgo_mirror/shared/today_time.dart';
 
 /// Canonical per-course visibility key for iClass check-in entries.
@@ -8,7 +9,7 @@ String checkinCourseKey(CheckInCourse course) =>
     course.courseId ?? course.courseNum ?? course.id;
 
 final _checkinSpacePattern = RegExp(r'[\s\u3000]+');
-final _checkinClockPattern = RegExp(r'(\d{1,2}:\d{2})');
+final _checkinClockPattern = RegExp(r'^(\d{1,2}):(\d{2})(?::00)?$');
 
 /// Conservative course-name normalization for cross-system matching
 /// (iClass <-> Academic Affairs timetable / SPOC).
@@ -97,42 +98,37 @@ List<CheckInCourse> personalCheckInCourses(
       .toList(growable: false);
 }
 
-String? _startClock(String? raw) {
-  final match = _checkinClockPattern.firstMatch(raw ?? '');
-  if (match == null) return null;
-  final parts = match.group(1)!.split(':');
-  return '${parts[0].padLeft(2, '0')}:${parts[1]}';
+DateTime? _checkInStart(String raw, DateTime day) {
+  final clock = _checkinClockPattern.firstMatch(raw.trim());
+  if (clock == null) return parseSchoolTimestamp(raw);
+  final hour = int.parse(clock[1]!);
+  final minute = int.parse(clock[2]!);
+  if (hour > 23 || minute > 59) return null;
+  return DateTime.utc(day.year, day.month, day.day, hour, minute);
 }
 
-/// Find the iClass check-in record corresponding to a student timetable course
-/// on the same day so Today can fuse check-in directly into the course card
-/// without duplicating the course in a second section.
-CheckInCourse? matchCheckInForTodayCourse(
-  TodayCourse course,
-  Iterable<CheckInCourse> checkins,
-) {
-  final targetName = normalizeCheckinCourseName(course.name);
-  if (targetName.isEmpty) return null;
-  final candidates = [
-    for (final item in checkins)
-      if (_matchesNormalizedCourseName(
-        normalizeCheckinCourseName(item.courseName),
-        targetName,
-      ))
-        item,
-  ];
-  if (candidates.isEmpty) return null;
-  if (candidates.length == 1) return candidates.first;
-  final targetStart = _startClock(course.time);
-  if (targetStart != null) {
-    for (final item in candidates) {
-      if (_startClock(item.beginsAt) == targetStart) return item;
-    }
+/// Filtering personal courses allows partial titles, but an inline status
+/// belongs to a specific session. Only pair a normalized title and Beijing
+/// start time if both sources identify exactly one session at that time.
+Map<TodayCourse, CheckInCourse> matchTodayCheckIns({
+  required DateTime day,
+  required Iterable<(TodayCourse, DateTime)> courses,
+  required Iterable<CheckInCourse> checkins,
+}) {
+  final slots = <(String, DateTime), TodayCourse?>{};
+  for (final (course, start) in courses) {
+    final name = normalizeCheckinCourseName(course.name);
+    if (name.isEmpty) continue;
+    slots.update((name, start), (_) => null, ifAbsent: () => course);
   }
-  return candidates.firstWhere(
-    (item) =>
-        item.status == CheckInStatus.notSigned ||
-        item.status == CheckInStatus.unknown,
-    orElse: () => candidates.first,
-  );
+  final matches = <TodayCourse, CheckInCourse?>{};
+  for (final session in checkins) {
+    final start = _checkInStart(session.beginsAt, day);
+    if (start == null) continue;
+    final course =
+        slots[(normalizeCheckinCourseName(session.courseName), start)];
+    if (course == null) continue;
+    matches.update(course, (_) => null, ifAbsent: () => session);
+  }
+  return {for (final entry in matches.entries) entry.key: ?entry.value};
 }

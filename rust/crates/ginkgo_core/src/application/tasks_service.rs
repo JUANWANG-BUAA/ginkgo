@@ -77,8 +77,8 @@ pub fn execute(
     account: &str,
     command: TaskCommand<'_>,
 ) -> Result<Vec<Task>, AppError> {
-    if !root.is_absolute() || account.trim().is_empty() {
-        return Err(AppError::invalid());
+    if matches!(command, TaskCommand::Load) {
+        return tasks_store::load(root, account);
     }
     tasks_store::transact(root, account, |tasks| {
         match command {

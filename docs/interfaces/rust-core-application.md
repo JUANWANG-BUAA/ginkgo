@@ -21,7 +21,7 @@
 - [session](#session) (14)
 - [tasks_service](#tasksservice) (4)
 - [cgyy_pending_store](#cgyypendingstore) (8)
-- [tasks_store](#tasksstore) (2)
+- [tasks_store](#tasksstore) (3)
 
 ## academic
 
@@ -335,5 +335,7 @@
 
 - `pub(crate) const MAX_TASKS_FILE_BYTES: u64 = 2 * 1024 * 1024;` — Upper bound on a single account's local task document (2 MiB).
   <sub>const · rust/crates/ginkgo_core/src/tasks_store.rs:14</sub>
-- `pub fn transact( root: &Path, account: &str, change: impl FnOnce(&mut Vec<Task>) -> Result<bool, AppError>, ) -> Result<Vec<Task>, AppError> {…}` — The command reports whether it changed the document. Loads and no-ops
-  <sub>fn · rust/crates/ginkgo_core/src/tasks_store.rs:24</sub>
+- `pub(super) fn load(root: &Path, account: &str) -> Result<Vec<Task>, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_core/src/tasks_store.rs:111</sub>
+- `pub fn transact( root: &Path, account: &str, change: impl FnOnce(&mut Vec<Task>) -> Result<bool, AppError>, ) -> Result<Vec<Task>, AppError> {…}` — Keep the entire read-modify-replace sequence exclusive, including validation.
+  <sub>fn · rust/crates/ginkgo_core/src/tasks_store.rs:125</sub>

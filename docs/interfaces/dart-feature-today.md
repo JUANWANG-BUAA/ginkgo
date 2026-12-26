@@ -9,18 +9,18 @@
 
 - [features/today/today_action_row.dart](#featurestodaytodayactionrowdart) (1)
 - [features/today/today_checkin_section.dart](#featurestodaytodaycheckinsectiondart) (1)
-- [features/today/today_course_focus.dart](#featurestodaytodaycoursefocusdart) (2)
+- [features/today/today_course_focus.dart](#featurestodaytodaycoursefocusdart) (3)
 - [features/today/today_course_list.dart](#featurestodaytodaycourselistdart) (3)
 - [features/today/today_course_section.dart](#featurestodaytodaycoursesectiondart) (2)
-- [features/today/today_desktop_board.dart](#featurestodaytodaydesktopboarddart) (1)
+- [features/today/today_desktop_board.dart](#featurestodaytodaydesktopboarddart) (2)
 - [features/today/today_exam_section.dart](#featurestodaytodayexamsectiondart) (1)
 - [features/today/today_grade_notice_banner.dart](#featurestodaytodaygradenoticebannerdart) (1)
 - [features/today/today_homework_section.dart](#featurestodaytodayhomeworksectiondart) (2)
 - [features/today/today_notices_section.dart](#featurestodaytodaynoticessectiondart) (1)
 - [features/today/today_page.dart](#featurestodaytodaypagedart) (1)
 - [features/today/today_page_actions.dart](#featurestodaytodaypageactionsdart) (2)
-- [features/today/today_page_header.dart](#featurestodaytodaypageheaderdart) (3)
-- [features/today/today_presentation.dart](#featurestodaytodaypresentationdart) (1)
+- [features/today/today_page_header.dart](#featurestodaytodaypageheaderdart) (4)
+- [features/today/today_presentation.dart](#featurestodaytodaypresentationdart) (2)
 - [features/today/today_status_strip.dart](#featurestodaytodaystatusstripdart) (1)
 - [features/today/today_tasks_section.dart](#featurestodaytodaytaskssectiondart) (2)
 
@@ -35,56 +35,63 @@
 
 - `class TodayCheckInSection extends StatelessWidget` — The sign-in state of today's courses.
   <sub>class · features/today/today_checkin_section.dart:21</sub>
-    - `const TodayCheckInSection({ super.key, required this.section, required this.now, required this.onRetry, required this.onOpen, this.hasCoursesToday = true, this.todaySchedule, this.homework, this.handledByCourses = false, this.fusedCourseIds = const {}, });`  <sub>:22</sub>
-    - `static List<CheckInCourse> personalCourses( CheckInResponse? data, { CourseVisibility? visibility, HomeworkResponse? homework, TodayResponse? todaySchedule, }) => …`  <sub>:45</sub>
-    - `static List<CheckInCourse> pendingCourses( CheckInResponse? data, { CourseVisibility? visibility, HomeworkResponse? homework, TodayResponse? todaySchedule, }) {…}`  <sub>:58</sub>
-    - `static StatusChip chip(CheckInStatus status) => …`  <sub>:80</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:87</sub>
+    - `const TodayCheckInSection({ super.key, required this.section, required this.now, required this.onRetry, required this.onOpen, this.hasCoursesToday = true, this.todaySchedule, this.personal, this.homework, this.handledByCourses = false, this.fusedCourseIds = const {}, });`  <sub>:22</sub>
+    - `static List<CheckInCourse> personalCourses( CheckInResponse? data, { CourseVisibility? visibility, HomeworkResponse? homework, TodayResponse? todaySchedule, }) {…}`  <sub>:47</sub>
+    - `static List<CheckInCourse> pendingCourses( CheckInResponse? data, { CourseVisibility? visibility, HomeworkResponse? homework, TodayResponse? todaySchedule, }) {…}`  <sub>:63</sub>
+    - `static StatusChip chip(CheckInStatus status) => …`  <sub>:85</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:92</sub>
 
 ## features/today/today_course_focus.dart
 
 - `class TodayCourseWindow` — Presentation-only interpretation of the existing Today clock range.
-  <sub>class · features/today/today_course_focus.dart:15</sub>
-    - `const TodayCourseWindow(this.starts, this.ends);`  <sub>:16</sub>
-    - `static TodayCourseWindow? parse(String date, String? time) {…}`  <sub>:23</sub>
-    - `String status(DateTime now) => …`  <sub>:38</sub>
+  <sub>class · features/today/today_course_focus.dart:14</sub>
+    - `const TodayCourseWindow(this.starts, this.ends);`  <sub>:15</sub>
+    - `static TodayCourseWindow? parse(String date, String? time) {…}`  <sub>:22</sub>
+    - `String status(DateTime now) => …`  <sub>:37</sub>
+- `class TodayCoursePreview` — The focus row and the standalone check-in list must agree on which
+  <sub>class · features/today/today_course_focus.dart:46</sub>
+    - `factory TodayCoursePreview( TodayResponse data, DateTime now, { bool expanded = false, List<CheckInCourse> checkins = const [], }) {…}`  <sub>:54</sub>
+    - `Set<String> get fusedIds => …`  <sub>:93</sub>
 - `class TodayCourseFocus extends StatelessWidget`
-  <sub>class · features/today/today_course_focus.dart:45</sub>
-    - `const TodayCourseFocus({ super.key, required this.data, required this.now, this.onOpen, this.stale = false, this.showUpcoming = true, this.checkinCourses = const [], this.onOpenCheckIn, });`  <sub>:46</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:68</sub>
+  <sub>class · features/today/today_course_focus.dart:98</sub>
+    - `const TodayCourseFocus({ super.key, required this.data, required this.now, this.onOpen, this.stale = false, this.showUpcoming = true, this.preview, this.onOpenCheckIn, });`  <sub>:99</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:121</sub>
 
 ## features/today/today_course_list.dart
 
 - `class TodayCourseRow extends StatelessWidget` — Keep course times on a visible axis, like the native Today views. At large
-  <sub>class · features/today/today_course_list.dart:11</sub>
-    - `const TodayCourseRow({ super.key, required this.course, required this.status, this.checkin, this.onOpenCheckIn, });`  <sub>:12</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:29</sub>
+  <sub>class · features/today/today_course_list.dart:10</sub>
+    - `const TodayCourseRow({ super.key, required this.course, required this.status, this.checkin, this.onOpenCheckIn, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:28</sub>
 - `class TodayCourseEmpty extends StatelessWidget` — Empty / unconfirmed course state. Large type stacks the identity above the
-  <sub>class · features/today/today_course_list.dart:190</sub>
-    - `const TodayCourseEmpty({ super.key, required this.error, required this.onOpenSchedule, });`  <sub>:191</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:201</sub>
+  <sub>class · features/today/today_course_list.dart:147</sub>
+    - `const TodayCourseEmpty({ super.key, required this.error, required this.onOpenSchedule, });`  <sub>:148</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:158</sub>
 - `class TodayCourseEmptyBadge extends StatelessWidget` — The icon tile that marks an empty or unconfirmed course list.
-  <sub>class · features/today/today_course_list.dart:320</sub>
-    - `const TodayCourseEmptyBadge({ super.key, required this.icon, required this.accent, required this.failed, required this.size, required this.iconSize, required this.radius, });`  <sub>:321</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:337</sub>
+  <sub>class · features/today/today_course_list.dart:277</sub>
+    - `const TodayCourseEmptyBadge({ super.key, required this.icon, required this.accent, required this.failed, required this.size, required this.iconSize, required this.radius, });`  <sub>:278</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:294</sub>
 
 ## features/today/today_course_section.dart
 
 - `class TodayCoursePlaceholder extends StatelessWidget` — Shown until the first course payload lands. The section keeps the same
-  <sub>class · features/today/today_course_section.dart:19</sub>
-    - `const TodayCoursePlaceholder({ super.key, required this.loading, required this.error, required this.onRetry, });`  <sub>:20</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:32</sub>
+  <sub>class · features/today/today_course_section.dart:18</sub>
+    - `const TodayCoursePlaceholder({ super.key, required this.loading, required this.error, required this.onRetry, });`  <sub>:19</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:31</sub>
 - `class TodayCourseSection extends StatelessWidget` — The loaded "today's courses" section: timeline focus card, fused inline
-  <sub>class · features/today/today_course_section.dart:48</sub>
-    - `const TodayCourseSection({ super.key, required this.data, required this.now, required this.loading, required this.error, required this.expanded, required this.onToggleExpanded, required this.onRetry, this.onOpenSchedule, this.demo = false, this.checkinSection, this.checkinCourses = const [], this.onCheckInRetry, this.onOpenCheckIn, });`  <sub>:49</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:83</sub>
+  <sub>class · features/today/today_course_section.dart:47</sub>
+    - `const TodayCourseSection({ super.key, required this.data, required this.now, required this.loading, required this.error, required this.expanded, required this.onToggleExpanded, required this.onRetry, this.onOpenSchedule, this.demo = false, this.checkinSection, this.preview, this.onCheckInRetry, this.onOpenCheckIn, });`  <sub>:48</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:82</sub>
 
 ## features/today/today_desktop_board.dart
 
-- `class TodayDesktopBoard extends StatelessWidget` — Two-column desktop Bento dashboard for [TodayPage].
-  <sub>class · features/today/today_desktop_board.dart:8</sub>
-    - `const TodayDesktopBoard({ super.key, required this.dateContext, required this.statusStrip, required this.gradeNoticeBanner, required this.courseSection, required this.homeworkSection, required this.checkInSection, required this.examSection, required this.tasksSection, required this.allQuiet, required this.allQuietView, this.onOpenFeature, });`  <sub>:9</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:44</sub>
+- `class TodayDesktopBoard extends StatelessWidget` — Keep the two agenda groups mounted when large text needs one column.
+  <sub>class · features/today/today_desktop_board.dart:10</sub>
+    - `const TodayDesktopBoard({ super.key, required this.statusStrip, required this.gradeNoticeBanner, required this.courseSection, required this.homeworkSection, required this.checkInSection, required this.examSection, required this.tasksSection, required this.allQuiet, required this.allQuietView, this.onOpenFeature, });`  <sub>:11</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:37</sub>
+- `class TodayDesktopShortcuts extends StatelessWidget` — Use the free space beside the date. At larger text sizes or in narrow panes
+  <sub>class · features/today/today_desktop_board.dart:106</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:149</sub>
 
 ## features/today/today_exam_section.dart
 
@@ -139,31 +146,37 @@
 
 ## features/today/today_page_header.dart
 
+- `String todayHeaderDateLabel(DateTime now, int? weekNumber) {…}`
+  <sub>function · features/today/today_page_header.dart:8</sub>
 - `class TodayPageHeader extends StatelessWidget` — The today header carries the current school date context and page refresh
-  <sub>class · features/today/today_page_header.dart:10</sub>
-    - `const TodayPageHeader({ super.key, required this.title, this.dateLabel, required this.busy, required this.onRefresh, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:25</sub>
+  <sub>class · features/today/today_page_header.dart:18</sub>
+    - `const TodayPageHeader({ super.key, required this.title, this.dateLabel, this.shortcuts, required this.busy, required this.onRefresh, });`  <sub>:19</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:35</sub>
 - `class TodayDateContext extends StatelessWidget` — Compact date and academic-week anchor shown directly beneath the mobile
-  <sub>class · features/today/today_page_header.dart:44</sub>
-    - `const TodayDateContext({super.key, required this.label});`  <sub>:45</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:50</sub>
+  <sub>class · features/today/today_page_header.dart:66</sub>
+    - `const TodayDateContext({super.key, required this.label});`  <sub>:67</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:72</sub>
 - `class TodayAllQuietView extends StatelessWidget` — Calm all-clear view shown on days with no classes, homework, exams or tasks.
-  <sub>class · features/today/today_page_header.dart:71</sub>
-    - `const TodayAllQuietView({super.key, required this.now});`  <sub>:72</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:77</sub>
+  <sub>class · features/today/today_page_header.dart:93</sub>
+    - `const TodayAllQuietView({ super.key, required this.now, this.refreshing = false, });`  <sub>:94</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:105</sub>
 
 ## features/today/today_presentation.dart
 
 - `String todayCoursePlaceLabel(String? place) {…}` — Course fields the school left out stay readable: a missing place never
-  <sub>function · features/today/today_presentation.dart:7</sub>
+  <sub>function · features/today/today_presentation.dart:12</sub>
+- `class TodayCheckInBadge extends StatelessWidget`
+  <sub>class · features/today/today_presentation.dart:17</sub>
+    - `const TodayCheckInBadge({ super.key, required this.course, this.onTap, this.focused = false, });`  <sub>:18</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:30</sub>
 
 ## features/today/today_status_strip.dart
 
-- `class TodayStatusStrip extends StatelessWidget` — Compact single-line status bar at the top of TodayPage: keeps next-course
-  <sub>class · features/today/today_status_strip.dart:15</sub>
-    - `const TodayStatusStrip({ super.key, required this.demo, this.accountId, required this.loadingLabels, required this.readySections, required this.errorSections, required this.routeRevision, this.captivePortal = false, this.onOpenWifiSettings, this.verifiedRoute, this.tracker, this.onOpenDiagnostics, });`  <sub>:16</sub>
-    - `final Future<bool> Function()? onOpenWifiSettings;`  <sub>:38</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:44</sub>
+- `class TodayStatusStrip extends StatelessWidget` — Wrap status, last verified route and actions independently when space is tight.
+  <sub>class · features/today/today_status_strip.dart:13</sub>
+    - `const TodayStatusStrip({ super.key, required this.demo, this.accountId, required this.loadingLabels, required this.readySections, required this.errorSections, required this.routeRevision, this.captivePortal = false, this.onOpenWifiSettings, this.verifiedRoute, this.tracker, this.onOpenDiagnostics, });`  <sub>:14</sub>
+    - `final Future<bool> Function()? onOpenWifiSettings;`  <sub>:36</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:42</sub>
 
 ## features/today/today_tasks_section.dart
 

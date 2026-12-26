@@ -97,11 +97,9 @@ class BhpanController extends SafeChangeNotifier {
   MutationResponse? get mutationNotice => _mutationNotice;
 
   bool get canWriteCurrentFolder {
-    final folder = currentFolder;
-    return gateway != null &&
-        folder != null &&
-        !folder.scope.isReadOnlyRecycle &&
-        folder.scope.isPersonalWritable;
+    return !isDisposed &&
+        gateway != null &&
+        currentFolder?.scope.isPersonalWritable == true;
   }
 
   final _projection = BhpanDirectoryProjection();
@@ -203,6 +201,7 @@ class BhpanController extends SafeChangeNotifier {
     _dirFailure = null;
     _listing = null;
     _breadcrumbs = const [];
+    if (search.inCurrentFolder) search.invalidate();
     notifyListeners();
 
     BhpanRootsRead rootsRead;
@@ -253,6 +252,7 @@ class BhpanController extends SafeChangeNotifier {
     _loadingDir = true;
     _dirFailure = null;
     _listing = null;
+    if (search.inCurrentFolder) search.invalidate();
     notifyListeners();
     return _loadDirForToken(folderId, scope, token);
   }
@@ -374,10 +374,12 @@ class BhpanController extends SafeChangeNotifier {
 
   Future<List<BhpanItem>> loadPersonalFolderDestinations() async {
     final currentGateway = gateway;
-    if (currentGateway == null) return const [];
+    if (isDisposed || currentGateway == null) return const [];
     try {
       final roots = await currentGateway.loadBhpanRoots(BhpanRootKind.personal);
-      if (roots.failure != null || roots.roots.isEmpty) return const [];
+      if (isDisposed || roots.failure != null || roots.roots.isEmpty) {
+        return const [];
+      }
       final personalRoot = roots.roots.first;
       final children = await currentGateway.listBhpanDir(
         personalRoot.id,
@@ -394,7 +396,7 @@ class BhpanController extends SafeChangeNotifier {
 
   Future<MutationResponse> createFolder(String name) async {
     final folder = currentFolder;
-    if (gateway == null || folder == null || _mutating) {
+    if (!canWriteCurrentFolder || folder == null || _mutating) {
       return const MutationResponse(
         state: 'notSubmitted',
         message: '当前无法新建文件夹',
@@ -531,6 +533,7 @@ class BhpanController extends SafeChangeNotifier {
           await shareSession.refreshCurrentFolder();
         }
       } else {
+        search.invalidate();
         await Future.wait([
           if (currentFolder?.id == folderId) refreshCurrentDirectory(),
           loadQuota(),
@@ -548,6 +551,9 @@ class BhpanController extends SafeChangeNotifier {
     bool refreshDir = false,
     bool refreshQuota = false,
   }) async {
+    if (isDisposed) {
+      return const MutationResponse(state: 'notSubmitted', message: '页面已关闭');
+    }
     _mutating = true;
     _mutationNotice = null;
     notifyListeners();
@@ -563,6 +569,7 @@ class BhpanController extends SafeChangeNotifier {
     if (isDisposed) return response;
     _mutating = false;
     _mutationNotice = response;
+    if (response.state == 'accepted') search.invalidate();
     notifyListeners();
     if (response.state == 'accepted') {
       final refreshes = <Future<void>>[
