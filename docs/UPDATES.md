@@ -1,6 +1,6 @@
 # Ginkgo 应用内更新
 
-此功能属于开发工作树。[本次验证记录](_audit/2026-12-28-built-in-updates.md)包含公钥指纹和实测范围。Beta.17 桌面客户端需先手动安装一次包含更新工具的版本。普通 `flutter run` 和直接构建的开发包不包含独立安装工具。使用仓库的发布脚本装配，桌面脚本通过 `GINKGO_RELEASE_VERSION` 保留语义版本。
+桌面版从 [Beta.18](_audit/2026-12-28-desktop-beta18-publication.md) 开始内置更新器。Android 的新验签流程尚未发布。[本次验证记录](_audit/2026-12-28-built-in-updates.md)包含公钥指纹和实测范围。Beta.17 桌面客户端需先手动安装一次包含更新工具的版本。普通 `flutter run` 和直接构建的开发包不包含独立安装工具。使用仓库的发布脚本装配，桌面脚本通过 `GINKGO_RELEASE_VERSION` 保留语义版本。
 
 ## 信任与分发
 

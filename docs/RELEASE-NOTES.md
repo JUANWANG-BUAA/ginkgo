@@ -1,5 +1,13 @@
 # 发布说明
 
+## 桌面版 0.1.0-beta.18（2026-12-28，build 28）
+
+macOS 和 Windows 支持在设置中下载并安装更新，下载中断后可继续。工作台突出当前课程和截止时间，侧栏新增前进与后退。快速跳转支持多词搜索，作业和通知双栏可拖动调宽。
+
+桌面 Beta.17 及更早版本需手动安装一次。Android 仍为 Beta.17（build 27）。本次仅发布桌面预览版。
+
+[桌面安装提示](releases/desktop-beta18.md) · [下载](https://github.com/JUANWANG-BUAA/ginkgo/releases/tag/desktop-v0.1.0-beta.18) · [验证与 SHA-256](_audit/2026-12-28-desktop-beta18-publication.md)
+
 ## 0.1.0-beta.17（2026-12-26，build 27）
 
 修复了在作业详情页缩窄窗口、再放宽时可能出现的界面异常。建议 Android Beta.16 用户升级。桌面工作台把常用入口移到宽窗口顶部，侧栏能记住滚动位置，快速跳转支持连续键盘选择。离线课表、今日课程和作业减少重复读取，读盘失败时保留原缓存。
