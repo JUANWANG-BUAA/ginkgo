@@ -32,7 +32,13 @@ $bundle = (Resolve-Path (Join-Path $root 'flutter\build\windows\x64\runner\Relea
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $bundle -Force
 & rustc --edition=2024 -O (Join-Path $root 'packaging\updater\main.rs') -o (Join-Path $bundle 'ginkgo_updater.exe')
 if ($LASTEXITCODE -ne 0) { throw 'Could not build the desktop updater.' }
-$requiredFiles = @('ginkgo_updater.exe', 'LICENSE', 'ginkgo_mirror.exe', 'ginkgo_flutter_bridge.dll', 'flutter_windows.dll', 'data\icudtl.dat', 'data\flutter_assets\AssetManifest.bin', 'data\app.so')
+# MSVC writes the helper's symbols beside the executable, even with -O.
+# The Beta.18 portable updater rejects all unrecognised top-level files.
+$symbols = Join-Path $bundle 'ginkgo_updater.pdb'
+if (Test-Path -LiteralPath $symbols -PathType Leaf) {
+  Remove-Item -LiteralPath $symbols -Force
+}
+$requiredFiles = @('file_selector_windows_plugin.dll', 'url_launcher_windows_plugin.dll', 'ginkgo_updater.exe', 'LICENSE', 'ginkgo_mirror.exe', 'ginkgo_flutter_bridge.dll', 'flutter_windows.dll', 'data\icudtl.dat', 'data\flutter_assets\AssetManifest.bin', 'data\app.so')
 foreach ($relative in $requiredFiles) {
   if (-not (Test-Path -LiteralPath (Join-Path $bundle $relative) -PathType Leaf)) {
     throw "Missing Windows release asset: $relative"
@@ -90,6 +96,12 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [System.IO.Compression.ZipFile]::OpenRead($destZip)
 try {
   $paths = @($archive.Entries | ForEach-Object { $_.FullName.Replace('/', '\') })
+  $allowedRoots = @($requiredFiles | ForEach-Object { $_.Split('\')[0] })
+  foreach ($entry in $paths) {
+    if ($allowedRoots -cnotcontains $entry.Split('\')[0]) {
+      throw "Portable updater would reject unexpected ZIP entry: $entry"
+    }
+  }
   foreach ($relative in $requiredFiles) {
     if ($paths -notcontains $relative) { throw "Missing portable ZIP file: $relative" }
   }
