@@ -97,6 +97,14 @@ jobs:
           apk="$(ls dist-android/Ginkgo-*-android-arm64.apk | head -n 1)"
           echo "artifact=$(basename "$apk")" >> "$GITHUB_ENV"
 
+      - name: Sign the update metadata for manual publication
+        env:
+          GINKGO_UPDATE_SIGNING_KEY: ${{ secrets.GINKGO_UPDATE_SIGNING_KEY }}
+        run: |
+          version="$(sed -n 's/^version: *//p' flutter/pubspec.yaml | cut -d+ -f1)"
+          slug="$(printf '%s' "$version" | sed -E 's/^0\.1\.0-beta\.([0-9]+)$/beta\1/')"
+          python3 scripts/sign-update.py android dist-android "docs/releases/android-$slug.md" dist-android/signed-notes.md
+
       - name: Upload signed APK artifact
         uses: actions/upload-artifact@v4
         with:
@@ -105,4 +113,5 @@ jobs:
             dist-android/Ginkgo-*-android-arm64.apk
             dist-android/Ginkgo-*-android-arm64.apk.sha256
             dist-android/checksums.txt
+            dist-android/signed-notes.md
           if-no-files-found: error

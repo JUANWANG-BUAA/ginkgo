@@ -15,7 +15,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 const available = UpdateResult(
   latest: '0.1.0-alpha.7',
   available: true,
-  apkAvailable: true,
+  packageAvailable: true,
 );
 
 class Updates extends Fake implements MaintenanceService {
@@ -130,15 +130,15 @@ void main() {
         const UpdateResult(
           latest: '0.1.0-alpha.6',
           available: false,
-          apkAvailable: true,
+          packageAvailable: true,
         ),
         const UpdateResult(
           latest: '0.1.0-alpha.7',
           available: true,
-          apkAvailable: false,
+          packageAvailable: false,
         ),
-        const UpdateResult(latest: ' ', available: true, apkAvailable: true),
-        const UpdateResult(latest: null, available: true, apkAvailable: true),
+        const UpdateResult(latest: ' ', available: true, packageAvailable: true),
+        const UpdateResult(latest: null, available: true, packageAvailable: true),
       ]) {
         final service = Updates()..response = response;
         final controller = StartupUpdateController(service);

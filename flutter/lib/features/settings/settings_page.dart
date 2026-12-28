@@ -243,11 +243,7 @@ class _SettingsPageState extends State<SettingsPage> {
     if (signingOut) return;
     final epoch = _serviceEpoch;
     final confirmed = widget.service.isDemo
-        ? await _confirm(
-            '返回登录页？',
-            '将退出离线演示，不会影响已保存的账号密码。',
-            destructive: false,
-          )
+        ? await _confirm('返回登录页？', '将退出离线演示，不会影响已保存的账号密码。', destructive: false)
         : await _confirm('退出登录？', '退出后会清除本机会话和已保存的密码。');
     if (!confirmed) return;
     if (!mounted || epoch != _serviceEpoch) return;
@@ -504,7 +500,7 @@ class _SettingsPageState extends State<SettingsPage> {
                         color: AppleDesign.accent,
                       ),
                       title: const Text('软件更新'),
-                      subtitle: const Text('检查 Android 发布与更新说明'),
+                      subtitle: const Text('检查新版本、查看更新说明与安装包'),
                       trailing: const CupertinoListTileChevron(),
                       onTap: busy
                           ? null

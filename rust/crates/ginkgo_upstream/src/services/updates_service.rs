@@ -10,8 +10,16 @@ pub async fn check<T: HttpTransport + Sync>(
     transport: T,
     current: &str,
 ) -> Result<UpdateSummary, AppError> {
+    check_for(transport, current, updates::UpdateTarget::Android).await
+}
+
+pub async fn check_for<T: HttpTransport + Sync>(
+    transport: T,
+    current: &str,
+    target: updates::UpdateTarget,
+) -> Result<UpdateSummary, AppError> {
     let session = Session::new(transport);
-    updates::parse(&updates_http::load(&session).await?, current)
+    updates::parse_for(&updates_http::load(&session).await?, current, target)
 }
 #[cfg(test)]
 mod tests {

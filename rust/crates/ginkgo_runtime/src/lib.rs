@@ -209,6 +209,16 @@ pub async fn check_update(
     ginkgo_upstream::services::updates_service::check(transport, current).await
 }
 
+pub use ginkgo_upstream::codecs::updates::verify_update_signature;
+
+pub async fn check_platform_update(
+    current: &str,
+    target: ginkgo_core::features::updates::UpdateTarget,
+) -> Result<ginkgo_core::features::updates::UpdateSummary, AppError> {
+    ginkgo_upstream::services::updates_service::check_for(shared_transport()?, current, target)
+        .await
+}
+
 pub mod demo;
 
 #[cfg(target_os = "android")]

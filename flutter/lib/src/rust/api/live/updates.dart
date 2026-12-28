@@ -16,7 +16,37 @@ Future<UpdateResponse> checkAndroidUpdate({required String current}) => RustLib
     .api
     .crateApiLiveUpdatesCheckAndroidUpdate(current: current);
 
-class AndroidDownloadDto {
+Future<UpdateResponse> checkPlatformUpdate({
+  required String current,
+  required UpdatePlatform platform,
+}) => RustLib.instance.api.crateApiLiveUpdatesCheckPlatformUpdate(
+  current: current,
+  platform: platform,
+);
+
+Future<bool> verifyUpdateSignature({
+  required List<int> digest,
+  required String signature,
+}) => RustLib.instance.api.crateApiLiveUpdatesVerifyUpdateSignature(
+  digest: digest,
+  signature: signature,
+);
+
+Future<int?> updateResumeOffset({
+  required int size,
+  required int offset,
+  required int status,
+  required int length,
+  String? range,
+}) => RustLib.instance.api.crateApiLiveUpdatesUpdateResumeOffset(
+  size: size,
+  offset: offset,
+  status: status,
+  length: length,
+  range: range,
+);
+
+class UpdateDownloadDto {
   final String version;
   final String name;
   final String url;
@@ -26,14 +56,16 @@ class AndroidDownloadDto {
   /// `1..=268_435_456`, so widening to a signed 64-bit count is lossless.
   final PlatformInt64 size;
   final String sha256;
+  final String? signature;
 
-  const AndroidDownloadDto({
+  const UpdateDownloadDto({
     required this.version,
     required this.name,
     required this.url,
     required this.apiUrl,
     required this.size,
     required this.sha256,
+    this.signature,
   });
 
   @override
@@ -43,20 +75,24 @@ class AndroidDownloadDto {
       url.hashCode ^
       apiUrl.hashCode ^
       size.hashCode ^
-      sha256.hashCode;
+      sha256.hashCode ^
+      signature.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is AndroidDownloadDto &&
+      other is UpdateDownloadDto &&
           runtimeType == other.runtimeType &&
           version == other.version &&
           name == other.name &&
           url == other.url &&
           apiUrl == other.apiUrl &&
           size == other.size &&
-          sha256 == other.sha256;
+          sha256 == other.sha256 &&
+          signature == other.signature;
 }
+
+enum UpdatePlatform { android, macos, windowsInstaller, windowsPortable }
 
 class UpdateResponse {
   final UpdateSummaryDto? data;
@@ -83,7 +119,7 @@ class UpdateSummaryDto {
   final String? pageUrl;
   final String? notes;
   final bool apkAvailable;
-  final AndroidDownloadDto? download;
+  final UpdateDownloadDto? download;
 
   const UpdateSummaryDto({
     required this.current,

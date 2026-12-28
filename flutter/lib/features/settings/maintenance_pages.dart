@@ -8,7 +8,7 @@ import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/widgets/release_notes_view.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
 import 'package:ginkgo_mirror/application/library_stats.dart';
-import 'package:ginkgo_mirror/platform/android_update_controller.dart';
+import 'package:ginkgo_mirror/platform/update_controller.dart';
 import 'package:ginkgo_mirror/platform/update_download_section.dart';
 
 String _time(DateTime date) =>
@@ -29,7 +29,7 @@ class SoftwareUpdatePage extends StatefulWidget {
   final UpdateResult? initialResult;
   final DateTime? initialCheckedAt;
   final MaintenanceService service;
-  final AndroidUpdateController? downloader;
+  final UpdateController? downloader;
   @override
   State<SoftwareUpdatePage> createState() => _SoftwareUpdatePageState();
 }
@@ -124,16 +124,14 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
   Widget build(BuildContext context) => MaintenanceScaffold(
     title: '软件更新',
     section: 'Ginkgo',
-    subtitle: '检查 Android 发布并下载更新',
+    subtitle: '检查新版本并下载适用于本机的安装包',
     icon: CupertinoIcons.arrow_down_circle,
     busy: busy,
     onRefresh: widget.service.supportsUpdates ? check : null,
     children: [
       AppleSection(
-        header: const Text('Ginkgo · Android'),
-        footer: const Text(
-          '从项目 GitHub Releases 检查 Android 版本。Alpha 版本包含预发布更新；正式版仅检查正式发布。',
-        ),
+        header: const Text('Ginkgo'),
+        footer: const Text('预览版可接收预发布更新，正式版只接收正式发布。'),
         children: [
           AppleListTile(
             leading: const GinkgoBrandBadge(
@@ -179,24 +177,28 @@ class _SoftwareUpdatePageState extends State<SoftwareUpdatePage> {
               title: Text(result!.headline),
               subtitle: Text(
                 result!.latest == null
-                    ? '项目现有 macOS 发布不适用于 Android。'
-                    : 'Android ${result!.latest}',
+                    ? '暂时没有适用于本机的版本。'
+                    : '${result!.target.label} ${result!.latest}',
               ),
             ),
-            if (result!.notes?.trim().isNotEmpty ?? false)
+            if (result!.signatureRejected)
+              const AppleListTile(
+                title: Text('无法验证发布签名'),
+                subtitle: Text('应用内安装已停用。请核对官方发布信息，勿运行来源不明的安装包。'),
+              ),
+            if (!result!.signatureRejected &&
+                (result!.notes?.trim().isNotEmpty ?? false))
               ReleaseNotesView(source: result!.notes!),
           ],
         ),
       if (result?.available == true && result?.download != null)
         UpdateDownloadSection(
           asset: result!.download!,
-          controller: widget.downloader ?? AndroidUpdateController.shared,
+          controller: widget.downloader ?? UpdateController.shared,
         ),
       AppleSection(
         header: const Text('发布来源'),
-        footer: const Text(
-          '可在应用内下载并由 Android 确认安装。GitHub 发布入口和 API 入口都使用官方服务；国内网络速度仍取决于 GitHub 的连接情况。下载信息不完整时，可前往发布页手动下载。',
-        ),
+        footer: const Text('安装前会校验发布签名及文件摘要。更新包来自 GitHub Releases。'),
         children: [
           AppleListTile(
             title: const Text('前往 GitHub 发布页'),

@@ -40,7 +40,7 @@ rm -rf \
 
 (
   cd "$ROOT/flutter"
-  flutter build macos --release --no-pub --target lib/main.dart
+  flutter build macos --release --no-pub --target lib/main.dart --dart-define="GINKGO_RELEASE_VERSION=$VERSION"
 )
 
 if [[ ! -d "$APP" ]]; then
@@ -178,6 +178,7 @@ if [[ -d "$ICONSET_SRC" ]] && command -v iconutil >/dev/null 2>&1; then
   iconutil -c icns "$ICONSET_DIR" -o "$APP/Contents/Resources/AppIcon.icns"
   rm -rf "$ICON_TMP"
 fi
+bash scripts/build-update-helper.sh "$APP/Contents/Helpers/GinkgoUpdater.app" "$IDENTITY" $APP_ARCHS
 touch "$APP"
 
 codesign --force --sign "$IDENTITY" --timestamp=none --entitlements "$ROOT/flutter/macos/Runner/Release.entitlements" "$APP"

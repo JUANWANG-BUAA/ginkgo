@@ -31,7 +31,21 @@ class StartupUpdateController extends SafeChangeNotifier {
           await (() async {
             final version = await service.version();
             if (isDisposed || expired) return null;
+            final schedule = service;
+            if (schedule is StartupUpdateSchedule &&
+                !await (schedule as StartupUpdateSchedule).due(
+                  version.version,
+                )) {
+              return null;
+            }
+            if (isDisposed || expired) return null;
             final update = await service.checkUpdate(version.version);
+            if (!expired &&
+                !isDisposed &&
+                schedule is StartupUpdateSchedule &&
+                !update.signatureRejected) {
+              await (schedule as StartupUpdateSchedule).record(version.version);
+            }
             return (version, update);
           })().timeout(
             timeout,
@@ -43,7 +57,8 @@ class StartupUpdateController extends SafeChangeNotifier {
       if (isDisposed || snapshot == null) return;
       final (version, update) = snapshot;
       if (!update.available ||
-          !update.apkAvailable ||
+          !update.packageAvailable ||
+          update.signatureRejected ||
           (update.latest?.trim().isEmpty ?? true)) {
         return;
       }

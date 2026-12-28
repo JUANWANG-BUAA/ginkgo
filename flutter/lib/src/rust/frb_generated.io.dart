@@ -76,9 +76,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AcademicDataDto dco_decode_academic_data_dto(dynamic raw);
 
   @protected
-  AndroidDownloadDto dco_decode_android_download_dto(dynamic raw);
-
-  @protected
   BackgroundReminderRead dco_decode_background_reminder_read(dynamic raw);
 
   @protected
@@ -155,9 +152,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AcademicDataDto dco_decode_box_autoadd_academic_data_dto(dynamic raw);
-
-  @protected
-  AndroidDownloadDto dco_decode_box_autoadd_android_download_dto(dynamic raw);
 
   @protected
   BhpanDirListingDto dco_decode_box_autoadd_bhpan_dir_listing_dto(dynamic raw);
@@ -358,6 +352,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
+
+  @protected
+  UpdateDownloadDto dco_decode_box_autoadd_update_download_dto(dynamic raw);
 
   @protected
   UpdateSummaryDto dco_decode_box_autoadd_update_summary_dto(dynamic raw);
@@ -1090,11 +1087,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   AcademicDataDto? dco_decode_opt_box_autoadd_academic_data_dto(dynamic raw);
 
   @protected
-  AndroidDownloadDto? dco_decode_opt_box_autoadd_android_download_dto(
-    dynamic raw,
-  );
-
-  @protected
   BhpanDirListingDto? dco_decode_opt_box_autoadd_bhpan_dir_listing_dto(
     dynamic raw,
   );
@@ -1292,6 +1284,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
+  UpdateDownloadDto? dco_decode_opt_box_autoadd_update_download_dto(
+    dynamic raw,
+  );
+
+  @protected
   UpdateSummaryDto? dco_decode_opt_box_autoadd_update_summary_dto(dynamic raw);
 
   @protected
@@ -1437,6 +1434,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void dco_decode_unit(dynamic raw);
 
   @protected
+  UpdateDownloadDto dco_decode_update_download_dto(dynamic raw);
+
+  @protected
+  UpdatePlatform dco_decode_update_platform(dynamic raw);
+
+  @protected
   UpdateResponse dco_decode_update_response(dynamic raw);
 
   @protected
@@ -1468,11 +1471,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AcademicDataDto sse_decode_academic_data_dto(SseDeserializer deserializer);
-
-  @protected
-  AndroidDownloadDto sse_decode_android_download_dto(
-    SseDeserializer deserializer,
-  );
 
   @protected
   BackgroundReminderRead sse_decode_background_reminder_read(
@@ -1577,11 +1575,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   AcademicDataDto sse_decode_box_autoadd_academic_data_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
-  AndroidDownloadDto sse_decode_box_autoadd_android_download_dto(
     SseDeserializer deserializer,
   );
 
@@ -1836,6 +1829,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
+
+  @protected
+  UpdateDownloadDto sse_decode_box_autoadd_update_download_dto(
+    SseDeserializer deserializer,
+  );
 
   @protected
   UpdateSummaryDto sse_decode_box_autoadd_update_summary_dto(
@@ -2808,11 +2806,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  AndroidDownloadDto? sse_decode_opt_box_autoadd_android_download_dto(
-    SseDeserializer deserializer,
-  );
-
-  @protected
   BhpanDirListingDto? sse_decode_opt_box_autoadd_bhpan_dir_listing_dto(
     SseDeserializer deserializer,
   );
@@ -3056,6 +3049,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
+  UpdateDownloadDto? sse_decode_opt_box_autoadd_update_download_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   UpdateSummaryDto? sse_decode_opt_box_autoadd_update_summary_dto(
     SseDeserializer deserializer,
   );
@@ -3233,6 +3231,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_decode_unit(SseDeserializer deserializer);
 
   @protected
+  UpdateDownloadDto sse_decode_update_download_dto(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  UpdatePlatform sse_decode_update_platform(SseDeserializer deserializer);
+
+  @protected
   UpdateResponse sse_decode_update_response(SseDeserializer deserializer);
 
   @protected
@@ -3268,12 +3274,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_academic_data_dto(
     AcademicDataDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_android_download_dto(
-    AndroidDownloadDto self,
     SseSerializer serializer,
   );
 
@@ -3412,12 +3412,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_academic_data_dto(
     AcademicDataDto self,
-    SseSerializer serializer,
-  );
-
-  @protected
-  void sse_encode_box_autoadd_android_download_dto(
-    AndroidDownloadDto self,
     SseSerializer serializer,
   );
 
@@ -3738,6 +3732,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_update_download_dto(
+    UpdateDownloadDto self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_update_summary_dto(
@@ -4967,12 +4967,6 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_opt_box_autoadd_android_download_dto(
-    AndroidDownloadDto? self,
-    SseSerializer serializer,
-  );
-
-  @protected
   void sse_encode_opt_box_autoadd_bhpan_dir_listing_dto(
     BhpanDirListingDto? self,
     SseSerializer serializer,
@@ -5261,6 +5255,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_update_download_dto(
+    UpdateDownloadDto? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_update_summary_dto(
     UpdateSummaryDto? self,
     SseSerializer serializer,
@@ -5484,6 +5484,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_unit(void self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_update_download_dto(
+    UpdateDownloadDto self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_update_platform(
+    UpdatePlatform self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_update_response(

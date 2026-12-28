@@ -131,7 +131,7 @@ class _VisualMaintenanceService implements MaintenanceService {
 
   @override
   Future<UpdateResult> checkUpdate(String current) async =>
-      const UpdateResult(latest: null, available: false, apkAvailable: false);
+      const UpdateResult(latest: null, available: false, packageAvailable: false);
 
   @override
   Future<bool> openReleases(String? page) async => false;

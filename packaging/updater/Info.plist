@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>CFBundleName</key><string>Ginkgo Updater</string>
+  <key>CFBundleIdentifier</key><string>cn.edu.buaa.ginkgo.mirror.updater</string>
+  <key>CFBundleExecutable</key><string>GinkgoUpdater</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleVersion</key><string>1</string>
+  <key>LSUIElement</key><true/>
+  <key>CFBundleDocumentTypes</key><array><dict>
+    <key>CFBundleTypeExtensions</key><array><string>ginkgoupdate</string></array>
+    <key>CFBundleTypeName</key><string>Ginkgo Update Ticket</string>
+    <key>CFBundleTypeRole</key><string>Viewer</string>
+    <key>LSHandlerRank</key><string>None</string>
+  </dict></array>
+</dict>
+</plist>

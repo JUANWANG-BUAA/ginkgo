@@ -1,10 +1,13 @@
 import 'dart:async';
+
+import 'update_policy_fake.dart';
+
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ginkgo_mirror/application/maintenance.dart';
-import 'package:ginkgo_mirror/platform/android_update_controller.dart';
+import 'package:ginkgo_mirror/platform/update_controller.dart';
 
 /// Redirect the trusted initial URL to an isolated local server. The production
 /// allowlist and redirect checks still run before each request.
@@ -27,12 +30,14 @@ void main() {
   late HttpServer server;
   late Uri endpoint;
   final bytes = List<int>.generate(4096, (i) => i % 251);
-  late AndroidDownload asset;
+  late UpdateArtifact asset;
   setUp(() async {
     root = await Directory.systemTemp.createTemp('ginkgo-update-test-');
     server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     endpoint = Uri.parse('http://127.0.0.1:${server.port}/asset');
-    asset = AndroidDownload(
+    asset = UpdateArtifact(
+      signature: "fixture",
+      policy: const UpdatePolicyFake(),
       version: '0.1.0-alpha.4',
       name: 'Ginkgo-0.1.0-alpha.4-android-arm64.apk',
       url:
@@ -48,12 +53,11 @@ void main() {
     await root.delete(recursive: true);
   });
 
-  AndroidUpdateController controller({ApkInstaller? installer}) =>
-      AndroidUpdateController(
-        root: () async => root,
-        client: () => LocalUpdateClient(endpoint),
-        installer: installer,
-      );
+  UpdateController controller({UpdateInstaller? installer}) => UpdateController(
+    root: () async => root,
+    client: () => LocalUpdateClient(endpoint),
+    installer: installer,
+  );
 
   test(
     'resumes a persisted partial file and verifies the complete digest',

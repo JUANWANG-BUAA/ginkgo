@@ -64,7 +64,7 @@ void main() {
         const UpdateResult(
           latest: '0.1.0-alpha.2',
           available: true,
-          apkAvailable: false,
+          packageAvailable: false,
         ),
       );
       await tester.pumpAndSettle();
@@ -95,7 +95,7 @@ void main() {
       const UpdateResult(
         latest: '0.1.0-beta.2',
         available: true,
-        apkAvailable: true,
+        packageAvailable: true,
         notes:
             '# Ginkgo Android 0.1.0-beta.2\n\n'
             '- 公开信息查询与账号登录态隔离。\n'
@@ -180,7 +180,7 @@ void main() {
       (
         SoftwareUpdatePage(service: TestMaintenance()),
         'Ginkgo',
-        '检查 Android 发布并下载更新',
+        '检查新版本并下载适用于本机的安装包',
         CupertinoIcons.arrow_down_circle,
       ),
       (

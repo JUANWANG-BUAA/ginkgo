@@ -681,7 +681,7 @@ void main() {
         await measure(
           'update',
           () => maintenance.checkUpdate('0.1.0-alpha.2'),
-          (r) => {'latest': r.latest, 'apkAvailable': r.apkAvailable},
+          (r) => {'latest': r.latest, 'apkAvailable': r.packageAvailable},
         );
         await measure(
           'schedule-cache',

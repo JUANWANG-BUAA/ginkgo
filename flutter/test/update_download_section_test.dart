@@ -1,9 +1,12 @@
 import 'dart:async';
+
+import 'update_policy_fake.dart';
+
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ginkgo_mirror/platform/android_update_controller.dart';
+import 'package:ginkgo_mirror/platform/update_controller.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/main.dart';
 import 'package:ginkgo_mirror/platform/update_download_section.dart';
@@ -21,8 +24,10 @@ void main() {
     tester,
   ) async {
     final root = _StuckRoot();
-    final controller = AndroidUpdateController(root: root.call);
-    const asset = AndroidDownload(
+    final controller = UpdateController(root: root.call);
+    const asset = UpdateArtifact(
+      signature: "fixture",
+      policy: UpdatePolicyFake(),
       version: '0.1.0-alpha.4',
       name: 'Ginkgo-0.1.0-alpha.4-android-arm64.apk',
       url:

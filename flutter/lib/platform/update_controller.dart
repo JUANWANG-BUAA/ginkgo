@@ -5,10 +5,11 @@ import 'dart:isolate';
 import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:path_provider/path_provider.dart';
 
 import 'package:ginkgo_mirror/application/maintenance.dart';
 import 'package:ginkgo_mirror/application/safe_change_notifier.dart';
+
+import 'desktop_update.dart';
 
 enum UpdateDownloadSource {
   automatic('自动选择（含国内镜像回退）'),
@@ -23,35 +24,37 @@ enum UpdateDownloadSource {
 enum UpdateDownloadPhase { idle, downloading, paused, verifying, ready, failed }
 
 typedef UpdateRoot = Future<Directory> Function();
-typedef ApkInstaller = Future<String> Function(AndroidDownload asset);
+typedef UpdateInstaller = Future<String> Function(UpdateArtifact asset);
 
 Future<String> _digest(String path) async =>
     (await sha256.bind(File(path).openRead()).first).toString();
 
-class AndroidUpdateController extends SafeChangeNotifier {
-  AndroidUpdateController({
+class UpdateController extends SafeChangeNotifier {
+  UpdateController({
     UpdateRoot? root,
     HttpClient Function()? client,
-    ApkInstaller? installer,
+    UpdateInstaller? installer,
     this.allowTestHttp = false,
-  }) : _root = root ?? getTemporaryDirectory,
+  }) : _root = root ?? DesktopUpdate.root,
        _newClient = client ?? HttpClient.new,
        _installer = installer ?? _install;
-  static final shared = AndroidUpdateController();
+  static final shared = UpdateController();
   final UpdateRoot _root;
   final HttpClient Function() _newClient;
-  final ApkInstaller _installer;
+  final UpdateInstaller _installer;
   @visibleForTesting
   final bool allowTestHttp;
   static const _channel = MethodChannel('cn.edu.buaa.ginkgo/update');
-  static Future<String> _install(AndroidDownload asset) async =>
-      await _channel.invokeMethod<String>('install', {
-        'sha256': asset.sha256,
-        'version': asset.version,
-      }) ??
-      'failed';
+  static Future<String> _install(UpdateArtifact asset) async =>
+      asset.target != UpdateTarget.android
+      ? await DesktopUpdate.install(asset)
+      : await _channel.invokeMethod<String>('install', {
+              'sha256': asset.sha256,
+              'version': asset.version,
+            }) ??
+            'failed';
 
-  AndroidDownload? asset;
+  UpdateArtifact? asset;
   UpdateDownloadPhase phase = UpdateDownloadPhase.idle;
   UpdateDownloadSource source = UpdateDownloadSource.automatic;
   String? message;
@@ -74,6 +77,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
     _activeClient = null;
     super.dispose();
   }
+
   void selectSource(UpdateDownloadSource value) {
     if (busy) return;
     source = value;
@@ -97,7 +101,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
     _activeClient?.close(force: true);
   }
 
-  Future<void> download(AndroidDownload next) async {
+  Future<void> download(UpdateArtifact next) async {
     if (isDisposed || busy) return;
     if (!next.isValid) {
       message = '更新信息不完整，请重新检查更新';
@@ -113,9 +117,19 @@ class AndroidUpdateController extends SafeChangeNotifier {
     phase = UpdateDownloadPhase.downloading;
     notifyListeners();
     try {
+      if (!await next.policy.verify(next)) {
+        throw const FormatException('Invalid release signature');
+      }
+      if (isDisposed) return;
       final directory = await _directory();
-      final completed = File('${directory.path}/${next.sha256}.apk');
+      final completed = File(
+        '${directory.path}/${next.sha256}.${next.target.extension}',
+      );
       final part = File('${directory.path}/${next.sha256}.part');
+      if (await FileSystemEntity.isLink(completed.path) ||
+          await FileSystemEntity.isLink(part.path)) {
+        throw const FormatException('Invalid cache path');
+      }
       if (await completed.exists()) {
         phase = UpdateDownloadPhase.verifying;
         notifyListeners();
@@ -125,6 +139,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
           return;
         }
         await completed.delete();
+        phase = UpdateDownloadPhase.downloading;
       }
       if (await part.exists() && await part.length() > next.size) {
         await part.delete();
@@ -146,8 +161,11 @@ class AndroidUpdateController extends SafeChangeNotifier {
           break;
         } catch (_) {
           if (_pauseRequested) break;
-          message = source == UpdateDownloadSource.automatic && i < urls.length - 1
-              ? (i == 0 ? '正在尝试另一个 GitHub 官方入口…' : '官方直连超时，正在尝试国内镜像（仍核验 SHA-256）…')
+          message =
+              source == UpdateDownloadSource.automatic && i < urls.length - 1
+              ? (i == 0
+                    ? '正在尝试另一个 GitHub 官方入口…'
+                    : '官方直连超时，正在尝试国内镜像（仍核验 SHA-256）…')
               : null;
           notifyListeners();
         }
@@ -171,7 +189,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
       if (isDisposed) return;
       await part.rename(completed.path);
       phase = UpdateDownloadPhase.ready;
-      message = '安装包已校验，点击安装后由 Android 确认';
+      message = '安装包摘要与发布签名已校验';
     } catch (_) {
       if (!isDisposed) {
         phase = UpdateDownloadPhase.failed;
@@ -185,7 +203,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
     }
   }
 
-  Future<bool> _verified(File file, AndroidDownload asset) async {
+  Future<bool> _verified(File file, UpdateArtifact asset) async {
     if (await file.length() != asset.size) return false;
     final path = file.path;
     return await Isolate.run(() => _digest(path)) == asset.sha256;
@@ -203,7 +221,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
           }.contains(uri.host)) ||
       (allowTestHttp && uri.scheme == 'http' && uri.host == '127.0.0.1');
 
-  Future<void> _transfer(Uri uri, File part, AndroidDownload next) async {
+  Future<void> _transfer(Uri uri, File part, UpdateArtifact next) async {
     final client = _newClient()
       ..connectionTimeout = const Duration(seconds: 10);
     _activeClient = client;
@@ -218,7 +236,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
     HttpClient client,
     Uri uri,
     File part,
-    AndroidDownload next,
+    UpdateArtifact next,
   ) async {
     var offset = await part.exists() ? await part.length() : 0;
     received = offset;
@@ -233,13 +251,15 @@ class AndroidUpdateController extends SafeChangeNotifier {
       request.headers.set(HttpHeaders.acceptEncodingHeader, 'identity');
       request.headers.set(
         HttpHeaders.acceptHeader,
-        uri.host == 'api.github.com'
+        uri.host == 'api.github.com' || next.target != UpdateTarget.android
             ? 'application/octet-stream'
             : 'application/vnd.android.package-archive',
       );
       request.headers.set(
         HttpHeaders.userAgentHeader,
-        'Ginkgo-Android-Updater',
+        next.target == UpdateTarget.android
+            ? 'Ginkgo-Android-Updater'
+            : 'Ginkgo-Desktop-Updater',
       );
       if (offset > 0) {
         request.headers.set(HttpHeaders.rangeHeader, 'bytes=$offset-');
@@ -256,21 +276,20 @@ class AndroidUpdateController extends SafeChangeNotifier {
       break;
     }
     if (response == null) throw const FormatException('Redirect limit');
-    if (response.statusCode == 206) {
-      final range = response.headers.value(HttpHeaders.contentRangeHeader);
-      if (range != 'bytes $offset-${next.size - 1}/${next.size}') {
-        throw const FormatException('Invalid range');
-      }
-    } else if (response.statusCode == 200) {
-      // Some CDNs ignore Range; replace the partial file rather than appending.
-      offset = 0;
-    } else {
-      throw const FormatException('Download rejected');
+    if (response.contentLength > next.size ||
+        response.compressionState ==
+            HttpClientResponseCompressionState.decompressed) {
+      throw const FormatException('Unexpected response');
     }
-    if (response.contentLength >= 0 &&
-        response.contentLength != next.size - offset) {
-      throw const FormatException('Size mismatch');
-    }
+    final start = await next.policy.resume(
+      next.size,
+      offset,
+      response.statusCode,
+      response.contentLength,
+      response.headers.value(HttpHeaders.contentRangeHeader),
+    );
+    if (start == null) throw const FormatException('Unexpected download range');
+    offset = start;
     received = offset;
     final sink = part.openWrite(
       mode: offset == 0 ? FileMode.write : FileMode.append,
@@ -310,7 +329,16 @@ class AndroidUpdateController extends SafeChangeNotifier {
     installing = true;
     notifyListeners();
     try {
-      final result = await _installer(selected);
+      final directory = await _directory();
+      final file = File(
+        '${directory.path}/${selected.sha256}.${selected.target.extension}',
+      );
+      final valid =
+          await selected.policy.verify(selected) &&
+          !await FileSystemEntity.isLink(file.path) &&
+          await file.exists() &&
+          await _verified(file, selected);
+      final result = valid ? await _installer(selected) : 'invalid';
       if (result == 'invalid') {
         // Native verification rejected the APK (package name, version or
         // signature). Re-installing can never succeed and the stored file
@@ -322,6 +350,9 @@ class AndroidUpdateController extends SafeChangeNotifier {
       } else {
         message = switch (result) {
           'opened' => '已打开 Android 安装确认，请在系统界面完成',
+          'restarting' => '已交给更新工具，正在准备重新启动',
+          'notWritable' => '当前目录不能更新。请将应用移到可写的独立目录后重试。',
+          'unavailable' => '此构建未包含更新工具，请前往发布页下载完整安装包。',
           'permission' => '请允许 Ginkgo 安装应用，返回后再次点击安装',
           _ => '未能打开安装界面，请重试或前往发布页下载',
         };
@@ -339,7 +370,7 @@ class AndroidUpdateController extends SafeChangeNotifier {
     if (selected == null) return;
     try {
       final directory = await _directory();
-      for (final suffix in ['.apk', '.part']) {
+      for (final suffix in ['.${selected.target.extension}', '.part']) {
         final file = File('${directory.path}/${selected.sha256}$suffix');
         if (await file.exists()) await file.delete();
       }

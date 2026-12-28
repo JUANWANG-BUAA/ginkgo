@@ -21,7 +21,7 @@ Write-Host "Building Ginkgo Windows x64 Release: $version"
 Push-Location (Join-Path $root 'flutter')
 try {
   $ErrorActionPreference = 'Continue'
-  & flutter.bat build windows --release --no-pub --target lib/main.dart
+  & flutter.bat build windows --release --no-pub --target lib/main.dart "--dart-define=GINKGO_RELEASE_VERSION=$version"
   if ($LASTEXITCODE -ne 0) { throw "flutter build windows --release failed ($LASTEXITCODE)" }
 } finally {
   Pop-Location
@@ -30,7 +30,9 @@ $ErrorActionPreference = 'Stop'
 
 $bundle = (Resolve-Path (Join-Path $root 'flutter\build\windows\x64\runner\Release')).Path
 Copy-Item -LiteralPath (Join-Path $root 'LICENSE') -Destination $bundle -Force
-$requiredFiles = @('LICENSE', 'ginkgo_mirror.exe', 'ginkgo_flutter_bridge.dll', 'flutter_windows.dll', 'data\icudtl.dat', 'data\flutter_assets\AssetManifest.bin', 'data\app.so')
+& rustc --edition=2024 -O (Join-Path $root 'packaging\updater\main.rs') -o (Join-Path $bundle 'ginkgo_updater.exe')
+if ($LASTEXITCODE -ne 0) { throw 'Could not build the desktop updater.' }
+$requiredFiles = @('ginkgo_updater.exe', 'LICENSE', 'ginkgo_mirror.exe', 'ginkgo_flutter_bridge.dll', 'flutter_windows.dll', 'data\icudtl.dat', 'data\flutter_assets\AssetManifest.bin', 'data\app.so')
 foreach ($relative in $requiredFiles) {
   if (-not (Test-Path -LiteralPath (Join-Path $bundle $relative) -PathType Leaf)) {
     throw "Missing Windows release asset: $relative"

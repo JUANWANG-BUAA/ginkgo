@@ -39,6 +39,13 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Test desktop update rollback
+        shell: bash
+        run: |
+          rustc --edition=2024 --test -D warnings packaging/updater/main.rs -o updater-tests.exe
+          ./updater-tests.exe
+          python3 scripts/check-desktop-update.py
+
       - name: Verify tag matches pubspec version
         if: github.ref_type == 'tag'
         run: |
@@ -96,6 +103,13 @@ jobs:
           channel: stable
           cache: true
 
+      - name: Test desktop update rollback
+        shell: bash
+        run: |
+          rustc --edition=2024 --test -D warnings packaging/updater/main.rs -o updater-tests.exe
+          ./updater-tests.exe
+          python3 scripts/check-desktop-update.py
+
       - name: Verify tag matches pubspec version
         if: github.ref_type == 'tag'
         shell: pwsh
@@ -150,6 +164,9 @@ jobs:
           merge-multiple: true
           path: dist-desktop
 
+      - name: Verify the update signer using ephemeral test keys
+        run: python3 scripts/check-update-signing.py
+
       - name: Assemble unified SHA-256 checksums and release notes
         run: |
           set -euo pipefail
@@ -167,11 +184,16 @@ jobs:
             printf 'Ginkgo Desktop %s（macOS + Windows）公开试用版。\n' "$marketing" > release-notes.md
           fi
 
+      - name: Sign and verify each desktop update
+        env:
+          GINKGO_UPDATE_SIGNING_KEY: ${{ secrets.GINKGO_UPDATE_SIGNING_KEY }}
+        run: python3 scripts/sign-update.py desktop dist-desktop release-notes.md signed-notes.md
+
       - name: Publish Desktop prerelease
         uses: softprops/action-gh-release@v2
         with:
           name: Ginkgo Desktop ${{ github.ref_name }}
-          body_path: release-notes.md
+          body_path: signed-notes.md
           draft: false
           prerelease: true
           fail_on_unmatched_files: true

@@ -18,6 +18,7 @@ import 'package:ginkgo_mirror/infrastructure/native_school_rules.dart';
 import 'package:ginkgo_mirror/infrastructure/offline_cache_store.dart';
 import 'package:ginkgo_mirror/mirror_service.dart';
 import 'package:ginkgo_mirror/platform/update_gate.dart';
+import 'package:ginkgo_mirror/platform/desktop_update.dart';
 import 'package:ginkgo_mirror/shared/app_preferences.dart';
 
 // Keep the explicitly named Android service library in the application bundle.
@@ -54,6 +55,13 @@ Future<void> main() async {
         startupUpdates: const NativeMaintenanceService(),
       ),
     );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      unawaited(
+        WidgetsBinding.instance.waitUntilFirstFrameRasterized.then(
+          (_) => DesktopUpdate.acknowledge(),
+        ),
+      );
+    });
   } catch (_) {
     runApp(ginkgoStartupFailureApp(onRetry: main));
   }
