@@ -37,7 +37,7 @@
 - [shuttle](#shuttle) (4)
 - [tasks](#tasks) (9)
 - [today](#today) (1)
-- [updates](#updates) (2)
+- [updates](#updates) (6)
 
 ## bhpan
 
@@ -1145,8 +1145,8 @@
     - `page_url: Option<String>`  <sub>:9</sub>
     - `notes: Option<String>`  <sub>:10</sub>
     - `apk_available: bool`  <sub>:11</sub>
-    - `download: Option<AndroidDownload>` — Present only when GitHub supplies a complete, verifiable arm64 asset.  <sub>:13</sub>
-- `pub struct AndroidDownload`
+    - `download: Option<UpdateDownload>` — Present only when GitHub supplies a complete asset descriptor.  <sub>:13</sub>
+- `pub struct UpdateDownload`
   <sub>struct · rust/crates/ginkgo_domain/src/features/updates.rs:17</sub>
     - `version: String`  <sub>:18</sub>
     - `name: String`  <sub>:19</sub>
@@ -1154,3 +1154,12 @@
     - `api_url: String`  <sub>:21</sub>
     - `size: u64`  <sub>:22</sub>
     - `sha256: String`  <sub>:23</sub>
+    - `signature: Option<String>`  <sub>:25</sub>
+- `pub enum UpdateTarget` — Select the artifact for the installed distribution, never from a URL supplied by a feed.
+  <sub>enum · rust/crates/ginkgo_domain/src/features/updates.rs:30</sub>
+- `pub fn tag_prefix(self) -> &'static str {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/updates.rs:38</sub>
+- `pub fn suffix(self) -> &'static str {…}`
+  <sub>fn · rust/crates/ginkgo_domain/src/features/updates.rs:45</sub>
+- `pub fn resume_offset( size: i64, offset: i64, status: i32, length: i64, range: Option<&str>, ) -> Option<i64> {…}` — Decide where to write a response. A full 200 replaces any partial file.
+  <sub>fn · rust/crates/ginkgo_domain/src/features/updates.rs:56</sub>

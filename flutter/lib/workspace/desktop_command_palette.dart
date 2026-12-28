@@ -14,11 +14,13 @@ import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
 Future<void> showDesktopCommandPalette(
   BuildContext context, {
   required ValueChanged<String> onSelect,
+  List<String> recent = const [],
 }) => showGinkgoDesktopDialog<void>(
   context: context,
   barrierDismissible: true,
   barrierLabel: '关闭快速跳转',
   builder: (dialogContext) => _DesktopCommandPaletteDialog(
+    recent: recent,
     onSelect: (id) {
       Navigator.of(dialogContext).pop();
       onSelect(id);
@@ -37,16 +39,36 @@ class _PaletteEntry {
   final String subtitle;
   final List<String> keywords;
 
-  bool matches(String needle) {
-    return destination.title.toLowerCase().contains(needle) ||
-        destination.id.toLowerCase().contains(needle) ||
-        subtitle.toLowerCase().contains(needle) ||
-        keywords.any((word) => word.toLowerCase().contains(needle));
+  int? score(List<String> words) {
+    final title = destination.title.toLowerCase();
+    final id = destination.id.toLowerCase();
+    var sum = 0;
+    for (final word in words) {
+      if (title == word || id == word) {
+        sum += 8;
+      } else if (title.startsWith(word)) {
+        sum += 6;
+      } else if (title.contains(word)) {
+        sum += 5;
+      } else if (id.contains(word) ||
+          keywords.any((k) => k.toLowerCase().contains(word))) {
+        sum += 3;
+      } else if (subtitle.toLowerCase().contains(word)) {
+        sum++;
+      } else {
+        return null;
+      }
+    }
+    return sum;
   }
 }
 
 class _DesktopCommandPaletteDialog extends StatefulWidget {
-  const _DesktopCommandPaletteDialog({required this.onSelect});
+  const _DesktopCommandPaletteDialog({
+    required this.onSelect,
+    required this.recent,
+  });
+  final List<String> recent;
 
   final ValueChanged<String> onSelect;
 
@@ -60,7 +82,12 @@ class _DesktopCommandPaletteDialogState
   final _controller = TextEditingController();
   final _scroll = ScrollController();
   static final _entries = _buildEntries();
-  List<_PaletteEntry> _items = _entries;
+  late final _defaultItems = [
+    for (final id in widget.recent)
+      ..._entries.where((entry) => entry.destination.id == id),
+    ..._entries.where((entry) => !widget.recent.contains(entry.destination.id)),
+  ];
+  late List<_PaletteEntry> _items = _defaultItems;
   bool _closing = false;
   int _activeIndex = 0;
 
@@ -92,15 +119,38 @@ class _DesktopCommandPaletteDialogState
     if (_scroll.hasClients) _scroll.jumpTo(0);
     setState(() {
       _activeIndex = 0;
-      _items = query.isEmpty
-          ? _entries
-          : _entries
-                .where((entry) => entry.matches(query))
-                .toList(growable: false);
+      if (query.isEmpty) {
+        _items = _defaultItems;
+        return;
+      }
+      final words = query.split(RegExp(r'\s+'));
+      final ranked =
+          [
+            for (final (index, entry) in _entries.indexed)
+              if (entry.score(words) case final int score)
+                (score, index, entry),
+          ]..sort(
+            (a, b) =>
+                a.$1 == b.$1 ? a.$2.compareTo(b.$2) : b.$1.compareTo(a.$1),
+          );
+      _items = [for (final result in ranked) result.$3];
     });
   }
 
   bool get _composing => !_controller.value.composing.isCollapsed;
+
+  void _page(int direction, double extent) {
+    if (!_scroll.hasClients || _items.isEmpty) return;
+    final rows = math.max(
+      1,
+      (_scroll.position.viewportDimension / extent).floor() - 1,
+    );
+    final target = (_activeIndex + direction * rows).clamp(
+      0,
+      _items.length - 1,
+    );
+    _moveSelection(target - _activeIndex, extent);
+  }
 
   void _moveSelection(int delta, double extent) {
     if (_items.isEmpty || _composing) return;
@@ -163,6 +213,10 @@ class _DesktopCommandPaletteDialogState
             bindings: {
               const SingleActivator(LogicalKeyboardKey.escape): () =>
                   Navigator.of(context).pop(),
+              const SingleActivator(LogicalKeyboardKey.pageDown): () =>
+                  _page(1, extent),
+              const SingleActivator(LogicalKeyboardKey.pageUp): () =>
+                  _page(-1, extent),
               const SingleActivator(LogicalKeyboardKey.arrowDown): () =>
                   _moveSelection(1, extent),
               const SingleActivator(LogicalKeyboardKey.arrowUp): () =>
@@ -191,19 +245,18 @@ class _DesktopCommandPaletteDialogState
                               key: const Key('desktop-command-palette-input'),
                               controller: _controller,
                               autofocus: true,
-                              placeholder: '跳转到功能页面…',
+                              placeholder: '搜索功能、分组或关键词',
                               onChanged: _filter,
                               onSubmitted: (_) => _activateCurrent(),
                             ),
                           ),
                           const SizedBox(width: GinkgoSpacing.sm),
-                          Text(
-                            shortcutLabel,
-                            style: GinkgoTypography.caption2.copyWith(
-                              color: CupertinoColors.tertiaryLabel.resolveFrom(
-                                context,
-                              ),
-                            ),
+                          CupertinoButton(
+                            key: const Key('desktop-palette-close'),
+                            padding: EdgeInsets.zero,
+                            minimumSize: GinkgoButtonTokens.minTarget,
+                            onPressed: () => Navigator.of(context).pop(),
+                            child: _KeyHint(shortcutLabel),
                           ),
                         ],
                       ),
@@ -234,6 +287,9 @@ class _DesktopCommandPaletteDialogState
                                 final selected = index == _activeIndex;
                                 return _PaletteRow(
                                   entry: entry,
+                                  recent:
+                                      identical(_items, _defaultItems) &&
+                                      index < widget.recent.length,
                                   selected: selected,
                                   accent: accent,
                                   onHover: () {
@@ -271,8 +327,20 @@ class _DesktopCommandPaletteDialogState
                                   ),
                                 ),
                               ),
+                              const _KeyHint('↑ ↓'),
+                              const SizedBox(width: GinkgoSpacing.small),
                               Text(
-                                '↑ ↓  选择      回车  打开',
+                                '选择',
+                                style: GinkgoTypography.caption.copyWith(
+                                  color: CupertinoColors.secondaryLabel
+                                      .resolveFrom(context),
+                                ),
+                              ),
+                              const SizedBox(width: GinkgoSpacing.base),
+                              const _KeyHint('回车'),
+                              const SizedBox(width: GinkgoSpacing.small),
+                              Text(
+                                '打开',
                                 style: GinkgoTypography.caption.copyWith(
                                   color: CupertinoColors.secondaryLabel
                                       .resolveFrom(context),
@@ -296,6 +364,7 @@ class _DesktopCommandPaletteDialogState
 class _PaletteRow extends StatelessWidget {
   const _PaletteRow({
     required this.entry,
+    required this.recent,
     required this.selected,
     required this.accent,
     required this.onHover,
@@ -303,6 +372,7 @@ class _PaletteRow extends StatelessWidget {
   });
 
   final _PaletteEntry entry;
+  final bool recent;
   final bool selected;
   final Color accent;
   final VoidCallback onHover;
@@ -355,18 +425,59 @@ class _PaletteRow extends StatelessWidget {
                     ),
                   ),
                 ),
-                if (MediaQuery.textScalerOf(context).scale(1) <= 1.45)
+                if (MediaQuery.textScalerOf(context).scale(1) <= 1.45) ...[
                   Text(
-                    entry.subtitle,
+                    recent ? '最近访问' : entry.subtitle,
                     style: GinkgoTypography.caption2.copyWith(
                       color: CupertinoColors.secondaryLabel.resolveFrom(
                         context,
                       ),
                     ),
                   ),
+                  const SizedBox(width: GinkgoSpacing.md),
+                  AnimatedSlide(
+                    offset: selected ? Offset.zero : const Offset(-.3, 0),
+                    duration: GinkgoMotion.resolve(context, GinkgoMotion.quick),
+                    curve: GinkgoMotion.glide,
+                    child: AnimatedOpacity(
+                      opacity: selected ? 1 : 0,
+                      duration: GinkgoMotion.resolve(
+                        context,
+                        GinkgoMotion.micro,
+                      ),
+                      child: Icon(
+                        CupertinoIcons.return_icon,
+                        size: GinkgoIconTokens.glyphMd,
+                        color: accent,
+                      ),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
+        ),
+      ),
+    ),
+  );
+}
+
+class _KeyHint extends StatelessWidget {
+  const _KeyHint(this.label);
+  final String label;
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(GinkgoRadii.badge),
+      color: CupertinoColors.tertiarySystemFill.resolveFrom(context),
+    ),
+    child: Padding(
+      padding: GinkgoSpacing.badgeInsets(compact: true, largeText: false),
+      child: Text(
+        label,
+        style: GinkgoTypography.caption.copyWith(
+          color: CupertinoColors.secondaryLabel.resolveFrom(context),
+          fontWeight: FontWeight.w600,
         ),
       ),
     ),

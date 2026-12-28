@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart'
     show RenderAbstractViewport, ScrollCacheExtent;
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_icon_button.dart';
 import 'package:ginkgo_mirror/widgets/motion_widgets.dart';
 import 'package:ginkgo_mirror/workspace/desktop_workspace_sidebar.dart';
 import 'package:ginkgo_mirror/workspace/workspace_catalog.dart';
@@ -19,6 +20,8 @@ class DesktopSidebarPanel extends StatefulWidget {
     required this.onSelect,
     required this.onCollapse,
     required this.onSearch,
+    this.onBack,
+    this.onForward,
   });
 
   final String selected;
@@ -28,6 +31,7 @@ class DesktopSidebarPanel extends StatefulWidget {
   final ValueChanged<String> onSelect;
   final VoidCallback onCollapse;
   final VoidCallback onSearch;
+  final VoidCallback? onBack, onForward;
 
   @override
   State<DesktopSidebarPanel> createState() => _DesktopSidebarPanelState();
@@ -184,13 +188,19 @@ class _DesktopSidebarPanelState extends State<DesktopSidebarPanel> {
         key: const Key('desktop-sidebar'),
         child: Column(
           children: [
-            if (defaultTargetPlatform == TargetPlatform.macOS)
-              const SizedBox(height: GinkgoSpacing.desktopTrafficLightInset),
+            if (GinkgoLayout.isDesktopPlatform(context))
+              _WindowToolbar(
+                back: widget.onBack,
+                forward: widget.onForward,
+                collapse: widget.onCollapse,
+              ),
             workspaceBrandIdentity(
               context,
               accountName: widget.accountName,
               isDemo: widget.isDemo,
-              onCollapseSidebar: widget.onCollapse,
+              onCollapseSidebar: GinkgoLayout.isDesktopPlatform(context)
+                  ? null
+                  : widget.onCollapse,
             ),
             workspaceSidebarSearchTrigger(context, onPressed: widget.onSearch),
             Expanded(child: _list()),
@@ -233,6 +243,41 @@ class _DesktopSidebarPanelState extends State<DesktopSidebarPanel> {
           ),
         );
       },
+    );
+  }
+}
+
+class _WindowToolbar extends StatelessWidget {
+  const _WindowToolbar({this.back, this.forward, required this.collapse});
+  final VoidCallback? back, forward;
+  final VoidCallback collapse;
+
+  @override
+  Widget build(BuildContext context) {
+    final mac = defaultTargetPlatform == TargetPlatform.macOS;
+    return Row(
+      children: [
+        if (mac) const Spacer(),
+        GinkgoIconButton(
+          buttonKey: const Key('desktop-history-back'),
+          icon: CupertinoIcons.chevron_left,
+          label: mac ? '上一模块 (⌘[)' : '上一模块 (Alt+←)',
+          onPressed: back,
+        ),
+        GinkgoIconButton(
+          buttonKey: const Key('desktop-history-forward'),
+          icon: CupertinoIcons.chevron_right,
+          label: mac ? '下一模块 (⌘])' : '下一模块 (Alt+→)',
+          onPressed: forward,
+        ),
+        if (!mac) const Spacer(),
+        GinkgoIconButton(
+          buttonKey: const Key('desktop-sidebar-collapse'),
+          icon: CupertinoIcons.sidebar_left,
+          label: mac ? r'收起侧栏 (⌘\)' : r'收起侧栏 (Ctrl+\)',
+          onPressed: collapse,
+        ),
+      ],
     );
   }
 }

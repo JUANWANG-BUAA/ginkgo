@@ -7,6 +7,7 @@ import 'package:ginkgo_mirror/shared/today_time.dart';
 import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
 import 'today_action_row.dart';
+import 'today_desktop_course.dart';
 import 'today_presentation.dart';
 
 /// Presentation-only interpretation of the existing Today clock range.
@@ -249,71 +250,98 @@ class TodayCourseFocus extends StatelessWidget {
             overlaps: following.$2.starts.isBefore(window.ends),
           );
 
-    final cardBody = LayoutBuilder(
-      builder: (context, constraints) {
-        final stacked =
-            constraints.maxWidth < 280 ||
-            MediaQuery.textScalerOf(context).scale(1) > 1.4;
-        return Padding(
-          padding: GinkgoSpacing.edgeInsetsFocusRow,
-          child: IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!stacked) ...[
-                  SizedBox(
-                    width: GinkgoSurfaceTokens.timelineWidth,
-                    child: timeBlock,
+    final desktop = GinkgoLayout.isDesktopPlatform(context);
+    final cardBody = desktop
+        ? TodayDesktopCourse(
+            title: course.name,
+            status: statusText,
+            time: '${_clock(window.starts)} – ${_clock(window.ends)}',
+            place: todayCoursePlaceLabel(course.place),
+            interactive: onOpen != null,
+            progress: running && !stale
+                ? now.difference(window.starts).inMicroseconds /
+                      window.ends.difference(window.starts).inMicroseconds
+                : null,
+            badge: matchedCheckIn == null
+                ? null
+                : TodayCheckInBadge(
+                    course: matchedCheckIn,
+                    onTap: onOpenCheckIn,
+                    focused: true,
                   ),
-                  const SizedBox(width: GinkgoSpacing.sm),
-                ],
-                Container(
-                  width: GinkgoSurfaceTokens.accentStripeWidth,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.9),
-                    borderRadius: BorderRadius.circular(
-                      GinkgoSurfaceTokens.accentStripeRadius,
-                    ),
+          )
+        : LayoutBuilder(
+            builder: (context, constraints) {
+              final stacked =
+                  constraints.maxWidth < 280 ||
+                  MediaQuery.textScalerOf(context).scale(1) > 1.4;
+              return Padding(
+                padding: GinkgoSpacing.edgeInsetsFocusRow,
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!stacked) ...[
+                        SizedBox(
+                          width: GinkgoSurfaceTokens.timelineWidth,
+                          child: timeBlock,
+                        ),
+                        const SizedBox(width: GinkgoSpacing.sm),
+                      ],
+                      Container(
+                        width: GinkgoSurfaceTokens.accentStripeWidth,
+                        decoration: BoxDecoration(
+                          color: accent.withValues(alpha: 0.9),
+                          borderRadius: BorderRadius.circular(
+                            GinkgoSurfaceTokens.accentStripeRadius,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: GinkgoSpacing.md),
+                      Expanded(
+                        child: stacked
+                            ? Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    '${_clock(window.starts)}–${_clock(window.ends)}',
+                                    style: GinkgoTypography.footnote.copyWith(
+                                      fontWeight: FontWeight.w600,
+                                      color: running ? accent : secondary,
+                                      fontFeatures:
+                                          GinkgoTypography.tabularDigits,
+                                    ),
+                                  ),
+                                  const SizedBox(height: GinkgoSpacing.small),
+                                  detailsBlock,
+                                ],
+                              )
+                            : detailsBlock,
+                      ),
+                      if (onOpen != null) ...[
+                        const SizedBox(width: GinkgoSpacing.sm),
+                        const Center(
+                          child: ExcludeSemantics(
+                            child: CupertinoListTileChevron(),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(width: GinkgoSpacing.md),
-                Expanded(
-                  child: stacked
-                      ? Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              '${_clock(window.starts)}–${_clock(window.ends)}',
-                              style: GinkgoTypography.footnote.copyWith(
-                                fontWeight: FontWeight.w600,
-                                color: running ? accent : secondary,
-                                fontFeatures: GinkgoTypography.tabularDigits,
-                              ),
-                            ),
-                            const SizedBox(height: GinkgoSpacing.small),
-                            detailsBlock,
-                          ],
-                        )
-                      : detailsBlock,
-                ),
-                if (onOpen != null) ...[
-                  const SizedBox(width: GinkgoSpacing.sm),
-                  const Center(
-                    child: ExcludeSemantics(child: CupertinoListTileChevron()),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        );
-      },
-    );
+              );
+            },
+          );
 
     final content = upcoming == null
         ? cardBody
         : Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [cardBody, upcoming],
+            children: [
+              cardBody,
+              if (desktop) const SizedBox(height: GinkgoSpacing.md),
+              upcoming,
+            ],
           );
     final action = Semantics(
       key: const Key('today-course-focus'),

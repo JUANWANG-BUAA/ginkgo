@@ -327,11 +327,13 @@ class AppleSection extends StatelessWidget {
         children: [
           if (header != null)
             Padding(
-              padding: const EdgeInsets.only(
-                left: GinkgoSpacing.xxl,
-                right: GinkgoSpacing.xxl,
-                bottom: GinkgoSpacing.sm,
-              ),
+              padding: GinkgoLayout.isDesktopPlatform(context)
+                  ? GinkgoSpacing.edgeInsetsDesktopSectionTitle
+                  : const EdgeInsets.only(
+                      left: GinkgoSpacing.xxl,
+                      right: GinkgoSpacing.xxl,
+                      bottom: GinkgoSpacing.sm,
+                    ),
               child: Semantics(
                 header: true,
                 child: DefaultTextStyle.merge(

@@ -43,3 +43,5 @@
   <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:199</sub>
 - `pub async fn check_update( current: &str, ) -> Result<ginkgo_core::features::updates::UpdateSummary, AppError> {…}`
   <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:205</sub>
+- `pub async fn check_platform_update( current: &str, target: ginkgo_core::features::updates::UpdateTarget, ) -> Result<ginkgo_core::features::updates::UpdateSummary, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_runtime/src/lib.rs:214</sub>

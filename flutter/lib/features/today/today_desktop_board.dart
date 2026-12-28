@@ -5,6 +5,8 @@ import 'package:flutter/cupertino.dart';
 import 'package:ginkgo_mirror/design/apple_design.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
+import 'package:ginkgo_mirror/widgets/desktop_feedback.dart';
+import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 
 /// Keep the two agenda groups mounted when large text needs one column.
 class TodayDesktopBoard extends StatelessWidget {
@@ -150,22 +152,36 @@ class TodayDesktopShortcuts extends StatelessWidget {
     final links = campus ? _campus : _academic;
     final buttons = [
       for (final (id, label, icon) in links)
-        GinkgoActionButton(
-          buttonKey: Key('today-${campus ? 'service' : 'quick'}-$id'),
-          label: label,
-          icon: icon,
-          tint: campus ? null : CupertinoColors.label,
-          expanded: !inline,
-          variant: GinkgoButtonVariant.ghost,
-          onPressed: () => onSelect(id),
-        ),
+        if (campus)
+          _CampusLink(
+            id: id,
+            label: label,
+            icon: icon,
+            onPressed: () => onSelect(id),
+          )
+        else
+          GinkgoActionButton(
+            buttonKey: Key('today-quick-$id'),
+            label: label,
+            icon: icon,
+            tint: CupertinoColors.label,
+            expanded: !inline,
+            variant: GinkgoButtonVariant.ghost,
+            onPressed: () => onSelect(id),
+          ),
     ];
     return Semantics(
       key: campus ? null : const Key('today-desktop-quickbar'),
       container: true,
       explicitChildNodes: true,
       child: inline
-          ? Row(mainAxisSize: MainAxisSize.min, children: buttons)
+          ? DecoratedBox(
+              decoration: GinkgoSurfaceTokens.cardDecoration(
+                context,
+                elevated: false,
+              ),
+              child: Row(mainAxisSize: MainAxisSize.min, children: buttons),
+            )
           : LayoutBuilder(
               builder: (context, constraints) {
                 final font = MediaQuery.textScalerOf(context)
@@ -176,7 +192,7 @@ class TodayDesktopShortcuts extends StatelessWidget {
                     GinkgoSpacing.small +
                     (campus ? 5 : 4) * font;
                 final width = constraints.maxWidth;
-                final columns = width >= 4 * minWidth
+                final columns = !campus && width >= 4 * minWidth
                     ? 4
                     : width >= 2 * minWidth
                     ? 2
@@ -189,6 +205,64 @@ class TodayDesktopShortcuts extends StatelessWidget {
                 );
               },
             ),
+    );
+  }
+}
+
+class _CampusLink extends StatelessWidget {
+  const _CampusLink({
+    required this.id,
+    required this.label,
+    required this.icon,
+    required this.onPressed,
+  });
+  final String id, label;
+  final IconData icon;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final tint = switch (id) {
+      'library' => GinkgoColors.resourceBlue,
+      'notices' => GinkgoColors.resourcePurple,
+      'shuttle' => GinkgoColors.resourceTeal,
+      _ => GinkgoColors.accent,
+    }.resolveFrom(context);
+    return DesktopFeedback(
+      builder: (context, t, child) => ColoredBox(
+        color: tint.withValues(alpha: .085 * t),
+        child: Transform.translate(
+          offset: Offset(t * GinkgoSpacing.xs, 0),
+          transformHitTests: false,
+          child: child,
+        ),
+      ),
+      child: CupertinoButton(
+        key: Key('today-service-$id'),
+        padding: GinkgoSpacing.edgeInsetsFocusMargin,
+        minimumSize: GinkgoButtonTokens.minTarget,
+        onPressed: onPressed,
+        child: Row(
+          children: [
+            GinkgoIconTile(
+              icon: icon,
+              size: GinkgoLayout.desktopIconTileSize,
+              color: tint,
+              iconSize: GinkgoIconTokens.glyphMd,
+            ),
+            const SizedBox(width: GinkgoSpacing.sm),
+            Flexible(
+              child: Text(
+                label,
+                style: GinkgoTypography.desktopBody.copyWith(
+                  fontWeight: FontWeight.w500,
+                  color: CupertinoColors.label.resolveFrom(context),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

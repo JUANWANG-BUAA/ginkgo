@@ -8,6 +8,7 @@ import 'package:ginkgo_mirror/features/homework/homework_detail_page.dart';
 import 'package:ginkgo_mirror/features/homework/homework_list_entries.dart';
 import 'package:ginkgo_mirror/features/homework/homework_widgets.dart';
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
+import 'package:ginkgo_mirror/widgets/desktop_feedback.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/visual_section.dart';
 
@@ -265,12 +266,9 @@ List<Widget> buildHomeworkListSlivers({
               ),
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: selected
-                      ? CupertinoTheme.of(context).primaryColor
-                            .withValues(alpha: 0.10)
-                      : GinkgoColors.secondaryGroupedBackground.resolveFrom(
-                          context,
-                        ),
+                  color: GinkgoColors.secondaryGroupedBackground.resolveFrom(
+                    context,
+                  ),
                   border: Border(
                     top: isFirst
                         ? BorderSide(color: borderColor, width: bw)
@@ -284,7 +282,13 @@ List<Widget> buildHomeworkListSlivers({
                 ),
                 child: Column(
                   children: [
-                    tileWidget,
+                    if (onSelectItem != null && entry is HomeworkItemEntry)
+                      DesktopMasterSelection(
+                        selected: selected,
+                        child: tileWidget,
+                      )
+                    else
+                      tileWidget,
                     if (!isLast)
                       Padding(
                         padding: GinkgoSpacing.edgeInsetsPage,

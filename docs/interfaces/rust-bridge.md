@@ -33,7 +33,7 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 - [session](#session) (6)
 - [snapshots](#snapshots) (4)
 - [tasks](#tasks) (3)
-- [updates](#updates) (4)
+- [updates](#updates) (8)
 - [upload_buffer](#uploadbuffer) (6)
 - [live](#live) (18)
 - [academic](#academic) (7)
@@ -1318,7 +1318,7 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
 
 ## updates
 
-- `pub struct AndroidDownloadDto`
+- `pub struct UpdateDownloadDto`
   <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:4</sub>
     - `version: String`  <sub>:5</sub>
     - `name: String`  <sub>:6</sub>
@@ -1326,21 +1326,30 @@ FFI DTO 与粗粒度命令；Dart 唯一可见的 Rust 面。
     - `api_url: String`  <sub>:8</sub>
     - `size: i64` — Upstream only ever publishes a verified asset inside  <sub>:11</sub>
     - `sha256: String`  <sub>:12</sub>
+    - `signature: Option<String>`  <sub>:13</sub>
 - `pub struct UpdateSummaryDto`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:15</sub>
-    - `current: String`  <sub>:16</sub>
-    - `latest: Option<String>`  <sub>:17</sub>
-    - `available: bool`  <sub>:18</sub>
-    - `page_url: Option<String>`  <sub>:19</sub>
-    - `notes: Option<String>`  <sub>:20</sub>
-    - `apk_available: bool`  <sub>:21</sub>
-    - `download: Option<AndroidDownloadDto>`  <sub>:22</sub>
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:16</sub>
+    - `current: String`  <sub>:17</sub>
+    - `latest: Option<String>`  <sub>:18</sub>
+    - `available: bool`  <sub>:19</sub>
+    - `page_url: Option<String>`  <sub>:20</sub>
+    - `notes: Option<String>`  <sub>:21</sub>
+    - `apk_available: bool`  <sub>:22</sub>
+    - `download: Option<UpdateDownloadDto>`  <sub>:23</sub>
 - `pub struct UpdateResponse`
-  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:25</sub>
-    - `data: Option<UpdateSummaryDto>`  <sub>:26</sub>
-    - `failure: Option<FailureCode>`  <sub>:27</sub>
+  <sub>struct · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:26</sub>
+    - `data: Option<UpdateSummaryDto>`  <sub>:27</sub>
+    - `failure: Option<FailureCode>`  <sub>:28</sub>
 - `pub async fn check_android_update(current: String) -> UpdateResponse {…}` — Deliberately independent from login, school routes and account caches.
-  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:31</sub>
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:32</sub>
+- `pub enum UpdatePlatform`
+  <sub>enum · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:36</sub>
+- `pub async fn check_platform_update(current: String, platform: UpdatePlatform) -> UpdateResponse {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:43</sub>
+- `pub fn verify_update_signature(digest: Vec<u8>, signature: String) -> bool {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:54</sub>
+- `pub fn update_resume_offset( size: i32, offset: i32, status: i32, length: i32, range: Option<String>, ) -> Option<i32> {…}`
+  <sub>fn · rust/crates/ginkgo_flutter_bridge/src/api/live/updates.rs:58</sub>
 
 ## upload_buffer
 

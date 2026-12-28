@@ -28,23 +28,23 @@
 
 ## workspace/desktop_command_palette.dart
 
-- `Future<void> showDesktopCommandPalette( BuildContext context, { required ValueChanged<String> onSelect, }) => …` — Opens a desktop command palette (`⌘K` / `Ctrl+K`) to jump directly to any
+- `Future<void> showDesktopCommandPalette( BuildContext context, { required ValueChanged<String> onSelect, List<String> recent = const [], }) => …` — Opens a desktop command palette (`⌘K` / `Ctrl+K`) to jump directly to any
   <sub>function · workspace/desktop_command_palette.dart:14</sub>
 
 ## workspace/desktop_sidebar_panel.dart
 
 - `class DesktopSidebarPanel extends StatefulWidget` — Keeps section and scroll state independent of the destination navigators.
-  <sub>class · workspace/desktop_sidebar_panel.dart:12</sub>
-    - `const DesktopSidebarPanel({ super.key, required this.selected, required this.accountName, required this.isDemo, required this.collapsed, required this.onSelect, required this.onCollapse, required this.onSearch, });`  <sub>:13</sub>
-    - `State<DesktopSidebarPanel> createState() => …`  <sub>:33</sub>
+  <sub>class · workspace/desktop_sidebar_panel.dart:13</sub>
+    - `const DesktopSidebarPanel({ super.key, required this.selected, required this.accountName, required this.isDemo, required this.collapsed, required this.onSelect, required this.onCollapse, required this.onSearch, this.onBack, this.onForward, });`  <sub>:14</sub>
+    - `State<DesktopSidebarPanel> createState() => …`  <sub>:37</sub>
 
 ## workspace/desktop_workspace_shell.dart
 
 - `class DesktopWorkspaceShell extends StatefulWidget` — 桌面侧栏壳：侧栏 + IndexedStack 惰性挂载各目的地。选中状态、已访问
-  <sub>class · workspace/desktop_workspace_shell.dart:20</sub>
-    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:21</sub>
-    - `final Future<void> Function()? onSignOut;`  <sub>:38</sub>
-    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:41</sub>
+  <sub>class · workspace/desktop_workspace_shell.dart:22</sub>
+    - `const DesktopWorkspaceShell({ super.key, required this.shell, required this.service, required this.platformActions, this.accountName, this.accountId, this.route, this.onSignOut, });`  <sub>:23</sub>
+    - `final Future<void> Function()? onSignOut;`  <sub>:40</sub>
+    - `State<DesktopWorkspaceShell> createState() => …`  <sub>:43</sub>
 
 ## workspace/desktop_workspace_sidebar.dart
 

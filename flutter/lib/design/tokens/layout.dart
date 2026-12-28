@@ -23,6 +23,9 @@ abstract final class GinkgoLayout {
   static const double desktopContentMaxWidth = 960.0;
   static const double desktopWideContentMaxWidth = 1180.0;
   static const double desktopSplitBreakpoint = 840.0;
+  static const double desktopDetailMinWidth = 420.0;
+  static const double desktopAgendaMetaWidth = 220.0;
+  static const double desktopAgendaSplitWidth = 460.0;
   static const double desktopMasterPaneWidth = 360.0;
   static const double desktopScheduleInspectorWidth = 320.0;
   static const double desktopTodaySideColumnWidth = 340.0;
@@ -33,8 +36,8 @@ abstract final class GinkgoLayout {
   static const double desktopTableRowMinHeight = 44.0;
   static const double desktopPickerMaxWidth = 360.0;
   static const double desktopPickerMaxHeight = 440.0;
-  static const double desktopCommandPaletteMaxWidth = 480.0;
-  static const double desktopCommandPaletteMaxHeight = 420.0;
+  static const double desktopCommandPaletteMaxWidth = 520.0;
+  static const double desktopCommandPaletteMaxHeight = 464.0;
   static const double desktopDialogMaxWidth = 600.0;
   static const double desktopIconTileSize = 36.0;
   static const double desktopToolbarButtonWidth = 32.0;

@@ -42,9 +42,9 @@
     - `const SoftwareUpdatePage({ super.key, required this.service, this.downloader, this.initialVersion, this.initialResult, this.initialCheckedAt, });`  <sub>:20</sub>
     - `State<SoftwareUpdatePage> createState() => …`  <sub>:34</sub>
 - `class DiagnosticsPage extends StatefulWidget`
-  <sub>class · features/settings/maintenance_pages.dart:215</sub>
-    - `const DiagnosticsPage({ super.key, required this.service, required this.mirror, });`  <sub>:216</sub>
-    - `State<DiagnosticsPage> createState() => …`  <sub>:224</sub>
+  <sub>class · features/settings/maintenance_pages.dart:217</sub>
+    - `const DiagnosticsPage({ super.key, required this.service, required this.mirror, });`  <sub>:218</sub>
+    - `State<DiagnosticsPage> createState() => …`  <sub>:226</sub>
 
 ## features/settings/network_diagnostics_live_section.dart
 

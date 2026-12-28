@@ -40,7 +40,7 @@
 - [schedule](#schedule) (4)
 - [shuttle](#shuttle) (2)
 - [today](#today) (1)
-- [updates](#updates) (2)
+- [updates](#updates) (4)
 
 ## bhpan
 
@@ -484,4 +484,8 @@
 - `pub const REPOSITORY: &str = "https://github.com/JUANWANG-BUAA/ginkgo";`
   <sub>const · rust/crates/ginkgo_upstream/src/codecs/updates.rs:7</sub>
 - `pub fn parse(body: &str, current: &str) -> Result<UpdateSummary, AppError> {…}`
-  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/updates.rs:37</sub>
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/updates.rs:25</sub>
+- `pub fn parse_for( body: &str, current: &str, target: UpdateTarget, ) -> Result<UpdateSummary, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/updates.rs:29</sub>
+- `pub fn verify_update_signature(digest: &[u8], signature: &str) -> bool {…}` — The host streams SHA-256. Only the pinned release key may authorize the
+  <sub>fn · rust/crates/ginkgo_upstream/src/codecs/updates.rs:135</sub>

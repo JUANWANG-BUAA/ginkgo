@@ -36,7 +36,7 @@ native/demo 适配器、运行时与持久化实现。
 - [infrastructure/library_stats_decode.dart](#infrastructurelibrarystatsdecodedart) (1)
 - [infrastructure/local_feature_file_store.dart](#infrastructurelocalfeaturefilestoredart) (1)
 - [infrastructure/local_tasks_decode.dart](#infrastructurelocaltasksdecodedart) (1)
-- [infrastructure/maintenance_service.dart](#infrastructuremaintenanceservicedart) (1)
+- [infrastructure/maintenance_service.dart](#infrastructuremaintenanceservicedart) (2)
 - [infrastructure/mirror_runtime.dart](#infrastructuremirrorruntimedart) (1)
 - [infrastructure/native_academic.dart](#infrastructurenativeacademicdart) (1)
 - [infrastructure/native_auth_challenge.dart](#infrastructurenativeauthchallengedart) (3)
@@ -360,18 +360,25 @@ native/demo 适配器、运行时与持久化实现。
 
 ## infrastructure/maintenance_service.dart
 
-- `class NativeMaintenanceService implements MaintenanceService`
-  <sub>class · infrastructure/maintenance_service.dart:17</sub>
-    - `const NativeMaintenanceService();`  <sub>:18</sub>
-    - `static const repository = 'https://github.com/JUANWANG-BUAA/ginkgo';`  <sub>:19</sub>
-    - `bool get supportsUpdates => …`  <sub>:21</sub>
-    - `Future<InstalledVersion> version() async {…}`  <sub>:23</sub>
-    - `Future<UpdateResult> checkUpdate(String current) async {…}`  <sub>:29</sub>
-    - `Future<bool> openReleases(String? page) async {…}`  <sub>:56</sub>
-    - `Future<bool> checkBridge() async {…}`  <sub>:72</sub>
-    - `Future<bool> checkStorage() async {…}`  <sub>:78</sub>
-    - `Future<bool> checkPublicService(LibraryStatsGateway service) async {…}`  <sub>:98</sub>
-    - `Future<bool> checkVault() => …`  <sub>:107</sub>
+- `class NativeUpdatePolicy implements UpdatePolicy`
+  <sub>class · infrastructure/maintenance_service.dart:20</sub>
+    - `const NativeUpdatePolicy();`  <sub>:21</sub>
+    - `Future<bool> verify(UpdateArtifact asset) async => …`  <sub>:23</sub>
+    - `Future<int?> resume( int size, int offset, int status, int length, String? range, ) => …`  <sub>:31</sub>
+- `class NativeMaintenanceService`
+  <sub>class · infrastructure/maintenance_service.dart:46</sub>
+    - `Future<bool> due(String version) async {…}`  <sub>:52</sub>
+    - `Future<void> record(String version) async {…}`  <sub>:68</sub>
+    - `const NativeMaintenanceService();`  <sub>:79</sub>
+    - `static const repository = 'https://github.com/JUANWANG-BUAA/ginkgo';`  <sub>:80</sub>
+    - `bool get supportsUpdates => …`  <sub>:82</sub>
+    - `Future<InstalledVersion> version() async {…}`  <sub>:99</sub>
+    - `Future<UpdateResult> checkUpdate(String current) async {…}`  <sub>:110</sub>
+    - `Future<bool> openReleases(String? page) async {…}`  <sub>:151</sub>
+    - `Future<bool> checkBridge() async {…}`  <sub>:169</sub>
+    - `Future<bool> checkStorage() async {…}`  <sub>:175</sub>
+    - `Future<bool> checkPublicService(LibraryStatsGateway service) async {…}`  <sub>:195</sub>
+    - `Future<bool> checkVault() => …`  <sub>:204</sub>
 
 ## infrastructure/mirror_runtime.dart
 

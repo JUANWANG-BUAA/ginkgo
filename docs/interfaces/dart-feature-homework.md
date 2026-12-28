@@ -110,7 +110,7 @@
 ## features/homework/homework_list_slivers.dart
 
 - `List<Widget> buildHomeworkListSlivers({ required BuildContext context, required HomeworkResponse data, required List<HomeworkItem> visible, required int matchingCount, required int unknown, required int filter, required bool includeTeaching, required bool allPersonalSubmitted, required String search, required DateTime clock, required AcademicGateway service, required PlatformActions fileActions, required ValueChanged<int> onToggleFilter, required VoidCallback onShowAll, required VoidCallback onClearFilters, bool olderOverdueExpanded = false, VoidCallback? onToggleOlderOverdue, bool allSubmittedExpanded = false, VoidCallback? onToggleAllSubmitted, String? selectedId, ValueChanged<HomeworkItem>? onSelectItem, }) {…}` — Builds the optional unknown-status filter, count header, grouped lazy
-  <sub>function · features/homework/homework_list_slivers.dart:34</sub>
+  <sub>function · features/homework/homework_list_slivers.dart:35</sub>
 
 ## features/homework/homework_page.dart
 

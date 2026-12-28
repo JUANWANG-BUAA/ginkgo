@@ -41,7 +41,7 @@
 - [gateway](#gateway) (3)
 - [session_service](#sessionservice) (37)
 - [snapshots](#snapshots) (10)
-- [updates_service](#updatesservice) (1)
+- [updates_service](#updatesservice) (2)
 
 ## background_session
 
@@ -696,3 +696,5 @@
 
 - `pub async fn check<T: HttpTransport + Sync>( transport: T, current: &str, ) -> Result<UpdateSummary, AppError> {…}` — Caller provides a dedicated transport, never the account session.
   <sub>fn · rust/crates/ginkgo_upstream/src/services/updates_service.rs:9</sub>
+- `pub async fn check_for<T: HttpTransport + Sync>( transport: T, current: &str, target: updates::UpdateTarget, ) -> Result<UpdateSummary, AppError> {…}`
+  <sub>fn · rust/crates/ginkgo_upstream/src/services/updates_service.rs:16</sub>

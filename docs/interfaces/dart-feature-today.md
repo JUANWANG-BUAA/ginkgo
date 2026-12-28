@@ -13,6 +13,7 @@
 - [features/today/today_course_list.dart](#featurestodaytodaycourselistdart) (3)
 - [features/today/today_course_section.dart](#featurestodaytodaycoursesectiondart) (2)
 - [features/today/today_desktop_board.dart](#featurestodaytodaydesktopboarddart) (2)
+- [features/today/today_desktop_course.dart](#featurestodaytodaydesktopcoursedart) (1)
 - [features/today/today_exam_section.dart](#featurestodaytodayexamsectiondart) (1)
 - [features/today/today_grade_notice_banner.dart](#featurestodaytodaygradenoticebannerdart) (1)
 - [features/today/today_homework_section.dart](#featurestodaytodayhomeworksectiondart) (2)
@@ -44,18 +45,18 @@
 ## features/today/today_course_focus.dart
 
 - `class TodayCourseWindow` — Presentation-only interpretation of the existing Today clock range.
-  <sub>class · features/today/today_course_focus.dart:14</sub>
-    - `const TodayCourseWindow(this.starts, this.ends);`  <sub>:15</sub>
-    - `static TodayCourseWindow? parse(String date, String? time) {…}`  <sub>:22</sub>
-    - `String status(DateTime now) => …`  <sub>:37</sub>
+  <sub>class · features/today/today_course_focus.dart:15</sub>
+    - `const TodayCourseWindow(this.starts, this.ends);`  <sub>:16</sub>
+    - `static TodayCourseWindow? parse(String date, String? time) {…}`  <sub>:23</sub>
+    - `String status(DateTime now) => …`  <sub>:38</sub>
 - `class TodayCoursePreview` — The focus row and the standalone check-in list must agree on which
-  <sub>class · features/today/today_course_focus.dart:46</sub>
-    - `factory TodayCoursePreview( TodayResponse data, DateTime now, { bool expanded = false, List<CheckInCourse> checkins = const [], }) {…}`  <sub>:54</sub>
-    - `Set<String> get fusedIds => …`  <sub>:93</sub>
+  <sub>class · features/today/today_course_focus.dart:47</sub>
+    - `factory TodayCoursePreview( TodayResponse data, DateTime now, { bool expanded = false, List<CheckInCourse> checkins = const [], }) {…}`  <sub>:55</sub>
+    - `Set<String> get fusedIds => …`  <sub>:94</sub>
 - `class TodayCourseFocus extends StatelessWidget`
-  <sub>class · features/today/today_course_focus.dart:98</sub>
-    - `const TodayCourseFocus({ super.key, required this.data, required this.now, this.onOpen, this.stale = false, this.showUpcoming = true, this.preview, this.onOpenCheckIn, });`  <sub>:99</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:121</sub>
+  <sub>class · features/today/today_course_focus.dart:99</sub>
+    - `const TodayCourseFocus({ super.key, required this.data, required this.now, this.onOpen, this.stale = false, this.showUpcoming = true, this.preview, this.onOpenCheckIn, });`  <sub>:100</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:122</sub>
 
 ## features/today/today_course_list.dart
 
@@ -86,12 +87,19 @@
 ## features/today/today_desktop_board.dart
 
 - `class TodayDesktopBoard extends StatelessWidget` — Keep the two agenda groups mounted when large text needs one column.
-  <sub>class · features/today/today_desktop_board.dart:10</sub>
-    - `const TodayDesktopBoard({ super.key, required this.statusStrip, required this.gradeNoticeBanner, required this.courseSection, required this.homeworkSection, required this.checkInSection, required this.examSection, required this.tasksSection, required this.allQuiet, required this.allQuietView, this.onOpenFeature, });`  <sub>:11</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:37</sub>
+  <sub>class · features/today/today_desktop_board.dart:12</sub>
+    - `const TodayDesktopBoard({ super.key, required this.statusStrip, required this.gradeNoticeBanner, required this.courseSection, required this.homeworkSection, required this.checkInSection, required this.examSection, required this.tasksSection, required this.allQuiet, required this.allQuietView, this.onOpenFeature, });`  <sub>:13</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:39</sub>
 - `class TodayDesktopShortcuts extends StatelessWidget` — Use the free space beside the date. At larger text sizes or in narrow panes
-  <sub>class · features/today/today_desktop_board.dart:106</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:149</sub>
+  <sub>class · features/today/today_desktop_board.dart:108</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:151</sub>
+
+## features/today/today_desktop_course.dart
+
+- `class TodayDesktopCourse extends StatelessWidget`
+  <sub>class · features/today/today_desktop_course.dart:8</sub>
+    - `const TodayDesktopCourse({ super.key, required this.title, required this.status, required this.time, required this.place, required this.interactive, this.progress, this.badge, });`  <sub>:9</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:47</sub>
 
 ## features/today/today_exam_section.dart
 

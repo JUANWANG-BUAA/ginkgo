@@ -1,4 +1,6 @@
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/gestures.dart'
+    show kBackMouseButton, kForwardMouseButton;
 import 'package:flutter/material.dart' show SelectionArea;
 import 'package:flutter/services.dart';
 
@@ -46,11 +48,75 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
   // width inherited by its consumers, never the navigator or its route tree.
   final _views = <String, CupertinoTabView>{};
   bool _sidebarCollapsed = false;
+  final _trail = <String>[];
+  int _cursor = -1;
+  int _historyDirection = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _visit(widget.shell.selectedId);
+  }
+
+  void _visit(String id) {
+    if (id == 'more' || (_cursor >= 0 && _trail[_cursor] == id)) return;
+    _trail.removeRange(_cursor + 1, _trail.length);
+    _trail.add(id);
+    if (_trail.length > 32) _trail.removeAt(0);
+    _cursor = _trail.length - 1;
+    _historyDirection = 0;
+  }
+
+  void _step(int delta) {
+    final next = _cursor + delta;
+    if (next < 0 ||
+        next >= _trail.length ||
+        ModalRoute.of(context)?.isCurrent == false) {
+      return;
+    }
+    _cursor = next;
+    _historyDirection = delta;
+    widget.shell.select(_trail[next]);
+  }
+
+  // Let text editors handle their own word/line movement shortcuts.
+  KeyEventResult _historyKeys(FocusNode _, KeyEvent event) {
+    if (event is! KeyDownEvent ||
+        !GinkgoLayout.isDesktopPlatform(context) ||
+        FocusManager.instance.primaryFocus?.context
+                ?.findAncestorWidgetOfExactType<EditableText>() !=
+            null) {
+      return KeyEventResult.ignored;
+    }
+    for (final (key, meta, delta) in [
+      (LogicalKeyboardKey.bracketLeft, true, -1),
+      (LogicalKeyboardKey.bracketRight, true, 1),
+      (LogicalKeyboardKey.arrowLeft, false, -1),
+      (LogicalKeyboardKey.arrowRight, false, 1),
+    ]) {
+      if (SingleActivator(
+        key,
+        meta: meta,
+        alt: !meta,
+      ).accepts(event, HardwareKeyboard.instance)) {
+        _step(delta);
+        return KeyEventResult.handled;
+      }
+    }
+    return KeyEventResult.ignored;
+  }
 
   @override
   void didUpdateWidget(DesktopWorkspaceShell oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.shell != widget.shell) _views.clear();
+    if (oldWidget.shell != widget.shell ||
+        oldWidget.accountId != widget.accountId ||
+        oldWidget.service != widget.service) {
+      _trail.clear();
+      _cursor = -1;
+    }
+    _visit(widget.shell.selectedId);
   }
 
   CupertinoTabView _viewFor(WorkspaceDestination destination) =>
@@ -84,7 +150,18 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
       );
 
   void _openCommandPalette() {
-    showDesktopCommandPalette(context, onSelect: widget.shell.select);
+    showDesktopCommandPalette(
+      context,
+      onSelect: widget.shell.select,
+      recent: _trail
+          .take(_cursor < 0 ? 0 : _cursor)
+          .toList()
+          .reversed
+          .where((id) => id != widget.shell.selectedId)
+          .toSet()
+          .take(3)
+          .toList(),
+    );
   }
 
   void _toggleSidebar() {
@@ -129,6 +206,7 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
       });
     }
     final pages = _PaneTransition(
+      historyDirection: _historyDirection,
       selected: selected,
       child: IndexedStack(
         index: open
@@ -169,41 +247,51 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
             _toggleSidebar,
         const SingleActivator(LogicalKeyboardKey.escape): _handleEscape,
       },
-      child: Focus(
+      child: FocusScope(
         autofocus: true,
-        child: Row(
-          children: [
-            DesktopSidebarPanel(
-              accountName: widget.accountName,
-              isDemo: widget.service.isDemo,
-              selected: selected,
-              collapsed: _sidebarCollapsed,
-              onSelect: widget.shell.select,
-              onSearch: _openCommandPalette,
-              onCollapse: _toggleSidebar,
-            ),
-            Expanded(
-              child: ColoredBox(
-                color: CupertinoColors.systemGroupedBackground.resolveFrom(
-                  context,
-                ),
-                child: WorkspacePageScope(
-                  configuration: widget.shell.widget,
-                  buildRoot: _buildRoot,
-                  child: LayoutBuilder(
-                    builder: (context, constraints) => DesktopContentScope(
-                      paneWidth: constraints.maxWidth,
-                      sidebarCollapsed: _sidebarCollapsed,
-                      onExpandSidebar: _sidebarCollapsed
-                          ? _toggleSidebar
-                          : null,
-                      child: pages,
+        onKeyEvent: _historyKeys,
+        child: Listener(
+          onPointerDown: (event) {
+            if (!GinkgoLayout.isDesktopPlatform(context)) return;
+            if (event.buttons == kBackMouseButton) _step(-1);
+            if (event.buttons == kForwardMouseButton) _step(1);
+          },
+          child: Row(
+            children: [
+              DesktopSidebarPanel(
+                accountName: widget.accountName,
+                isDemo: widget.service.isDemo,
+                selected: selected,
+                collapsed: _sidebarCollapsed,
+                onSelect: widget.shell.select,
+                onSearch: _openCommandPalette,
+                onCollapse: _toggleSidebar,
+                onBack: _cursor > 0 ? () => _step(-1) : null,
+                onForward: _cursor + 1 < _trail.length ? () => _step(1) : null,
+              ),
+              Expanded(
+                child: ColoredBox(
+                  color: CupertinoColors.systemGroupedBackground.resolveFrom(
+                    context,
+                  ),
+                  child: WorkspacePageScope(
+                    configuration: widget.shell.widget,
+                    buildRoot: _buildRoot,
+                    child: LayoutBuilder(
+                      builder: (context, constraints) => DesktopContentScope(
+                        paneWidth: constraints.maxWidth,
+                        sidebarCollapsed: _sidebarCollapsed,
+                        onExpandSidebar: _sidebarCollapsed
+                            ? _toggleSidebar
+                            : null,
+                        child: pages,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -213,7 +301,12 @@ class _DesktopWorkspaceShellState extends State<DesktopWorkspaceShell> {
 /// Preserve the IndexedStack (including its navigators) across selections.
 /// The first destination is already in place when the window opens.
 class _PaneTransition extends StatefulWidget {
-  const _PaneTransition({required this.selected, required this.child});
+  const _PaneTransition({
+    required this.selected,
+    required this.child,
+    required this.historyDirection,
+  });
+  final int historyDirection;
   final String selected;
   final Widget child;
   @override
@@ -229,6 +322,7 @@ class _PaneTransitionState extends State<_PaneTransition>
   );
   bool _enabled = false;
   double _travel = 0;
+  bool _horizontal = false;
 
   @override
   void didChangeDependencies() {
@@ -247,7 +341,10 @@ class _PaneTransitionState extends State<_PaneTransition>
       // distance already travelled to avoid repeatedly flashing a full fade.
       int rank(String id) =>
           workspaceDestinations.indexWhere((item) => item.id == id);
-      final direction = rank(widget.selected) < rank(oldWidget.selected)
+      _horizontal = widget.historyDirection != 0;
+      final direction = _horizontal
+          ? widget.historyDirection
+          : rank(widget.selected) < rank(oldWidget.selected)
           ? -1
           : 1;
       _travel =
@@ -271,7 +368,9 @@ class _PaneTransitionState extends State<_PaneTransition>
     builder: (context, child) {
       final remaining = 1 - GinkgoMotion.glide.transform(_motion.value);
       return Transform.translate(
-        offset: Offset(0, _travel * remaining),
+        offset: _horizontal
+            ? Offset(_travel * remaining * 2, 0)
+            : Offset(0, _travel * remaining),
         child: Opacity(
           opacity: 1 - 0.18 * remaining * _travel.abs() / GinkgoSpacing.sm,
           child: child,

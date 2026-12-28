@@ -49,7 +49,7 @@
 - [application/library_stats.dart](#applicationlibrarystatsdart) (6)
 - [application/local_feature_store.dart](#applicationlocalfeaturestoredart) (2)
 - [application/local_tasks.dart](#applicationlocaltasksdart) (8)
-- [application/maintenance.dart](#applicationmaintenancedart) (4)
+- [application/maintenance.dart](#applicationmaintenancedart) (7)
 - [application/mirror_service.dart](#applicationmirrorservicedart) (17)
 - [application/network_account.dart](#applicationnetworkaccountdart) (5)
 - [application/notice_feed.dart](#applicationnoticefeeddart) (2)
@@ -1013,23 +1013,37 @@
   <sub>class · application/maintenance.dart:7</sub>
     - `const InstalledVersion(this.version, this.build);`  <sub>:8</sub>
     - `String get label => …`  <sub>:10</sub>
-- `class AndroidDownload`
-  <sub>class · application/maintenance.dart:13</sub>
-    - `const AndroidDownload({ required this.version, required this.name, required this.url, required this.apiUrl, required this.size, required this.sha256, });`  <sub>:14</sub>
-    - `bool get isValid => …`  <sub>:24</sub>
+- `enum UpdateTarget`
+  <sub>enum · application/maintenance.dart:13</sub>
+    - `const UpdateTarget(this.label, this.suffix);`  <sub>:19</sub>
+    - `String get extension => …`  <sub>:21</sub>
+    - `String get prefix => …`  <sub>:22</sub>
+- `abstract interface class UpdatePolicy`
+  <sub>class · application/maintenance.dart:25</sub>
+    - `Future<bool> verify(UpdateArtifact asset);`  <sub>:26</sub>
+    - `Future<int?> resume( int size, int offset, int status, int length, String? range, );`  <sub>:27</sub>
+- `class UpdateArtifact`
+  <sub>class · application/maintenance.dart:36</sub>
+    - `const UpdateArtifact({ required this.version, required this.name, required this.policy, required this.signature, this.target = UpdateTarget.android, required this.url, required this.apiUrl, required this.size, required this.sha256, });`  <sub>:37</sub>
+    - `String get signedMessage => …`  <sub>:53</sub>
+    - `bool get isValid => …`  <sub>:54</sub>
 - `class UpdateResult`
-  <sub>class · application/maintenance.dart:38</sub>
-    - `const UpdateResult({ required this.latest, required this.available, required this.apkAvailable, this.pageUrl, this.notes, this.download, });`  <sub>:39</sub>
-    - `String get headline => …`  <sub>:50</sub>
+  <sub>class · application/maintenance.dart:68</sub>
+    - `const UpdateResult({ required this.latest, this.target = UpdateTarget.android, this.signatureRejected = false, required this.available, required this.packageAvailable, this.pageUrl, this.notes, this.download, });`  <sub>:69</sub>
+    - `String get headline => …`  <sub>:83</sub>
+- `abstract interface class StartupUpdateSchedule`
+  <sub>class · application/maintenance.dart:92</sub>
+    - `Future<bool> due(String version);`  <sub>:93</sub>
+    - `Future<void> record(String version);`  <sub>:94</sub>
 - `abstract interface class MaintenanceService`
-  <sub>class · application/maintenance.dart:59</sub>
-    - `Future<bool> checkPublicService(LibraryStatsGateway service);` — Network check is deliberately separate from the local checks. A cached  <sub>:65</sub>
-    - `Future<InstalledVersion> version();`  <sub>:66</sub>
-    - `Future<UpdateResult> checkUpdate(String current);`  <sub>:67</sub>
-    - `Future<bool> openReleases(String? page);`  <sub>:68</sub>
-    - `Future<bool> checkBridge();`  <sub>:69</sub>
-    - `Future<bool> checkStorage();`  <sub>:70</sub>
-    - `Future<bool> checkVault();`  <sub>:71</sub>
+  <sub>class · application/maintenance.dart:97</sub>
+    - `Future<bool> checkPublicService(LibraryStatsGateway service);` — Network check is deliberately separate from the local checks. A cached  <sub>:103</sub>
+    - `Future<InstalledVersion> version();`  <sub>:104</sub>
+    - `Future<UpdateResult> checkUpdate(String current);`  <sub>:105</sub>
+    - `Future<bool> openReleases(String? page);`  <sub>:106</sub>
+    - `Future<bool> checkBridge();`  <sub>:107</sub>
+    - `Future<bool> checkStorage();`  <sub>:108</sub>
+    - `Future<bool> checkVault();`  <sub>:109</sub>
 
 ## application/mirror_service.dart
 
@@ -1435,7 +1449,7 @@
   <sub>class · application/startup_update_controller.dart:9</sub>
     - `bool get visible => …`  <sub>:22</sub>
     - `Future<void> checkOnce() async {…}`  <sub>:24</sub>
-    - `void dismiss() {…}`  <sub>:61</sub>
+    - `void dismiss() {…}`  <sub>:76</sub>
 
 ## application/student_service_links.dart
 

@@ -10,33 +10,13 @@
 - `Future<String?> scanAndroidQrCode( BuildContext context, { QrScanMode mode = QrScanMode.library, }) => …` — Launches the Android Cupertino QR/barcode scanner route and returns the
   <sub>function · platform/android_qr_scanner.dart:13</sub>
 
-## platform/android_update_controller.dart
+## platform/desktop_update.dart
 
-- `enum UpdateDownloadSource`
-  <sub>enum · platform/android_update_controller.dart:13</sub>
-    - `const UpdateDownloadSource(this.label);`  <sub>:19</sub>
-- `enum UpdateDownloadPhase { idle, downloading, paused, verifying, ready, failed }`
-  <sub>enum · platform/android_update_controller.dart:23</sub>
-- `typedef UpdateRoot = Future<Directory> Function();`
-  <sub>typedef · platform/android_update_controller.dart:25</sub>
-- `typedef ApkInstaller = Future<String> Function(AndroidDownload asset);`
-  <sub>typedef · platform/android_update_controller.dart:26</sub>
-- `class AndroidUpdateController extends SafeChangeNotifier`
-  <sub>class · platform/android_update_controller.dart:31</sub>
-    - `static final shared = AndroidUpdateController();`  <sub>:40</sub>
-    - `final HttpClient Function() _newClient;`  <sub>:42</sub>
-    - `UpdateDownloadPhase phase = UpdateDownloadPhase.idle;`  <sub>:55</sub>
-    - `UpdateDownloadSource source = UpdateDownloadSource.automatic;`  <sub>:56</sub>
-    - `int received = 0;`  <sub>:58</sub>
-    - `bool installing = false;`  <sub>:62</sub>
-    - `bool get busy => …`  <sub>:63</sub>
-    - `double get progress {…}`  <sub>:64</sub>
-    - `void dispose() {…}`  <sub>:71</sub>
-    - `void selectSource(UpdateDownloadSource value) {…}`  <sub>:77</sub>
-    - `String get sizeLabel => …`  <sub>:83</sub>
-    - `void pause() {…}`  <sub>:94</sub>
-    - `Future<void> download(AndroidDownload next) async {…}`  <sub>:100</sub>
-    - `Future<void> install() async {…}`  <sub>:302</sub>
+- `abstract final class DesktopUpdate` — The helper runs independently while the Flutter engine and its DLLs unload.
+  <sub>class · platform/desktop_update.dart:11</sub>
+    - `static Future<Directory> root() => …`  <sub>:15</sub>
+    - `static Future<String> install(UpdateArtifact asset) async {…}`  <sub>:18</sub>
+    - `static Future<void> acknowledge() async {…}`  <sub>:72</sub>
 
 ## platform/external_links.dart
 
@@ -74,12 +54,40 @@
     - `Future<String> networkStatus() async => …`  <sub>:117</sub>
     - `Future<bool> openWifiSettings() async => …`  <sub>:122</sub>
 
+## platform/update_controller.dart
+
+- `enum UpdateDownloadSource`
+  <sub>enum · platform/update_controller.dart:14</sub>
+    - `const UpdateDownloadSource(this.label);`  <sub>:20</sub>
+- `enum UpdateDownloadPhase { idle, downloading, paused, verifying, ready, failed }`
+  <sub>enum · platform/update_controller.dart:24</sub>
+- `typedef UpdateRoot = Future<Directory> Function();`
+  <sub>typedef · platform/update_controller.dart:26</sub>
+- `typedef UpdateInstaller = Future<String> Function(UpdateArtifact asset);`
+  <sub>typedef · platform/update_controller.dart:27</sub>
+- `class UpdateController extends SafeChangeNotifier`
+  <sub>class · platform/update_controller.dart:32</sub>
+    - `static final shared = UpdateController();`  <sub>:41</sub>
+    - `final HttpClient Function() _newClient;`  <sub>:43</sub>
+    - `UpdateDownloadPhase phase = UpdateDownloadPhase.idle;`  <sub>:58</sub>
+    - `UpdateDownloadSource source = UpdateDownloadSource.automatic;`  <sub>:59</sub>
+    - `int received = 0;`  <sub>:61</sub>
+    - `bool installing = false;`  <sub>:65</sub>
+    - `bool get busy => …`  <sub>:66</sub>
+    - `double get progress {…}`  <sub>:67</sub>
+    - `void dispose() {…}`  <sub>:74</sub>
+    - `void selectSource(UpdateDownloadSource value) {…}`  <sub>:81</sub>
+    - `String get sizeLabel => …`  <sub>:87</sub>
+    - `void pause() {…}`  <sub>:98</sub>
+    - `Future<void> download(UpdateArtifact next) async {…}`  <sub>:104</sub>
+    - `Future<void> install() async {…}`  <sub>:321</sub>
+
 ## platform/update_download_section.dart
 
 - `class UpdateDownloadSection extends StatelessWidget`
   <sub>class · platform/update_download_section.dart:9</sub>
     - `const UpdateDownloadSection({ super.key, required this.asset, required this.controller, });`  <sub>:10</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:18</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:48</sub>
 
 ## platform/update_gate.dart
 

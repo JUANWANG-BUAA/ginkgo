@@ -85,6 +85,18 @@ abstract final class GinkgoSpacing {
   );
   static const edgeInsetsPickerTitle = EdgeInsets.only(top: 6);
   static const edgeInsetsSectionStart = EdgeInsets.only(top: 20);
+  static const edgeInsetsDesktopSectionTitle = EdgeInsets.fromLTRB(
+    base,
+    0,
+    base,
+    xs,
+  );
+  static EdgeInsets desktopCourse(double? artworkWidth) => EdgeInsets.only(
+    left: artworkWidth == null ? base : xl,
+    top: base,
+    bottom: base,
+    right: artworkWidth ?? base,
+  );
   static const edgeInsetsDesktopSectionStart = EdgeInsets.only(top: 14);
   static const desktopTrafficLightInset = 32.0;
   static const desktopLoginTopGap = 16.0;

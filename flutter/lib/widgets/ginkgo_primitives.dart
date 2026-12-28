@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 
 import 'package:ginkgo_mirror/design/apple_design.dart';
+import 'package:ginkgo_mirror/widgets/desktop_feedback.dart';
 import 'package:ginkgo_mirror/widgets/ginkgo_visuals.dart';
 import 'package:ginkgo_mirror/widgets/press_feedback.dart';
 
@@ -113,134 +114,177 @@ class GinkgoProgressiveRow extends StatelessWidget {
     final hasHeaderRow =
         badgeLabel != null || meta != null || extraBadges.isNotEmpty;
 
-    final body = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: GinkgoLayout.rowHeight),
-      child: Padding(
-        padding: emphasized
-            ? GinkgoSpacing.edgeInsetsFocusRow
-            : GinkgoSpacing.edgeInsetsListTile,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  if (hasHeaderRow) ...[
-                    Wrap(
-                      spacing: GinkgoSpacing.sm,
-                      runSpacing: GinkgoSpacing.xs,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        if (badgeLabel != null)
-                          GinkgoBadge(
-                            label: badgeLabel!,
-                            icon: badgeIcon ?? CupertinoIcons.clock_fill,
-                            color: resolvedAccent,
-                            compact: true,
-                          ),
-                        ...extraBadges,
-                        if (meta != null)
-                          Text(
-                            meta!,
-                            style: GinkgoTypography.caption.copyWith(
-                              color: secondary,
-                              fontWeight: FontWeight.w500,
-                              fontFeatures: GinkgoTypography.tabularDigits,
-                            ),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: GinkgoSpacing.small),
-                  ],
-                  Text(
-                    title,
-                    maxLines: largeText ? null : 2,
-                    overflow: largeText
-                        ? TextOverflow.clip
-                        : TextOverflow.ellipsis,
-                    style:
-                        (emphasized
-                                ? GinkgoTypography.headline
-                                : GinkgoTypography.bodyCondensed)
-                            .copyWith(
-                              fontWeight: FontWeight.w600,
-                              color: labelColor,
-                              height: 1.3,
-                            ),
-                  ),
-                  if (subtitle != null && subtitle!.isNotEmpty) ...[
-                    const SizedBox(height: GinkgoSpacing.xs),
-                    if (subtitleDotColor != null)
-                      Row(
-                        children: [
-                          ExcludeSemantics(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                color: CupertinoDynamicColor.resolve(
-                                  subtitleDotColor!,
-                                  context,
-                                ),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const SizedBox(
-                                width: _subtitleDotSize,
-                                height: _subtitleDotSize,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: GinkgoSpacing.small),
-                          Expanded(
-                            child: Text(
-                              subtitle!,
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: GinkgoTypography.footnote.copyWith(
-                                color: secondary,
-                                height: 1.35,
-                              ),
-                            ),
-                          ),
-                        ],
-                      )
-                    else
-                      Text(
-                        subtitle!,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: GinkgoTypography.footnote.copyWith(
-                          color: secondary,
-                          height: 1.35,
-                        ),
-                      ),
-                  ],
-                ],
+    final desktop = GinkgoLayout.isDesktopPlatform(context);
+    Widget row(bool split) {
+      final badge = badgeLabel == null
+          ? null
+          : GinkgoBadge(
+              label: badgeLabel!,
+              icon: badgeIcon ?? CupertinoIcons.clock_fill,
+              color: resolvedAccent,
+              compact: true,
+            );
+      final date = meta == null
+          ? null
+          : Text(
+              meta!,
+              style: GinkgoTypography.caption.copyWith(
+                color: secondary,
+                fontWeight: FontWeight.w500,
+                fontFeatures: GinkgoTypography.tabularDigits,
               ),
-            ),
-            if (onTap != null) ...[
-              const SizedBox(width: GinkgoSpacing.sm),
-              const ExcludeSemantics(child: CupertinoListTileChevron()),
+            );
+      return ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: GinkgoLayout.rowHeight),
+        child: Padding(
+          padding: emphasized
+              ? GinkgoSpacing.edgeInsetsFocusRow
+              : GinkgoSpacing.edgeInsetsListTile,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (hasHeaderRow && !split) ...[
+                      Wrap(
+                        spacing: GinkgoSpacing.sm,
+                        runSpacing: GinkgoSpacing.xs,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [?badge, ...extraBadges, ?date],
+                      ),
+                      const SizedBox(height: GinkgoSpacing.small),
+                    ],
+                    Text(
+                      title,
+                      maxLines: largeText ? null : 2,
+                      overflow: largeText
+                          ? TextOverflow.clip
+                          : TextOverflow.ellipsis,
+                      style:
+                          (emphasized
+                                  ? GinkgoTypography.headline
+                                  : GinkgoTypography.bodyCondensed)
+                              .copyWith(
+                                fontWeight: FontWeight.w600,
+                                color: labelColor,
+                                height: 1.3,
+                              ),
+                    ),
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: GinkgoSpacing.xs),
+                      if (subtitleDotColor != null)
+                        Row(
+                          children: [
+                            ExcludeSemantics(
+                              child: DecoratedBox(
+                                decoration: BoxDecoration(
+                                  color: CupertinoDynamicColor.resolve(
+                                    subtitleDotColor!,
+                                    context,
+                                  ),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const SizedBox(
+                                  width: _subtitleDotSize,
+                                  height: _subtitleDotSize,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: GinkgoSpacing.small),
+                            Expanded(
+                              child: Text(
+                                subtitle!,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: GinkgoTypography.footnote.copyWith(
+                                  color: secondary,
+                                  height: 1.35,
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      else
+                        Text(
+                          subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: GinkgoTypography.footnote.copyWith(
+                            color: secondary,
+                            height: 1.35,
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+              if (split) ...[
+                const SizedBox(width: GinkgoSpacing.md),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(
+                    maxWidth: GinkgoLayout.desktopAgendaMetaWidth,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      ?badge,
+                      if (badge != null && date != null)
+                        const SizedBox(height: GinkgoSpacing.xs),
+                      ?date,
+                    ],
+                  ),
+                ),
+              ],
+              if (onTap != null) ...[
+                const SizedBox(width: GinkgoSpacing.sm),
+                const ExcludeSemantics(child: CupertinoListTileChevron()),
+              ],
             ],
-          ],
+          ),
         ),
+      );
+    }
+
+    final body = desktop
+        ? LayoutBuilder(
+            builder: (context, constraints) => row(
+              hasHeaderRow &&
+                  extraBadges.isEmpty &&
+                  !largeText &&
+                  constraints.maxWidth >=
+                      MediaQuery.textScalerOf(context)
+                          .scale(GinkgoLayout.desktopAgendaSplitWidth),
+            ),
+          )
+        : row(false);
+    final control = PressFeedback(
+      pressedScale: desktop ? .992 : .978,
+      child: CupertinoButton(
+        padding: EdgeInsets.zero,
+        minimumSize: GinkgoButtonTokens.minTarget,
+        onPressed: onTap,
+        child: body,
       ),
     );
-
     return MergeSemantics(
       child: Semantics(
         button: onTap != null,
         enabled: onTap == null ? null : true,
         child: onTap == null
             ? body
-            : PressFeedback(
-                child: CupertinoButton(
-                  padding: EdgeInsets.zero,
-                  minimumSize: GinkgoButtonTokens.minTarget,
-                  onPressed: onTap,
-                  child: body,
+            : desktop
+            ? DesktopFeedback(
+                duration: GinkgoMotion.quick,
+                builder: (context, t, child) => ColoredBox(
+                  color: resolvedAccent.withValues(alpha: .065 * t),
+                  child: child,
                 ),
-              ),
+                child: control,
+              )
+            : control,
       ),
     );
   }

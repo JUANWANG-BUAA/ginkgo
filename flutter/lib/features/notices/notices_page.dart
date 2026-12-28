@@ -6,6 +6,7 @@ import 'package:ginkgo_mirror/widgets/school_links.dart';
 
 import 'package:ginkgo_mirror/widgets/apple_widgets.dart';
 import 'package:ginkgo_mirror/widgets/desktop_content_frame.dart';
+import 'package:ginkgo_mirror/widgets/desktop_feedback.dart';
 import 'package:ginkgo_mirror/widgets/desktop_split_pane.dart';
 import 'package:ginkgo_mirror/widgets/loading_widgets.dart';
 import 'package:ginkgo_mirror/application/mirror_service.dart';
@@ -216,10 +217,9 @@ class _NoticesPageState extends State<NoticesPage> {
                 top: index == 0 ? radius : Radius.zero,
                 bottom: index == items.length - 1 ? radius : Radius.zero,
               ),
-              child: identical(active, item)
-                  ? ColoredBox(
-                      color: CupertinoTheme.of(context).primaryColor
-                          .withValues(alpha: 0.10),
+              child: splitDesktop
+                  ? DesktopMasterSelection(
+                      selected: identical(active, item),
                       child: tile,
                     )
                   : tile,

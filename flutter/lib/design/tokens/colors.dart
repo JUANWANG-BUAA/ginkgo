@@ -52,6 +52,18 @@ abstract final class GinkgoColors {
 
   static const statusInactive = statusUncertain;
 
+  // The timetable uses light type in both appearances.
+  static const courseForest = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff10483e),
+    darkColor: Color(0xff103930),
+  );
+  static const courseJade = CupertinoDynamicColor.withBrightness(
+    color: Color(0xff296e59),
+    darkColor: Color(0xff205443),
+  );
+  static const courseMint = Color(0xffd4f5e2);
+  static const courseGold = Color(0xffffdf8a);
+
   // Resource Category Tints
   static const resourceBlue = CupertinoDynamicColor.withBrightness(
     color: Color(0xff0066cc),

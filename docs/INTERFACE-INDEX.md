@@ -14,6 +14,8 @@
 
 桌面 `DesktopSidebarPanel` 维护滚动位置和分组展开状态，选中项由 `WorkspaceShellState` 决定。`DesktopWorkspaceShell` 只为访问过的页面建立导航容器，页面根通过两种布局共用的 `WorkspacePageScope` 获取当前服务、账号、平台操作及导航回调。跨宽度断点时复用导航栈，初始路由不捕获旧布局的状态。共享页头 `ApplePageHeader` 在 macOS 收起侧栏时横向避让窗口控件。`TodayDesktopShortcuts` 根据可用宽度和字号放置入口，不新增查询。
 
+`DesktopWorkspaceShell` 记录当前桌面会话的模块访问顺序，通过已有 `select` 入口前进与后退。`showDesktopCommandPalette` 可接收近期模块 ID，搜索只使用本机目录。`DesktopSplitPane` 在作业与通知页管理列表宽度、键盘调整和详情入场，详情切换不保留上一项控件。`TodayDesktopCourse` 使用已有课程时间窗和签到回调，不单独取数。
+
 内存压力通知由工作区交给 `SessionMemoryCache.releaseSnapshots` 和可选的 `DiscardableCacheOwner.releaseCachedData`。原生服务按读写队列顺序释放离线缓存中的解码结果，保留会话代次与磁盘文件。云盘的 `BhpanDirectoryProjection` 复用当前目录排序及最近一次筛选结果，`BhpanResultRows` 按当前标签构建列表行。
 
 本机数据生命周期由 `SessionMemoryCache.generation` 标识。`readDailySnapshot` 在发布课表、今日课程和作业快照前校验代次与查询顺序。显式退出将清空工作区前的账号交给 `onClearSessionHint`，由 `LocalFeatureFileStore.clearGradeIndicators` 清理该账号的成绩提示。
@@ -156,7 +158,7 @@ Flutter 页面
 | 个人待办 | `tasks` | 本机写 | 无 | `LocalTaskGateway.editTasks` | `edit_tasks` | （core `tasks_store`） | 无上游协议 |
 | 学习快照 | `learning-snapshots` | 本机写 | 无 | [`LearningSnapshotGateway`](#711-learningsnapshotgateway) | `export_learning_snapshots`、`import_learning_snapshots` | `LearningSnapshotSource` | 无上游协议 |
 | 提醒规划 | `reminders` | 本机 | 无 | [`ReminderPlanningGateway`](#712-reminderplanninggateway) | `plan_course_task_reminders` | （core 纯规则） | 无上游协议 |
-| 应用更新 | `updates` | 读 | GitHub Releases | [`MaintenanceService`](#713-平台服务) | `check_android_update`、`verify_credential_storage` | （runtime） | [更新源](API.md#android-镜像更新源2026-10-20) |
+| 应用更新 | `updates` | 读 | GitHub Releases | [`MaintenanceService`](#713-平台服务) | `check_platform_update`、`verify_update_signature`、`update_resume_offset` | （runtime） | [更新源](API.md#android-镜像更新源2026-10-20) |
 
 ## 3. 上游协议层
 
@@ -320,7 +322,7 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 ## 6. FFI 命令层
 
-`ginkgo_flutter_bridge` 导出 **125 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 22 个公开业务子模块（`academic`、`bhpan`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`cloud_print`、`evaluation`、`exercise`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`、`upload_buffer`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
+`ginkgo_flutter_bridge` 导出 **127 个命令**，是 Dart 唯一可见的 Rust 面。`api/live.rs` 仅保留会话/公共 DTO 与委派冻结会话核心的入口，其余命令与 DTO 按域拆分为 `api/live/` 下 22 个公开业务子模块（`academic`、`bhpan`、`bykc`、`campus_info`、`cgyy`、`checkin`、`classroom`、`cloud_print`、`evaluation`、`exercise`、`finance`、`graduate`、`homework`、`learning`、`library`、`library_loans`、`network_account`、`public_catalog`、`snapshots`、`tasks`、`updates`、`upload_buffer`，另保留 `auth_challenge` 公开模块与内部 `session`/`background_reminders`/`runtime`/`mapping`），对应生成 `flutter/lib/src/rust/api/live/*.dart`。Dart 侧只允许 infrastructure 适配器调用生成命令；页面仅经 [contracts.dart](../flutter/lib/application/contracts.dart) 引用类型。
 
 命令计数口径：`flutter/lib/src/rust/api/**` 生成的 Dart 命令函数；以生成门禁统计为准。改命令后同步本行与 [§6.10](#610-返回形态与载荷契约)。
 
@@ -389,13 +391,17 @@ CGYY 的本地 JSON 契约（`action`、参数约束、`state` 语义、TTL 与�
 
 Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB 顺序送入 Rust。读取中止或校验失败后释放缓冲。其余文件和演示服务仍可调用字节接口。缓冲不含认证材料，不写磁盘，也不能跨进程恢复。
 
+#### 跨平台更新
+
+`check_platform_update(current, platform)` 通过匿名端口选取目标发布，返回类型化摘要和待验签的附件。保留 `check_android_update` 兼容入口。`verify_update_signature(digest, signature)` 验证固定公钥下的发行证明，`update_resume_offset` 只允许符合范围与长度的响应写入缓存。安装和首帧确认见[桌面升级](UPDATES.md)。
+
 ### 6.10 返回形态与载荷契约
 
-125 个命令按返回形态分为两类：
+127 个命令按返回形态分为两类：
 
 | 形态 | 数量 | 含义 | 解码位置 |
 | --- | --- | --- | --- |
-| 类型化 DTO | 125 | 命令直接返回类型化结果（含布尔值与不透明缓冲句柄）或结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`BhpanQuotaResponse`、`BhpanDirResponse`、`BhpanSearchResponse`、`BhpanShareOpenResponse`、`BhpanDownloadResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
+| 类型化 DTO | 127 | 命令直接返回类型化结果（含布尔值与不透明缓冲句柄）或结构体（`SessionResponse`、`SavedCredentialResponse`、`ScheduleResponse`、`CheckInResponse`、`CheckInQrResponse`、`FinanceIncomeResponse`、`NetworkAccountResponse`、`TeachingEvaluationResponse`、`CloudPrintJobsResponse`、`CloudPrintPreviewResponse`、`CloudPrintStationsResponse`、`BhpanQuotaResponse`、`BhpanDirResponse`、`BhpanSearchResponse`、`BhpanShareOpenResponse`、`BhpanDownloadResponse`、`MutationResponse`、`CgyyLoadResponse` …） | Rust 端投影；Dart 只做 DTO → 呈现模型 |
 | `ReadOnlyResponse` 载荷 | 0 | —— | —— |
 
 使用载荷信封的 0 个命令：
@@ -619,7 +625,7 @@ Flutter 原生适配器对至少 1 MiB 的文件使用该能力，按 256 KiB �
 | `tasks` | `action` + 任务字段 | 本机任务列表 | 损坏拒绝覆盖 | `tasks-<SHA-1(account)>.json`，v1→v2 原子升级 |
 | `learning-snapshots` | `enabled` / 导出字节 | `LearningSnapshotStatus` | 导入失败不部分生效 | 可选加密快照文件 |
 | `reminders` | 课程、作业、待办、签到快照 | `ExtendedReminderPlans` | 规划失败不影响主流程 | 已读摘要与开关（按账号） |
-| `updates` | 当前版本 | `UpdateResult{latest, available, apkAvailable, download}` | 拉取失败放行 | 下载临时文件与校验结果 |
+| `updates` | 当前版本 | `UpdateResult{target, latest, available, packageAvailable, signatureRejected, download}` | 拉取失败放行 | 下载临时文件与校验结果 |
 
 ## 9. 四条完整链路（按此走通即理解架构）
 

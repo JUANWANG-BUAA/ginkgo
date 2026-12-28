@@ -17,6 +17,7 @@
 - [widgets/date_tile.dart](#widgetsdatetiledart) (1)
 - [widgets/day_scroll_physics.dart](#widgetsdayscrollphysicsdart) (1)
 - [widgets/desktop_content_frame.dart](#widgetsdesktopcontentframedart) (1)
+- [widgets/desktop_feedback.dart](#widgetsdesktopfeedbackdart) (2)
 - [widgets/desktop_split_pane.dart](#widgetsdesktopsplitpanedart) (2)
 - [widgets/diagnostic_hints.dart](#widgetsdiagnostichintsdart) (1)
 - [widgets/feature_intro.dart](#widgetsfeatureintrodart) (2)
@@ -128,9 +129,9 @@
     - `const AppleSection({ super.key, required this.children, this.header, this.footer, this.animateSize = true, this.compactHeader = false, });`  <sub>:298</sub>
     - `Widget build(BuildContext context) => …`  <sub>:311</sub>
 - `class AppleListTile extends StatelessWidget`
-  <sub>class · widgets/apple_surfaces.dart:402</sub>
-    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:403</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:420</sub>
+  <sub>class · widgets/apple_surfaces.dart:404</sub>
+    - `const AppleListTile({ super.key, required this.title, this.subtitle, this.additionalInfo, this.leading, this.trailing, this.onTap, this.minimumHeight = AppleDesign.rowHeight, this.leadingSize = 30, });`  <sub>:405</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:422</sub>
 
 ## widgets/collection_toolbar.dart
 
@@ -181,16 +182,28 @@
     - `static double desktopInsetFor( BuildContext context, { double maxWidth = GinkgoLayout.desktopContentMaxWidth, }) {…}`  <sub>:31</sub>
     - `bool updateShouldNotify(DesktopContentScope oldWidget) => …`  <sub>:42</sub>
 
+## widgets/desktop_feedback.dart
+
+- `class DesktopFeedback extends StatefulWidget` — Animate the decoration only. The wrapped control continues to own taps,
+  <sub>class · widgets/desktop_feedback.dart:7</sub>
+    - `const DesktopFeedback({ super.key, required this.child, required this.builder, this.duration = GinkgoMotion.standard, });`  <sub>:8</sub>
+    - `final Widget Function(BuildContext, double, Widget) builder;`  <sub>:16</sub>
+    - `State<DesktopFeedback> createState() => …`  <sub>:20</sub>
+- `class DesktopMasterSelection extends StatelessWidget` — The selected list row remains identifiable when the pointer moves into
+  <sub>class · widgets/desktop_feedback.dart:48</sub>
+    - `const DesktopMasterSelection({ super.key, required this.selected, required this.child, });`  <sub>:49</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:58</sub>
+
 ## widgets/desktop_split_pane.dart
 
-- `class DesktopSplitPane extends StatelessWidget` — Shared two-pane desktop Master-Detail shell with hairline divider and
-  <sub>class · widgets/desktop_split_pane.dart:8</sub>
-    - `const DesktopSplitPane({ super.key, required this.master, required this.detail, this.masterWidth = GinkgoLayout.desktopMasterPaneWidth, this.onEscape, });`  <sub>:9</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:23</sub>
+- `class DesktopSplitPane extends StatefulWidget` — List and detail keep independent navigation, scroll and focus state.
+  <sub>class · widgets/desktop_split_pane.dart:11</sub>
+    - `const DesktopSplitPane({ super.key, required this.master, required this.detail, this.masterWidth = GinkgoLayout.desktopMasterPaneWidth, this.onEscape, });`  <sub>:12</sub>
+    - `State<DesktopSplitPane> createState() => …`  <sub>:26</sub>
 - `class DesktopDetailEmptyState extends StatelessWidget` — Calm empty state displayed in the detail pane before an item is selected.
-  <sub>class · widgets/desktop_split_pane.dart:47</sub>
-    - `const DesktopDetailEmptyState({ super.key, required this.icon, required this.title, required this.description, });`  <sub>:48</sub>
-    - `Widget build(BuildContext context) => …`  <sub>:60</sub>
+  <sub>class · widgets/desktop_split_pane.dart:216</sub>
+    - `const DesktopDetailEmptyState({ super.key, required this.icon, required this.title, required this.description, });`  <sub>:217</sub>
+    - `Widget build(BuildContext context) => …`  <sub>:229</sub>
 
 ## widgets/diagnostic_hints.dart
 
@@ -254,13 +267,13 @@
 ## widgets/ginkgo_primitives.dart
 
 - `class GinkgoCard extends StatelessWidget` — Shared visual surface for standalone cards and grouped panels.
-  <sub>class · widgets/ginkgo_primitives.dart:11</sub>
-    - `const GinkgoCard({ super.key, required this.child, this.padding, this.margin, this.radius, this.accent, this.tinted = false, this.emphasized = false, this.elevated = true, this.onTap, });`  <sub>:12</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:36</sub>
+  <sub>class · widgets/ginkgo_primitives.dart:12</sub>
+    - `const GinkgoCard({ super.key, required this.child, this.padding, this.margin, this.radius, this.accent, this.tinted = false, this.emphasized = false, this.elevated = true, this.onTap, });`  <sub>:13</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:37</sub>
 - `class GinkgoProgressiveRow extends StatelessWidget` — Layered progressive-disclosure row for actionable school items (assignments,
-  <sub>class · widgets/ginkgo_primitives.dart:76</sub>
-    - `const GinkgoProgressiveRow({ super.key, required this.title, this.subtitle, this.meta, this.badgeLabel, this.badgeIcon, this.extraBadges = const [], this.accent, this.subtitleDotColor, this.emphasized = false, this.onTap, });`  <sub>:77</sub>
-    - `Widget build(BuildContext context) {…}`  <sub>:105</sub>
+  <sub>class · widgets/ginkgo_primitives.dart:77</sub>
+    - `const GinkgoProgressiveRow({ super.key, required this.title, this.subtitle, this.meta, this.badgeLabel, this.badgeIcon, this.extraBadges = const [], this.accent, this.subtitleDotColor, this.emphasized = false, this.onTap, });`  <sub>:78</sub>
+    - `Widget build(BuildContext context) {…}`  <sub>:106</sub>
 
 ## widgets/ginkgo_visuals.dart
 
