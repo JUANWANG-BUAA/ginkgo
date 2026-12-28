@@ -1,6 +1,6 @@
 {
-  "revision": "56cc5ed38d40566de38803767c80bb63e3ecc328",
-  "sourceFingerprint": "d44ddf728197b8ee320876ffff82c9eecfbda55f17390e450d54195836be556b",
+  "revision": "52278d6053cbc1ad008c7cf1328d9bb896ccc074",
+  "sourceFingerprint": "0fa0f65f8767d64d0ff306160df7f3f3b59078a24cf263dac3a628518f148688",
   "tools": {
     "dart": "Dart analyzer 10.2.0 resolved AST",
     "rust": "rust-analyzer 1.100.1 (20ddd0171 2026-11-25)",
