@@ -1,6 +1,9 @@
 //! Separate, unprivileged desktop installer. Built by the release scripts with
 //! rustc; no HTTP client, school credentials or dependency on the Flutter DLL.
-#![cfg_attr(target_os = "windows", windows_subsystem = "windows")]
+#![cfg_attr(
+    all(target_os = "windows", not(update_test_console)),
+    windows_subsystem = "windows"
+)]
 mod transaction;
 use std::{
     env, fs,
@@ -25,6 +28,7 @@ fn run(cmd: &mut Command) -> io::Result<()> {
 fn main() {
     if let Err(error) = update() {
         eprintln!("Update failed: {error}");
+        std::process::exit(1);
     }
 }
 fn update() -> io::Result<()> {
@@ -151,7 +155,28 @@ fn update() -> io::Result<()> {
                 .success(),
         )?;
     } else {
-        run(powershell()?.env("GINKGO_PARENT",pid.to_string()).arg("$p=Get-Process -Id $env:GINKGO_PARENT -ErrorAction SilentlyContinue; if($p -and !$p.WaitForExit(30000)){exit 1}"))?;
+        // The parent can already be gone before PowerShell starts. An
+        // unmatched Get-Process sets $? to false even with SilentlyContinue,
+        // making powershell.exe -Command report a failed handoff.
+        let status = powershell()?
+            .env("GINKGO_PARENT", pid.to_string())
+            .arg(
+                r#"
+                $ErrorActionPreference = 'Stop'
+                try {
+                    $parent = [System.Diagnostics.Process]::GetProcessById([int]$env:GINKGO_PARENT)
+                    if (-not $parent.WaitForExit(30000)) { exit 1 }
+                } catch [System.ArgumentException] {
+                    # GetProcessById throws for an already exited PID.
+                    exit 0
+                }
+                exit 0
+            "#,
+            )
+            .status()?;
+        if !status.success() {
+            return Err(Error::other("could not confirm parent exit"));
+        }
     }
     let outcome = transaction::replace(
         root,

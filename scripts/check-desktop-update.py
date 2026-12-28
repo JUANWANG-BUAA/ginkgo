@@ -74,7 +74,7 @@ def exercise(directory, mode):
     stub.write_text(STUB)
     subprocess.run(["rustc", "--edition=2024", str(stub), "-o", str(app / BINARY)], check=True)
     helper = app / "Contents/MacOS/replace" if MAC else cache / "replace.exe"
-    subprocess.run(["rustc", "--edition=2024", str(ROOT / "packaging/updater/main.rs"), "-o", str(helper)], check=True)
+    subprocess.run(["rustc", "--edition=2024", "--cfg", "update_test_console", str(ROOT / "packaging/updater/main.rs"), "-o", str(helper)], check=True)
     image = make_package(work, app, app / BINARY)
     digest = hashlib.sha256(image.read_bytes()).hexdigest()
     package = image.rename(cache / (digest + image.suffix))
@@ -92,7 +92,8 @@ def exercise(directory, mode):
                 parent.terminate()
                 parent.wait(timeout=5)
                 assert signal.read_text() == "ok"
-                installer.wait(timeout=100)
+                status = installer.wait(timeout=100)
+                assert status == (0 if mode == "ok" else 1), (mode, status)
         finally:
             if parent.poll() is None:
                 parent.terminate()
